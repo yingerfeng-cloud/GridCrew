@@ -29,6 +29,8 @@ HTTP_ROUTES = frozenset(
         "/api/v1/connector-environment-bindings/{identity}",
         "/api/v1/connector-environment-bindings/{identity}/revisions",
         "/api/v1/connector-environment-bindings/{identity}/versions/{version}",
+        "/api/v1/connector-prior-fault-observations",
+        "/api/v1/connector-prior-fault-observations/{observation_id}",
         "/api/v1/connector-source-intents",
         "/api/v1/connector-source-intents/{intent_id}",
         "/api/v1/connector-source-registrations",

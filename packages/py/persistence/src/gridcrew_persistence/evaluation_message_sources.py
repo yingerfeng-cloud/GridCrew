@@ -21,7 +21,12 @@ from gridcrew_application.evaluation_model_sources import native_model_source_ch
 from gridcrew_application.evaluation_prior_fault_inputs import EvaluationPriorFaultInputs
 from gridcrew_application.model_call_identity import model_call_key, model_request_hash
 from gridcrew_application.model_input_exports import ApprovedModelPayload
-from gridcrew_application.model_messages import ModelContextProfile, ModelMessageComposer
+from gridcrew_application.model_messages import (
+    ModelContextProfile,
+    ModelMessageComposer,
+    load_model_autonomy_policy,
+    trusted_governance_context,
+)
 from gridcrew_application.model_repairs import repair_messages
 from gridcrew_application.model_schema_context import validate_fragment_context
 from gridcrew_application.model_schema_vocabulary import expand_vocabulary_context
@@ -329,6 +334,15 @@ class SqlEvaluationMessageSources:
         )
         if prompt.checksum != ref.checksum:
             raise InvalidMutation("Historical prompt differs from its original pin")
+        autonomy_policy = None
+        if "governance" in system:
+            autonomy_policy = await load_model_autonomy_policy(
+                self._policies, subject, release, require_active=False
+            )
+            if payload_checksum(system["governance"]) != payload_checksum(
+                trusted_governance_context(release, autonomy_policy)
+            ):
+                raise InvalidMutation("Original trusted governance context is invalid")
         revisions = await self._revisions.read(session, subject, request, native, attempt.sent_at)
         sources = []
         artifacts = []
@@ -385,6 +399,7 @@ class SqlEvaluationMessageSources:
             revisions=revisions.revisions,
             context_profile=cast(ModelContextProfile, profile),
             approved_case_input=approved_case_input,
+            autonomy_policy=autonomy_policy,
         )
         repair_refs = [v for v in repairs if (v.call_id, v.attempt) == (call_id, attempt.number)]
         repair_id = None
@@ -419,6 +434,14 @@ class SqlEvaluationMessageSources:
             != revisions
         ):
             raise InvalidMutation("Historical message basis changed during reconstruction")
+        if (
+            autonomy_policy is not None
+            and await load_model_autonomy_policy(
+                self._policies, subject, release, require_active=False
+            )
+            != autonomy_policy
+        ):
+            raise InvalidMutation("Historical autonomy policy changed during reconstruction")
         for reference, artifact, value in zip(
             request.input_references, artifacts, sources, strict=True
         ):

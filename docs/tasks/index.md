@@ -2,6 +2,8 @@
 
 ## 当前：M3 S5 真实验收
 
+最新修复见[可信治理上下文与风险优先级记录](GridCrew_M3_S5_可信治理上下文与风险优先级修复记录_20261031.md)及[机器证据](evidence/m3_trusted_governance_repair_20261031.json)：可信治理修复及两项旧回归遗漏已落入源码a5ae93e8；原Prompt／候选／240 Goal／Oracle／SQL、14个binding和正式评分保持。真实树124项治理、83项目录／监控、11文件类型和13文件Ruff检查通过；扩大扫描3109通过／5失败后停止，局部修复已复验，完整S7回归仍未通过。API及三Worker均已停止，尚未重启或真实复验S10。下一步固定新runtime并先验S10／S09／N04，再用新Suite／新Run完整评测；旧Run14da的175项pending不恢复，S5尚未完成。
+
 最新实际检查点见[f64采用、先验与启动记录](GridCrew_M3_S5_f64实际采用与先验及启动检查点_20261031.md)及[机器证据](evidence/m3_f64_actual_adoption_20261031.json)。N04真实沙箱63.54秒完成，文件事实和交付关联已核，不计720。首个File13正式Run虽已登记180项，但实际5 ACK后发现S10首次request_input与冻结refuse不符，派发器已精确停止，175项保留pending，不得继续旧批次凑数。两项人工等待经正式取消闭合，collector及本批两来源均已停止，原生RUNNING=0；尚无完整评分，S5未完成。接下来先修复并定向复验，再开完整批次。其余三组Run未创建；四候选／Dataset2、12份真实先验、240 Goal／4Suite均保留，旧0.432元unknown、Run49a／554 pending及失败原件保持。
 
 以下此前检查点按原文保留，描述各自当时状态。

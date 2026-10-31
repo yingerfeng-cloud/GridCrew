@@ -28,6 +28,7 @@ from gridcrew_contracts.model_sending import ModelAttemptClaim, ModelInputTokenC
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
 from gridcrew_domain import ActorType
+from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.model_budget import BudgetGrant
 from gridcrew_persistence.model_call_models import ModelCall, ModelCallAttempt
 from gridcrew_persistence.model_send_preparation import SqlModelSendPreparer
@@ -38,11 +39,14 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_model_messages import MessageFixture
 from tests.fixtures.m3_task_input_revisions import InputRevisionFixture
+from tests.fixtures.m3_trusted_governance import pin_autonomy
 
 
 class Harness:
     def __init__(self, mode: str = "valid", *, usage_based: bool = False) -> None:
         self.mode, self.messages = mode, MessageFixture()
+        pin_autonomy(self.messages)
+        self.messages.rebind()
         self.request = self.messages.request
         self.events: list[str] = []
         self.depth = 0
@@ -167,13 +171,19 @@ class Harness:
             raise AuthorizationDenied("runtime/egress/target proof denied")
         return self.grant
 
-    async def get_object(self, *_: object) -> SimpleNamespace:
-        self.events.append("prompt_read")
+    async def get_object(self, _subject: object, kind: object, *_: object) -> SimpleNamespace:
+        if kind == "prompt":
+            self.events.append("prompt_read")
         if self.mode == "prompt_denied":
             raise AuthorizationDenied("prompt read denied")
         return SimpleNamespace(status="disabled" if self.mode == "prompt_disabled" else "active")
 
-    async def get_version(self, *_: object) -> RuntimePolicyVersionRecord:
+    async def get_version(
+        self, _subject: object, kind: object, *_: object
+    ) -> RuntimePolicyVersionRecord:
+        if kind == "autonomy_policy":
+            assert self.messages.autonomy_policy is not None
+            return self.messages.autonomy_policy
         return self.messages.prompt
 
     async def download(self, _subject: object, identity: object, _version: int) -> ArtifactDownload:
@@ -308,6 +318,7 @@ async def test_accepted_revision_values_reach_private_send_and_exact_message_cou
     assert facts is not None
     f = Harness()
     f.messages = source.d.m
+    f.messages.autonomy_policy = source.d.policy
     f.request = ModelCallRequest(
         **source.inputs.model_dump(),
         call_key=model_call_key(source.inputs),
@@ -409,3 +420,42 @@ async def test_actual_claim_target_or_release_drift_fails_before_count_or_creden
     with pytest.raises(InvalidMutation):
         await f.preparer.prepare(f.request, claim)
     assert "local_count" not in f.events
+
+
+@pytest.mark.parametrize("change", ["disabled", "replaced"])
+async def test_autonomy_is_rechecked_after_send_artifact_io(
+    monkeypatch: pytest.MonkeyPatch,
+    change: str,
+) -> None:
+    f = Harness()
+    download = f.download
+    changed = False
+
+    async def read(*args: Any) -> ArtifactDownload:
+        nonlocal changed
+        result = await download(*args)
+        changed = True
+        if change == "replaced":
+            assert f.messages.autonomy_policy is not None
+            p = f.messages.autonomy_policy.snapshot
+            p = p.model_copy(
+                update={"definition": p.definition.model_copy(update={"name": "replaced"})}
+            )
+            f.messages.autonomy_policy = RuntimePolicyVersionRecord(
+                p, payload_checksum(p.model_dump(mode="json"))
+            )
+        return result
+
+    async def parent(_subject: object, kind: object, *_: object) -> SimpleNamespace:
+        return SimpleNamespace(
+            status="disabled"
+            if changed and kind == "autonomy_policy" and change == "disabled"
+            else "active"
+        )
+
+    monkeypatch.setattr(f, "download", read)
+    monkeypatch.setattr(f, "get_object", parent)
+    with pytest.raises(InvalidMutation, match="autonomy policy"):
+        await f.preparer.prepare(f.request, f.claim)
+    assert "local_count" not in f.events and "credential_reference" not in f.events
+    assert f.call.state == "claimed" and f.attempt.sent_at is None

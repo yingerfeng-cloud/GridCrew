@@ -14,10 +14,11 @@ from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
 from gridcrew_application.artifacts import ArtifactService
 from gridcrew_application.model_invocation import JournaledModelGateway
 from gridcrew_application.model_sending import JournaledModelSender
-from gridcrew_application.runtime_policies import RuntimePolicyService
+from gridcrew_application.runtime_policies import RuntimePolicyService, RuntimePolicyVersionRecord
 from gridcrew_config.model_gateway import ModelGatewaySettings
 from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
+from gridcrew_domain.assembly import AssetKind
 from gridcrew_model_gateway.http_transport import HttpModelTransport
 from gridcrew_persistence.model_calls import SqlModelCallJournal
 from gridcrew_persistence.model_invocation import SqlModelInvocationStore
@@ -33,6 +34,7 @@ from tests.fixtures.m3_model_failover import FailoverFixture
 class RepairFixture(FailoverFixture):
     def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
         super().__init__(monkeypatch)
+        self.d.m.autonomy_policy = self.d.policy
         self.primary_status = 200
         self.initial_text = '{"not_an_agent_decision":true}'
         self.repaired_text: str | None = None
@@ -77,7 +79,7 @@ class RepairFixture(FailoverFixture):
                 RuntimePolicyService,
                 SimpleNamespace(
                     get_object=AsyncMock(return_value=SimpleNamespace(status="active")),
-                    get_version=AsyncMock(return_value=self.d.m.prompt),
+                    get_version=AsyncMock(side_effect=self.policy_version),
                 ),
             ),
             self.inventory,
@@ -106,6 +108,14 @@ class RepairFixture(FailoverFixture):
         )
         self.gateway = JournaledModelGateway(self.store, self.sender)
         self.runtime = BoundedCognitiveRuntime(self.gateway, self.producer, repairs=self.gateway)
+
+    async def policy_version(
+        self, _subject: object, kind: AssetKind, *_: object
+    ) -> RuntimePolicyVersionRecord:
+        if kind == AssetKind.AUTONOMY_POLICY:
+            assert self.d.m.autonomy_policy is not None
+            return self.d.m.autonomy_policy
+        return self.d.m.prompt
 
     @asynccontextmanager
     async def begin(self):  # type: ignore[no-untyped-def]

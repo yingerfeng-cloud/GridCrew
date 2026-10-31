@@ -16,6 +16,7 @@ from gridcrew_application.model_messages import (
     ModelMessageComposer,
     ModelMessageInputEstimator,
     ModelMessageTokenCounter,
+    load_model_autonomy_policy,
 )
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
@@ -384,6 +385,7 @@ class SqlModelCallPreparer:
         prompt = await self._policies.get_version(
             subject, AssetKind.PROMPT, ref.object_id, ref.version
         )
+        autonomy_policy = await load_model_autonomy_policy(self._policies, subject, snapshot)
         sources = []
         approved_case_input: ApprovedModelPayload | None = None
         for reference in inputs.input_references:
@@ -409,9 +411,16 @@ class SqlModelCallPreparer:
                 session, inputs, approved_case_input, revisions
             )
         selected_composer = composer if composer is not None else self._composer
+        if await load_model_autonomy_policy(self._policies, subject, snapshot) != autonomy_policy:
+            raise InvalidMutation("Model autonomy policy changed during preparation")
         if approved_case_input is None:
             return selected_composer.compose(
-                inputs, snapshot, prompt, tuple(sources), revisions=revisions
+                inputs,
+                snapshot,
+                prompt,
+                tuple(sources),
+                revisions=revisions,
+                autonomy_policy=autonomy_policy,
             )
         return selected_composer.compose(
             inputs,
@@ -420,6 +429,7 @@ class SqlModelCallPreparer:
             tuple(sources),
             revisions=revisions,
             approved_case_input=approved_case_input,
+            autonomy_policy=autonomy_policy,
         )
 
 

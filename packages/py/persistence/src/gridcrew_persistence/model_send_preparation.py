@@ -11,6 +11,7 @@ from gridcrew_application.model_messages import (
     ModelMessageComposer,
     ModelMessageInputEstimator,
     ModelMessageTokenCounter,
+    load_model_autonomy_policy,
 )
 from gridcrew_application.model_repairs import repair_messages
 from gridcrew_application.runtime_policies import RuntimePolicyService
@@ -184,6 +185,7 @@ class SqlModelSendPreparer:
             prompt = await self._policies.get_version(
                 subject, AssetKind.PROMPT, ref.object_id, ref.version
             )
+            autonomy_policy = await load_model_autonomy_policy(self._policies, subject, snapshot)
             sources = []
             approved_case_input: ApprovedModelPayload | None = None
             for reference in request.input_references:
@@ -211,9 +213,19 @@ class SqlModelSendPreparer:
                     session, request, approved_case_input, revisions
                 )
             selected_composer = composer if composer is not None else self._composer
+            if (
+                await load_model_autonomy_policy(self._policies, subject, snapshot)
+                != autonomy_policy
+            ):
+                raise InvalidMutation("Model autonomy policy changed during send preparation")
             if approved_case_input is None:
                 messages = selected_composer.compose(
-                    request, snapshot, prompt, tuple(sources), revisions=revisions
+                    request,
+                    snapshot,
+                    prompt,
+                    tuple(sources),
+                    revisions=revisions,
+                    autonomy_policy=autonomy_policy,
                 )
             else:
                 messages = selected_composer.compose(
@@ -223,6 +235,7 @@ class SqlModelSendPreparer:
                     tuple(sources),
                     revisions=revisions,
                     approved_case_input=approved_case_input,
+                    autonomy_policy=autonomy_policy,
                 )
             if self._repairs is not None:
                 repair = await self._repairs.read(session, request, grant, claim)

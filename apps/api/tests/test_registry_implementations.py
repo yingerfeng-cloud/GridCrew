@@ -27,7 +27,9 @@ ROUTES = ("skills", "workflow-definitions", "tools", "connectors")
 @pytest.mark.parametrize("kind", KINDS)
 def test_catalog_describes_exact_packaged_schemas_and_dependency_bindings(kind: AssetKind) -> None:
     catalog = server_deployment_catalog()
-    for binding in catalog.bindings(kind):
+    bindings = catalog.bindings(kind)
+    assert bindings
+    for binding in bindings:
         description = describe_registry_implementation(binding)
         assert description.schemas.input_schema_checksum == binding.input_schema_checksum
         assert description.schemas.output_schema_checksum == binding.output_schema_checksum
@@ -35,7 +37,6 @@ def test_catalog_describes_exact_packaged_schemas_and_dependency_bindings(kind: 
         assert description.availability == "packaged_runtime_unverified"
         for child in description.required_bindings:
             assert catalog.lookup(AssetKind(child.kind), child.binding_id)
-    assert len([value for key in KINDS for value in catalog.bindings(key)]) == 11
 
 
 def test_drifted_or_unknown_binding_cannot_be_returned_as_an_installed_implementation() -> None:

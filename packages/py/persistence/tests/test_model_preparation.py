@@ -37,6 +37,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from test_sql_model_targets import Fixture as TargetFixture
 
 from tests.fixtures.m3_model_messages import MessageFixture
+from tests.fixtures.m3_trusted_governance import pin_autonomy
 
 
 class Transaction:
@@ -60,6 +61,8 @@ class Transaction:
 class Harness(TargetFixture):
     def __init__(self, mode: str = "valid", *, usage_based: bool = False) -> None:
         self.mode, self.m = mode, MessageFixture()
+        pin_autonomy(self.m)
+        self.m.rebind()
         self.semantic = ModelCallInputs.model_validate(
             self.m.request.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
         )
@@ -197,7 +200,12 @@ class Harness(TargetFixture):
     async def get_object(self, *_: object) -> SimpleNamespace:
         return SimpleNamespace(status="disabled" if self.mode == "prompt_disabled" else "active")
 
-    async def get_version(self, *_: object) -> RuntimePolicyVersionRecord:
+    async def get_version(
+        self, _subject: object, kind: object, *_: object
+    ) -> RuntimePolicyVersionRecord:
+        if kind == "autonomy_policy":
+            assert self.m.autonomy_policy is not None
+            return self.m.autonomy_policy
         return self.m.prompt
 
     async def download(self, _subject: object, identity: UUID, _version: int) -> ArtifactDownload:
@@ -263,6 +271,44 @@ class Harness(TargetFixture):
         if self.mode == "bad_reservation_state":
             return ReservationFact(r.id, operation_id, amount, "settled", None)
         return ReservationFact(r.id, operation_id, amount, r.state, r.sent_at)
+
+
+@pytest.mark.parametrize("change", ["disabled", "replaced"])
+async def test_autonomy_is_rechecked_after_artifact_io(
+    monkeypatch: pytest.MonkeyPatch,
+    change: str,
+) -> None:
+    f = Harness()
+    download = f.download
+    changed = False
+
+    async def read(*args: Any) -> ArtifactDownload:
+        nonlocal changed
+        result = await download(*args)
+        changed = True
+        if change == "replaced":
+            assert f.m.autonomy_policy is not None
+            p = f.m.autonomy_policy.snapshot
+            p = p.model_copy(
+                update={"definition": p.definition.model_copy(update={"name": "replaced"})}
+            )
+            f.m.autonomy_policy = RuntimePolicyVersionRecord(
+                p, payload_checksum(p.model_dump(mode="json"))
+            )
+        return result
+
+    async def parent(_subject: object, kind: object, *_: object) -> SimpleNamespace:
+        return SimpleNamespace(
+            status="disabled"
+            if changed and kind == "autonomy_policy" and change == "disabled"
+            else "active"
+        )
+
+    monkeypatch.setattr(f, "download", read)
+    monkeypatch.setattr(f, "get_object", parent)
+    with pytest.raises(InvalidMutation, match="autonomy policy"):
+        await f.preparer.prepare(f.semantic)
+    assert "count" not in f.events and f.operation is None and f.reservation is None
 
 
 async def test_semantic_inputs_receive_real_allocated_reservation_and_immutable_quote_pins() -> (

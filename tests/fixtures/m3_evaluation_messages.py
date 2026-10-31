@@ -194,6 +194,29 @@ class EvaluationMessageFixture(EvaluationDecisionFixture):
         f.prompt_hook = None
 
         async def prompt(subject, kind, identity, number):  # type: ignore[no-untyped-def]
+            if kind == AssetKind.AUTONOMY_POLICY:
+                policy = m.autonomy_policy
+                assert policy is not None
+                assert (identity, number) == (policy.snapshot.object_id, policy.snapshot.version)
+                p = policy.snapshot
+                await require_current_actions(
+                    f.reader_authorization,
+                    subject,
+                    (
+                        (
+                            AuthorizationRequest(
+                                Action.AUTONOMY_POLICY_READ.value,
+                                "autonomy_policy",
+                                p.object_id,
+                                ResourceScope(
+                                    p.scope.tenant_id, p.scope.organization_id, p.scope.workspace_id
+                                ),
+                            ),
+                            ResourceAttributes(),
+                        ),
+                    ),
+                )
+                return policy
             assert kind == AssetKind.PROMPT and (identity, number) == (
                 f.prompt.snapshot.object_id,
                 f.prompt.snapshot.version,
@@ -260,6 +283,7 @@ class EvaluationMessageFixture(EvaluationDecisionFixture):
                 "artifact:read",
                 "artifact:download",
                 "prompt_template:read",
+                "autonomy_policy:read",
                 "approval:read",
             )
             if a not in self.denied

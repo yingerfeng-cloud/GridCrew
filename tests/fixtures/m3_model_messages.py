@@ -31,6 +31,8 @@ class SoftwareAnswer(FrozenContract):
 
 
 class MessageFixture:
+    autonomy_policy: RuntimePolicyVersionRecord | None = None
+
     def __init__(self, role: str = "file_verify", *, automatic_seconds: int = 60) -> None:
         self.automatic_seconds = automatic_seconds
         self.role = next(item for item in platform_position_templates() if item.key == role)
@@ -114,4 +116,10 @@ class MessageFixture:
         )
 
     def compose(self) -> bytes:
-        return self.composer.compose(self.request, self.release, self.prompt, self.sources)
+        return self.composer.compose(
+            self.request,
+            self.release,
+            self.prompt,
+            self.sources,
+            autonomy_policy=self.autonomy_policy,
+        )
