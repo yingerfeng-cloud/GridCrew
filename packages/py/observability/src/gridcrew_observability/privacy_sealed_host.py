@@ -36,6 +36,7 @@ from opentelemetry.sdk.version import __version__ as SDK_VERSION
 
 from gridcrew_observability import metric_privacy, privacy
 from gridcrew_observability.privacy_native_http import replay_native_http
+from gridcrew_observability.privacy_public_health import response_proof
 
 NativeRecord = tuple[str, Mapping[str, Any], bytes]
 MAX_RECORDS = 65536
@@ -887,6 +888,8 @@ def _http(records: Sequence[NativeRecord], report: _Report) -> None:
         "http_response_eof_sent",
         "http_authorization_observation",
         "http_original_authorizations",
+        "http_public_fixed_response",
+        "http_public_response_headers",
         "http_exchange_end",
     }
     for kind, row, raw in records:
@@ -1085,9 +1088,15 @@ def _http(records: Sequence[NativeRecord], report: _Report) -> None:
             observations = [
                 row for kind, row, _ in selected if kind == "http_authorization_observation"
             ]
-            if len(auth) != 1 or len(observations) != 1:
+            public = [
+                (row, raw) for kind, row, raw in selected if kind == "http_public_fixed_response"
+            ]
+            public_headers = [
+                (row, raw) for kind, row, raw in selected if kind == "http_public_response_headers"
+            ]
+            if len(observations) != 1:
                 report.gaps.add("http_original_authorization_source_missing")
-            else:
+            elif len(auth) == 1 and not public and not public_headers:
                 meta, raw = auth[0]
                 observation = observations[0]
                 try:
@@ -1114,6 +1123,49 @@ def _http(records: Sequence[NativeRecord], report: _Report) -> None:
                     )
                 except (TypeError, ValueError, UnicodeError, RecursionError):
                     report.gaps.add("http_original_authorization_bytes_differ")
+            elif not auth and len(public) == 1:
+                try:
+                    observation = observations[0]
+                    if (
+                        type(observation.get("check_count")) is not int
+                        or observation["check_count"] != 0
+                        or observation.get("envelope_available") is not False
+                        or observation.get("unavailable_codes") != []
+                    ):
+                        raise ValueError("Actual zero-check observer source required")
+                    if len(public_headers) != 1:
+                        raise ValueError("Complete original public response headers required")
+                    header_meta, header_raw = public_headers[0]
+                    if header_meta != {
+                        **{key: opening[key] for key in binding_keys},
+                        "exchange_id": exchange,
+                        "run_id": opening["run_id"],
+                        "route": route,
+                        "status": response.get("status"),
+                        "checksum": _sha(header_raw),
+                        "bytes": len(header_raw),
+                    }:
+                        raise ValueError("Actual public response header original differs")
+                    proof = response_proof(
+                        route, response.get("status"), b"".join(body), header_raw
+                    )
+                    meta, raw = public[0]
+                    if raw != b"" or meta != {
+                        **{key: opening[key] for key in binding_keys},
+                        "exchange_id": exchange,
+                        "run_id": opening["run_id"],
+                        **proof,
+                    }:
+                        raise ValueError("Independent fixed public response original differs")
+                    report.member(
+                        "read_exports",
+                        {**identity, "exchange_id": exchange, "kind": "public_fixed_response"},
+                        _json(proof),
+                    )
+                except (TypeError, ValueError, KeyError, UnicodeError, RecursionError):
+                    report.gaps.add("http_public_fixed_response_original_differs")
+            else:
+                report.gaps.add("http_original_authorization_source_missing")
             report.member(
                 "read_exports",
                 {**identity, "exchange_id": exchange, "kind": "response_body", "route": route},

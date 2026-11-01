@@ -9,6 +9,7 @@ import json
 from typing import Any
 
 from gridcrew_observability.privacy_http import MAX_INVENTORY_BYTES, MAX_ROUTES
+from gridcrew_observability.privacy_public_health import route_descriptor
 
 
 def _raw(value: Any) -> bytes:
@@ -77,6 +78,9 @@ def route_inventory(app: Any) -> tuple[dict[str, Any], dict[int, list[dict[str, 
                     else None,
                 }
             )
+            public = route_descriptor(route, operations[-1])
+            if public is not None:
+                operations[-1]["public_fixed_response"] = public
         row = {
             "ordinal": number,
             "path": path,

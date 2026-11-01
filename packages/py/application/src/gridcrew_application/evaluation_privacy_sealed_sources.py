@@ -519,17 +519,7 @@ async def archive_sealed_runtime(
     binding = runtime_binding(record)
     # The concrete Worker guard returns no bool/JSON and exposes its original
     # typed receipt only after real native reads, before this archive operation.
-    if (
-        type(native_business_closure) is not NativeBusinessClosure
-        or native_business_closure._issuer is not _NATIVE_ISSUER
-        or (
-            getattr(native_business_closure, "run_id", None),
-            getattr(native_business_closure, "run_checksum", None),
-            getattr(native_business_closure, "source_plan_checksum", None),
-        )
-        != (record.snapshot.run_id, record.receipt.checksum, binding.source_plan_checksum)
-    ):
-        raise InvalidMutation("Sealed archive requires the actual original native business closure")
+    native_business_closure = validate_native_business_closure(record, native_business_closure)
     if not 2 <= len(originals) <= 65536:
         raise InvalidMutation("Bounded complete native source records required")
     rows: list[RuntimeNativeEvent] = []
@@ -742,6 +732,43 @@ class NativeBusinessClosure:
         raise TypeError("Native business closure is not a caller DTO")
 
 
+def validate_native_business_closure(
+    record: EvaluationRunReadRecord, value: object
+) -> NativeBusinessClosure:
+    """The same issuer/Run/180 proof is required before stopping or archiving.
+
+    A same-type shell or a modified receipt must never stop live business
+    processes merely because a later archive would reject it.
+    """
+    binding = runtime_binding(record)
+    if (
+        type(value) is not NativeBusinessClosure
+        or getattr(value, "_issuer", None) is not _NATIVE_ISSUER
+        or (
+            getattr(value, "run_id", None),
+            getattr(value, "run_checksum", None),
+            getattr(value, "source_plan_checksum", None),
+        )
+        != (record.snapshot.run_id, record.receipt.checksum, binding.source_plan_checksum)
+    ):
+        raise InvalidMutation("Actual original native business closure required")
+    checks = getattr(value, "native_case_checksums", None)
+    namespace = getattr(value, "namespace", None)
+    if (
+        not isinstance(checks, tuple)
+        or len(checks) != 180
+        or any(
+            not isinstance(check, str) or len(check) != 64 or set(check) - set("0123456789abcdef")
+            for check in checks
+        )
+        or not isinstance(namespace, str)
+        or not 1 <= len(namespace) <= 255
+        or any(ord(char) < 32 for char in namespace)
+    ):
+        raise InvalidMutation("Complete original 180 native reads and namespace required")
+    return value
+
+
 def _issue_native_business_closure(
     record: EvaluationRunReadRecord, namespace: str, checks: tuple[str, ...]
 ) -> NativeBusinessClosure:
@@ -753,6 +780,18 @@ def _issue_native_business_closure(
         plan.checksum,
         namespace,
         checks,
+    )
+
+
+def _has_verified_public_http_response(report: Any) -> bool:
+    return (
+        not report.unavailable_codes
+        and not report.violations
+        and any(
+            member.face == "read_exports"
+            and member.native_identity.get("kind") == "public_fixed_response"
+            for member in report.members
+        )
     )
 
 
@@ -938,7 +977,8 @@ class SealedPrivacySupplementReader:
         from gridcrew_application.policy import ResourceAttributes, evaluate
 
         http_auths = [event for event in events if event.kind == "http_original_authorizations"]
-        if not http_auths:
+        verified_public = _has_verified_public_http_response(report)
+        if not http_auths and not verified_public:
             host_gaps.add("original_http_authorization_ledger_unavailable")
         for event in http_auths:
             envelope = ModelAuthorizationEnvelope.model_validate_json(event.raw)

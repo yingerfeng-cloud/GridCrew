@@ -287,6 +287,32 @@ async def test_parent_roster_fences_native_outlet_omission_and_substitution(dama
     assert not x.store.artifacts and not x.store.evidence and not x.blobs.data
 
 
+@pytest.mark.parametrize("damage", ["shell", "issuer", "run_checksum", "checks", "namespace"])
+async def test_shared_native_closure_validation_rejects_before_any_effect(damage: str) -> None:
+    x = await prepare()
+    assert m.validate_native_business_closure(x.record, x.cap) is x.cap
+    if damage == "shell":
+        candidate = object.__new__(m.NativeBusinessClosure)
+        candidate.run_id = x.cap.run_id
+        candidate.source_plan_checksum = x.cap.source_plan_checksum
+    else:
+        candidate = x.cap
+        if damage == "issuer":
+            candidate._issuer = object()
+        elif damage == "run_checksum":
+            candidate.run_checksum = "f" * 64
+        elif damage == "checks":
+            candidate.native_case_checksums = ()
+        else:
+            candidate.namespace = ""
+    with pytest.raises(InvalidMutation, match="native"):
+        m.validate_native_business_closure(x.record, candidate)
+    x.cap = candidate
+    with pytest.raises(InvalidMutation, match="native"):
+        await encode(x)
+    assert not x.store.artifacts and not x.store.evidence and not x.blobs.data
+
+
 async def test_current_IAM_revocation_after_last_second_pass_page_is_fenced() -> None:
     x = await prepare()
     token = await encode(x)

@@ -16,6 +16,8 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
+from gridcrew_observability.privacy_public_health import MAX_BYTES, response_proof
+
 Sink = Callable[[str, dict[str, Any], bytes], None]
 InventoryReader = Callable[[Any], tuple[dict[str, Any], dict[int, list[dict[str, Any]]]]]
 MAX_ROUTES = 2048
@@ -312,6 +314,8 @@ class PrivacyHTTP:
             await self.app(scope, receive, send)
             return
         exchange = row["exchange_id"]
+        public_body: list[bytes] = []
+        public_headers: bytes | None = None
         correlations = [
             value for key, value in scope.get("headers", ()) if key.lower() == b"x-request-id"
         ]
@@ -340,6 +344,7 @@ class PrivacyHTTP:
             return message
 
         async def observed_send(message: dict[str, Any]) -> None:
+            nonlocal public_headers
             kind = message.get("type")
             resolved = self._resolve(scope, row)
             if kind == "http.response.start":
@@ -357,6 +362,19 @@ class PrivacyHTTP:
                 ):
                     row["suppress_body"] = True
                     row["gaps"].add("credential_response_body_excluded")
+                if (row.get("route") or {}).get("public_fixed_response") is not None and not row[
+                    "suppress_body"
+                ]:
+                    try:
+                        original = [
+                            [key.hex(), value.hex()] for key, value in message.get("headers", ())
+                        ]
+                        raw_headers = _raw(original)
+                        if len(raw_headers) > 16384:
+                            raise ValueError("Public response header bound")
+                        public_headers = raw_headers
+                    except (ValueError, TypeError, AttributeError):
+                        row["gaps"].add("public_response_headers_unavailable")
                 self._emit(
                     "http_response_start",
                     {
@@ -371,6 +389,11 @@ class PrivacyHTTP:
                 if not isinstance(raw, bytes):
                     row["gaps"].add("response_body_type_invalid")
                 else:
+                    if (row.get("route") or {}).get("public_fixed_response") is not None:
+                        if row["body_bytes"] + len(raw) <= MAX_BYTES:
+                            public_body.append(raw)
+                        else:
+                            row["gaps"].add("public_fixed_response_bound_reached")
                     start = row["body_bytes"]
                     row["body_bytes"] += len(raw)
                     row["chunks"] += 1
@@ -448,8 +471,11 @@ class PrivacyHTTP:
         finally:
             if entered:
                 try:
-                    envelope = observer.envelope()
                     check_count = observer.check_count
+                    # The actual capture cannot construct an empty IAM envelope.
+                    # A zero-check health response uses separate source proof;
+                    # it must not call envelope() and manufacture an IAM gap.
+                    envelope = observer.envelope() if check_count else None
                     unavailable_codes = sorted(observer.unavailable_codes)
                     if (
                         type(check_count) is not int
@@ -474,22 +500,57 @@ class PrivacyHTTP:
                     if unavailable_codes:
                         row["gaps"].add("authorization_observation_incomplete")
                     if envelope is None:
-                        raise ValueError("actual authorization envelope unavailable")
-                    document = envelope.model_dump(mode="json")
-                    raw = _raw(document)
-                    if len(raw) > MAX_AUTH_BYTES or len(document.get("checks", ())) != check_count:
-                        raise ValueError("bounded actual authorization observer required")
-                    if not self._emit(
-                        "http_original_authorizations",
-                        {
-                            "exchange_id": exchange,
-                            "run_id": row["run_id"],
-                            "checksum": _sha(raw),
-                            "bytes": len(raw),
-                        },
-                        raw,
-                    ):
-                        row["gaps"].add("authorization_original_not_archived")
+                        if (
+                            check_count != 0
+                            or unavailable_codes
+                            or row["gaps"]
+                            or error is not None
+                        ):
+                            raise ValueError("actual authorization envelope unavailable")
+                        if public_headers is None:
+                            raise ValueError("Original public response headers unavailable")
+                        if not self._emit(
+                            "http_public_response_headers",
+                            {
+                                "exchange_id": exchange,
+                                "run_id": row["run_id"],
+                                "route": row["route"],
+                                "status": row["status"],
+                                "checksum": _sha(public_headers),
+                                "bytes": len(public_headers),
+                            },
+                            public_headers,
+                        ):
+                            raise ValueError("Durable public response headers required")
+                        proof = response_proof(
+                            row["route"], row["status"], b"".join(public_body), public_headers
+                        )
+                        if not row["body_eof_sent"] or proof["body_bytes"] != row["archived_bytes"]:
+                            raise ValueError("Complete fixed public response original required")
+                        if not self._emit(
+                            "http_public_fixed_response",
+                            {"exchange_id": exchange, "run_id": row["run_id"], **proof},
+                        ):
+                            row["gaps"].add("public_fixed_response_original_unavailable")
+                    else:
+                        document = envelope.model_dump(mode="json")
+                        raw = _raw(document)
+                        if (
+                            len(raw) > MAX_AUTH_BYTES
+                            or len(document.get("checks", ())) != check_count
+                        ):
+                            raise ValueError("bounded actual authorization observer required")
+                        if not self._emit(
+                            "http_original_authorizations",
+                            {
+                                "exchange_id": exchange,
+                                "run_id": row["run_id"],
+                                "checksum": _sha(raw),
+                                "bytes": len(raw),
+                            },
+                            raw,
+                        ):
+                            row["gaps"].add("authorization_original_not_archived")
                 except Exception:
                     row["gaps"].add("authorization_original_unavailable")
                 try:

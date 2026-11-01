@@ -64,6 +64,84 @@ def _activity_checksum(event: Any) -> str | None:
     )
 
 
+def _fixed_bucket_health_probe(
+    start: Any, end: Any, inventories: dict[str, list[Any]], stream_events: Sequence[Any]
+) -> bool:
+    """Retain an objectless SDK liveness check without inventing a business Task.
+
+    The actual parent/epoch and complete SDK pairs are verified independently.
+    Only a successful empty HEAD of the exact independently inventoried bucket
+    qualifies; object reads, lists, writes and failed/unknown calls do not.
+    """
+    if end is None or stream_events:
+        return False
+    owner = (start.producer_instance_id, start.epoch_id)
+    if owner != (end.producer_instance_id, end.epoch_id):
+        return False
+    empty = _digest(b"")
+    for event in (start, end):
+        p = event.payload
+        if (
+            event.purpose != "business"
+            or p.get("phase") != "business"
+            or p.get("operation") != "head_bucket"
+            or any(
+                p.get(key) is not None
+                for key in (
+                    "task_id",
+                    "namespace",
+                    "workflow_id",
+                    "run_id",
+                    "activity_id",
+                    "activity_attempt",
+                    "m1_operation_id",
+                    "activity_authorization_checksum",
+                )
+            )
+        ):
+            return False
+    p, q = start.payload, end.payload
+    if (
+        p.get("physical_operation_id") != q.get("physical_operation_id")
+        or start.raw != b""
+        or end.raw != b""
+        or type(p.get("request_body_size")) is not int
+        or p["request_body_size"] != 0
+        or p.get("request_body_sha256") != empty
+        or q.get("outcome") != "response"
+        or q.get("error_type") is not None
+    ):
+        return False
+    buckets = []
+    for phase in ("opening", "closing"):
+        pages = inventories[phase]
+        values = {event.payload.get("bucket") for event in pages}
+        if not pages or len(values) != 1 or None in values:
+            return False
+        buckets.append(next(iter(values)))
+    if not isinstance(buckets[0], str) or buckets[0] != buckets[1]:
+        return False
+    from gridcrew_contracts.json_values import decode_json
+
+    try:
+        request = decode_json(str(p.get("request_json")).encode(), max_bytes=4096)
+        response = decode_json(str(q.get("response_json")).encode(), max_bytes=16384)
+        if request != {"Bucket": buckets[0]} or not isinstance(response, dict):
+            return False
+        if set(response) - {"ResponseMetadata", "BucketRegion", "AccessPointAlias"}:
+            return False
+        metadata = response.get("ResponseMetadata")
+        return (
+            isinstance(metadata, dict)
+            and not set(metadata)
+            - {"RequestId", "HostId", "HTTPStatusCode", "HTTPHeaders", "RetryAttempts"}
+            and type(metadata.get("HTTPStatusCode")) is int
+            and metadata["HTTPStatusCode"] == 200
+        )
+    except (ValueError, TypeError):
+        return False
+
+
 async def compile_operation_windows(
     subject: AuthorizationSubject,
     binding: PrivacyCaseBinding,
@@ -147,7 +225,16 @@ async def compile_operation_windows(
         gaps.add("native_sdk_start_end_inventory_differs")
     # Inventory every business operation before selecting this case. An unowned
     # request remains a gap for all cases; it is never silently filtered out.
-    for event in (*starts.values(), *sdk_starts.values()):
+    for event in starts.values():
+        if event.purpose != "business":
+            gaps.add("business_ledger_contains_unexpected_proof_phase")
+        if _uuid(event.payload.get("task_id")) not in all_task_ids:
+            gaps.add("business_operation_original_task_unavailable")
+    for identity, event in sdk_starts.items():
+        if _fixed_bucket_health_probe(
+            event, sdk_ends.get(identity), inventories, streams.get(identity, ())
+        ):
+            continue
         if event.purpose != "business":
             gaps.add("business_ledger_contains_unexpected_proof_phase")
         if _uuid(event.payload.get("task_id")) not in all_task_ids:

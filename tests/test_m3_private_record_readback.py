@@ -26,6 +26,7 @@ from gridcrew_config import Settings
 from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
 from gridcrew_object_store import S3ObjectStore
 from gridcrew_object_store.privacy_observation import NativeS3Observation
+from gridcrew_object_store.s3 import ObjectStoreProbe
 from pydantic import SecretStr
 
 from tests import test_m3_private_runtime_authority as authority_tests
@@ -55,6 +56,9 @@ class Sink:
 class SDKMemoryPort:
     def __init__(self, original: Any) -> None:
         self.original = original
+
+    def head_bucket(self, **values: Any) -> dict[str, Any]:
+        return {"ResponseMetadata": {"HTTPStatusCode": 200}}
 
     def put_object(self, **values: Any) -> dict[str, Any]:
         self.original.put_bytes(
@@ -252,3 +256,83 @@ async def test_write_readback_cannot_borrow_a_put_from_another_native_activity(
     _objects, accesses = await decode(x, tuple(changed))
     assert "private_read_original_actor_unavailable" in accesses.unavailable_codes
     assert not any(a.private_readback_operation_id is not None for a in accesses.operations)
+
+
+async def captured_health_probe(
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[Any, tuple[SealedNativeEvent, ...], tuple[SealedNativeEvent, ...]]:
+    x, original = await prepare(monkeypatch)
+    sink = Sink()
+    observer = NativeS3Observation(sink, lambda: {"phase": "business"})
+    store = S3ObjectStore(
+        Settings(
+            database_url=SecretStr("postgresql+asyncpg://offline:offline@localhost/offline"),
+            s3_access_key=SecretStr("synthetic"),
+            s3_secret_key=SecretStr("synthetic"),
+        ),
+        client=cast(Any, SDKMemoryPort(x.f.blobs)),
+        privacy_observer=observer,
+    )
+    assert ObjectStoreProbe(store).check().available
+    probes = tuple(replace(row, archives=(x.window.opening,)) for row in sink.rows)
+    assert [row.kind for row in probes] == ["object_sdk_start", "object_sdk_end"]
+    assert all(row.payload.get("task_id") is None for row in probes)
+    return x, original, probes
+
+
+async def test_actual_object_store_health_probe_has_no_fictitious_task_or_object_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x, original, probes = await captured_health_probe(monkeypatch)
+    # Real SDK/Probe/operation decoder; its network, SQL and native ports are memory fixtures.
+    baseline = await decode(x, original)
+    objects, accesses = await decode(x, (*original, *probes))
+    assert not objects.unavailable_codes and not accesses.unavailable_codes
+    assert not objects.violations and not accesses.violations
+    assert objects.allocations == baseline[0].allocations
+    assert accesses.operations == baseline[1].operations
+    assert objects.native_operation_ids == baseline[0].native_operation_ids
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "foreign_bucket",
+        "object_read",
+        "create_bucket",
+        "nonempty_body",
+        "different_epoch",
+        "failed_response",
+        "extra_response_data",
+        "partial_activity",
+    ],
+)
+async def test_unowned_data_or_unknown_sdk_operation_cannot_borrow_health_classification(
+    monkeypatch: pytest.MonkeyPatch,
+    damage: str,
+) -> None:
+    x, original, probes = await captured_health_probe(monkeypatch)
+    changed = []
+    for event in probes:
+        p = dict(event.payload)
+        raw = event.raw
+        if damage == "foreign_bucket" and event.kind == "object_sdk_start":
+            p["request_json"] = '{"Bucket":"foreign-bucket"}'
+        elif damage in {"object_read", "create_bucket"}:
+            p["operation"] = "get_object" if damage == "object_read" else "create_bucket"
+        elif damage == "nonempty_body" and event.kind == "object_sdk_start":
+            raw = b"unknown private body"
+            p["request_body_size"] = len(raw)
+            p["request_body_sha256"] = hashlib.sha256(raw).hexdigest()
+        elif damage == "different_epoch" and event.kind == "object_sdk_end":
+            event = replace(event, epoch_id=uuid4())
+        elif damage == "failed_response" and event.kind == "object_sdk_end":
+            p["outcome"] = "failed_or_unknown"
+        elif damage == "extra_response_data" and event.kind == "object_sdk_end":
+            p["response_json"] = '{"ResponseMetadata":{"HTTPStatusCode":200},"private":"data"}'
+        elif damage == "partial_activity":
+            p["activity_id"] = "not-an-infrastructure-probe"
+        changed.append(replace(event, payload=p, raw=raw))
+    objects, accesses = await decode(x, (*original, *changed))
+    assert "business_operation_original_task_unavailable" in objects.unavailable_codes
+    assert "business_operation_original_task_unavailable" in accesses.unavailable_codes
