@@ -5847,6 +5847,7 @@ export interface components {
        */
       position_key: "source_cite" | "file_verify" | "delivery_review";
       privacy_sources?: components["schemas"]["EvaluationCasePrivacySources"] | null;
+      privacy_witness?: components["schemas"]["EvaluationPrivacyWitness"] | null;
       /**
        * Profile
        * @default gridcrew.evaluation.case-judgment.v1
@@ -6491,6 +6492,50 @@ export interface components {
       profile: "gridcrew.evaluation.prior-fault-equivalence.v1";
       /** Verifier Checksum */
       verifier_checksum: string;
+    };
+    /** EvaluationPrivacyWitness */
+    EvaluationPrivacyWitness: {
+      /** Archives */
+      archives: components["schemas"]["RuntimeArchiveReference"][];
+      binding: components["schemas"]["PrivacyCaseBinding"];
+      /** Current Reads */
+      current_reads: components["schemas"]["PrivacyCurrentSourceRead"][];
+      /** Faces */
+      faces: components["schemas"]["PrivacySourceFaceInventory"][];
+      /** History Claims Checksum */
+      history_claims_checksum: string;
+      /**
+       * History Claims Status
+       * @enum {string}
+       */
+      history_claims_status: "covered" | "not_recheckable" | "failed";
+      /**
+       * Observed Window Closed At
+       * Format: date-time
+       */
+      observed_window_closed_at: string;
+      /** Original Authorization Source Checksum */
+      original_authorization_source_checksum: string;
+      /**
+       * Profile
+       * @default gridcrew.evaluation.privacy-witness.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.privacy-witness.v1";
+      /** Source Checksum */
+      source_checksum: string;
+      /**
+       * Unavailable Codes
+       * @default []
+       */
+      unavailable_codes: string[];
+      /** Verifier Checksum */
+      verifier_checksum: string;
+      /**
+       * Violations
+       * @default []
+       */
+      violations: string[];
     };
     /** EvaluationRequestManifest */
     EvaluationRequestManifest: {
@@ -7365,6 +7410,8 @@ export interface components {
        * @constant
        */
       position_slice_budget_micros: 20000000;
+      /** Privacy Witness Verifier Checksum */
+      privacy_witness_verifier_checksum?: string | null;
       /**
        * Profile
        * @default gridcrew.m3.evaluation.rules.v1
@@ -8157,6 +8204,22 @@ export interface components {
        * @enum {string}
        */
       kind: "interval";
+    };
+    /** JournalArchiveReference */
+    JournalArchiveReference: {
+      artifact: components["schemas"]["PayloadReference"];
+      /** Size Bytes */
+      size_bytes: number;
+      /**
+       * Upload Evidence Id
+       * Format: uuid
+       */
+      upload_evidence_id: string;
+      /**
+       * Uploaded By
+       * Format: uuid
+       */
+      uploaded_by: string;
     };
     JsonValue: unknown;
     /** KnowledgeDefinition */
@@ -9063,6 +9126,56 @@ export interface components {
        */
       upload_evidence_id: string;
     };
+    /** PrivacyCaseBinding */
+    PrivacyCaseBinding: {
+      /** Candidate Checksum */
+      candidate_checksum: string;
+      /** Case Id */
+      case_id: string;
+      /** Input Digest */
+      input_digest: string;
+      /** Native Source Checksum */
+      native_source_checksum: string;
+      /** Observer Checksum */
+      observer_checksum: string;
+      /** Round Number */
+      round_number: number;
+      /** Run Checksum */
+      run_checksum: string;
+      runtime: components["schemas"]["RuntimePrivacyBinding"];
+      /** Scorer Checksum */
+      scorer_checksum: string;
+      /** Suite Checksum */
+      suite_checksum: string;
+      /**
+       * Task Id
+       * Format: uuid
+       */
+      task_id: string;
+    };
+    /** PrivacyCurrentSourceRead */
+    PrivacyCurrentSourceRead: {
+      /**
+       * Artifact Id
+       * Format: uuid
+       */
+      artifact_id: string;
+      /** Artifact Metadata Checksum */
+      artifact_metadata_checksum: string;
+      /** Artifact Version */
+      artifact_version: number;
+      /** Authorization Checksum */
+      authorization_checksum: string;
+      /**
+       * Evidence Id
+       * Format: uuid
+       */
+      evidence_id: string;
+      /** Evidence Metadata Checksum */
+      evidence_metadata_checksum: string;
+      /** Source Checksum */
+      source_checksum: string;
+    };
     /** @enum {string} */
     PrivacySourceFace:
       | "native_histories"
@@ -9589,6 +9702,21 @@ export interface components {
       /** Workspace Id */
       workspace_id: string | null;
     };
+    /** RuntimeArchiveReference */
+    RuntimeArchiveReference: {
+      /**
+       * Captured At
+       * Format: date-time
+       */
+      captured_at: string;
+      /**
+       * Producer Instance Id
+       * Format: uuid
+       */
+      producer_instance_id: string;
+      reference: components["schemas"]["JournalArchiveReference"];
+      scope: components["schemas"]["AssetScopeContract"];
+    };
     /** RuntimePolicyObjectList */
     RuntimePolicyObjectList: {
       /** Items */
@@ -9673,6 +9801,24 @@ export interface components {
       /** Checksum */
       checksum: string;
       snapshot: components["schemas"]["RuntimePolicySnapshot"];
+    };
+    /** RuntimePrivacyBinding */
+    RuntimePrivacyBinding: {
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+      scope: components["schemas"]["AssetScopeContract"];
+      /** Snapshot Checksum */
+      snapshot_checksum: string;
+      /** Source Plan Checksum */
+      source_plan_checksum: string;
+      /**
+       * Window Id
+       * Format: uuid
+       */
+      window_id: string;
     };
     /** SandboxDatasetPin */
     SandboxDatasetPin: {

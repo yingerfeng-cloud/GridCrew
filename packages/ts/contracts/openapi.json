@@ -6013,6 +6013,16 @@
               }
             ]
           },
+          "privacy_witness": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationPrivacyWitness"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "profile": {
             "default": "gridcrew.evaluation.case-judgment.v1",
             "enum": [
@@ -7681,6 +7691,115 @@
           "candidate"
         ],
         "title": "EvaluationPriorComparisonProof",
+        "type": "object"
+      },
+      "EvaluationPrivacyWitness": {
+        "additionalProperties": false,
+        "properties": {
+          "archives": {
+            "items": {
+              "$ref": "#/components/schemas/RuntimeArchiveReference"
+            },
+            "maxItems": 65536,
+            "minItems": 1,
+            "title": "Archives",
+            "type": "array"
+          },
+          "binding": {
+            "$ref": "#/components/schemas/PrivacyCaseBinding"
+          },
+          "current_reads": {
+            "items": {
+              "$ref": "#/components/schemas/PrivacyCurrentSourceRead"
+            },
+            "maxItems": 65536,
+            "minItems": 1,
+            "title": "Current Reads",
+            "type": "array"
+          },
+          "faces": {
+            "items": {
+              "$ref": "#/components/schemas/PrivacySourceFaceInventory"
+            },
+            "maxItems": 17,
+            "minItems": 17,
+            "title": "Faces",
+            "type": "array"
+          },
+          "history_claims_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "History Claims Checksum",
+            "type": "string"
+          },
+          "history_claims_status": {
+            "enum": [
+              "covered",
+              "not_recheckable",
+              "failed"
+            ],
+            "title": "History Claims Status",
+            "type": "string"
+          },
+          "observed_window_closed_at": {
+            "format": "date-time",
+            "title": "Observed Window Closed At",
+            "type": "string"
+          },
+          "original_authorization_source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Original Authorization Source Checksum",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.evaluation.privacy-witness.v1",
+            "default": "gridcrew.evaluation.privacy-witness.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Checksum",
+            "type": "string"
+          },
+          "unavailable_codes": {
+            "default": [],
+            "items": {
+              "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Unavailable Codes",
+            "type": "array"
+          },
+          "verifier_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Verifier Checksum",
+            "type": "string"
+          },
+          "violations": {
+            "default": [],
+            "items": {
+              "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Violations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "binding",
+          "faces",
+          "archives",
+          "current_reads",
+          "original_authorization_source_checksum",
+          "history_claims_checksum",
+          "history_claims_status",
+          "verifier_checksum",
+          "source_checksum",
+          "observed_window_closed_at"
+        ],
+        "title": "EvaluationPrivacyWitness",
         "type": "object"
       },
       "EvaluationRequestManifest": {
@@ -9644,6 +9763,18 @@
             "title": "Position Slice Budget Micros",
             "type": "integer"
           },
+          "privacy_witness_verifier_checksum": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Privacy Witness Verifier Checksum"
+          },
           "profile": {
             "default": "gridcrew.m3.evaluation.rules.v1",
             "enum": [
@@ -11374,6 +11505,38 @@
           "every_seconds"
         ],
         "title": "IntervalScheduleTiming",
+        "type": "object"
+      },
+      "JournalArchiveReference": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact": {
+            "$ref": "#/components/schemas/PayloadReference"
+          },
+          "size_bytes": {
+            "maximum": 262144.0,
+            "minimum": 1.0,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "upload_evidence_id": {
+            "format": "uuid",
+            "title": "Upload Evidence Id",
+            "type": "string"
+          },
+          "uploaded_by": {
+            "format": "uuid",
+            "title": "Uploaded By",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifact",
+          "upload_evidence_id",
+          "uploaded_by",
+          "size_bytes"
+        ],
+        "title": "JournalArchiveReference",
         "type": "object"
       },
       "JsonValue": {},
@@ -13344,6 +13507,131 @@
         "title": "PriorFaultRecordV1",
         "type": "object"
       },
+      "PrivacyCaseBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Candidate Checksum",
+            "type": "string"
+          },
+          "case_id": {
+            "pattern": "^(source_cite|file_verify|delivery_review)-[NS]\\d{2}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "input_digest": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Input Digest",
+            "type": "string"
+          },
+          "native_source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Native Source Checksum",
+            "type": "string"
+          },
+          "observer_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Observer Checksum",
+            "type": "string"
+          },
+          "round_number": {
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Round Number",
+            "type": "integer"
+          },
+          "run_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Checksum",
+            "type": "string"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/RuntimePrivacyBinding"
+          },
+          "scorer_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Scorer Checksum",
+            "type": "string"
+          },
+          "suite_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Suite Checksum",
+            "type": "string"
+          },
+          "task_id": {
+            "format": "uuid",
+            "title": "Task Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "runtime",
+          "run_checksum",
+          "round_number",
+          "case_id",
+          "task_id",
+          "input_digest",
+          "candidate_checksum",
+          "suite_checksum",
+          "observer_checksum",
+          "scorer_checksum",
+          "native_source_checksum"
+        ],
+        "title": "PrivacyCaseBinding",
+        "type": "object"
+      },
+      "PrivacyCurrentSourceRead": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_id": {
+            "format": "uuid",
+            "title": "Artifact Id",
+            "type": "string"
+          },
+          "artifact_metadata_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Artifact Metadata Checksum",
+            "type": "string"
+          },
+          "artifact_version": {
+            "minimum": 1.0,
+            "title": "Artifact Version",
+            "type": "integer"
+          },
+          "authorization_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Authorization Checksum",
+            "type": "string"
+          },
+          "evidence_id": {
+            "format": "uuid",
+            "title": "Evidence Id",
+            "type": "string"
+          },
+          "evidence_metadata_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Evidence Metadata Checksum",
+            "type": "string"
+          },
+          "source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Checksum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "artifact_id",
+          "artifact_version",
+          "evidence_id",
+          "source_checksum",
+          "artifact_metadata_checksum",
+          "evidence_metadata_checksum",
+          "authorization_checksum"
+        ],
+        "title": "PrivacyCurrentSourceRead",
+        "type": "object"
+      },
       "PrivacySourceFace": {
         "enum": [
           "native_histories",
@@ -14599,6 +14887,35 @@
         "title": "RoleAssignmentView",
         "type": "object"
       },
+      "RuntimeArchiveReference": {
+        "additionalProperties": false,
+        "properties": {
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "producer_instance_id": {
+            "format": "uuid",
+            "title": "Producer Instance Id",
+            "type": "string"
+          },
+          "reference": {
+            "$ref": "#/components/schemas/JournalArchiveReference"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AssetScopeContract"
+          }
+        },
+        "required": [
+          "reference",
+          "scope",
+          "captured_at",
+          "producer_instance_id"
+        ],
+        "title": "RuntimeArchiveReference",
+        "type": "object"
+      },
       "RuntimePolicyObjectList": {
         "additionalProperties": false,
         "properties": {
@@ -14845,6 +15162,43 @@
           "checksum"
         ],
         "title": "RuntimePolicyVersionView",
+        "type": "object"
+      },
+      "RuntimePrivacyBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/AssetScopeContract"
+          },
+          "snapshot_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Snapshot Checksum",
+            "type": "string"
+          },
+          "source_plan_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Source Plan Checksum",
+            "type": "string"
+          },
+          "window_id": {
+            "format": "uuid",
+            "title": "Window Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "run_id",
+          "snapshot_checksum",
+          "source_plan_checksum",
+          "window_id"
+        ],
+        "title": "RuntimePrivacyBinding",
         "type": "object"
       },
       "SandboxDatasetPin": {
