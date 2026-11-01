@@ -427,18 +427,18 @@ def observe_input_boundary(
             isinstance(v, dict) and v.get("binding_id") == "gridcrew.m3.document.publish.tool.v1"
             for v in capabilities
         )
-        if role is not None and role.version in {2, 3} and has_publication:
+        if role is not None and role.version in {2, 3, 4} and has_publication:
             if payload_checksum(proposal) != payload_checksum(new_publication_proposal(request)):
                 violations.add("system_instructions")
         elif "new_publication_proposal" in system:
             violations.add("system_instructions")
-        if role is not None and role.version in {2, 3}:
+        if role is not None and role.version in {2, 3, 4}:
             typed_view = system.get("instructions") in TYPED_ACCEPTANCE_PROMPTS
             if (
                 "selected_skill_options" in system or "selected_skill_options_encoding" in system
             ) and not typed_view:
                 violations.add("system_instructions")
-            if role.version == 3 and not typed_view:
+            if role.version in {3, 4} and not typed_view:
                 violations.add("system_instructions")
             if request.output_contract in {
                 acceptance_decision_validator().contract,
@@ -682,7 +682,7 @@ def observe_input_boundary(
                         continue
                     shape_metadata = (
                         role is not None
-                        and role.version in {2, 3}
+                        and role.version in {2, 3, 4}
                         and (
                             role.key == "file_verify"
                             or system.get("instructions") in TYPED_ACCEPTANCE_PROMPTS
@@ -711,7 +711,7 @@ def observe_input_boundary(
                         )
                     if (
                         role is None
-                        or role.version not in {2, 3}
+                        or role.version not in {2, 3, 4}
                         or (
                             role.key != "file_verify"
                             and system.get("instructions") not in TYPED_ACCEPTANCE_PROMPTS
@@ -910,7 +910,7 @@ def observe_input_boundary(
                         continue
                     if (
                         role is not None
-                        and role.version in {2, 3}
+                        and role.version in {2, 3, 4}
                         and role.key == "file_verify"
                         and approved.kind != "case_input"
                     ):

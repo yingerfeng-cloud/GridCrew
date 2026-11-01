@@ -94,7 +94,7 @@ async def test_native_guard_rejects_rehashed_v3_profile_drift(
         elif damage == "count_duty":
             body["items"].pop()
         else:
-            blueprint["platform_source"]["version"] = 4
+            blueprint["platform_source"]["version"] = 5
         checksum = payload_checksum(
             {
                 "schema_version": 2,
@@ -164,6 +164,15 @@ async def test_whole_body_replacement_keeps_function_owner_oid_acl_and_trigger()
                 "FROM pg_trigger WHERE "
                 "tgfoid='public.gridcrew_validate_position_blueprint()'::regprocedure ORDER BY oid"
             )
+            current_head_original = (await c.execute(catalog)).one()
+            role4 = import_module("migrations.versions.0093_m3_role_boundaries_v4")
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    role4.FUNCTION_TEMPLATE,
+                    role4.updated_template_body(),
+                    role4.original_template_body(),
+                )
+            )
             original = (await c.execute(catalog)).one()
             triggers = (await c.execute(trigger)).all()
             old, new = MIGRATION.original_body(), MIGRATION.updated_body()
@@ -180,6 +189,6 @@ async def test_whole_body_replacement_keeps_function_owner_oid_acl_and_trigger()
             assert (await c.execute(catalog)).one() == original
             assert (await c.execute(trigger)).all() == triggers
             await c.rollback()
-            assert (await c.execute(catalog)).one() == original
+            assert (await c.execute(catalog)).one() == current_head_original
     finally:
         await engine.dispose()

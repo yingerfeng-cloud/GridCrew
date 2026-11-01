@@ -333,6 +333,14 @@ async def test_0070_whole_body_replacements_keep_both_functions_and_triggers() -
                 "'public.gridcrew_validate_position_blueprint()'::regprocedure) ORDER BY oid"
             )
             current_head_original = (await c.execute(catalog)).all()
+            role4 = import_module("migrations.versions.0093_m3_role_boundaries_v4")
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    role4.FUNCTION_TEMPLATE,
+                    role4.updated_template_body(),
+                    role4.original_template_body(),
+                )
+            )
             await _use_0074_guard(c)
             original, trigger_rows = (
                 (await c.execute(catalog)).all(),

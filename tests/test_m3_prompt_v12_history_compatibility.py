@@ -256,7 +256,10 @@ def test_v11_bound_original_and_repair_bytes_remain_exact(
 ) -> None:
     fixed_identities(monkeypatch)
     fixture, approved = v11_bound_fixture()
-    raw = compose(fixture, approved)
+    # The golden captures immutable historical descriptors, not the live catalog.
+    from tests.fixtures.m3_historical_descriptors import archived_fixture
+
+    raw = compose(archived_fixture(fixture), approved)
     if repaired:
         raw = repair(raw)
     assert (len(raw), hashlib.sha256(raw).hexdigest()) == V11_BOUND_MESSAGES[repaired]

@@ -461,7 +461,7 @@ class AgentDecisionChecker:
         loaded: dict[AssetVersionContract, tuple[tuple[RegistryGovernance, str], ...]] = {}
         direct = {d.reference for d in (*release.content.skills, *release.content.tools)}
         for key, step in steps.items():
-            if role is not None and role.version in (2, 3) and step.capability not in direct:
+            if role is not None and role.version in (2, 3, 4) and step.capability not in direct:
                 raise AgentDecisionError("agent.capability_not_directly_assembled")
             node = allowed.get(step.capability)
             if node is None:
@@ -648,7 +648,7 @@ class AgentDecisionChecker:
                 raise AgentDecisionError("agent.parameters_invalid") from None
             if (
                 role is not None
-                and role.version in (2, 3)
+                and role.version in (2, 3, 4)
                 and contract.binding.binding_id == PUBLISH
                 and (
                     arguments.get("publication_key") != "task." + c.owner_id.hex

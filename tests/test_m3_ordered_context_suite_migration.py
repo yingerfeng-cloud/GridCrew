@@ -17,11 +17,14 @@ HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_exact_current_head_and_two_only_scorer_additions_preserve_0091_body() -> None:
-    assert migration_head(ROOT) == MIGRATION.revision == "0092_m3_ordered_context_suite"
+def test_exact_historical0092_and_two_only_scorer_additions_preserve_0091_body() -> None:
+    assert migration_head(ROOT) == "0093_m3_role_boundaries_v4"
+    assert MIGRATION.revision == "0092_m3_ordered_context_suite"
     assert len(MIGRATION.revision) <= 32 and MIGRATION.down_revision == PREVIOUS.revision
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE
-    assert MIGRATION.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
+    current = import_module("migrations.versions.0093_m3_role_boundaries_v4")
+    assert current.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
+    assert current.SUITE.NEW_CODE == MIGRATION.NEW_CODE
     before, after = MIGRATION.original_body(), MIGRATION.updated_body()
     assert before == PREVIOUS.updated_body(MIGRATION.FUNCTION)
     assert after.count(MIGRATION.NEW_CODE) == 2

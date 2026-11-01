@@ -171,7 +171,10 @@ def test_v12_bound_initial_and_structural_repair_keep_pre_edit_bytes(
 ) -> None:
     fixed_identities(monkeypatch)
     fixture, approved = v12_history_fixture()
-    raw = compose(fixture, approved)
+    # The golden captures immutable historical descriptors, not the live catalog.
+    from tests.fixtures.m3_historical_descriptors import archived_fixture
+
+    raw = compose(archived_fixture(fixture), approved)
     if repaired:
         # This exact feedback reason belongs to the pre-edit captured golden.
         raw = repair_messages(

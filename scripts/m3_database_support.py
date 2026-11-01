@@ -51,6 +51,7 @@ DATABASE_MODULES = tuple(
         "fragment_context_suite_constraints",
         "role_v2_constraints",
         "file_structure_role_constraints",
+        "role_v4_constraints",
         "source_shape_suite_constraints",
         "observer_source_suite_constraints",
         "typed_structure_suite_constraints",

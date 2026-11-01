@@ -124,12 +124,19 @@ async def test_new_source_suite_history_blocks_downgrade_before_any_function_cha
 
 
 async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers() -> None:
-    assert M3_HEAD == MIGRATION.revision
+    role4 = import_module("migrations.versions.0093_m3_role_boundaries_v4")
+    assert M3_HEAD == role4.revision
     url = owned_url()
     await asyncio.to_thread(migrate, url, M3_HEAD)
     engine = create_async_engine(url)
     try:
         async with engine.connect() as c:
+            current_head_original = await function_catalog(c)
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    role4.FUNCTION_SUITE, role4.updated_suite_body(), role4.original_suite_body()
+                )
+            )
             head = await function_catalog(c)
             await c.exec_driver_sql(MIGRATION.unchanged_guards_sql())
             for row in head[0]:
@@ -163,6 +170,6 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
                     )
             assert await function_catalog(c) == head
             await c.rollback()
-            assert await function_catalog(c) == head
+            assert await function_catalog(c) == current_head_original
     finally:
         await engine.dispose()

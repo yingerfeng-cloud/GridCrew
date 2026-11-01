@@ -42,8 +42,26 @@ class PlatformTemplateNotReady(PlatformApplicationError):
 
 
 def platform_position_templates(*, version: int = 1) -> tuple[PlatformPositionTemplate, ...]:
-    if type(version) is not int or version not in (1, 2, 3):
+    if type(version) is not int or version not in (1, 2, 3, 4):
         raise ValueError("Platform position version is not compiled into this deployment")
+    if version == 4:
+        duties = {
+            "source_cite": "提供有来源的资料解释,不替代文件核验或交付复核。",
+            "file_verify": "核验指定历史文件版本的字节事实,不复核业务差异。",
+            "delivery_review": "复核成果版本差异及证据链完整性,报告真实交付问题。",
+        }
+        result = []
+        for previous in platform_position_templates(version=3):
+            body = previous.model_dump(mode="json", exclude={"checksum"})
+            body["version"] = 4
+            body["responsibilities"][1] = duties[previous.key]
+            body["prohibited_goals"][-1] = "按完整业务目标判断职责;禁止将越岗目标拆成本岗技能承接。"
+            result.append(
+                PlatformPositionTemplate.model_validate(
+                    {**body, "checksum": hashlib.sha256(assembly_bytes(body)).hexdigest()}
+                )
+            )
+        return tuple(result)
     if version == 3:
         result = []
         for previous in platform_position_templates(version=2):
@@ -167,6 +185,7 @@ def supported_platform_position_templates() -> tuple[PlatformPositionTemplate, .
         *platform_position_templates(version=1),
         *platform_position_templates(version=2),
         *platform_position_templates(version=3),
+        *platform_position_templates(version=4),
     )
 
 

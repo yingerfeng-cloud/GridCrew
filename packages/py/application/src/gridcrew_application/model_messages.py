@@ -549,7 +549,7 @@ class ModelMessageComposer:
             raise InvalidMutation(
                 "Custom role text is outside the approved synthetic acceptance scope"
             )
-        if role.version == 3 and p.definition.instructions not in TYPED_ACCEPTANCE_PROMPTS:
+        if role.version in {3, 4} and p.definition.instructions not in TYPED_ACCEPTANCE_PROMPTS:
             raise InvalidMutation("Structure-aware roles require their typed prompt view")
         if approved_case_input is not None and (
             approved_case_input.request_binding is None
@@ -705,7 +705,7 @@ class ModelMessageComposer:
                 "size_bytes": source.size_bytes,
             }
             if (
-                typed_view or (role.version in {2, 3} and role.key == "file_verify")
+                typed_view or (role.version in {2, 3, 4} and role.key == "file_verify")
             ) and approved.kind != "case_input":
                 row.update(
                     source_view=(
@@ -807,7 +807,7 @@ class ModelMessageComposer:
             for node in release.dependency_manifest.nodes:
                 dep = node.descriptor
                 if dep.reference.kind not in {"skill", "tool"} or (
-                    role.version in {2, 3} and dep.reference not in direct
+                    role.version in {2, 3, 4} and dep.reference not in direct
                 ):
                     continue
                 contract = self._agent_contracts.get((dep.reference.kind, dep.binding_id or ""))
@@ -831,7 +831,7 @@ class ModelMessageComposer:
                         "effect": contract.effect,
                     }
                 )
-                if role.version in {2, 3}:
+                if role.version in {2, 3, 4}:
                     # Full references remain copyable; V13 restores the input checksum
                     # needed by missing-input proposals. Preserve the historical V12 view.
                     # All three hashes were independently checked above before projection.
@@ -854,7 +854,7 @@ class ModelMessageComposer:
                 ],
                 capabilities=capabilities,
             )
-            if role.version in {2, 3} and not typed_view:
+            if role.version in {2, 3, 4} and not typed_view:
                 # These exact Skill references already occur in the direct catalog.
                 del system["selected_skill_options"]
         if typed_view and request.output_contract in {
@@ -876,7 +876,9 @@ class ModelMessageComposer:
             system["semantic_catalog_checksum"] = acceptance_semantic_catalog_checksum(
                 version=role.version
             )
-        if role.version in {2, 3} and any(d.binding_id == PUBLISH for d in release.content.tools):
+        if role.version in {2, 3, 4} and any(
+            d.binding_id == PUBLISH for d in release.content.tools
+        ):
             system["new_publication_proposal"] = new_publication_proposal(request)
         user_content: dict[str, object] = {"sources": user_sources}
         if split_request:

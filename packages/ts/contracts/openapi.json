@@ -12177,7 +12177,8 @@
             "enum": [
               1,
               2,
-              3
+              3,
+              4
             ],
             "title": "Version",
             "type": "integer"
@@ -12248,7 +12249,8 @@
             "enum": [
               1,
               2,
-              3
+              3,
+              4
             ],
             "title": "Version",
             "type": "integer"
