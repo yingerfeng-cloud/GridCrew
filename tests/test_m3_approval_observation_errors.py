@@ -36,8 +36,38 @@ def test_only_typed_observation_unavailability_uses_existing_bounded_retry_class
         "GridCrewApprovalStoreUnavailable" if retryable else "GridCrewInvalidTaskFact"
     )
     assert failure.message == "Approval Activity failed"
-    assert failure.details == ()
+    assert len(failure.details) == 1
+    detail = failure.details[0]
+    assert detail["profile"] == "gridcrew.approval.failure.v1"
+    assert detail["phase"] == "unknown" and detail["stage"] == "approval.unknown"
+    assert set(detail) == {"profile", "phase", "stage", "reason_code"}
     assert str(error) not in str(failure)
+
+
+@pytest.mark.parametrize(
+    "kind", [ValueError, RuntimeError, InvalidMutation, ModelExecutionProofRejected]
+)
+def test_failure_details_never_expose_untrusted_error_values(kind: type[Exception]) -> None:
+    private = "synthetic-private-value-with-body-SQL-and-key"
+    failure = _activity_error(kind(private), phase="begin")
+    assert failure.details == (
+        {
+            "profile": "gridcrew.approval.failure.v1",
+            "phase": "begin",
+            "stage": "approval.begin",
+            "reason_code": "approval.failure_unknown",
+        },
+    )
+    assert private not in repr(failure.details)
+
+
+def test_failure_details_do_not_evaluate_exception_text() -> None:
+    class Private(ValueError):
+        def __str__(self) -> str:
+            raise AssertionError("private exception text must not be inspected")
+
+    failure = _activity_error(Private("private"), phase="begin")
+    assert failure.details[0]["reason_code"] == "approval.failure_unknown"
 
 
 @pytest.mark.parametrize(

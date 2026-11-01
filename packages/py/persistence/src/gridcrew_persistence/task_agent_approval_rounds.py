@@ -60,6 +60,7 @@ from gridcrew_persistence.agent_decision_evidence import (
     SqlAgentDecisionEvidence,
     _reference,
 )
+from gridcrew_persistence.evaluation_request_inputs import required_evaluation_observations
 from gridcrew_persistence.input_activities import _latest_revision
 from gridcrew_persistence.model_call_models import (
     ModelCall,
@@ -557,12 +558,8 @@ class SqlTaskAgentApprovalSubjects:
             if self.native is None:
                 raise InvalidMutation("Human-round native proof is unavailable")
             source_proof = _RoundSourceProof(self.native, frame, original, phase)
-        checked = await producer._checker.with_native(source_proof).check(
-            subject=subject,
-            binding=frame.parent,
-            request=original,
-            release=body,
-            response=wire_candidate,
+        checked = await self._check_decision(
+            session, subject, frame.parent, original, body, wire_candidate, source_proof
         )
         plan = task_agent_plan(candidate, checked)
         manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
@@ -584,3 +581,26 @@ class SqlTaskAgentApprovalSubjects:
         ):
             raise InvalidMutation("Current human subject parameters or governance changed")
         return plan, checked
+
+    async def _check_decision(
+        self,
+        session: AsyncSession,
+        subject: AuthorizationSubject,
+        binding: ModelExecutionBinding,
+        request: ModelCallRequest,
+        release: AssembledReleaseSnapshot,
+        response: bytes,
+        source_proof: NativeModelExecutionVerifier,
+    ) -> CheckedAgentDecision:
+        # Match the original decision reader's authoritative Task/Run/Dataset
+        # obligations. Neither an archived model response nor an empty list is a
+        # substitute for resolving this binding under the current transaction.
+        requirements = await required_evaluation_observations(session, request, release)
+        return await self.decisions._checker.with_native(source_proof).check(
+            subject=subject,
+            binding=binding,
+            request=request,
+            release=release,
+            response=response,
+            requirements=requirements,
+        )
