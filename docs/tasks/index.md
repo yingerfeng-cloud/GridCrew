@@ -16,6 +16,8 @@
 
 ## M3 权威入口
 
+四个现有Role4候选的离线部署兼容已核对：47个绑定节点／11个不同绑定匹配既有Registry原件，正式与私有接线候选的14项部署绑定一致，四Dataset／原Suite摘要保持。保留既有候选、80份资料和240个Goal事实，只为新规则创建新Suite版本／Run；当前权限、对象可读性及新来源窗口仍须检查。见[复用核对](GridCrew_M3_S5_封存后评测与进程采集实现记录_20261101.md#role4既有资产复用核对)，不构成S5通过。
+
 - [正式任务书](GridCrew_M3_数字员工装配与Agent运行时正式任务书.md)、[阶段标准](GridCrew_M3_阶段拆分与验收标准.md)、[实施计划与24项追踪](GridCrew_M3_实施计划.md)。
 - [已批准最小执行方案](GridCrew_M3_真实验收最小执行方案.md)、[Accepted ADR-014](../architecture/adr/ADR-014-m3-usage-based-acceptance.md)、[阶段门禁澄清](GridCrew_M3_S0_设计冻结与运行门禁澄清提案.md)。
 - [M2→M3基线交接](../baseline/M2_M3_BASELINE_HANDOFF.md)。
