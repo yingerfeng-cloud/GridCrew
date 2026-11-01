@@ -22,6 +22,7 @@ from gridcrew_application.evaluation_privacy_witness import (
 )
 from gridcrew_contracts.evaluation_privacy_runtime import RuntimeArchiveIndex
 from gridcrew_domain.assembly import payload_checksum
+from gridcrew_observability.privacy_native_http import NativeHTTPWindow
 from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
 
 from tests import test_m3_privacy_index as f
@@ -57,6 +58,7 @@ async def prepare() -> Any:
                 epoch_id=str(epoch),
                 role=role,
                 identity=identity,
+                binding=dict(source_checksum="a" * 64, descriptor_checksum="b" * 64),
             )
         )
     producer, epoch, _ = identities[0]
@@ -86,6 +88,30 @@ async def prepare() -> Any:
         )
     )
     for number, (producer, epoch, identity) in enumerate(identities):
+        if number:
+
+            def emit_native(
+                kind: str,
+                row: dict[str, Any],
+                raw: bytes,
+                owner: UUID = producer,
+                startup: UUID = epoch,
+            ) -> None:
+                originals.append((owner, startup, kind, copy.deepcopy(row), raw))
+
+            outlet = NativeHTTPWindow(
+                emit_native,
+                epoch=str(epoch),
+                source_checksum="a" * 64,
+                descriptor_checksum="b" * 64,
+                profile="worker_health",
+            )
+            outlet.open_window(
+                str(binding.run_id),
+                binding.source_plan_checksum,
+                payload_checksum(binding.scope.model_dump(mode="json")),
+            )
+            outlet.close_window()
         # Exercise >64 KiB fragmentation and page rollover, without native claims.
         output = b'{"event":"application_log"}\n' * (4000 if number == 0 else 1)
         streams = {
@@ -221,6 +247,42 @@ async def test_bad_native_binding_is_rejected_before_any_real_M1_mutation() -> N
     rows[0][3]["binding"]["run_id"] = str(uuid4())
     x.originals = tuple(rows)
     with pytest.raises(InvalidMutation):
+        await encode(x)
+    assert not x.store.artifacts and not x.store.evidence and not x.blobs.data
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "whole_ledger",
+        "profile",
+        "epoch",
+        "source_checksum",
+        "descriptor_checksum",
+        "plan_checksum",
+        "scope_checksum",
+    ],
+)
+async def test_parent_roster_fences_native_outlet_omission_and_substitution(damage: str) -> None:
+    x = await prepare()
+    rows = copy.deepcopy(list(x.originals))
+    opening = next(row for row in rows if row[2] == "native_http_opening")
+    if damage == "whole_ledger":
+        rows = [
+            row
+            for row in rows
+            if not (row[:2] == opening[:2] and row[2].startswith("native_http_"))
+        ]
+    else:
+        opening[3][damage] = (
+            "synthetic_documents"
+            if damage == "profile"
+            else str(uuid4())
+            if damage == "epoch"
+            else "f" * 64
+        )
+    x.originals = tuple(rows)
+    with pytest.raises(InvalidMutation, match=r"native HTTP|Native HTTP"):
         await encode(x)
     assert not x.store.artifacts and not x.store.evidence and not x.blobs.data
 

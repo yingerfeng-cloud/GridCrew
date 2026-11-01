@@ -262,6 +262,7 @@ def make_server(
     publications: PublicationStore | None = None,
     journals: JournalStore | None = None,
     fences: AdmissionFenceStore | None = None,
+    observer: Any = None,
 ) -> ThreadingHTTPServer:
     if (
         not credential
@@ -276,6 +277,12 @@ def make_server(
     if fences is not None and fences.journals is not journals:
         raise ValueError("Fence must describe this exact source instance and journal scope")
 
+    if observer is not None and observer.binding["profile"] not in {
+        "synthetic_documents",
+        "synthetic_publication",
+    }:
+        raise ValueError("Actual synthetic source HTTP observer required")
+
     class Handler(BaseHTTPRequestHandler):
         def setup(self) -> None:
             super().setup()
@@ -284,10 +291,16 @@ def make_server(
         def log_message(self, format: str, *args: object) -> None:
             pass
 
-        def do_GET(self) -> None:
-            if not hmac.compare_digest(
+        def authenticated(self) -> bool:
+            allowed = hmac.compare_digest(
                 self.headers.get("Authorization", "").encode(), ("Bearer " + credential).encode()
-            ):
+            )
+            if observer is not None:
+                observer.authentication(getattr(self, "_native_http_connection", None), allowed)
+            return allowed
+
+        def do_GET(self) -> None:
+            if not self.authenticated():
                 store.rejected(401)
                 self.reply(401, {"error": "source_authentication_required"})
                 return
@@ -355,10 +368,7 @@ def make_server(
                 if fences is None:
                     self.reply(404, {"error": "source_fencing_not_enabled"})
                     return
-                if not hmac.compare_digest(
-                    self.headers.get("Authorization", "").encode(),
-                    ("Bearer " + credential).encode(),
-                ):
+                if not self.authenticated():
                     self.reply(401, {"error": "source_authentication_required"})
                     return
                 lengths = self.headers.get_all("Content-Length", [])
@@ -386,9 +396,7 @@ def make_server(
                 store.rejected(405)
                 self.reply(405, {"error": "source_read_only"})
                 return
-            if not hmac.compare_digest(
-                self.headers.get("Authorization", "").encode(), ("Bearer " + credential).encode()
-            ):
+            if not self.authenticated():
                 store.rejected(401)
                 self.reply(401, {"error": "source_authentication_required"})
                 return
@@ -432,7 +440,8 @@ def make_server(
             self.end_headers()
             self.wfile.write(raw)
 
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    handler = observer.observe_handler(Handler) if observer is not None else Handler
+    server = ThreadingHTTPServer(("127.0.0.1", port), handler)
     server.daemon_threads = False
     return server
 

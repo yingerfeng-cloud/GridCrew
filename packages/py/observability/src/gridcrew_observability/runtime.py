@@ -104,32 +104,39 @@ def configure_observability(settings: Settings) -> ObservabilityRuntime:
         }
     )
     local = local_otlp_binding()
-    trace_provider = (
-        TracerProvider(resource=resource, sampler=ALWAYS_ON)
-        if local is not None
-        else TracerProvider(resource=resource)
-    )
-    destination: dict[str, Any] = {
-        "endpoint": local.endpoint if local else settings.otel_exporter_otlp_endpoint,
-        "insecure": True,
-    }
-    if local is not None:
-        destination.update(
-            headers=(("x-gridcrew-local-telemetry", local.token),),
-            # The private loopback receiver must not use an ambient HTTP proxy.
-            channel_options=(("grpc.enable_http_proxy", 0),),
-            timeout=3,
-        )
-    trace_provider.add_span_processor(
-        BatchSpanProcessor(PrivacySpanExporter(OTLPSpanExporter(**destination)))
-    )
-    trace.set_tracer_provider(trace_provider)
+    from gridcrew_observability.owned_runtime_binding import owned_telemetry_providers
 
-    metric_reader = PeriodicExportingMetricReader(
-        PrivacyMetricExporter(OTLPMetricExporter(**destination)),
-        export_interval_millis=30_000,
-    )
-    meter_provider = MeterProvider(resource=resource, metric_readers=[metric_reader])
+    owned = owned_telemetry_providers(resource)
+    if owned is None:
+        trace_provider = (
+            TracerProvider(resource=resource, sampler=ALWAYS_ON)
+            if local is not None
+            else TracerProvider(resource=resource)
+        )
+        destination: dict[str, Any] = {
+            "endpoint": local.endpoint if local else settings.otel_exporter_otlp_endpoint,
+            "insecure": True,
+        }
+        if local is not None:
+            destination.update(
+                headers=(("x-gridcrew-local-telemetry", local.token),),
+                # The private loopback receiver must not use an ambient HTTP proxy.
+                channel_options=(("grpc.enable_http_proxy", 0),),
+                timeout=3,
+            )
+        trace_provider.add_span_processor(
+            BatchSpanProcessor(PrivacySpanExporter(OTLPSpanExporter(**destination)))
+        )
+        trace.set_tracer_provider(trace_provider)
+
+        metric_reader = PeriodicExportingMetricReader(
+            PrivacyMetricExporter(OTLPMetricExporter(**destination)),
+            export_interval_millis=30_000,
+        )
+        meter_provider = MeterProvider(resource=resource, metric_readers=[metric_reader])
+    else:
+        trace_provider, meter_provider = owned
+        trace.set_tracer_provider(trace_provider)
     metrics.set_meter_provider(meter_provider)
 
     tracer = trace_provider.get_tracer("gridcrew")

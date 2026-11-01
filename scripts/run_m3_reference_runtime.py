@@ -14,8 +14,8 @@ import json
 import os
 import socket
 import stat
-from collections.abc import Iterator
-from contextlib import contextmanager
+from collections.abc import Callable, Iterator
+from contextlib import AbstractAsyncContextManager, contextmanager
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any, cast
@@ -276,7 +276,12 @@ async def drive_target(
     return identity
 
 
-async def run_agent(pack: ReferenceRuntimePackage) -> None:
+async def run_agent(
+    pack: ReferenceRuntimePackage,
+    *,
+    worker_scope: Callable[[ReferenceAgentStartupBindings], AbstractAsyncContextManager[None]]
+    | None = None,
+) -> None:
     if (pack.directory / "agent-attempt.json").exists() or (
         pack.directory / "agent-attempt.json"
     ).is_symlink():
@@ -349,7 +354,13 @@ async def run_agent(pack: ReferenceRuntimePackage) -> None:
         load(pack.directory / "plan.json")
         # The original Worker creates its own queue client while keeping these exact
         # model credentials, target binding, collector and historical read assets.
-        await prepared_reference_agent_worker(settings, configured=configured, enabled=True)
+        if worker_scope is None:
+            await prepared_reference_agent_worker(settings, configured=configured, enabled=True)
+        else:
+            # All original probes/receipts above remain in the same process and inventory.
+            # This source-only hook neither sends, retries nor changes a business Task.
+            async with worker_scope(configured):
+                await prepared_reference_agent_worker(settings, configured=configured, enabled=True)
     finally:
         await engine.dispose()
 

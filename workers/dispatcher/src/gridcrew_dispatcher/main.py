@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import socket
+from collections.abc import Awaitable, Callable
 from datetime import timedelta
 from importlib.resources import files
 from uuid import uuid4
@@ -509,6 +510,7 @@ async def run_dispatcher(
     stop: asyncio.Event | None = None,
     reference_inputs: bool = False,
     evaluation_scope: DispatchScope | None = None,
+    before_claim: Callable[[str, str], Awaitable[None]] | None = None,
 ) -> None:
     if evaluation_scope is not None and (
         not isinstance(evaluation_scope, (EvaluationDispatchScope, SandboxDispatchScope))
@@ -524,14 +526,25 @@ async def run_dispatcher(
     engine = None
     try:
         engine = create_database_engine(settings)
-        await _run_dispatcher(
-            settings,
-            engine,
-            observability,
-            stop=stop,
-            reference_inputs=reference_inputs,
-            evaluation_scope=evaluation_scope,
-        )
+        if before_claim is None:
+            await _run_dispatcher(
+                settings,
+                engine,
+                observability,
+                stop=stop,
+                reference_inputs=reference_inputs,
+                evaluation_scope=evaluation_scope,
+            )
+        else:
+            await _run_dispatcher(
+                settings,
+                engine,
+                observability,
+                stop=stop,
+                reference_inputs=reference_inputs,
+                evaluation_scope=evaluation_scope,
+                before_claim=before_claim,
+            )
     finally:
         try:
             if engine is not None:
@@ -548,6 +561,7 @@ async def _run_dispatcher(
     stop: asyncio.Event | None = None,
     reference_inputs: bool = False,
     evaluation_scope: DispatchScope | None = None,
+    before_claim: Callable[[str, str], Awaitable[None]] | None = None,
 ) -> None:
     client = await Client.connect(
         settings.temporal_address,
@@ -632,6 +646,11 @@ async def _run_dispatcher(
         lease_duration=timedelta(seconds=settings.event_publisher_lease_seconds),
         formal=schedule_controls,
     )
+    if before_claim is not None:
+        # Only the explicit private source composition supplies this callback.
+        # Connect/identity/factories above remain real; no claim or background
+        # observation starts until the finite parent's original opening is indexed.
+        await before_claim(client.identity, client.namespace)
     worker_id = f"{settings.service_name}:{socket.gethostname()}:{uuid4().hex}"
     stop_event = stop or asyncio.Event()
     execution_metrics = ExecutionMetrics(

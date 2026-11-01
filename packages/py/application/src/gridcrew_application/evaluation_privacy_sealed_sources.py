@@ -401,6 +401,64 @@ def verify_native_window(
             )
         if value.get("disposition") not in {"captured", "outside_run_data_path_proven"}:
             raise InvalidMutation("Unclassified infrastructure cannot be silently excluded")
+    verify_native_http_roster(binding, events, roster)
+
+
+def verify_native_http_roster(
+    binding: RuntimePrivacyBinding, events: tuple[SealedNativeEvent, ...], roster: list[Any]
+) -> None:
+    """A complete native HTTP ledger cannot disappear with all its own counters.
+
+    The independent parent roster identifies every actual Worker/source epoch;
+    each of those processes owns one explicitly installed native outlet window.
+    API response/IAM originals retain their separate ASGI verifier.
+    """
+    required = {
+        "agent": {"worker_health"},
+        "tool": {"worker_health"},
+        "artifact": {"worker_health"},
+        "source": {"synthetic_documents", "synthetic_publication"},
+    }
+    expected: set[tuple[UUID, UUID]] = set()
+    for item in roster:
+        if item["role"] not in required:
+            continue
+        owner = UUID(item["producer_instance_id"]), UUID(item["epoch_id"])
+        expected.add(owner)
+        selected = [
+            event
+            for event in events
+            if event.kind.startswith("native_http_")
+            and (event.producer_instance_id, event.epoch_id) == owner
+        ]
+        starts = [event for event in selected if event.kind == "native_http_opening"]
+        ends = [event for event in selected if event.kind == "native_http_closing"]
+        if len(starts) != 1 or len(ends) != 1:
+            raise InvalidMutation(
+                "Every Worker/source epoch requires its native HTTP outlet originals"
+            )
+        source = starts[0].payload
+        native_binding = item.get("binding", {})
+        if (
+            source.get("epoch") != str(owner[1])
+            or source.get("profile") not in required[item["role"]]
+            or source.get("run_id") != str(binding.run_id)
+            or source.get("plan_checksum") != binding.source_plan_checksum
+            or source.get("scope_checksum")
+            != payload_checksum(binding.scope.model_dump(mode="json"))
+            or source.get("source_checksum") != native_binding.get("source_checksum")
+            or source.get("descriptor_checksum") != native_binding.get("descriptor_checksum")
+        ):
+            raise InvalidMutation("Native HTTP outlet differs from its actual parent-owned process")
+        if any(event.payload.get("epoch") != str(owner[1]) for event in selected):
+            raise InvalidMutation("Native HTTP outlet substituted another process epoch")
+    actual = {
+        (event.producer_instance_id, event.epoch_id)
+        for event in events
+        if event.kind.startswith("native_http_")
+    }
+    if actual != expected:
+        raise InvalidMutation("Native HTTP outlet inventory differs from the fixed process roster")
 
 
 _SEALED_ISSUER = object()

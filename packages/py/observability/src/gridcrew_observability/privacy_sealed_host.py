@@ -35,6 +35,7 @@ from opentelemetry.sdk.util.instrumentation import InstrumentationScope
 from opentelemetry.sdk.version import __version__ as SDK_VERSION
 
 from gridcrew_observability import metric_privacy, privacy
+from gridcrew_observability.privacy_native_http import replay_native_http
 
 NativeRecord = tuple[str, Mapping[str, Any], bytes]
 MAX_RECORDS = 65536
@@ -874,6 +875,7 @@ def decode_sealed_otlp(records: Sequence[NativeRecord]) -> SealedHostReport:
 
 
 def _http(records: Sequence[NativeRecord], report: _Report) -> None:
+    replay_native_http(records, report)
     groups: dict[tuple[Any, Any], list[NativeRecord]] = defaultdict(list)
     known = {
         "http_opening",

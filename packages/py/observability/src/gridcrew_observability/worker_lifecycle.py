@@ -12,6 +12,9 @@ from typing import Literal, Protocol
 
 from opentelemetry.metrics import CallbackOptions, Meter, Observation
 
+from gridcrew_observability.owned_runtime_binding import open_owned_worker_sources
+from gridcrew_observability.privacy_native_http import current_native_http_window
+
 WorkerRole = Literal["agent", "tool", "artifact"]
 Probe = Callable[[], Awaitable[bool]]
 
@@ -82,6 +85,12 @@ class WorkerHealthServer:
         self.port = port
         self._server: asyncio.Server | None = None
         self._connections: set[asyncio.Task[None]] = set()
+        self._http_observer = current_native_http_window()
+        if (
+            self._http_observer is not None
+            and self._http_observer.binding["profile"] != "worker_health"
+        ):
+            raise ValueError("Actual Worker health observer required")
 
     async def start(self) -> None:
         self._server = await asyncio.start_server(
@@ -99,12 +108,17 @@ class WorkerHealthServer:
         await asyncio.gather(*self._connections, return_exceptions=True)
 
     async def _handle(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        observer = self._http_observer
+        observation = observer.begin() if observer is not None else None
         if len(self._connections) >= 16:
             writer.close()
+            if observer is not None:
+                observer.end(observation)
             return
         current = asyncio.current_task()
         assert current is not None
         self._connections.add(current)
+        observation_error = None
         try:
             async with asyncio.timeout(2):
                 line = await reader.readline()
@@ -126,24 +140,41 @@ class WorkerHealthServer:
                     {"status": "ok" if status == 200 else "unavailable", "phase": self.health.phase}
                 ).encode()
                 reason = {200: "OK", 503: "Service Unavailable", 404: "Not Found"}[status]
-                writer.write(
+                raw = (
                     f"HTTP/1.1 {status} {reason}\r\nContent-Type: application/json\r\n"
                     f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n".encode()
                     + body
                 )
+                try:
+                    writer.write(raw)
+                except BaseException:
+                    if observer is not None:
+                        observer.write(observation, raw, False)
+                    raise
+                if observer is not None:
+                    observer.write(observation, raw, True)
                 await writer.drain()
+                if observer is not None:
+                    observer.drained(observation)
         except (TimeoutError, ValueError, ConnectionError):
             # No request content or underlying dependency errors are logged.
-            pass
+            observation_error = "health_transport_failed"
+        except BaseException:
+            observation_error = "health_handler_failed"
+            raise
         finally:
             writer.close()
             try:
                 async with asyncio.timeout(2):
                     await writer.wait_closed()
+                if observer is not None and observation_error is None:
+                    observer.drained(observation)
             except (TimeoutError, ConnectionError):
-                pass
+                observation_error = "health_close_failed"
             finally:
                 self._connections.discard(current)
+                if observer is not None:
+                    observer.end(observation, error=observation_error)
 
 
 async def run_owned_workers(
@@ -197,6 +228,7 @@ async def run_owned_workers(
                 except NotImplementedError:
                     continue
                 installed.append((signum, previous))
+        await open_owned_worker_sources()
         if health_server is not None:
             await health_server.start()
         tasks = [asyncio.create_task(worker.run()) for worker in workers]
