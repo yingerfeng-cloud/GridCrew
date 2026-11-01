@@ -6,17 +6,26 @@ its original M1 references; an evaluation does not require old processes alive.
 
 from __future__ import annotations
 
-from typing import Any, Literal, Never, Protocol, cast
+import base64
+import hashlib
+import json
+from typing import Annotated, Any, Literal, Never, Protocol, Self, cast
+from uuid import uuid5
 
-from gridcrew_contracts.assembly import FrozenContract
-from gridcrew_contracts.evaluation_privacy_runtime import RuntimeArchiveReference
+from gridcrew_contracts.assembly import Checksum, FrozenContract
+from gridcrew_contracts.employee_assembly import assembly_bytes
+from gridcrew_contracts.evaluation_journal_closings import JournalArchiveReference
+from gridcrew_contracts.evaluation_privacy_runtime import (
+    RuntimeArchiveReference,
+    RuntimePrivacyBinding,
+)
 from gridcrew_contracts.evaluation_privacy_sources import (
     EvaluationPrivacyPlan,
     PrivacySourceReference,
 )
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_domain.assembly import payload_checksum
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from gridcrew_application import ArtifactService, AuthorizationSubject, InvalidMutation
 from gridcrew_application.evaluation_privacy_witness import ProtectedPrivacyArchiveReader
@@ -33,6 +42,177 @@ class NativeOpeningDocument(FrozenContract):
     kind: Literal["process_roster", "route_inventory"]
     originals: tuple[dict[str, Any], ...] = Field(min_length=1, max_length=256)
     producer_checksum: str
+
+
+_OPENING_CHUNK_BYTES = 49152
+_OPENING_MAX_BYTES = 128 * _OPENING_CHUNK_BYTES
+
+
+def _opening_bytes(value: Any) -> bytes:
+    return json.dumps(
+        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
+
+
+def _opening_binding(plan: EvaluationPrivacyPlan) -> RuntimePrivacyBinding:
+    if plan.window_id is None:
+        raise InvalidMutation("Original v2 opening window required")
+    return RuntimePrivacyBinding(
+        scope=plan.scope,
+        run_id=plan.run_id,
+        snapshot_checksum=plan.snapshot_checksum,
+        source_plan_checksum=plan.checksum,
+        window_id=plan.window_id,
+    )
+
+
+class NativeOpeningPage(FrozenContract):
+    """A bounded byte fragment, never a replacement expected-member assertion."""
+
+    profile: Literal["gridcrew.evaluation.native-opening-page.v1"] = (
+        "gridcrew.evaluation.native-opening-page.v1"
+    )
+    binding: RuntimePrivacyBinding
+    kind: Literal["process_roster", "route_inventory"]
+    producer_checksum: Checksum
+    full_checksum: Checksum
+    full_size_bytes: Annotated[int, Field(strict=True, ge=1, le=_OPENING_MAX_BYTES)]
+    part: Annotated[int, Field(strict=True, ge=0, le=127)]
+    parts: Annotated[int, Field(strict=True, ge=1, le=128)]
+    raw_base64: Annotated[str, Field(max_length=65536)]
+    raw_checksum: Checksum
+
+    @model_validator(mode="after")
+    def original_fragment(self) -> Self:
+        raw = base64.b64decode(self.raw_base64, validate=True)
+        expected_parts = (self.full_size_bytes + _OPENING_CHUNK_BYTES - 1) // _OPENING_CHUNK_BYTES
+        expected_bytes = min(
+            _OPENING_CHUNK_BYTES, self.full_size_bytes - self.part * _OPENING_CHUNK_BYTES
+        )
+        if (
+            self.parts != expected_parts
+            or self.part >= self.parts
+            or len(raw) != expected_bytes
+            or hashlib.sha256(raw).hexdigest() != self.raw_checksum
+        ):
+            raise ValueError("Opening page differs from its original bounded fragment")
+        return self
+
+
+class NativeOpeningPages(FrozenContract):
+    profile: Literal["gridcrew.evaluation.native-opening-pages.v1"] = (
+        "gridcrew.evaluation.native-opening-pages.v1"
+    )
+    binding: RuntimePrivacyBinding
+    kind: Literal["process_roster", "route_inventory"]
+    producer_checksum: Checksum
+    full_checksum: Checksum
+    full_size_bytes: Annotated[int, Field(strict=True, ge=1, le=_OPENING_MAX_BYTES)]
+    pages: tuple[JournalArchiveReference, ...] = Field(min_length=1, max_length=128)
+
+    @model_validator(mode="after")
+    def complete_parts(self) -> Self:
+        expected = (self.full_size_bytes + _OPENING_CHUNK_BYTES - 1) // _OPENING_CHUNK_BYTES
+        if len(self.pages) != expected or len(set(self.pages)) != len(self.pages):
+            raise ValueError("Opening manifest omits or duplicates a bounded page")
+        return self
+
+
+def _prepare_opening_document(
+    doc: NativeOpeningDocument,
+) -> tuple[NativeOpeningDocument, tuple[NativeOpeningPage, ...]]:
+    """Validate the full logical graph before any M1 write, then frame if needed."""
+    full = _opening_bytes(doc.model_dump(mode="json"))
+    decoded = decode_json(full, max_bytes=_OPENING_MAX_BYTES, max_depth=24, max_nodes=262144)
+    # Framing cannot silently bypass the original assembly integer-only policy.
+    stack = [decoded]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, float):
+            raise ValueError("opening JSON requires integer numbers")
+        if isinstance(item, dict):
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+    original = NativeOpeningDocument.model_validate(decoded)
+    try:
+        assembly_bytes(original.model_dump(mode="json"))
+    except ValueError:
+        parts = (len(full) + _OPENING_CHUNK_BYTES - 1) // _OPENING_CHUNK_BYTES
+        pages = []
+        for part in range(parts):
+            chunk = full[part * _OPENING_CHUNK_BYTES : (part + 1) * _OPENING_CHUNK_BYTES]
+            pages.append(
+                NativeOpeningPage(
+                    binding=_opening_binding(original.plan),
+                    kind=original.kind,
+                    producer_checksum=original.producer_checksum,
+                    full_checksum=hashlib.sha256(full).hexdigest(),
+                    full_size_bytes=len(full),
+                    part=part,
+                    parts=parts,
+                    raw_base64=base64.b64encode(chunk).decode("ascii"),
+                    raw_checksum=hashlib.sha256(chunk).hexdigest(),
+                )
+            )
+        return original, tuple(pages)
+    return original, ()
+
+
+async def _read_opening_document(
+    subject: AuthorizationSubject,
+    plan: EvaluationPrivacyPlan,
+    kind: str,
+    ref: RuntimeArchiveReference,
+    first: Any,
+    archives: Any,
+) -> NativeOpeningDocument:
+    value = decode_json(first.content, max_bytes=262144, max_depth=24, max_nodes=65536)
+    if not isinstance(value, dict) or value.get("profile") != (
+        "gridcrew.evaluation.native-opening-pages.v1"
+    ):
+        return NativeOpeningDocument.model_validate(value)
+    root = NativeOpeningPages.model_validate(value)
+    if (
+        root.binding != _opening_binding(plan)
+        or root.kind != kind
+        or root.producer_checksum != plan.witness_verifier_checksum
+    ):
+        raise InvalidMutation("Opening manifest belongs to another original plan or producer")
+    fragments, observed = [], []
+    for number, page_ref in enumerate(root.pages):
+        native_ref = ref.model_copy(update={"reference": page_ref})
+        downloaded = await archives.read(subject, native_ref)
+        page = NativeOpeningPage.model_validate(
+            decode_json(downloaded.content, max_bytes=262144, max_depth=24, max_nodes=65536)
+        )
+        if (
+            page.binding != root.binding
+            or page.kind != root.kind
+            or page.producer_checksum != root.producer_checksum
+            or page.full_checksum != root.full_checksum
+            or page.full_size_bytes != root.full_size_bytes
+            or page.part != number
+            or page.parts != len(root.pages)
+        ):
+            raise InvalidMutation("Opening pages reorder, omit or substitute original source")
+        fragments.append(base64.b64decode(page.raw_base64, validate=True))
+        observed.append((native_ref, downloaded))
+    full = b"".join(fragments)
+    if len(full) != root.full_size_bytes or hashlib.sha256(full).hexdigest() != root.full_checksum:
+        raise InvalidMutation("Opening complete original graph bytes differ")
+    doc = NativeOpeningDocument.model_validate(
+        decode_json(full, max_bytes=_OPENING_MAX_BYTES, max_depth=24, max_nodes=262144)
+    )
+    # Reapply the full logical graph policy used by the original writer.
+    _prepare_opening_document(doc)
+    if _opening_bytes(doc.model_dump(mode="json")) != full:
+        raise InvalidMutation("Opening graph is not its canonical original source")
+    # Keep every source page under today's authority through the full graph read.
+    for native_ref, downloaded in observed:
+        if await archives.read(subject, native_ref) != downloaded:
+            raise InvalidMutation("Opening page M1/current IAM changed")
+    return doc
 
 
 class RuntimeOpeningIndex(Protocol):
@@ -106,9 +286,7 @@ class ProtectedRuntimeOpenings:
                 producer_instance_id=plan.window_id,
             )
             first = await self._archives.read(subject, ref)
-            doc = NativeOpeningDocument.model_validate(
-                decode_json(first.content, max_bytes=262144, max_depth=48, max_nodes=65536)
-            )
+            doc = await _read_opening_document(subject, plan, kind, ref, first, self._archives)
             if (
                 doc.plan != plan
                 or doc.kind != kind
@@ -177,7 +355,6 @@ async def archive_native_opening(
     No public route exposes this function or the verifier argument.
     """
     from datetime import UTC, datetime
-    from uuid import uuid5
 
     from gridcrew_application.authorization_capture import observe_authorizations
 
@@ -186,19 +363,51 @@ async def archive_native_opening(
     originals = verify_owned_opening(owned_opening, plan)
     if not isinstance(originals, tuple) or len(originals) != 2:
         raise InvalidMutation("Owned parent must return actual roster and route originals")
-    refs = []
-    with observe_authorizations(max_checks=8192) as actual:
-        for kind, rows in zip(("process_roster", "route_inventory"), originals, strict=True):
-            doc = NativeOpeningDocument(
+    documents = [
+        _prepare_opening_document(
+            NativeOpeningDocument(
                 plan=plan,
                 kind=cast(Any, kind),
                 originals=tuple(rows),
                 producer_checksum=plan.witness_verifier_checksum,
             )
+        )
+        for kind, rows in zip(("process_roster", "route_inventory"), originals, strict=True)
+    ]
+    refs = []
+    with observe_authorizations(max_checks=8192) as actual:
+        for doc, pages in documents:
+            kind = doc.kind
+            archived: NativeOpeningDocument | NativeOpeningPages = doc
+            if pages:
+                page_refs = []
+                for page in pages:
+                    page_ref = await archives.upload(
+                        subject,
+                        plan.scope,
+                        uuid5(plan.window_id, f"{kind}:page:{page.full_checksum}:{page.part}"),
+                        "opening-page",
+                        page,
+                    )
+                    if (
+                        await archives.read(subject, plan.scope, page_ref, NativeOpeningPage)
+                        != page
+                    ):
+                        raise InvalidMutation("Actual pre-dispatch M1 page readback differs")
+                    page_refs.append(page_ref)
+                first_page = pages[0]
+                archived = NativeOpeningPages(
+                    binding=first_page.binding,
+                    kind=kind,
+                    producer_checksum=doc.producer_checksum,
+                    full_checksum=first_page.full_checksum,
+                    full_size_bytes=first_page.full_size_bytes,
+                    pages=tuple(page_refs),
+                )
             reference = await archives.upload(
-                subject, plan.scope, uuid5(plan.window_id, kind), kind.replace("_", "-"), doc
+                subject, plan.scope, uuid5(plan.window_id, kind), kind.replace("_", "-"), archived
             )
-            if await archives.read(subject, plan.scope, reference, NativeOpeningDocument) != doc:
+            if await archives.read(subject, plan.scope, reference, type(archived)) != archived:
                 raise InvalidMutation("Actual pre-dispatch M1 readback differs")
             refs.append(
                 PrivacySourceReference(

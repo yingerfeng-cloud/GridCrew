@@ -36,8 +36,14 @@ API 两个公开健康入口改为独立验证实际 handler、HealthResponse、
 
 上述正式采用树定向组合 `health-probe-closure-adopted.xml` 实际 **225 passed、0 failed、0 skipped**；10 个修改 Python 文件 strict mypy、Ruff 和格式检查通过。该组合使用明确的内存 SQL／IAM／S3 端口及实际 ASGI／采集算法，不是原七应用或完整真实评测通过证明。
 
-容量复现使用当前实际 254 条 API 路由和真实一次 ASGI 健康响应形状，仅为容量重复该元数据：15 次请求的 closing metadata 已达 132430 字节，超过原单事件 131072 上限；20 次形状在原编码器处拒绝且 M1 写入为零。原开工文档为 259502 字节，距 262144 上限仅余 2642 字节。这是软件容量复现，不是实际发送 15／20 个业务 Task。容量修复候选采用有界字节分片并独立重组完整元数据，不删除路由或请求记录，不扩大单页上限；该候选仍待最终采用验证。
+容量复现使用当前实际 254 条 API 路由和真实一次 ASGI 健康响应形状，仅为容量重复该元数据：15 次请求的 closing metadata 已达 132430 字节，超过原单事件 131072 上限；20 次形状在原编码器处拒绝且 M1 写入为零。原开工文档为 259502 字节，距 262144 上限仅余 2642 字节。这是软件容量复现，不是实际发送 15／20 个业务 Task。
 
-七应用 launcher／collector 的私有候选已完成软件检查，但尚未作为完整封存方案采用。复核确认原基础设施 observer 仅证明资源、schema 和初始化身份库存，不能单独证明 PostgreSQL／OIDC 输出面归属，也不能把库存摘要直接写成完整采集通过。该项保留为具体缺项；不扩建 PostgreSQL 通信采集或通用 DLP，不签完整隐私通过。
+容量修复已正式采用。大事件使用 v2 同时分片完整 canonical 元数据（每片 48 KiB）与原始字节（每片 64 KiB）；解码独立复算完整序号、每片与整体长度／摘要、来源及原始对象。大开工文档使用最多 128 页及受保护根引用，逐页当前 IAM 双读并保留最终根围栏。单 M1 页仍不超过 262144 字节，完整文档的原深度 24 和整数规则保持；小 v1 不增加字段且保留原序列化形状。没有删去路由、交换、未知字段或原件来获得通过。
+
+最终正式组合 `health-capacity-adopted-final.xml` 实际 **305 passed、0 failed、0 skipped**，包含上述健康路径、精确探测归属、关闭凭据、完整封存／witness、开工及新容量正反例。正式路径首次 Ruff 报 5 处导入排序错误，修正后 7 文件 strict mypy、Ruff／格式全过；仅排序修正后的 56 项容量／开工／封存复验再次通过。OpenAPI／TypeScript 生成契约一致。305／56 与此前 225 有重叠，不相加，也不作为原七应用或真实 720 case-run 通过证明。
+
+七应用 launcher／collector 的私有候选已完成软件检查，但尚未作为完整封存方案采用。复核确认原基础设施 observer 仅证明资源、schema 和初始化身份库存，不能单独证明 PostgreSQL／OIDC 输出面归属，也不能把库存摘要直接写成完整采集通过。私有负例实际复现了既有 validator 放行该不足；现正式 validator 明确拒绝两种“仅库存”coverage，四项反例均在任何 M1 写入前拒绝。完整依据仍为具体缺项；不扩建 PostgreSQL 通信采集或通用 DLP，不签完整隐私通过。
+
+健康路径检查点为 `a46fa5f`。容量及拒绝库存误判修复的完整执行源为 `b6288a059a6fe7f60225b7dd3ec59029ff063a1bb49cd0125a289808fe0556f0`，whole witness 为 `ed7260429f1ca8ceccd78796b92d4c502c4be2ec20c087961ea4c8c084a3fce6`。原 scorer `84618853…4507f5` 保持，0094 无需再次迁移。完整 observer／case／FAILED pin、原 XML 摘要与边界见本机受控 `.tools/m3-privacy-root-20261101/health-capacity-adoption-pins.json`。旧 Run、原 Suite／预算／unknown 不回填；后续实际接续须使用新源码的正式运行包，不复用旧 source pin 的执行计划。
 
 本次接续没有启动原 API、Worker、前端或模型，没有新增权限或原库写入。原六项 `evaluation:read` 补权仍须先前方案的明确批准；自动审批拒绝的启动没有重试。M3 保持 S5 未完成。

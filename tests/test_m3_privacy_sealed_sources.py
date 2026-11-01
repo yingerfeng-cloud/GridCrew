@@ -251,6 +251,24 @@ async def test_bad_native_binding_is_rejected_before_any_real_M1_mutation() -> N
     assert not x.store.artifacts and not x.store.evidence and not x.blobs.data
 
 
+@pytest.mark.parametrize("service", ["postgresql", "oidc"])
+@pytest.mark.parametrize(
+    "coverage", ["inventory_only", "native_resources_schema_identity_inventory_only"]
+)
+async def test_inventory_only_cannot_close_infrastructure_output_boundary(
+    service: str, coverage: str
+) -> None:
+    x = await prepare()
+    rows = copy.deepcopy(list(x.originals))
+    inventory = rows[0][3]["infrastructure_inventory"]
+    assert inventory[service]["original_checksums"]
+    inventory[service]["coverage"] = coverage
+    x.originals = tuple(rows)
+    with pytest.raises(InvalidMutation, match="Infrastructure output boundary"):
+        await encode(x)
+    assert not x.store.artifacts and not x.store.evidence and not x.blobs.data
+
+
 @pytest.mark.parametrize(
     "damage",
     [

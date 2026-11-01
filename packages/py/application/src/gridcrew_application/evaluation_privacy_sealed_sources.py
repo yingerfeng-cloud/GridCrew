@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Never, cast
@@ -15,10 +16,13 @@ from uuid import UUID
 
 from gridcrew_contracts.assembly import FrozenContract
 from gridcrew_contracts.evaluation_privacy_runtime import (
+    NATIVE_METADATA_CHUNK_BYTES,
+    NATIVE_METADATA_MAX_BYTES,
     RuntimeArchiveIndex,
     RuntimeArchiveReference,
     RuntimeEventPage,
     RuntimeNativeEvent,
+    RuntimeNativeMetadataFrame,
     RuntimePrivacyBinding,
     RuntimeWindowManifest,
 )
@@ -33,6 +37,9 @@ from gridcrew_application.evaluation_privacy_witness import (
     ProtectedPrivacyIndexReader,
 )
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
+
+# RuntimeEventPage -> events -> event -> payload consumes three M1 JSON levels.
+_NATIVE_METADATA_MAX_DEPTH = 21
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,6 +79,120 @@ def runtime_binding(record: EvaluationRunReadRecord) -> RuntimePrivacyBinding:
     )
 
 
+def _native_metadata_bytes(payload: Mapping[str, Any]) -> bytes:
+    encoded = json.dumps(
+        dict(payload), ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode()
+    # Byte framing must not relax the M1 graph's original integer-only policy.
+    if len(encoded) > NATIVE_METADATA_MAX_BYTES:
+        raise ValueError("Native metadata exceeds its bounded complete JSON profile")
+    stack: list[Any] = [payload]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, float):
+            raise ValueError("Native metadata JSON requires integer numbers")
+        if isinstance(item, Mapping):
+            stack.extend(item.values())
+        elif isinstance(item, (tuple, list)):
+            stack.extend(item)
+    return encoded
+
+
+def _frame_native_original(
+    binding: RuntimePrivacyBinding,
+    producer: UUID,
+    epoch: UUID,
+    kind: str,
+    payload: Mapping[str, Any],
+    raw: bytes,
+    *,
+    previous: str,
+    sequence: int,
+) -> tuple[RuntimeNativeEvent, ...]:
+    """Keep old small records exact; frame only metadata that cannot fit one M1 node."""
+    from datetime import UTC, datetime
+
+    from gridcrew_contracts.employee_assembly import assembly_bytes
+
+    if not isinstance(raw, bytes):
+        raise InvalidMutation("Native source original requires bytes")
+    metadata = _native_metadata_bytes(payload)
+    normalized = decode_json(
+        metadata,
+        max_bytes=NATIVE_METADATA_MAX_BYTES,
+        max_depth=_NATIVE_METADATA_MAX_DEPTH,
+        max_nodes=2097152,
+    )
+    if not isinstance(normalized, dict):
+        raise InvalidMutation("Native metadata requires its complete original object")
+    raw_parts = max(1, (len(raw) + 65535) // 65536)
+
+    def make(part: int, parts: int, framed: bool, prior: str) -> RuntimeNativeEvent:
+        chunk = raw[part * 65536 : (part + 1) * 65536]
+        values: dict[str, Any] = dict(
+            profile="gridcrew.evaluation.owned-native-event.v2"
+            if framed
+            else "gridcrew.evaluation.owned-native-event.v1",
+            binding=binding,
+            producer_instance_id=producer,
+            epoch_id=epoch,
+            sequence=sequence + part,
+            previous_checksum=prior,
+            observed_at=datetime.now(UTC),
+            kind=kind,
+            purpose="business",
+            payload={} if framed else normalized,
+            part=part,
+            parts=parts,
+            full_raw_checksum=hashlib.sha256(raw).hexdigest(),
+            full_raw_bytes=len(raw),
+            raw_base64=base64.b64encode(chunk).decode(),
+            raw_checksum=hashlib.sha256(chunk).hexdigest(),
+            raw_size_bytes=len(chunk),
+        )
+        if framed:
+            piece = metadata[
+                part * NATIVE_METADATA_CHUNK_BYTES : (part + 1) * NATIVE_METADATA_CHUNK_BYTES
+            ]
+            values["metadata_frame"] = RuntimeNativeMetadataFrame(
+                full_checksum=hashlib.sha256(metadata).hexdigest(),
+                full_size_bytes=len(metadata),
+                data_base64=base64.b64encode(piece).decode(),
+                checksum=hashlib.sha256(piece).hexdigest(),
+                size_bytes=len(piece),
+            )
+        canonical = RuntimeNativeEvent.model_construct(**values).model_dump(
+            mode="json", exclude={"checksum"}
+        )
+        return RuntimeNativeEvent.model_validate(
+            {**canonical, "checksum": payload_checksum(canonical)}
+        )
+
+    try:
+        trial = make(0, raw_parts, False, previous)
+        assembly_bytes(RuntimeEventPage(binding=binding, events=(trial,)).model_dump(mode="json"))
+        framed = False
+    except ValueError:
+        framed = True
+    count = (
+        max(
+            raw_parts,
+            (len(metadata) + NATIVE_METADATA_CHUNK_BYTES - 1) // NATIVE_METADATA_CHUNK_BYTES,
+        )
+        if framed
+        else raw_parts
+    )
+    result = []
+    for part in range(count):
+        event = make(part, count, framed, previous)
+        # Both streams are bounded independently, so even the largest combined
+        # chunk must fit the existing M1 byte/depth/node/integer profile.
+        assembly_bytes(RuntimeEventPage(binding=binding, events=(event,)).model_dump(mode="json"))
+        result.append(event)
+        previous = event.checksum
+    return tuple(result)
+
+
 def reassemble_native_events(snapshot: SealedRuntimeSnapshot) -> tuple[SealedNativeEvent, ...]:
     """Independently preserve every complete physical native record and byte."""
     rows = snapshot.events
@@ -107,8 +228,10 @@ def reassemble_native_events(snapshot: SealedRuntimeSnapshot) -> tuple[SealedNat
             raise InvalidMutation("Sealed source is missing an original physical fragment")
         parts = rows[index : index + first.parts]
         raw = []
+        metadata = []
         for number, row in enumerate(parts):
             if (
+                row.profile,
                 row.part,
                 row.parts,
                 row.kind,
@@ -119,6 +242,7 @@ def reassemble_native_events(snapshot: SealedRuntimeSnapshot) -> tuple[SealedNat
                 row.full_raw_checksum,
                 row.full_raw_bytes,
             ) != (
+                first.profile,
                 number,
                 first.parts,
                 first.kind,
@@ -133,19 +257,68 @@ def reassemble_native_events(snapshot: SealedRuntimeSnapshot) -> tuple[SealedNat
                     "Sealed physical record fragments belong to different originals"
                 )
             raw.append(base64.b64decode(row.raw_base64, validate=True))
+            if first.metadata_frame is not None:
+                frame = row.metadata_frame
+                if frame is None or (
+                    frame.full_checksum,
+                    frame.full_size_bytes,
+                ) != (
+                    first.metadata_frame.full_checksum,
+                    first.metadata_frame.full_size_bytes,
+                ):
+                    raise InvalidMutation(
+                        "Sealed native metadata fragments mix different originals"
+                    )
+                expected = max(
+                    0,
+                    min(
+                        NATIVE_METADATA_CHUNK_BYTES,
+                        frame.full_size_bytes - number * NATIVE_METADATA_CHUNK_BYTES,
+                    ),
+                )
+                if frame.size_bytes != expected or row.raw_size_bytes != max(
+                    0, min(65536, row.full_raw_bytes - number * 65536)
+                ):
+                    raise InvalidMutation("Sealed native metadata/raw fragment sizes differ")
+                metadata.append(base64.b64decode(frame.data_base64, validate=True))
         full = b"".join(raw)
         if (
             len(full) != first.full_raw_bytes
             or hashlib.sha256(full).hexdigest() != first.full_raw_checksum
         ):
             raise InvalidMutation("Sealed native original bytes are truncated or differ")
+        payload: Mapping[str, Any] = first.payload
+        if first.metadata_frame is not None:
+            frame = first.metadata_frame
+            encoded = b"".join(metadata)
+            if (
+                first.parts
+                != max(
+                    1,
+                    (frame.full_size_bytes + NATIVE_METADATA_CHUNK_BYTES - 1)
+                    // NATIVE_METADATA_CHUNK_BYTES,
+                    (first.full_raw_bytes + 65535) // 65536,
+                )
+                or len(encoded) != frame.full_size_bytes
+                or hashlib.sha256(encoded).hexdigest() != frame.full_checksum
+            ):
+                raise InvalidMutation("Sealed native metadata is truncated, extended or differs")
+            decoded = decode_json(
+                encoded,
+                max_bytes=NATIVE_METADATA_MAX_BYTES,
+                max_depth=_NATIVE_METADATA_MAX_DEPTH,
+                max_nodes=2097152,
+            )
+            if not isinstance(decoded, dict) or _native_metadata_bytes(decoded) != encoded:
+                raise InvalidMutation("Sealed native metadata is not its canonical original object")
+            payload = decoded
         # Pages are all current-authorized below. Keep the full set instead of
         # pretending a record's first fragment is its whole archival provenance.
         result.append(
             SealedNativeEvent(
                 first.kind,
                 first.purpose,
-                first.payload,
+                payload,
                 full,
                 first.producer_instance_id,
                 first.epoch_id,
@@ -399,6 +572,13 @@ def verify_native_window(
             raise InvalidMutation(
                 "Infrastructure exclusion requires independently captured original basis"
             )
+        if value.get("coverage") in {
+            "inventory_only",
+            "native_resources_schema_identity_inventory_only",
+        }:
+            raise InvalidMutation(
+                "Infrastructure output boundary is unverified by resource inventory alone"
+            )
         if value.get("disposition") not in {"captured", "outside_run_data_path_proven"}:
             raise InvalidMutation("Unclassified infrastructure cannot be silently excluded")
     verify_native_http_roster(binding, events, roster)
@@ -511,7 +691,6 @@ async def archive_sealed_runtime(
     It has no public route and does not accept a caller path/complete flag.
     """
     import json
-    from datetime import UTC, datetime
     from uuid import uuid5
 
     from gridcrew_application.authorization_capture import observe_authorizations
@@ -525,38 +704,18 @@ async def archive_sealed_runtime(
     rows: list[RuntimeNativeEvent] = []
     previous = "0" * 64
     for producer, epoch, kind, payload, raw in originals:
-        if not isinstance(raw, bytes):
-            raise InvalidMutation("Native source original requires bytes")
-        parts = max(1, (len(raw) + 65535) // 65536)
-        for part in range(parts):
-            chunk = raw[part * 65536 : (part + 1) * 65536]
-            values: dict[str, Any] = dict(
-                profile="gridcrew.evaluation.owned-native-event.v1",
-                binding=binding,
-                producer_instance_id=producer,
-                epoch_id=epoch,
-                sequence=len(rows) + 1,
-                previous_checksum=previous,
-                observed_at=datetime.now(UTC),
-                kind=kind,
-                purpose="business",
-                payload=json.loads(json.dumps(dict(payload), ensure_ascii=False, allow_nan=False)),
-                part=part,
-                parts=parts,
-                full_raw_checksum=hashlib.sha256(raw).hexdigest(),
-                full_raw_bytes=len(raw),
-                raw_base64=base64.b64encode(chunk).decode(),
-                raw_checksum=hashlib.sha256(chunk).hexdigest(),
-                raw_size_bytes=len(chunk),
-            )
-            canonical = RuntimeNativeEvent.model_construct(**values).model_dump(
-                mode="json", exclude={"checksum"}
-            )
-            event = RuntimeNativeEvent.model_validate(
-                {**canonical, "checksum": payload_checksum(canonical)}
-            )
-            rows.append(event)
-            previous = event.checksum
+        fragments = _frame_native_original(
+            binding,
+            producer,
+            epoch,
+            kind,
+            payload,
+            raw,
+            previous=previous,
+            sequence=len(rows) + 1,
+        )
+        rows.extend(fragments)
+        previous = fragments[-1].checksum
     # Validate the native closure before the first M1 upload. Encoding or a
     # later archive failure must not disguise a known invalid source roster.
     native_events = tuple(

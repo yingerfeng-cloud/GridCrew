@@ -15,13 +15,38 @@ from gridcrew_contracts.evaluation_privacy_sources import PrivacySourceFaceInven
 
 RUNTIME_FACES = ("process_roster", "process_outputs", "telemetry", "read_exports")
 
+NATIVE_METADATA_CHUNK_BYTES = 49152
+NATIVE_METADATA_MAX_BYTES = 64 * 1024 * 1024
+
+
+class RuntimeNativeMetadataFrame(FrozenContract):
+    """Bounded JSON byte fragment; it never replaces the original metadata."""
+
+    full_checksum: Checksum
+    full_size_bytes: Annotated[int, Field(strict=True, ge=2, le=NATIVE_METADATA_MAX_BYTES)]
+    data_base64: Annotated[str, Field(max_length=65536)]
+    checksum: Checksum
+    size_bytes: Annotated[int, Field(strict=True, ge=0, le=NATIVE_METADATA_CHUNK_BYTES)]
+
+    @model_validator(mode="after")
+    def original_bytes(self) -> Self:
+        raw = base64.b64decode(self.data_base64, validate=True)
+        if (
+            len(raw) != self.size_bytes
+            or base64.b64encode(raw).decode() != self.data_base64
+            or hashlib.sha256(raw).hexdigest() != self.checksum
+        ):
+            raise ValueError("Native metadata fragment differs from its original bytes")
+        return self
+
 
 class RuntimeNativeEvent(FrozenContract):
     """Exact bounded source-channel page member, including physical stream chunks."""
 
-    profile: Literal["gridcrew.evaluation.owned-native-event.v1"] = (
-        "gridcrew.evaluation.owned-native-event.v1"
-    )
+    profile: Literal[
+        "gridcrew.evaluation.owned-native-event.v1",
+        "gridcrew.evaluation.owned-native-event.v2",
+    ] = "gridcrew.evaluation.owned-native-event.v1"
     binding: "RuntimePrivacyBinding"
     producer_instance_id: UUID
     epoch_id: UUID
@@ -31,6 +56,9 @@ class RuntimeNativeEvent(FrozenContract):
     kind: Annotated[str, Field(min_length=1, max_length=80)]
     purpose: Literal["business", "source_collection", "source_archive", "late_business"]
     payload: dict[str, JsonValue]
+    metadata_frame: RuntimeNativeMetadataFrame | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     part: Annotated[int, Field(strict=True, ge=0, le=8191)]
     parts: Annotated[int, Field(strict=True, ge=1, le=8192)]
     full_raw_checksum: Checksum
@@ -48,6 +76,14 @@ class RuntimeNativeEvent(FrozenContract):
             or len(raw) != self.raw_size_bytes
             or hashlib.sha256(raw).hexdigest() != self.raw_checksum
             or len(json.dumps(self.payload).encode()) > 131072
+            or (
+                self.profile == "gridcrew.evaluation.owned-native-event.v1"
+                and self.metadata_frame is not None
+            )
+            or (
+                self.profile == "gridcrew.evaluation.owned-native-event.v2"
+                and (self.metadata_frame is None or bool(self.payload))
+            )
             or payload_checksum(self.model_dump(mode="json", exclude={"checksum"})) != self.checksum
         ):
             raise ValueError("Native event differs from its original bounded channel bytes")
