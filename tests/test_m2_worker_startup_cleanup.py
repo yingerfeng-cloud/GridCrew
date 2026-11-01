@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from types import ModuleType, SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
@@ -13,6 +14,17 @@ from gridcrew_worker_agent import main as agent
 from gridcrew_worker_artifact import main as artifact
 from gridcrew_worker_tool import main as tool
 from pydantic import SecretStr
+
+
+def engine_factory(entry: ModuleType, engine: Mock) -> Callable[..., Mock]:
+    def create(_configured: Settings, *, observer: object = None) -> Mock:
+        if entry is dispatcher:
+            assert observer is None
+        else:
+            assert observer is entry.observe_sql_execution
+        return engine
+
+    return create
 
 
 def _settings() -> Settings:
@@ -32,7 +44,7 @@ async def test_temporal_connect_failure_closes_created_resources(
     monkeypatch.setattr(entry, "configure_observability", lambda _: telemetry)
     engine = Mock(dispose=AsyncMock())
     if entry is not agent:
-        monkeypatch.setattr(entry, "create_database_engine", lambda _: engine)
+        monkeypatch.setattr(entry, "create_database_engine", engine_factory(entry, engine))
     if entry is artifact:
         monkeypatch.setattr(entry, "S3ObjectStore", lambda _: Mock())
     connect = AsyncMock(side_effect=ConnectionError("unit connect failure"))
@@ -75,7 +87,7 @@ async def test_artifact_startup_bucket_failure_closes_engine_and_telemetry(
     telemetry = Mock()
     engine = Mock(dispose=AsyncMock())
     monkeypatch.setattr(artifact, "configure_observability", lambda _: telemetry)
-    monkeypatch.setattr(artifact, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(artifact, "create_database_engine", engine_factory(artifact, engine))
     monkeypatch.setattr(
         artifact,
         "S3ObjectStore",
@@ -108,7 +120,7 @@ async def test_agent_optional_cognition_owns_separate_two_slot_poller_and_health
     engine = Mock(dispose=AsyncMock())
     database = Mock(check=AsyncMock(return_value=SimpleNamespace(available=True)))
     monkeypatch.setattr(agent, "configure_observability", lambda _: telemetry)
-    monkeypatch.setattr(agent, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(agent, "create_database_engine", engine_factory(agent, engine))
     monkeypatch.setattr(agent, "DatabaseProbe", lambda _: database)
     monkeypatch.setattr(
         agent,
@@ -183,7 +195,7 @@ async def test_agent_default_evaluation_composition_failure_closes_engine_and_te
     engine = Mock(dispose=AsyncMock())
     monkeypatch.setattr(agent, "configure_observability", lambda _: telemetry)
     monkeypatch.setattr(agent, "Client", SimpleNamespace(connect=AsyncMock(return_value=Mock())))
-    monkeypatch.setattr(agent, "create_database_engine", lambda _: engine)
+    monkeypatch.setattr(agent, "create_database_engine", engine_factory(agent, engine))
     monkeypatch.setattr(
         agent,
         "evaluation_activities",

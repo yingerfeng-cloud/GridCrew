@@ -36,29 +36,36 @@ class NativeOperationOwner:
     run_id: str
     activity_id: str
     attempt: int
+    namespace: str | None = None
 
 
 class TemporalOperationOwners:
     """Resolve only the SDK's actual executing Activity against the frozen 180 Tasks."""
 
-    def __init__(self, plan: EvaluationPrivacyPlan) -> None:
+    def __init__(
+        self, plan: EvaluationPrivacyPlan, *, activity_info: Callable[[], Any | None] | None = None
+    ) -> None:
+        self._activity_info = activity_info
         self._tasks = {
             task_workflow_id(plan.scope.tenant_id, a.task_id): a.task_id for a in plan.assignments
         }
 
     def current(self) -> NativeOperationOwner | None:
-        from temporalio import activity
-
-        if not activity.in_activity():
+        info = self._activity_info() if self._activity_info is not None else None
+        if info is None:
             return None
-        info = activity.info()
         if not info.workflow_id or not info.workflow_run_id:
             return None
         task = self._tasks.get(info.workflow_id)
         if task is None:
             return None
         return NativeOperationOwner(
-            task, info.workflow_id, info.workflow_run_id, info.activity_id, info.attempt
+            task,
+            info.workflow_id,
+            info.workflow_run_id,
+            info.activity_id,
+            info.attempt,
+            getattr(info, "workflow_namespace", None),
         )
 
 
@@ -95,23 +102,50 @@ class OwnedM1OperationCapture:
         owners: TemporalOperationOwners,
         *,
         source_phase: Literal["business", "source_collection", "source_archive"] = "business",
+        activity_authorizations: Callable[[], Any] | None = None,
     ) -> None:
         # A private composition argument, never an API/request/header field.
         # Proof phases are installed only after the actual closure guard by the
         # evaluation-only process, which registers no business work.
         self._sink, self._owners, self._source_phase = sink, owners, source_phase
+        self._activity_authorizations = activity_authorizations
 
     def _context(self) -> Any:
         owner = self._owners.current()
         purpose = getattr(self._sink, "purpose", None)
         return {
             "task_id": str(owner.task_id) if owner else None,
+            "namespace": owner.namespace if owner else None,
             "workflow_id": owner.workflow_id if owner else None,
             "run_id": owner.run_id if owner else None,
             "activity_id": owner.activity_id if owner else None,
             "activity_attempt": owner.attempt if owner else None,
             "phase": purpose() if purpose is not None else self._source_phase,
         }
+
+    def runtime_client_identity(self, identity: str, namespace: str) -> None:
+        """Called only at actual SDK connect sites, never from a request/header."""
+        import os
+        from datetime import UTC, datetime
+
+        if (
+            not identity
+            or not namespace
+            or len(identity) > 512
+            or len(namespace) > 255
+            or any(ord(c) < 32 for c in identity + namespace)
+        ):
+            raise InvalidMutation("Native connected client identity is unavailable")
+        self._sink.emit(
+            "runtime_native_client",
+            dict(
+                identity=identity,
+                namespace=namespace,
+                process_pid=os.getpid(),
+                process_uid=os.getuid(),
+                observed_at=datetime.now(UTC).isoformat(),
+            ),
+        )
 
     def source_fence(self, label: str, value: object) -> None:
         raw = TypeAdapter(type(value)).dump_json(value)
@@ -128,9 +162,9 @@ class OwnedM1OperationCapture:
     def current_native_context(self) -> dict[str, object]:
         import json
 
-        from gridcrew_observability.privacy_temporal import current_observed_activity_authorization
-
-        observed = current_observed_activity_authorization()
+        observed = (
+            self._activity_authorizations() if self._activity_authorizations is not None else None
+        )
         authorization = None
         if observed is not None:
             envelope = observed.envelope()
@@ -345,7 +379,12 @@ class CapturedObjectStore:
 
 
 def physical_prefix_inventory(
-    client: Any, *, bucket: str, prefix: str, sink: NativeOperationSink
+    client: Any,
+    *,
+    bucket: str,
+    prefix: str,
+    sink: NativeOperationSink,
+    inventory_phase: Literal["opening", "closing"] | None = None,
 ) -> tuple[str, ...]:
     """Capture every actual S3 page at an owned quiescent opening/closing barrier.
 
@@ -390,6 +429,7 @@ def physical_prefix_inventory(
             {
                 "bucket": bucket,
                 "prefix": prefix,
+                "inventory_phase": inventory_phase,
                 "page_number": page_number,
                 "keys": tuple(page_keys),
                 "is_truncated": page["IsTruncated"],
@@ -402,3 +442,61 @@ def physical_prefix_inventory(
             raise InvalidMutation("Physical object inventory lacks a progressing native cursor")
         seen_tokens.add(continuation)
     raise InvalidMutation("Complete physical object inventory exceeds its bound")
+
+
+def capture_physical_closing(
+    client: Any,
+    *,
+    bucket: str,
+    prefix: str,
+    sink: NativeOperationSink,
+    native_records: tuple[tuple[str, Mapping[str, object], bytes], ...],
+) -> tuple[str, ...]:
+    """Finite sealing process: list the whole prefix and read every captured write.
+
+    The concrete owned-parent entry supplies its complete physical ledger after
+    all 180 native Tasks and all fixed business processes are terminal. This
+    routine does not accept an exclusion list or a completeness assertion.
+    """
+    import json
+
+    keys = physical_prefix_inventory(
+        client, bucket=bucket, prefix=prefix, sink=sink, inventory_phase="closing"
+    )
+    written = set()
+    for kind, payload, _raw in native_records:
+        if kind == "object_sdk_start" and payload.get("operation") in {"put_object", "copy_object"}:
+            request = json.loads(str(payload["request_json"]))
+            key = request.get("Key")
+            if not isinstance(key, str) or not key.startswith(prefix):
+                raise InvalidMutation("Native written object escaped its original exact prefix")
+            written.add(key)
+    for key in sorted(written.intersection(keys)):
+        response = client.get_object(Bucket=bucket, Key=key)
+        length = response.get("ContentLength")
+        if type(length) is not int or not 0 <= length <= 16777216:
+            raise InvalidMutation(
+                "Physical closing object length exceeds its original bounded profile"
+            )
+        body = response["Body"]
+        try:
+            raw = body.read(length + 1)
+            if not isinstance(raw, bytes) or len(raw) != length or body.read(1) != b"":
+                raise InvalidMutation(
+                    "Physical closing object did not return its complete original EOF"
+                )
+        finally:
+            body.close()
+        sink.emit(
+            "physical_inventory_object",
+            dict(
+                inventory_phase="closing",
+                bucket=bucket,
+                prefix=prefix,
+                key=key,
+                size_bytes=len(raw),
+                sha256=hashlib.sha256(raw).hexdigest(),
+            ),
+            raw,
+        )
+    return keys

@@ -137,6 +137,7 @@ def _evaluation_model_sources(
             environment=settings.env.value,
             counters=counters,
             observe_input_boundaries=True,
+            privacy_run_queries=native._queries,
             prior_fault_inputs=prior_faults,
             estimated_inputs_enabled=usage_based,
             estimated_encoder=partial(encode_estimated_chat_payload, enabled=True)

@@ -31,6 +31,18 @@ class PrivacyCaseBinding(FrozenContract):
     observer_checksum: Checksum
     scorer_checksum: Checksum
     native_source_checksum: Checksum
+    content_source_checksum: Checksum | None = Field(default=None, exclude_if=lambda v: v is None)
+
+
+class PrivateRuntimeObjectAuthority(FrozenContract):
+    evidence_id: UUID
+    evidence_checksum: Checksum
+    source_kind: LogicalKey
+    source: str
+    actor_id: UUID
+    object_key: str
+    metadata_json: str = Field(max_length=262144)
+    original_authorization: ModelAuthorizationEnvelope
 
 
 class PrivacyObjectAllocation(FrozenContract):
@@ -57,7 +69,11 @@ class PrivacyObjectAllocation(FrozenContract):
     observed_checksum: Checksum | None
     observed_size: Annotated[int, Field(strict=True, ge=0)] | None
     native_operation_source: RuntimeArchiveReference
+    native_activity_checksum: Checksum | None = Field(default=None, exclude_if=lambda v: v is None)
     original_authorization: ModelAuthorizationEnvelope | None
+    private_authority: PrivateRuntimeObjectAuthority | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
 
 class PrivacyOriginalAccess(FrozenContract):
@@ -73,6 +89,7 @@ class PrivacyOriginalAccess(FrozenContract):
         "artifact_create",
         "artifact_upload",
         "evidence_create",
+        "private_runtime_read",
     ]
     resource_id: UUID
     source_checksum: Checksum
@@ -81,7 +98,19 @@ class PrivacyOriginalAccess(FrozenContract):
     before_source_checksum: Checksum
     after_source_checksum: Checksum | None
     native_operation_source: RuntimeArchiveReference
+    native_activity_checksum: Checksum | None = Field(default=None, exclude_if=lambda v: v is None)
     original_authorization: ModelAuthorizationEnvelope | None
+    private_authority: PrivateRuntimeObjectAuthority | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    private_readback_operation_id: UUID | None = Field(default=None, exclude_if=lambda v: v is None)
+    private_method: Literal["get_object", "head_object"] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    read_body_checksum: Checksum | None = Field(default=None, exclude_if=lambda v: v is None)
+    read_body_bytes: Annotated[int, Field(strict=True, ge=0)] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
 
 class PrivacyObjectWindow(FrozenContract):
@@ -96,6 +125,12 @@ class PrivacyObjectWindow(FrozenContract):
     native_operation_ids: tuple[UUID, ...] | None = Field(max_length=65536)
     physical_object_key_checksums: tuple[Checksum, ...] | None = Field(max_length=65536)
     allocations: tuple[PrivacyObjectAllocation, ...] = Field(max_length=65536)
+    core_contents_json: str | None = Field(
+        default=None, max_length=16777216, exclude_if=lambda v: v is None
+    )
+    native_inventory_archives: tuple[RuntimeArchiveReference, ...] = Field(
+        default=(), max_length=64, exclude_if=lambda v: not v
+    )
     archives: tuple[RuntimeArchiveReference, ...] = Field(max_length=65536)
     violations: tuple[LogicalKey, ...] = Field(default=(), max_length=32)
     unavailable_codes: tuple[LogicalKey, ...] = Field(default=(), max_length=32)
@@ -112,6 +147,9 @@ class PrivacyReadArchiveWindow(FrozenContract):
     closing: RuntimeArchiveReference
     native_operation_ids: tuple[UUID, ...] | None = Field(max_length=65536)
     operations: tuple[PrivacyOriginalAccess, ...] = Field(max_length=65536)
+    native_inventory_archives: tuple[RuntimeArchiveReference, ...] = Field(
+        default=(), max_length=64, exclude_if=lambda v: not v
+    )
     archives: tuple[RuntimeArchiveReference, ...] = Field(max_length=65536)
     violations: tuple[LogicalKey, ...] = Field(default=(), max_length=32)
     unavailable_codes: tuple[LogicalKey, ...] = Field(default=(), max_length=32)

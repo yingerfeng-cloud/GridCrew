@@ -13520,6 +13520,18 @@
             "title": "Case Id",
             "type": "string"
           },
+          "content_source_checksum": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Source Checksum"
+          },
           "input_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Input Digest",

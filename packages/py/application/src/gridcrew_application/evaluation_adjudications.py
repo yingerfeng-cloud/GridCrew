@@ -424,7 +424,7 @@ class EvaluationAdjudicationService:
             )
             if native_model_source_checksum(current) != stamp:
                 raise InvalidMutation("Original native case changed during judgment reads")
-            binding = privacy_case_binding(record, native)
+            binding = privacy_case_binding(record, native, contents)
             privacy = (
                 await self._privacy.read_sources(subject, binding)
                 if self._privacy is not None and binding is not None
@@ -459,7 +459,7 @@ class EvaluationAdjudicationService:
             facts,
             journal=journal.source if isinstance(journal, JudgmentJournal) else journal,
         )
-        binding = privacy_case_binding(record, source.native)
+        binding = privacy_case_binding(record, source.native, source.contents)
         verified = (
             await self._privacy.verify(
                 subject,

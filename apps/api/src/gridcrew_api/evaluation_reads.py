@@ -21,7 +21,13 @@ from gridcrew_application.evaluation_journal_reconciliation import (
 from gridcrew_application.evaluation_journal_sources import EvaluationJournalCapturedSourceService
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_observers import pinned_evaluation_rules
+from gridcrew_application.evaluation_privacy_factories import sealed_privacy_sources
 from gridcrew_application.evaluation_privacy_openings import EvaluationPrivacyOpeningService
+from gridcrew_application.evaluation_privacy_runtime_openings import ProtectedRuntimeOpenings
+from gridcrew_application.evaluation_privacy_sealed_sources import (
+    SealedPrivacySupplementReader,
+    validate_sealed_registration,
+)
 from gridcrew_application.evaluation_results import EvaluationResultAccess, EvaluationResultService
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.model_messages import CompiledModelOutput, ModelMessageComposer
@@ -41,6 +47,7 @@ from gridcrew_model_gateway.transport_receipt import (
     normalize_transport_receipt,
 )
 from gridcrew_object_store import S3ObjectStore
+from gridcrew_observability.privacy_sealed_host import decode_sealed_host
 from gridcrew_persistence import SqlTaskCommandStore
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
 from gridcrew_persistence.evaluation_approval_authorizations import (
@@ -59,6 +66,8 @@ from gridcrew_persistence.evaluation_journal_sources import SqlEvaluationJournal
 from gridcrew_persistence.evaluation_message_sources import SqlEvaluationMessageSources
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
 from gridcrew_persistence.evaluation_preparation_sources import SqlEvaluationPreparationSources
+from gridcrew_persistence.evaluation_privacy_index import SqlPrivacyWindowIndex
+from gridcrew_persistence.evaluation_privacy_runtime_openings import SqlRuntimeOpeningIndex
 from gridcrew_persistence.evaluation_results import SqlEvaluationResults
 from gridcrew_temporal_workflows.evaluation_approvals import TemporalHistoricalApprovalReader
 from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
@@ -126,6 +135,7 @@ def _evaluation_result_reader(
         environment=r.settings.env.value,
         counters=counters,
         observe_input_boundaries=True,
+        privacy_run_queries=r.evaluation_run_queries,
         prior_fault_inputs=r.prior_fault_observations,
         estimated_inputs_enabled=usage_based,
         estimated_encoder=partial(encode_estimated_chat_payload, enabled=True)
@@ -217,6 +227,18 @@ def _evaluation_result_reader(
         r.authorization,
         prior_faults=SqlEvaluationPriorFaultJournalRequests(r.prior_fault_observations),
     )
+    privacy, _sealed = sealed_privacy_sources(
+        artifacts=r.artifacts,
+        index=SqlPrivacyWindowIndex(
+            sessions, r.authorization, sealed_window_verifier=validate_sealed_registration
+        ),
+        queries=r.evaluation_run_queries,
+        native=native,
+        contents=contents,
+        host_decoder=decode_sealed_host,
+        environment=r.settings.env.value,
+    )
+    assert isinstance(privacy._sources, SealedPrivacySupplementReader)
     adjudications = EvaluationAdjudicationService(
         native,
         contents,
@@ -230,9 +252,16 @@ def _evaluation_result_reader(
         deliveries=SqlEvaluationDeliverySources(contents),
         preparations=SqlEvaluationPreparationSources(sessions, r.authorization, r.tasks),
         history_members=EvaluationHistoryMemberSourceService(
-            native, TemporalEvaluationHistoryReader(client)
+            native,
+            TemporalEvaluationHistoryReader(client),
+            runtime_sources=privacy._sources,
+            run_queries=r.evaluation_run_queries,
         ),
-        privacy_openings=EvaluationPrivacyOpeningService(r.artifacts),
+        privacy_openings=EvaluationPrivacyOpeningService(
+            r.artifacts,
+            runtime=ProtectedRuntimeOpenings(SqlRuntimeOpeningIndex(sessions), r.artifacts),
+        ),
+        privacy=privacy,
         current_rules=partial(pinned_evaluation_rules, usage_based=True)
         if usage_based
         else pinned_evaluation_rules,

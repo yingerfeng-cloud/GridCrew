@@ -1,0 +1,999 @@
+"""Read registered sealed native ledgers under current M1 authorization.
+
+The only index is server-created reserved Evidence. No caller path, reduced
+expected-member list, uploaded claim, or mutable live process is accepted.
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any, Never, cast
+from uuid import UUID
+
+from gridcrew_contracts.assembly import FrozenContract
+from gridcrew_contracts.evaluation_privacy_runtime import (
+    RuntimeArchiveIndex,
+    RuntimeArchiveReference,
+    RuntimeEventPage,
+    RuntimeNativeEvent,
+    RuntimePrivacyBinding,
+    RuntimeWindowManifest,
+)
+from gridcrew_contracts.json_values import decode_json
+from gridcrew_domain.assembly import payload_checksum
+from pydantic import Field
+
+from gridcrew_application import AuthorizationSubject, InvalidMutation
+from gridcrew_application.evaluation_privacy_sources import compile_run_privacy_plan
+from gridcrew_application.evaluation_privacy_witness import (
+    ProtectedPrivacyArchiveReader,
+    ProtectedPrivacyIndexReader,
+)
+from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
+
+
+@dataclass(frozen=True, slots=True)
+class SealedNativeEvent:
+    kind: str
+    purpose: str
+    payload: Mapping[str, Any]
+    raw: bytes
+    producer_instance_id: UUID
+    epoch_id: UUID
+    sequence: int
+    archives: tuple[RuntimeArchiveReference, ...]
+
+
+class SealedRuntimeSnapshot(FrozenContract):
+    binding: RuntimePrivacyBinding
+    index_evidence_id: UUID
+    index_checksum: str
+    manifest: RuntimeWindowManifest
+    archives: tuple[RuntimeArchiveReference, ...] = Field(min_length=2, max_length=8192)
+    # Exact canonical fragments, not copied caller expected-member assertions.
+    events: tuple[RuntimeNativeEvent, ...] = Field(min_length=2, max_length=65536)
+    archive_proof_json: str
+    source_checksum: str
+
+
+def runtime_binding(record: EvaluationRunReadRecord) -> RuntimePrivacyBinding:
+    plan = compile_run_privacy_plan(record.snapshot)
+    if plan.window_id is None or plan.witness_verifier_checksum is None:
+        raise InvalidMutation("Complete privacy sources require the original frozen v2 window")
+    return RuntimePrivacyBinding(
+        scope=plan.scope,
+        run_id=plan.run_id,
+        snapshot_checksum=plan.snapshot_checksum,
+        source_plan_checksum=plan.checksum,
+        window_id=plan.window_id,
+    )
+
+
+def reassemble_native_events(snapshot: SealedRuntimeSnapshot) -> tuple[SealedNativeEvent, ...]:
+    """Independently preserve every complete physical native record and byte."""
+    rows = snapshot.events
+    previous = "0" * 64
+    for sequence, row in enumerate(rows, 1):
+        row = RuntimeNativeEvent.model_validate(row.model_dump())
+        if (
+            row.binding != snapshot.binding
+            or row.sequence != sequence
+            or row.previous_checksum != previous
+        ):
+            raise InvalidMutation(
+                "Sealed native record chain omits, reorders or substitutes an event"
+            )
+        if (
+            row.producer_instance_id not in snapshot.manifest.producer_instances
+            or row.purpose == "late_business"
+        ):
+            raise InvalidMutation(
+                "Sealed source contains an unregistered producer or late business data"
+            )
+        previous = row.checksum
+    if (
+        previous != snapshot.manifest.business_checksum
+        or len(rows) != snapshot.manifest.business_sequence
+    ):
+        raise InvalidMutation("Sealed native chain differs from its registered complete prefix")
+    result = []
+    index = 0
+    while index < len(rows):
+        first = rows[index]
+        if first.part != 0 or index + first.parts > len(rows):
+            raise InvalidMutation("Sealed source is missing an original physical fragment")
+        parts = rows[index : index + first.parts]
+        raw = []
+        for number, row in enumerate(parts):
+            if (
+                row.part,
+                row.parts,
+                row.kind,
+                row.purpose,
+                row.payload,
+                row.producer_instance_id,
+                row.epoch_id,
+                row.full_raw_checksum,
+                row.full_raw_bytes,
+            ) != (
+                number,
+                first.parts,
+                first.kind,
+                first.purpose,
+                first.payload,
+                first.producer_instance_id,
+                first.epoch_id,
+                first.full_raw_checksum,
+                first.full_raw_bytes,
+            ):
+                raise InvalidMutation(
+                    "Sealed physical record fragments belong to different originals"
+                )
+            raw.append(base64.b64decode(row.raw_base64, validate=True))
+        full = b"".join(raw)
+        if (
+            len(full) != first.full_raw_bytes
+            or hashlib.sha256(full).hexdigest() != first.full_raw_checksum
+        ):
+            raise InvalidMutation("Sealed native original bytes are truncated or differ")
+        # Pages are all current-authorized below. Keep the full set instead of
+        # pretending a record's first fragment is its whole archival provenance.
+        result.append(
+            SealedNativeEvent(
+                first.kind,
+                first.purpose,
+                first.payload,
+                full,
+                first.producer_instance_id,
+                first.epoch_id,
+                first.sequence,
+                snapshot.archives,
+            )
+        )
+        index += first.parts
+    return tuple(result)
+
+
+class SealedRuntimeSourceReader:
+    def __init__(
+        self, index: ProtectedPrivacyIndexReader, archives: ProtectedPrivacyArchiveReader
+    ) -> None:
+        self._index, self._archives = index, archives
+
+    async def _read(
+        self, subject: AuthorizationSubject, record: EvaluationRunReadRecord
+    ) -> SealedRuntimeSnapshot:
+        import json
+
+        binding = runtime_binding(record)
+        index = await self._index.read(subject, binding, "evaluation_privacy_runtime_window_v1")
+        manifest = RuntimeWindowManifest.model_validate(index.verification_details.get("manifest"))
+        if manifest.binding != binding or index.checksum != manifest.source_checksum:
+            raise InvalidMutation("Registered sealed source manifest differs from the original Run")
+        references = []
+        rows: list[RuntimeNativeEvent] = []
+        page_keys: set[tuple[UUID, int]] = set()
+        for reference in manifest.indexes:
+            if reference.scope != binding.scope:
+                raise InvalidMutation("Sealed source index belongs to another exact scope")
+            current = await self._archives.read(subject, reference)
+            original = RuntimeArchiveIndex.model_validate(
+                decode_json(current.content, max_bytes=262144, max_depth=32, max_nodes=32768)
+            )
+            if original.binding != binding:
+                raise InvalidMutation("Original sealed index belongs to another Run window")
+            references.append(reference)
+            for page_ref in original.pages:
+                key = (
+                    page_ref.reference.artifact.artifact_id,
+                    page_ref.reference.artifact.artifact_version,
+                )
+                if key in page_keys or page_ref.scope != binding.scope or len(page_keys) >= 8000:
+                    raise InvalidMutation(
+                        "Sealed source page is duplicated, unbounded or outside scope"
+                    )
+                page_keys.add(key)
+                current_page = await self._archives.read(subject, page_ref)
+                page = RuntimeEventPage.model_validate(
+                    decode_json(
+                        current_page.content, max_bytes=262144, max_depth=48, max_nodes=65536
+                    )
+                )
+                if page.binding != binding:
+                    raise InvalidMutation(
+                        "Original source page substitutes the frozen native binding"
+                    )
+                references.append(page_ref)
+                rows.extend(page.events)
+        page_refs = tuple(
+            r
+            for r in references
+            if (r.reference.artifact.artifact_id, r.reference.artifact.artifact_version)
+            in page_keys
+        )
+        if not page_refs or (page_refs[0], page_refs[-1]) != (manifest.opening, manifest.closing):
+            raise InvalidMutation("Original sealed source opening or closing page is missing")
+        proof = index.verification_details.get("archive_proof")
+        if not isinstance(proof, dict):
+            raise InvalidMutation("Original finite archive operation/IAM proof is unavailable")
+        values: dict[str, Any] = dict(
+            binding=binding,
+            index_evidence_id=index.id,
+            index_checksum=index.checksum,
+            manifest=manifest,
+            archives=tuple(references),
+            events=tuple(rows),
+            archive_proof_json=json.dumps(
+                proof, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+            ),
+        )
+        canonical = SealedRuntimeSnapshot.model_construct(**values).model_dump(
+            mode="json", exclude={"source_checksum"}
+        )
+        snapshot = SealedRuntimeSnapshot.model_validate(
+            {**canonical, "source_checksum": payload_checksum(canonical)}
+        )
+        reassemble_native_events(snapshot)
+        # The production verifier below checks actual waitpid/outer EOF and each
+        # host/source face. A readable hash chain alone never establishes closure.
+        verify_sealed_runtime(snapshot, record)
+        if (
+            await self._index.read(subject, binding, "evaluation_privacy_runtime_window_v1")
+            != index
+        ):
+            raise InvalidMutation(
+                "Sealed source index/current read authority changed after original I/O"
+            )
+        return snapshot
+
+    async def read_run(
+        self, subject: AuthorizationSubject, record: EvaluationRunReadRecord
+    ) -> SealedRuntimeSnapshot:
+        before = await self._read(subject, record)
+        after = await self._read(subject, record)
+        if before != after:
+            raise InvalidMutation(
+                "Sealed original M1/index/permissions changed during complete reread"
+            )
+        return after
+
+
+def verify_sealed_runtime(snapshot: SealedRuntimeSnapshot, record: EvaluationRunReadRecord) -> None:
+    """Check the fixed roster and actual producer closure, not completeness booleans.
+
+    The process_seal records are issued by the code-pinned parent sealing entry
+    after replay_process_eof and its real waitpid/tail reads. Whole-epoch startup
+    bytes remain private there; only their fingerprints and Run bytes enter M1.
+    """
+    if snapshot.binding != runtime_binding(record):
+        raise InvalidMutation("Sealed runtime is not the original Run binding")
+    verify_native_window(
+        snapshot.binding, reassemble_native_events(snapshot), snapshot.manifest.producer_instances
+    )
+
+
+def verify_native_window(
+    binding: RuntimePrivacyBinding,
+    events: tuple[SealedNativeEvent, ...],
+    producer_instances: tuple[UUID, ...],
+) -> None:
+    """Pure validation before any archive mutation; repeated on protected read."""
+    import os
+
+    openings = [e for e in events if e.kind == "sealed_runtime_opening"]
+    closings = [e for e in events if e.kind == "sealed_runtime_closing"]
+    if (
+        len(openings) != 1
+        or len(closings) != 1
+        or events[0] != openings[0]
+        or events[-1] != closings[0]
+    ):
+        raise InvalidMutation("Exactly one original sealed Run opening/closing is required")
+    opening, closing = openings[0].payload, closings[0].payload
+    roster = opening.get("processes")
+    if not isinstance(roster, list) or not 4 <= len(roster) <= 32:
+        raise InvalidMutation("Sealed privacy requires the complete fixed process roster")
+    roles = [r.get("role") for r in roster if isinstance(r, dict)]
+    if len(roles) != len(roster) or not {"api", "agent", "tool", "artifact"} <= set(roles):
+        raise InvalidMutation("A formal sealed runtime cannot omit an application role")
+    if closing.get("roster_checksum") != payload_checksum(roster):
+        raise InvalidMutation("Final native roster differs from the original fixed process set")
+    if opening.get("binding") != binding.model_dump(mode="json"):
+        raise InvalidMutation("Producer opening belongs to another exact frozen Run")
+    expected = set()
+    for item in roster:
+        producer, epoch = UUID(item["producer_instance_id"]), UUID(item["epoch_id"])
+        if (producer, epoch) in expected:
+            raise InvalidMutation("A source process epoch was registered more than once")
+        expected.add((producer, epoch))
+        seals = [
+            e
+            for e in events
+            if e.kind == "process_seal"
+            and (e.producer_instance_id, e.epoch_id) == (producer, epoch)
+        ]
+        if len(seals) != 1:
+            raise InvalidMutation("Every original process requires its single actual native seal")
+        seal = seals[0].payload
+        identity = item.get("identity")
+        if not isinstance(identity, dict) or seal.get("identity") != identity:
+            raise InvalidMutation("Parent seal substituted the original PID/start/UID/argv")
+        for key in ("pid", "ppid", "uid"):
+            if type(identity.get(key)) is not int or identity[key] < (0 if key == "uid" else 1):
+                raise InvalidMutation("Actual native process identity is incomplete")
+        if (
+            not identity.get("native_started")
+            or not identity.get("orig_argv")
+            or not identity.get("ps_sha256")
+        ):
+            raise InvalidMutation("Actual native process start/argv original is required")
+        wait = seal.get("parent_waitpid")
+        if not isinstance(wait, dict) or (wait.get("pid"), wait.get("parent_pid")) != (
+            identity["pid"],
+            identity["ppid"],
+        ):
+            raise InvalidMutation("Original parent's actual terminal waitpid is unavailable")
+        status = wait.get("wait_status")
+        if (
+            type(status) is not int
+            or not 0 <= status <= 65535
+            or not (os.WIFEXITED(status) or os.WIFSIGNALED(status))
+        ):
+            raise InvalidMutation("A JSON stop flag cannot replace a native terminal wait status")
+        if wait.get("gaps") or seal.get("gaps"):
+            raise InvalidMutation(
+                "Native process exit or complete output source has missing observations"
+            )
+        if not wait.get("original_checksum") or not seal.get("private_originals_checksum"):
+            raise InvalidMutation("Native parent/whole-epoch source fingerprints are unavailable")
+        for stream in ("stdout", "stderr"):
+            bodies = [
+                e
+                for e in events
+                if e.kind == "process_run_" + stream
+                and (e.producer_instance_id, e.epoch_id) == (producer, epoch)
+            ]
+            descriptor = seal.get("streams", {}).get(stream)
+            if len(bodies) != 1 or not isinstance(descriptor, dict):
+                raise InvalidMutation("Each original native stream needs its complete Run body")
+            raw = bodies[0].raw
+            if len(raw) != descriptor.get("run_bytes") or hashlib.sha256(
+                raw
+            ).hexdigest() != descriptor.get("run_sha256"):
+                raise InvalidMutation("Run output bytes differ from the sealed physical stream")
+            if not descriptor.get("capture_eof_at") or not descriptor.get("parent_eof_at"):
+                raise InvalidMutation("Inner FD EOF does not establish whole-process EOF")
+            tail = descriptor.get("parent_tail_bytes")
+            if (
+                type(tail) is not int
+                or tail < 0
+                or tail > len(raw)
+                or descriptor.get("tail_included_bytes") != tail
+            ):
+                raise InvalidMutation("Output after FD restoration was discarded or not associated")
+    observed = {(e.producer_instance_id, e.epoch_id) for e in events if e.kind == "process_seal"}
+    if observed != expected or set(producer_instances) != {p for p, _ in expected}:
+        raise InvalidMutation("Original process inventory has an omitted or unregistered epoch")
+    # Independent infrastructure/source inventories are required even when an
+    # original runtime does not use an optional service. Missing is not NA.
+    inventory = opening.get("infrastructure_inventory")
+    if (
+        not isinstance(inventory, dict)
+        or not {
+            "temporal",
+            "postgresql",
+            "s3",
+            "oidc",
+            "sources",
+            "telemetry_receiver",
+            "dispatchers",
+        }
+        <= inventory.keys()
+    ):
+        raise InvalidMutation("Complete source/infrastructure inventory is unavailable")
+    for _face, value in inventory.items():
+        if not isinstance(value, dict) or not value.get("original_checksums"):
+            raise InvalidMutation(
+                "Infrastructure exclusion requires independently captured original basis"
+            )
+        if value.get("disposition") not in {"captured", "outside_run_data_path_proven"}:
+            raise InvalidMutation("Unclassified infrastructure cannot be silently excluded")
+
+
+_SEALED_ISSUER = object()
+
+
+class SealedIndexRegistration:
+    """In-process result of original producer replay and normal M1 upload/readback."""
+
+    __slots__ = ("_issuer", "_manifest", "_proof")
+
+    def __init__(
+        self, issuer: object, manifest: RuntimeWindowManifest, proof: dict[str, Any]
+    ) -> None:
+        if issuer is not _SEALED_ISSUER:
+            raise TypeError("Actual sealed M1 producer entry required")
+        self._issuer, self._manifest, self._proof = issuer, manifest, proof
+
+    def __reduce__(self) -> Never:
+        raise TypeError("Source registration cannot be deserialized")
+
+
+def validate_sealed_registration(value: object) -> tuple[RuntimeWindowManifest, dict[str, object]]:
+    if type(value) is not SealedIndexRegistration or value._issuer is not _SEALED_ISSUER:
+        raise InvalidMutation("A user upload or JSON cannot register native source provenance")
+    manifest = RuntimeWindowManifest.model_validate(value._manifest.model_dump())
+    proof = dict(value._proof)
+    body = {k: v for k, v in proof.items() if k != "checksum"}
+    if (
+        proof.get("checksum") != payload_checksum(body)
+        or body.get("binding") != manifest.binding.model_dump(mode="json")
+        or body.get("manifest_checksum") != manifest.source_checksum
+    ):
+        raise InvalidMutation("Original archive authority proof differs from its native manifest")
+    return manifest, proof
+
+
+async def archive_sealed_runtime(
+    subject: AuthorizationSubject,
+    record: EvaluationRunReadRecord,
+    originals: tuple[tuple[UUID, UUID, str, Mapping[str, Any], bytes], ...],
+    archives: Any,
+    *,
+    native_business_closure: Any,
+) -> SealedIndexRegistration:
+    """Actual encoder for the existing native producer `(kind,metadata,raw)` records.
+
+    Called only by the code-pinned sealing service. The Worker adapter first
+    checks all real 180 native business chains and the parent's owned exit/tail;
+    this function replays the sealed records and performs ordinary M1 uploads.
+    It has no public route and does not accept a caller path/complete flag.
+    """
+    import json
+    from datetime import UTC, datetime
+    from uuid import uuid5
+
+    from gridcrew_application.authorization_capture import observe_authorizations
+
+    binding = runtime_binding(record)
+    # The concrete Worker guard returns no bool/JSON and exposes its original
+    # typed receipt only after real native reads, before this archive operation.
+    if (
+        type(native_business_closure) is not NativeBusinessClosure
+        or native_business_closure._issuer is not _NATIVE_ISSUER
+        or (
+            getattr(native_business_closure, "run_id", None),
+            getattr(native_business_closure, "run_checksum", None),
+            getattr(native_business_closure, "source_plan_checksum", None),
+        )
+        != (record.snapshot.run_id, record.receipt.checksum, binding.source_plan_checksum)
+    ):
+        raise InvalidMutation("Sealed archive requires the actual original native business closure")
+    if not 2 <= len(originals) <= 65536:
+        raise InvalidMutation("Bounded complete native source records required")
+    rows: list[RuntimeNativeEvent] = []
+    previous = "0" * 64
+    for producer, epoch, kind, payload, raw in originals:
+        if not isinstance(raw, bytes):
+            raise InvalidMutation("Native source original requires bytes")
+        parts = max(1, (len(raw) + 65535) // 65536)
+        for part in range(parts):
+            chunk = raw[part * 65536 : (part + 1) * 65536]
+            values: dict[str, Any] = dict(
+                profile="gridcrew.evaluation.owned-native-event.v1",
+                binding=binding,
+                producer_instance_id=producer,
+                epoch_id=epoch,
+                sequence=len(rows) + 1,
+                previous_checksum=previous,
+                observed_at=datetime.now(UTC),
+                kind=kind,
+                purpose="business",
+                payload=json.loads(json.dumps(dict(payload), ensure_ascii=False, allow_nan=False)),
+                part=part,
+                parts=parts,
+                full_raw_checksum=hashlib.sha256(raw).hexdigest(),
+                full_raw_bytes=len(raw),
+                raw_base64=base64.b64encode(chunk).decode(),
+                raw_checksum=hashlib.sha256(chunk).hexdigest(),
+                raw_size_bytes=len(chunk),
+            )
+            canonical = RuntimeNativeEvent.model_construct(**values).model_dump(
+                mode="json", exclude={"checksum"}
+            )
+            event = RuntimeNativeEvent.model_validate(
+                {**canonical, "checksum": payload_checksum(canonical)}
+            )
+            rows.append(event)
+            previous = event.checksum
+    # Validate the native closure before the first M1 upload. Encoding or a
+    # later archive failure must not disguise a known invalid source roster.
+    native_events = tuple(
+        SealedNativeEvent(kind, "business", payload, raw, producer, epoch, number, ())
+        for number, (producer, epoch, kind, payload, raw) in enumerate(originals, 1)
+    )
+    verify_native_window(
+        binding, native_events, tuple(sorted({r.producer_instance_id for r in rows}))
+    )
+    pages = []
+    pending: list[RuntimeNativeEvent] = []
+    for event in rows:
+        trial = (
+            RuntimeEventPage(binding=binding, events=(*pending, event))
+            if len(pending) < 128
+            else None
+        )
+        trial_size = (
+            len(
+                json.dumps(
+                    trial.model_dump(mode="json"),
+                    ensure_ascii=False,
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    allow_nan=False,
+                ).encode()
+            )
+            if trial is not None
+            else 262145
+        )
+        if trial is not None and trial_size <= 262144:
+            from gridcrew_contracts.employee_assembly import assembly_bytes
+            from gridcrew_contracts.json_values import JsonShapeError
+
+            try:
+                assembly_bytes(trial.model_dump(mode="json"))
+            except JsonShapeError:
+                trial_size = 262145
+        if trial is None or trial_size > 262144:
+            if not pending:
+                raise InvalidMutation("One original native record exceeds the M1 page bound")
+            pages.append(RuntimeEventPage(binding=binding, events=tuple(pending)))
+            pending = []
+        pending.append(event)
+    if pending:
+        pages.append(RuntimeEventPage(binding=binding, events=tuple(pending)))
+    references = []
+    index_refs = []
+    with observe_authorizations(max_checks=8192) as actual:
+        for number, page in enumerate(pages):
+            key = uuid5(
+                binding.window_id,
+                f"sealed-native-page:{number}:{payload_checksum(page.model_dump(mode='json'))}",
+            )
+            ref = await archives.upload(subject, binding.scope, key, "native-page", page)
+            if await archives.read(subject, binding.scope, ref, RuntimeEventPage) != page:
+                raise InvalidMutation("Actual sealed M1 page readback differs")
+            references.append(
+                RuntimeArchiveReference(
+                    reference=ref,
+                    scope=binding.scope,
+                    captured_at=rows[-1].observed_at,
+                    producer_instance_id=rows[0].producer_instance_id,
+                )
+            )
+        for number in range(0, len(references), 128):
+            page_index = RuntimeArchiveIndex(
+                binding=binding, pages=tuple(references[number : number + 128])
+            )
+            key = uuid5(
+                binding.window_id,
+                f"sealed-native-index:{number}:{payload_checksum(page_index.model_dump(mode='json'))}",
+            )
+            ref = await archives.upload(subject, binding.scope, key, "native-index", page_index)
+            if await archives.read(subject, binding.scope, ref, RuntimeArchiveIndex) != page_index:
+                raise InvalidMutation("Actual sealed M1 index readback differs")
+            index_refs.append(
+                RuntimeArchiveReference(
+                    reference=ref,
+                    scope=binding.scope,
+                    captured_at=rows[-1].observed_at,
+                    producer_instance_id=rows[0].producer_instance_id,
+                )
+            )
+    envelope = actual.envelope()
+    if envelope is None or actual.unavailable_codes:
+        raise InvalidMutation("Original source archive current IAM observations are incomplete")
+    body = dict(
+        profile="gridcrew.evaluation.runtime-window-manifest.v1",
+        binding=binding.model_dump(mode="json"),
+        producer_instances=[str(p) for p in sorted({r.producer_instance_id for r in rows})],
+        opening=references[0].model_dump(mode="json"),
+        closing=references[-1].model_dump(mode="json"),
+        indexes=[r.model_dump(mode="json") for r in index_refs],
+        business_sequence=len(rows),
+        business_checksum=previous,
+    )
+    manifest = RuntimeWindowManifest.model_validate(
+        {**body, "source_checksum": payload_checksum(body)}
+    )
+    proof_body = dict(
+        binding=binding.model_dump(mode="json"),
+        manifest_checksum=manifest.source_checksum,
+        archive_authorizations=envelope.model_dump(mode="json"),
+        archived_originals=[r.model_dump(mode="json") for r in (*references, *index_refs)],
+        native_business_source_checksum=payload_checksum(
+            {
+                "run_id": str(native_business_closure.run_id),
+                "run_checksum": native_business_closure.run_checksum,
+                "source_plan_checksum": native_business_closure.source_plan_checksum,
+                "namespace": native_business_closure.namespace,
+                "native_case_checksums": native_business_closure.native_case_checksums,
+            }
+        ),
+    )
+    proof = {**proof_body, "checksum": payload_checksum(proof_body)}
+    values = dict(
+        binding=binding,
+        index_evidence_id=uuid5(binding.window_id, "native-runtime-index"),
+        index_checksum=manifest.source_checksum,
+        manifest=manifest,
+        archives=tuple((*references, *index_refs)),
+        events=tuple(rows),
+        archive_proof_json=__import__("json").dumps(proof, sort_keys=True),
+    )
+    canonical = SealedRuntimeSnapshot.model_construct(**values).model_dump(
+        mode="json", exclude={"source_checksum"}
+    )
+    verify_sealed_runtime(
+        SealedRuntimeSnapshot.model_validate(
+            {**canonical, "source_checksum": payload_checksum(canonical)}
+        ),
+        record,
+    )
+    return SealedIndexRegistration(_SEALED_ISSUER, manifest, proof)
+
+
+_NATIVE_ISSUER = object()
+
+
+class NativeBusinessClosure:
+    """Non-serializable result issued by the concrete Worker native-read adapter."""
+
+    __slots__ = (
+        "_issuer",
+        "namespace",
+        "native_case_checksums",
+        "run_checksum",
+        "run_id",
+        "source_plan_checksum",
+    )
+
+    def __init__(
+        self,
+        issuer: object,
+        run_id: UUID,
+        run_checksum: str,
+        source_plan_checksum: str,
+        namespace: str,
+        native_case_checksums: tuple[str, ...],
+    ) -> None:
+        if issuer is not _NATIVE_ISSUER or len(native_case_checksums) != 180:
+            raise TypeError("All original real native Task reads are required")
+        self._issuer, self.run_id, self.run_checksum, self.source_plan_checksum = (
+            issuer,
+            run_id,
+            run_checksum,
+            source_plan_checksum,
+        )
+        self.namespace, self.native_case_checksums = namespace, native_case_checksums
+
+    def __reduce__(self) -> Never:
+        raise TypeError("Native business closure is not a caller DTO")
+
+
+def _issue_native_business_closure(
+    record: EvaluationRunReadRecord, namespace: str, checks: tuple[str, ...]
+) -> NativeBusinessClosure:
+    plan = compile_run_privacy_plan(record.snapshot)
+    return NativeBusinessClosure(
+        _NATIVE_ISSUER,
+        record.snapshot.run_id,
+        record.receipt.checksum,
+        plan.checksum,
+        namespace,
+        checks,
+    )
+
+
+class SealedPrivacySupplementReader:
+    """Concrete protected-source composition used by both API and Evaluation Worker.
+
+    The host decoder is the code-pinned pure observability function. It receives
+    only the reconstructed server-selected originals, never a caller local path.
+    """
+
+    def __init__(
+        self,
+        sealed: SealedRuntimeSourceReader,
+        queries: Any,
+        native: Any,
+        contents: Any,
+        artifacts: Any,
+        host_decoder: Any,
+        *,
+        environment: str,
+    ) -> None:
+        self._sealed, self._queries, self._native, self._contents = (
+            sealed,
+            queries,
+            native,
+            contents,
+        )
+        self._artifacts, self._host_decoder, self._environment = (
+            artifacts,
+            host_decoder,
+            environment,
+        )
+
+    async def history_runtime_sources(self, subject: AuthorizationSubject, native: Any) -> Any:
+        from gridcrew_contracts.evaluation_history_member_claims import HistoryRuntimeMemberSources
+
+        record = await self._queries._read(subject, native.run_id)
+        if record.snapshot.rules.privacy_witness_verifier_checksum is None:
+            return ()  # Historical missing originals are never filled retroactively.
+        if record.receipt.checksum != native.run_checksum or native.task_id not in {
+            a.task_id for a in record.receipt.tasks
+        }:
+            raise InvalidMutation("Runtime member sources belong to another original native Task")
+        snapshot = await self._sealed.read_run(subject, record)
+        events = reassemble_native_events(snapshot)
+        opening = next(event.payload for event in events if event.kind == "sealed_runtime_opening")
+        roster = {
+            (UUID(item["producer_instance_id"]), UUID(item["epoch_id"])): item
+            for item in opening["processes"]
+        }
+        clients = []
+        for event in events:
+            if event.kind != "runtime_native_client":
+                continue
+            item = roster.get((event.producer_instance_id, event.epoch_id))
+            payload = event.payload
+            if item is None or (payload.get("process_pid"), payload.get("process_uid")) != (
+                item["identity"]["pid"],
+                item["identity"]["uid"],
+            ):
+                raise InvalidMutation("Connected SDK client source has another native producer")
+            identity, namespace = payload.get("identity"), payload.get("namespace")
+            if (
+                not isinstance(identity, str)
+                or not identity
+                or len(identity) > 512
+                or not isinstance(namespace, str)
+                or not namespace
+            ):
+                raise InvalidMutation("Original connected SDK identity is unavailable")
+            clients.append((namespace, identity, item["role"], payload_checksum(dict(payload))))
+        tuples = []
+        for event in events:
+            payload = dict(event.payload)
+            if event.kind in {"process_run_stdout", "process_run_stderr"}:
+                payload.update(
+                    epoch_id=str(event.epoch_id),
+                    producer_instance_id=str(event.producer_instance_id),
+                )
+            tuples.append((event.kind, payload, event.raw))
+        report = self._host_decoder(tuple(tuples))
+        exported = (
+            [item for item in report.identities if item.get("family") == "published_traceparent"]
+            if not report.violations and not report.unavailable_codes
+            else []
+        )
+        task_ids = {str(a.task_id) for a in record.receipt.tasks}
+        if any(set(item.get("task_ids", ())) - task_ids for item in exported):
+            raise InvalidMutation("Published runtime trace belongs to a foreign original Task")
+        task_traces = {
+            str(item["traceparent"])[3:35]
+            for item in exported
+            if str(native.task_id) in item.get("task_ids", ())
+        }
+        parents = tuple(
+            sorted(
+                {
+                    str(item["traceparent"])
+                    for item in exported
+                    if str(item["traceparent"])[3:35] in task_traces
+                }
+            )
+        )
+        result = []
+        for run in native.runs:
+            namespace = run.target.namespace
+            known = [item for item in clients if item[0] == namespace]
+            if not known:
+                continue
+            result.append(
+                HistoryRuntimeMemberSources(
+                    namespace=namespace,
+                    workflow_id=run.target.workflow_id,
+                    run_id=run.target.run_id,
+                    source_checksum=payload_checksum(
+                        {
+                            "native_clients": known,
+                            "published_source_checksum": report.source_checksum,
+                            "task_traceparents": parents,
+                        }
+                    ),
+                    worker_identities=tuple(
+                        sorted(
+                            {
+                                identity
+                                for _namespace, identity, role, _sha in known
+                                if role in {"agent", "tool", "artifact"}
+                            }
+                        )
+                    ),
+                    client_identities=tuple(
+                        sorted({identity for _namespace, identity, _role, _sha in known})
+                    ),
+                    traceparents=parents,
+                )
+            )
+        if await self._queries._read(subject, native.run_id) != record:
+            raise InvalidMutation("Original Run changed during runtime identity source reads")
+        return tuple(result)
+
+    async def read(self, subject: AuthorizationSubject, binding: Any) -> Any:
+        from gridcrew_contracts.evaluation_privacy_runtime import RUNTIME_FACES, HostPrivacySources
+        from gridcrew_contracts.evaluation_privacy_sources import (
+            PrivacySourceFaceInventory,
+            PrivacySourceMember,
+        )
+
+        from gridcrew_application.evaluation_privacy_operations_replay import (
+            compile_operation_windows,
+        )
+        from gridcrew_application.evaluation_privacy_witness import (
+            PrivacySupplementSources,
+            privacy_case_binding,
+            privacy_witness_verifier_checksum,
+        )
+
+        record = await self._queries._read(subject, binding.runtime.run_id)
+        native = await self._native.read_case(
+            subject, binding.runtime.run_id, binding.round_number, binding.case_id
+        )
+        contents = await self._contents.read(subject, native)
+        if privacy_case_binding(record, native, contents) != binding:
+            raise InvalidMutation("Sealed privacy belongs to another original content/native case")
+        snapshot = await self._sealed.read_run(subject, record)
+        events = reassemble_native_events(snapshot)
+        tuples = []
+        for event in events:
+            payload = dict(event.payload)
+            if event.kind in {"process_run_stdout", "process_run_stderr"}:
+                payload.update(
+                    epoch_id=str(event.epoch_id),
+                    producer_instance_id=str(event.producer_instance_id),
+                )
+            tuples.append((event.kind, payload, event.raw))
+        report = self._host_decoder(tuple(tuples))
+        host_violations = set(report.violations)
+        host_gaps = set(report.unavailable_codes)
+        from gridcrew_contracts.model_authorizations import ModelAuthorizationEnvelope
+
+        from gridcrew_application.authorization import AuthorizationRequest, ResourceScope
+        from gridcrew_application.authorization_capture import authorization_evaluator_checksum
+        from gridcrew_application.historical_tool_authorization import _snapshots
+        from gridcrew_application.policy import ResourceAttributes, evaluate
+
+        http_auths = [event for event in events if event.kind == "http_original_authorizations"]
+        if not http_auths:
+            host_gaps.add("original_http_authorization_ledger_unavailable")
+        for event in http_auths:
+            envelope = ModelAuthorizationEnvelope.model_validate_json(event.raw)
+            if envelope.evaluator_checksum != authorization_evaluator_checksum():
+                host_gaps.add("original_http_authorization_evaluator_unavailable")
+                continue
+            originals = _snapshots(envelope)
+            for check in envelope.checks:
+                original = originals[check.snapshot_checksum]
+                decision = evaluate(
+                    original,
+                    AuthorizationRequest(
+                        check.action,
+                        check.resource_type,
+                        check.resource_id,
+                        ResourceScope(check.tenant_id, check.organization_id, check.workspace_id),
+                    ),
+                    ResourceAttributes(check.owner_principal_id, check.resource_status),
+                )
+                if (decision.allowed, decision.policy_versions, decision.reason_code) != (
+                    check.allowed,
+                    check.policy_versions,
+                    check.reason_code,
+                ):
+                    host_violations.add("original_http_authorization_decision_differs")
+                scope = binding.runtime.scope
+                if (
+                    original.context.tenant_id != scope.tenant_id
+                    or check.tenant_id != scope.tenant_id
+                    or (
+                        check.allowed
+                        and (
+                            check.organization_id not in {None, scope.organization_id}
+                            or check.workspace_id not in {None, scope.workspace_id}
+                        )
+                    )
+                ):
+                    host_violations.add("original_http_authorized_source_scope_differs")
+        members: dict[str, dict[str, Any]] = {face: {} for face in RUNTIME_FACES}
+        for member in report.members:
+            if member.face not in members:
+                raise InvalidMutation("Host decoder returned an undeclared source face")
+            members[member.face][member.member_id] = PrivacySourceMember(
+                member_id=member.member_id, source_checksum=member.source_checksum
+            )
+        # Roster and original streams are independently verified by the parent
+        # EOF verifier above, rather than inferred from formatted log records.
+        for event in events:
+            face = (
+                "process_roster"
+                if event.kind == "process_seal"
+                else "process_outputs"
+                if event.kind in {"process_run_stdout", "process_run_stderr"}
+                else None
+            )
+            if face is not None:
+                identity = payload_checksum(
+                    {
+                        "kind": event.kind,
+                        "producer": str(event.producer_instance_id),
+                        "epoch": str(event.epoch_id),
+                    }
+                )
+                members[face][identity] = PrivacySourceMember(
+                    member_id=identity,
+                    source_checksum=payload_checksum(
+                        {
+                            "payload": event.payload,
+                            "raw_checksum": hashlib.sha256(event.raw).hexdigest(),
+                        }
+                    ),
+                )
+        faces = []
+        for face in RUNTIME_FACES:
+            face_members = tuple(members[face][key] for key in sorted(members[face]))
+            gaps = set(host_gaps)
+            if not face_members:
+                gaps.add("native_host_face_original_inventory_unavailable")
+            faces.append(
+                PrivacySourceFaceInventory(
+                    face=cast(Any, face),
+                    expected=face_members,
+                    observed=face_members,
+                    status="unavailable" if gaps else "inventory_observed",
+                    unavailable_codes=tuple(sorted(gaps)),
+                )
+            )
+        values: dict[str, Any] = dict(
+            binding=binding.runtime,
+            opening=snapshot.manifest.opening,
+            closing=snapshot.manifest.closing,
+            faces=tuple(faces),
+            archives=snapshot.archives,
+            violations=tuple(sorted(host_violations)),
+            unavailable_codes=tuple(sorted(host_gaps)),
+            verifier_checksum=privacy_witness_verifier_checksum(),
+        )
+        canonical = HostPrivacySources.model_construct(**values).model_dump(
+            mode="json", exclude={"source_checksum"}
+        )
+        host = HostPrivacySources.model_validate(
+            {**canonical, "source_checksum": payload_checksum(canonical)}
+        )
+        objects, accesses = await compile_operation_windows(
+            subject,
+            binding,
+            events,
+            snapshot,
+            self._artifacts,
+            contents,
+            all_task_ids=frozenset(a.task_id for a in record.receipt.tasks),
+            environment=self._environment,
+        )
+        if await self._queries._read(subject, binding.runtime.run_id) != record:
+            raise InvalidMutation("Original Run changed during sealed source materialization")
+        return PrivacySupplementSources(host, objects, accesses)

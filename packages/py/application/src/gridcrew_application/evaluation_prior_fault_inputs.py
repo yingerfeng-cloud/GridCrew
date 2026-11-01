@@ -26,10 +26,36 @@ from pydantic import JsonValue
 from gridcrew_application import AuthorizationSubject, InvalidMutation
 
 
+def prior_fault_journal_authority_checksum() -> str:
+    """Hash the fixed journal protocol closure without importing an adapter.
+
+    The Gateway exposes the same source fingerprint. Its equality is checked
+    at the integration boundary; application code never executes the Gateway.
+    """
+    return payload_checksum(
+        {
+            f"{package}/{name}": hashlib.sha256(
+                files(package).joinpath(name).read_bytes()
+            ).hexdigest()
+            for package, names in (
+                (
+                    "gridcrew_tool_gateway",
+                    (
+                        "service_journals.py",
+                        "document_connector.py",
+                        "registry_diagnostic_authority.py",
+                    ),
+                ),
+                ("gridcrew_contracts", ("service_journals.py", "json_values.py")),
+                ("gridcrew_application", ("connector_targets.py",)),
+            )
+            for name in names
+        }
+    )
+
+
 def prior_fault_input_verifier_checksum() -> str:
     """Pin consumers plus the actual server producer and journal authority closure."""
-    from gridcrew_tool_gateway.service_journals import journal_verifier_checksum
-
     from gridcrew_application.prior_fault_observations import prior_fault_producer_checksum
 
     sources = {
@@ -72,7 +98,7 @@ def prior_fault_input_verifier_checksum() -> str:
         {
             "consumer_sources": sources,
             "producer": prior_fault_producer_checksum(),
-            "journal_authority": journal_verifier_checksum(),
+            "journal_authority": prior_fault_journal_authority_checksum(),
         }
     )
 

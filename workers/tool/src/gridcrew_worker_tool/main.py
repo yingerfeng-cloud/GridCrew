@@ -7,6 +7,7 @@ from collections.abc import Callable
 from datetime import timedelta
 from typing import Any
 
+from gridcrew_application.evaluation_privacy_operations import installed_m1_capture
 from gridcrew_config import Settings, load_settings
 from gridcrew_config.worker_collectors import load_worker_collectors
 from gridcrew_observability import configure_observability
@@ -84,6 +85,9 @@ async def run_worker(settings: Settings, *, bindings: CapabilityBindings | None 
             data_converter=DATA_CONVERTER,
             interceptors=[GridCrewTracingInterceptor(observability.tracer)],
         )
+        owned_capture = installed_m1_capture()
+        if owned_capture is not None:
+            owned_capture.runtime_client_identity(client.identity, client.namespace)
         database_probe = DatabaseProbe(engine)
         activities = ToolActivities(database_probe, settings.service_name)
         observation = ActivityObservationInterceptor(

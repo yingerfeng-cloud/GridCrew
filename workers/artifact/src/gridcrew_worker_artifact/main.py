@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from datetime import timedelta
 
+from gridcrew_application.evaluation_privacy_operations import installed_m1_capture
 from gridcrew_config import Settings, load_settings
 from gridcrew_config.worker_collectors import load_worker_collectors
 from gridcrew_object_store import ObjectStoreProbe, S3ObjectStore
@@ -123,6 +124,9 @@ async def run_worker(
         )
         health = WorkerHealth(freshness_seconds=settings.worker_health_probe_interval_seconds + 7)
         health.register_metrics(observability.meter, "artifact")
+        owned_capture = installed_m1_capture()
+        if owned_capture is not None:
+            owned_capture.runtime_client_identity(client.identity, client.namespace)
         database_probe = DatabaseProbe(engine)
         storage_probe = ObjectStoreProbe(object_store)
         # A timed-out SDK thread continues for its own bounded S3 timeout. Reuse

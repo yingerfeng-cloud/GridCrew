@@ -6,6 +6,7 @@ import asyncio
 from datetime import timedelta
 
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
+from gridcrew_application.evaluation_privacy_operations import installed_m1_capture
 from gridcrew_config import Settings, load_settings
 from gridcrew_config.worker_collectors import load_worker_collectors
 from gridcrew_contracts.employee_publications import PUBLICATION_QUEUE
@@ -133,6 +134,9 @@ async def _run_worker(
         )
         if engine is None:
             engine = create_database_engine(settings, observer=observe_sql_execution)
+        owned_capture = installed_m1_capture()
+        if owned_capture is not None:
+            owned_capture.runtime_client_identity(client.identity, client.namespace)
         database_probe = DatabaseProbe(engine)
         # Read-only exact historical assets are distinct from live sending bindings.
         # Absence stays unknown; never derive an old profile from the current counter.

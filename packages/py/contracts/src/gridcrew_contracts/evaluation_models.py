@@ -166,4 +166,5 @@ class EvaluationCaseModelSources(FrozenContract):
     native_source_checksum: Checksum
     calls: tuple[HistoricalModelCall, ...] = Field(max_length=6)
     unresolved_cognition: tuple[UnresolvedCognitionSource, ...] = Field(max_length=256)
+    sql_source_checksum: Checksum | None = Field(default=None, exclude_if=lambda v: v is None)
     assessment: Literal["not_scored"] = "not_scored"

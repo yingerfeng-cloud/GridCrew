@@ -549,7 +549,14 @@ def _compile_case(
             # An empty returned list cannot silently establish a no-model proof.
             if not models.calls:
                 for name in ("model_calls", "model_attempts", "model_sends", "model_receipts"):
-                    gaps[name].add("original_model_zero_inventory_basis_unavailable")
+                    if (
+                        closed
+                        and models.sql_source_checksum is not None
+                        and not models.unresolved_cognition
+                    ):
+                        zero[name] = (native_stamp, models.sql_source_checksum)
+                    else:
+                        gaps[name].add("original_model_zero_inventory_basis_unavailable")
             for registration in capabilities.registrations:
                 both(
                     "capability_registrations",
@@ -778,7 +785,17 @@ def _compile_case(
             for row in rows:
                 have(face, "native_operation", row.operation_id)
             if not window.native_operation_ids and not rows:
-                zero[face] = (window.source_checksum,)
+                if window.native_inventory_archives:
+                    zero[face] = tuple(
+                        sorted(
+                            {
+                                r.reference.artifact.checksum
+                                for r in window.native_inventory_archives
+                            }
+                        )
+                    )[:8]
+                else:
+                    gaps[face].add("independent_native_zero_inventory_unavailable")
     faces = tuple(
         overrides.get(name)
         or _face(name, expected[name], observed[name], gaps[name], zero_basis=zero.get(name, ()))

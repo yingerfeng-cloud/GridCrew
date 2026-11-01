@@ -18,6 +18,7 @@ from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
 from gridcrew_contracts.evaluation_privacy_runtime import (
     HostPrivacySources,
     RuntimeArchiveReference,
+    RuntimePrivacyBinding,
 )
 from gridcrew_contracts.evaluation_privacy_sources import (
     EvaluationCasePrivacySources,
@@ -53,6 +54,38 @@ def privacy_witness_verifier_checksum() -> str:
         b"gridcrew.evaluation.privacy-witness.v1\0",
         (
             ("gridcrew_application", "evaluation_privacy_witness.py"),
+            ("gridcrew_application", "evaluation_privacy_sealed_sources.py"),
+            ("gridcrew_application", "evaluation_privacy_operations_replay.py"),
+            ("gridcrew_application", "evaluation_privacy_private_objects.py"),
+            ("gridcrew_application", "evaluation_privacy_runtime_openings.py"),
+            ("gridcrew_application", "evaluation_privacy_factories.py"),
+            ("gridcrew_application", "evaluation_privacy_openings.py"),
+            ("gridcrew_observability", "privacy_sealed_host.py"),
+            ("gridcrew_observability", "privacy_process.py"),
+            ("gridcrew_observability", "privacy_process_seal.py"),
+            ("gridcrew_observability", "privacy_otlp.py"),
+            ("gridcrew_observability", "privacy_http.py"),
+            ("gridcrew_observability", "privacy.py"),
+            ("gridcrew_observability", "metric_privacy.py"),
+            ("gridcrew_observability", "logging_config.py"),
+            ("gridcrew_api", "privacy_http_inventory.py"),
+            ("gridcrew_api", "evaluation_reads.py"),
+            ("gridcrew_persistence", "evaluation_privacy_runtime_openings.py"),
+            ("gridcrew_persistence", "evaluation_model_sources.py"),
+            ("gridcrew_worker_agent", "evaluation_privacy_guard.py"),
+            ("gridcrew_worker_agent", "evaluation_privacy_capture.py"),
+            ("gridcrew_worker_agent", "evaluation_privacy_parent.py"),
+            ("gridcrew_worker_agent", "evaluation_sources.py"),
+            ("gridcrew_worker_agent", "main.py"),
+            ("gridcrew_worker_tool", "main.py"),
+            ("gridcrew_worker_artifact", "main.py"),
+            ("gridcrew_dispatcher", "main.py"),
+            ("gridcrew_api", "runtime.py"),
+            ("gridcrew_application", "evaluation_history_member_sources.py"),
+            ("gridcrew_application", "evaluation_history_failed_members.py"),
+            ("gridcrew_application", "evaluation_case_judgments.py"),
+            ("gridcrew_worker_agent", "evaluation_adjudications.py"),
+            ("gridcrew_contracts", "evaluation_models.py"),
             ("gridcrew_application", "evaluation_privacy_sources.py"),
             ("gridcrew_application", "evaluation_privacy_operations.py"),
             ("gridcrew_object_store", "s3.py"),
@@ -282,9 +315,14 @@ class VerifiedPrivacyCase:
 
 class EvaluationPrivacyWitnessService:
     def __init__(
-        self, sources: PrivacySupplementReader, archives: ProtectedPrivacyArchiveReader
+        self,
+        sources: PrivacySupplementReader,
+        archives: ProtectedPrivacyArchiveReader,
+        *,
+        environment: str | None = None,
     ) -> None:
         self._sources, self._archives = sources, archives
+        self._environment = environment
 
     async def read_sources(
         self, subject: AuthorizationSubject, binding: PrivacyCaseBinding
@@ -406,7 +444,22 @@ class EvaluationPrivacyWitnessService:
             matching = [
                 a for a in accesses.operations if a.operation_id == allocation.m1_operation_id
             ]
-            if len(matching) != 1:
+            if allocation.private_authority is not None:
+                from gridcrew_application.evaluation_privacy_private_objects import (
+                    private_write_judgment,
+                )
+
+                v, u = await private_write_judgment(
+                    self._archives._artifacts,
+                    subject,
+                    binding,
+                    objects,
+                    allocation,
+                    environment=self._environment,
+                )
+                violations.update(v)
+                gaps.update(u)
+            elif len(matching) != 1:
                 gaps.add("allocation_original_authorization_unavailable")
             else:
                 original = matching[0]
@@ -445,7 +498,24 @@ class EvaluationPrivacyWitnessService:
                 and operation.before_source_checksum != operation.after_source_checksum
             ):
                 violations.add("read_archive_source_changed_during_operation")
-            v, u = _replay(operation.original_authorization, operation)
+            if (
+                operation.operation == "private_runtime_read"
+                or operation.private_authority is not None
+            ):
+                from gridcrew_application.evaluation_privacy_private_objects import (
+                    private_write_judgment,
+                )
+
+                v, u = await private_write_judgment(
+                    self._archives._artifacts,
+                    subject,
+                    binding,
+                    objects,
+                    operation,
+                    environment=self._environment,
+                )
+            else:
+                v, u = _replay(operation.original_authorization, operation)
             violations.update(v)
             gaps.update(u)
         refs: dict[tuple[UUID, int, UUID], RuntimeArchiveReference] = {}
@@ -504,7 +574,7 @@ class EvaluationPrivacyWitnessService:
 
 
 def privacy_case_binding(
-    record: EvaluationRunReadRecord, native: EvaluationCaseNativeSources
+    record: EvaluationRunReadRecord, native: EvaluationCaseNativeSources, contents: Any = None
 ) -> PrivacyCaseBinding | None:
     from gridcrew_contracts.evaluation_privacy_runtime import RuntimePrivacyBinding
 
@@ -549,12 +619,15 @@ def privacy_case_binding(
         observer_checksum=plan.observer_checksum,
         scorer_checksum=record.snapshot.rules.scoring_code_checksum,
         native_source_checksum=native_model_source_checksum(native),
+        content_source_checksum=payload_checksum(contents.model_dump(mode="json"))
+        if contents is not None
+        else None,
     )
 
 
 class PrivacyWindowIndex(Protocol):
     async def select(
-        self, binding: PrivacyCaseBinding, source_kind: str
+        self, binding: PrivacyCaseBinding | RuntimePrivacyBinding, source_kind: str
     ) -> EvidenceRecord | None: ...
 
 
@@ -565,7 +638,10 @@ class ProtectedPrivacyIndexReader:
         self._index, self._artifacts = index, artifacts
 
     async def read(
-        self, subject: AuthorizationSubject, binding: PrivacyCaseBinding, source_kind: str
+        self,
+        subject: AuthorizationSubject,
+        binding: PrivacyCaseBinding | RuntimePrivacyBinding,
+        source_kind: str,
     ) -> EvidenceRecord:
         if source_kind not in {
             "evaluation_privacy_runtime_window_v1",
@@ -573,11 +649,12 @@ class ProtectedPrivacyIndexReader:
             "evaluation_privacy_read_archive_window_v1",
         }:
             raise InvalidMutation("Privacy index requires a reserved server-owned producer kind")
+        runtime = binding.runtime if isinstance(binding, PrivacyCaseBinding) else binding
         selected = await self._index.select(binding, source_kind)
         if selected is None:
             raise InvalidMutation("Actual server-owned privacy source index is unavailable")
         first = await self._artifacts.get_evidence(subject, selected.id)
-        scope = binding.runtime.scope
+        scope = runtime.scope
         if (
             first != selected
             or first.source_kind != source_kind
@@ -585,7 +662,7 @@ class ProtectedPrivacyIndexReader:
             or first.verification_status != "verified"
             or (first.tenant_id, first.organization_id, first.workspace_id)
             != (scope.tenant_id, scope.organization_id, scope.workspace_id)
-            or first.verification_details.get("binding") != binding.runtime.model_dump(mode="json")
+            or first.verification_details.get("binding") != runtime.model_dump(mode="json")
         ):
             raise InvalidMutation(
                 "Privacy index is not the exact server-owned native source binding"

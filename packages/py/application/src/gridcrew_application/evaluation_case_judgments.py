@@ -54,9 +54,7 @@ from gridcrew_application.evaluation_history_boundaries import history_boundary_
 from gridcrew_application.evaluation_history_cognition import observe_history_cognition_contents
 from gridcrew_application.evaluation_history_controls import observe_history_control_contents
 from gridcrew_application.evaluation_history_deliveries import observe_history_delivery_contents
-from gridcrew_application.evaluation_history_member_claims import (
-    history_member_claims_verifier_checksum,
-)
+from gridcrew_application.evaluation_history_member_sources import expected_member_claims_verifier
 from gridcrew_application.evaluation_history_plans import observe_history_plan_contents
 from gridcrew_application.evaluation_history_preparations import (
     observe_history_preparation_contents,
@@ -671,7 +669,7 @@ def adjudicate_original_case(
             native.case_id,
             native.task_id,
             native_model_source_checksum(native),
-            history_member_claims_verifier_checksum(),
+            expected_member_claims_verifier(record),
         ):
             raise InvalidMutation("History member summary changed its original case or verifier")
         if history_member_claims.status == "failed" or history_member_claims.violation_codes:
@@ -870,7 +868,7 @@ def adjudicate_original_case(
             raise InvalidMutation("Whole privacy requires the internal protected-source result")
         witness_document = privacy_witness.witness
         if (
-            witness_document.binding != privacy_case_binding(record, native)
+            witness_document.binding != privacy_case_binding(record, native, contents)
             or witness_document.verifier_checksum != privacy_witness_verifier_checksum()
             or record.snapshot.rules.privacy_witness_verifier_checksum
             != witness_document.verifier_checksum

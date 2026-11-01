@@ -637,6 +637,7 @@ class ArtifactService:
             "evaluation_journal_closing_v1",
             "evaluation_judgment_v1",
             "evaluation_privacy_runtime_window_v1",
+            "evaluation_privacy_runtime_opening_v1",
             "evaluation_privacy_object_window_v1",
             "evaluation_privacy_read_archive_window_v1",
         }:

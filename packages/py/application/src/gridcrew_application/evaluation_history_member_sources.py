@@ -7,12 +7,15 @@ in the 180-case archive or used to authorize runtime identity/trace metadata.
 
 import asyncio
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
 from gridcrew_contracts.evaluation_capabilities import EvaluationCaseCapabilitySources
 from gridcrew_contracts.evaluation_deliveries import EvaluationCaseDeliverySources
 from gridcrew_contracts.evaluation_history_boundary import _resource_checksum
-from gridcrew_contracts.evaluation_history_member_claims import HistoryMemberClaimsObservation
+from gridcrew_contracts.evaluation_history_member_claims import (
+    HistoryMemberClaimsObservation,
+    HistoryRuntimeMemberSources,
+)
 from gridcrew_contracts.evaluation_history_member_sources import EvaluationCaseHistoryMemberSources
 from gridcrew_contracts.evaluation_history_members import (
     NativeHistoryMemberInventory,
@@ -34,6 +37,7 @@ from gridcrew_application.evaluation_history_member_claims import (
 )
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
+from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 
 _RESOURCES = (
     ("gridcrew_application", "evaluation_history_member_sources.py"),
@@ -52,6 +56,34 @@ def history_member_sources_verifier_checksum() -> str:
     return _resource_checksum(b"gridcrew.evaluation.history-member-sources.v1\0", _RESOURCES)
 
 
+def uses_failed_member_profile(record: Any) -> bool:
+    from gridcrew_application.evaluation_observers import packaged_observer_code
+    from gridcrew_application.evaluation_privacy_witness import privacy_witness_verifier_checksum
+
+    rules = record.snapshot.rules
+    return (
+        rules.privacy_witness_verifier_checksum is not None
+        and rules.privacy_witness_verifier_checksum == privacy_witness_verifier_checksum()
+        and rules.observer_code is not None
+        and rules.observer_code == packaged_observer_code()
+    )
+
+
+def expected_member_claims_verifier(record: Any) -> str:
+    from gridcrew_application.evaluation_history_failed_members import (
+        failed_members_verifier_checksum,
+    )
+    from gridcrew_application.evaluation_history_member_claims import (
+        history_member_claims_verifier_checksum,
+    )
+
+    return (
+        failed_members_verifier_checksum()
+        if uses_failed_member_profile(record)
+        else history_member_claims_verifier_checksum()
+    )
+
+
 class EvaluationRawHistoryMemberReader(Protocol):
     async def read_members(
         self,
@@ -60,6 +92,12 @@ class EvaluationRawHistoryMemberReader(Protocol):
         expected_history_checksum: str,
         workflow_type: str = "DigitalEmployeeTaskWorkflow",
     ) -> NativeHistoryMemberInventory: ...
+
+
+class EvaluationHistoryRuntimeSources(Protocol):
+    async def history_runtime_sources(
+        self, subject: AuthorizationSubject, native: EvaluationCaseNativeSources
+    ) -> tuple[HistoryRuntimeMemberSources, ...]: ...
 
 
 @dataclass(frozen=True)
@@ -135,8 +173,13 @@ class EvaluationHistoryMemberSourceService:
         self,
         native_service: EvaluationCaseNativeSourceService,
         raw_reader: EvaluationRawHistoryMemberReader,
+        *,
+        runtime_sources: EvaluationHistoryRuntimeSources | None = None,
+        run_queries: EvaluationRunQueryService | None = None,
     ) -> None:
         self._native, self._raw = native_service, raw_reader
+        self._runtime_sources = runtime_sources
+        self._run_queries = run_queries
 
     async def read(
         self,
@@ -224,9 +267,49 @@ class EvaluationHistoryMemberSourceService:
             inventories.append(inventory)
         root_ids = {run.target.run_id for run in native.runs}
         root_inventories = tuple(item for item in inventories if item.owner.run_id in root_ids)
-        report = observe_history_member_claims(
-            native, preparations, root_inventories, delivery=delivery, capabilities=capabilities
+        original_run = (
+            await self._run_queries._read(subject, native.run_id)
+            if self._run_queries is not None
+            else None
         )
+        if original_run is not None and original_run.receipt.checksum != native.run_checksum:
+            raise InvalidMutation("History member source replaced its original Run rules")
+        runtime_sources = (
+            await self._runtime_sources.history_runtime_sources(subject, native)
+            if self._runtime_sources is not None
+            else ()
+        )
+        if original_run is not None and uses_failed_member_profile(original_run):
+            from gridcrew_application.evaluation_history_failed_members import (
+                PROFILE,
+                failed_members_verifier_checksum,
+                observe_history_failed_member_claims,
+            )
+
+            report = observe_history_failed_member_claims(
+                native,
+                preparations,
+                root_inventories,
+                source_profile=PROFILE,
+                expected_verifier_checksum=failed_members_verifier_checksum(),
+                delivery=delivery,
+                capabilities=capabilities,
+                runtime_sources=runtime_sources,
+            )
+        else:
+            report = observe_history_member_claims(
+                native,
+                preparations,
+                root_inventories,
+                delivery=delivery,
+                capabilities=capabilities,
+                runtime_sources=runtime_sources,
+            )
+        if (
+            self._run_queries is not None
+            and await self._run_queries._read(subject, native.run_id) != original_run
+        ):
+            raise InvalidMutation("Original frozen history member rules changed during collection")
         children = tuple(
             reconcile_history_member_claims(
                 item, (), unverified_codes=("members_without_allowed_source",)

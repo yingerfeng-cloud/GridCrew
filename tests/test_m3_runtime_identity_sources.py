@@ -1,0 +1,395 @@
+"""Native PID emission and original sealed-source/OTLP identity algorithms.
+
+SQL, index lookup, blob storage, process/Temporal facts and receiver transport are
+explicit memory ports. The real M1/IAM archive encoder/readers and raw SDK PB
+decoder run; no actual process closure, service, model or privacy pass is claimed.
+"""
+
+import copy
+import hashlib
+import json
+import os
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from types import SimpleNamespace
+from typing import Any, cast
+from uuid import UUID, uuid4
+
+import pytest
+from gridcrew_application import InvalidMutation, ResourceNotFound
+from gridcrew_application import evaluation_privacy_sealed_sources as m
+from gridcrew_application.evaluation_privacy_operations import (
+    OwnedM1OperationCapture,
+    TemporalOperationOwners,
+)
+from gridcrew_application.tasks import task_workflow_id
+from gridcrew_contracts.evaluation_native import (
+    EvaluationCaseNativeSources,
+    EvaluationNativeRun,
+    EvaluationNativeTarget,
+)
+from gridcrew_domain.assembly import payload_checksum
+from gridcrew_observability import privacy_otlp
+from gridcrew_observability.privacy_sealed_host import decode_sealed_otlp
+from opentelemetry.exporter.otlp.proto.common.trace_encoder import encode_spans
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import ReadableSpan
+from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult
+
+from tests import test_m3_privacy_sealed_sources as codec
+from tests.test_m3_privacy_otlp_producer import Wire
+
+type Record = tuple[str, dict[str, Any], bytes]
+
+
+class Sink:
+    def __init__(self) -> None:
+        self.rows: list[Record] = []
+
+    def emit(self, kind: str, value: Any, raw: bytes = b"") -> None:
+        self.rows.append((kind, copy.deepcopy(dict(value)), raw))
+
+
+def client_originals(plan: Any) -> list[Record]:
+    sink = Sink()
+    capture = OwnedM1OperationCapture(sink, TemporalOperationOwners(plan))
+    capture.runtime_client_identity("actual-software-sdk-client", "software-native-port")
+    return sink.rows
+
+
+def test_connected_client_emitter_reads_actual_current_pid_and_uid() -> None:
+    rows = client_originals(SimpleNamespace(assignments=(), scope=SimpleNamespace()))
+    assert len(rows) == 1
+    kind, payload, raw = rows[0]
+    assert kind == "runtime_native_client" and raw == b""
+    assert payload["process_pid"] == os.getpid()
+    assert payload["process_uid"] == os.getuid()
+    assert datetime.fromisoformat(payload["observed_at"]).utcoffset() is not None
+
+
+@pytest.mark.parametrize("identity,namespace", [("", "valid"), ("valid", ""), ("bad\n", "valid")])
+def test_connected_client_emitter_rejects_unavailable_identity_without_event(
+    identity: str, namespace: str
+) -> None:
+    sink = Sink()
+    capture = OwnedM1OperationCapture(
+        sink,
+        TemporalOperationOwners(
+            cast(Any, SimpleNamespace(assignments=(), scope=SimpleNamespace()))
+        ),
+    )
+    with pytest.raises(InvalidMutation):
+        capture.runtime_client_identity(identity, namespace)
+    assert not sink.rows
+
+
+def native_case(x: Any) -> EvaluationCaseNativeSources:
+    """Typed native metadata memory port; never a real History observation."""
+    task = x.record.receipt.tasks[0]
+    s = x.record.snapshot.scope
+    stamp = datetime.now(UTC)
+    target = EvaluationNativeTarget(
+        tenant_id=s.tenant_id,
+        task_id=task.task_id,
+        organization_id=s.organization_id,
+        workspace_id=s.workspace_id,
+        execution_principal_id=x.record.receipt.created_by,
+        namespace="software-native-port",
+        workflow_id=task_workflow_id(s.tenant_id, task.task_id),
+        run_id="software-native-run",
+        run_generation=1,
+        workflow_build_id="software-build",
+        input_digest=task.input_digest,
+        release_checksum=x.record.snapshot.candidate.checksum,
+    )
+    run = EvaluationNativeRun(
+        target=target,
+        status="failed",
+        started_at=stamp,
+        closed_at=stamp,
+        observed_at=stamp,
+        next_run_id=None,
+        first_run_id=target.run_id,
+        started_input_checksum="a" * 64,
+        continued_input_checksum=None,
+        memo_checksum="a" * 64,
+        event_count=1,
+        history_bytes=1,
+        history_checksum="a" * 64,
+        worker_build_ids=(),
+        cancel_requested=False,
+        activities=(),
+        result=None,
+        failure_code="software_failure",
+    )
+    return EvaluationCaseNativeSources(
+        run_id=x.record.snapshot.run_id,
+        run_checksum=x.record.receipt.checksum,
+        round_number=task.round,
+        case_id=task.case_id,
+        task_id=task.task_id,
+        runs=(run,),
+    )
+
+
+def otlp_originals(x: Any, task_id: UUID, mode: str = "valid") -> tuple[list[Record], str]:
+    """Real SDK encoding/physical-client ledger; the receiver is a named memory port."""
+    records: list[Record] = []
+    ledger = privacy_otlp.OtlpWindowLedger(
+        str(uuid4()),
+        str(uuid4()),
+        lambda kind, payload, raw: records.append((kind, dict(payload), raw)),
+        enabled=True,
+    )
+    ledger.open_window(
+        str(x.binding.run_id),
+        x.binding.source_plan_checksum,
+        payload_checksum(x.binding.scope.model_dump(mode="json")),
+    )
+    client = privacy_otlp.AuditedExportClient(Wire(), ledger, "traces")
+
+    class Exporter(SpanExporter):
+        def export(self, spans: Sequence[ReadableSpan]) -> SpanExportResult:
+            packet = encode_spans(spans)
+            if mode == "unknown_span":
+                packet.resource_spans[0].scope_spans[0].spans[0].name = "unapproved-text"
+            if mode == "bad_pb":
+                client.Export(SimpleNamespace(SerializeToString=lambda: b"\xff"))
+            else:
+                client.Export(packet)
+            return SpanExportResult.SUCCESS
+
+        def force_flush(self, timeout_millis: int = 30000) -> bool:
+            return True
+
+        def shutdown(self) -> None:
+            pass
+
+    provider = privacy_otlp.local_trace_provider(
+        Exporter(), ledger, Resource({"service.name": "gridcrew-worker-agent"})
+    )
+    try:
+        with provider.get_tracer("gridcrew").start_as_current_span(
+            "observation", attributes={"gridcrew.task_id": str(task_id)}
+        ) as span:
+            ctx = span.get_span_context()
+            expected = f"00-{ctx.trace_id:032x}-{ctx.span_id:016x}-01"
+    finally:
+        provider.shutdown()
+    from gridcrew_observability.metric_privacy import safe_metrics_data
+    from opentelemetry.exporter.otlp.proto.common.metrics_encoder import encode_metrics
+    from opentelemetry.sdk.metrics import MeterProvider
+    from opentelemetry.sdk.metrics.export import MetricExporter, MetricExportResult, MetricsData
+
+    metric_client = privacy_otlp.AuditedExportClient(Wire(), ledger, "metrics")
+
+    class MetricWireExporter(MetricExporter):
+        def export(
+            self, metrics_data: MetricsData, timeout_millis: float = 10000, **kwargs: Any
+        ) -> MetricExportResult:
+            metric_client.Export(encode_metrics(safe_metrics_data(metrics_data)))
+            return MetricExportResult.SUCCESS
+
+        def force_flush(self, timeout_millis: float = 10000) -> bool:
+            return True
+
+        def shutdown(self, timeout_millis: float = 30000, **kwargs: Any) -> None:
+            pass
+
+    reader = privacy_otlp.AuditedPeriodicExportingMetricReader(
+        MetricWireExporter(), ledger, enabled=True, export_interval_millis=60000
+    )
+    meters = MeterProvider(
+        metric_readers=[reader],
+        resource=Resource({"service.name": "gridcrew-worker-agent"}),
+        shutdown_on_exit=False,
+    )
+    try:
+        counter = meters.get_meter("gridcrew").create_counter(
+            "gridcrew.service.starts", unit="{start}", description="GridCrew service starts"
+        )
+        counter.add(1, {"gridcrew.service.name": "gridcrew-worker-agent"})
+        assert reader.force_flush(timeout_millis=5000) is True
+    finally:
+        meters.shutdown(timeout_millis=5000)
+    requests = [(payload, raw) for kind, payload, raw in records if kind == "request"]
+    assert ledger.window is not None
+    window = dict(ledger.window)
+    ledger.close_window(
+        {
+            **window,
+            "closing_sequence": ledger.sequence,
+            "closing_bytes": ledger.total_bytes,
+            "requests": [
+                {
+                    key: payload[key]
+                    for key in ("sequence", "kind", "request_bytes", "request_sha256")
+                }
+                for payload, _ in requests
+            ],
+            "failed_requests": 0,
+            "rejected_requests": 0,
+            "receiver_drained": True,
+        }
+    )
+    # Independent receiver facts are explicit test transport data, not an actual
+    # listener/receiver proof. Sender bytes themselves came from the real encoder.
+    records.append(
+        (
+            "otlp_receiver",
+            {},
+            json.dumps(
+                {
+                    "profile": "gridcrew.local-otlp-receive.v1",
+                    "instance": window["receiver_instance"],
+                    "receiver_closed": True,
+                    "receiver_drained": True,
+                    "failed_requests": 0,
+                    "rejected_requests": 0,
+                    "received_bytes": ledger.total_bytes,
+                    "batches": [
+                        {
+                            "sequence": payload["sequence"],
+                            "kind": payload["kind"],
+                            "bytes": len(raw),
+                            "sha256": hashlib.sha256(raw).hexdigest(),
+                        }
+                        for payload, raw in requests
+                    ],
+                }
+            ).encode(),
+        )
+    )
+    records.extend(
+        (
+            "otlp_receiver_request",
+            {
+                "receiver_instance": window["receiver_instance"],
+                "sequence": payload["sequence"],
+                "kind": payload["kind"],
+                "bytes": len(raw),
+                "sha256": hashlib.sha256(raw).hexdigest(),
+            },
+            raw,
+        )
+        for payload, raw in requests
+    )
+    return records, expected
+
+
+async def fixture(
+    *, mutation: str | None = None, trace_mode: str | None = None
+) -> tuple[Any, EvaluationCaseNativeSources, Any, str | None]:
+    x = await codec.prepare()
+    native = native_case(x)
+    rows = list(x.originals)
+    roster = rows[0][3]["processes"]
+    owner = next(row for row in roster if row["role"] == "agent")
+    producer, epoch = UUID(owner["producer_instance_id"]), UUID(owner["epoch_id"])
+    owner["identity"].update(pid=os.getpid(), uid=os.getuid(), ppid=os.getppid())
+    for p, e, kind, payload, _ in rows:
+        if (p, e, kind) == (producer, epoch, "process_seal"):
+            payload["parent_waitpid"].update(pid=os.getpid(), parent_pid=os.getppid())
+    rows[-1][3]["roster_checksum"] = payload_checksum(roster)
+    _, client, raw = client_originals(SimpleNamespace(assignments=(), scope=SimpleNamespace()))[0]
+    if mutation == "pid":
+        client["process_pid"] += 1
+    elif mutation == "uid":
+        client["process_uid"] += 1
+    elif mutation == "producer":
+        producer, epoch = rows[0][0], rows[0][1]
+    elif mutation == "identity":
+        client["identity"] = ""
+    if mutation != "missing":
+        rows.insert(-1, (producer, epoch, "runtime_native_client", client, raw))
+    expected = None
+    if trace_mode is not None:
+        task_id = uuid4() if trace_mode == "foreign_task" else native.task_id
+        trace_rows, expected = otlp_originals(x, task_id, trace_mode)
+        rows[-1:-1] = [(producer, epoch, kind, payload, raw) for kind, payload, raw in trace_rows]
+    x.originals = tuple(rows)
+    token = await codec.encode(x)
+    protected, _ = await codec.reader(x, token)
+
+    class Queries:
+        async def _read(self, subject: Any, run_id: UUID) -> Any:
+            assert subject == x.x.f.subject
+            if run_id != x.record.receipt.run_id:
+                raise ResourceNotFound("Memory SQL Run query has no such original Run")
+            return x.record
+
+    reader = m.SealedPrivacySupplementReader(
+        protected,
+        Queries(),
+        None,
+        None,
+        x.artifacts,
+        # Isolate the actual pure-host OTLP decoder in this component test;
+        # process/HTTP completeness and all-source privacy remain separate tests.
+        decode_sealed_otlp,
+        environment="test",
+    )
+    return x, native, reader, expected
+
+
+async def test_server_selected_original_codec_and_current_M1_IAM_supply_exact_identity() -> None:
+    x, native, reader, _ = await fixture()
+    result = await reader.history_runtime_sources(x.x.f.subject, native)
+    assert len(result) == 1
+    assert result[0].namespace == native.runs[0].target.namespace
+    assert result[0].worker_identities == ("actual-software-sdk-client",)
+    assert result[0].client_identities == ("actual-software-sdk-client",)
+    assert result[0].traceparents == ()
+
+
+@pytest.mark.parametrize("mutation", ["pid", "uid", "producer", "identity"])
+async def test_original_client_cannot_be_rebound_to_another_native_process(mutation: str) -> None:
+    x, native, reader, _ = await fixture(mutation=mutation)
+    with pytest.raises(InvalidMutation):
+        await reader.history_runtime_sources(x.x.f.subject, native)
+
+
+async def test_no_native_client_original_never_fills_identity_from_history() -> None:
+    x, native, reader, _ = await fixture(mutation="missing")
+    assert await reader.history_runtime_sources(x.x.f.subject, native) == ()
+
+
+async def test_another_run_or_native_checksum_cannot_reuse_source_selection() -> None:
+    x, native, reader, _ = await fixture()
+    with pytest.raises(ResourceNotFound):
+        await reader.history_runtime_sources(
+            x.x.f.subject, native.model_copy(update={"run_id": uuid4()})
+        )
+    with pytest.raises(InvalidMutation):
+        await reader.history_runtime_sources(
+            x.x.f.subject, native.model_copy(update={"run_checksum": "b" * 64})
+        )
+
+
+async def test_actual_published_sdk_span_task_attribute_supplies_traceparent() -> None:
+    x, native, reader, expected = await fixture(trace_mode="valid")
+    result = await reader.history_runtime_sources(x.x.f.subject, native)
+    assert result[0].traceparents == (expected,)
+
+
+async def test_published_trace_for_foreign_task_is_rejected() -> None:
+    x, native, reader, _ = await fixture(trace_mode="foreign_task")
+    with pytest.raises(InvalidMutation):
+        await reader.history_runtime_sources(x.x.f.subject, native)
+
+
+@pytest.mark.parametrize("mode", ["bad_pb", "unknown_span"])
+async def test_invalid_published_otlp_never_provides_history_traceparents(mode: str) -> None:
+    x, native, reader, _ = await fixture(trace_mode=mode)
+    result = await reader.history_runtime_sources(x.x.f.subject, native)
+    assert result[0].client_identities == ("actual-software-sdk-client",)
+    assert result[0].traceparents == ()
+
+
+async def test_current_archive_read_revocation_cannot_reuse_original_identity() -> None:
+    x, native, reader, _ = await fixture()
+    x.iam.denied.add("evidence:read")
+    from gridcrew_application import AuthorizationDenied
+
+    with pytest.raises(AuthorizationDenied):
+        await reader.history_runtime_sources(x.x.f.subject, native)

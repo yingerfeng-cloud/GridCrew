@@ -20,6 +20,7 @@ from gridcrew_application.artifacts import ArtifactService, EvidenceRecord
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_prior_fault_inputs import EvaluationPriorFaultInputs
+from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.model_call_identity import model_operation_id, model_request_hash
 from gridcrew_application.model_call_queries import TaskReadAuthority
 from gridcrew_application.model_input_exports import ApprovedModelPayload
@@ -222,6 +223,7 @@ class SqlEvaluationModelSources:
         *,
         environment: str,
         prior_fault_inputs: EvaluationPriorFaultInputs | None = None,
+        privacy_run_queries: EvaluationRunQueryService | None = None,
         counters: HistoricalChatCounters | None = None,
         observe_input_boundaries: bool = False,
         estimated_inputs_enabled: bool = False,
@@ -230,6 +232,7 @@ class SqlEvaluationModelSources:
         rejection_classifier: Callable[[ModelWireContext, bytes], bool] | None = None,
     ) -> None:
         self._prior_fault_inputs = prior_fault_inputs
+        self._privacy_run_queries = privacy_run_queries
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("explicit historical model storage environment required")
         self._sessions, self._authorization, self._tasks = sessions, authorization, tasks
@@ -638,6 +641,13 @@ class SqlEvaluationModelSources:
     ) -> EvaluationCaseModelSources:
         source = EvaluationCaseNativeSources.model_validate(source.model_dump())
         task = await self._authorize(subject, source)
+        privacy_run = (
+            await self._privacy_run_queries._read(subject, source.run_id)
+            if self._privacy_run_queries is not None
+            else None
+        )
+        if privacy_run is not None and privacy_run.receipt.checksum != source.run_checksum:
+            raise InvalidMutation("Model SQL inventory belongs to another original Run")
         if source.runs[-1].status in {"running", "continued_as_new"}:
             raise InvalidMutation("Historical model sources require a closed native Task chain")
         native = [
@@ -752,6 +762,12 @@ class SqlEvaluationModelSources:
         await evidence_reader.recheck()
         if await self._authorize(subject, source) != task:
             raise InvalidMutation("Historical Task changed during model source reads")
+        if (
+            privacy_run is not None
+            and self._privacy_run_queries is not None
+            and await self._privacy_run_queries._read(subject, source.run_id) != privacy_run
+        ):
+            raise InvalidMutation("Original Run changed during model SQL inventory reads")
         return EvaluationCaseModelSources(
             run_id=source.run_id,
             run_checksum=source.run_checksum,
@@ -761,4 +777,8 @@ class SqlEvaluationModelSources:
             native_source_checksum=native_model_source_checksum(source),
             calls=tuple(calls),
             unresolved_cognition=tuple(unresolved),
+            sql_source_checksum=original
+            if privacy_run is not None
+            and privacy_run.snapshot.rules.privacy_witness_verifier_checksum is not None
+            else None,
         )

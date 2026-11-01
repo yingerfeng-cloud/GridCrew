@@ -1,0 +1,277 @@
+"""Real archive/IAM/codec algorithms with memory SQL/blob/native data ports only.
+
+The native records/capability below are declared software fixtures. They are not
+actual Popen/Temporal closure or live privacy evidence.
+"""
+
+import copy
+import hashlib
+from dataclasses import replace
+from datetime import UTC, datetime
+from types import SimpleNamespace
+from typing import Any, cast
+from uuid import UUID, uuid4
+
+import pytest
+from gridcrew_application import AuthorizationDenied, AuthorizationService, InvalidMutation
+from gridcrew_application import evaluation_privacy_sealed_sources as m
+from gridcrew_application.evaluation_journal_archives import EvaluationJournalArchives
+from gridcrew_application.evaluation_privacy_witness import (
+    ProtectedPrivacyArchiveReader,
+    ProtectedPrivacyIndexReader,
+)
+from gridcrew_contracts.evaluation_privacy_runtime import RuntimeArchiveIndex
+from gridcrew_domain.assembly import payload_checksum
+from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
+
+from tests import test_m3_privacy_index as f
+from tests.fixtures.m3_evaluation_journals import opening_artifacts
+from tests.test_m3_privacy_openings import OpeningIAM
+
+
+async def prepare() -> Any:
+    x = await f.setup()
+    record = await SqlEvaluationRunQueries.validated_record(x.sql, x.row)
+    iam = OpeningIAM(x.f, record.snapshot)
+    artifacts, store, blobs = opening_artifacts(
+        record.snapshot.scope, AuthorizationService(iam, iam)
+    )
+    binding = m.runtime_binding(record)
+    identities, roster = [], []
+    originals: list[tuple[UUID, UUID, str, dict[str, Any], bytes]] = []
+    now = datetime.now(UTC).isoformat()
+    for number, role in enumerate(("api", "agent", "tool", "artifact"), 1):
+        producer, epoch = uuid4(), uuid4()
+        identity = dict(
+            pid=100 + number,
+            ppid=42,
+            uid=501,
+            native_started="software-port",
+            orig_argv=["software-port"],
+            ps_sha256="1" * 64,
+        )
+        identities.append((producer, epoch, identity))
+        roster.append(
+            dict(
+                producer_instance_id=str(producer),
+                epoch_id=str(epoch),
+                role=role,
+                identity=identity,
+            )
+        )
+    producer, epoch, _ = identities[0]
+    infrastructure = {
+        kind: {"disposition": "captured", "original_checksums": ["2" * 64]}
+        for kind in (
+            "temporal",
+            "postgresql",
+            "s3",
+            "oidc",
+            "sources",
+            "telemetry_receiver",
+            "dispatchers",
+        )
+    }
+    originals.append(
+        (
+            producer,
+            epoch,
+            "sealed_runtime_opening",
+            {
+                "binding": binding.model_dump(mode="json"),
+                "processes": roster,
+                "infrastructure_inventory": infrastructure,
+            },
+            b"",
+        )
+    )
+    for number, (producer, epoch, identity) in enumerate(identities):
+        # Exercise >64 KiB fragmentation and page rollover, without native claims.
+        output = b'{"event":"application_log"}\n' * (4000 if number == 0 else 1)
+        streams = {
+            kind: dict(
+                run_bytes=len(raw),
+                run_sha256=hashlib.sha256(raw).hexdigest(),
+                capture_eof_at=now,
+                parent_eof_at=now,
+                parent_tail_bytes=0,
+                tail_included_bytes=0,
+            )
+            for kind, raw in (("stdout", output), ("stderr", b""))
+        }
+        seal = {
+            "identity": identity,
+            "private_originals_checksum": "3" * 64,
+            "parent_waitpid": dict(
+                pid=identity["pid"],
+                parent_pid=identity["ppid"],
+                wait_status=0,
+                exit_code=0,
+                signal=None,
+                original_checksum="4" * 64,
+                gaps=[],
+            ),
+            "streams": streams,
+            "gaps": [],
+        }
+        originals.extend(
+            [
+                (producer, epoch, "process_seal", seal, b""),
+                (producer, epoch, "process_run_stdout", {}, output),
+                (producer, epoch, "process_run_stderr", {}, b""),
+            ]
+        )
+    originals.append(
+        (
+            producer,
+            epoch,
+            "sealed_runtime_closing",
+            {"roster_checksum": payload_checksum(roster)},
+            b"",
+        )
+    )
+    cap = m._issue_native_business_closure(
+        record,
+        "software-native-port",
+        tuple(
+            payload_checksum({"software_native_check": str(t.task_id)})
+            for t in record.receipt.tasks
+        ),
+    )
+    return SimpleNamespace(
+        x=x,
+        record=record,
+        binding=binding,
+        iam=iam,
+        artifacts=artifacts,
+        store=store,
+        blobs=blobs,
+        archives=EvaluationJournalArchives(artifacts),
+        originals=tuple(originals),
+        cap=cap,
+    )
+
+
+async def encode(x: Any) -> Any:
+    return await m.archive_sealed_runtime(
+        x.x.f.subject, x.record, x.originals, x.archives, native_business_closure=x.cap
+    )
+
+
+async def reader(x: Any, token: Any) -> Any:
+    manifest, proof = m.validate_sealed_registration(token)
+    details = dict(
+        binding=x.binding.model_dump(mode="json"),
+        manifest=manifest.model_dump(mode="json"),
+        archive_proof=proof,
+    )
+    source = next(iter(x.store.evidence.values()))
+    index = replace(
+        source,
+        id=uuid4(),
+        source_kind="evaluation_privacy_runtime_window_v1",
+        source="gridcrew.m3.owned-privacy-producer.v1",
+        verification_details=details,
+        checksum=manifest.source_checksum,
+    )
+    # Explicit memory index port; cannot stand in for SQL producer registration.
+    x.store.evidence[index.id] = index
+
+    class Index:
+        async def select(self, binding: Any, kind: str) -> Any:
+            assert binding == x.binding
+            return index
+
+    protected = ProtectedPrivacyArchiveReader(x.artifacts)
+
+    class Sources:
+        count = 0
+        revoke_at: int | None = None
+
+        async def read(self, subject: Any, reference: Any) -> Any:
+            result = await protected.read(subject, reference)
+            self.count += 1
+            if self.count == self.revoke_at:
+                x.iam.denied.add("evidence:read")
+            return result
+
+    sources = Sources()
+    return m.SealedRuntimeSourceReader(
+        ProtectedPrivacyIndexReader(Index(), x.artifacts), cast(Any, sources)
+    ), sources
+
+
+async def test_actual_codec_M1_IAM_upload_read_pages_and_full_raw_reassembly() -> None:
+    x = await prepare()
+    token = await encode(x)
+    service, source = await reader(x, token)
+    snapshot = await service.read_run(x.x.f.subject, x.record)
+    decoded = m.reassemble_native_events(snapshot)
+    assert [
+        (e.producer_instance_id, e.epoch_id, e.kind, dict(e.payload), e.raw) for e in decoded
+    ] == list(x.originals)
+    assert any(e.parts > 1 for e in snapshot.events)
+    assert source.count == 2 * len(snapshot.archives)
+    assert x.store.versions and x.blobs.reads and x.iam.loads > 0
+
+
+async def test_bad_native_binding_is_rejected_before_any_real_M1_mutation() -> None:
+    x = await prepare()
+    rows = copy.deepcopy(list(x.originals))
+    rows[0][3]["binding"]["run_id"] = str(uuid4())
+    x.originals = tuple(rows)
+    with pytest.raises(InvalidMutation):
+        await encode(x)
+    assert not x.store.artifacts and not x.store.evidence and not x.blobs.data
+
+
+async def test_current_IAM_revocation_after_last_second_pass_page_is_fenced() -> None:
+    x = await prepare()
+    token = await encode(x)
+    manifest, _ = m.validate_sealed_registration(token)
+    index = await x.archives.read(
+        x.x.f.subject, x.binding.scope, manifest.indexes[0].reference, RuntimeArchiveIndex
+    )
+    service, source = await reader(x, token)
+    source.revoke_at = 2 * (len(manifest.indexes) + len(index.pages))
+    with pytest.raises(AuthorizationDenied):
+        await service.read_run(x.x.f.subject, x.record)
+
+
+async def test_180_native_checks_and_namespace_are_in_source_fingerprint() -> None:
+    x = await prepare()
+    first = await encode(x)
+    _, before = m.validate_sealed_registration(first)
+    x.cap.namespace = "different-software-native-port"
+    x.cap.native_case_checksums = tuple("5" * 64 for _ in range(180))
+    second = await encode(x)
+    _, after = m.validate_sealed_registration(second)
+    assert before["native_business_source_checksum"] != after["native_business_source_checksum"]
+
+
+@pytest.mark.parametrize("fake", [None, True, {}, {"count": 180}])
+async def test_serialized_180_claim_never_creates_opaque_native_capability(fake: Any) -> None:
+    x = await prepare()
+    with pytest.raises(InvalidMutation):
+        await m.archive_sealed_runtime(
+            x.x.f.subject, x.record, x.originals, x.archives, native_business_closure=fake
+        )
+    assert not x.store.artifacts
+
+
+@pytest.mark.parametrize("damage", ["reorder", "omit", "corrupt_raw"])
+async def test_native_chain_fragments_cannot_be_reordered_omitted_or_mutated(damage: str) -> None:
+    x = await prepare()
+    token = await encode(x)
+    service, _ = await reader(x, token)
+    snapshot = await service.read_run(x.x.f.subject, x.record)
+    events = list(snapshot.events)
+    if damage == "reorder":
+        events[1], events[2] = events[2], events[1]
+    elif damage == "omit":
+        events.pop(1)
+    else:
+        event = next(e for e in events if e.raw_size_bytes > 0)
+        events[events.index(event)] = event.model_copy(update={"raw_base64": "YQ=="})
+    with pytest.raises((ValueError, InvalidMutation)):
+        m.reassemble_native_events(snapshot.model_copy(update={"events": tuple(events)}))

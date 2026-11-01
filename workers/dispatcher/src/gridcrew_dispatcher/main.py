@@ -24,6 +24,7 @@ from gridcrew_application import (
 )
 from gridcrew_application.dispatch import EVALUATION_DISPATCH_POLICY
 from gridcrew_application.employee_publication_dispatch import EmployeePublicationDispatchService
+from gridcrew_application.evaluation_privacy_operations import installed_m1_capture
 from gridcrew_application.evaluation_workflow import EvaluationWorkflowDispatchService
 from gridcrew_config import Settings, load_settings
 from gridcrew_contracts import (
@@ -557,6 +558,9 @@ async def _run_dispatcher(
         data_converter=DATA_CONVERTER,
         interceptors=[GridCrewTracingInterceptor(observability.tracer)],
     )
+    owned_capture = installed_m1_capture()
+    if owned_capture is not None:
+        owned_capture.runtime_client_identity(client.identity, client.namespace)
     authorization = AuthorizationService(
         SqlAuthorizationReader.from_engine(engine),
         SqlSecurityAuditWriter.from_engine(engine),

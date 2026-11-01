@@ -32,6 +32,7 @@ from gridcrew_application.evaluation_journals import EvaluationJournalOpeningSer
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_observers import pinned_evaluation_rules
 from gridcrew_application.evaluation_privacy_openings import EvaluationPrivacyOpeningService
+from gridcrew_application.evaluation_privacy_runtime_openings import ProtectedRuntimeOpenings
 from gridcrew_application.evaluation_queries import EvaluationQueryService
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
 from gridcrew_application.evaluation_runs import (
@@ -94,6 +95,7 @@ from gridcrew_persistence.evaluation_case_inputs import (
     SqlEvaluationCaseInputs,
 )
 from gridcrew_persistence.evaluation_datasets import SqlEvaluationDatasetStore
+from gridcrew_persistence.evaluation_privacy_runtime_openings import SqlRuntimeOpeningIndex
 from gridcrew_persistence.evaluation_queries import SqlEvaluationReadCatalog
 from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
 from gridcrew_persistence.evaluation_runs import SqlEvaluationRunStore
@@ -447,6 +449,10 @@ class InfrastructureRuntime:
         )
         # Public creation requires current native/model/funding admission inside the
         # existing assignment transaction. Replays only recover their original receipt.
+        self.privacy_runtime_openings = ProtectedRuntimeOpenings(
+            SqlRuntimeOpeningIndex(async_sessionmaker(self.engine, expire_on_commit=False)),
+            self.artifacts,
+        )
         self.evaluation_runs = SqlEvaluationRunStore.from_engine(
             self.engine,
             self.evaluation_run_authority,
@@ -458,7 +464,9 @@ class InfrastructureRuntime:
                 self.artifacts,
             ),
             admission=lambda session, source: require_evaluation_dispatch(self, session, source),
-            privacy_openings=EvaluationPrivacyOpeningService(self.artifacts),
+            privacy_openings=EvaluationPrivacyOpeningService(
+                self.artifacts, runtime=self.privacy_runtime_openings
+            ),
         )
         self.evaluation_run_queries = EvaluationRunQueryService(
             self.authorization, self.tasks, SqlEvaluationRunQueries.from_engine(self.engine)
@@ -497,6 +505,10 @@ class InfrastructureRuntime:
                 ),
                 timeout=3,
             )
+            if self.artifacts._privacy_operations is not None:
+                self.artifacts._privacy_operations.runtime_client_identity(
+                    client.identity, client.namespace
+                )
             self.temporal_client = client
             self.evaluation_case_sources = EvaluationCaseNativeSourceService(
                 self.evaluation_run_queries,

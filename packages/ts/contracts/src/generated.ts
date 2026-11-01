@@ -9132,6 +9132,8 @@ export interface components {
       candidate_checksum: string;
       /** Case Id */
       case_id: string;
+      /** Content Source Checksum */
+      content_source_checksum?: string | null;
       /** Input Digest */
       input_digest: string;
       /** Native Source Checksum */
