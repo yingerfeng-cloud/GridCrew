@@ -22,6 +22,11 @@ from gridcrew_application.authorization import (
     AuthorizationRequest,
     ResourceScope,
 )
+from gridcrew_application.evaluation_privacy_operations import (
+    OwnedM1OperationCapture,
+    installed_m1_capture,
+    observe_m1_operation,
+)
 from gridcrew_application.platform import (
     AuthorizationDenied,
     AuthorizationSubject,
@@ -453,9 +458,13 @@ class ArtifactService:
         *,
         environment: str,
         max_upload_bytes: int,
+        privacy_operations: OwnedM1OperationCapture | None = None,
     ) -> None:
         if not environment.strip() or max_upload_bytes < 1:
             raise ValueError("artifact service configuration is invalid")
+        self._privacy_operations = (
+            privacy_operations if privacy_operations is not None else installed_m1_capture()
+        )
         self._authorization = authorization
         self._store = store
         self._object_store = object_store
@@ -492,6 +501,7 @@ class ArtifactService:
             key=lambda item: (item.business_key, item.id),
         )
 
+    @observe_m1_operation("artifact_read")
     async def get_artifact(
         self, subject: AuthorizationSubject, artifact_id: UUID
     ) -> ArtifactRecord:
@@ -499,6 +509,7 @@ class ArtifactService:
         await self._require_artifact(subject, Action.ARTIFACT_READ, artifact)
         return artifact
 
+    @observe_m1_operation("artifact_create")
     async def create_artifact(
         self,
         subject: AuthorizationSubject,
@@ -576,6 +587,7 @@ class ArtifactService:
             key=lambda item: (item.created_at.isoformat(), item.id),
         )
 
+    @observe_m1_operation("evidence_read")
     async def get_evidence(
         self, subject: AuthorizationSubject, evidence_id: UUID
     ) -> EvidenceRecord:
@@ -583,6 +595,7 @@ class ArtifactService:
         await self._require_evidence(subject, Action.EVIDENCE_READ, evidence)
         return evidence
 
+    @observe_m1_operation("evidence_create")
     async def create_evidence(
         self,
         subject: AuthorizationSubject,
@@ -623,6 +636,9 @@ class ArtifactService:
             "model_structured_repair_v1",
             "evaluation_journal_closing_v1",
             "evaluation_judgment_v1",
+            "evaluation_privacy_runtime_window_v1",
+            "evaluation_privacy_object_window_v1",
+            "evaluation_privacy_read_archive_window_v1",
         }:
             raise InvalidMutation(
                 "Private model/Agent Evidence requires its controlled runtime producer"
@@ -758,6 +774,7 @@ class ArtifactService:
             ),
         )
 
+    @observe_m1_operation("artifact_upload")
     async def upload_version(
         self,
         subject: AuthorizationSubject,
@@ -906,6 +923,7 @@ class ArtifactService:
             raise InvalidMutation("Bounded Artifact download requires a supported positive limit")
         return await self._download(subject, artifact_id, version, max_bytes, before_read)
 
+    @observe_m1_operation("artifact_download")
     async def _download(
         self,
         subject: AuthorizationSubject,
@@ -966,6 +984,10 @@ class ArtifactService:
             if latest_source is None or checking or boundary_failed:
                 raise InvalidMutation("Artifact read boundary did not verify its current source")
             artifact, stored_version = latest_source.artifact, latest_source.version
+        if self._privacy_operations is not None:
+            self._privacy_operations.source_fence(
+                "before_object_read", self._privacy_read_source(artifact, stored_version)
+            )
         try:
             if max_bytes is None:
                 content = await asyncio.to_thread(
@@ -990,6 +1012,11 @@ class ArtifactService:
         # A newer current_version/title does not replace this requested version.
         # Use today's status and grants, while retaining the existing scan policy.
         await self._require_artifact(subject, Action.ARTIFACT_DOWNLOAD, current_artifact)
+        if self._privacy_operations is not None:
+            assert current_version is not None
+            self._privacy_operations.source_fence(
+                "after_object_read", self._privacy_read_source(current_artifact, current_version)
+            )
         extension = ALLOWED_MEDIA_TYPES[stored_version.media_type]
         return ArtifactDownload(
             filename=f"artifact-{artifact.id}-v{version}{extension}",
@@ -998,6 +1025,26 @@ class ArtifactService:
             size_bytes=stored_version.size_bytes,
             content=content,
         )
+
+    @staticmethod
+    def _privacy_read_source(
+        artifact: ArtifactRecord, version: ArtifactVersionRecord
+    ) -> dict[str, object]:
+        return {
+            "tenant_id": str(artifact.tenant_id),
+            "organization_id": str(artifact.organization_id),
+            "workspace_id": str(artifact.workspace_id),
+            "artifact_id": str(artifact.id),
+            "artifact_status": artifact.status,
+            "version": version.version,
+            "object_key": version.object_key,
+            "checksum": version.checksum,
+            "size_bytes": version.size_bytes,
+            "media_type": version.media_type,
+            "storage_status": version.storage_status,
+            "scan_status": version.scan_status,
+            "created_by": str(version.created_by),
+        }
 
     @staticmethod
     def _same_download_source(

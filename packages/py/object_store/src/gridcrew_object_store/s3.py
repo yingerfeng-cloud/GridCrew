@@ -29,6 +29,8 @@ class S3Client(Protocol):
 
     def delete_object(self, **kwargs: Any) -> dict[str, Any]: ...
 
+    def list_objects_v2(self, **kwargs: Any) -> dict[str, Any]: ...
+
 
 def build_object_key(
     key: str,
@@ -66,7 +68,9 @@ def _is_loopback_endpoint(endpoint: str) -> bool:
 
 
 class S3ObjectStore:
-    def __init__(self, settings: Settings, client: S3Client | None = None) -> None:
+    def __init__(
+        self, settings: Settings, client: S3Client | None = None, *, privacy_observer: Any = None
+    ) -> None:
         self.bucket = settings.s3_bucket
         self._client = client or cast(
             S3Client,
@@ -86,6 +90,15 @@ class S3ObjectStore:
                 ),
             ),
         )
+
+        from gridcrew_object_store.privacy_observation import current_native_s3_observer
+
+        if privacy_observer is None:
+            privacy_observer = current_native_s3_observer()
+        if privacy_observer is not None:
+            from gridcrew_object_store.privacy_observation import ObservedS3Client
+
+            self._client = cast(S3Client, ObservedS3Client(self._client, privacy_observer))
 
     def ensure_bucket(self) -> None:
         try:

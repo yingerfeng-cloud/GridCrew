@@ -22,7 +22,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID, uuid4
 
 import grpc  # type: ignore[import-untyped]
@@ -40,6 +40,9 @@ from scripts.m3_application_support import private_json
 from scripts.m3_database_support import ROOT, controlled_environment
 from scripts.m3_funding_continuity import private_directory
 
+if TYPE_CHECKING:
+    from scripts.m3_privacy_otlp_window import OwnedOtlpControlClient
+
 MAX_BATCH_BYTES = 4 * 1024 * 1024
 MAX_CAPTURE_BYTES = 512 * 1024 * 1024
 MAX_CAPTURE_BATCHES = 4096
@@ -54,6 +57,19 @@ class Receiver:
         self.guard = threading.Lock()
         self.rows: list[dict[str, Any]] = []
         self.bytes = self.failures = self.rejected = 0
+
+    def store_window(self, phase: str, document: dict[str, Any]) -> None:
+        if phase not in {"opening", "closing", "capture"}:
+            raise ValueError("Fixed owned source boundary required")
+        name = f"window-{UUID(document['window_id'])}-{phase}.json"
+        raw = json.dumps(document, sort_keys=True).encode()
+        descriptor = os.open(
+            name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=self.fd
+        )
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
 
     def receive(self, kind: str, raw: bytes, context: Any) -> Any:
         header = dict(context.invocation_metadata()).get("x-gridcrew-local-telemetry", "")
@@ -150,6 +166,12 @@ def receive(directory: Path) -> None:
         raise ValueError("Explicit private telemetry nonce required")
     instance = str(uuid4())
     receiver = Receiver(directory, token, instance)
+    publisher_instance = value.get("privacy_publisher_instance")
+    windows = None
+    if publisher_instance is not None:
+        from scripts.m3_privacy_otlp_window import OwnedOtlpWindows
+
+        windows = OwnedOtlpWindows(receiver, publisher_instance)
     server = grpc.server(
         ThreadPoolExecutor(max_workers=2),
         options=(("grpc.max_receive_message_length", MAX_BATCH_BYTES),),
@@ -157,7 +179,9 @@ def receive(directory: Path) -> None:
     for service, kind in (("trace", "traces"), ("metrics", "metrics")):
         name = "TraceService" if service == "trace" else "MetricsService"
         method = grpc.unary_unary_rpc_method_handler(
-            lambda body, context, selected=kind: receiver.receive(selected, body, context),
+            lambda body, context, selected=kind: (windows or receiver).receive(
+                selected, body, context
+            ),
             request_deserializer=lambda body: body,
             response_serializer=lambda response: response.SerializeToString(),
         )
@@ -168,6 +192,8 @@ def receive(directory: Path) -> None:
                 ),
             )
         )
+    if windows is not None:
+        server.add_generic_rpc_handlers((windows.handlers(),))
     port = server.add_insecure_port("127.0.0.1:0")
     if not 1024 <= port <= 65535:
         raise ValueError("Owned loopback telemetry bind failed")
@@ -185,6 +211,8 @@ def receive(directory: Path) -> None:
         stopped.wait()
     finally:
         drained = server.stop(3).wait(5)
+        if windows is not None:
+            windows.finish_capture()
         receiver.close(drained)
         if not drained:
             raise RuntimeError("Owned telemetry receiver did not drain")
@@ -196,6 +224,19 @@ class LocalOtlpSession:
     process: subprocess.Popen[bytes] = field(repr=False)
     endpoint: str
     instance: str
+    privacy_publisher_instance: UUID | None = None
+    _private_nonce: str | None = field(default=None, repr=False)
+
+    def privacy_window_control(self) -> OwnedOtlpControlClient:
+        if self.privacy_publisher_instance is None or self._private_nonce is None:
+            raise ValueError("Explicit owned privacy publisher required")
+        from scripts.m3_privacy_otlp_window import OwnedOtlpControlClient
+
+        channel = grpc.insecure_channel(
+            self.endpoint.removeprefix("http://"),
+            options=(("grpc.enable_http_proxy", 0), ("grpc.enable_retries", 0)),
+        )
+        return OwnedOtlpControlClient(channel, self._private_nonce)
 
     def summary(self) -> dict[str, Any]:
         return {
@@ -210,7 +251,13 @@ class LocalOtlpSession:
 
 
 @contextmanager
-def local_otlp(directory: Path, role: str, *, enabled: bool = False) -> Iterator[LocalOtlpSession]:
+def local_otlp(
+    directory: Path,
+    role: str,
+    *,
+    enabled: bool = False,
+    privacy_publisher_instance: UUID | None = None,
+) -> Iterator[LocalOtlpSession]:
     if enabled is not True or role not in {"agent", "tool", "artifact", "api", "dispatcher"}:
         raise ValueError("Explicit prepared telemetry capture required")
     if os.environ.get("OTEL_SDK_DISABLED", "false").lower() == "true":
@@ -238,7 +285,19 @@ def local_otlp(directory: Path, role: str, *, enabled: bool = False) -> Iterator
                 start_new_session=True,
             )
             assert child.stdin is not None and child.stdout is not None
-            child.stdin.write(json.dumps({"token": token}).encode() + b"\n")
+            child.stdin.write(
+                json.dumps(
+                    {
+                        "token": token,
+                        **(
+                            {"privacy_publisher_instance": str(privacy_publisher_instance)}
+                            if privacy_publisher_instance is not None
+                            else {}
+                        ),
+                    }
+                ).encode()
+                + b"\n"
+            )
             child.stdin.close()
             child.stdin = None
             with selectors.DefaultSelector() as ready:
@@ -261,7 +320,14 @@ def local_otlp(directory: Path, role: str, *, enabled: bool = False) -> Iterator
                 or str(UUID(instance)) != instance
             ):
                 raise RuntimeError("Owned telemetry receiver identity differs")
-            session = LocalOtlpSession(output, child, f"http://127.0.0.1:{port}", instance)
+            session = LocalOtlpSession(
+                output,
+                child,
+                f"http://127.0.0.1:{port}",
+                instance,
+                privacy_publisher_instance,
+                token if privacy_publisher_instance else None,
+            )
             with bind_local_otlp(LocalOtlpBinding(session.endpoint, token)):
                 yield session
         finally:
@@ -288,7 +354,11 @@ def local_otlp(directory: Path, role: str, *, enabled: bool = False) -> Iterator
         if child is not None and child.returncode != 0:
             raise RuntimeError("Owned telemetry receiver did not close successfully")
         observed = private_json(output / "receiver.json")
-        if observed["failed_requests"] or not observed["receiver_drained"]:
+        if (
+            observed["failed_requests"]
+            or not observed["receiver_drained"]
+            or (privacy_publisher_instance is not None and observed["rejected_requests"])
+        ):
             raise RuntimeError("Owned telemetry capture is incomplete")
 
 

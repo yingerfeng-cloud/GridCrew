@@ -66,6 +66,83 @@ _CURRENT: ContextVar[AuthorizationCapture | None] = ContextVar(
 )
 
 
+@dataclass(slots=True, repr=False)
+class ObservedAuthorizations:
+    """A bounded copy of actual decisions; never a permission or a portable grant."""
+
+    capture: AuthorizationCapture = field(
+        default_factory=lambda: AuthorizationCapture(max_checks=8192)
+    )
+    _gaps: set[str] = field(default_factory=set)
+
+    @property
+    def max_checks(self) -> int:
+        return self.capture.max_checks
+
+    @property
+    def check_count(self) -> int:
+        return len(self.capture.checks)
+
+    @property
+    def unavailable_codes(self) -> tuple[str, ...]:
+        return tuple(
+            sorted(
+                self._gaps
+                | ({"authorization_capture_unavailable"} if self.capture.unavailable else set())
+            )
+        )
+
+    def envelope(self) -> ModelAuthorizationEnvelope | None:
+        if self.unavailable_codes:
+            return None
+        try:
+            return self.capture.envelope()
+        except Exception:
+            self._gaps.add("authorization_capture_unavailable")
+            return None
+
+    def _copy(self, source: AuthorizationCapture, check: CapturedAuthorizationCheck) -> None:
+        if self.unavailable_codes:
+            return
+        try:
+            if len(self.capture.checks) >= self.capture.max_checks:
+                raise ValueError
+            snapshot = CapturedAuthorizationSnapshot.model_validate_json(
+                source.snapshots[check.snapshot_checksum].model_dump_json()
+            )
+            if (
+                len(self.capture.snapshots) >= 256
+                and check.snapshot_checksum not in self.capture.snapshots
+            ):
+                raise ValueError
+            self.capture.snapshots[check.snapshot_checksum] = snapshot
+            self.capture.checks.append(
+                CapturedAuthorizationCheck.model_validate_json(check.model_dump_json())
+            )
+        except (ValueError, TypeError, KeyError):
+            self._gaps.add("authorization_observer_bound_or_source_unavailable")
+
+
+_OBSERVERS: ContextVar[tuple[ObservedAuthorizations, ...]] = ContextVar(
+    "observed_original_authorizations", default=()
+)
+
+
+@contextmanager
+def observe_authorizations(
+    *, max_checks: Literal[2048, 4096, 8192] = 8192
+) -> Iterator[ObservedAuthorizations]:
+    """Observe real checks alongside existing captures, including nested archive/read work."""
+    if not _valid_capture_limit(max_checks):
+        raise ValueError("Bounded original authorization observation required")
+    value = ObservedAuthorizations(AuthorizationCapture(max_checks=max_checks))
+    token = _OBSERVERS.set((*_OBSERVERS.get(), value))
+    try:
+        yield value
+    finally:
+        _OBSERVERS.reset(token)
+
+
 def _valid_capture_limit(value: object) -> bool:
     return type(value) is int and value in (2048, 4096, 8192)
 
@@ -90,7 +167,7 @@ def capture_authorizations(
         _CURRENT.reset(token)
 
 
-def record_authorization(
+def _record_required_authorization(
     snapshot: "AuthorizationSnapshot | None",
     request: "AuthorizationRequest",
     resource: "ResourceAttributes",
@@ -169,3 +246,38 @@ def record_authorization(
         raise InvalidMutation(
             "Required original authorization has invalid bounded inputs"
         ) from None
+
+
+def record_authorization(
+    snapshot: "AuthorizationSnapshot | None",
+    request: "AuthorizationRequest",
+    resource: "ResourceAttributes",
+    decision: "AuthorizationDecision",
+    *,
+    origin: Literal["iam", "selected_policy", "final_action"] = "iam",
+) -> None:
+    """Preserve required captures and tee immutable copies; observers never authorize."""
+    observers, active = _OBSERVERS.get(), _CURRENT.get()
+    if not observers:
+        _record_required_authorization(snapshot, request, resource, decision, origin=origin)
+        return
+    source = active if active is not None else AuthorizationCapture(max_checks=8192)
+    previous = len(source.checks)
+    token = _CURRENT.set(source) if active is None else None
+    try:
+        _record_required_authorization(snapshot, request, resource, decision, origin=origin)
+    except Exception:
+        for observer in observers:
+            observer._gaps.add("authorization_original_capture_unavailable")
+        if active is not None:
+            raise
+        return
+    finally:
+        if token is not None:
+            _CURRENT.reset(token)
+    if len(source.checks) != previous + 1 or source.unavailable:
+        for observer in observers:
+            observer._gaps.add("authorization_original_capture_unavailable")
+        return
+    for observer in observers:
+        observer._copy(source, source.checks[-1])

@@ -77,6 +77,9 @@ class FrozenEvaluationRules(FrozenContract):
     observer_code: EvaluationObserverCodePin | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    privacy_witness_verifier_checksum: Checksum | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     case_count: Literal[60] = 60
     complete_rounds: Literal[3] = 3
     position_case_count: Literal[20] = 20

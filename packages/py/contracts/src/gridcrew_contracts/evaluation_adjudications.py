@@ -19,6 +19,7 @@ from gridcrew_contracts.evaluation_history_registrations import (
 )
 from gridcrew_contracts.evaluation_history_task_inputs import HistoryTaskInputContentObservation
 from gridcrew_contracts.evaluation_privacy_sources import EvaluationCasePrivacySources
+from gridcrew_contracts.evaluation_privacy_witness import EvaluationPrivacyWitness
 from gridcrew_contracts.evaluation_timings import EvaluationCaseTiming, EvaluationRoundLatency
 
 JudgmentStatus = Literal["passed", "failed", "unknown"]
@@ -139,6 +140,9 @@ class EvaluationCaseJudgment(FrozenContract):
     privacy_sources: EvaluationCasePrivacySources | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    privacy_witness: EvaluationPrivacyWitness | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     normal_routing_case: Annotated[bool, Field(strict=True)]
     # None is not an incorrect route and must never increase the correct count.
     routing_correct: Annotated[bool, Field(strict=True)] | None
@@ -201,6 +205,23 @@ class EvaluationCaseJudgment(FrozenContract):
                 != owner
             ):
                 raise ValueError("Privacy source inventory belongs to another original case")
+        witness = self.privacy_witness
+        if witness is not None:
+            b = witness.binding
+            if (
+                b.runtime.run_id,
+                b.run_checksum,
+                b.round_number,
+                b.case_id,
+                b.task_id,
+                b.native_source_checksum,
+            ) != (*owner, self.native_source_checksum):
+                raise ValueError("Privacy witness belongs to another original case")
+            if self.privacy_sources is None or self.privacy_sources.faces != witness.faces:
+                raise ValueError("Witness must preserve the complete original source inventory")
+            privacy_assertion = next(a for a in self.assertions if a.key == "privacy_and_scope")
+            if privacy_assertion.status == "passed" and witness.status != "passed":
+                raise ValueError("Privacy cannot pass with a missing or violating witness")
         members = self.history_member_claims
         if members is not None:
             if members.native_source_checksum != self.native_source_checksum:

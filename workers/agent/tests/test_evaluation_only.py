@@ -6,6 +6,7 @@ These are software composition tests, not a live evaluation or sealed-window pro
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, Literal, cast
 from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
 
@@ -26,9 +27,10 @@ from opentelemetry import metrics, trace
 from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import create_async_engine
 from temporalio import activity
+from temporalio.client import Client
 
 
-def settings(tmp_path: Path, profile: str = "m3") -> Settings:
+def settings(tmp_path: Path, profile: Literal["core", "m3"] = "m3") -> Settings:
     return Settings(
         runtime_profile=profile,
         database_url=SecretStr("postgresql+asyncpg://localhost/software_no_connect"),
@@ -70,7 +72,12 @@ def private_manifest(path: Path, subject: AuthorizationSubject) -> None:
 
 
 @pytest.mark.parametrize("enabled,profile", [(False, "m3"), (True, "core"), (1, "m3")])
-async def test_requires_explicit_m3_entry_before_any_io(tmp_path, monkeypatch, enabled, profile):
+async def test_requires_explicit_m3_entry_before_any_io(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    enabled: Any,
+    profile: Literal["core", "m3"],
+) -> None:
     touched = Mock(side_effect=AssertionError("must not load startup references"))
     monkeypatch.setattr(host, "load_worker_collectors", touched)
     with pytest.raises(InvalidMutation, match="explicit M3 host"):
@@ -84,12 +91,12 @@ async def test_requires_explicit_m3_entry_before_any_io(tmp_path, monkeypatch, e
 
 
 @pytest.mark.parametrize("costs", [None, object(), SimpleNamespace(collect=None)])
-async def test_missing_accounting_cannot_be_replaced_with_zero(tmp_path, costs):
+async def test_missing_accounting_cannot_be_replaced_with_zero(tmp_path: Path, costs: Any) -> None:
     with pytest.raises(InvalidMutation, match="original closed Task accounting"):
         await host.run_evaluation_only_worker(settings(tmp_path), collector(), costs, enabled=True)
 
 
-async def test_requires_original_versioned_collector_references(tmp_path):
+async def test_requires_original_versioned_collector_references(tmp_path: Path) -> None:
     configured = settings(tmp_path).model_copy(update={"worker_collectors_path": None})
     with pytest.raises(InvalidMutation, match="current collector references"):
         await host.run_evaluation_only_worker(
@@ -101,9 +108,15 @@ async def test_requires_original_versioned_collector_references(tmp_path):
         )
 
 
-async def prepared(tmp_path, monkeypatch, *, deny=False, run_error=None):
+async def prepared(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    deny: bool = False,
+    run_error: BaseException | None = None,
+) -> SimpleNamespace:
     configured, subject = settings(tmp_path), collector()
-    private_manifest(configured.worker_collectors_path, subject)
+    private_manifest(cast(Path, configured.worker_collectors_path), subject)
     engine = create_async_engine("postgresql+asyncpg://localhost/software_no_connect")
     dispose = AsyncMock(wraps=engine.dispose)
     monkeypatch.setattr(type(engine), "dispose", dispose)
@@ -117,11 +130,11 @@ async def prepared(tmp_path, monkeypatch, *, deny=False, run_error=None):
     verify = AsyncMock(side_effect=ValueError("collector unavailable") if deny else None)
     monkeypatch.setattr(host, "verify_worker_collectors", verify)
     connect = AsyncMock(return_value=SimpleNamespace(namespace="default"))
-    monkeypatch.setattr(host.Client, "connect", connect)
+    monkeypatch.setattr(Client, "connect", connect)
     monkeypatch.setattr(host, "safe_temporal_runtime", lambda: None)
-    workers = []
+    workers: list[SimpleNamespace] = []
 
-    def worker(client, **kwargs):
+    def worker(client: Any, **kwargs: Any) -> SimpleNamespace:
         result = SimpleNamespace(client=client, **kwargs)
         workers.append(result)
         return result
@@ -153,9 +166,9 @@ async def prepared(tmp_path, monkeypatch, *, deny=False, run_error=None):
 
 
 async def test_current_collector_denial_prevents_temporal_polling_and_closes_resources(
-    tmp_path,
-    monkeypatch,
-):
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     state = await prepared(tmp_path, monkeypatch, deny=True)
     with pytest.raises(ValueError, match="collector unavailable"):
         await host.run_evaluation_only_worker(
@@ -171,7 +184,9 @@ async def test_current_collector_denial_prevents_temporal_polling_and_closes_res
     state.observation.shutdown.assert_called_once()
 
 
-async def test_only_evaluation_workflow_and_activities_are_registered(tmp_path, monkeypatch):
+async def test_only_evaluation_workflow_and_activities_are_registered(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     # A provider Key in the parent does not turn on cognition or calibration.
     monkeypatch.setenv("OPENAI_API_KEY", "software-test-key-must-not-be-read")
     state = await prepared(tmp_path, monkeypatch)
@@ -207,7 +222,9 @@ async def test_only_evaluation_workflow_and_activities_are_registered(tmp_path, 
     state.observation.shutdown.assert_called_once()
 
 
-async def test_worker_failure_does_not_fall_back_to_business_runtime(tmp_path, monkeypatch):
+async def test_worker_failure_does_not_fall_back_to_business_runtime(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     state = await prepared(tmp_path, monkeypatch, run_error=RuntimeError("owned worker stopped"))
     with pytest.raises(RuntimeError, match="owned worker stopped"):
         await host.run_evaluation_only_worker(
@@ -223,7 +240,7 @@ async def test_worker_failure_does_not_fall_back_to_business_runtime(tmp_path, m
 
 
 @pytest.mark.parametrize("guard", [None, True, {"complete": True}])
-async def test_caller_closure_flags_cannot_start_worker(tmp_path, guard):
+async def test_caller_closure_flags_cannot_start_worker(tmp_path: Path, guard: Any) -> None:
     with pytest.raises(InvalidMutation, match="source closure verifier"):
         await host.run_evaluation_only_worker(
             settings(tmp_path),
@@ -235,7 +252,9 @@ async def test_caller_closure_flags_cannot_start_worker(tmp_path, guard):
 
 
 @pytest.mark.parametrize("outcome", [True, {"complete": True}, "passed"])
-async def test_closure_verifier_must_not_return_a_pass_claim(tmp_path, monkeypatch, outcome):
+async def test_closure_verifier_must_not_return_a_pass_claim(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, outcome: Any
+) -> None:
     state = await prepared(tmp_path, monkeypatch)
     state.guard.require_closed.return_value = outcome
     with pytest.raises(InvalidMutation, match="invalid result"):
@@ -251,7 +270,9 @@ async def test_closure_verifier_must_not_return_a_pass_claim(tmp_path, monkeypat
     state.dispose.assert_awaited_once()
 
 
-async def test_unsealed_business_sources_prevent_any_queue_polling(tmp_path, monkeypatch):
+async def test_unsealed_business_sources_prevent_any_queue_polling(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     state = await prepared(tmp_path, monkeypatch)
     state.guard.require_closed.side_effect = InvalidMutation("business sources remain open")
     with pytest.raises(InvalidMutation, match="remain open"):

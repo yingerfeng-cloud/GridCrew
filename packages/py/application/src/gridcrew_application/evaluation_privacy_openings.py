@@ -15,10 +15,11 @@ from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.evaluation_privacy_sources import (
     EvaluationPrivacyOpening,
     EvaluationPrivacyPlan,
+    PrivacySourceReference,
 )
 from gridcrew_contracts.evaluation_runs import EvaluationRunSnapshot
 from gridcrew_contracts.json_values import decode_json
-from pydantic import AwareDatetime
+from pydantic import AwareDatetime, Field
 
 from gridcrew_application import ArtifactService, AuthorizationSubject, InvalidMutation
 from gridcrew_application.evaluation_privacy_sources import compile_run_privacy_plan
@@ -33,6 +34,12 @@ class PrivacyOpeningDocument(FrozenContract):
     plan: EvaluationPrivacyPlan
     captured_by: UUID
     captured_at: AwareDatetime
+    process_roster: PrivacySourceReference | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    route_inventory: PrivacySourceReference | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
 
 class EvaluationRunPrivacyOpenings(Protocol):
@@ -59,9 +66,31 @@ class EvaluationRunPrivacyOpenings(Protocol):
     ) -> None: ...
 
 
+class EvaluationPrivacyRuntimeOpenings(Protocol):
+    """Owned producer capture before dispatch, selected by the server, never a POST DTO."""
+
+    async def capture(
+        self,
+        subject: AuthorizationSubject,
+        snapshot: EvaluationRunSnapshot,
+        plan: EvaluationPrivacyPlan,
+    ) -> tuple[PrivacySourceReference, PrivacySourceReference]: ...
+
+    async def verify(
+        self,
+        subject: AuthorizationSubject,
+        plan: EvaluationPrivacyPlan,
+        roster: PrivacySourceReference,
+        routes: PrivacySourceReference,
+    ) -> None: ...
+
+
 class EvaluationPrivacyOpeningService:
-    def __init__(self, artifacts: ArtifactService) -> None:
+    def __init__(
+        self, artifacts: ArtifactService, *, runtime: EvaluationPrivacyRuntimeOpenings | None = None
+    ) -> None:
         self._artifacts = artifacts
+        self._runtime = runtime
 
     @staticmethod
     def _plan(snapshot: EvaluationRunSnapshot, plan: EvaluationPrivacyPlan) -> None:
@@ -77,8 +106,21 @@ class EvaluationPrivacyOpeningService:
         self._plan(snapshot, plan)
         if subject.tenant_id != plan.scope.tenant_id or snapshot.privacy_opening is not None:
             raise InvalidMutation("Privacy opening requires a new exact scoped run")
+        roster: PrivacySourceReference | None = None
+        routes: PrivacySourceReference | None = None
+        if plan.profile.endswith(".v2"):
+            if self._runtime is None:
+                raise InvalidMutation(
+                    "Whole privacy Run requires its actual pre-dispatch owned producer"
+                )
+            roster, routes = await self._runtime.capture(subject, snapshot, plan)
+            await self._runtime.verify(subject, plan, roster, routes)
         document = PrivacyOpeningDocument(
-            plan=plan, captured_by=subject.principal_id, captured_at=datetime.now(UTC)
+            plan=plan,
+            captured_by=subject.principal_id,
+            captured_at=datetime.now(UTC),
+            process_roster=roster,
+            route_inventory=routes,
         )
         content = assembly_bytes(document.model_dump(mode="json"))
         if len(content) > MAX_OPENING_BYTES:
@@ -117,6 +159,12 @@ class EvaluationPrivacyOpeningService:
         ):
             raise InvalidMutation("Privacy opening requires its committed M1 upload")
         opening = EvaluationPrivacyOpening(
+            profile="gridcrew.evaluation.privacy-opening.v2"
+            if plan.profile.endswith(".v2")
+            else "gridcrew.evaluation.privacy-opening.v1",
+            window_id=plan.window_id,
+            process_roster=roster,
+            route_inventory=routes,
             run_id=plan.run_id,
             scope=plan.scope,
             plan_checksum=plan.checksum,
@@ -213,10 +261,32 @@ class EvaluationPrivacyOpeningService:
             exclude={"checksum", "compiler_checksum"}
         ):
             raise InvalidMutation("Privacy opening archive differs from its original plan")
-        # This producer has not captured these runtime origins. A caller cannot
-        # bolt references onto its immutable opening after the run has started.
-        if opening.process_roster is not None or opening.route_inventory is not None:
-            raise InvalidMutation("Privacy runtime openings require their actual producer")
+        if (document.process_roster, document.route_inventory) != (
+            opening.process_roster,
+            opening.route_inventory,
+        ):
+            raise InvalidMutation(
+                "Privacy runtime origins require their actual producer "
+                "frozen in original opening bytes"
+            )
+        if document.plan.profile.endswith(".v2"):
+            if (
+                opening.profile != "gridcrew.evaluation.privacy-opening.v2"
+                or opening.window_id != document.plan.window_id
+                or self._runtime is None
+                or opening.process_roster is None
+                or opening.route_inventory is None
+            ):
+                raise InvalidMutation(
+                    "Whole privacy opening requires its original current authorized producer reader"
+                )
+            await self._runtime.verify(
+                subject, document.plan, opening.process_roster, opening.route_inventory
+            )
+        elif opening.process_roster is not None or opening.route_inventory is not None:
+            raise InvalidMutation(
+                "Historical privacy openings cannot acquire later runtime origins"
+            )
         current_artifact = await self._artifacts.get_artifact(subject, artifact.id)
         current_evidence = await self._artifacts.get_evidence(subject, evidence.id)
         if current_artifact != artifact or current_evidence != evidence:

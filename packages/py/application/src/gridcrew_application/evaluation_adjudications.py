@@ -25,6 +25,7 @@ from gridcrew_contracts.evaluation_history_member_sources import EvaluationCaseH
 from gridcrew_contracts.evaluation_journal_reconciliation import EvaluationJournalReconciliation
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
 from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
+from gridcrew_contracts.evaluation_privacy_sources import EvaluationCasePrivacySources
 from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from gridcrew_domain.assembly import payload_checksum
 
@@ -53,6 +54,12 @@ from gridcrew_application.evaluation_privacy_sources import (
     PrivacyCaseSourceFacts,
     compile_case_privacy_sources,
     compile_run_privacy_plan,
+)
+from gridcrew_application.evaluation_privacy_witness import (
+    EvaluationPrivacyWitnessService,
+    PrivacySupplementSources,
+    VerifiedPrivacyCase,
+    privacy_case_binding,
 )
 from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
@@ -258,6 +265,7 @@ class OriginalCaseSources:
     delivery: EvaluationCaseDeliverySources | None
     preparations: EvaluationCasePreparationSources | None = None
     history_members: EvaluationCaseHistoryMemberSources | None = None
+    privacy: PrivacySupplementSources | None = None
 
 
 class EvaluationAdjudicationService:
@@ -273,6 +281,7 @@ class EvaluationAdjudicationService:
         preparations: EvaluationPreparationReader | None = None,
         history_members: EvaluationHistoryMemberSourceService | None = None,
         privacy_openings: EvaluationRunPrivacyOpenings | None = None,
+        privacy: EvaluationPrivacyWitnessService | None = None,
         current_rules: EvaluationRuleReader,
         allow_usage_based: bool = False,
     ) -> None:
@@ -282,6 +291,7 @@ class EvaluationAdjudicationService:
         self._preparations = preparations
         self._history_members = history_members
         self._privacy_openings = privacy_openings
+        self._privacy = privacy
         if history_members is not None and preparations is None:
             raise InvalidMutation(
                 "History member collection requires independent preparation sources"
@@ -414,7 +424,54 @@ class EvaluationAdjudicationService:
             )
             if native_model_source_checksum(current) != stamp:
                 raise InvalidMutation("Original native case changed during judgment reads")
-            return OriginalCaseSources(native, contents, costs, delivery, preparations, members)
+            binding = privacy_case_binding(record, native)
+            privacy = (
+                await self._privacy.read_sources(subject, binding)
+                if self._privacy is not None and binding is not None
+                else None
+            )
+            return OriginalCaseSources(
+                native, contents, costs, delivery, preparations, members, privacy
+            )
+
+    async def _privacy_case(
+        self,
+        subject: AuthorizationSubject,
+        record: EvaluationRunReadRecord,
+        source: OriginalCaseSources,
+        journal: EvaluationJournalReconciliation | JudgmentJournal | None,
+    ) -> tuple[EvaluationCasePrivacySources | None, VerifiedPrivacyCase | None]:
+        if source.history_members is None:
+            return None, None
+        facts = PrivacyCaseSourceFacts(
+            source.native,
+            source.contents,
+            source.delivery,
+            source.preparations,
+            source.history_members.inventories,
+            source.privacy.host if source.privacy else None,
+            source.privacy.objects if source.privacy else None,
+            source.privacy.accesses if source.privacy else None,
+        )
+        inventory = compile_case_privacy_sources(
+            record.snapshot,
+            record.receipt,
+            facts,
+            journal=journal.source if isinstance(journal, JudgmentJournal) else journal,
+        )
+        binding = privacy_case_binding(record, source.native)
+        verified = (
+            await self._privacy.verify(
+                subject,
+                binding,
+                inventory,
+                source.history_members.claims,
+                expected_sources=source.privacy,
+            )
+            if self._privacy is not None and source.privacy is not None and binding is not None
+            else None
+        )
+        return inventory, verified
 
     async def _case(
         self,
@@ -427,6 +484,7 @@ class EvaluationAdjudicationService:
     ) -> tuple[EvaluationCaseJudgment, EvaluationCaseCostSources]:
         async with asyncio.timeout(420):
             source = await self._case_sources(subject, record, round_number, case_id)
+            inventory, witness = await self._privacy_case(subject, record, source, journal)
             result = adjudicate_original_case(
                 record,
                 source.native,
@@ -438,20 +496,8 @@ class EvaluationAdjudicationService:
                 history_member_claims=source.history_members.claims
                 if source.history_members
                 else None,
-                privacy_sources=compile_case_privacy_sources(
-                    record.snapshot,
-                    record.receipt,
-                    PrivacyCaseSourceFacts(
-                        source.native,
-                        source.contents,
-                        source.delivery,
-                        source.preparations,
-                        source.history_members.inventories,
-                    ),
-                    journal=journal.source if isinstance(journal, JudgmentJournal) else journal,
-                )
-                if source.history_members is not None
-                else None,
+                privacy_sources=inventory,
+                privacy_witness=witness,
                 current_rules=rules,
                 allow_usage_based=self._allow_usage_based,
             )
@@ -479,18 +525,11 @@ class EvaluationAdjudicationService:
                 body["preparations"] = source.preparations.model_dump(mode="json")
             if source.history_members is not None:
                 body["history_members"] = source.history_members.model_dump(mode="json")
-                body["privacy_sources"] = compile_case_privacy_sources(
-                    record.snapshot,
-                    record.receipt,
-                    PrivacyCaseSourceFacts(
-                        source.native,
-                        source.contents,
-                        source.delivery,
-                        source.preparations,
-                        source.history_members.inventories,
-                    ),
-                    journal=journal,
-                ).model_dump(mode="json")
+                inventory, witness = await self._privacy_case(subject, record, source, journal)
+                assert inventory is not None
+                body["privacy_sources"] = inventory.model_dump(mode="json")
+                if witness is not None:
+                    body["privacy_witness"] = witness.witness.model_dump(mode="json")
             # A frozen checksum, rather than aliasing the original mutable lookup
             # objects, detects changes during the second complete source read.
             length = len(source.native.model_dump_json().encode()) + len(

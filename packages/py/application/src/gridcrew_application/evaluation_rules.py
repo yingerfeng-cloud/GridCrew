@@ -42,6 +42,8 @@ def evaluation_rules(
             "evaluation_input_rechecks.py",
         ):
             digest.update(name.encode() + b"\0" + package.joinpath(name).read_bytes())
+    from gridcrew_application.evaluation_privacy_witness import privacy_witness_verifier_checksum
+
     return FrozenEvaluationRules(
         profile="gridcrew.m3.evaluation.rules.v2"
         if usage_based is True
@@ -49,4 +51,7 @@ def evaluation_rules(
         candidate_expectations_checksum=EXPECTATIONS_CHECKSUM,
         scoring_code_checksum=digest.hexdigest(),
         observer_code=observer_code,
+        privacy_witness_verifier_checksum=privacy_witness_verifier_checksum()
+        if observer_code is not None
+        else None,
     )

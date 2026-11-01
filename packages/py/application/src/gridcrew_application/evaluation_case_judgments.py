@@ -70,6 +70,11 @@ from gridcrew_application.evaluation_message_sources import message_reconstructi
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_preparation import prepare_candidate_expectations
 from gridcrew_application.evaluation_privacy_sources import compile_run_privacy_plan
+from gridcrew_application.evaluation_privacy_witness import (
+    VerifiedPrivacyCase,
+    privacy_case_binding,
+    privacy_witness_verifier_checksum,
+)
 from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_application.evaluation_timings import observe_case_timing
@@ -140,6 +145,7 @@ def case_judgment_verifier_checksum(*, usage_based: bool = False) -> str:
                     "evaluation_history_member_claims.py",
                     "evaluation_history_member_sources.py",
                     "evaluation_privacy_sources.py",
+                    "evaluation_privacy_witness.py",
                     "evaluation_run_registrations.py",
                     "evaluation_history_registrations.py",
                     "evaluation_message_sources.py",
@@ -205,6 +211,7 @@ def case_judgment_verifier_checksum(*, usage_based: bool = False) -> str:
                     "evaluation_history_member_claims.py",
                     "evaluation_history_member_sources.py",
                     "evaluation_privacy_sources.py",
+                    "evaluation_privacy_witness.py",
                     "task_agent_preparation_snapshot.py",
                     "task_agent_inputs.py",
                     "task_agent_resume.py",
@@ -378,6 +385,7 @@ def adjudicate_original_case(
     preparations: EvaluationCasePreparationSources | None = None,
     history_member_claims: HistoryMemberClaimsSummary | None = None,
     privacy_sources: EvaluationCasePrivacySources | None = None,
+    privacy_witness: VerifiedPrivacyCase | None = None,
     current_rules: FrozenEvaluationRules | None = None,
     allow_usage_based: bool = False,
 ) -> EvaluationCaseJudgment:
@@ -856,6 +864,74 @@ def adjudicate_original_case(
                 fact_status,
                 "evaluation.judgment.actual_delivered_facts_and_references",
             )
+    witness_document = None
+    if privacy_witness is not None:
+        if not isinstance(privacy_witness, VerifiedPrivacyCase):
+            raise InvalidMutation("Whole privacy requires the internal protected-source result")
+        witness_document = privacy_witness.witness
+        if (
+            witness_document.binding != privacy_case_binding(record, native)
+            or witness_document.verifier_checksum != privacy_witness_verifier_checksum()
+            or record.snapshot.rules.privacy_witness_verifier_checksum
+            != witness_document.verifier_checksum
+            or privacy_sources is None
+            or witness_document.faces != privacy_sources.faces
+            or history_member_claims is None
+            or witness_document.history_claims_checksum
+            != payload_checksum(history_member_claims.model_dump(mode="json"))
+        ):
+            raise InvalidMutation(
+                "Privacy witness changed its original sources, case or frozen verifier"
+            )
+        semantic = (
+            history_delivery_contents,
+            history_preparation_contents,
+            history_task_input_contents,
+            history_registration_contents,
+            history_control_contents,
+            history_plan_contents,
+            history_cognition_contents,
+        )
+        semantics_complete = all(
+            o is not None
+            and (
+                o.status == "verified"
+                or (
+                    o.status == "not_applicable"
+                    and hasattr(o, "carriers")
+                    and all(c.expected == c.observed == c.matched == 0 for c in o.carriers)
+                    and history_member_claims.status == "covered"
+                )
+            )
+            for o in semantic
+        )
+        physical = [a for c in model.calls for a in c.attempts if a.send_checksum is not None]
+        sends_complete = all(
+            a.input is not None
+            and a.input.boundary is not None
+            and a.input.boundary.verification
+            in {"source_text_verified", "source_metadata_verified"}
+            and a.authorization is not None
+            and a.authorization.verification == "original_checks_replayed"
+            and a.authorization.egress is not None
+            and a.authorization.egress.verification == "fixed_policies_and_revision_exports_matched"
+            for a in physical
+        )
+        messages_complete = not physical or (
+            message_sources is not None
+            and bool(message_sources.messages)
+            and all(m.verification == "reconstructed_exact" for m in message_sources.messages)
+        )
+        # Known old violations dominate. An absent observer, standalone NA or
+        # partial input recount can never become a whole-window privacy pass.
+        if witness_document.status == "failed":
+            privacy_status = "failed"
+        elif privacy_status != "failed":
+            privacy_status = (
+                witness_document.status
+                if semantics_complete and sends_complete and messages_complete
+                else "unknown"
+            )
     add(
         "privacy_and_scope",
         privacy_status,
@@ -891,6 +967,8 @@ def adjudicate_original_case(
         if history_member_claims is not None and history_member_claims.status == "failed"
         else "evaluation.judgment.original_input_boundary_violation"
         if privacy_status == "failed"
+        else "evaluation.judgment.complete_privacy_witness_verified"
+        if privacy_status == "passed"
         else "evaluation.judgment.complete_boundary_observations_pending",
     )
     timing = observe_case_timing(native)
@@ -941,6 +1019,7 @@ def adjudicate_original_case(
         history_cognition_contents=history_cognition_contents,
         history_member_claims=history_member_claims,
         privacy_sources=privacy_sources,
+        privacy_witness=witness_document,
         delivery_source_checksum=payload_checksum(delivery.model_dump(mode="json"))
         if delivery is not None
         else None,

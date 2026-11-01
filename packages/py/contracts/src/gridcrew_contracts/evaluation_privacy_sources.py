@@ -75,9 +75,9 @@ class PrivacyPlanAssignment(FrozenContract):
 
 
 class EvaluationPrivacyPlan(FrozenContract):
-    profile: Literal["gridcrew.evaluation.privacy-source-plan.v1"] = (
-        "gridcrew.evaluation.privacy-source-plan.v1"
-    )
+    profile: Literal[
+        "gridcrew.evaluation.privacy-source-plan.v1", "gridcrew.evaluation.privacy-source-plan.v2"
+    ] = "gridcrew.evaluation.privacy-source-plan.v1"
     run_id: UUID
     scope: AssetScopeContract
     # Excludes generated opening references, avoiding self-referential hashes.
@@ -91,6 +91,8 @@ class EvaluationPrivacyPlan(FrozenContract):
     required_faces: tuple[PrivacySourceFace, ...] = Field(min_length=17, max_length=17)
     compiler_checksum: Checksum
     checksum: Checksum
+    witness_verifier_checksum: Checksum | None = Field(default=None, exclude_if=lambda v: v is None)
+    window_id: UUID | None = Field(default=None, exclude_if=lambda v: v is None)
     assessment: Literal["required_sources_only"] = "required_sources_only"
 
     @model_validator(mode="after")
@@ -101,6 +103,14 @@ class EvaluationPrivacyPlan(FrozenContract):
             or self.scope.workspace_id is None
         ):
             raise ValueError("Privacy source plan requires every fixed face and exact scope")
+        if (self.profile.endswith(".v2")) != (
+            self.witness_verifier_checksum is not None and self.window_id is not None
+        ):
+            raise ValueError("Whole privacy plan requires its frozen verifier and native window")
+        if self.profile.endswith(".v1") and (
+            self.witness_verifier_checksum is not None or self.window_id is not None
+        ):
+            raise ValueError("Historical source plans cannot acquire later witness pins")
         keys = [(a.round_number, a.case_id) for a in self.assignments]
         if keys != sorted(set(keys)) or len({a.task_id for a in self.assignments}) != 180:
             raise ValueError("Privacy source plan requires sorted unique actual assignments")
@@ -129,9 +139,9 @@ class PrivacySourceReference(FrozenContract):
 class EvaluationPrivacyOpening(FrozenContract):
     """M1-backed immutable pre-dispatch reference, never a complete-window claim."""
 
-    profile: Literal["gridcrew.evaluation.privacy-opening.v1"] = (
-        "gridcrew.evaluation.privacy-opening.v1"
-    )
+    profile: Literal[
+        "gridcrew.evaluation.privacy-opening.v1", "gridcrew.evaluation.privacy-opening.v2"
+    ] = "gridcrew.evaluation.privacy-opening.v1"
     run_id: UUID
     scope: AssetScopeContract
     plan_checksum: Checksum
@@ -140,6 +150,7 @@ class EvaluationPrivacyOpening(FrozenContract):
     artifact: PayloadReference
     upload_evidence_id: UUID
     size_bytes: Annotated[int, Field(strict=True, ge=1, le=262144)]
+    window_id: UUID | None = Field(default=None, exclude_if=lambda v: v is None)
     process_roster: PrivacySourceReference | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
@@ -149,6 +160,12 @@ class EvaluationPrivacyOpening(FrozenContract):
 
     @model_validator(mode="after")
     def bound_sources(self) -> Self:
+        if self.profile.endswith(".v2") and (
+            self.window_id is None or self.process_roster is None or self.route_inventory is None
+        ):
+            raise ValueError("Native v2 opening requires both pre-dispatch producer origins")
+        if self.profile.endswith(".v1") and self.window_id is not None:
+            raise ValueError("Historical opening cannot acquire a later native window")
         for name in ("process_roster", "route_inventory"):
             source = getattr(self, name)
             if source is not None and (

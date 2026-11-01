@@ -26,6 +26,7 @@ from gridcrew_contracts.evaluation_native import (
     NativeDeliveryFact,
 )
 from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
+from gridcrew_contracts.evaluation_privacy_runtime import HostPrivacySources
 from gridcrew_contracts.evaluation_privacy_sources import (
     SOURCE_FACES,
     EvaluationCasePrivacySources,
@@ -37,6 +38,10 @@ from gridcrew_contracts.evaluation_privacy_sources import (
     PrivacySourceFaceInventory,
     PrivacySourceMember,
     privacy_source_checksum,
+)
+from gridcrew_contracts.evaluation_privacy_witness import (
+    PrivacyObjectWindow,
+    PrivacyReadArchiveWindow,
 )
 from gridcrew_contracts.evaluation_runs import (
     EVALUATION_RUN_NAMESPACE,
@@ -111,6 +116,17 @@ def compile_run_privacy_plan(snapshot: EvaluationRunSnapshot) -> EvaluationPriva
         "assessment": "required_sources_only",
         "profile": "gridcrew.evaluation.privacy-source-plan.v1",
     }
+    if snapshot.rules.privacy_witness_verifier_checksum is not None:
+        values.update(
+            profile="gridcrew.evaluation.privacy-source-plan.v2",
+            witness_verifier_checksum=snapshot.rules.privacy_witness_verifier_checksum,
+            window_id=str(
+                uuid5(
+                    EVALUATION_RUN_NAMESPACE,
+                    f"privacy-window:{snapshot.run_id}:{values['snapshot_checksum']}",
+                )
+            ),
+        )
     # Canonical JSON mode is essential for UUIDs and tuples in the document hash.
     return EvaluationPrivacyPlan.model_validate(
         {**values, "checksum": privacy_source_checksum(values)}
@@ -124,6 +140,9 @@ class PrivacyCaseSourceFacts:
     delivery: EvaluationCaseDeliverySources | None = None
     preparations: EvaluationCasePreparationSources | None = None
     history_members: tuple[NativeHistoryMemberSummary, ...] = ()
+    host: HostPrivacySources | None = None
+    objects: PrivacyObjectWindow | None = None
+    accesses: PrivacyReadArchiveWindow | None = None
 
 
 def _member(kind: str, *identity: object, checksum: str | None = None) -> PrivacySourceMember:
@@ -691,8 +710,78 @@ def _compile_case(
         gaps["historical_authorization"].add(
             "original_read_and_archive_authorization_inventory_unavailable"
         )
+    overrides = {}
+    if (
+        facts is not None
+        and plan.profile.endswith(".v2")
+        and opening is not None
+        and opening.profile.endswith(".v2")
+    ):
+        if facts.host is not None:
+            host = facts.host
+            if (
+                host.binding.scope,
+                host.binding.run_id,
+                host.binding.snapshot_checksum,
+                host.binding.source_plan_checksum,
+                host.binding.window_id,
+            ) != (plan.scope, plan.run_id, plan.snapshot_checksum, plan.checksum, plan.window_id):
+                raise InvalidMutation(
+                    "Native host sources differ from their immutable pre-dispatch plan"
+                )
+            overrides.update({f.face: f for f in host.faces})
+        for window, face, missing_code, rows in (
+            (
+                facts.objects,
+                "original_objects",
+                "failed_orphan_write_inventory_unavailable",
+                facts.objects.allocations if facts.objects else (),
+            ),
+            (
+                facts.accesses,
+                "historical_authorization",
+                "original_read_and_archive_authorization_inventory_unavailable",
+                facts.accesses.operations if facts.accesses else (),
+            ),
+        ):
+            if window is None:
+                continue
+            b = window.binding
+            if (
+                b.runtime.scope,
+                b.runtime.run_id,
+                b.run_checksum,
+                b.round_number,
+                b.case_id,
+                b.task_id,
+                b.runtime.source_plan_checksum,
+                b.runtime.window_id,
+            ) != (
+                plan.scope,
+                plan.run_id,
+                receipt.checksum,
+                assignment.round_number,
+                assignment.case_id,
+                assignment.task_id,
+                plan.checksum,
+                plan.window_id,
+            ):
+                raise InvalidMutation(
+                    "Native object/read source window differs from its original case"
+                )
+            if window.native_operation_ids is None:
+                continue
+            gaps[face].discard(missing_code)
+            gaps[face].update(window.unavailable_codes)
+            for operation_id in window.native_operation_ids:
+                need(face, "native_operation", operation_id)
+            for row in rows:
+                have(face, "native_operation", row.operation_id)
+            if not window.native_operation_ids and not rows:
+                zero[face] = (window.source_checksum,)
     faces = tuple(
-        _face(name, expected[name], observed[name], gaps[name], zero_basis=zero.get(name, ()))
+        overrides.get(name)
+        or _face(name, expected[name], observed[name], gaps[name], zero_basis=zero.get(name, ()))
         for name in SOURCE_FACES
     )
     values = {
@@ -771,6 +860,11 @@ def _case_inputs(
             NativeHistoryMemberSummary.model_validate(raw.model_dump())
             for raw in facts.history_members
         ),
+        HostPrivacySources.model_validate(facts.host.model_dump()) if facts.host else None,
+        PrivacyObjectWindow.model_validate(facts.objects.model_dump()) if facts.objects else None,
+        PrivacyReadArchiveWindow.model_validate(facts.accesses.model_dump())
+        if facts.accesses
+        else None,
     )
     assignment = next((a for a in plan.assignments if a.task_id == facts.native.task_id), None)
     if assignment is None or (
