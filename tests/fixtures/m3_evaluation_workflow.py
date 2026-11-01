@@ -15,7 +15,7 @@ from uuid import UUID, uuid4
 
 from gridcrew_application import AuthorizationSubject, task_workflow_id
 from gridcrew_application.evaluation_journal_closings import EvaluationJournalClosingService
-from gridcrew_application.evaluation_observers import pinned_evaluation_rules
+from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_workflow import (
     EvaluationWorkflowAuthority,
     EvaluationWorkflowIntent,
@@ -129,7 +129,9 @@ class WorkflowFixture:
 
     @classmethod
     async def create(cls, root: Path) -> "WorkflowFixture":
-        rules = pinned_evaluation_rules()
+        # This fixture deliberately archives a legacy nonexclusive journal and
+        # retains unknown, without a new-profile pre-dispatch source opening.
+        rules = evaluation_rules()
         f = await ResultFixture.create(root, rules=rules)
         port = IntentSqlPort(f)
         intents = SqlEvaluationWorkflowIntents(cast(async_sessionmaker[AsyncSession], port))

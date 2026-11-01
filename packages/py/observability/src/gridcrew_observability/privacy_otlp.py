@@ -9,6 +9,7 @@ these records is not authority, process coverage or a complete privacy verdict.
 from __future__ import annotations
 
 import hashlib
+import json
 import threading
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
@@ -24,14 +25,22 @@ from opentelemetry.context import (
 )
 from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import OTLPMetricExporter
 from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+from opentelemetry.metrics import MeterProvider
 from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import (
     ExportMetricsServiceResponse,
 )
 from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceResponse
+from opentelemetry.sdk.metrics.export import (
+    MetricExporter,
+    MetricExportResult,
+    MetricsData,
+    PeriodicExportingMetricReader,
+)
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import ReadableSpan, Span, SpanProcessor, TracerProvider
 from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult
 from opentelemetry.sdk.trace.sampling import ALWAYS_ON
+from opentelemetry.sdk.version import __version__ as _SDK_VERSION
 
 Sink = Callable[[str, dict[str, Any], bytes], None]
 MAX_BATCH_BYTES = 4 * 1024 * 1024
@@ -512,3 +521,301 @@ def local_trace_provider(
         SynchronousAuditSpanProcessor(PrivacySpanExporter(exporter), ledger)
     )
     return provider
+
+
+class _NativeMetricExporter(MetricExporter):
+    """Observe actual exporter results the periodic SDK otherwise ignores/swallow."""
+
+    def __init__(
+        self, exporter: MetricExporter, owner: AuditedPeriodicExportingMetricReader
+    ) -> None:
+        super().__init__(
+            preferred_temporality=exporter._preferred_temporality,
+            preferred_aggregation=exporter._preferred_aggregation,
+        )
+        self.original, self.owner = exporter, owner
+
+    def export(
+        self, metrics_data: MetricsData, timeout_millis: float = 10_000, **kwargs: Any
+    ) -> MetricExportResult:
+        call = self.owner._native_start("export")
+        try:
+            result = self.original.export(metrics_data, timeout_millis=timeout_millis, **kwargs)
+        except BaseException as error:
+            self.owner._native_end("export", call, error=error)
+            raise
+        self.owner._native_end("export", call, result_name=getattr(result, "name", None))
+        if result is not MetricExportResult.SUCCESS:
+            self.owner._native_gap("metric_native_export_not_successful")
+        return result
+
+    def force_flush(self, timeout_millis: float = 10_000) -> bool:
+        call = self.owner._native_start("exporter_force_flush")
+        try:
+            result = self.original.force_flush(timeout_millis=timeout_millis)
+        except BaseException as error:
+            self.owner._native_end("exporter_force_flush", call, error=error)
+            raise
+        self.owner._native_end("exporter_force_flush", call, result_bool=result)
+        if result is not True:
+            self.owner._native_gap("metric_native_exporter_flush_not_successful")
+        return result
+
+    def shutdown(self, timeout_millis: float = 30_000, **kwargs: Any) -> None:
+        # PeriodicExportingMetricReader 1.44 uses the legacy `timeout` keyword.
+        # Forward the exact original call, rather than reinterpret its deadline.
+        call = self.owner._native_start("exporter_shutdown")
+        try:
+            shutdown: Callable[..., Any] = self.original.shutdown
+            result = shutdown(timeout_millis=timeout_millis, **kwargs)
+        except BaseException as error:
+            self.owner._native_end("exporter_shutdown", call, error=error)
+            raise
+        self.owner._native_end("exporter_shutdown", call, returned_none=result is None)
+        if result is not None:
+            self.owner._native_gap("metric_native_exporter_shutdown_result_unbound")
+
+
+class AuditedPeriodicExportingMetricReader(PeriodicExportingMetricReader):
+    """Native SDK lifecycle observations; neither a privacy pass nor dropped=0.
+
+    This keeps the SDK's collector, ticker, exporter lock and timeout behavior.
+    A server-owned ledger supplies publisher/receiver/window identities and its
+    original sink. The constructor never accepts a caller's drain declaration.
+    """
+
+    _OPERATIONS = (
+        "collect",
+        "receive",
+        "export",
+        "exporter_force_flush",
+        "exporter_shutdown",
+        "force_flush",
+        "shutdown",
+    )
+
+    def __init__(
+        self,
+        exporter: MetricExporter,
+        ledger: OtlpWindowLedger,
+        *,
+        enabled: bool = False,
+        export_interval_millis: float | None = None,
+        export_timeout_millis: float | None = None,
+    ) -> None:
+        if enabled is not True:
+            raise ValueError("Native metric reader observation is disabled")
+        self._native_ledger = ledger
+        self._native_instance = str(uuid4())
+        self._native_lock = threading.RLock()
+        self._native_sequence = self._native_call_sequence = 0
+        self._native_counts = dict.fromkeys(self._OPERATIONS, 0)
+        self._native_inflight = dict.fromkeys(self._OPERATIONS, 0)
+        self._native_gaps: set[str] = set()
+        self._native_errors: dict[str, str] = {}
+        self._native_last: dict[str, dict[str, Any]] = {}
+        self._native_collect_bound = False
+        self._native_thread_started = self._native_thread_finished = False
+        self._native_thread_ident: int | None = None
+        self._native_shutdown_returned = False
+        self._native_record("reader", "created")
+        super().__init__(
+            _NativeMetricExporter(exporter, self),
+            export_interval_millis=export_interval_millis,
+            export_timeout_millis=export_timeout_millis,
+        )
+
+    def _native_binding(self) -> dict[str, Any]:
+        # The ledger swaps this immutable window dictionary atomically. Do not
+        # acquire its export lock while holding the independent observer lock.
+        window = self._native_ledger.window
+        return {
+            "profile": "gridcrew.private-metric-reader-native.v1",
+            "reader_instance": self._native_instance,
+            "publisher_instance": self._native_ledger.publisher_instance,
+            "receiver_instance": self._native_ledger.receiver_instance,
+            "sdk_version": _SDK_VERSION,
+            **{
+                key: window.get(key) if window is not None else None
+                for key in ("window_id", "run_id", "plan_checksum", "scope_checksum")
+            },
+        }
+
+    def _native_record(self, operation: str, phase: str, **values: Any) -> dict[str, Any]:
+        with self._native_lock:
+            self._native_sequence += 1
+            row = {
+                **self._native_binding(),
+                "native_sequence": self._native_sequence,
+                "observed_at": _now(),
+                "operation": operation,
+                "phase": phase,
+                "inflight": dict(self._native_inflight),
+                **values,
+            }
+            try:
+                raw = json.dumps(
+                    row, sort_keys=True, separators=(",", ":"), allow_nan=False
+                ).encode()
+                self._native_ledger.sink("metric_reader_native", row, raw)
+            except BaseException:
+                self._native_gaps.add("metric_native_audit_sink_failed")
+            return row
+
+    def _native_gap(self, code: str) -> None:
+        with self._native_lock:
+            self._native_gaps.add(code)
+
+    def _native_start(self, operation: str) -> int:
+        with self._native_lock:
+            self._native_call_sequence += 1
+            self._native_counts[operation] += 1
+            self._native_inflight[operation] += 1
+            call = self._native_call_sequence
+            if self._native_shutdown_returned and operation not in {
+                "shutdown",
+                "exporter_shutdown",
+            }:
+                self._native_gaps.add("metric_native_operation_after_shutdown")
+            self._native_record(operation, "start", call_id=call)
+            return call
+
+    def _native_end(
+        self, operation: str, call: int, *, error: BaseException | None = None, **values: Any
+    ) -> None:
+        with self._native_lock:
+            self._native_inflight[operation] -= 1
+            error_type = type(error).__name__ if error is not None else None
+            if error_type is not None:
+                self._native_errors[operation] = error_type
+                self._native_gaps.add("metric_native_" + operation + "_failed")
+            self._native_last[operation] = {"error_type": error_type, **values}
+            self._native_record(operation, "end", call_id=call, error_type=error_type, **values)
+
+    def _set_meter_provider(self, meter_provider: MeterProvider) -> None:
+        super()._set_meter_provider(meter_provider)
+        # In the locked SDK, MeterProvider first installs the final collect
+        # callback, then invokes this non-final configuration hook. Wrap that
+        # actual callback so even in-flight observable collection is accounted.
+        with self._native_lock:
+            original = self._collect
+            if original is None or self._native_collect_bound:
+                self._native_gaps.add("metric_native_collect_binding_unavailable")
+                self._native_record("binding", "unavailable")
+                return
+
+            def collect(*args: Any, **kwargs: Any) -> Any:
+                call = self._native_start("collect")
+                try:
+                    result = original(*args, **kwargs)
+                except BaseException as error:
+                    self._native_end("collect", call, error=error)
+                    raise
+                self._native_end("collect", call, returned_none=result is None)
+                return result
+
+            self._collect = collect
+            self._native_collect_bound = True
+            self._native_record("binding", "installed", collect_bound=True)
+
+    def _receive_metrics(
+        self, metrics_data: MetricsData, timeout_millis: float = 10_000, **kwargs: Any
+    ) -> None:
+        call = self._native_start("receive")
+        try:
+            super()._receive_metrics(metrics_data, timeout_millis=timeout_millis, **kwargs)
+        except BaseException as error:
+            self._native_end("receive", call, error=error)
+            raise
+        self._native_end("receive", call, returned_none=True)
+
+    def _ticker(self) -> None:
+        with self._native_lock:
+            if self._native_thread_started:
+                self._native_gaps.add("metric_native_periodic_thread_restarted")
+            self._native_thread_started = True
+            self._native_thread_ident = threading.get_ident()
+            self._native_record("periodic_thread", "start", thread_ident=self._native_thread_ident)
+        try:
+            super()._ticker()
+        except BaseException as error:
+            self._native_gap("metric_native_periodic_thread_failed")
+            self._native_record("periodic_thread", "error", error_type=type(error).__name__)
+            raise
+        finally:
+            with self._native_lock:
+                self._native_thread_finished = True
+                self._native_record("periodic_thread", "end", thread_ident=threading.get_ident())
+
+    def force_flush(self, timeout_millis: float = 10_000) -> bool:
+        call = self._native_start("force_flush")
+        try:
+            result = super().force_flush(timeout_millis=timeout_millis)
+        except BaseException as error:
+            self._native_end("force_flush", call, error=error)
+            raise
+        self._native_end("force_flush", call, result_bool=result)
+        if result is not True:
+            self._native_gap("metric_native_flush_not_successful")
+        return result
+
+    def shutdown(self, timeout_millis: float = 30_000, **kwargs: Any) -> None:
+        call = self._native_start("shutdown")
+        try:
+            super().shutdown(timeout_millis=timeout_millis, **kwargs)
+        except BaseException as error:
+            self._native_end("shutdown", call, error=error)
+            raise
+        self._native_shutdown_returned = True
+        self._native_end("shutdown", call, returned_none=True)
+        self.native_closing()
+
+    def native_closing(self) -> dict[str, Any]:
+        """Emit a fresh native checkpoint; it does not invoke or invent shutdown."""
+        with self._native_lock:
+            thread = self._daemon_thread
+            alive = thread.is_alive() if thread is not None else False
+            gaps = set(self._native_gaps)
+            if not self._native_collect_bound:
+                gaps.add("metric_native_collect_binding_unavailable")
+            if not self._native_shutdown_returned:
+                gaps.add("metric_native_shutdown_unavailable")
+            if any(self._native_inflight.values()):
+                gaps.add("metric_native_operations_inflight")
+            if alive:
+                gaps.add("metric_native_periodic_thread_alive")
+            if thread is not None and not self._native_thread_finished:
+                gaps.add("metric_native_periodic_thread_end_unavailable")
+            self._native_gaps.update(gaps)
+            self._native_sequence += 1
+            row = {
+                **self._native_binding(),
+                "native_sequence": self._native_sequence,
+                "observed_at": _now(),
+                "collect_bound": self._native_collect_bound,
+                "counts": dict(self._native_counts),
+                "inflight": dict(self._native_inflight),
+                "last_results": {key: dict(value) for key, value in self._native_last.items()},
+                "operation_errors": dict(self._native_errors),
+                "shutdown_returned": self._native_shutdown_returned,
+                "periodic_thread": {
+                    "created": thread is not None,
+                    "started": self._native_thread_started,
+                    "ended": self._native_thread_finished,
+                    "ident": self._native_thread_ident,
+                    "alive": alive,
+                },
+                # SDK aggregate/view drops are not a native reader counter.
+                "aggregation_drop_count": None,
+                "unavailable_codes": sorted(self._native_gaps),
+                "scope_completeness_claimed": False,
+            }
+            try:
+                raw = json.dumps(
+                    row, sort_keys=True, separators=(",", ":"), allow_nan=False
+                ).encode()
+                self._native_ledger.sink("metric_reader_closing", row, raw)
+            except BaseException:
+                self._native_gaps.add("metric_native_audit_sink_failed")
+                row["unavailable_codes"] = sorted(self._native_gaps)
+            return row

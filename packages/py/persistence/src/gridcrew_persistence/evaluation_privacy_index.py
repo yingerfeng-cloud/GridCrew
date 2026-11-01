@@ -21,10 +21,13 @@ from gridcrew_application import (
 )
 from gridcrew_application.artifacts import EvidenceRecord
 from gridcrew_application.evaluation_privacy_sources import compile_run_privacy_plan
+from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_application.policy import Action
-from gridcrew_contracts.evaluation_privacy_runtime import RuntimeWindowManifest
+from gridcrew_contracts.evaluation_privacy_runtime import (
+    RuntimePrivacyBinding,
+    RuntimeWindowManifest,
+)
 from gridcrew_contracts.evaluation_privacy_witness import PrivacyCaseBinding
-from gridcrew_contracts.evaluation_runs import EvaluationRunSnapshot
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -32,6 +35,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from gridcrew_persistence.artifacts import _evidence_payload, _evidence_record
 from gridcrew_persistence.change_log import append_change, lock_idempotency
 from gridcrew_persistence.evaluation_run_models import EvaluationRun
+from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
 from gridcrew_persistence.models import Evidence
 from gridcrew_persistence.selected_permissions import require_current_actions
 
@@ -57,10 +61,49 @@ class SqlPrivacyWindowIndex:
         self._sessions, self._authorization = sessions, authorization
         self._sealed_window_verifier = sealed_window_verifier
 
-    async def select(self, binding: PrivacyCaseBinding, source_kind: str) -> EvidenceRecord | None:
+    @staticmethod
+    async def _original_run(
+        session: AsyncSession, binding: RuntimePrivacyBinding
+    ) -> EvaluationRunReadRecord:
+        scope = binding.scope
+        row = await session.scalar(
+            select(EvaluationRun).where(
+                EvaluationRun.tenant_id == scope.tenant_id, EvaluationRun.id == binding.run_id
+            )
+        )
+        if row is None or (row.organization_id, row.workspace_id) != (
+            scope.organization_id,
+            scope.workspace_id,
+        ):
+            raise InvalidMutation("Native source requires the actual registered scoped Run")
+        record = await SqlEvaluationRunQueries.validated_record(session, row)
+        plan = compile_run_privacy_plan(record.snapshot)
+        if (plan.snapshot_checksum, plan.checksum, plan.window_id) != (
+            binding.snapshot_checksum,
+            binding.source_plan_checksum,
+            binding.window_id,
+        ):
+            raise InvalidMutation(
+                "Native source closure differs from its original pre-dispatch source plan"
+            )
+        expected = {
+            (item.round_number, item.case_id, item.task_id, item.input_digest)
+            for item in plan.assignments
+        }
+        actual = {
+            (item.round, item.case_id, item.task_id, item.input_digest)
+            for item in record.receipt.tasks
+        }
+        if len(actual) != 180 or actual != expected:
+            raise InvalidMutation("Native source requires the exact original 180 assignments")
+        return record
+
+    async def select(
+        self, binding: PrivacyCaseBinding | RuntimePrivacyBinding, source_kind: str
+    ) -> EvidenceRecord | None:
         if source_kind not in INDEX_KINDS:
             raise InvalidMutation("Reserved native source kind required")
-        b = binding.runtime
+        b = binding.runtime if isinstance(binding, PrivacyCaseBinding) else binding
         async with self._sessions() as session:
             rows = (
                 await session.scalars(
@@ -102,6 +145,8 @@ class SqlPrivacyWindowIndex:
         s = binding.scope
         if subject.tenant_id != s.tenant_id:
             raise InvalidMutation("Native source actor belongs to another tenant")
+        async with self._sessions() as session:
+            before = await self._original_run(session, binding)
         identity = uuid5(NAMESPACE, f"{s.tenant_id}:{binding.window_id}:{source_kind}")
         details = {
             "binding": binding.model_dump(mode="json"),
@@ -118,7 +163,9 @@ class SqlPrivacyWindowIndex:
                     binding.run_id,
                     ResourceScope(s.tenant_id, s.organization_id, s.workspace_id),
                 ),
-                ResourceAttributes(status="active"),
+                # Same real owner and unspecified status as the ordinary Run
+                # read authority; invented attributes can bypass conditional deny.
+                ResourceAttributes(before.receipt.created_by),
             ),
             (
                 AuthorizationRequest(
@@ -139,25 +186,8 @@ class SqlPrivacyWindowIndex:
         )
         async with self._sessions() as session, session.begin():
             await lock_idempotency(session, context, metadata)
-            run = await session.scalar(
-                select(EvaluationRun).where(
-                    EvaluationRun.tenant_id == s.tenant_id, EvaluationRun.id == binding.run_id
-                )
-            )
-            if run is None or (run.organization_id, run.workspace_id) != (
-                s.organization_id,
-                s.workspace_id,
-            ):
-                raise InvalidMutation("Native source requires the actual registered scoped Run")
-            plan = compile_run_privacy_plan(EvaluationRunSnapshot.model_validate(run.snapshot))
-            if (plan.snapshot_checksum, plan.checksum, plan.window_id) != (
-                binding.snapshot_checksum,
-                binding.source_plan_checksum,
-                binding.window_id,
-            ):
-                raise InvalidMutation(
-                    "Native source closure differs from its original pre-dispatch source plan"
-                )
+            if await self._original_run(session, binding) != before:
+                raise InvalidMutation("Original Run changed during native source registration")
             original = await session.scalar(
                 select(Evidence).where(Evidence.tenant_id == s.tenant_id, Evidence.id == identity)
             )
@@ -169,6 +199,10 @@ class SqlPrivacyWindowIndex:
                 ):
                     raise IdempotencyConflict(
                         "Original source window cannot acquire different native originals"
+                    )
+                if await require_current_actions(self._authorization, subject, targets) != context:
+                    raise InvalidMutation(
+                        "Current source collector permissions changed during registration"
                     )
                 return _evidence_record(original)
             now = datetime.now(UTC)

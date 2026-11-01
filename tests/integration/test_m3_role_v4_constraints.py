@@ -156,6 +156,13 @@ async def test_role4_upgrade_roundtrip_preserves_function_metadata_and_all_trigg
             "WHERE tgfoid IN ('public.gridcrew_validate_position_blueprint()'::regprocedure,"
             "'public.gridcrew_suite_version_guard()'::regprocedure) ORDER BY oid"
         )
+        current_head_original = (await c.execute(catalog)).all()
+        privacy = import_module("migrations.versions.0094_m3_privacy_witness_suite")
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(
+                privacy.FUNCTION, privacy.updated_body(), privacy.original_body()
+            )
+        )
         original = (await c.execute(catalog)).all()
         triggers = (await c.execute(trigger_query)).all()
         before, after = MIGRATION.original_bodies(), MIGRATION.updated_bodies()
@@ -175,5 +182,12 @@ async def test_role4_upgrade_roundtrip_preserves_function_metadata_and_all_trigg
                     await c.exec_driver_sql(HELPER.replacement_sql(name, before[name], after[name]))
         assert (await c.execute(catalog)).all() == original
         assert (await c.execute(trigger_query)).all() == triggers
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(
+                privacy.FUNCTION, privacy.original_body(), privacy.updated_body()
+            )
+        )
+        assert (await c.execute(catalog)).all() == current_head_original
+        assert (await c.execute(trigger_query)).all() == triggers
         await c.rollback()
-        assert (await c.execute(catalog)).all() == original
+        assert (await c.execute(catalog)).all() == current_head_original

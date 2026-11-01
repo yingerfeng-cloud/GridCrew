@@ -1,4 +1,4 @@
-"""Current scoring adoption retains historical guards and refuses an unfrozen source."""
+"""Historical sandbox scoring adoption retains exact guards and rejects an unfrozen source."""
 
 from importlib import import_module
 
@@ -9,10 +9,12 @@ MIGRATION = import_module("migrations.versions.0085_m3_sandbox_task")
 PREVIOUS = import_module("migrations.versions.0084_m3_compact_prompt_suite")
 
 
-def test_current_sandbox_scorer_adds_one_pin_without_changing_prior_guard_bytes() -> None:
+def test_historical_sandbox_scorer_adds_one_pin_without_changing_prior_guard_bytes() -> None:
     before, after = MIGRATION.original_body(), MIGRATION.updated_body()
     assert before == PREVIOUS.updated_body()
-    assert MIGRATION.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
+    assert MIGRATION.NEW_CODE == "3b0520791305b67a57f3506876b93743070750797ea85d464ae8761ff4042860"
+    current = import_module("migrations.versions.0094_m3_privacy_witness_suite")
+    assert current.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
     addition = ",\n                    '" + MIGRATION.NEW_CODE + "'"
     assert after.count(addition) == 1 and after.replace(addition, "", 1) == before
     assert MIGRATION.OLD_CODE in after and MIGRATION.NEW_CODE not in before
