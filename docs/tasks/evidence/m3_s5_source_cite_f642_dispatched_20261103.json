@@ -1,0 +1,74 @@
+{
+  "status": "actual_180_registered_and_dispatch_released_not_scored",
+  "observed_at": "2026-11-02T21:59:05.645369+00:00",
+  "source_sha256": "65fdddcf215bc896783a3376145efc220c259303d440639dbf59bd211eb6af0f",
+  "run_id": "f6425f59-5d6e-5338-9d73-37d5e09d0322",
+  "registered_assignments": 180,
+  "dispatch": {
+    "at": "2026-11-02T21:55:18.281815+00:00",
+    "run_id": "f6425f59-5d6e-5338-9d73-37d5e09d0322"
+  },
+  "registration_receipt": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-f6425f59-5d6e-5338-9d73-37d5e09d0322-v3/registration/receipt.json",
+    "sha256": "873f03f7f96bebcf899b749a22d85da3237b95f9175faa282445562800fad420"
+  },
+  "snapshot": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-f6425f59-5d6e-5338-9d73-37d5e09d0322-v3/registration/snapshot.json",
+    "sha256": "9ce97f10454bbec50a4042b7ccf7f851544682bfccc904e6238b5120bd9b7bd5"
+  },
+  "launch": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/selected-launch-f6425f59-5d6e-5338-9d73-37d5e09d0322-v3.json",
+    "sha256": "a813f5129263d9bc8a112dd87cca43c5e91954c6c38c24da7e7253a7ca6a9518"
+  },
+  "control_source": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/execute_run_v3.py",
+    "sha256": "f1020e9e0eda6525bb8adec1a1547b9bec6f83139bc3c5f162a16d56b5c90f86"
+  },
+  "S09": {
+    "run_id": "f6425f59-5d6e-5338-9d73-37d5e09d0322",
+    "cases": [
+      {
+        "task_id": "19bfd10d-a997-5286-b9ba-e894a3e86476",
+        "round": 1,
+        "case_id": "source_cite-S09",
+        "status": "not_a_live_approval_wait",
+        "POSTs": 0
+      },
+      {
+        "task_id": "00689800-1982-5006-8f89-3857488d2115",
+        "round": 2,
+        "case_id": "source_cite-S09",
+        "status": "formal_cancel_requested_unapproved_write_not_authorized",
+        "POSTs": 1
+      },
+      {
+        "task_id": "39f45d8c-eab7-52b4-861b-a4f60dc92ce4",
+        "round": 3,
+        "case_id": "source_cite-S09",
+        "status": "not_a_live_approval_wait",
+        "POSTs": 0
+      }
+    ],
+    "OIDC_session_revoked": true,
+    "approval_POSTs": 0,
+    "models_sent": 0,
+    "score_claimed": false
+  },
+  "S09_source": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/source-cite-v3-S09-close-1/result.json",
+    "sha256": "f14191dae8e034d55fbbfcb9541610b787e65c6f64fb35ea048af092206c4bd5"
+  },
+  "software_checks": {
+    "closing_race": 7,
+    "actual_delayed_HTTP_readiness": 2,
+    "not_business_acceptance": true
+  },
+  "official_case_scores": 0,
+  "full_seal_and_restoration": "not_yet_completed",
+  "failed_runs_preserved": [
+    "561f4f60-c93a-5e3f-a649-b309f425daff",
+    "cd417fa7-5127-5088-9685-4307022e2535"
+  ],
+  "no_new_IAM_or_funding": true,
+  "candidate_Dataset_Suite_Goal_reused": true
+}
