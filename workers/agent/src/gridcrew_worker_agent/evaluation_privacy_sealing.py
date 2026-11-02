@@ -11,7 +11,7 @@ import hashlib
 import json
 import os
 import stat
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -29,7 +29,9 @@ from gridcrew_application.evaluation_privacy_sealed_sources import (
     validate_native_business_closure,
 )
 from gridcrew_application.evaluation_privacy_sources import compile_run_privacy_plan
+from gridcrew_contracts.evaluation_privacy_runtime import NATIVE_WINDOW_MAX_EVENTS
 from gridcrew_contracts.evaluation_privacy_sources import EvaluationPrivacyPlan
+from gridcrew_contracts.json_values import decode_json
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_object_store import S3ObjectStore
 from gridcrew_object_store.s3 import build_object_key
@@ -58,6 +60,12 @@ TELEMETRY_SLOTS = frozenset({"api", "agent", "tool", "artifact", "dispatcher"})
 type NativeTuple = tuple[str, Mapping[str, Any], bytes]
 type EncoderTuple = tuple[UUID, UUID, str, Mapping[str, Any], bytes]
 type FrozenTuple = tuple[UUID, UUID, str, bytes, bytes]
+
+# The actual 180-Task window produced a 665 MiB / 134399-record Tool journal.
+# Bound the whole window separately from one record, without reading it twice
+# into memory. These limits do not permit partial-prefix acceptance.
+NATIVE_JOURNAL_MAX_BYTES = 2 * 1024 * 1024 * 1024
+NATIVE_JOURNAL_RECORD_MAX_BYTES = 8 * 1024 * 1024
 
 
 def _raw(value: Any) -> bytes:
@@ -99,31 +107,70 @@ def _pairs(values: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
+def iter_native_journal(path: Path) -> Iterator[NativeTuple]:
+    """Read every original from one fixed private descriptor, one bounded line at a time."""
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_uid != os.getuid()
+            or before.st_nlink != 1
+            or stat.S_IMODE(before.st_mode) != 0o600
+            or before.st_size > NATIVE_JOURNAL_MAX_BYTES
+        ):
+            raise InvalidMutation("Bounded server-selected owned private journal required")
+        total = count = 0
+        with os.fdopen(descriptor, "rb", closefd=False) as stream:
+            while line := stream.readline(NATIVE_JOURNAL_RECORD_MAX_BYTES + 1):
+                total += len(line)
+                count += 1
+                if (
+                    len(line) > NATIVE_JOURNAL_RECORD_MAX_BYTES
+                    or total > NATIVE_JOURNAL_MAX_BYTES
+                    or count > NATIVE_WINDOW_MAX_EVENTS
+                ):
+                    raise InvalidMutation("Complete native journal exceeds its fixed bound")
+                if not line.endswith(b"\n"):
+                    raise InvalidMutation("Original native journal final record is incomplete")
+                row = decode_json(
+                    line,
+                    max_bytes=NATIVE_JOURNAL_RECORD_MAX_BYTES,
+                    max_depth=64,
+                    max_nodes=2097152,
+                )
+                if not isinstance(row, dict):
+                    raise InvalidMutation("Typed native journal original required")
+                kind, payload, encoded = row.get("kind"), row.get("payload"), row.get("raw_base64")
+                if (
+                    not isinstance(kind, str)
+                    or not isinstance(payload, dict)
+                    or not isinstance(encoded, str)
+                ):
+                    raise InvalidMutation("Typed native journal original required")
+                if (
+                    row.get("family") == "otlp"
+                    and not kind.startswith("otlp_")
+                    and not kind.startswith("metric_reader_")
+                ):
+                    kind = "otlp_" + kind
+                body = base64.b64decode(encoded, validate=True)
+                yield kind, payload, body
+        after = os.fstat(descriptor)
+        if total != before.st_size or (
+            before.st_dev,
+            before.st_ino,
+            before.st_size,
+            before.st_mtime_ns,
+            before.st_ctime_ns,
+        ) != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns):
+            raise InvalidMutation("Original native journal changed during complete read")
+    finally:
+        os.close(descriptor)
+
+
 def read_native_journal(path: Path) -> tuple[NativeTuple, ...]:
-    raw = _owned_bytes(path)
-    if raw and not raw.endswith(b"\n"):
-        raise InvalidMutation("Original native journal final record is incomplete")
-    result = []
-    for line in raw.splitlines():
-        row = json.loads(line, object_pairs_hook=_pairs)
-        if (
-            not isinstance(row, dict)
-            or not isinstance(row.get("kind"), str)
-            or not isinstance(row.get("payload"), dict)
-        ):
-            raise InvalidMutation("Typed native journal original required")
-        kind = row["kind"]
-        if (
-            row.get("family") == "otlp"
-            and not kind.startswith("otlp_")
-            and not kind.startswith("metric_reader_")
-        ):
-            kind = "otlp_" + kind
-        body = base64.b64decode(row["raw_base64"], validate=True)
-        result.append((kind, row["payload"], body))
-        if len(result) > 65536:
-            raise InvalidMutation("Native source record bound exceeded")
-    return tuple(result)
+    return tuple(iter_native_journal(path))
 
 
 @dataclass(frozen=True)

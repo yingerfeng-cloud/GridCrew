@@ -122,6 +122,7 @@ def privacy_witness_verifier_checksum() -> str:
             ("gridcrew_application", "historical_tool_authorization.py"),
             ("gridcrew_contracts", "evaluation_privacy_witness.py"),
             ("gridcrew_contracts", "evaluation_privacy_runtime.py"),
+            ("gridcrew_contracts", "evaluation_privacy_pages.py"),
             ("gridcrew_contracts", "evaluation_privacy_sources.py"),
             ("gridcrew_contracts", "model_authorizations.py"),
         ),

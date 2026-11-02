@@ -15,9 +15,17 @@ from typing import Any, Never, cast
 from uuid import UUID
 
 from gridcrew_contracts.assembly import FrozenContract
+from gridcrew_contracts.evaluation_privacy_pages import (
+    RuntimeArchiveAuthorizationChunk,
+    RuntimeCompressedEventPage,
+    decode_runtime_page,
+    encode_authorization_chunks,
+    encode_runtime_pages,
+)
 from gridcrew_contracts.evaluation_privacy_runtime import (
     NATIVE_METADATA_CHUNK_BYTES,
     NATIVE_METADATA_MAX_BYTES,
+    NATIVE_WINDOW_MAX_EVENTS,
     RuntimeArchiveIndex,
     RuntimeArchiveReference,
     RuntimeEventPage,
@@ -71,9 +79,43 @@ class SealedRuntimeSnapshot(FrozenContract):
     manifest: RuntimeWindowManifest
     archives: tuple[RuntimeArchiveReference, ...] = Field(min_length=2, max_length=8192)
     # Exact canonical fragments, not copied caller expected-member assertions.
-    events: tuple[RuntimeNativeEvent, ...] = Field(min_length=2, max_length=65536)
+    events: tuple[RuntimeNativeEvent, ...] = Field(
+        min_length=2, max_length=NATIVE_WINDOW_MAX_EVENTS
+    )
     archive_proof_json: str
     source_checksum: str
+
+
+def _runtime_snapshot(values: dict[str, Any]) -> SealedRuntimeSnapshot:
+    """Same canonical checksum as v1, without duplicating the entire large event graph."""
+    snapshot = SealedRuntimeSnapshot.model_validate({**values, "source_checksum": "0" * 64})
+    small = snapshot.model_dump(mode="json", exclude={"events", "source_checksum"})
+    digest = hashlib.sha256()
+
+    def emit(value: Any) -> None:
+        digest.update(
+            json.dumps(
+                value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
+            ).encode()
+        )
+
+    digest.update(b"{")
+    for number, key in enumerate(sorted((*small, "events"))):
+        if number:
+            digest.update(b",")
+        emit(key)
+        digest.update(b":")
+        if key == "events":
+            digest.update(b"[")
+            for offset, event in enumerate(snapshot.events):
+                if offset:
+                    digest.update(b",")
+                emit(event.model_dump(mode="json"))
+            digest.update(b"]")
+        else:
+            emit(small[key])
+    digest.update(b"}")
+    return snapshot.model_copy(update={"source_checksum": digest.hexdigest()})
 
 
 def runtime_binding(record: EvaluationRunReadRecord) -> RuntimePrivacyBinding:
@@ -380,17 +422,15 @@ class SealedRuntimeSourceReader:
                     )
                 page_keys.add(key)
                 current_page = await self._archives.read(subject, page_ref)
-                page = RuntimeEventPage.model_validate(
-                    decode_json(
-                        current_page.content, max_bytes=262144, max_depth=48, max_nodes=65536
-                    )
-                )
-                if page.binding != binding:
+                page_binding, page_events = decode_runtime_page(current_page.content)
+                if page_binding != binding:
                     raise InvalidMutation(
                         "Original source page substitutes the frozen native binding"
                     )
                 references.append(page_ref)
-                rows.extend(page.events)
+                rows.extend(page_events)
+                if len(rows) > NATIVE_WINDOW_MAX_EVENTS:
+                    raise InvalidMutation("Complete native source event bound exceeded")
         page_refs = tuple(
             r
             for r in references
@@ -413,13 +453,7 @@ class SealedRuntimeSourceReader:
                 proof, ensure_ascii=False, sort_keys=True, separators=(",", ":")
             ),
         )
-        canonical = SealedRuntimeSnapshot.model_construct(**values).model_dump(
-            mode="json", exclude={"source_checksum"}
-        )
-        snapshot = SealedRuntimeSnapshot.model_validate(
-            {**canonical, "source_checksum": payload_checksum(canonical)}
-        )
-        reassemble_native_events(snapshot)
+        snapshot = _runtime_snapshot(values)
         # The production verifier below checks actual waitpid/outer EOF and each
         # host/source face. A readable hash chain alone never establishes closure.
         verify_sealed_runtime(snapshot, record)
@@ -435,9 +469,12 @@ class SealedRuntimeSourceReader:
     async def read_run(
         self, subject: AuthorizationSubject, record: EvaluationRunReadRecord
     ) -> SealedRuntimeSnapshot:
-        before = await self._read(subject, record)
+        # Retain the exact canonical digest rather than two simultaneous copies
+        # of a large window. _read validates every source and original chain on
+        # each pass; the digest includes every event, archive and authority byte.
+        before = (await self._read(subject, record)).source_checksum
         after = await self._read(subject, record)
-        if before != after:
+        if before != after.source_checksum:
             raise InvalidMutation(
                 "Sealed original M1/index/permissions changed during complete reread"
             )
@@ -768,6 +805,23 @@ def validate_sealed_registration(value: object) -> tuple[RuntimeWindowManifest, 
         or body.get("manifest_checksum") != manifest.source_checksum
     ):
         raise InvalidMutation("Original archive authority proof differs from its native manifest")
+    if proof.get("profile") == "gridcrew.evaluation.runtime-archive-authorizations.v2":
+        chunks = proof.get("archive_authorization_chunks")
+        references = proof.get("archived_originals")
+        if not isinstance(chunks, list) or not 1 <= len(chunks) <= 8192:
+            raise InvalidMutation("Complete bounded original archive authority chunks required")
+        segments: list[dict[str, Any]] = []
+        for chunk in chunks:
+            segments.extend(
+                RuntimeArchiveAuthorizationChunk.model_validate(chunk).original_segments()
+            )
+            if len(segments) > 8192:
+                raise InvalidMutation("Original archive authority segment bound exceeded")
+        if not isinstance(references, list) or not 2 <= len(segments) == len(references) <= 8192:
+            raise InvalidMutation("Every archived node requires its complete authority segment")
+        for segment, reference in zip(segments, references, strict=True):
+            if not isinstance(segment, dict) or segment.get("reference") != reference:
+                raise InvalidMutation("Archive authority segment substituted its original node")
     return manifest, proof
 
 
@@ -786,7 +840,6 @@ async def archive_sealed_runtime(
     this function replays the sealed records and performs ordinary M1 uploads.
     It has no public route and does not accept a caller path/complete flag.
     """
-    import json
     from uuid import uuid5
 
     from gridcrew_application.authorization_capture import observe_authorizations
@@ -795,7 +848,7 @@ async def archive_sealed_runtime(
     # The concrete Worker guard returns no bool/JSON and exposes its original
     # typed receipt only after real native reads, before this archive operation.
     native_business_closure = validate_native_business_closure(record, native_business_closure)
-    if not 2 <= len(originals) <= 65536:
+    if not 2 <= len(originals) <= NATIVE_WINDOW_MAX_EVENTS:
         raise InvalidMutation("Bounded complete native source records required")
     rows: list[RuntimeNativeEvent] = []
     previous = "0" * 64
@@ -811,6 +864,8 @@ async def archive_sealed_runtime(
             sequence=len(rows) + 1,
         )
         rows.extend(fragments)
+        if len(rows) > NATIVE_WINDOW_MAX_EVENTS:
+            raise InvalidMutation("Complete fragmented native source event bound exceeded")
         previous = fragments[-1].checksum
     # Validate the native closure before the first M1 upload. Encoding or a
     # later archive failure must not disguise a known invalid source roster.
@@ -830,53 +885,39 @@ async def archive_sealed_runtime(
     verify_native_window(
         binding, native_events, tuple(sorted({r.producer_instance_id for r in rows}))
     )
-    pages = []
-    pending: list[RuntimeNativeEvent] = []
-    for event in rows:
-        trial = (
-            RuntimeEventPage(binding=binding, events=(*pending, event))
-            if len(pending) < 128
-            else None
-        )
-        trial_size = (
-            len(
-                json.dumps(
-                    trial.model_dump(mode="json"),
-                    ensure_ascii=False,
-                    sort_keys=True,
-                    separators=(",", ":"),
-                    allow_nan=False,
-                ).encode()
-            )
-            if trial is not None
-            else 262145
-        )
-        if trial is not None and trial_size <= 262144:
-            from gridcrew_contracts.employee_assembly import assembly_bytes
-            from gridcrew_contracts.json_values import JsonShapeError
-
-            try:
-                assembly_bytes(trial.model_dump(mode="json"))
-            except JsonShapeError:
-                trial_size = 262145
-        if trial is None or trial_size > 262144:
-            if not pending:
-                raise InvalidMutation("One original native record exceeds the M1 page bound")
-            pages.append(RuntimeEventPage(binding=binding, events=tuple(pending)))
-            pending = []
-        pending.append(event)
-    if pending:
-        pages.append(RuntimeEventPage(binding=binding, events=tuple(pending)))
+    # Finish pure bounded framing before the first upload; preserve each record.
+    pages = tuple(encode_runtime_pages(binding, rows))
+    if len(pages) > 8000:
+        raise InvalidMutation("Complete native source page bound exceeded")
     references = []
     index_refs = []
-    with observe_authorizations(max_checks=8192) as actual:
-        for number, page in enumerate(pages):
+    authorizations = []
+    authority_chunks: list[RuntimeArchiveAuthorizationChunk] = []
+
+    def retain_authorizations(actual: Any, reference: RuntimeArchiveReference) -> None:
+        envelope = actual.envelope()
+        if envelope is None or actual.unavailable_codes:
+            raise InvalidMutation("Original source archive current IAM observations are incomplete")
+        authorizations.append(
+            {
+                "reference": reference.model_dump(mode="json"),
+                "authorizations": envelope.model_dump(mode="json"),
+            }
+        )
+        if len(authorizations) == 32:
+            authority_chunks.extend(encode_authorization_chunks(authorizations))
+            authorizations.clear()
+
+    # Each M1 node retains all its actual checks. A whole large window cannot
+    # fit one model-call-sized authorization envelope; no check is summarized.
+    for number, page in enumerate(pages):
+        with observe_authorizations(max_checks=2048) as actual:
             key = uuid5(
                 binding.window_id,
                 f"sealed-native-page:{number}:{payload_checksum(page.model_dump(mode='json'))}",
             )
             ref = await archives.upload(subject, binding.scope, key, "native-page", page)
-            if await archives.read(subject, binding.scope, ref, RuntimeEventPage) != page:
+            if await archives.read(subject, binding.scope, ref, RuntimeCompressedEventPage) != page:
                 raise InvalidMutation("Actual sealed M1 page readback differs")
             references.append(
                 RuntimeArchiveReference(
@@ -886,7 +927,9 @@ async def archive_sealed_runtime(
                     producer_instance_id=rows[0].producer_instance_id,
                 )
             )
-        for number in range(0, len(references), 128):
+        retain_authorizations(actual, references[-1])
+    for number in range(0, len(references), 128):
+        with observe_authorizations(max_checks=2048) as actual:
             page_index = RuntimeArchiveIndex(
                 binding=binding, pages=tuple(references[number : number + 128])
             )
@@ -905,9 +948,7 @@ async def archive_sealed_runtime(
                     producer_instance_id=rows[0].producer_instance_id,
                 )
             )
-    envelope = actual.envelope()
-    if envelope is None or actual.unavailable_codes:
-        raise InvalidMutation("Original source archive current IAM observations are incomplete")
+        retain_authorizations(actual, index_refs[-1])
     body = dict(
         profile="gridcrew.evaluation.runtime-window-manifest.v1",
         binding=binding.model_dump(mode="json"),
@@ -921,10 +962,12 @@ async def archive_sealed_runtime(
     manifest = RuntimeWindowManifest.model_validate(
         {**body, "source_checksum": payload_checksum(body)}
     )
+    authority_chunks.extend(encode_authorization_chunks(authorizations))
     proof_body = dict(
+        profile="gridcrew.evaluation.runtime-archive-authorizations.v2",
         binding=binding.model_dump(mode="json"),
         manifest_checksum=manifest.source_checksum,
-        archive_authorizations=envelope.model_dump(mode="json"),
+        archive_authorization_chunks=[chunk.model_dump(mode="json") for chunk in authority_chunks],
         archived_originals=[r.model_dump(mode="json") for r in (*references, *index_refs)],
         native_business_source_checksum=payload_checksum(
             {
@@ -946,15 +989,7 @@ async def archive_sealed_runtime(
         events=tuple(rows),
         archive_proof_json=__import__("json").dumps(proof, sort_keys=True),
     )
-    canonical = SealedRuntimeSnapshot.model_construct(**values).model_dump(
-        mode="json", exclude={"source_checksum"}
-    )
-    verify_sealed_runtime(
-        SealedRuntimeSnapshot.model_validate(
-            {**canonical, "source_checksum": payload_checksum(canonical)}
-        ),
-        record,
-    )
+    verify_sealed_runtime(_runtime_snapshot(values), record)
     return SealedIndexRegistration(_SEALED_ISSUER, manifest, proof)
 
 

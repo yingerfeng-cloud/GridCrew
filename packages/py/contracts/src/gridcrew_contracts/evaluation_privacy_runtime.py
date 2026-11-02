@@ -17,6 +17,9 @@ RUNTIME_FACES = ("process_roster", "process_outputs", "telemetry", "read_exports
 
 NATIVE_METADATA_CHUNK_BYTES = 49152
 NATIVE_METADATA_MAX_BYTES = 64 * 1024 * 1024
+# Complete 180-Task windows exceed the old 65536-record small-sample ceiling.
+# Keep an explicit bound, including fragments rather than just logical records.
+NATIVE_WINDOW_MAX_EVENTS = 1048576
 
 
 class RuntimeNativeMetadataFrame(FrozenContract):
@@ -50,7 +53,7 @@ class RuntimeNativeEvent(FrozenContract):
     binding: "RuntimePrivacyBinding"
     producer_instance_id: UUID
     epoch_id: UUID
-    sequence: Annotated[int, Field(strict=True, ge=1, le=65536)]
+    sequence: Annotated[int, Field(strict=True, ge=1, le=NATIVE_WINDOW_MAX_EVENTS)]
     previous_checksum: Checksum
     observed_at: AwareDatetime
     kind: Annotated[str, Field(min_length=1, max_length=80)]
@@ -145,7 +148,7 @@ class RuntimeWindowManifest(FrozenContract):
     opening: RuntimeArchiveReference
     closing: RuntimeArchiveReference
     indexes: tuple[RuntimeArchiveReference, ...] = Field(min_length=1, max_length=64)
-    business_sequence: Annotated[int, Field(strict=True, ge=2, le=65536)]
+    business_sequence: Annotated[int, Field(strict=True, ge=2, le=NATIVE_WINDOW_MAX_EVENTS)]
     business_checksum: Checksum
     source_checksum: Checksum
 
