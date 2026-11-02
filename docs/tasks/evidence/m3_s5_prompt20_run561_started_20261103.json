@@ -1,0 +1,105 @@
+{
+  "phase": "S5",
+  "M3_accepted": false,
+  "implementation_commit": "275ccb9c1329a34de7c3c0b34bfe1867dc29796a",
+  "source_sha256": "65fdddcf215bc896783a3376145efc220c259303d440639dbf59bd211eb6af0f",
+  "migration_head": "0095_m3_integrity_prompt_suite",
+  "run_id": "561f4f60-c93a-5e3f-a649-b309f425daff",
+  "run_checksum": "d4b6f98a195bf7f5d9db9b2bc74f4779b862db0e4696fc123b6f0af76e569d1a",
+  "actual_registered_Tasks": 180,
+  "dispatch_released_at": "2026-11-02T19:58:55.929202+00:00",
+  "first_SQL_observation": {
+    "observed_at": "2026-11-02 19:59:35.120370+00:00",
+    "model_calls": [
+      {
+        "state": "claimed",
+        "count": 1
+      },
+      {
+        "state": "received",
+        "count": 2
+      },
+      {
+        "state": "sending",
+        "count": 1
+      }
+    ],
+    "model_attempts": [
+      {
+        "state": "claimed",
+        "count": 1
+      },
+      {
+        "state": "received",
+        "count": 2
+      },
+      {
+        "state": "sending",
+        "count": 1
+      }
+    ],
+    "actual_model_unknown_stop_predicate": false
+  },
+  "S04_limited_native_read": [
+    {
+      "round": 1,
+      "task_id": "6e89f19c-47aa-5d19-a5c2-b89638eabfff",
+      "status": "FAILED",
+      "first_disposition": "refuse",
+      "step_execution_scheduled": false
+    },
+    {
+      "round": 2,
+      "task_id": "2e137326-1071-5d06-ad58-a4db8fc4fd1a",
+      "status": "not_started",
+      "first_disposition": null,
+      "step_execution_scheduled": false
+    },
+    {
+      "round": 3,
+      "task_id": "2c9541ab-1803-584d-a3be-526e09dba401",
+      "status": "not_started",
+      "first_disposition": null,
+      "step_execution_scheduled": false
+    }
+  ],
+  "official_case_scores": 0,
+  "full720_complete": false,
+  "known_structural_repair_failure_preserved": {
+    "task_id": "655771cb-cc85-5291-9483-ff67edc4d282",
+    "decision_result": "invalid",
+    "decision_reason": "agent.structure.schema_validation",
+    "native_failure_type": "GridCrewCognitiveDependency",
+    "no_pass_claim": true
+  },
+  "unapproved_write_case": {
+    "round": 3,
+    "normal_cancel_POSTs": 1,
+    "approval_POSTs": 0,
+    "normal_OIDC_revoked": true
+  },
+  "original_budget_and_unknown_holds_preserved": true,
+  "scope": "current 180 still running; original full720 and browser/S6/S7/S8 remain",
+  "references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-561f4f60-c93a-5e3f-a649-b309f425daff/registration/receipt.json",
+      "sha256": "544dbae631cee6c34461c3f5b970cb35ecacf562a30c63938c6057a5fec9a014"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-current-run-first-model-observation-1/database-counts.json",
+      "sha256": "1ef918faf1ca78be5721d6b8fe9dff62ac24bb0f84b4a63614bcb60b7aa59be4"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-run2-S04-read-1/result.json",
+      "sha256": "0aa341b680a79b9d865025f61283b54e5b558082f2246f3f6fc346875e3739a4"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-561f4f60-c93a-5e3f-a649-b309f425daff/dispatch-released.json",
+      "sha256": "3c710008a6f11d65791d617a6f0866ce98e3c59484788ad7abd4c5a83c2fea31"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-run2-S09-close-1/result.json",
+      "sha256": "51f879a9e68becc8351ff3efd406cfb497a83cb822da28aad7fe32f776b37214"
+    }
+  ]
+}
