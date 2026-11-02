@@ -35,6 +35,7 @@ from opentelemetry.sdk.util.instrumentation import InstrumentationScope
 from opentelemetry.sdk.version import __version__ as SDK_VERSION
 
 from gridcrew_observability import metric_privacy, privacy
+from gridcrew_observability.privacy_infrastructure_replay import replay_infrastructure
 from gridcrew_observability.privacy_native_http import replay_native_http
 from gridcrew_observability.privacy_public_health import response_proof
 
@@ -856,7 +857,12 @@ def _logs(records: Sequence[NativeRecord], report: _Report) -> None:
 def decode_sealed_host(records: Sequence[NativeRecord]) -> SealedHostReport:
     originals = _originals(records)
     report = _Report()
-    for name, decoder in (("logs", _logs), ("otlp", _otlp), ("http", _http)):
+    for name, decoder in (
+        ("logs", _logs),
+        ("otlp", _otlp),
+        ("http", _http),
+        ("infrastructure", replay_infrastructure),
+    ):
         _decode_family(name, decoder, originals, report)
     return report.result(originals)
 
@@ -865,6 +871,7 @@ def decode_sealed_logs(records: Sequence[NativeRecord]) -> SealedHostReport:
     originals = _originals(records)
     report = _Report()
     _decode_family("logs", _logs, originals, report)
+    _decode_family("infrastructure", replay_infrastructure, originals, report)
     return report.result(originals)
 
 

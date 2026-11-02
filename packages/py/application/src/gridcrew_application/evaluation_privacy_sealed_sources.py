@@ -40,6 +40,16 @@ from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 
 # RuntimeEventPage -> events -> event -> payload consumes three M1 JSON levels.
 _NATIVE_METADATA_MAX_DEPTH = 21
+_INFRASTRUCTURE_SOURCE_KINDS = frozenset(
+    {
+        "infrastructure_native_observation",
+        "infrastructure_byte_verification_basis",
+        "infrastructure_stream_report",
+        "infrastructure_stream_original",
+        "infrastructure_restoration_original",
+        "infrastructure_restoration_basis",
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -140,7 +150,7 @@ def _frame_native_original(
             previous_checksum=prior,
             observed_at=datetime.now(UTC),
             kind=kind,
-            purpose="business",
+            purpose="source_collection" if kind in _INFRASTRUCTURE_SOURCE_KINDS else "business",
             payload={} if framed else normalized,
             part=part,
             parts=parts,
@@ -581,7 +591,93 @@ def verify_native_window(
             )
         if value.get("disposition") not in {"captured", "outside_run_data_path_proven"}:
             raise InvalidMutation("Unclassified infrastructure cannot be silently excluded")
+    if any(
+        value.get("coverage") == "native_closed_container_output_v1" for value in inventory.values()
+    ) or any(e.kind.startswith("infrastructure_stream_") for e in events):
+        _verify_closed_infrastructure_originals(binding, events, inventory)
     verify_native_http_roster(binding, events, roster)
+
+
+def _verify_closed_infrastructure_originals(
+    binding: RuntimePrivacyBinding,
+    events: tuple[SealedNativeEvent, ...],
+    inventory: Mapping[str, Any],
+) -> None:
+    """Check the recorded byte coverage on write and protected read, never privacy.
+
+    The owned Worker additionally requires its nonserializable same-Run native
+    restoration capability before this encoder is reachable. The host decoder
+    independently checks native stream originals and their log semantics.
+    """
+    basis = [e for e in events if e.kind == "infrastructure_byte_verification_basis"]
+    restored = [e for e in events if e.kind == "infrastructure_restoration_basis"]
+    expected = binding.model_dump(mode="json")
+    if (
+        len(basis) != 1
+        or len(restored) != 1
+        or basis[0].payload.get("binding") != expected
+        or restored[0].payload.get("binding") != expected
+        or restored[0].payload.get("profile") != "gridcrew.infrastructure-restoration.v1"
+    ):
+        raise InvalidMutation("Original same-Run infrastructure/restoration sources required")
+    files: dict[str, bytes] = {}
+    outputs: dict[tuple[str, str], SealedNativeEvent] = {}
+    services = {
+        "temporal": "temporal",
+        "postgresql": "postgres",
+        "oidc": "keycloak",
+        "s3": "seaweedfs",
+    }
+    for event in events:
+        if event.kind == "infrastructure_container_output":
+            key = (str(event.payload.get("service")), str(event.payload.get("stream")))
+            if (
+                key in outputs
+                or event.payload.get("raw_sha256") != hashlib.sha256(event.raw).hexdigest()
+            ):
+                raise InvalidMutation("Original infrastructure output duplicated or changed")
+            outputs[key] = event
+        name = None
+        if event.kind == "infrastructure_stream_report":
+            name = "capture-" + str(event.payload.get("service")) + "/result.json"
+        elif event.kind == "infrastructure_stream_original":
+            name = (
+                "capture-"
+                + str(event.payload.get("service"))
+                + "/"
+                + str(event.payload.get("source_name"))
+            )
+        elif event.kind == "infrastructure_restoration_original":
+            name = str(event.payload.get("source_name"))
+        if name is not None:
+            if name in files:
+                raise InvalidMutation("Original infrastructure source member duplicated")
+            files[name] = event.raw
+    if set(outputs) != {(s, stream) for s in services.values() for stream in ("stdout", "stderr")}:
+        raise InvalidMutation("Exactly eight original infrastructure output streams required")
+    checksums = restored[0].payload.get("original_checksums")
+    if (
+        not isinstance(checksums, dict)
+        or checksums != {name: hashlib.sha256(raw).hexdigest() for name, raw in files.items()}
+        or files.get("source-binding.json") != restored[0].raw
+        or basis[0].payload.get("resource_proof_sha256") != hashlib.sha256(basis[0].raw).hexdigest()
+    ):
+        raise InvalidMutation("Complete original restoration source inventory differs")
+    for face, service in services.items():
+        entry = inventory.get(face)
+        if (
+            not isinstance(entry, dict)
+            or entry.get("coverage") != "native_closed_container_output_v1"
+            or entry.get("container_service") != service
+            or any(
+                hashlib.sha256(outputs[service, stream].raw).hexdigest()
+                not in entry.get("original_checksums", ())
+                for stream in ("stdout", "stderr")
+            )
+        ):
+            raise InvalidMutation(
+                "Infrastructure inventory cannot substitute complete output bytes"
+            )
 
 
 def verify_native_http_roster(
@@ -719,7 +815,16 @@ async def archive_sealed_runtime(
     # Validate the native closure before the first M1 upload. Encoding or a
     # later archive failure must not disguise a known invalid source roster.
     native_events = tuple(
-        SealedNativeEvent(kind, "business", payload, raw, producer, epoch, number, ())
+        SealedNativeEvent(
+            kind,
+            "source_collection" if kind in _INFRASTRUCTURE_SOURCE_KINDS else "business",
+            payload,
+            raw,
+            producer,
+            epoch,
+            number,
+            (),
+        )
         for number, (producer, epoch, kind, payload, raw) in enumerate(originals, 1)
     )
     verify_native_window(
