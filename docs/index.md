@@ -2,6 +2,8 @@
 
 ## 当前执行
 
+**首批180项已实际登记并派发，正在运行。** Run `02496912-2d7d-505b-a924-593cd67850e0`经正常OIDC／正式API返回202，180项回执、正式源计划与原生开工已核验；2026-11-02 23:32北京时间快照为76项已派发、74项已有原生终止记录，评分仍为0，M3仍在S5、尚未验收。原预算、旧失败及unknown保持，无新增IAM或资金池。目标已active，无需再次恢复。见[本轮实际接续](tasks/GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md#首批180实际登记与派发)、[机器回执](tasks/evidence/m3_s5_first_180_runtime_20261102.json)。下方为此前时点，不能覆盖本段。
+
 M3为 **S5，尚未验收完成**。原四Suite已实际追加v2并回读新旧版本，原definition／案例／阈值／模型策略不变；尚无新的完整业务Run。117项相关检查通过，原环境141业务表、13类保护及unknown已核验，四基础服务健康；两个临时API均已停止，模型／普通Worker／前端关闭，无新Task／Run／IAM或资金。详见[最新实际记录](tasks/GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md#当前原生读回与四suite实际追加)、[机器回执](tasks/evidence/m3_s5_current_suites_and_native_readback_20261102.json)。当前源码`ca9e5a35…cac67b`。
 
 实际结果见[接续记录](tasks/GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md)、[九项登记](tasks/GridCrew_M3_S5_完整来源采集剩余只读补件_20261102.md)和[有限机器回执](tasks/evidence/m3_s5_approved_nine_reads_and_foundation_recovery_20261102.json)。这两项授权障碍已解除，不重复申请或执行。

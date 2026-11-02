@@ -1,0 +1,126 @@
+{
+  "profile": "gridcrew.m3.first-180.actual-progress.v1",
+  "status": "actual_180_registered_and_dispatching_not_scored_not_accepted",
+  "source_sha256": "ca9e5a35104178ddf423da5a6b09af7e45ec64373aadceef0b6f34f773cac67b",
+  "business_source_commit": "cad1691c0b22c0e32f32fce70cc4fc0d694d8d87",
+  "run_id": "02496912-2d7d-505b-a924-593cd67850e0",
+  "run_checksum": "c261be4643e743cac5bcac440a7ce57b379d8f1576ae9cdcf27d829aca3cba62",
+  "actual_registration_HTTP": 202,
+  "assigned_tasks": 180,
+  "observed_at": "2026-11-02T15:32:13.824048Z",
+  "progress": {
+    "terminal": 74,
+    "dispatch": {
+      "acknowledged": 76,
+      "pending": 104
+    },
+    "native_statuses": {
+      "cancelled": 3,
+      "close_not_recorded": 2,
+      "completed": 13,
+      "failed": 58,
+      "not_started": 104
+    }
+  },
+  "case_scores_persisted": 0,
+  "model_unknown_stop_observed": false,
+  "native_counts_source": "recorded_current_Run_close_time_and_event; no 180 live Describes",
+  "API_and_SQL_one_atomic_snapshot": false,
+  "stage": "S5",
+  "M3_accepted": false,
+  "S8_authorized": false,
+  "budget_limits_cny": {
+    "total": 500,
+    "daily": 100,
+    "round": 30,
+    "Task": 1
+  },
+  "new_IAM_or_funding": false,
+  "startup_failures_preserved": [
+    "original temporary API expected SIGTERM (-15) falsely required zero exit",
+    "known HTTP422: precomputed case order differed from actual authorizer; no Run persisted"
+  ],
+  "repairs": [
+    "accept exact owned SIGTERM only with both EOF and no capture/forced-termination errors",
+    "derive and validate the source plan through the actual authorized service before any new model startup",
+    "open and index native source window before normal idempotent Run creation"
+  ],
+  "synthetic_wait_controls": {
+    "normal_cancel_API_only": true,
+    "input_revisions": 0,
+    "approval_POSTs": 0,
+    "S09_live_child_and_independent_approver_checked": true,
+    "unknown_sends_never_resent": true
+  },
+  "software_checks": {
+    "new_private_guard_tests": 19,
+    "failures": 0,
+    "skip": 0,
+    "scope": "private acceptance controller/bootstrap exit/bounded watch/S09 eligibility, not full M3 regression",
+    "references": [
+      {
+        "path": ".tools/m3-owned-business-host-20261102/controller-safety-1.xml",
+        "sha256": "436eea4159c2ea9bc75dcdff28c9765f43b635b2d76a213123ddb7fec8e6f9da"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/setup-exit-tests-2.xml",
+        "sha256": "59532e796821ad7164c2ecd9e3aa3d06f6c7f495c1fcd3cc17812212ca7dc632"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/bounded-watch-tests-1.xml",
+        "sha256": "f4940a83601069a54fa192f7a66a966a0dfa69876ff9d4f2009d2cba8ceaf692"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/s09-controls-tests-1.xml",
+        "sha256": "1a0832c61b445e958379fe569fe25fd2a51e6dcbdf912239cd05c17af8434b79"
+      }
+    ]
+  },
+  "private_originals": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-02496912-2d7d-505b-a924-593cd67850e0-3/controller.json",
+      "sha256": "5d8d62cca36e9bebbee6810bf1d4b96214f5b103bbadba235d5cdad5488f4a37"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-02496912-2d7d-505b-a924-593cd67850e0-3/actual-authorizer-preflight.json",
+      "sha256": "5f6652d92cb0fcc0773b467b3682b1dbef760f3e30185c1b3b84ebf397922438"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-02496912-2d7d-505b-a924-593cd67850e0-3/registration/POST.json",
+      "sha256": "e1359c6fbb03cf7a4301ac3ca9b1b4d895b7d91aad0deb3c383ef12f3417bfb3"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-02496912-2d7d-505b-a924-593cd67850e0-3/registration/receipt.json",
+      "sha256": "bb8c2514d3d8f55fc32b6de13d3ade0d7ae3d67969a95ff11cfd0966034a84cc"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-02496912-2d7d-505b-a924-593cd67850e0-3/registration/Run.json",
+      "sha256": "91551186da17e2c8e2d6137771450f5494fe61957040af8377587b06c151d4ee"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-02496912-2d7d-505b-a924-593cd67850e0-3/dispatch-released.json",
+      "sha256": "a1055d94fa9f6f7a37ecf5a3eda46f6f10900cb045e405105a0330949d8bf93e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/first-run-bounded-watch-2/observation-015/result.json",
+      "sha256": "ebc18f612863080de0e8e27896631333494b894c4592afbc5394619652cbdebd"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/first-run-bounded-watch-2/observation-015/database-counts.json",
+      "sha256": "70bcccd1d50072d7cbaf92361d502e796b43f41518433879dab42f95f00c282b"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/s09-close-1/result.json",
+      "sha256": "6497cbb3a1b13e5a6844c1904fe158a2acff40d38c343b8248d3926ab9ad5c79"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/first-run-wait-controls/step-1/result.json",
+      "sha256": "caa6e43b236fa85afe14288194b5bed5f9685b1c7e6a25aec2251c790b5d2e6b"
+    }
+  ],
+  "remaining": [
+    "180 actual native closures and same-Run sealed capture/restore/archive/score",
+    "complete720 and version comparison/publication/browser",
+    "S6/S7 and separately authorized S8"
+  ]
+}
