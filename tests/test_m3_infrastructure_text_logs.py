@@ -323,3 +323,66 @@ def test_exact_native_network_aliases_do_not_approve_arbitrary_role_endpoints() 
     assert inspect_text_line(
         "seaweedfs", text.replace("synthetic-seaweed", "other-seaweed"), context
     )[1]
+
+
+def filer_socket_error(peer: str = "192.0.2.10:8888", socket_port: int = 18888) -> str:
+    return (
+        "connecting to peer filer "
+        + peer
+        + ": rpc error: code = Unavailable desc = connection error: desc = "
+        '"transport: Error while dialing: dial unix /tmp/seaweedfs-filer-grpc-'
+        + str(socket_port)
+        + '.sock: connect: no such file or directory"'
+    )
+
+
+def peer_signature_failure(error: str) -> str:
+    return sw("meta_aggregator.go", 351, "subscribing remote 192.0.2.10:8888 meta change: " + error)
+
+
+def test_public_filer_signature_socket_error_requires_same_peer_and_native_http_port() -> None:
+    # Synthetic composition of server.go:379-381, meta_aggregator.go:378,
+    # grpc_client_server.go:226-229 and the fixed Go/gRPC ENOENT format.
+    text = peer_signature_failure(filer_socket_error())
+    assert inspect_text_line("seaweedfs", text, Context()) == (
+        "seaweedfs.metadata_stream_closed",
+        set(),
+    )
+    assert inspect_text_line("seaweedfs", text, replace(Context(), seaweed_filer_address=None))[
+        1
+    ] == {"seaweed_filer_address_not_native_bound"}
+    # An already-offset gRPC endpoint does not prove the original HTTP port.
+    assert inspect_text_line(
+        "seaweedfs", text, replace(Context(), seaweed_filer_address="192.0.2.10:18888")
+    )[1]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        filer_socket_error("192.0.2.99:8888"),
+        filer_socket_error(socket_port=18889),
+        filer_socket_error(socket_port=65536),
+        filer_socket_error().replace(
+            "dial unix /tmp/seaweedfs-filer-grpc-", "dial unix /private/synthetic-"
+        ),
+        filer_socket_error().replace("filer-grpc-", "master-grpc-"),
+        filer_socket_error().replace("connecting to peer filer", "unreviewed wrapper"),
+        filer_socket_error().replace("Unavailable", "Unknown"),
+        filer_socket_error().replace("no such file or directory", "synthetic private body"),
+        filer_socket_error() + " synthetic private body",
+        filer_socket_error() + " password=synthetic-forbidden-value",
+    ],
+)
+def test_filer_signature_socket_error_does_not_approve_free_error_or_path(error: str) -> None:
+    assert inspect_text_line("seaweedfs", peer_signature_failure(error), Context())[1]
+
+
+def test_filer_socket_wrapper_is_not_a_generic_rpc_or_retry_allowlist() -> None:
+    for file, number, body in (
+        ("meta_aggregator.go", 517, "SubscribeLocalMetadata stream 192.0.2.10:8888: "),
+        ("retry.go", 185, "retry followMetaUpdates: err: "),
+    ):
+        assert inspect_text_line(
+            "seaweedfs", sw(file, number, body + filer_socket_error()), Context()
+        )[1]

@@ -47,6 +47,9 @@ PUBLIC_SOURCES = (
     "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/filer/meta_aggregator.go#L482",
     "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/server/filer_grpc_server_sub_meta.go#L1536",
     "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/pb/filer_pb_tail.go#L99",
+    "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/filer/meta_aggregator.go#L378",
+    "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/command/server.go#L379",
+    "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/pb/grpc_client_server.go#L226",
 )
 
 _JAVA = re.compile(
@@ -311,6 +314,39 @@ def _error_gaps(value: str, context: TextLogContext) -> set[str]:
     return {"seaweed_rpc_error_template_unreviewed"}
 
 
+def _peer_signature_error_gaps(value: str, peer: str, context: TextLogContext) -> set[str]:
+    # Only meta_aggregator.go:378's readFilerStoreSignature failure wrapper.
+    # command/server.go:379-381 fixes this in-process filer socket's name and
+    # default gRPC port. Custom ports/paths are not inferred from a log record.
+    match = re.fullmatch(
+        r"connecting to peer filer (\S+): rpc error: code = Unavailable desc = "
+        r'connection error: desc = "transport: Error while dialing: dial unix '
+        r"/tmp/seaweedfs-filer-grpc-([1-9][0-9]{0,4})\.sock: "
+        r'connect: no such file or directory"',
+        value,
+    )
+    if not match:
+        return _error_gaps(value, context)
+    gaps = set()
+    if match[1] != peer:
+        gaps.add("seaweed_filer_error_peer_mismatch")
+    actual = _address(peer)
+    aliases = getattr(context, "seaweed_filer_addresses", ())
+    expected = _field(context, "seaweed_filer_address")
+    if type(aliases) is not tuple or len(aliases) > 32:
+        aliases = ()
+        expected = None
+    bound = actual is not None and any(
+        isinstance(endpoint, str) and _address(endpoint) == actual
+        for endpoint in (expected, *aliases)
+    )
+    if not bound:
+        gaps.add("seaweed_filer_address_not_native_bound")
+    if actual is None or not 1 <= int(match[2]) <= 65535 or int(match[2]) != actual[1] + 10000:
+        gaps.add("seaweed_filer_grpc_socket_not_native_bound")
+    return gaps
+
+
 def _subscription_prefix(value: str, context: TextLogContext) -> bool:
     collection = _field(context, "seaweed_collection")
     return value in {"", "/", "/buckets"} or (
@@ -394,7 +430,11 @@ def _seaweed(text: str, context: TextLogContext) -> tuple[str, set[str]]:
             gaps = set()
             if not _bound_address(value[1], context, "filer"):
                 gaps.add("seaweed_filer_address_not_native_bound")
-            gaps.update(_error_gaps(value[2], context))
+            gaps.update(
+                _peer_signature_error_gaps(value[2], value[1], context)
+                if site[1] == 351
+                else _error_gaps(value[2], context)
+            )
             return "seaweedfs.metadata_stream_closed", gaps
     if site in {("filer_grpc_server_sub_meta.go", 968), ("filer_grpc_server_sub_meta.go", 1562)}:
         pattern = (

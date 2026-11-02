@@ -2,11 +2,11 @@
 
 ## 当前执行
 
-M3为 **S5，尚未验收完成**。2026-11-02用户批准的四服务恢复组件验证及九项采集只读登记均已实际完成：原四ID恢复健康，恢复前后141业务表与保护记录保持；九项经正常API／OIDC登记读回，临时API已停止。原6＋3不重做，模型／普通Worker／前端和资金保持关闭，没有新Task／Run／Suite。
+M3为 **S5，尚未验收完成**。原四Suite已实际追加v2并回读新旧版本，原definition／案例／阈值／模型策略不变；尚无新的完整业务Run。117项相关检查通过，原环境141业务表、13类保护及unknown已核验，四基础服务健康；两个临时API均已停止，模型／普通Worker／前端关闭，无新Task／Run／IAM或资金。详见[最新实际记录](tasks/GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md#当前原生读回与四suite实际追加)、[机器回执](tasks/evidence/m3_s5_current_suites_and_native_readback_20261102.json)。当前源码`ca9e5a35…cac67b`。
 
 实际结果见[接续记录](tasks/GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md)、[九项登记](tasks/GridCrew_M3_S5_完整来源采集剩余只读补件_20261102.md)和[有限机器回执](tasks/evidence/m3_s5_approved_nine_reads_and_foundation_recovery_20261102.json)。这两项授权障碍已解除，不重复申请或执行。
 
-目标为active；当前修复原生只读报告序列化，新增初始化器原件生产及受控业务宿主三段接续。[最新有限回执](tasks/evidence/m3_s5_host_composition_repair_20261102.json)：99项正式相关、14项宿主及27项恢复软件检查分别通过，严格静态检查通过；新源`fd996879…4091a`。本次修复没有Docker／数据库／模型／IAM或资金动作，尚未创建或运行新业务Run。原六次只读inspect及364／29检查属于[此前已提交版本](tasks/evidence/m3_s5_native_configuration_and_semantics_20261102.json)，不回填当前源码、旧epoch或评分。详见[当前接续](tasks/GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md#业务宿主接续与只读报告修复)。下一步冻结实际原生端口／新宿主及Run引用，补齐剩余有限语义，再做真实同Run恢复归档、完整720及发布浏览器；S5／M3未验收，S8仍另行授权。
+用户在暂停后要求尽快推进，本轮据此核对并收口已有结果；目标服务仍显示paused，自动接续需在目标面板恢复。下一步仅推进真实Run关键路径：刷新旧源码的四runtime及normal-source绑定，处理剩余有限语义，取得首个完整180的同Run恢复归档／评分，再做720、发布浏览器及S6—S8。尚无首个完整闭环实测，不能据此承诺完工日期。此前[采集／宿主修复](tasks/evidence/m3_s5_host_composition_repair_20261102.json)、[六次只读配置](tasks/evidence/m3_s5_native_configuration_and_semantics_20261102.json)均保留原源码与时点，不回填为当前业务验收。
 
 ## 按工作基线阅读
 

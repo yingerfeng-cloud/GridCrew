@@ -64,6 +64,68 @@ def test_native_endpoint_is_required_for_worker_and_never_learned_from_log() -> 
 
 
 @pytest.mark.parametrize(
+    "labels",
+    [
+        "",
+        "[draining=true]",
+        "[draining=false]",
+        "[stopAt=1793620000][draining=true]",
+        "[startAt=1793619000][stopAt=1793620000][draining=false]",
+        "[draining=true][stopAt=1793620000][startAt=1793619000]",
+    ],
+)
+@pytest.mark.parametrize("endpoint", ["172.18.0.2:7234", "[2001:db8::1]:7234"])
+def test_ringpop_public_summary_labels_stay_bound_to_an_independent_native_endpoint(
+    endpoint: str, labels: str
+) -> None:
+    native = replace(context("temporal"), native_endpoint_addresses=(endpoint,))
+    body = record(
+        "Current reachable members",
+        "common/membership/ringpop/service_resolver.go:309",
+        addresses=[endpoint + labels],
+        service="history",
+        component="service-resolver",
+    )
+    assert inspect_server_record(body, native) == ("temporal.membership_addresses", set())
+    rejected = inspect_server_record(body, context("temporal"))
+    assert rejected is not None and rejected[1]
+
+
+@pytest.mark.parametrize(
+    "suffix",
+    [
+        "[customer=synthetic-private-body]",
+        "[serviceName=history]",
+        "[servicePort=7234]",
+        "[draining=True]",
+        "[draining=1]",
+        "[draining=true][draining=false]",
+        "[stopAt=-1]",
+        "[stopAt=01793620000]",
+        "[stopAt=9223372036854775808]",
+        "[stopAt=12345678901234567890]",
+        "[stopAt=\uff11\uff12\uff13]",
+        "[draining=true]private-suffix",
+        "[draining=true][secret=synthetic-value]",
+        "[draining=true",
+        "[draining=true]]",
+    ],
+)
+def test_ringpop_summary_does_not_admit_unknown_labels_payload_or_noncanonical_values(
+    suffix: str,
+) -> None:
+    endpoint = "172.18.0.2:7234"
+    native = replace(context("temporal"), native_endpoint_addresses=(endpoint,))
+    body = record(
+        "Current reachable members",
+        "common/membership/ringpop/service_resolver.go:309",
+        addresses=[endpoint + suffix],
+    )
+    rejected = inspect_server_record(body, native)
+    assert rejected is not None and rejected[1]
+
+
+@pytest.mark.parametrize(
     "fields",
     [
         {"lifecycle": "Stopped", "component": "history-engine", "shard-id": 1},

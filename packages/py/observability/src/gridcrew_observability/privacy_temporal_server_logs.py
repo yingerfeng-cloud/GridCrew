@@ -7,6 +7,7 @@ The protected reader supplies endpoint and queue facts from native originals.
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Mapping
 from datetime import datetime
 from typing import Protocol
@@ -38,6 +39,10 @@ PUBLIC_SOURCES = (
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/util/error_type.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/rpc/dial_tracer.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/matching_engine.go#L2724-L2734",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/membership/ringpop/hostinfo.go#L49-L60",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/membership/ringpop/monitor.go#L159-L175",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/membership/ringpop/monitor.go#L408-L445",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/membership/ringpop/service_resolver.go#L28-L46",
     "https://github.com/golang/go/blob/go1.26.4/src/net/net.go",
 )
 _BUILD_ROOT = "/home/runner/work/temporal/temporal/"
@@ -155,6 +160,44 @@ def _site(value: object, sites: tuple[str, ...]) -> bool:
 
 def _integer(value: object) -> bool:
     return type(value) is int and 0 <= value <= 2147483647
+
+
+def _native_member_summary(value: object, context: TemporalServerContext) -> bool:
+    """Public hostInfo.summary with only monitor-generated labels on a bound address.
+
+    The role/port labels are omitted by the public formatter. No label is learned
+    from a source log, and labels cannot grant another endpoint or content field.
+    Go map iteration makes label order unspecified.
+    """
+    if not isinstance(value, str) or len(value) > 1024:
+        return False
+    for endpoint in context.native_endpoint_addresses:
+        if value == endpoint:
+            return True
+        if not value.startswith(endpoint + "["):
+            continue
+        suffix = value[len(endpoint) :]
+        labels = re.findall(r"\[(draining|startAt|stopAt)=([^\[\]]{1,24})\]", suffix)
+        if (
+            not 1 <= len(labels) <= 3
+            or len({name for name, _ in labels}) != len(labels)
+            or "".join(f"[{name}={item}]" for name, item in labels) != suffix
+        ):
+            continue
+        if all(
+            item in {"true", "false"}
+            if name == "draining"
+            else (
+                item.isascii()
+                and item.isdigit()
+                and (item == "0" or not item.startswith("0"))
+                and len(item) <= 19
+                and int(item) <= 9223372036854775807
+            )
+            for name, item in labels
+        ):
+            return True
+    return False
 
 
 def _metadata(
@@ -286,10 +329,7 @@ def inspect_server_record(
         if (
             not isinstance(addresses, list)
             or len(addresses) > 32
-            or any(
-                not isinstance(a, str) or a not in context.native_endpoint_addresses
-                for a in addresses
-            )
+            or any(not _native_member_summary(a, context) for a in addresses)
         ):
             gaps.add("temporal_member_endpoints_or_labels_not_native_bound")
         return "temporal.membership_addresses", gaps
