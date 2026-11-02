@@ -128,5 +128,30 @@
       "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-Suite-append-3/result.json",
       "sha256": "65373e4124617557b24e5a78702b9db3f3a34b470be068a614f56c2d2c43bb1b"
     }
+  ],
+  "implementation_commit": "275ccb9c1329a34de7c3c0b34bfe1867dc29796a",
+  "modified_files": [
+    "/Users/joiefu/Project/GridCrew/docs/index.md",
+    "/Users/joiefu/Project/GridCrew/\"docs/tasks/GridCrew_M3_S5_\\346\\227\\245\\345\\277\\227\\351\\207\\207\\351\\233\\206\\344\\270\\216\\345\\216\\237\\347\\216\\257\\345\\242\\203\\346\\201\\242\\345\\244\\215\\351\\252\\214\\350\\257\\201\\346\\216\\245\\347\\273\\255_20261102.md\"",
+    "/Users/joiefu/Project/GridCrew/docs/tasks/evidence/m3_s5_prompt20_adoption_and_migration_20261103.json",
+    "/Users/joiefu/Project/GridCrew/docs/tasks/index.md",
+    "/Users/joiefu/Project/GridCrew/migrations/versions/0095_m3_integrity_prompt_suite.py",
+    "/Users/joiefu/Project/GridCrew/packages/py/application/src/gridcrew_application/evaluation_input_rechecks.py",
+    "/Users/joiefu/Project/GridCrew/packages/py/application/src/gridcrew_application/model_messages.py",
+    "/Users/joiefu/Project/GridCrew/packages/py/application/src/gridcrew_application/source_observations.py",
+    "/Users/joiefu/Project/GridCrew/tests/integration/test_m3_business_request_manifest.py",
+    "/Users/joiefu/Project/GridCrew/tests/integration/test_m3_fragment_context_suite_constraints.py",
+    "/Users/joiefu/Project/GridCrew/tests/integration/test_m3_ordered_context_suite_constraints.py",
+    "/Users/joiefu/Project/GridCrew/tests/integration/test_m3_privacy_witness_suite_constraints.py",
+    "/Users/joiefu/Project/GridCrew/tests/integration/test_m3_role_v4_constraints.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_database_validation.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_integrity_prompt_suite_migration.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_ordered_context_suite_migration.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_prior_fault_input_migration.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_privacy_witness_suite_migration.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_prompt_v20.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_role_v4_migration.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_sandbox_suite_migration.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_usage_evaluation_rules.py"
   ]
 }

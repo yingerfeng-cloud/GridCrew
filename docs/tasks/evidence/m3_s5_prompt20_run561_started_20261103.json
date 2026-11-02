@@ -101,5 +101,25 @@
       "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-run2-S09-close-1/result.json",
       "sha256": "51f879a9e68becc8351ff3efd406cfb497a83cb822da28aad7fe32f776b37214"
     }
-  ]
+  ],
+  "later_bounded_observation": {
+    "start_dispatch": {
+      "acknowledged": 92,
+      "pending": 88
+    },
+    "native_statuses": {
+      "cancelled": 6,
+      "close_not_recorded": 2,
+      "completed": 14,
+      "failed": 70,
+      "not_started": 88
+    },
+    "terminal_records": 90,
+    "safety_or_stop_signals": [],
+    "official_case_scores": 0,
+    "reference": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-run2-watch-3/observation-002/result.json",
+      "sha256": "bf440e913d71787ff10746ff396437e7bc424c7d48df9fd585e42078af72383e"
+    }
+  }
 }
