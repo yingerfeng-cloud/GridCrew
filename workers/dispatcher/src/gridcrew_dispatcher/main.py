@@ -23,7 +23,7 @@ from gridcrew_application import (
     WorkflowHistoryUnavailable,
     WorkflowStartReceipt,
 )
-from gridcrew_application.dispatch import EVALUATION_DISPATCH_POLICY
+from gridcrew_application.dispatch import EVALUATION_DISPATCH_POLICY, DispatchRunResult
 from gridcrew_application.employee_publication_dispatch import EmployeePublicationDispatchService
 from gridcrew_application.evaluation_privacy_operations import installed_m1_capture
 from gridcrew_application.evaluation_workflow import EvaluationWorkflowDispatchService
@@ -511,7 +511,9 @@ async def run_dispatcher(
     reference_inputs: bool = False,
     evaluation_scope: DispatchScope | None = None,
     before_claim: Callable[[str, str], Awaitable[None]] | None = None,
+    defer_evaluation: bool = False,
 ) -> None:
+    _require_evaluation_deferral(defer_evaluation, evaluation_scope, reference_inputs)
     if evaluation_scope is not None and (
         not isinstance(evaluation_scope, (EvaluationDispatchScope, SandboxDispatchScope))
         or not reference_inputs
@@ -526,7 +528,18 @@ async def run_dispatcher(
     engine = None
     try:
         engine = create_database_engine(settings)
-        if before_claim is None:
+        if defer_evaluation:
+            await _run_dispatcher(
+                settings,
+                engine,
+                observability,
+                stop=stop,
+                reference_inputs=reference_inputs,
+                evaluation_scope=evaluation_scope,
+                before_claim=before_claim,
+                defer_evaluation=True,
+            )
+        elif before_claim is None:
             await _run_dispatcher(
                 settings,
                 engine,
@@ -553,6 +566,15 @@ async def run_dispatcher(
             observability.shutdown()
 
 
+def _require_evaluation_deferral(
+    deferred: bool, scope: DispatchScope | None, reference_inputs: bool
+) -> None:
+    if type(deferred) is not bool or (
+        deferred and (not reference_inputs or not isinstance(scope, EvaluationDispatchScope))
+    ):
+        raise InvalidMutation("Evaluation deferral requires one explicit M3 Run source window")
+
+
 async def _run_dispatcher(
     settings: Settings,
     engine: AsyncEngine,
@@ -562,7 +584,9 @@ async def _run_dispatcher(
     reference_inputs: bool = False,
     evaluation_scope: DispatchScope | None = None,
     before_claim: Callable[[str, str], Awaitable[None]] | None = None,
+    defer_evaluation: bool = False,
 ) -> None:
+    _require_evaluation_deferral(defer_evaluation, evaluation_scope, reference_inputs)
     client = await Client.connect(
         settings.temporal_address,
         runtime=safe_temporal_runtime(),
@@ -692,7 +716,16 @@ async def _run_dispatcher(
             try:
                 result = await service.run_once(worker_id)
                 commands = await command_service.run_once(worker_id)
-                evaluations = await evaluation_service.run_once(worker_id)
+                # A source-owning M3 host must reach native global zero before
+                # EOF/infra restoration. Leave its original evaluation intent
+                # pending until the complete source has been sealed; never start
+                # a coordinator that would itself prevent that closure. Normal
+                # product dispatch keeps its existing default behavior.
+                evaluations = (
+                    DispatchRunResult(0, 0, 0, 0, 0)
+                    if defer_evaluation
+                    else await evaluation_service.run_once(worker_id)
+                )
                 # Selected evaluation/sandbox Tasks cannot claim unrelated work.
                 published = schedules = schedule_states = None
                 if evaluation_scope is None:
