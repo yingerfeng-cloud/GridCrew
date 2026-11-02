@@ -72,3 +72,5 @@ API 两个公开健康入口改为独立验证实际 handler、HealthResponse、
 有限实际诊断已完成：原 `AuthorizationService` 入参和同次 `SqlAuthorizationReader.load` 返回快照经透明观察，原 evaluate、返回对象、审计 writer 和只读异常全部保持。实际 `prompt_template:read` 被拒，资源 `04e73dfe-d1df-458b-ba2f-91e902a891f5`，org `3cda1f79-2a22-5f46-902c-74ce970cab06`、workspace／owner／status 均为空，原主体相符；37 项现有 grant 没有该动作，原因 `no_matching_policy`。完整快照仅保留本机私有原件，公开引用只含有限请求／结论。诊断后 141 表／13 保护／unknown／函数／触发器仍保持，IAM grant、模型及服务启动均为零。诊断成功仅指精确拒因已确认，原三例 bridge 的失败状态不改。
 
 已核对同一三例必经共享配置闭包：Prompt19 表示形态读取及 AutonomyPolicy2 决策复核都在原组织；自治读取不因拒绝／零步骤省略。RuntimePolicy 的 DataScope 引用分支不适用于这两种定义；本三例空 Registry roots 在 IAM／I/O 前返回，所以没有将不存在的 ModelPolicy／Registry／租户 policy:read 需求加入补权。前次清单漏项已明确记录，[三对象最小补充方案](GridCrew_M3_S5_组织共享配置只读补权与三案例接续方案_20261102.md)已完成介质及 9 项有限检查／静态验证；新增组织配置范围待用户批准，不能沿用四空间六项授权直接执行。
+
+组织补充确认的阻断复核：用户恢复目标后，第 1 轮完成原六项和真实来源诊断并提出具体新范围；第 2 轮核实尚无答复，没有新执行进展；第 3 轮再次核对同一未授权范围仍未解除。原六项回执保持，新补充 preflight／POST intent 均未产生，API 端口无监听，全部子任务终态。没有尚在运行的任务需要继续等待，也没有不依赖该真实权限即可关闭的剩余来源交付。原 9 项检查不重复运行；本轮结束停止自动接续，待该具体确认后继续原完整 M3 目标，不削减三例、720 或最终验收范围。
