@@ -2,6 +2,8 @@
 
 ## 当前：M3 S5 真实评测，尚未验收
 
+2026-11-02独立实现与真实只读进展：九项补件在用户询问目的后仍待决定，未重试授权。日志A／B增长及独立原件验证已有私有候选，Collector三段接点软件检查保留not_verified／原gaps；真实Temporal快照约93MB暴露64MiB容量不足，128MiB最小修复已实际读通，其他三服务也已读回。原生Running／Schedule／已知应用监听均实查为0。尚未停止或恢复原服务；恢复driver正完成故障清理核对，必须保证异常退出仍恢复确认归属的原服务。见[接续记录](GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md)及[有限证据](evidence/m3_s5_infra_capture_preparation_20261102.json)。全部为软件／只读局部事实，正式b628／0094与旧Run、unknown、预算保持，S5／完整720仍未通过。
+
 2026-11-02剩余采集只读范围已集中准备：[同一九项补件](GridCrew_M3_S5_完整来源采集剩余只读补件_20261102.md)含组织Skill／Tool／Connector三读及原四隔离空间审批读取，2策略＋2角色＋5关联。真实预检发现同动作human角色不能供service复用，修后10项软件／2文件静态通过、正常OIDC30GET／0POST通过并注销，保护保持；首次执行申请被自动审批在进程创建前拒绝，明确新增组织范围需具体批准。无新POST intent／权限写入，API92274精确停止、预期exit143、36556无监听。原6＋3已完成不重做；基础日志候选继续有限实现，不恢复付费。见[有限准备与拒绝回执](evidence/m3_s5_remaining_read_bundle_prepared_20261102.json)。
 
 2026-11-02 实际接续已完成：用户批准的组织级 Prompt／Autonomy 两动作只读策略、角色和一条关联已通过正常 OIDC／API 登记，3POST／60GET、会话注销、13保护／unknown保持，无许可表外变化。原三条 N07 Task 随后全部当前授权读取成功：每例209次IAM检查、37个原生事件、1条历史模型call；仍为failed／refuse零步骤，旧规则与3ACK不回填。纯读前后141表／13保护／unknown／函数／触发器保持，模型请求和业务写入0。API89990已SIGTERM预期exit143，36556无监听。见[本次实际结果](GridCrew_M3_S5_组织共享配置只读补权与三案例接续方案_20261102.md#本次实际执行与三来源只读复验)和[机器回执](evidence/m3_s5_org_metadata_and_three_source_reads_20261102.json)。Skill／Tool／Connector元数据及审批空间读权未grant，infra输出basis未闭合；S5仍未验收、未评分、无付费恢复。
