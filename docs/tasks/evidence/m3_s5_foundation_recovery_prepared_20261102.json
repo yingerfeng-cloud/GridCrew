@@ -1,0 +1,70 @@
+{
+  "status": "prepared_and_software_reviewed_no_service_actions_yet",
+  "source_sha256": "b6288a059a6fe7f60225b7dd3ec59029ff063a1bb49cd0125a289808fe0556f0",
+  "schema_head": "0094_m3_privacy_witness_suite",
+  "exact_original_container_count": 7,
+  "long_service_names": [
+    "keycloak",
+    "postgres",
+    "seaweedfs",
+    "temporal"
+  ],
+  "stop_once_order": [
+    "temporal",
+    "keycloak",
+    "seaweedfs",
+    "postgres"
+  ],
+  "restore_once_order": [
+    "postgres",
+    "seaweedfs",
+    "keycloak",
+    "temporal"
+  ],
+  "kernel_lock_count": 7,
+  "verified_plan_references": 8,
+  "software_tests": {
+    "passed": 22,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "ports": "explicit memory native/Docker/capture/database with real temporary locks"
+  },
+  "reviewed_hardening": [
+    "fresh initializer before_after",
+    "valid restored epoch after previous terminal",
+    "result errors restricted to fixed codes or type_hash",
+    "abnormal exits preserve cleanup restoration eligibility without capture qualification",
+    "external already-stopped originals never attributed to this probe",
+    "unknown sends not automatically retried"
+  ],
+  "Root_manifest_and_actual_JUnit_SHA_verified": true,
+  "prior_execute_intent_or_directory": false,
+  "original_service_actions": 0,
+  "GridCrew_model_requests": 0,
+  "IAM_or_funding_writes": 0,
+  "provider_credentials_read": false,
+  "scope_is_component_not_business_Run_or_privacy": true,
+  "references": [
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation_recovery_probe.py",
+      "sha256": "19b5a69de58df111d40a4885d5f5f93d22aa2c45e52b6565304b3153fdb57463"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation-recovery-plan-1.json",
+      "sha256": "0f903e9d7a90aa0936cb5e501d208a81c020fef8c17cb3733fb485fbc9d2bd38"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation-recovery-manifest-1.json",
+      "sha256": "c22e3585c35657978a311706640cb6d2085b8f8f9c5b6def8e340351fead2464"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation-recovery-software-tests-2.xml",
+      "sha256": "a6a544ebd1783d31a4431c1f527b1b82f9838d6ec5842e38949247eccf80b474"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/candidate_container_logs_v3.py",
+      "sha256": "6f7f9ea57cb776575810ae1be94f4bc59560f9fe853b7ed3689a301848bed815"
+    }
+  ]
+}
