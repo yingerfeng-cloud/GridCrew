@@ -41,6 +41,7 @@ PUBLIC_SOURCES = (
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/worker/worker.go#L113",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/worker/pernamespaceworker.go#L479",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/worker/pernamespaceworker.go#L557",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/cmd/server/main.go#L243",
 )
 PUBLIC_SDK_SOURCE_SHA256 = dict(
     (
@@ -164,3 +165,18 @@ def inspect_sdk_record(
             gaps.add("temporal_sdk_worker_type_unreviewed")
         return "temporal_sdk.poll_shutdown", gaps
     return None
+
+
+def inspect_sdk_stderr_line(text: str, context: TemporalSDKContext) -> tuple[str, set[str]] | None:
+    """Only the server CLI's body-free stop literal, after outer timestamp validation.
+
+    v1.31.2 cmd/server/main.go:243 returns cli.Exit with this exact constant and
+    exit code zero. No process state, successful shutdown or completeness permit
+    is inferred from the text; the native source/window proof remains separate.
+    """
+    if text != "All services are stopped.":
+        return None
+    gaps = set()
+    if not re.fullmatch(r"[0-9a-f]{64}", context.container_id):
+        gaps.add("temporal_sdk_container_identity_not_native_bound")
+    return "temporal_sdk.server_stopped_stderr", gaps

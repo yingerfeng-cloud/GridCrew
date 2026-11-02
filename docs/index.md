@@ -6,7 +6,7 @@ M3为 **S5，尚未验收完成**。2026-11-02用户批准的四服务恢复组�
 
 实际结果见[接续记录](tasks/GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md)、[九项登记](tasks/GridCrew_M3_S5_完整来源采集剩余只读补件_20261102.md)和[有限机器回执](tasks/evidence/m3_s5_approved_nine_reads_and_foundation_recovery_20261102.json)。这两项授权障碍已解除，不重复申请或执行。
 
-目标为active；正式采集／恢复／日志语义与默认宿主接线继续推进。[最新回执](tasks/evidence/m3_s5_native_configuration_and_semantics_20261102.json)：364相关及29架构检查通过，20文件严格静态检查通过；原Temporal／SeaweedFS已完成六次只读inspect，当前配置原件经独立codec读回一致。无服务启停、GridCrew模型、IAM或资金动作，新源`db35f0f9…1d259`。当前配置不回填旧epoch或评分；部分日志语义和真实同Run恢复／归档仍待完成，详见[当前接续](tasks/GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md#当前容器只读配置与有限模板补齐)。下一步补齐有限错误模板和实际宿主接续，冻结新Run并完成720及发布浏览器；S5／M3未验收，S8仍另行授权。[前一软件版本](tasks/evidence/m3_s5_formal_infrastructure_sources_20261102.json)保留。
+目标为active；当前修复原生只读报告序列化，新增初始化器原件生产及受控业务宿主三段接续。[最新有限回执](tasks/evidence/m3_s5_host_composition_repair_20261102.json)：99项正式相关、14项宿主及27项恢复软件检查分别通过，严格静态检查通过；新源`fd996879…4091a`。本次修复没有Docker／数据库／模型／IAM或资金动作，尚未创建或运行新业务Run。原六次只读inspect及364／29检查属于[此前已提交版本](tasks/evidence/m3_s5_native_configuration_and_semantics_20261102.json)，不回填当前源码、旧epoch或评分。详见[当前接续](tasks/GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md#业务宿主接续与只读报告修复)。下一步冻结实际原生端口／新宿主及Run引用，补齐剩余有限语义，再做真实同Run恢复归档、完整720及发布浏览器；S5／M3未验收，S8仍另行授权。
 
 ## 按工作基线阅读
 

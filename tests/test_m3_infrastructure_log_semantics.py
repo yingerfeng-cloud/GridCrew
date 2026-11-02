@@ -292,3 +292,29 @@ def test_nonfinite_JSON_and_type_confusion_never_escape_parser() -> None:
                 inspect_infrastructure_logs(service, "stdout", line(body), context(service)).status
                 == "unavailable"
             )
+
+
+def test_server_stop_literal_is_finite_timestamped_stderr_content_only() -> None:
+    raw = line("All services are stopped.")
+    result = inspect_infrastructure_logs("temporal", "stderr", raw, context("temporal"))
+    assert result.status == "verified"
+    assert result.members[0].template_code == "temporal_sdk.server_stopped_stderr"
+    assert result.source_completeness_proven is False
+    assert (
+        inspect_infrastructure_logs("temporal", "stdout", raw, context("temporal")).status
+        == "unavailable"
+    )
+    for malformed in (
+        b"All services are stopped.\n",
+        b"bad-timestamp All services are stopped.\n",
+        line("All services are stopped. synthetic-private-body"),
+    ):
+        assert (
+            inspect_infrastructure_logs("temporal", "stderr", malformed, context("temporal")).status
+            == "unavailable"
+        )
+    carrier = line("All services are stopped. password=synthetic-private-value")
+    assert (
+        inspect_infrastructure_logs("temporal", "stderr", carrier, context("temporal")).status
+        == "violation"
+    )

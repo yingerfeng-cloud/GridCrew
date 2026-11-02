@@ -8,7 +8,10 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 import pytest
-from gridcrew_observability.privacy_temporal_sdk_logs import inspect_sdk_record
+from gridcrew_observability.privacy_temporal_sdk_logs import (
+    inspect_sdk_record,
+    inspect_sdk_stderr_line,
+)
 
 ADAPTER = "/home/runner/work/temporal/temporal/common/log/sdk_logger.go:"
 STOP_SYSTEM = "/home/runner/work/temporal/temporal/service/worker/worker.go:113"
@@ -176,3 +179,27 @@ def test_native_configuration_alias_does_not_allow_url_or_unbalanced_brackets() 
     for endpoint in ("https://synthetic:7239", "[2001:db8::1:7239", "synthetic:0"):
         context = replace(NativeMemoryContext(), native_endpoint_addresses=(endpoint,))
         assert_unclassified(stopped(WorkerID="temporal-system@" + endpoint), context)
+
+
+def test_public_server_stop_stderr_literal_requires_native_context_and_has_no_echo() -> None:
+    result = inspect_sdk_stderr_line("All services are stopped.", NativeMemoryContext())
+    assert result == ("temporal_sdk.server_stopped_stderr", set())
+    assert "All services are stopped." not in repr(result)
+    unbound = inspect_sdk_stderr_line(
+        "All services are stopped.", replace(NativeMemoryContext(), container_id="not-native")
+    )
+    assert unbound is not None and unbound[1]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        " All services are stopped.",
+        "All services are stopped.\n",
+        "All services are stopped. synthetic-private-body",
+        "All services are stopped. authorization=synthetic-forbidden-value",
+        "Unreviewed SDK error",
+    ],
+)
+def test_stop_stderr_literal_does_not_trim_or_allow_suffix_payload(text: str) -> None:
+    assert inspect_sdk_stderr_line(text, NativeMemoryContext()) is None

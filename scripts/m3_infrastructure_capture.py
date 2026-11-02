@@ -776,3 +776,77 @@ def read_capture_evidence(capture: ContainerLogCapture) -> ContainerStreamEviden
     ):
         raise ValueError("original producer source/epoch differs")
     return ContainerStreamEvidence(MappingProxyType(report), MappingProxyType(files), report_raw)
+
+
+class InitializerCapture:
+    """Two original inspections of an already-finished initializer, never a run.
+
+    This object performs no start, stop or log-follow operation. A native source
+    label is issued only by the pinned Docker port; the independent seven-source
+    verifier still checks the resource, epoch and actual Run opening boundary.
+    """
+
+    def __init__(self, port: NativePort, expected: Epoch, directory: Path) -> None:
+        self.port, self.expected, self.directory = port, expected, directory
+        self._opening_raw: bytes | None = None
+        self._attempted = False
+        self._finished = False
+
+    @staticmethod
+    def _require_terminal(expected: Epoch, observed: Epoch) -> None:
+        if (
+            epoch_gap(expected, observed, terminal=True)
+            or observed.exit_code != 0
+            or observed.container_pid != 0
+            or observed != expected
+        ):
+            raise ValueError("unchanged successful original initializer epoch required")
+
+    def start(self) -> None:
+        if self._attempted:
+            raise ValueError("one original initializer opening attempt required")
+        self._attempted = True
+        opening_raw = self.port.inspect(self.expected.id)
+        self._require_terminal(self.expected, Epoch.from_raw(opening_raw))
+        self.directory.mkdir(mode=0o700)
+        private_file(self.directory / "opening.inspect.json", opening_raw)
+        self._opening_raw = opening_raw
+
+    def finish(self, run_opened_at: str) -> ContainerStreamEvidence:
+        if self._opening_raw is None or self._finished:
+            raise ValueError("one original initializer closing attempt after opening required")
+        self._finished = True
+        opened = datetime.fromisoformat(run_opened_at.replace("Z", "+00:00"))
+        finished = datetime.fromisoformat(self.expected.finished_at.replace("Z", "+00:00"))
+        if opened.tzinfo is None or finished.tzinfo is None or finished >= opened:
+            raise ValueError("initializer must finish before the original Run opening")
+        closing_raw = self.port.inspect(self.expected.id)
+        self._require_terminal(self.expected, Epoch.from_raw(closing_raw))
+        files = {"opening.inspect.json": self._opening_raw, "closing.inspect.json": closing_raw}
+        report = {
+            "container_id": self.expected.id,
+            "container_started_at": self.expected.started_at,
+            "source_kind": (
+                "pinned_docker_cli"
+                if type(self.port) is PinnedDockerCLI
+                else "explicit_software_port"
+            ),
+            "native_observations": {
+                phase: asdict(Epoch.from_raw(raw))
+                for phase, raw in (("opening", self._opening_raw), ("closing", closing_raw))
+            },
+            "native_inspect_files": {
+                phase: {
+                    "file": phase + ".inspect.json",
+                    "bytes": len(raw),
+                    "sha256": sha(raw),
+                }
+                for phase, raw in (("opening", self._opening_raw), ("closing", closing_raw))
+            },
+        }
+        report_raw = json.dumps(report, sort_keys=True, allow_nan=False).encode()
+        private_file(self.directory / "closing.inspect.json", closing_raw)
+        private_file(self.directory / "result.json", report_raw)
+        return ContainerStreamEvidence(
+            MappingProxyType(report), MappingProxyType(files), report_raw
+        )

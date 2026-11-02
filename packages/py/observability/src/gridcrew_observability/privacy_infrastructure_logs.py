@@ -23,7 +23,10 @@ from gridcrew_observability.privacy_infrastructure_text import inspect_text_line
 from gridcrew_observability.privacy_temporal_sdk_logs import (
     PUBLIC_SOURCES as TEMPORAL_SDK_SOURCES,
 )
-from gridcrew_observability.privacy_temporal_sdk_logs import inspect_sdk_record
+from gridcrew_observability.privacy_temporal_sdk_logs import (
+    inspect_sdk_record,
+    inspect_sdk_stderr_line,
+)
 from gridcrew_observability.privacy_temporal_server_logs import (
     PUBLIC_SOURCES as TEMPORAL_METADATA_SOURCES,
 )
@@ -356,13 +359,21 @@ def _temporal(body: str, context: InfrastructureLogContext) -> tuple[str, set[st
 
 
 def _line(
-    service: InfrastructureService, text: str, context: InfrastructureLogContext
+    service: InfrastructureService,
+    text: str,
+    context: InfrastructureLogContext,
+    *,
+    stream: Literal["stdout", "stderr"],
 ) -> tuple[str, set[str]]:
     match = _DOCKER_LINE.fullmatch(text)
     if not match or not _timestamp(match[1]):
         return "unreviewed", {"native_timestamped_line_unavailable"}
     body = match[2]
     if service == "temporal":
+        if stream == "stderr":
+            cli_stop = inspect_sdk_stderr_line(body, context)
+            if cli_stop is not None:
+                return cli_stop
         return _temporal(body, context)
     if service == "keycloak":
         health = _keycloak(body)
@@ -441,7 +452,7 @@ def inspect_infrastructure_logs(
                 local_violations.update(structured_violations)
                 gaps.update(structured_gaps)
             violations.update(local_violations)
-            template, local_gaps = _line(service, text, context)
+            template, local_gaps = _line(service, text, context, stream=stream)
             gaps.update(local_gaps)
             members.append(
                 InfrastructureLogMember(

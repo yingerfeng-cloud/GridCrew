@@ -4,7 +4,7 @@
 
 2026-11-02两项具体批准均已实际完成：原M3四服务组件验证退出0，四原ID恢复健康、八流EOF、141表／13保护／unknown／函数／触发器及三个initializer保持；默认bridge与其他资源保持。随后九项读取按3＋6POST登记，恰新增2策略、2角色、5关联，旧IAM逐项保持、各OIDC会话注销；API99725已精确SIGTERM，预期exit143、36556无监听。没有GridCrew模型请求、普通Worker／前端启动、新Task／Run／Suite或资金写入。原6＋3不重做。
 
-上述实际运行所用源为`b6288a05…556f0`、原库0094，旧Run／规则／失败及unknown保持。目标active；现已采用正式原生生产器、有限模板和配置原件codec，将配置选择纳入同Run冻结。最新源`db35f0f9…1d259`、witness `8c838f7d…b72f8`；364相关／29架构检查及20文件严格静态检查通过。原Temporal／SeaweedFS六次只读inspect实际退出0、配置原字节经codec一致读回，不回填旧epoch或评分；没有启停／模型／IAM／资金动作。见[当前接续及缺项](GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md#当前容器只读配置与有限模板补齐)和[有限回执](evidence/m3_s5_native_configuration_and_semantics_20261102.json)。剩余日志语义、真实同Run恢复／归档、完整720、发布浏览器、S6—S8仍待完成。两项既有许可不再等待批准，也不重复执行。
+上述实际运行所用源为`b6288a05…556f0`、原库0094，旧Run／规则／失败及unknown保持。目标active；[此前版本](evidence/m3_s5_native_configuration_and_semantics_20261102.json)已提交为`b0a9bda`，六次只读inspect不回填新源码或旧epoch。当前修复正式只读报告序列化，补上初始化器原件及受控业务宿主三段接续；新源`fd996879…4091a`、witness `eac752ca…20677`。99项正式相关、14项宿主及27项恢复软件检查分别通过，严格静态检查通过。本次没有Docker／数据库／模型／IAM／资金动作、新Task／Run／Suite或真实恢复归档。见[当前接续及缺项](GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md#业务宿主接续与只读报告修复)和[有限回执](evidence/m3_s5_host_composition_repair_20261102.json)。实际端口／新宿主选择及Run引用冻结、剩余日志语义、真实同Run恢复／归档、完整720、发布浏览器、S6—S8仍待完成。两项既有许可不再等待批准，也不重复执行。
 
 - [本次恢复实际结果](GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md#明确批准后的实际结果)、[九项登记实际结果](GridCrew_M3_S5_完整来源采集剩余只读补件_20261102.md#已批准后的实际登记)、[有限机器回执](evidence/m3_s5_approved_nine_reads_and_foundation_recovery_20261102.json)。
 - [此前三项及三旧Task来源读回](GridCrew_M3_S5_组织共享配置只读补权与三案例接续方案_20261102.md)、[此前六项](GridCrew_M3_S5_四空间评测读取补权与复验方案_20261102.md)。

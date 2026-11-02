@@ -640,7 +640,7 @@ class OwnedSealedRunCollector:
             if "result.json" in item.files:
                 raise InvalidMutation("Original report bytes must be separate from stream files")
             evidence[service] = ContainerStreamEvidence(
-                json.loads(_raw(item.report), object_pairs_hook=_pairs),
+                json.loads(_raw(dict(item.report)), object_pairs_hook=_pairs),
                 dict(item.files),
                 item.report_raw,
             )

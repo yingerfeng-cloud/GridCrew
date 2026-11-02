@@ -12,7 +12,7 @@ import io
 import json
 from collections.abc import AsyncIterator
 from pathlib import Path
-from types import SimpleNamespace
+from types import MappingProxyType, SimpleNamespace
 from typing import Any, Literal, cast
 from uuid import uuid4
 
@@ -421,6 +421,36 @@ def infrastructure_inputs() -> Any:
     from tests.test_m3_infrastructure_streams import software_fixture
 
     return software_fixture()
+
+
+@pytest.mark.asyncio
+async def test_native_producer_readonly_mappings_keep_exact_report_originals(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gridcrew_observability.privacy_infrastructure_streams import ContainerStreamEvidence
+
+    data = infrastructure_inputs()
+    x = await collector(tmp_path, monkeypatch, data)
+    business = await collected(x)
+    evidence = {}
+    for service, item in data["evidence"].items():
+        # Formal native readers expose readonly mappings. The report bytes must
+        # retain their actual formatting rather than being replaced by a dump.
+        raw = json.dumps(dict(item.report), indent=3).encode()
+        evidence[service] = ContainerStreamEvidence(
+            MappingProxyType(dict(item.report)), MappingProxyType(dict(item.files)), raw
+        )
+    forbid_online(x, monkeypatch)
+    sealed = x.c.seal_offline(
+        record=x.f.record, collected=business, infrastructure=MappingProxyType(evidence)
+    )
+    reports = {
+        json.loads(meta)["service"]: raw
+        for _producer, _epoch, kind, meta, raw in sealed.originals
+        if kind == "infrastructure_stream_report"
+    }
+    assert reports == {service: item.report_raw for service, item in evidence.items()}
+    assert sealed.verification_status == "not_verified" and sealed.infrastructure_unavailable
 
 
 @pytest.mark.asyncio
