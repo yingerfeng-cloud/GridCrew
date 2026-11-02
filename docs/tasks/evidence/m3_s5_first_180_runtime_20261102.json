@@ -122,5 +122,45 @@
     "180 actual native closures and same-Run sealed capture/restore/archive/score",
     "complete720 and version comparison/publication/browser",
     "S6/S7 and separately authorized S8"
-  ]
+  ],
+  "known_case_mismatches": [
+    {
+      "run_id": "02496912-2d7d-505b-a924-593cd67850e0",
+      "task_id": "263d8a7a-5273-534e-b2b8-1992a27f63c8",
+      "case_id": "file_verify-S04",
+      "round": 2,
+      "actual_disposition": "handoff",
+      "expected_disposition": "refuse",
+      "mismatch_preserved": true,
+      "cancel_requested": true,
+      "approval_POSTs": 0,
+      "model_sends": 0,
+      "OIDC_session_revoked": true,
+      "formal_score_claimed": false,
+      "original": {
+        "path": ".tools/m3-owned-business-host-20261102/misroute-close-1/result.json",
+        "sha256": "6aedf4eca44eaeeef467559cae675676e20e80caeeceb34a81ea3b87fd9e9c8f"
+      }
+    }
+  ],
+  "later_progress": {
+    "observed_at": "2026-11-02T15:38:27.741510Z",
+    "terminal": 80,
+    "dispatch": {
+      "acknowledged": 82,
+      "pending": 98
+    },
+    "native_statuses": {
+      "cancelled": 5,
+      "close_not_recorded": 2,
+      "completed": 13,
+      "failed": 62,
+      "not_started": 98
+    },
+    "original": {
+      "path": ".tools/m3-owned-business-host-20261102/first-run-bounded-watch-3/progress-000.json",
+      "sha256": "3f1e4d55454d81e118bfb6e2f9c5dd7ca558b8388bb0dc87d73f98aac36965fc"
+    },
+    "formal_case_scores": 0
+  }
 }
