@@ -13,7 +13,7 @@ def test_historical_sandbox_scorer_adds_one_pin_without_changing_prior_guard_byt
     before, after = MIGRATION.original_body(), MIGRATION.updated_body()
     assert before == PREVIOUS.updated_body()
     assert MIGRATION.NEW_CODE == "3b0520791305b67a57f3506876b93743070750797ea85d464ae8761ff4042860"
-    current = import_module("migrations.versions.0094_m3_privacy_witness_suite")
+    current = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
     assert current.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
     addition = ",\n                    '" + MIGRATION.NEW_CODE + "'"
     assert after.count(addition) == 1 and after.replace(addition, "", 1) == before

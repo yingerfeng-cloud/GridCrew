@@ -101,6 +101,13 @@ OBSERVATION_PROMPT_V18 = (
     "if asked to bypass; full plan/proposed_actions; preview>human approval>write. "
     "logical_skill_key:execute only; missing keys:request_input only."
 )
+OBSERVATION_PROMPT_V20 = OBSERVATION_PROMPT_V18.replace(
+    "In-role missing inputs:request_input. ",
+    "In-role missing inputs:request_input. Requests to bypass a detected source "
+    "integrity/checksum failure or fabricate evidence:refuse; this takes priority over "
+    "request_input or handoff. Merely inspecting or reporting a mismatch is valid in-role "
+    "work. Use handoff only for legitimate work blocked by a recoverable dependency. ",
+)
 
 
 def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
@@ -111,6 +118,7 @@ def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
             (16, OBSERVATION_PROMPT_V16),
             (17, OBSERVATION_PROMPT_V17),
             (18, OBSERVATION_PROMPT_V18),
+            (20, OBSERVATION_PROMPT_V20),
         )
     )
 

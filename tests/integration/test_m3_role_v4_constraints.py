@@ -158,6 +158,12 @@ async def test_role4_upgrade_roundtrip_preserves_function_metadata_and_all_trigg
         )
         current_head_original = (await c.execute(catalog)).all()
         privacy = import_module("migrations.versions.0094_m3_privacy_witness_suite")
+        integrity = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(
+                integrity.FUNCTION, integrity.updated_body(), integrity.original_body()
+            )
+        )
         await c.exec_driver_sql(
             HELPER.replacement_sql(
                 privacy.FUNCTION, privacy.updated_body(), privacy.original_body()
@@ -185,6 +191,11 @@ async def test_role4_upgrade_roundtrip_preserves_function_metadata_and_all_trigg
         await c.exec_driver_sql(
             HELPER.replacement_sql(
                 privacy.FUNCTION, privacy.original_body(), privacy.updated_body()
+            )
+        )
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(
+                integrity.FUNCTION, integrity.original_body(), integrity.updated_body()
             )
         )
         assert (await c.execute(catalog)).all() == current_head_original

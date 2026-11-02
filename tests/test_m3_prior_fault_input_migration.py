@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_exact_manifest_templates_static_inputs_and_source_version() -> None:
     assert MIGRATION.revision == "0091_m3_prior_fault_inputs"
     assert MIGRATION.down_revision == "0090_m3_prior_fault_records"
-    assert migration_head(ROOT) == "0094_m3_privacy_witness_suite"
+    assert migration_head(ROOT) == "0095_m3_integrity_prompt_suite"
     assert len(MIGRATION.revision) <= 32
     manifest = synthetic_request_manifest(version=3)
     assert json.loads(MIGRATION.MANIFEST_V3_JSON) == manifest.model_dump(mode="json")

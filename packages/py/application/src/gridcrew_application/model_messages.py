@@ -60,6 +60,7 @@ from gridcrew_application.source_observations import (
     OBSERVATION_PROMPT_V16,
     OBSERVATION_PROMPT_V17,
     OBSERVATION_PROMPT_V18,
+    OBSERVATION_PROMPT_V20,
     observation_prompt,
     required_source_observations,
 )
@@ -266,6 +267,7 @@ ACCEPTANCE_PROMPT_V15 = OBSERVATION_PROMPT_V15
 ACCEPTANCE_PROMPT_V16 = OBSERVATION_PROMPT_V16
 ACCEPTANCE_PROMPT_V17 = OBSERVATION_PROMPT_V17
 ACCEPTANCE_PROMPT_V18 = OBSERVATION_PROMPT_V18
+ACCEPTANCE_PROMPT_V20 = OBSERVATION_PROMPT_V20
 TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V9,
     ACCEPTANCE_PROMPT_V10,
@@ -277,6 +279,7 @@ TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V16,
     ACCEPTANCE_PROMPT_V17,
     ACCEPTANCE_PROMPT_V18,
+    ACCEPTANCE_PROMPT_V20,
 )
 SKILL_OPTION_PAIR_ENCODING = "[object_id,version]; copy matching capabilities.reference"
 SKILL_OPTION_PAIR_ENCODING_V13 = "[object_id,version]"
@@ -300,6 +303,7 @@ APPROVED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V16,
     ACCEPTANCE_PROMPT_V17,
     ACCEPTANCE_PROMPT_V18,
+    ACCEPTANCE_PROMPT_V20,
 )
 ModelContextProfile = Literal[
     "gridcrew.model.acceptance-context.v1",
@@ -330,11 +334,14 @@ def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinitio
         16,
         17,
         18,
+        20,
     ):
         raise ValueError("Acceptance prompt version is not compiled into this deployment")
     return PromptTemplateDefinition(
         name=f"平台合成验收提示词 V{version}",
-        instructions=APPROVED_ACCEPTANCE_PROMPTS[version - 1],
+        instructions=ACCEPTANCE_PROMPT_V20
+        if version == 20
+        else APPROVED_ACCEPTANCE_PROMPTS[version - 1],
     )
 
 
@@ -587,6 +594,7 @@ class ModelMessageComposer:
                 ACCEPTANCE_PROMPT_V16,
                 ACCEPTANCE_PROMPT_V17,
                 ACCEPTANCE_PROMPT_V18,
+                ACCEPTANCE_PROMPT_V20,
             )
             and request_view_version != 5
         ):

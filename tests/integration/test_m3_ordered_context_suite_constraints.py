@@ -126,13 +126,19 @@ async def test_new_source_suite_history_blocks_downgrade_before_any_function_cha
 async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers() -> None:
     role4 = import_module("migrations.versions.0093_m3_role_boundaries_v4")
     privacy = import_module("migrations.versions.0094_m3_privacy_witness_suite")
-    assert M3_HEAD == privacy.revision
+    integrity = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
+    assert M3_HEAD == integrity.revision
     url = owned_url()
     await asyncio.to_thread(migrate, url, M3_HEAD)
     engine = create_async_engine(url)
     try:
         async with engine.connect() as c:
             current_head_original = await function_catalog(c)
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    integrity.FUNCTION, integrity.updated_body(), integrity.original_body()
+                )
+            )
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     privacy.FUNCTION, privacy.updated_body(), privacy.original_body()
@@ -183,6 +189,11 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     privacy.FUNCTION, privacy.original_body(), privacy.updated_body()
+                )
+            )
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    integrity.FUNCTION, integrity.original_body(), integrity.updated_body()
                 )
             )
             assert await function_catalog(c) == current_head_original

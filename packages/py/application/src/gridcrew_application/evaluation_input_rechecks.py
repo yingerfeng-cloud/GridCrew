@@ -65,6 +65,7 @@ from gridcrew_application.model_messages import (
     ACCEPTANCE_PROMPT_V16,
     ACCEPTANCE_PROMPT_V17,
     ACCEPTANCE_PROMPT_V18,
+    ACCEPTANCE_PROMPT_V20,
     APPROVED_ACCEPTANCE_PROMPTS,
     SKILL_OPTION_PAIR_ENCODING,
     SKILL_OPTION_PAIR_ENCODING_V13,
@@ -92,6 +93,7 @@ TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V16,
     ACCEPTANCE_PROMPT_V17,
     ACCEPTANCE_PROMPT_V18,
+    ACCEPTANCE_PROMPT_V20,
 )
 
 
@@ -379,6 +381,7 @@ def observe_input_boundary(
             ACCEPTANCE_PROMPT_V16,
             ACCEPTANCE_PROMPT_V17,
             ACCEPTANCE_PROMPT_V18,
+            ACCEPTANCE_PROMPT_V20,
         ):
             request_view_versions &= {5}
         else:

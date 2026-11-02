@@ -24,6 +24,7 @@ from tests.integration.test_m3_runtime_policy_api import policy_context as polic
 
 pytestmark = pytest.mark.integration
 MIGRATION = import_module("migrations.versions.0094_m3_privacy_witness_suite")
+CURRENT = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
 HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
 HISTORICAL_USAGE_CODES = tuple(re.findall(r"'([0-9a-f]{64})'", MIGRATION.OLD_CHECK))
 LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
@@ -111,10 +112,10 @@ async def test_exact_v3_manifest_retains_prior_pins_and_admits_only_frozen_new_s
 async def test_new_service_rules_store_dynamic_observer_and_privacy_witness_pins(
     policy_context: Context,
 ) -> None:
-    async with v3_suite_scope(policy_context, MIGRATION.NEW_CODE) as (c, p):
+    async with v3_suite_scope(policy_context, CURRENT.NEW_CODE) as (c, p):
         body = json.loads(p["suite_body"])
         rules = pinned_evaluation_rules(usage_based=True)
-        assert rules.scoring_code_checksum == MIGRATION.NEW_CODE
+        assert rules.scoring_code_checksum == CURRENT.NEW_CODE
         assert rules.observer_code is not None
         assert rules.privacy_witness_verifier_checksum == privacy_witness_verifier_checksum()
         body["rules"] = rules.model_dump(mode="json")
@@ -234,6 +235,12 @@ async def test_whole_source_roundtrip_keeps_history_all_function_metadata_and_co
 ) -> None:
     async with v3_suite_scope(policy_context, MIGRATION.OLD_CODE) as (c, p):
         await _insert_suite(c, p)
+        current_head_original = await _catalog(c)
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(
+                CURRENT.FUNCTION, CURRENT.updated_body(), CURRENT.original_body()
+            )
+        )
         before, stored = await _catalog(c), await _stored_suite(c, p)
         assert next(r.prosrc for r in before[0] if r.proname == MIGRATION.FUNCTION) == (
             MIGRATION.updated_body()
@@ -267,3 +274,10 @@ async def test_whole_source_roundtrip_keeps_history_all_function_metadata_and_co
                     )
                 )
         assert await _catalog(c) == before
+
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(
+                CURRENT.FUNCTION, CURRENT.original_body(), CURRENT.updated_body()
+            )
+        )
+        assert await _catalog(c) == current_head_original

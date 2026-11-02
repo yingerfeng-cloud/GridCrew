@@ -24,7 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_exact_current_source_has_only_two_additive_sql_allowances() -> None:
-    assert migration_head(ROOT) == MIGRATION.revision == "0094_m3_privacy_witness_suite"
+    assert migration_head(ROOT) == "0095_m3_integrity_prompt_suite"
+    assert MIGRATION.revision == "0094_m3_privacy_witness_suite"
     assert len(MIGRATION.revision) <= 32 and MIGRATION.down_revision == PREVIOUS.revision
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE
     package, digest = resources.files("gridcrew_application"), hashlib.sha256()
@@ -37,7 +38,7 @@ def test_exact_current_source_has_only_two_additive_sql_allowances() -> None:
     ):
         digest.update(name.encode() + b"\0" + package.joinpath(name).read_bytes())
     assert digest.hexdigest() == evaluation_rules(usage_based=True).scoring_code_checksum
-    assert digest.hexdigest() == MIGRATION.NEW_CODE
+    assert MIGRATION.NEW_CODE == "8461885313e12c5dc7b058b3ec3727f2e840f3861175af61c9898ad0344507f5"
     before, after = MIGRATION.original_body(), MIGRATION.updated_body()
     assert before == PREVIOUS.updated_suite_body()
     assert after.count(MIGRATION.NEW_CODE) == 2
@@ -62,7 +63,10 @@ def test_dynamic_witness_pin_needs_no_historical_sql_shape_relaxation() -> None:
     assert "privacy_witness_verifier_checksum" not in original
     assert "observer_code" not in original
     pin = pinned_evaluation_rules(usage_based=True)
-    assert pin.scoring_code_checksum == MIGRATION.NEW_CODE
+    assert (
+        pin.scoring_code_checksum
+        == import_module("migrations.versions.0095_m3_integrity_prompt_suite").NEW_CODE
+    )
     assert pin.observer_code is not None
     assert pin.privacy_witness_verifier_checksum == privacy_witness_verifier_checksum()
     body = pin.model_dump(mode="json")
