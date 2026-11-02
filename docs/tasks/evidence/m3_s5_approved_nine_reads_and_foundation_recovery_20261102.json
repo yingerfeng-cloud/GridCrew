@@ -1,0 +1,235 @@
+{
+  "status": "user_approved_four_service_recovery_and_nine_read_grants_actually_verified_not_M3_acceptance",
+  "recorded_at": "2026-11-02T15:49:24.002807+08:00",
+  "user_decisions": [
+    "批准九项只读补件",
+    "允许本次四服务验证"
+  ],
+  "source_sha256": "b6288a059a6fe7f60225b7dd3ec59029ff063a1bb49cd0125a289808fe0556f0",
+  "database_head": "0094_m3_privacy_witness_suite",
+  "foundation_component": {
+    "status": "actual_four_foundation_recovery_component_verified_not_business_or_privacy",
+    "capture_status": "closed_four_component_streams_not_privacy",
+    "restore_status": "restored",
+    "stopped": [
+      "temporal",
+      "keycloak",
+      "seaweedfs",
+      "postgres"
+    ],
+    "restored": [
+      "postgres",
+      "seaweedfs",
+      "keycloak",
+      "temporal"
+    ],
+    "unavailable_codes": [],
+    "normal_owned_followers": 4,
+    "native_stream_EOFs": 8,
+    "frozen_native_file_references_independently_checked": 60,
+    "all141_protected13_unknown_functions_triggers_snapshot_bytes_equal": true,
+    "initializers_before_after_bytes_equal": true,
+    "original_inventory": {
+      "containers": 41,
+      "volumes": 19,
+      "networks": 16
+    },
+    "allowed_inventory_differences": {
+      "four_owned_StartedAt": 4,
+      "owned_private_network_endpoint_fields": 10
+    },
+    "default_bridge_and_foreign_resources_unchanged": true,
+    "business_Run_or_privacy_claimed": false
+  },
+  "IAM_phases": [
+    {
+      "phase": "metadata",
+      "status": "actual_remaining_source_read_phase_verified",
+      "actions": [
+        "skill:read",
+        "tool:read",
+        "connector:read"
+      ],
+      "conditions": {
+        "tenant": "actor",
+        "actor_type": [
+          "service"
+        ],
+        "organization": "assignment"
+      },
+      "policy_id": "b2357464-af87-4871-aa43-5c704591b954",
+      "policy_version": 1,
+      "policy_checksum": "8e261cbde4915ea4e678d07f36c3c3649c1cf6fffc51a64ba85c462eacebcbbf",
+      "role_id": "d14ef51d-f116-49b4-aec4-a5e57a39aceb",
+      "assignment_ids": [
+        "a9b23770-26d9-4dd8-a8fe-282610dbe170"
+      ],
+      "scopes": [
+        {
+          "scope_type": "organization",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        }
+      ],
+      "IAM_POSTs": 3,
+      "GET_requests": 62,
+      "OIDC_session_revoked": true,
+      "protected13_unknown_unchanged": true,
+      "unexpected_table_changes": [],
+      "exact_initial_to_final_IAM_delta_independently_verified": true
+    },
+    {
+      "phase": "approval",
+      "status": "actual_remaining_source_read_phase_verified",
+      "actions": [
+        "approval:read"
+      ],
+      "conditions": {
+        "tenant": "actor",
+        "actor_type": [
+          "service"
+        ],
+        "workspace": "assignment"
+      },
+      "policy_id": "a4bbb5df-863a-4875-83a6-cbbe1407c27f",
+      "policy_version": 1,
+      "policy_checksum": "76bd7372b7f6723db8cab36bbc65c640ce25fc6a6d0b324d3ce262917070d502",
+      "role_id": "21586b29-10ac-429d-ae7c-b90869629505",
+      "assignment_ids": [
+        "362b44e3-f1e0-47dc-8f19-f2546e673324",
+        "4647e7f1-a637-4047-9e48-2000a6085a07",
+        "755fc457-5862-495b-b86e-c6b7ad51e62f",
+        "a44f83ba-c4b8-4c4a-8937-1549fb00b60e"
+      ],
+      "scopes": [
+        {
+          "scope_type": "workspace",
+          "organization_id": null,
+          "workspace_id": "888c8d18-6a9e-4ec4-8d23-9b6456105f68"
+        },
+        {
+          "scope_type": "workspace",
+          "organization_id": null,
+          "workspace_id": "5f10137d-5b1b-4f7f-8741-9e29e1313f29"
+        },
+        {
+          "scope_type": "workspace",
+          "organization_id": null,
+          "workspace_id": "532ef283-9395-4178-b71b-2d64aefdb36a"
+        },
+        {
+          "scope_type": "workspace",
+          "organization_id": null,
+          "workspace_id": "e30fcbdb-5bcd-4dcf-84d6-65cb671ef038"
+        }
+      ],
+      "IAM_POSTs": 6,
+      "GET_requests": 64,
+      "OIDC_session_revoked": true,
+      "protected13_unknown_unchanged": true,
+      "unexpected_table_changes": [],
+      "exact_initial_to_final_IAM_delta_independently_verified": true
+    }
+  ],
+  "actual_IAM_POSTs": 9,
+  "actual_new_policies": 2,
+  "actual_new_roles": 2,
+  "actual_new_assignments": 5,
+  "previous_six_and_three_not_repeated": true,
+  "scope_expansion_beyond_approved_bundle": false,
+  "API": {
+    "pid": 99725,
+    "exec_session_id": 19849,
+    "SIGTERM_identity_matched": true,
+    "observed_exit_code": 143,
+    "expected": true,
+    "port36556_listener_after_exit": false
+  },
+  "application_Workers_frontend_started": false,
+  "GridCrew_model_requests": 0,
+  "new_Task_Run_Suite_starts": 0,
+  "budget_writes": 0,
+  "provider_credentials_read": false,
+  "official_production_source_adopted": false,
+  "remaining": [
+    "same-Run opening/closure and restoration linkage",
+    "infrastructure log semantics and original host integration",
+    "full720/scoring and S5 release browser",
+    "S6-S8"
+  ],
+  "initial_identity_tool_review_timeout": "before process creation; one permitted retry succeeded, no duplicate IAM send",
+  "references": [
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-source-read-2/metadata/phase-execution.json",
+      "sha256": "4834285c6aba4817fa1ca9be8f1320409c973e8ce3c91852b3b96124b0bc654e"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-source-read-2/metadata/runtime-metadata-iam-execution-1/result.json",
+      "sha256": "b8030357f725ff6bf35c1ce591e0b6acd2c8e66fbef1eda33ade37ab05c80d36"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-source-read-2/metadata/runtime-metadata-iam-execution-1/initial-IAM-inventory.json",
+      "sha256": "9b9310aca6aa56880af26e254b82add009f03bf7ae219bdba4008348edc74793"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-source-read-2/metadata/runtime-metadata-iam-execution-1/final-IAM-inventory.json",
+      "sha256": "ff15b2037b7fd1656fc69c30c12c920767bccd5a038b12bc489e2060e0078b6d"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-source-read-2/approval/phase-execution.json",
+      "sha256": "21e85135d4095bddc4f23c81a161fbf83b3d8490a3770e61c3419316183f68a1"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-source-read-2/approval/iam-execution-1/result.json",
+      "sha256": "ca4e6d90bc5d539fe033b264bdef9b47ebcdfec8bafb138a22d0077acc84155f"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-source-read-2/approval/iam-execution-1/initial-IAM-inventory.json",
+      "sha256": "ff15b2037b7fd1656fc69c30c12c920767bccd5a038b12bc489e2060e0078b6d"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-source-read-2/approval/iam-execution-1/final-IAM-inventory.json",
+      "sha256": "17435d6c0f03835150c946c533bab1b0df9231bc740ee23fbb2148cbdfcca2f7"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation-recovery-execution-1/result.json",
+      "sha256": "0887ef9bbf704af881a35313d634f54fad17ea9ae09a4241c4dfb075e22e6063"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation-recovery-execution-1/database-before.json",
+      "sha256": "e785d5d54753b9bf796875f370a1165daf471a024f3963863b5387477209dcc1"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation-recovery-execution-1/database-after.json",
+      "sha256": "e785d5d54753b9bf796875f370a1165daf471a024f3963863b5387477209dcc1"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation-recovery-execution-1/initializers-before.json",
+      "sha256": "c1a26afe9ca56234152ad8b73ab5cb60c12d4efa013a315236d72dd21e80a9ed"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation-recovery-execution-1/initializers-after.json",
+      "sha256": "c1a26afe9ca56234152ad8b73ab5cb60c12d4efa013a315236d72dd21e80a9ed"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation-recovery-execution-1/inventory-before.json",
+      "sha256": "0a5562678d14710ec7659631a9a8872b1b405cb1dd739addcc094678f3249a3f"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation-recovery-execution-1/inventory-after.json",
+      "sha256": "0dfd69d16b71e925ae7446a8180ce9bec24a799c4f4e1b8e3a36d8609fc3f86f"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-api-launch-2.json",
+      "sha256": "091abadcf89b1a037432c34eec8ad0e0b3aa81bb9a2964ee7d0812d58529f167"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-api-stop-2.json",
+      "sha256": "5c5d8a6fc72677dd5ca2cffdd41d52043f10ded62f1eb74945d27c12063ac59b"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-api-stopped-2.json",
+      "sha256": "c682fb68223cb55272bd712ef47de1b162a7fb87a7dcb0310ad3b4efb2c0e009"
+    }
+  ]
+}
