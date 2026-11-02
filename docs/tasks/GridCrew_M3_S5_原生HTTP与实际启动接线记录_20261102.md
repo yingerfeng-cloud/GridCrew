@@ -68,3 +68,7 @@ API 两个公开健康入口改为独立验证实际 handler、HealthResponse、
 2. 私有复制版仅增加该本地配置的只读 getter。独立核对安装 SDK 的 getter 仅返回 `_config["data_converter"]`；6 项有限检查证明同一配置、零 RPC、无 setter 且写方法／底层 RPC 入口仍被拒绝，mypy／Ruff／格式通过。原文件、计划与失败不覆盖。第二轮已实际读取并比对第 1 条原生来源，进入 `models_round_1` 后发生原权限拒绝，拒绝审计 INSERT 被只读围栏在发送前阻断。实际 233 条 SQL 读取，仍无任何表或保护记录变化。
 
 当前在原 IAM 服务入参及原 SQL 授权快照上作有限诊断，以确定被拒的实际动作／资源／范围；不会替换审计 writer、放行 INSERT、改调用身份或扩充权限。不能把已登记 `evaluation:read` 写成三例全部读通，更不能回填旧 Run 的隐私、评分或原 3／180 ACK。实际回执及两轮失败摘要见[机器引用](evidence/m3_s5_six_workspace_read_adoption_20261102.json)。
+
+有限实际诊断已完成：原 `AuthorizationService` 入参和同次 `SqlAuthorizationReader.load` 返回快照经透明观察，原 evaluate、返回对象、审计 writer 和只读异常全部保持。实际 `prompt_template:read` 被拒，资源 `04e73dfe-d1df-458b-ba2f-91e902a891f5`，org `3cda1f79-2a22-5f46-902c-74ce970cab06`、workspace／owner／status 均为空，原主体相符；37 项现有 grant 没有该动作，原因 `no_matching_policy`。完整快照仅保留本机私有原件，公开引用只含有限请求／结论。诊断后 141 表／13 保护／unknown／函数／触发器仍保持，IAM grant、模型及服务启动均为零。诊断成功仅指精确拒因已确认，原三例 bridge 的失败状态不改。
+
+已核对同一三例必经共享配置闭包：Prompt19 表示形态读取及 AutonomyPolicy2 决策复核都在原组织；自治读取不因拒绝／零步骤省略。RuntimePolicy 的 DataScope 引用分支不适用于这两种定义；本三例空 Registry roots 在 IAM／I/O 前返回，所以没有将不存在的 ModelPolicy／Registry／租户 policy:read 需求加入补权。前次清单漏项已明确记录，[三对象最小补充方案](GridCrew_M3_S5_组织共享配置只读补权与三案例接续方案_20261102.md)已完成介质及 9 项有限检查／静态验证；新增组织配置范围待用户批准，不能沿用四空间六项授权直接执行。

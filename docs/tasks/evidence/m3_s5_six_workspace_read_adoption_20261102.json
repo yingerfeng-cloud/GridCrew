@@ -93,5 +93,56 @@
     "port_36556_listener_after_exit": false
   },
   "old_runs_or_scores_modified": false,
-  "raw_originals_and_sessions": "private local references only; not committed"
+  "raw_originals_and_sessions": "private local references only; not committed",
+  "authorization_diagnostic": {
+    "path": ".tools/m3-real-source-read-20261102/model-denial-execution-1/authorization-denial-diagnostic.json",
+    "sha256": "8c3786ab907bbcd8bbad6c3d870038d7ef8fc10ba2952a9ee734012efa71dcaf",
+    "status": "actual_denied_request_snapshot_observed_normal_RO_rejection_preserved",
+    "normal_bridge_status": "failed",
+    "normal_failed_stage": "models_round_1",
+    "original_bridge_result": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-real-source-read-20261102/model-denial-execution-1/result.json",
+      "sha256": "3b98c5abf33b36f329631f42d980da726d4d2645128ab75d179e32172f994881"
+    },
+    "denial_summaries": [
+      {
+        "principal_id": "c7f3a4dd-3712-5705-8112-795990e385e2",
+        "action": "prompt_template:read",
+        "resource_type": "prompt_template",
+        "resource_id": "04e73dfe-d1df-458b-ba2f-91e902a891f5",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "owner_principal_id": null,
+        "resource_status": null,
+        "reason_code": "no_matching_policy",
+        "snapshot_subject_matches": true,
+        "original_grants_count": 37,
+        "relevant_grants": []
+      }
+    ],
+    "normal_audit_and_RO_rejection_preserved": true,
+    "all141_protected13_unknown_functions_triggers_unchanged": true,
+    "IAM_writes": 0,
+    "grants_issued": 0,
+    "model_requests": 0,
+    "full_snapshot": "private only, not copied into this evidence"
+  },
+  "supplemental_proposal": {
+    "document": "docs/tasks/GridCrew_M3_S5_组织共享配置只读补权与三案例接续方案_20261102.md",
+    "actions": [
+      "prompt_template:read",
+      "autonomy_policy:read"
+    ],
+    "scope": "one original organization, including its descendants; all bodies and versions of these two configuration kinds",
+    "new_domain_objects": 3,
+    "maximum_IAM_POSTs": 3,
+    "plan_sha256": "655aa195eeb6cc88234fd893693a33e09e8990ad59350d9693cbac9fbdd0b887",
+    "execution_authorized": false,
+    "new_IAM_POSTs_executed": 0,
+    "model_or_worker_starts": 0,
+    "tests": "9 pure payload and original policy-evaluator checks; no live grant verification"
+  }
 }
