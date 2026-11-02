@@ -16,6 +16,19 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Literal, Never, cast
 
+from gridcrew_observability.privacy_infrastructure_text import (
+    PUBLIC_SOURCES as TEXT_METADATA_SOURCES,
+)
+from gridcrew_observability.privacy_infrastructure_text import inspect_text_line
+from gridcrew_observability.privacy_temporal_sdk_logs import (
+    PUBLIC_SOURCES as TEMPORAL_SDK_SOURCES,
+)
+from gridcrew_observability.privacy_temporal_sdk_logs import inspect_sdk_record
+from gridcrew_observability.privacy_temporal_server_logs import (
+    PUBLIC_SOURCES as TEMPORAL_METADATA_SOURCES,
+)
+from gridcrew_observability.privacy_temporal_server_logs import inspect_server_record
+
 type InfrastructureService = Literal["postgres", "keycloak", "seaweedfs", "temporal"]
 type LogStatus = Literal["verified", "unavailable", "violation"]
 
@@ -46,6 +59,13 @@ PUBLIC_SOURCES = (
     "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/server/volume_server.go",
     "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/server/filer_server.go",
     "https://github.com/temporalio/temporal/tree/v1.31.2",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/.github/workflows/build-and-publish.yml",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/.github/actions/build-binaries/action.yml",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/.goreleaser.yml",
+    "https://docs.github.com/en/actions/reference/workflows-and-actions/variables",
+    *TEMPORAL_METADATA_SOURCES,
+    *TEMPORAL_SDK_SOURCES,
+    *TEXT_METADATA_SOURCES,
 )
 
 
@@ -58,6 +78,14 @@ class InfrastructureLogContext:
     container_started_at: str
     temporal_namespace: str | None = None
     temporal_task_queues: tuple[str, ...] = ()
+    native_endpoint_addresses: tuple[str, ...] = ()
+    seaweed_collection: str | None = None
+    seaweed_master_address: str | None = None
+    seaweed_filer_address: str | None = None
+    seaweed_volume_address: str | None = None
+    seaweed_master_addresses: tuple[str, ...] = ()
+    seaweed_filer_addresses: tuple[str, ...] = ()
+    seaweed_volume_addresses: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -186,6 +214,21 @@ _TEMPORAL_SIMPLE = {
     "execution queue scheduler stopped": ("common/tasks/execution_queue_scheduler.go:109",),
 }
 _BASE_TEMPORAL = frozenset({"level", "msg", "ts", "logging-call-at"})
+# The pinned release checks out temporalio/temporal at the root of an Ubuntu
+# GitHub-hosted runner, then builds without -trimpath. This fixed path follows
+# that public build and GITHUB_WORKSPACE's documented repository directory.
+# Do not infer a root from a log, strip a caller prefix, or accept other roots.
+_TEMPORAL_PUBLIC_BUILD_ROOT = "/home/runner/work/temporal/temporal/"
+
+
+def _temporal_source_site(value: object, sites: tuple[str, ...]) -> bool:
+    if not isinstance(value, str):
+        return False
+    return value in {
+        candidate
+        for site in sites
+        for candidate in ("/".join(site.split("/")[-2:]), _TEMPORAL_PUBLIC_BUILD_ROOT + site)
+    }
 
 
 def _timestamp(value: object) -> bool:
@@ -285,31 +328,12 @@ def _temporal(body: str, context: InfrastructureLogContext) -> tuple[str, set[st
     message = value.get("msg")
     if not isinstance(message, str):
         return "temporal.unreviewed_template", gaps | {"temporal_message_template_unreviewed"}
-    if message == "Stopped physicalTaskQueueManager":
-        # The queue identity is the original native source-plan/deployment binding,
-        # not a general list of strings the caller would like to permit.
-        required = _BASE_TEMPORAL | {
-            "component",
-            "lifecycle",
-            "cause",
-            "backlog",
-            "wf-namespace",
-            "wf-task-queue-name",
-            "wf-task-queue-type",
-            "worker-version",
-        }
-        if set(value) != required:
-            gaps.add("temporal_queue_fields_unreviewed")
-        if (
-            not context.temporal_namespace
-            or value.get("wf-namespace") != context.temporal_namespace
-            or value.get("wf-task-queue-name") not in context.temporal_task_queues
-        ):
-            gaps.add("temporal_queue_identity_not_native_bound")
-        # The unload cause and inherited tags still need their exact public enum
-        # and native partition profile. Do not approve them merely by syntax.
-        gaps.add("temporal_queue_inherited_tags_unreviewed")
-        return "temporal.queue_stop", gaps
+    metadata = inspect_server_record(value, context)
+    if metadata is not None:
+        return metadata
+    sdk = inspect_sdk_record(value, context)
+    if sdk is not None:
+        return sdk
     sites = _TEMPORAL_SIMPLE.get(message)
     if sites is None:
         return "temporal.unreviewed_template", gaps | {"temporal_message_template_unreviewed"}
@@ -318,12 +342,10 @@ def _temporal(body: str, context: InfrastructureLogContext) -> tuple[str, set[st
     if (
         value.get("level") != "info"
         or not _timestamp(value.get("ts"))
-        # These exact source-only strings contain reviewed public text. They do
-        # not attest an emitter or approve a build-root prefix. logging-call-at
-        # uses caller() at common/log/zap_logger.go:97-102 (runtime.Caller's full
-        # path), independently of the zap caller encoder. Never strip a prefix
-        # from an observed value to make it match this finite public inventory.
-        or value.get("logging-call-at") not in {"/".join(site.split("/")[-2:]) for site in sites}
+        # caller() uses runtime.Caller, independently of zap's caller encoder.
+        # Match the complete public site and fixed public build root; source
+        # provenance remains the independent native stream verifier's job.
+        or not _temporal_source_site(value.get("logging-call-at"), sites)
         or (
             "service" in value
             and (not isinstance(value["service"], str) or value["service"] not in _SERVICES)
@@ -343,7 +365,8 @@ def _line(
     if service == "temporal":
         return _temporal(body, context)
     if service == "keycloak":
-        return _keycloak(body)
+        health = _keycloak(body)
+        return health if not health[1] else inspect_text_line(service, body, context)
     if service == "postgres":
         pg = _PG_LINE.fullmatch(body)
         if (
@@ -357,11 +380,11 @@ def _line(
             )
         ):
             return "postgres.lifecycle_or_checkpoint", set()
-        return "postgres.unreviewed_template", {"postgres_technical_template_unreviewed"}
+        return inspect_text_line(service, body, context)
     seaweed = _SEAWEED_LINE.fullmatch(body)
     if seaweed and _SEAWEED_FIXED.get((seaweed[3], seaweed[4])) == seaweed[5]:
         return "seaweedfs.lifecycle", set()
-    return "seaweedfs.unreviewed_template", {"seaweedfs_technical_template_unreviewed"}
+    return inspect_text_line(service, body, context)
 
 
 def inspect_infrastructure_logs(

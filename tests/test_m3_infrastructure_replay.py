@@ -15,7 +15,10 @@ from gridcrew_application import evaluation_privacy_sealed_sources as sources
 from gridcrew_application.evaluation_privacy_witness import privacy_witness_verifier_checksum
 from gridcrew_contracts import evaluation_history_boundary as resources
 from gridcrew_observability.privacy_infrastructure_logs import IMAGE_PROFILES
-from gridcrew_observability.privacy_infrastructure_replay import replay_infrastructure
+from gridcrew_observability.privacy_infrastructure_replay import (
+    _native_semantic_context,
+    replay_infrastructure,
+)
 from gridcrew_observability.privacy_sealed_host import _Report, decode_sealed_host
 
 from tests.test_m3_infrastructure_streams import raw, software_fixture
@@ -218,6 +221,46 @@ def test_default_host_keeps_actual_credential_violation_when_native_proof_is_dam
     )
 
 
+def test_native_endpoint_and_collection_context_cannot_be_learned_from_log_values() -> None:
+    proof = {
+        "network_id": "owned-network",
+        "containers": {
+            "temporal": {"id": "temporal-id"},
+            "seaweedfs": {"id": "seaweed-id"},
+        },
+    }
+    inventory = {
+        "networks": {
+            "owned-network": {
+                "containers": {
+                    "temporal-id": {"IPv4Address": "172.18.0.2/16", "IPv6Address": ""},
+                    "seaweed-id": {"IPv4Address": "172.18.0.3/16", "IPv6Address": ""},
+                    "foreign-id": {"IPv4Address": "172.18.0.99/16", "IPv6Address": ""},
+                }
+            }
+        }
+    }
+    records = [
+        (
+            "physical_inventory_page",
+            {"inventory_phase": phase, "bucket": "synthetic-owned-bucket"},
+            b"",
+        )
+        for phase in ("opening", "closing")
+    ]
+    records.append(("infrastructure_container_output", {"address": "172.18.0.99:7239"}, b"foreign"))
+    native = _native_semantic_context(proof, {"inventory-before.json": raw(inventory)}, records)
+    assert "172.18.0.2:7239" in native["native_endpoint_addresses"]
+    assert "172.18.0.99:7239" not in native["native_endpoint_addresses"]
+    assert native["seaweed_collection"] == "synthetic-owned-bucket"
+    assert native["seaweed_master_address"] == "172.18.0.3:9333"
+    records.append(
+        ("physical_inventory_page", {"inventory_phase": "closing", "bucket": "different"}, b"")
+    )
+    unbound = _native_semantic_context(proof, {"inventory-before.json": raw(inventory)}, records)
+    assert "seaweed_collection" not in unbound
+
+
 @pytest.mark.asyncio
 async def test_formal_encoder_checks_original_coverage_on_write_and_protected_read() -> None:
     f = await prepare()
@@ -271,6 +314,12 @@ async def test_encoder_retains_private_proof_purpose_and_only_suffix_is_business
         ("gridcrew_observability", "privacy_infrastructure_replay.py"),
         ("gridcrew_worker_agent", "evaluation_infrastructure_restore.py"),
         ("gridcrew_worker_agent", "evaluation_privacy_sealing.py"),
+        ("gridcrew_observability", "privacy_infrastructure_text.py"),
+        ("gridcrew_observability", "privacy_temporal_server_logs.py"),
+        ("gridcrew_observability", "privacy_temporal_sdk_logs.py"),
+        ("gridcrew_observability", "privacy_infrastructure_configuration.py"),
+        ("scripts", "m3_infrastructure_capture.py"),
+        ("scripts", "m3_infrastructure_semantic_configuration.py"),
     ],
 )
 def test_infrastructure_verifier_change_invalidates_the_frozen_witness_pin(
@@ -285,3 +334,43 @@ def test_infrastructure_verifier_change_invalidates_the_frozen_witness_pin(
 
     monkeypatch.setattr(resources, "_resource_bytes", modified)
     assert privacy_witness_verifier_checksum() != before
+
+
+def test_independent_configuration_supplies_only_owned_aliases_and_ports_to_log_context() -> None:
+    from gridcrew_observability.privacy_infrastructure_configuration import (
+        encode_configuration_originals,
+    )
+
+    from tests.test_m3_infrastructure_configuration import BINARY, BINARY_SHA, SOCKET, capture
+
+    selected = capture()
+    epoch = json.loads(selected.before_inspect_raw)
+    proof = {
+        "network_id": "d" * 64,
+        "containers": {
+            "temporal": {"id": epoch["id"], "image_id": epoch["image"]},
+            "seaweedfs": {"id": "f" * 64, "image_id": "sha256:" + "1" * 64},
+        },
+    }
+    inventory = {
+        "networks": {
+            "d" * 64: {
+                "containers": {
+                    epoch["id"]: {"IPv4Address": "172.18.0.2/16", "IPv6Address": ""},
+                    "f" * 64: {"IPv4Address": "172.18.0.3/16", "IPv6Address": ""},
+                }
+            }
+        }
+    }
+    files = {
+        "configuration-temporal.json": encode_configuration_originals(selected),
+        "capture-temporal/opening.inspect.json": selected.before_inspect_raw,
+        "inventory-before.json": raw(inventory),
+    }
+    context = {"docker_binary": BINARY, "docker_socket": SOCKET, "docker_binary_sha256": BINARY_SHA}
+    native = _native_semantic_context(proof, files, (), context)
+    assert "synthetic-temporal:6939" in native["native_endpoint_addresses"]
+    assert "172.18.0.2:6939" in native["native_endpoint_addresses"]
+    assert "[fd00::2]:6939" not in native["native_endpoint_addresses"]
+    with pytest.raises(ValueError):
+        _native_semantic_context(proof, files, (), {**context, "docker_binary_sha256": "9" * 64})

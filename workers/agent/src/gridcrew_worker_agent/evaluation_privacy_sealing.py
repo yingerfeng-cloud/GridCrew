@@ -152,6 +152,7 @@ class InfrastructureSourceOpening:
     schema_head: str
     namespace: str
     temporal_task_queues: tuple[str, ...] = ()
+    semantic_configuration_files: tuple[tuple[str, bytes], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -269,6 +270,24 @@ class OwnedSealedRunCollector:
         ):
             raise InvalidMutation("Original same-Run infrastructure source opening required")
         self.infrastructure_opening = infrastructure_opening
+        configuration_files = infrastructure_opening.semantic_configuration_files
+        if (
+            type(configuration_files) is not tuple
+            or len(configuration_files) > 2
+            or any(
+                type(row) is not tuple
+                or len(row) != 2
+                or row[0] not in {"configuration-temporal.json", "configuration-seaweedfs.json"}
+                or type(row[1]) is not bytes
+                or len(row[1]) > 262144
+                for row in configuration_files
+            )
+            or len({row[0] for row in configuration_files}) != len(configuration_files)
+        ):
+            raise InvalidMutation("Immutable bounded original configuration selection required")
+        self._semantic_configuration_checksum = payload_checksum(
+            [(name, _sha(raw)) for name, raw in sorted(configuration_files)]
+        )
         self._observe_infrastructure: Any = observe_infrastructure
         self._restore_opening: Any = None
         self._restore_armed: Any = None
@@ -335,6 +354,7 @@ class OwnedSealedRunCollector:
                 follower_uid=o.follower_uid,
                 follower_parent_pid=o.follower_parent_pid,
                 temporal_task_queues=o.temporal_task_queues,
+                semantic_configuration_checksum=self._semantic_configuration_checksum,
             ),
         )
         self.roster = tuple(dict(r) for r in roster)
@@ -625,6 +645,10 @@ class OwnedSealedRunCollector:
                 item.report_raw,
             )
         opening = self.infrastructure_opening
+        if self._semantic_configuration_checksum != payload_checksum(
+            [(name, _sha(raw)) for name, raw in sorted(opening.semantic_configuration_files)]
+        ):
+            raise InvalidMutation("Configuration source selection changed after original opening")
         verified = verify_infra_streams(
             opening.resource_proof_raw,
             opening.run_opened_at,
@@ -663,6 +687,7 @@ class OwnedSealedRunCollector:
                 "follower_parent_pid": opening.follower_parent_pid,
                 "namespace": opening.namespace,
                 "temporal_task_queues": opening.temporal_task_queues,
+                "semantic_configuration_checksum": self._semantic_configuration_checksum,
                 "record_checksums": verified.record_checksums,
                 "initializer_nonparticipants": verified.initializer_nonparticipants,
                 "unavailable": list(verified.unavailable_codes),
@@ -700,6 +725,23 @@ class OwnedSealedRunCollector:
                 },
                 suffix.raw,
             )
+        if opening.semantic_configuration_files:
+            from gridcrew_observability.privacy_infrastructure_configuration import (
+                read_configuration_originals,
+            )
+
+            resources = json.loads(opening.resource_proof_raw, object_pairs_hook=_pairs)
+            for name, raw in opening.semantic_configuration_files:
+                service = name.removeprefix("configuration-").removesuffix(".json")
+                read_configuration_originals(
+                    raw,
+                    resource=resources["containers"][service],
+                    expected_epoch=evidence[service].report["native_observations"]["opening"],
+                    docker_binary=opening.docker_binary,
+                    docker_socket=opening.docker_socket,
+                    docker_binary_sha256=opening.docker_binary_sha256,
+                )
+                append("infrastructure_restoration_original", {"source_name": name}, raw)
         rows.append(collected.originals[-1])
         originals = tuple(rows)
         self._sealed = OfflineSealedSources(
@@ -708,16 +750,19 @@ class OwnedSealedRunCollector:
             _rows_checksum(originals),
             verified.unavailable_codes,
         )
-        self._infrastructure_originals = tuple(
-            ("capture-" + service + "/" + name, raw)
-            for service, item in sorted(evidence.items())
-            for name, raw in (
-                (
-                    "result.json",
-                    item.report_raw if item.report_raw is not None else _raw(item.report),
-                ),
-                *sorted(item.files.items()),
-            )
+        self._infrastructure_originals = (
+            *tuple(
+                ("capture-" + service + "/" + name, raw)
+                for service, item in sorted(evidence.items())
+                for name, raw in (
+                    (
+                        "result.json",
+                        item.report_raw if item.report_raw is not None else _raw(item.report),
+                    ),
+                    *sorted(item.files.items()),
+                )
+            ),
+            *opening.semantic_configuration_files,
         )
         self._stage = "offline_sealed"
         return self._sealed

@@ -145,16 +145,19 @@ def test_temporal_full_caller_build_root_is_not_stripped_to_a_public_suffix() ->
 
 
 def test_temporal_worker_site_is_public_Info_call_not_next_literal_line() -> None:
-    fields = {"msg": "worker service stopped", "service": "worker"}
-    current = temporal(**fields, **{"logging-call-at": "worker/service.go:302"})
+    fields = {
+        "msg": "worker service stopped",
+        "service": "worker",
+        "component": "worker",
+        "address": "172.18.0.2:7239",
+    }
+    native = replace(context("temporal"), native_endpoint_addresses=("172.18.0.2:7239",))
+    root = "/home/runner/work/temporal/temporal/service/worker/service.go:"
+    current = temporal(**fields, **{"logging-call-at": root + "302"})
+    assert inspect_infrastructure_logs("temporal", "stdout", current, native).status == "verified"
+    previous = temporal(**fields, **{"logging-call-at": root + "303"})
     assert (
-        inspect_infrastructure_logs("temporal", "stdout", current, context("temporal")).status
-        == "verified"
-    )
-    previous = temporal(**fields, **{"logging-call-at": "worker/service.go:303"})
-    assert (
-        inspect_infrastructure_logs("temporal", "stdout", previous, context("temporal")).status
-        == "unavailable"
+        inspect_infrastructure_logs("temporal", "stdout", previous, native).status == "unavailable"
     )
 
 

@@ -1,0 +1,454 @@
+"""Finite Temporal 1.31.2 metadata templates from its pinned public Go sources.
+
+No log-derived names, build roots, endpoint allowlists, errors or stack strings.
+The protected reader supplies endpoint and queue facts from native originals.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Mapping
+from datetime import datetime
+from typing import Protocol
+
+
+class TemporalServerContext(Protocol):
+    @property
+    def temporal_namespace(self) -> str | None: ...
+
+    @property
+    def temporal_task_queues(self) -> tuple[str, ...]: ...
+
+    @property
+    def native_endpoint_addresses(self) -> tuple[str, ...]: ...
+
+
+PUBLIC_SOURCES = (
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/log/tag/values.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/log/tag/tags.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/log/zap_logger.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/unloadcause_string_gen.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/service/history/queues/reader.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/service/history/queues/rescheduler.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/tqid/task_queue_id.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/membership/interfaces.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/user_data_manager.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/backoff/retry.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/goro/group.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/util/error_type.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/rpc/dial_tracer.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/matching_engine.go#L2724-L2734",
+    "https://github.com/golang/go/blob/go1.26.4/src/net/net.go",
+)
+_BUILD_ROOT = "/home/runner/work/temporal/temporal/"
+_BASE = frozenset({"level", "msg", "ts", "logging-call-at"})
+_SERVICES = frozenset({"history", "frontend", "matching", "worker"})
+_COMPONENTS = frozenset(
+    {
+        "fx",
+        "taskqueue",
+        "history-engine",
+        "history-cache",
+        "events-cache",
+        "transfer-queue-processor",
+        "outbound-queue-processor",
+        "visibility-queue-processor",
+        "archival-queue-processor",
+        "timer-queue-processor",
+        "memory-scheduled-queue-processor",
+        "replicator-queue-processor",
+        "shard-controller",
+        "shard-context",
+        "shard-engine",
+        "worker",
+        "worker-manager",
+        "perns-worker-manager",
+        "service-resolver",
+        "task-scheduler",
+        "matching-engine",
+    }
+)
+# Defers are reported by runtime.Caller at the function return/closing line.
+# Those exact public sites are included with their actual defer statement sites.
+_LIFECYCLE_SITES = (
+    "service/history/history_engine.go:370",
+    "service/history/history_engine.go:379",
+    "service/history/queues/memory_scheduled_queue.go:91",
+    "service/history/queues/memory_scheduled_queue.go:99",
+    "service/history/queues/queue_immediate.go:105",
+    "service/history/queues/queue_immediate.go:115",
+    "service/history/queues/queue_scheduled.go:146",
+    "service/history/queues/queue_scheduled.go:157",
+    "service/history/shard/context_impl.go:1510",
+    "service/history/shard/context_impl.go:1512",
+    "service/history/shard/context_impl.go:1656",
+    "service/history/shard/controller_impl.go:134",
+    "service/history/shard/controller_impl.go:537",
+    "service/history/shard/ownership.go:92",
+    "service/worker/pernamespaceworker.go:172",
+    "service/worker/pernamespaceworker.go:191",
+    "service/worker/worker.go:115",
+)
+_METADATA = frozenset({"service", "component", "address", "shard-id", "lifecycle"})
+_NO_HOSTS = "Not enough hosts to serve the request"
+_MATCHING_PACKAGE = "go.temporal.io/server/service/matching."
+_STACK_FRAMES = {
+    "go.temporal.io/server/common/log.(*zapLogger).Error": "common/log/zap_logger.go:158",
+    _MATCHING_PACKAGE + "(*matchingEngineImpl).notifyNexusEndpointsOwnershipChange": (
+        "service/matching/matching_engine.go:2734"
+    ),
+    _MATCHING_PACKAGE
+    + "(*matchingEngineImpl).watchMembership": "service/matching/matching_engine.go:383",
+    _MATCHING_PACKAGE
+    + "(*userDataManagerImpl).fetchUserData.func1": "service/matching/user_data_manager.go:324",
+    "go.temporal.io/server/common/backoff.ThrottleRetryContext": "common/backoff/retry.go:68",
+    _MATCHING_PACKAGE
+    + "(*userDataManagerImpl).fetchUserData": "service/matching/user_data_manager.go:360",
+    "go.temporal.io/server/common/goro.(*Group).Go.func1": "common/goro/group.go:34",
+}
+
+
+def _public_stack(value: object) -> bool:
+    if not isinstance(value, str) or not value or len(value) > 16384:
+        return False
+    lines = value.splitlines()
+    if not 2 <= len(lines) <= 64 or len(lines) % 2:
+        return False
+    return all(
+        function in _STACK_FRAMES and location == "\t" + _BUILD_ROOT + _STACK_FRAMES[function]
+        for function, location in zip(lines[::2], lines[1::2], strict=True)
+    )
+
+
+def _native_queue(value: object, context: TemporalServerContext) -> bool:
+    if not isinstance(value, str):
+        return False
+    if value in context.temporal_task_queues:
+        return True
+    # RpcName encodes a non-root normal partition, not a new queue grant.
+    if not value.startswith("/_sys/"):
+        return False
+    base, separator, partition = value[len("/_sys/") :].rpartition("/")
+    return bool(
+        separator
+        and base in context.temporal_task_queues
+        and partition.isascii()
+        and partition.isdigit()
+        and 1 <= len(partition) <= 10
+        and not partition.startswith("0")
+        and 1 <= int(partition) <= 2147483647
+    )
+
+
+def _time(value: object) -> bool:
+    if not isinstance(value, str) or len(value) > 40:
+        return False
+    try:
+        return datetime.fromisoformat(value.replace("Z", "+00:00")).tzinfo is not None
+    except ValueError:
+        return False
+
+
+def _site(value: object, sites: tuple[str, ...]) -> bool:
+    return isinstance(value, str) and value in {_BUILD_ROOT + site for site in sites}
+
+
+def _integer(value: object) -> bool:
+    return type(value) is int and 0 <= value <= 2147483647
+
+
+def _metadata(
+    value: Mapping[str, object],
+    context: TemporalServerContext,
+    *,
+    fields: frozenset[str],
+    sites: tuple[str, ...],
+    required: frozenset[str] = frozenset(),
+    level: str = "info",
+    service_names: frozenset[str] = _SERVICES,
+) -> set[str]:
+    gaps: set[str] = set()
+    if not _BASE | required <= set(value) or not set(value) <= _BASE | fields:
+        gaps.add("temporal_template_fields_unreviewed")
+    if (
+        value.get("level") != level
+        or not _time(value.get("ts"))
+        or not _site(value.get("logging-call-at"), sites)
+    ):
+        gaps.add("temporal_template_scalar_or_source_binding_differs")
+    for key in set(value) & fields:
+        item = value[key]
+        if key == "service":
+            valid = isinstance(item, str) and item in service_names
+        elif key == "component":
+            valid = isinstance(item, str) and item in _COMPONENTS
+        elif key == "address":
+            valid = isinstance(item, str) and item in context.native_endpoint_addresses
+        elif key == "lifecycle":
+            valid = isinstance(item, str) and item in {"Stopping", "Stopped"}
+        elif key in {
+            "shard-id",
+            "queue-reader-id",
+            "number-changed",
+            "number-deleted",
+            "number-processed",
+        }:
+            valid = _integer(item)
+        else:
+            continue  # Additional specific fields are checked by their handler.
+        if not valid:
+            gaps.add("temporal_metadata_value_not_native_or_public_bound")
+    return gaps
+
+
+def inspect_server_record(
+    value: Mapping[str, object],
+    context: TemporalServerContext,
+) -> tuple[str, set[str]] | None:
+    """Return None for unreviewed templates, never a generic JSON approval."""
+    msg = value.get("msg")
+    if not isinstance(msg, str):
+        return None
+    if msg == "none":
+        extra = frozenset({"number-changed", "number-deleted", "number-processed", "shard-update"})
+        gaps = _metadata(value, context, fields=_METADATA | extra, sites=_LIFECYCLE_SITES)
+        if "shard-update" in value and value["shard-update"] != "RingMembershipChangedEvent":
+            gaps.add("temporal_membership_event_value_unreviewed")
+        if not ({"lifecycle", "shard-update"} & set(value)):
+            gaps.add("temporal_lifecycle_or_membership_tag_missing")
+        return "temporal.lifecycle_metadata", gaps
+    if msg in {"queue reader stopped", "Task rescheduler stopped."}:
+        reader = msg == "queue reader stopped"
+        fields = _METADATA | (frozenset({"queue-reader-id"}) if reader else frozenset())
+        sites = (
+            ("service/history/queues/reader.go:177",)
+            if reader
+            else ("service/history/queues/rescheduler.go:117",)
+        )
+        gaps = _metadata(
+            value, context, fields=fields, sites=sites, required=frozenset({"lifecycle"})
+        )
+        if value.get("lifecycle") != "Stopped":
+            gaps.add("temporal_stopped_lifecycle_value_differs")
+        return "temporal.queue_metadata_stop", gaps
+    if msg == "fifo scheduler stopped":
+        return "temporal.fifo_stop", _metadata(
+            value,
+            context,
+            fields=frozenset({"component", "service"}),
+            sites=("common/tasks/fifo_scheduler.go:89",),
+        )
+    if msg == "Update worker pool size":
+        gaps = _metadata(
+            value,
+            context,
+            fields=frozenset({"component", "service", "key", "value"}),
+            sites=(
+                "common/tasks/fifo_scheduler.go:138",
+                "common/tasks/sequential_scheduler.go:228",
+            ),
+            required=frozenset({"key", "value"}),
+        )
+        if value.get("key") != "worker-pool-size" or not _integer(value.get("value")):
+            gaps.add("temporal_worker_pool_fixed_key_or_integer_unreviewed")
+        return "temporal.worker_pool_size", gaps
+    if msg == "worker service stopped":
+        gaps = _metadata(
+            value,
+            context,
+            fields=frozenset({"component", "service", "address"}),
+            sites=("service/worker/service.go:302",),
+            required=frozenset({"component", "address"}),
+        )
+        if value.get("component") != "worker":
+            gaps.add("temporal_worker_component_differs")
+        return "temporal.worker_service_stop", gaps
+    if msg == "Received interrupt signal, stopping the server.":
+        gaps = _metadata(
+            value,
+            context,
+            fields=frozenset({"value"}),
+            sites=("temporal/fx.go:327",),
+            required=frozenset({"value"}),
+        )
+        if value.get("value") not in ("terminated", "interrupt"):
+            gaps.add("temporal_os_signal_value_unreviewed")
+        return "temporal.signal_stop", gaps
+    if msg == "Current reachable members":
+        gaps = _metadata(
+            value,
+            context,
+            fields=frozenset({"component", "service", "addresses"}),
+            sites=("common/membership/ringpop/service_resolver.go:309",),
+            required=frozenset({"addresses"}),
+        )
+        addresses = value.get("addresses")
+        if (
+            not isinstance(addresses, list)
+            or len(addresses) > 32
+            or any(
+                not isinstance(a, str) or a not in context.native_endpoint_addresses
+                for a in addresses
+            )
+        ):
+            gaps.add("temporal_member_endpoints_or_labels_not_native_bound")
+        return "temporal.membership_addresses", gaps
+    if msg == "Stopped physicalTaskQueueManager":
+        specific = frozenset(
+            {
+                "cause",
+                "backlog",
+                "wf-namespace",
+                "wf-task-queue-name",
+                "wf-task-queue-type",
+                "worker-version",
+            }
+        )
+        gaps = _metadata(
+            value,
+            context,
+            fields=_METADATA | specific,
+            sites=("service/matching/physical_task_queue_manager.go:329",),
+            required=specific | frozenset({"component", "lifecycle"}),
+        )
+        if (
+            value.get("component") != "matching-engine"
+            or value.get("lifecycle") != "Stopped"
+            or not isinstance(value.get("backlog"), str)
+            or value.get("backlog")
+            not in {"classic", "priority", "fairness", "priority-drain", "fairness-drain"}
+            or not isinstance(value.get("cause"), str)
+            or value.get("cause")
+            not in {
+                "Unspecified",
+                "InitError",
+                "Idle",
+                "Membership",
+                "Conflict",
+                "ShuttingDown",
+                "Force",
+                "ConfigChange",
+                "OtherError",
+            }
+            or not isinstance(value.get("wf-task-queue-type"), str)
+            or value.get("wf-task-queue-type") not in {"Workflow", "Activity"}
+            or value.get("worker-version") != "_unversioned_"
+        ):
+            gaps.add("temporal_queue_inherited_tags_unreviewed")
+        if (
+            not context.temporal_namespace
+            or value.get("wf-namespace") != context.temporal_namespace
+            or not _native_queue(value.get("wf-task-queue-name"), context)
+        ):
+            gaps.add("temporal_queue_identity_not_native_bound")
+        return "temporal.queue_stop", gaps
+    if msg == "matching client encountered error":
+        gaps = _metadata(
+            value,
+            context,
+            fields=frozenset({"service", "error", "service-error-type"}),
+            sites=("client/matching/metric_client.go:198",),
+            required=frozenset({"error", "service-error-type"}),
+        )
+        if (
+            value.get("error") != _NO_HOSTS
+            or value.get("service-error-type") != "serviceerror.Unavailable"
+        ):
+            gaps.add("temporal_error_original_unclassified")
+        return "temporal.matching_membership_error", gaps
+    if msg == "Failed to check Nexus endpoints ownership":
+        fields = frozenset({"component", "error", "stacktrace"})
+        gaps = _metadata(
+            value,
+            context,
+            fields=fields,
+            sites=("service/matching/matching_engine.go:2734",),
+            required=fields,
+            level="error",
+        )
+        # The public %w wrapper is instantiated only with this public constant.
+        # No arbitrary wrapped exception is accepted by a printf-shaped rule.
+        if value.get("error") != "cannot resolve Nexus endpoints partition owner: " + _NO_HOSTS:
+            gaps.add("temporal_error_original_unclassified")
+        if value.get("component") != "matching-engine":
+            gaps.add("temporal_queue_inherited_tags_unreviewed")
+        if not _public_stack(value.get("stacktrace")):
+            gaps.add("temporal_stacktrace_original_unclassified")
+        return "temporal.nexus_membership_error", gaps
+    if msg == "error fetching user data from parent":
+        fields = frozenset(
+            {
+                "component",
+                "error",
+                "stacktrace",
+                "wf-namespace",
+                "wf-task-queue-name",
+                "wf-task-queue-type",
+            }
+        )
+        gaps = _metadata(
+            value,
+            context,
+            fields=fields,
+            sites=("service/matching/user_data_manager.go:324",),
+            required=fields,
+            level="error",
+        )
+        if value.get("error") != _NO_HOSTS:
+            gaps.add("temporal_error_original_unclassified")
+        if not _public_stack(value.get("stacktrace")):
+            gaps.add("temporal_stacktrace_original_unclassified")
+        if value.get("component") != "matching-engine" or value.get("wf-task-queue-type") not in (
+            "Workflow",
+            "Activity",
+        ):
+            gaps.add("temporal_queue_inherited_tags_unreviewed")
+        if (
+            not context.temporal_namespace
+            or value.get("wf-namespace") != context.temporal_namespace
+            or not _native_queue(value.get("wf-task-queue-name"), context)
+        ):
+            gaps.add("temporal_queue_identity_not_native_bound")
+        return "temporal.queue_membership_error", gaps
+    if msg == "network dial error":
+        fields = frozenset(
+            {
+                "address",
+                "service",
+                "connectAddr",
+                "connectDuration",
+                "totalDuration",
+                "error",
+                "error-type",
+                "connectErr",
+            }
+        )
+        gaps = _metadata(
+            value,
+            context,
+            fields=fields,
+            sites=("common/rpc/dial_tracer.go:73",),
+            required=fields - frozenset({"service"}),
+            level="warn",
+            service_names=frozenset({"client"}),
+        )
+        address = value.get("connectAddr")
+        if not isinstance(address, str) or address not in context.native_endpoint_addresses:
+            gaps.add("temporal_dial_endpoint_not_native_bound")
+        elif (
+            value.get("error") != f"dial tcp {address}: connect: connection refused"
+            or value.get("connectErr") != f"dial tcp {address}: connect: connection refused"
+            or value.get("error-type") != "net.OpError"
+        ):
+            gaps.add("temporal_error_original_unclassified")
+        for key in ("connectDuration", "totalDuration"):
+            duration = value.get(key)
+            if (
+                type(duration) not in (int, float)
+                or not isinstance(duration, (int, float))
+                or not math.isfinite(duration)
+                or not 0 <= duration <= 3600
+            ):
+                gaps.add("temporal_dial_duration_unreviewed")
+        return "temporal.native_dial_refused", gaps
+    return None

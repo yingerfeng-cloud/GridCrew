@@ -6,7 +6,7 @@ M3为 **S5，尚未验收完成**。2026-11-02用户批准的四服务恢复组�
 
 实际结果见[接续记录](tasks/GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md)、[九项登记](tasks/GridCrew_M3_S5_完整来源采集剩余只读补件_20261102.md)和[有限机器回执](tasks/evidence/m3_s5_approved_nine_reads_and_foundation_recovery_20261102.json)。这两项授权障碍已解除，不重复申请或执行。
 
-目标已恢复active；正式采集器、同Run恢复cap、完整流重放及有限语义检查已接入默认宿主／归档读写，并纳入witness指纹。[本轮软件回执](tasks/evidence/m3_s5_formal_infrastructure_sources_20261102.json)：207相关及29架构检查通过，13文件严格静态检查通过；新源`3a5a3d66…0c15f`。本轮无服务启停、GridCrew模型或资金动作。真实日志语义仍有缺项；尚无真实同Run恢复／完整隐私witness或新评分。下一步补齐有限语义与实际宿主生产接续，再冻结新Run并完成720及发布浏览器；组件和软件通过不代替S5／M3通过，S8仍另行授权。
+目标为active；正式采集／恢复／日志语义与默认宿主接线继续推进。[最新回执](tasks/evidence/m3_s5_native_configuration_and_semantics_20261102.json)：364相关及29架构检查通过，20文件严格静态检查通过；原Temporal／SeaweedFS已完成六次只读inspect，当前配置原件经独立codec读回一致。无服务启停、GridCrew模型、IAM或资金动作，新源`db35f0f9…1d259`。当前配置不回填旧epoch或评分；部分日志语义和真实同Run恢复／归档仍待完成，详见[当前接续](tasks/GridCrew_M3_S5_日志采集与原环境恢复验证接续_20261102.md#当前容器只读配置与有限模板补齐)。下一步补齐有限错误模板和实际宿主接续，冻结新Run并完成720及发布浏览器；S5／M3未验收，S8仍另行授权。[前一软件版本](tasks/evidence/m3_s5_formal_infrastructure_sources_20261102.json)保留。
 
 ## 按工作基线阅读
 

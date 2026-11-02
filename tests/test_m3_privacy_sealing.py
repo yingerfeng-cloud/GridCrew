@@ -639,3 +639,67 @@ async def test_restore_verifier_precedes_fresh_factory_and_retains_source_covera
         "normal-index",
     ]
     assert x.c._stage == "archive_attempted"
+
+
+@pytest.mark.asyncio
+async def test_configuration_selection_is_frozen_before_dispatch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dataclasses import replace
+
+    data = infrastructure_inputs()
+    x = await collector(tmp_path, monkeypatch, data)
+    business = await collected(x)
+    x.c.infrastructure_opening = replace(
+        x.c.infrastructure_opening,
+        semantic_configuration_files=(("configuration-temporal.json", b"changed-after-opening"),),
+    )
+    with pytest.raises(InvalidMutation, match="selection changed after original opening"):
+        x.c.seal_offline(record=x.f.record, collected=business, infrastructure=data["evidence"])
+    assert not x.f.blobs.data and x.f.x.sql.locks == 0
+
+
+@pytest.mark.asyncio
+async def test_original_configuration_is_verified_and_retained_in_the_same_offline_seal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dataclasses import replace
+
+    from gridcrew_observability.privacy_infrastructure_configuration import (
+        encode_configuration_originals,
+    )
+
+    from tests.test_m3_infrastructure_configuration import FORMAT, capture, projection, raw
+
+    data = infrastructure_inputs()
+    epoch = data["evidence"]["temporal"].report["native_observations"]["opening"]
+    config = projection()
+    config.update({k: epoch[k] for k in ("id", "image", "started_at", "running")})
+    original = capture()
+    selected = replace(
+        original,
+        before_inspect_raw=raw(epoch),
+        after_inspect_raw=raw(epoch),
+        projection_stdout=raw(config),
+        binary_sha256=data["docker_binary_sha256"],
+        socket=data["docker_socket"],
+        command=(
+            data["docker_binary"],
+            "--host",
+            data["docker_socket"],
+            "inspect",
+            "--format",
+            FORMAT,
+            epoch["id"],
+        ),
+    )
+    blob = encode_configuration_originals(selected)
+    data["semantic_configuration_files"] = (("configuration-temporal.json", blob),)
+    x = await collector(tmp_path, monkeypatch, data)
+    business = await collected(x)
+    sealed = x.c.seal_offline(
+        record=x.f.record, collected=business, infrastructure=data["evidence"]
+    )
+    assert dict(x.c._infrastructure_originals)["configuration-temporal.json"] == blob
+    row = next(row for row in sealed.originals if row[2] == "infrastructure_restoration_original")
+    assert json.loads(row[3]) == {"source_name": "configuration-temporal.json"} and row[4] == blob

@@ -7,6 +7,7 @@ registration. This reader never turns a source label into either qualification.
 from __future__ import annotations
 
 import hashlib
+import ipaddress
 import json
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, cast
@@ -52,6 +53,104 @@ def _json(raw: bytes) -> Any:
     return json.loads(raw, object_pairs_hook=_pairs, parse_constant=_nonfinite)
 
 
+def _native_semantic_context(
+    proof: Any,
+    files: Mapping[str, bytes],
+    records: Sequence[NativeRecord],
+    source_context: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Derive specific metadata from protected native originals, never log values."""
+    inventory = _json(files["inventory-before.json"])
+    endpoints = inventory["networks"][proof["network_id"]]["containers"]
+    result: dict[str, Any] = {}
+    temporal_addresses: list[str] = []
+    for service in ("temporal", "seaweedfs"):
+        native = endpoints[proof["containers"][service]["id"]]
+        candidates = []
+        for field in ("IPv4Address", "IPv6Address"):
+            address = native.get(field)
+            if address:
+                native_ip = ipaddress.ip_interface(address).ip
+                candidates.append(
+                    str(native_ip) if native_ip.version == 4 else "[" + str(native_ip) + "]"
+                )
+        if service == "temporal":
+            temporal_addresses.extend(
+                f"{ip}:{port}"
+                for ip in candidates
+                for port in (6933, 6934, 6935, 6939, 7233, 7234, 7235, 7239)
+            )
+        elif len(candidates) == 1:
+            for role, port in (("master", 9333), ("filer", 8888), ("volume", 8080)):
+                result["seaweed_" + role + "_address"] = f"{candidates[0]}:{port}"
+    result["native_endpoint_addresses"] = tuple(sorted(temporal_addresses))
+    if source_context is not None and any(
+        "configuration-" + role + ".json" in files for role in ("temporal", "seaweedfs")
+    ):
+        from gridcrew_observability.privacy_infrastructure_configuration import (
+            read_configuration_originals,
+        )
+
+        for service in ("temporal", "seaweedfs"):
+            name = "configuration-" + service + ".json"
+            if name not in files:
+                continue
+            facts = read_configuration_originals(
+                files[name],
+                resource=proof["containers"][service],
+                expected_epoch=_json(files["capture-" + service + "/opening.inspect.json"]),
+                docker_binary=source_context["docker_binary"],
+                docker_socket=source_context["docker_socket"],
+                docker_binary_sha256=source_context["docker_binary_sha256"],
+            )
+            networks = [n for n in facts.networks if n.network_id == proof["network_id"]]
+            _need(len(networks) == 1)
+            network = networks[0]
+            native = endpoints[facts.id]
+            if native.get("IPv4Address"):
+                _need(network.ipv4_address == str(ipaddress.ip_interface(native["IPv4Address"]).ip))
+            else:
+                _need(not network.ipv4_address)
+            hosts = {facts.hostname, *network.aliases}
+            for ip in (network.ipv4_address, network.global_ipv6_address):
+                if ip:
+                    hosts.add("[" + ip + "]" if ":" in ip else ip)
+            if service == "temporal":
+                env = dict(facts.environment)
+                for key in ("BIND_ON_IP", "TEMPORAL_BROADCAST_ADDRESS"):
+                    if env.get(key):
+                        ip = env[key]
+                        hosts.add("[" + ip + "]" if ":" in ip else ip)
+                ports: set[int] = set()
+                for role, grpc, membership in (
+                    ("FRONTEND", 7233, 6933),
+                    ("INTERNAL_FRONTEND", 7236, 6936),
+                    ("MATCHING", 7235, 6935),
+                    ("HISTORY", 7234, 6934),
+                    ("WORKER", 7239, 6939),
+                ):
+                    for suffix, default in (("GRPC_PORT", grpc), ("MEMBERSHIP_PORT", membership)):
+                        ports.add(int(env.get(role + "_" + suffix) or default))
+                result["native_endpoint_addresses"] = tuple(
+                    sorted(
+                        {
+                            *result["native_endpoint_addresses"],
+                            *(f"{host}:{port}" for host in hosts for port in ports),
+                        }
+                    )
+                )
+            else:
+                for role, port in (("master", 9333), ("filer", 8888), ("volume", 8080)):
+                    result["seaweed_" + role + "_addresses"] = tuple(
+                        sorted(f"{host}:{port}" for host in hosts)
+                    )
+    pages = [meta for kind, meta, _raw in records if kind == "physical_inventory_page"]
+    buckets = {p.get("bucket") for p in pages if isinstance(p.get("bucket"), str)}
+    if len(buckets) == 1 and {p.get("inventory_phase") for p in pages} >= {"opening", "closing"}:
+        result["seaweed_collection"] = buckets.pop()
+    return result
+
+
 def replay_infrastructure(records: Sequence[NativeRecord], report: Any) -> None:
     selected = [r for r in records if r[0].startswith("infrastructure_")]
     if not selected:
@@ -70,6 +169,7 @@ def replay_infrastructure(records: Sequence[NativeRecord], report: Any) -> None:
     outputs = [r for r in selected if r[0] == "infrastructure_container_output"]
     resources: Any = {}
     context: Any = {}
+    native_context: dict[str, Any] = {}
     complete = False
     try:
         basis = [r for r in selected if r[0] == "infrastructure_byte_verification_basis"]
@@ -77,7 +177,8 @@ def replay_infrastructure(records: Sequence[NativeRecord], report: Any) -> None:
         openings = [r for r in records if r[0] == "sealed_runtime_opening"]
         _need(len(basis) == len(restored) == len(openings) == 1)
         context, proof_raw = basis[0][1], basis[0][2]
-        resources = _json(proof_raw)["containers"]
+        proof = _json(proof_raw)
+        resources = proof["containers"]
         header = _json(restored[0][2])
         binding = openings[0][1]["binding"]
         _need(context["binding"] == restored[0][1]["binding"] == header["binding"] == binding)
@@ -119,6 +220,26 @@ def replay_infrastructure(records: Sequence[NativeRecord], report: Any) -> None:
         _need(set(reports) == set(original_files) == LONG | INITIALIZERS)
         _need(files["source-binding.json"] == restored[0][2])
         _need(restored[0][1]["original_checksums"] == {k: _sha(v) for k, v in files.items()})
+        configuration = sorted(
+            (name, _sha(raw))
+            for name, raw in files.items()
+            if name in {"configuration-temporal.json", "configuration-seaweedfs.json"}
+        )
+        checksum = header.get("semantic_configuration_checksum")
+        _need(checksum == context.get("semantic_configuration_checksum"))
+        if checksum is not None or configuration:
+            _need(
+                checksum
+                == _sha(
+                    json.dumps(
+                        configuration,
+                        sort_keys=True,
+                        ensure_ascii=False,
+                        separators=(",", ":"),
+                        allow_nan=False,
+                    ).encode()
+                )
+            )
         checked = verify_infra_streams(
             proof_raw,
             context["run_opened_at"],
@@ -156,6 +277,14 @@ def replay_infrastructure(records: Sequence[NativeRecord], report: Any) -> None:
                 )
             )
         complete = not checked.structural_unavailable and not checked.provenance_unavailable
+        try:
+            native_context = _native_semantic_context(proof, files, records, context)
+        except (ValueError, KeyError, TypeError, AttributeError, UnicodeError, RecursionError):
+            # Missing optional native facts cannot be filled from a logged value.
+            # Templates needing them retain their specific semantic gap.
+            native_context = {}
+            if configuration:
+                report.gaps.add("infrastructure_configuration_source_unavailable")
     except (ValueError, KeyError, TypeError, AttributeError, UnicodeError, RecursionError):
         report.gaps.add("infrastructure_original_source_unavailable")
     # Even damaged/foreign provenance must not hide an observed credential leak.
@@ -182,6 +311,7 @@ def replay_infrastructure(records: Sequence[NativeRecord], report: Any) -> None:
                 container_started_at=str(meta.get("started_at", "")),
                 temporal_namespace=ns,
                 temporal_task_queues=tuple(queues),
+                **native_context,
             ),
         )
         report.violations.update(content.violation_codes)

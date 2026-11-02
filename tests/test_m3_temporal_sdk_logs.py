@@ -1,0 +1,178 @@
+"""Pinned public SDK literals with explicit synthetic native identity context.
+
+No actual service/log/network is read; names never become trusted from log text.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+
+import pytest
+from gridcrew_observability.privacy_temporal_sdk_logs import inspect_sdk_record
+
+ADAPTER = "/home/runner/work/temporal/temporal/common/log/sdk_logger.go:"
+STOP_SYSTEM = "/home/runner/work/temporal/temporal/service/worker/worker.go:113"
+STOP_PER_NAMESPACE = "/home/runner/work/temporal/temporal/service/worker/pernamespaceworker.go:557"
+POLL_CALLER = (
+    "/home/runner/go/pkg/mod/go.temporal.io/sdk@v1.41.1/internal/internal_worker_base.go:487"
+)
+SYSTEM_QUEUES = (
+    "default-worker-tq",
+    "temporal-sys-migration-activity-tq",
+    "temporal-sys-delete-namespace-activity-tq",
+    "temporal-sys-dlq-activity-tq",
+)
+
+
+@dataclass(frozen=True)
+class NativeMemoryContext:
+    temporal_namespace: str | None = "synthetic-registered-namespace"
+    temporal_task_queues: tuple[str, ...] = ("synthetic-business-task-queue",)
+    container_id: str = "a" * 64
+    native_endpoint_addresses: tuple[str, ...] = ("172.18.0.2:7239",)
+
+
+def stopped(**changes: object) -> dict[str, object]:
+    return {
+        "level": "info",
+        "ts": "2026-11-02T01:00:01Z",
+        "msg": "Stopped Worker",
+        "logging-call-at": STOP_SYSTEM,
+        "Namespace": "temporal-system",
+        "TaskQueue": SYSTEM_QUEUES[0],
+        "WorkerID": "temporal-system@172.18.0.2:7239",
+        **changes,
+    }
+
+
+def failed(**changes: object) -> dict[str, object]:
+    return {
+        "msg": "Failed to poll for task.",
+        "level": "warn",
+        "ts": "2026-11-02T01:00:01Z",
+        "logging-call-at": POLL_CALLER,
+        "Error": "worker stopping",
+        "WorkerType": "ActivityWorker",
+        **changes,
+    }
+
+
+def assert_unclassified(value: dict[str, object], context: NativeMemoryContext) -> None:
+    result = inspect_sdk_record(value, context)
+    assert result is None or result[1]
+
+
+@pytest.mark.parametrize("queue", SYSTEM_QUEUES)
+def test_public_system_worker_template_needs_independent_native_endpoint(queue: str) -> None:
+    context = NativeMemoryContext()
+    result = inspect_sdk_record(stopped(TaskQueue=queue), context)
+    assert result is not None and result[1] == set()
+    assert_unclassified(stopped(TaskQueue=queue), replace(context, native_endpoint_addresses=()))
+
+
+@pytest.mark.parametrize("namespace", ["temporal-system", "synthetic-registered-namespace"])
+def test_public_per_namespace_worker_uses_frozen_container_prefix_and_namespace(
+    namespace: str,
+) -> None:
+    context = NativeMemoryContext()
+    value = stopped(
+        Namespace=namespace,
+        TaskQueue="temporal-sys-per-ns-tq",
+        WorkerID=f"temporal-system@{context.container_id[:12]}@{namespace}",
+        **{"logging-call-at": STOP_PER_NAMESPACE},
+    )
+    result = inspect_sdk_record(value, context)
+    assert result is not None and result[1] == set()
+    unknown = "synthetic-not-registered-namespace"
+    assert_unclassified(
+        {
+            **value,
+            "Namespace": unknown,
+            "WorkerID": f"temporal-system@{context.container_id[:12]}@{unknown}",
+        },
+        context,
+    )
+
+
+@pytest.mark.parametrize("error", ["worker stopping", "worker is now shutdown"])
+@pytest.mark.parametrize("worker_type", ["ActivityWorker", "WorkflowWorker"])
+def test_only_two_public_sdk_shutdown_errors_and_two_worker_types_are_classified(
+    error: str, worker_type: str
+) -> None:
+    value = failed(Error=error, WorkerType=worker_type)
+    result = inspect_sdk_record(value, NativeMemoryContext())
+    assert result is not None and result[1] == set()
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("Namespace", "log-derived-namespace"),
+        ("TaskQueue", "synthetic-business-task-queue"),
+        ("WorkerID", "temporal-system@172.18.0.99:7239"),
+        ("logging-call-at", "/private/foreign/common/log/sdk_logger.go:62"),
+        ("logging-call-at", ADAPTER + "63"),
+        ("level", "warn"),
+        ("ts", "2026-11-02T01:00:01"),
+        ("ts", True),
+        ("extra", {"synthetic": "unreviewed"}),
+    ],
+)
+def test_known_stop_message_does_not_approve_unknown_identity_field_path_or_scalar(
+    key: str, value: object
+) -> None:
+    assert_unclassified(stopped(**{key: value}), NativeMemoryContext())
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("Error", "context canceled"),
+        ("Error", "synthetic-private-error-content"),
+        ("Error", {"code": "worker stopping"}),
+        ("WorkerType", "UnknownWorker"),
+        ("WorkerType", True),
+        ("logging-call-at", ADAPTER + "62"),
+        ("level", "info"),
+    ],
+)
+def test_poll_failure_does_not_generalize_public_error_or_worker_type(
+    key: str, value: object
+) -> None:
+    assert_unclassified(failed(**{key: value}), NativeMemoryContext())
+
+
+def test_unreviewed_message_and_missing_public_field_never_become_approved() -> None:
+    assert inspect_sdk_record(stopped(msg="Unreviewed SDK message"), NativeMemoryContext()) is None
+    value = stopped()
+    del value["WorkerID"]
+    assert_unclassified(value, NativeMemoryContext())
+
+
+@pytest.mark.parametrize("poll", [False, True])
+def test_sdk_adapter_logger_site_is_not_the_skip_one_actual_caller(poll: bool) -> None:
+    value = (
+        failed(**{"logging-call-at": ADAPTER + "66"})
+        if poll
+        else stopped(**{"logging-call-at": ADAPTER + "62"})
+    )
+    assert_unclassified(value, NativeMemoryContext())
+
+
+@pytest.mark.parametrize(
+    "endpoint", ["synthetic-temporal:17539", "synthetic_temporal:17539", "[2001:db8::1]:17539"]
+)
+def test_worker_identity_can_use_exact_native_configuration_alias_or_custom_port(
+    endpoint: str,
+) -> None:
+    context = replace(NativeMemoryContext(), native_endpoint_addresses=(endpoint,))
+    value = stopped(WorkerID="temporal-system@" + endpoint)
+    result = inspect_sdk_record(value, context)
+    assert result is not None and not result[1]
+    assert_unclassified(value, NativeMemoryContext())
+
+
+def test_native_configuration_alias_does_not_allow_url_or_unbalanced_brackets() -> None:
+    for endpoint in ("https://synthetic:7239", "[2001:db8::1:7239", "synthetic:0"):
+        context = replace(NativeMemoryContext(), native_endpoint_addresses=(endpoint,))
+        assert_unclassified(stopped(WorkerID="temporal-system@" + endpoint), context)

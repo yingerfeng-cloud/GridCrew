@@ -103,6 +103,7 @@ class InfrastructureRestoreContext:
     follower_uid: int
     follower_parent_pid: int
     temporal_task_queues: tuple[str, ...] = ()
+    semantic_configuration_checksum: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -222,6 +223,14 @@ def prepare_infrastructure_restore(
         "Frozen bounded native Task Queue identities required",
     )
     _time(context.opened_at)
+    _need(
+        context.semantic_configuration_checksum is None
+        or (
+            isinstance(context.semantic_configuration_checksum, str)
+            and re.fullmatch(r"[0-9a-f]{64}", context.semantic_configuration_checksum)
+        ),
+        "Configuration source selection checksum required",
+    )
     cap = InfrastructureRestoreOpening(_ISSUER)
     _OPENINGS[cap] = _Opening(
         _raw(runtime_binding(record).model_dump(mode="json")),
@@ -282,6 +291,7 @@ def infrastructure_restore_source_binding(
             "resources_sha256": _sha(c.resources_raw),
             "roster_checksum": state.roster_checksum,
             "namespace": c.namespace,
+            "semantic_configuration_checksum": c.semantic_configuration_checksum,
             "native_business_source_checksum": arm.closure_checksum,
             "restoration_armed_at": arm.armed_at,
             "docker_binary": c.docker_binary,
