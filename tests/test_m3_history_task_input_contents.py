@@ -11,7 +11,7 @@ from uuid import uuid4
 
 import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation, StartDispatch
-from gridcrew_application.dispatch import _digest
+from gridcrew_application.dispatch import EVALUATION_DISPATCH_POLICY, _digest
 from gridcrew_application.evaluation_case_judgments import adjudicate_original_case
 from gridcrew_application.evaluation_history_task_inputs import observe_history_task_input_contents
 from gridcrew_contracts.evaluation_adjudications import EvaluationCaseJudgment
@@ -80,6 +80,47 @@ def attach_start(x: PreparationSourcesFixture) -> TemporalDispatchRecord:
     )
     x.start_dispatches = [row]
     return row
+
+
+async def test_fixed_evaluation_start_policy_is_valid_original_source_metadata(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x, _ = await example(monkeypatch)
+    row = attach_start(x)
+    row.payload["evaluation_dispatch_policy"] = EVALUATION_DISPATCH_POLICY.document()
+    row.payload_hash = _digest(row.payload)
+    value = await x.collect()
+    assert value.start is not None and value.start.payload_checksum == row.payload_hash
+
+
+@pytest.mark.parametrize(
+    "changed",
+    [
+        None,
+        {},
+        "untrusted",
+        {"maximum_in_flight": 3},
+        {"start_window_seconds": 3600},
+        {"start_window_seconds": 43200.0},
+        {"task_runtime_limits_changed": True},
+        {"task_runtime_limits_changed": 0},
+        {"profile": "unreviewed"},
+        {"untrusted": "extra"},
+    ],
+)
+async def test_original_start_rejects_untrusted_or_widened_evaluation_policy(
+    monkeypatch: pytest.MonkeyPatch, changed: Any
+) -> None:
+    x, _ = await example(monkeypatch)
+    row = attach_start(x)
+    row.payload["evaluation_dispatch_policy"] = (
+        {**EVALUATION_DISPATCH_POLICY.document(), **changed}
+        if isinstance(changed, dict) and changed
+        else changed
+    )
+    row.payload_hash = _digest(row.payload)
+    with pytest.raises(InvalidMutation):
+        await x.collect()
 
 
 async def encoded(value: object) -> Payloads:

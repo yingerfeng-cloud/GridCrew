@@ -4,7 +4,7 @@ import json
 from typing import Any
 
 from gridcrew_application import InvalidMutation
-from gridcrew_application.dispatch import _digest
+from gridcrew_application.dispatch import EVALUATION_DISPATCH_POLICY, _digest
 from gridcrew_application.tasks import TaskRecord
 from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.evaluation_native import EvaluationNativeTarget
@@ -74,7 +74,15 @@ async def read_task_start(
         raise InvalidMutation("Original Task start source exceeds its complete byte bound")
     if (
         not _REQUIRED <= p.keys()
-        or p.keys() - _REQUIRED - {"trace_parent"}
+        or p.keys() - _REQUIRED - {"trace_parent", "evaluation_dispatch_policy"}
+        or (
+            "evaluation_dispatch_policy" in p
+            and (
+                not isinstance(p["evaluation_dispatch_policy"], dict)
+                or _digest(p["evaluation_dispatch_policy"])
+                != _digest(EVALUATION_DISPATCH_POLICY.document())
+            )
+        )
         or any(
             type(p[name]) is not str
             for name in _REQUIRED - {"schema_version", "workflow_contract_version"}
