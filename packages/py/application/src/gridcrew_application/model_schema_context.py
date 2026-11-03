@@ -4,6 +4,7 @@ import copy
 import json
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
+from functools import lru_cache
 from types import MappingProxyType
 from typing import Any, cast
 
@@ -172,6 +173,16 @@ def factor_schema_roots(
 ) -> tuple[tuple[dict[str, Any], ...], dict[str, dict[str, Any]]]:
     """Share exact repeated schema nodes without removing annotations or constraints."""
     _bounded(original)
+    roots_raw, pool_raw = _factor_schema_bytes(_bytes(original))
+    # Only bounded schemas enter the cache. No actor, authorization, model
+    # context or business source is retained. Immutable serialized results keep
+    # subsequent callers from modifying another caller's canonical schemas.
+    return tuple(json.loads(roots_raw)), json.loads(pool_raw)
+
+
+@lru_cache(maxsize=32)
+def _factor_schema_bytes(original_raw: bytes) -> tuple[bytes, bytes]:
+    original = json.loads(original_raw)
 
     def collision(node: dict[str, Any]) -> None:
         if _REF in node:
@@ -216,7 +227,7 @@ def factor_schema_roots(
         _, _, roots, fragments = best
     if _bytes(expand_schema_roots(roots, fragments)) != _bytes(original):
         raise ValueError("Schema fragments do not reproduce the original ordered schema bytes")
-    return roots, fragments
+    return _bytes(roots), _bytes(fragments)
 
 
 def fragment_context(system: Mapping[str, Any]) -> dict[str, Any]:
