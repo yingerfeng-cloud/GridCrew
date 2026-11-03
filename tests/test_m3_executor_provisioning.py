@@ -773,6 +773,66 @@ async def test_session_rejects_unreviewed_post_paths(
     assert not business_posts(port)
 
 
+async def test_nested_control_readers_share_one_oidc_login_and_owner_logout(
+    pack: support.ProvisioningPack,
+) -> None:
+    port = ProvisioningHttp(pack.intent)
+    async with human_session(pack.intent, transport=transport(port), reuse_nested=True) as owner:
+        for _ in range(3):
+            async with human_session(pack.intent) as reader:
+                assert reader is owner and not reader.revoked
+                response = await reader.client.get(reader.api + "/api/v1/me")
+                assert response.status_code == 200
+            assert not owner.revoked
+        assert not any(r.url.path == "/auth/logout" for r in port.requests)
+    assert owner.revoked
+    assert sum(r.url.path == "/auth/login" for r in port.requests) == 1
+    assert sum(r.url.path == "/auth/logout" for r in port.requests) == 1
+
+
+@pytest.mark.parametrize("defect", ["scope", "plan", "transport", "revoked"])
+async def test_nested_control_session_refuses_changed_binding_without_another_login(
+    pack: support.ProvisioningPack,
+    defect: str,
+) -> None:
+    port = ProvisioningHttp(pack.intent)
+    async with human_session(pack.intent, transport=transport(port), reuse_nested=True) as owner:
+        changed = copy.deepcopy(pack.intent)
+        if defect == "scope":
+            changed.references["tenant_id"] = str(uuid4())
+        elif defect == "plan":
+            changed.plan["api_base_url"] = "http://127.0.0.1:19"
+        elif defect == "revoked":
+            owner.revoked = True
+        try:
+            with pytest.raises(ValueError, match="one live original control session"):
+                async with human_session(
+                    changed, transport=transport(port) if defect == "transport" else None
+                ):
+                    pytest.fail("a changed session must not be borrowed")
+        finally:
+            owner.revoked = False
+    assert owner.revoked
+    assert sum(r.url.path == "/auth/login" for r in port.requests) == 1
+    assert sum(r.url.path == "/auth/logout" for r in port.requests) == 1
+
+
+async def test_closed_control_client_cannot_trigger_a_replacement_oidc_session(
+    pack: support.ProvisioningPack,
+) -> None:
+    port = ProvisioningHttp(pack.intent)
+    with pytest.raises(RuntimeError):  # The owner also retains its actual logout failure.
+        async with human_session(
+            pack.intent, transport=transport(port), reuse_nested=True
+        ) as owner:
+            await owner.client.aclose()
+            with pytest.raises(ValueError, match="one live original control session"):
+                async with human_session(pack.intent):
+                    pytest.fail("a closed owner cannot be replaced implicitly")
+    assert sum(r.url.path == "/auth/login" for r in port.requests) == 1
+    assert not owner.revoked
+
+
 async def test_idp_session_rejects_secret_rotation_and_prefix_confusion(
     pack: support.ProvisioningPack,
 ) -> None:

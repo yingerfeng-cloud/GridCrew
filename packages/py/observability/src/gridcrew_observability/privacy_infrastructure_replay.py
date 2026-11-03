@@ -81,7 +81,7 @@ def _native_semantic_context(
                 for port in (6933, 6934, 6935, 6939, 7233, 7234, 7235, 7239)
             )
         elif len(candidates) == 1:
-            for role, port in (("master", 9333), ("filer", 8888), ("volume", 8080)):
+            for role, port in (("master", 9333), ("filer", 8888), ("volume", 8080), ("s3", 8333)):
                 result["seaweed_" + role + "_address"] = f"{candidates[0]}:{port}"
     result["native_endpoint_addresses"] = tuple(sorted(temporal_addresses))
     if source_context is not None and any(
@@ -140,7 +140,12 @@ def _native_semantic_context(
                     )
                 )
             else:
-                for role, port in (("master", 9333), ("filer", 8888), ("volume", 8080)):
+                for role, port in (
+                    ("master", 9333),
+                    ("filer", 8888),
+                    ("volume", 8080),
+                    ("s3", 8333),
+                ):
                     result["seaweed_" + role + "_addresses"] = tuple(
                         sorted(f"{host}:{port}" for host in hosts)
                     )
@@ -148,6 +153,29 @@ def _native_semantic_context(
     buckets = {p.get("bucket") for p in pages if isinstance(p.get("bucket"), str)}
     if len(buckets) == 1 and {p.get("inventory_phase") for p in pages} >= {"opening", "closing"}:
         result["seaweed_collection"] = buckets.pop()
+        # Include deleted/transient objects from actual SDK calls, not only the
+        # two inventories. Never infer a new path from the infrastructure log.
+        keys = {key for p in pages for key in p.get("keys", ())}
+        for kind, meta, _raw in records:
+            if kind != "object_sdk_start":
+                continue
+            request = _json(str(meta["request_json"]).encode())
+            if request.get("Bucket") == result["seaweed_collection"] and "Key" in request:
+                keys.add(request["Key"])
+            source = request.get("CopySource")
+            if isinstance(source, dict) and source.get("Bucket") == result["seaweed_collection"]:
+                keys.add(source["Key"])
+        _need(len(keys) <= 65536)
+        _need(
+            all(
+                isinstance(key, str)
+                and 0 < len(key) <= 2048
+                and not key.startswith("/")
+                and all(part not in {"", ".", ".."} for part in key.split("/"))
+                for key in keys
+            )
+        )
+        result["seaweed_object_keys"] = tuple(sorted(keys))
     return result
 
 

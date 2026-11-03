@@ -25,6 +25,11 @@ class TemporalServerContext(Protocol):
 
 
 PUBLIC_SOURCES = (
+    "https://github.com/temporalio/sdk-go/blob/v1.41.1/internal/internal_utils.go#L151",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/primitives/task_queues.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/service/worker/scanner/workflow.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/service/worker/parentclosepolicy/workflow.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/loadcause_string_gen.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/log/tag/values.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/log/tag/tags.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/log/zap_logger.go",
@@ -96,6 +101,33 @@ _LIFECYCLE_SITES = (
 )
 _METADATA = frozenset({"service", "component", "address", "shard-id", "lifecycle"})
 _NO_HOSTS = "Not enough hosts to serve the request"
+_SYSTEM_QUEUES = frozenset(
+    {
+        "default-worker-tq",
+        "temporal-sys-migration-activity-tq",
+        "temporal-sys-add-search-attributes-activity-tq",
+        "temporal-sys-delete-namespace-activity-tq",
+        "temporal-sys-dlq-activity-tq",
+        "temporal-sys-processor-parent-close-policy",
+        "temporal-sys-history-scanner-taskqueue-0",
+        "temporal-sys-tq-scanner-taskqueue-0",
+        "temporal-sys-executions-scanner-taskqueue-0",
+    }
+)
+_LOAD_CAUSES = frozenset(
+    {
+        "Unspecified",
+        "Task",
+        "Query",
+        "Describe",
+        "UserData",
+        "NexusTask",
+        "Poll",
+        "OtherRead",
+        "OtherWrite",
+        "Force",
+    }
+)
 _MATCHING_PACKAGE = "go.temporal.io/server/service/matching."
 _STACK_FRAMES = {
     "go.temporal.io/server/common/log.(*zapLogger).Error": "common/log/zap_logger.go:158",
@@ -125,10 +157,38 @@ def _public_stack(value: object) -> bool:
     )
 
 
-def _native_queue(value: object, context: TemporalServerContext) -> bool:
-    if not isinstance(value, str):
+def _native_queue(value: object, context: TemporalServerContext, namespace: object = None) -> bool:
+    namespace = context.temporal_namespace if namespace is None else namespace
+    if (
+        not context.temporal_namespace
+        or not isinstance(value, str)
+        or not isinstance(namespace, str)
+        or namespace not in {"temporal-system", context.temporal_namespace}
+    ):
         return False
-    if value in context.temporal_task_queues:
+    queues = (
+        _SYSTEM_QUEUES
+        if namespace == "temporal-system"
+        else frozenset(context.temporal_task_queues)
+    ) | {"temporal-sys-per-ns-tq"}
+    if value in queues:
+        return True
+    # sdk-go1.41.1 internal_utils.go:151 binds a generated sticky UUID to the
+    # native container hostname. It is not an arbitrary business queue name.
+    container = getattr(context, "container_id", "")
+    if (
+        isinstance(container, str)
+        and re.fullmatch(r"[0-9a-f]{64}", container)
+        and re.fullmatch(
+            re.escape(container[:12]) + r":[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-"
+            r"[89ab][0-9a-f]{3}-[0-9a-f]{12}",
+            value,
+        )
+        and any(
+            address.rpartition(":")[0] == container[:12]
+            for address in context.native_endpoint_addresses
+        )
+    ):
         return True
     # RpcName encodes a non-root normal partition, not a new queue grant.
     if not value.startswith("/_sys/"):
@@ -136,7 +196,7 @@ def _native_queue(value: object, context: TemporalServerContext) -> bool:
     base, separator, partition = value[len("/_sys/") :].rpartition("/")
     return bool(
         separator
-        and base in context.temporal_task_queues
+        and base in queues
         and partition.isascii()
         and partition.isdigit()
         and 1 <= len(partition) <= 10
@@ -209,6 +269,7 @@ def _metadata(
     required: frozenset[str] = frozenset(),
     level: str = "info",
     service_names: frozenset[str] = _SERVICES,
+    lifecycles: frozenset[str] = frozenset({"Stopping", "Stopped"}),
 ) -> set[str]:
     gaps: set[str] = set()
     if not _BASE | required <= set(value) or not set(value) <= _BASE | fields:
@@ -228,7 +289,7 @@ def _metadata(
         elif key == "address":
             valid = isinstance(item, str) and item in context.native_endpoint_addresses
         elif key == "lifecycle":
-            valid = isinstance(item, str) and item in {"Stopping", "Stopped"}
+            valid = isinstance(item, str) and item in lifecycles
         elif key in {
             "shard-id",
             "queue-reader-id",
@@ -333,7 +394,8 @@ def inspect_server_record(
         ):
             gaps.add("temporal_member_endpoints_or_labels_not_native_bound")
         return "temporal.membership_addresses", gaps
-    if msg == "Stopped physicalTaskQueueManager":
+    if msg in {"Stopped physicalTaskQueueManager", "Started physicalTaskQueueManager"}:
+        started = msg == "Started physicalTaskQueueManager"
         specific = frozenset(
             {
                 "cause",
@@ -348,40 +410,76 @@ def inspect_server_record(
             value,
             context,
             fields=_METADATA | specific,
-            sites=("service/matching/physical_task_queue_manager.go:329",),
+            sites=(
+                "service/matching/physical_task_queue_manager.go:" + ("300" if started else "329"),
+            ),
             required=specific | frozenset({"component", "lifecycle"}),
+            lifecycles=frozenset({"Started" if started else "Stopped"}),
         )
         if (
             value.get("component") != "matching-engine"
-            or value.get("lifecycle") != "Stopped"
+            or value.get("lifecycle") != ("Started" if started else "Stopped")
             or not isinstance(value.get("backlog"), str)
             or value.get("backlog")
             not in {"classic", "priority", "fairness", "priority-drain", "fairness-drain"}
             or not isinstance(value.get("cause"), str)
             or value.get("cause")
-            not in {
-                "Unspecified",
-                "InitError",
-                "Idle",
-                "Membership",
-                "Conflict",
-                "ShuttingDown",
-                "Force",
-                "ConfigChange",
-                "OtherError",
-            }
+            not in (
+                _LOAD_CAUSES
+                if started
+                else {
+                    "Unspecified",
+                    "InitError",
+                    "Idle",
+                    "Membership",
+                    "Conflict",
+                    "ShuttingDown",
+                    "Force",
+                    "ConfigChange",
+                    "OtherError",
+                }
+            )
             or not isinstance(value.get("wf-task-queue-type"), str)
             or value.get("wf-task-queue-type") not in {"Workflow", "Activity"}
             or value.get("worker-version") != "_unversioned_"
         ):
             gaps.add("temporal_queue_inherited_tags_unreviewed")
-        if (
-            not context.temporal_namespace
-            or value.get("wf-namespace") != context.temporal_namespace
-            or not _native_queue(value.get("wf-task-queue-name"), context)
+        if not context.temporal_namespace or not _native_queue(
+            value.get("wf-task-queue-name"), context, value.get("wf-namespace")
         ):
             gaps.add("temporal_queue_identity_not_native_bound")
-        return "temporal.queue_stop", gaps
+        return "temporal.queue_start" if started else "temporal.queue_stop", gaps
+    if msg in {"loaded user data from db", "fetched user data from parent"}:
+        fields = frozenset(
+            {
+                "component",
+                "wf-namespace",
+                "wf-task-queue-name",
+                "wf-task-queue-type",
+                "user-data-version",
+                "timestamp",
+            }
+        )
+        gaps = _metadata(
+            value,
+            context,
+            fields=fields,
+            sites=("service/matching/user_data_manager.go:844",),
+            required=fields,
+        )
+        version = value.get("user-data-version")
+        if (
+            value.get("component") != "matching-engine"
+            or not isinstance(value.get("wf-task-queue-type"), str)
+            or value.get("wf-task-queue-type") not in {"Workflow", "Activity"}
+            or type(version) is not int
+            or not 0 <= version <= 9223372036854775807
+            or not _time(value.get("timestamp"))
+        ):
+            gaps.add("temporal_user_data_metadata_unreviewed")
+        if not _native_queue(value.get("wf-task-queue-name"), context, value.get("wf-namespace")):
+            gaps.add("temporal_queue_identity_not_native_bound")
+        return "temporal.user_data_version", gaps
     if msg == "matching client encountered error":
         gaps = _metadata(
             value,
@@ -443,10 +541,8 @@ def inspect_server_record(
             "Activity",
         ):
             gaps.add("temporal_queue_inherited_tags_unreviewed")
-        if (
-            not context.temporal_namespace
-            or value.get("wf-namespace") != context.temporal_namespace
-            or not _native_queue(value.get("wf-task-queue-name"), context)
+        if not context.temporal_namespace or not _native_queue(
+            value.get("wf-task-queue-name"), context, value.get("wf-namespace")
         ):
             gaps.add("temporal_queue_identity_not_native_bound")
         return "temporal.queue_membership_error", gaps

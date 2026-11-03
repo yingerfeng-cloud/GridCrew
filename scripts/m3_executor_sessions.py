@@ -6,6 +6,7 @@ import hashlib
 import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
 from typing import Any
@@ -105,12 +106,45 @@ class HumanSession:
         return await bounded(self.client, method, self.api + path, headers=headers, **kwargs)
 
 
+_active_human: ContextVar[tuple[str, HumanSession] | None] = ContextVar(
+    "m3_original_control_session", default=None
+)
+
+
+def _human_binding(pack: ExecutorPreparation) -> str:
+    return hashlib.sha256(
+        canonical(
+            {
+                "plan": pack.plan,
+                "references": pack.references,
+                "resources": pack.application.resources,
+            }
+        ).encode()
+    ).hexdigest()
+
+
 @asynccontextmanager
 async def human_session(
     pack: ExecutorPreparation,
     *,
     transport: httpx.AsyncBaseTransport | None = None,
+    reuse_nested: bool = False,
 ) -> AsyncIterator[HumanSession]:
+    # An owned controller authenticates before its captured business window.
+    # Nested readers share that exact session; only its owner logs out after
+    # the window closes. A changed scope/plan never triggers a second login.
+    active = _active_human.get()
+    if active is not None:
+        binding, session = active
+        if (
+            transport is not None
+            or binding != _human_binding(pack)
+            or session.revoked
+            or session.client.is_closed
+        ):
+            raise ValueError("one live original control session and unchanged binding required")
+        yield session
+        return
     plan, refs = pack.plan, pack.references
     api, issuer = plan["api_base_url"], plan["oidc_issuer"]
     web = pack.application.infrastructure.host["GRIDCREW_WEB_BASE_URL"]
@@ -187,6 +221,7 @@ async def human_session(
         require_status(response, 200)
         principal = CurrentPrincipal.model_validate(response.json())
         session = HumanSession(client, principal, api, web)
+        context_token = None
         try:
             if (
                 str(principal.principal_id) != refs["requester_principal_id"]
@@ -194,8 +229,12 @@ async def human_session(
                 or principal.actor_type != "human"
             ):
                 raise ValueError("actual original human and tenant must match")
+            if reuse_nested:
+                context_token = _active_human.set((_human_binding(pack), session))
             yield session
         finally:
+            if context_token is not None:
+                _active_human.reset(context_token)
             original_failure = sys.exc_info()[0] is not None
             try:
                 logout = await bounded(

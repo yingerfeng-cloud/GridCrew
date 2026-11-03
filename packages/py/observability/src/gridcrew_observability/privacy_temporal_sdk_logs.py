@@ -29,6 +29,7 @@ class TemporalSDKContext(Protocol):
 
 
 PUBLIC_SOURCES = (
+    "https://github.com/grpc/grpc-go/blob/v1.85.0-dev/internal/transport/http2_client.go",
     "https://github.com/temporalio/sdk-go/blob/v1.41.1/internal/internal_worker.go#L1482",
     "https://github.com/temporalio/sdk-go/blob/v1.41.1/internal/internal_worker.go#L2177-L2180",
     "https://github.com/temporalio/sdk-go/blob/v1.41.1/internal/internal_worker_base.go#L43-L47",
@@ -75,7 +76,16 @@ _SYSTEM_QUEUES = frozenset(
     }
 )
 _PER_NAMESPACE_QUEUE = "temporal-sys-per-ns-tq"
-_SAFE_ERRORS = frozenset({"worker stopping", "worker is now shutdown"})
+_SAFE_ERRORS = frozenset(
+    {
+        "worker stopping",
+        "worker is now shutdown",
+        # grpc-go's connectionError without the higher-level RPC status wrapper.
+        # The debug data is the public server GracefulStop literal, never free text.
+        'closing transport due to: connection error: desc = "error reading from server: EOF", '
+        'received prior goaway: code: NO_ERROR, debug data: "graceful_stop"',
+    }
+)
 _WORKER_TYPES = frozenset({"WorkflowWorker", "ActivityWorker"})
 
 
@@ -134,10 +144,20 @@ def _bound_worker(value: Mapping[str, object], context: TemporalSDKContext) -> b
     return (
         namespace == _SYSTEM_NAMESPACE
         and queue in _SYSTEM_QUEUES
-        and any(
-            worker == "temporal-system@" + address
-            for address in context.native_endpoint_addresses
-            if _native_address(address)
+        and (
+            any(
+                worker == "temporal-system@" + address
+                for address in context.native_endpoint_addresses
+                if _native_address(address)
+            )
+            or (
+                worker == "temporal-system@" + context.container_id[:12]
+                and any(
+                    address.rpartition(":")[0] == context.container_id[:12]
+                    for address in context.native_endpoint_addresses
+                    if _native_address(address)
+                )
+            )
         )
     )
 

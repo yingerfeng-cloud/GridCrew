@@ -268,6 +268,58 @@ def test_native_endpoint_and_collection_context_cannot_be_learned_from_log_value
     assert "172.18.0.99:7239" not in native["native_endpoint_addresses"]
     assert native["seaweed_collection"] == "synthetic-owned-bucket"
     assert native["seaweed_master_address"] == "172.18.0.3:9333"
+    assert native["seaweed_s3_address"] == "172.18.0.3:8333"
+    transient = "synthetic/_staging/version/contenthash"
+    records.append(
+        (
+            "object_sdk_start",
+            {
+                "request_json": json.dumps(
+                    {
+                        "Bucket": "synthetic-owned-bucket",
+                        "Key": transient,
+                        "CopySource": {
+                            "Bucket": "synthetic-owned-bucket",
+                            "Key": "synthetic/prior/hash",
+                        },
+                    }
+                )
+            },
+            b"",
+        )
+    )
+    records.append(
+        (
+            "object_sdk_start",
+            {
+                "request_json": json.dumps(
+                    {
+                        "Bucket": "foreign-bucket",
+                        "Key": "foreign/body",
+                    }
+                )
+            },
+            b"",
+        )
+    )
+    native = _native_semantic_context(proof, {"inventory-before.json": raw(inventory)}, records)
+    assert native["seaweed_object_keys"] == (transient, "synthetic/prior/hash")
+    invalid = (
+        "object_sdk_start",
+        {
+            "request_json": json.dumps(
+                {
+                    "Bucket": "synthetic-owned-bucket",
+                    "Key": "synthetic/../foreign/body",
+                }
+            )
+        },
+        b"",
+    )
+    with pytest.raises(ValueError, match="infrastructure_original_source_unavailable"):
+        _native_semantic_context(
+            proof, {"inventory-before.json": raw(inventory)}, [*records, invalid]
+        )
     records.append(
         ("physical_inventory_page", {"inventory_phase": "closing", "bucket": "different"}, b"")
     )

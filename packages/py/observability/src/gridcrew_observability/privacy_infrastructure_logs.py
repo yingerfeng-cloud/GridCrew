@@ -86,9 +86,12 @@ class InfrastructureLogContext:
     seaweed_master_address: str | None = None
     seaweed_filer_address: str | None = None
     seaweed_volume_address: str | None = None
+    seaweed_s3_address: str | None = None
     seaweed_master_addresses: tuple[str, ...] = ()
     seaweed_filer_addresses: tuple[str, ...] = ()
     seaweed_volume_addresses: tuple[str, ...] = ()
+    seaweed_s3_addresses: tuple[str, ...] = ()
+    seaweed_object_keys: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

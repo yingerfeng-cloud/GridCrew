@@ -31,6 +31,15 @@ _PINS = {
 
 # Dependency versions are from Keycloak26.7.4 pom.xml and Quarkus3.33.3.2 BOM.
 PUBLIC_SOURCES = (
+    "https://github.com/postgres/postgres/blob/REL_18_4/src/backend/tcop/postgres.c",
+    "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/pb/server_address.go",
+    "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/cluster/master_client.go#L24",
+    "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/s3api/s3api_object_handlers_delete.go#L209",
+    "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/filer/empty_folder_cleanup/empty_folder_cleaner.go#L564",
+    "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/stats/metrics.go#L1243",
+    "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/s3api/auth_credentials_subscribe.go#L70",
+    "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/s3api/bucket_size_metrics.go#L23",
+    "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/filer/filer_conf.go#L26",
     "https://github.com/postgres/postgres/blob/REL_18_4/src/backend/utils/init/miscinit.c#L1198",
     "https://github.com/smallrye/smallrye-health/blob/4.3.0/implementation/src/main/java/"
     "io/smallrye/health/HealthLogging.java#L22",
@@ -61,6 +70,10 @@ _PG = re.compile(
     r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3} UTC) "
     r"\[([1-9][0-9]{0,9})\] LOG:  database system is shut down"
 )
+_PG_ADMIN_STOP = re.compile(
+    r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{3} UTC) "
+    r"\[([1-9][0-9]{0,9})\] FATAL:  terminating connection due to administrator command"
+)
 _HEALTH_NAMES = frozenset(
     {
         "Keycloak Initialized",
@@ -71,7 +84,7 @@ _HEALTH_NAMES = frozenset(
 )
 _SW = re.compile(
     r"([IWEF])([0-9]{4}) ([0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{6}) "
-    r"([a-z_]+\.go):([0-9]{1,5}) (.*)"
+    r"([a-z_][a-z0-9_]*\.go):([0-9]{1,5}) (.*)"
 )
 _FIXED = {
     ("filer.go", 498): "Gracefully stopping gRPC server",
@@ -99,6 +112,7 @@ _NUMERIC = {
     ("data_node.go", 150): r"Deleting volume id: [0-9]{1,10}",
     ("volume_layout.go", 914): r"Volume [0-9]{1,10} becomes unwritable",
     ("volume_layout.go", 397): r"volume [0-9]{1,10} does not have enough copies",
+    ("metrics.go", 1243): r"delete inactive bucket metrics, : [0-9]{1,10}",
 }
 _VOLUME = re.compile(
     rf"removing volume info: Id:([0-9]{{1,10}}), Size:{_NUMBER}, "
@@ -277,14 +291,31 @@ def _bound_address(
 
 def _master_client(value: str, context: TextLogContext) -> bool:
     match = re.fullmatch(r"\.(master|filer|s3|volume)@(.+)", value)
-    return bool(match and _bound_address(match[2], context, peer=True))
+    return bool(match and _bound_server_address(match[2], context, match[1]))
+
+
+def _bound_server_address(value: str, context: TextLogContext, role: str) -> bool:
+    """pb.ServerAddress is HTTP host:port with an optional explicit .gRPCport."""
+    match = re.fullmatch(r"(.+:[0-9]{1,5})(?:\.([0-9]{1,5}))?", value)
+    if not match or not _bound_address(match[1], context, role):
+        return False
+    address = _address(match[1])
+    return bool(address and (match[2] is None or int(match[2]) == address[1] + 10000))
 
 
 def _filer_client(value: str, context: TextLogContext) -> bool:
-    match = re.fullmatch(r"filer:(.+)@(.+)", value)
+    # The in-process Unix gRPC peer has the Go UnixAddr literal "@".
+    if value.endswith("@@"):
+        client = value[:-2]
+        if client == "s3":
+            return _field(context, "seaweed_filer_address") is not None
+        return client.startswith("filer:") and _bound_server_address(
+            client.removeprefix("filer:"), context, "filer"
+        )
+    match = re.fullmatch(r"filer:([^@]+)@([^@]+)", value)
     return bool(
         match
-        and _bound_address(match[1], context, "filer")
+        and _bound_server_address(match[1], context, "filer")
         and _bound_address(match[2], context, peer=True)
     )
 
@@ -298,6 +329,20 @@ def _closed_error(value: str) -> bool:
 def _error_gaps(value: str, context: TextLogContext) -> set[str]:
     if _closed_error(value):
         return set()
+    local = re.fullmatch(
+        r"rpc error: code = Unavailable desc = connection error: desc = "
+        r'"transport: Error while dialing: dial unix /tmp/seaweedfs-filer-grpc-'
+        r'([1-9][0-9]{0,4})\.sock: connect: no such file or directory"',
+        value,
+    )
+    if local:
+        endpoint = _field(context, "seaweed_filer_address")
+        address = _address(endpoint) if endpoint is not None else None
+        return (
+            set()
+            if address and int(local[1]) == address[1] + 10000
+            else {"seaweed_filer_grpc_socket_not_native_bound"}
+        )
     # Go1.26 net.OpError.Error + Linux ECONNREFUSED and the pinned gRPC
     # connectionError format. Only the original bound endpoint can vary.
     match = re.fullmatch(
@@ -349,8 +394,27 @@ def _peer_signature_error_gaps(value: str, peer: str, context: TextLogContext) -
 
 def _subscription_prefix(value: str, context: TextLogContext) -> bool:
     collection = _field(context, "seaweed_collection")
-    return value in {"", "/", "/buckets"} or (
+    return value in {"", "/", "/buckets", "/etc/"} or (
         collection is not None and "/" not in collection and value == "/buckets/" + collection
+    )
+
+
+def _object_keys(context: TextLogContext) -> tuple[str, ...]:
+    keys = getattr(context, "seaweed_object_keys", ())
+    return keys if type(keys) is tuple and len(keys) <= 65536 else ()
+
+
+def _cleanup_path(folder: str, trigger: str, context: TextLogContext) -> bool:
+    bucket = _field(context, "seaweed_collection")
+    if not bucket or "/" in bucket:
+        return False
+    prefix = "/buckets/" + bucket + "/"
+    return any(
+        isinstance(key, str)
+        and (prefix + key).startswith(folder + "/")
+        and folder.startswith(prefix)
+        and trigger == key.rsplit("/", 1)[-1]
+        for key in _object_keys(context)
     )
 
 
@@ -383,6 +447,37 @@ def _seaweed(text: str, context: TextLogContext) -> tuple[str, set[str]]:
         return "seaweedfs.http_closed", set()
     if severity != "I":
         return "seaweedfs.text", {"seaweed_text_level_or_template_unreviewed"}
+    if site == ("master_client.go", 24) and re.fullmatch(
+        r"the cluster has [0-9]{1,10} filers?", body
+    ):
+        return "seaweedfs.cluster_filer_count", set()
+    if site == ("lock_client.go", 227):
+        value = re.fullmatch(r"Lost lock s3\.leader: (.+)", body)
+        if value:
+            return "seaweedfs.s3_metrics_lock_closed", _error_gaps(value[1], context)
+    if site == ("s3api_object_handlers_delete.go", 209):
+        value = re.fullmatch(r"DeleteObjectHandler (\S+) (\S+)", body)
+        if value:
+            gaps = set()
+            if value[1] != _field(context, "seaweed_collection"):
+                gaps.add("seaweed_collection_not_native_bound")
+            if value[2] not in _object_keys(context):
+                gaps.add("seaweed_object_key_not_native_bound")
+            return "seaweedfs.object_delete", gaps
+    if site == ("empty_folder_cleaner.go", 564):
+        value = re.fullmatch(
+            r"EmptyFolderCleaner: deleting empty folder (\S+) \(triggered by (\S+)\)", body
+        )
+        if value:
+            return "seaweedfs.empty_folder_delete", set() if _cleanup_path(
+                value[1], value[2], context
+            ) else {"seaweed_cleanup_path_not_native_bound"}
+    if site == ("metrics.go", 1243):
+        value = re.fullmatch(r"delete inactive bucket metrics, (\S+): [0-9]{1,10}", body)
+        if value:
+            return "seaweedfs.inactive_bucket_metrics", set() if value[1] == _field(
+                context, "seaweed_collection"
+            ) else {"seaweed_collection_not_native_bound"}
     if site == ("topology.go", 569):
         value = _VOLUME.fullmatch(body)
         if value:
@@ -482,6 +577,13 @@ def _seaweed(text: str, context: TextLogContext) -> tuple[str, set[str]]:
         value = re.fullmatch(r"retry followMetaUpdates: err: (.+)", body)
         if value:
             return "seaweedfs.metadata_retry_closed", _error_gaps(value[1], context)
+        value = re.fullmatch(
+            r"retry followIamChanges: err: subscribing filer meta change: "
+            r"(?:all filers failed, last error: subscribe: )?(.+)",
+            body,
+        )
+        if value:
+            return "seaweedfs.iam_subscription_closed", _error_gaps(value[1], context)
         return "seaweedfs.metadata_retry_closed", {
             "seaweed_retry_name_and_error_template_unreviewed"
         }
@@ -498,6 +600,9 @@ def inspect_text_line(service: str, text: str, context: TextLogContext) -> tuple
         value = _PG.fullmatch(text)
         if value and _date(value[1], "%Y-%m-%d %H:%M:%S.%f UTC"):
             return "postgres.shutdown_complete", set()
+        value = _PG_ADMIN_STOP.fullmatch(text)
+        if value and _date(value[1], "%Y-%m-%d %H:%M:%S.%f UTC"):
+            return "postgres.admin_connection_stop", set()
         return "postgres.text", {"postgres_text_template_unreviewed"}
     if service == "keycloak":
         return _keycloak(text)
