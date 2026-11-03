@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 from uuid import UUID, uuid4
@@ -9,7 +10,7 @@ from uuid import UUID, uuid4
 import pytest
 from gridcrew_application import evaluation_privacy_operations_replay as replay
 from gridcrew_application.evaluation_privacy_sealed_sources import SealedNativeEvent
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from tests.test_m3_privacy_witness_chain import witness_fixture
 
@@ -179,3 +180,64 @@ async def test_reused_operation_ledger_still_requires_current_private_evidence_r
             environment="test",
             ledger=ledger,
         )
+
+
+async def test_frozen_original_authorization_retains_json_condition_arrays(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from gridcrew_application.authorization_capture import observe_authorizations
+    from gridcrew_application.policy import policy_checksum
+
+    x, binding, _, _, supplement, _, _ = await witness_fixture()
+    original_load = x.iam.load
+
+    async def conditional(**values: Any) -> Any:
+        snapshot = await original_load(**values)
+        if snapshot is None:
+            return None
+        conditions = {"actor_type": [x.f.subject.actor_type.value]}
+        grants = tuple(
+            replace(
+                grant,
+                conditions=conditions,
+                checksum=policy_checksum(
+                    effect=grant.effect,
+                    actions=grant.actions,
+                    conditions=conditions,
+                ),
+            )
+            for grant in snapshot.grants
+        )
+        return replace(snapshot, grants=grants)
+
+    monkeypatch.setattr(x.iam, "load", conditional)
+    reference = supplement.sources.host.archives[0]
+    with observe_authorizations() as observed:
+        await x.artifacts.get_evidence(x.f.subject, reference.reference.upload_evidence_id)
+    envelope = observed.envelope()
+    assert envelope is not None
+    document = envelope.model_dump(mode="json")
+    with pytest.raises(ValidationError):
+        replay.ModelAuthorizationEnvelope.model_validate(replay._freeze(document))
+    assert replay._envelope(replay._freeze(document)) == envelope
+    raw = envelope.model_dump_json().encode()
+    event = SealedNativeEvent(
+        "activity_authorization",
+        "business",
+        {"authorization_checksum": hashlib.sha256(raw).hexdigest()},
+        raw,
+        uuid4(),
+        uuid4(),
+        1,
+        (reference,),
+    )
+    snapshot = SimpleNamespace(binding=binding.runtime)
+    ledger = replay.build_operation_ledger(
+        (event,),
+        snapshot,
+        binding.runtime,
+        frozenset({binding.task_id}),
+        "test",
+    )
+    assert ledger.auths[hashlib.sha256(raw).hexdigest()] == raw
+    assert replay._envelope(next(iter(ledger.auths.values()))) == envelope

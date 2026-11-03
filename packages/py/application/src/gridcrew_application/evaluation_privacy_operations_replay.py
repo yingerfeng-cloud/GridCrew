@@ -43,7 +43,19 @@ def _uuid(value: Any) -> UUID | None:
 
 
 def _envelope(value: Any) -> ModelAuthorizationEnvelope | None:
-    return ModelAuthorizationEnvelope.model_validate(value) if value is not None else None
+    if value is None:
+        return None
+    if isinstance(value, bytes):
+        return ModelAuthorizationEnvelope.model_validate_json(value)
+    return ModelAuthorizationEnvelope.model_validate(_thaw(value))
+
+
+def _thaw(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {key: _thaw(child) for key, child in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_thaw(child) for child in value]
+    return value
 
 
 def _freeze(value: Any) -> Any:
@@ -168,7 +180,7 @@ class OperationLedger:
     sdk_ends: Mapping[UUID, Any]
     fences: Mapping[UUID, Mapping[str, Any]]
     streams: Mapping[UUID, tuple[Any, ...]]
-    auths: Mapping[str, ModelAuthorizationEnvelope]
+    auths: Mapping[str, bytes]
     physical: Mapping[str, frozenset[str]]
     inventory_refs: tuple[Any, ...]
     closing_objects: Mapping[str, Any]
@@ -198,7 +210,7 @@ def build_operation_ledger(
     sdk_ends: dict[UUID, Any] = {}
     fences: dict[UUID, dict[str, Any]] = {}
     streams: dict[UUID, list[Any]] = {}
-    auths: dict[str, ModelAuthorizationEnvelope] = {}
+    auths: dict[str, bytes] = {}
     inventories: dict[str, list[Any]] = {"opening": [], "closing": []}
     for event in events:
         kind = event.kind
@@ -220,7 +232,8 @@ def build_operation_ledger(
             if _digest(event.raw) != digest:
                 violations.add("native_activity_authorization_bytes_differ")
             else:
-                auths[digest] = ModelAuthorizationEnvelope.model_validate_json(event.raw)
+                ModelAuthorizationEnvelope.model_validate_json(event.raw)
+                auths[digest] = event.raw
         if kind in {"m1_operation_start", "m1_operation_end"}:
             identity = _uuid(p.get("operation_id"))
             if identity is None:
@@ -550,7 +563,7 @@ async def compile_operation_windows(
         envelope = (
             original.original_authorization
             if original
-            else auths.get(str(p.get("activity_authorization_checksum")))
+            else _envelope(auths.get(str(p.get("activity_authorization_checksum"))))
         )
         if operation in {"get_object", "head_object"}:
             read_raw = b""
