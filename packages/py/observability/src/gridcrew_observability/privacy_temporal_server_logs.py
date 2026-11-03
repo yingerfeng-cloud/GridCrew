@@ -25,6 +25,8 @@ class TemporalServerContext(Protocol):
 
 
 PUBLIC_SOURCES = (
+    "https://github.com/temporalio/sdk-python/tree/1.30.0/temporalio/bridge",
+    "https://github.com/temporalio/sdk-rust/blob/9f83b7e307dc032b31ff3bd3811ef3438106f77a/crates/sdk-core/src/lib.rs",
     "https://github.com/temporalio/sdk-go/blob/v1.41.1/internal/internal_utils.go#L151",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/primitives/task_queues.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/worker/scanner/workflow.go",
@@ -172,6 +174,14 @@ def _native_queue(value: object, context: TemporalServerContext, namespace: obje
         else frozenset(context.temporal_task_queues)
     ) | {"temporal-sys-per-ns-tq"}
     if value in queues:
+        return True
+    # The locked Python bridge's Core generates <actual-client>-<UUIDv4.simple()>.
+    # The complete client identity must come from this window's native process
+    # roster and SDK connect observation; a matching log prefix supplies nothing.
+    if namespace == context.temporal_namespace and any(
+        re.fullmatch(re.escape(identity) + r"-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}", value)
+        for identity in getattr(context, "native_temporal_client_identities", ())
+    ):
         return True
     # sdk-go1.41.1 internal_utils.go:151 binds a generated sticky UUID to the
     # native container hostname. It is not an arbitrary business queue name.

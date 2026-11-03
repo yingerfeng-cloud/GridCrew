@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import ipaddress
 import json
+import re
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, cast
 
@@ -65,6 +66,23 @@ def _native_semantic_context(
     inventory = _json(files["inventory-before.json"])
     endpoints = inventory["networks"][proof["network_id"]]["containers"]
     result: dict[str, Any] = {}
+    clients = [meta for kind, meta, _raw in records if kind == "runtime_native_client"]
+    if clients:
+        openings = [meta for kind, meta, _raw in records if kind == "sealed_runtime_opening"]
+        _need(source_context is not None and len(openings) == 1)
+        assert source_context is not None
+        processes = {
+            (item["identity"]["pid"], item["identity"]["uid"]) for item in openings[0]["processes"]
+        }
+        _need(1 <= len(clients) <= 32)
+        identities = set()
+        for client in clients:
+            _need(client["namespace"] == source_context["namespace"])
+            _need((client["process_pid"], client["process_uid"]) in processes)
+            identity = client["identity"]
+            _need(type(identity) is str and re.fullmatch(r"[A-Za-z0-9._:@-]{1,512}", identity))
+            identities.add(identity)
+        result["native_temporal_client_identities"] = tuple(sorted(identities))
     temporal_addresses: list[str] = []
     for service in ("temporal", "seaweedfs"):
         native = endpoints[proof["containers"][service]["id"]]

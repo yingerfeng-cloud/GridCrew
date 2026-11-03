@@ -81,6 +81,7 @@ class InfrastructureLogContext:
     container_started_at: str
     temporal_namespace: str | None = None
     temporal_task_queues: tuple[str, ...] = ()
+    native_temporal_client_identities: tuple[str, ...] = ()
     native_endpoint_addresses: tuple[str, ...] = ()
     seaweed_collection: str | None = None
     seaweed_master_address: str | None = None

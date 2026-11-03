@@ -11,7 +11,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
-from unittest.mock import AsyncMock, MagicMock, Mock
+from unittest.mock import AsyncMock, MagicMock, Mock, call
 from uuid import UUID, uuid4
 
 import pytest
@@ -263,9 +263,11 @@ async def test_agent_starts_only_after_both_receipts_and_never_reloads_or_retrie
     monkeypatch.setattr(calibration_bindings, "private_store", AsyncMock(return_value=(Mock(), {})))
     monkeypatch.setattr(calibration_bindings, "authorization", lambda _: Mock())
     connections: list[Any] = []
+    capture = Mock()
+    monkeypatch.setattr(runner, "installed_m1_capture", lambda: capture)
 
     async def connect(*a: Any, **kw: Any) -> Any:
-        client = SimpleNamespace(identity=kw["identity"])
+        client = SimpleNamespace(identity=kw["identity"], namespace=kw["namespace"])
         connections.append(client)
         return client
 
@@ -304,6 +306,9 @@ async def test_agent_starts_only_after_both_receipts_and_never_reloads_or_retrie
         assert len(sequence) == len(connections) == 1
         worker.assert_not_awaited()
     engine.dispose.assert_awaited_once()
+    assert capture.runtime_client_identity.call_args_list == [
+        call(client.identity, client.namespace) for client in connections
+    ]
     with pytest.raises(ValueError, match="read_original_attempt_only"):
         await runner.run_agent(runtime_pack)
     loader.assert_awaited_once()

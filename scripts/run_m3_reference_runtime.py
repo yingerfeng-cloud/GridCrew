@@ -23,6 +23,7 @@ from uuid import UUID, uuid4
 
 import uvicorn
 from gridcrew_api.reference_app import prepared_reference_app
+from gridcrew_application.evaluation_privacy_operations import installed_m1_capture
 from gridcrew_config.model_calibration import CalibrationSwitch
 from gridcrew_contracts.model_calibration import (
     CALIBRATION_QUEUE,
@@ -335,6 +336,9 @@ async def run_agent(
                     identity="gridcrew-m3-calibration:" + plan.run_id.hex,
                     data_converter=DATA_CONVERTER,
                 )
+                capture = installed_m1_capture()
+                if capture is not None:
+                    capture.runtime_client_identity(client.identity, client.namespace)
                 await require_diagnostic_queue_available(client, finished)
                 runtime = calibration_runtime(
                     client=client,
