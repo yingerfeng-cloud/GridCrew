@@ -6,10 +6,13 @@ expected-member list, uploaded claim, or mutable live process is accepted.
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import json
-from collections.abc import Mapping
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
+from contextlib import asynccontextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any, Never, cast
 from uuid import UUID
@@ -38,13 +41,14 @@ from gridcrew_contracts.json_values import decode_json
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import Field
 
-from gridcrew_application import AuthorizationSubject, InvalidMutation
+from gridcrew_application import AuthorizationDenied, AuthorizationSubject, InvalidMutation
 from gridcrew_application.evaluation_privacy_sources import compile_run_privacy_plan
 from gridcrew_application.evaluation_privacy_witness import (
     ProtectedPrivacyArchiveReader,
     ProtectedPrivacyIndexReader,
 )
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
+from gridcrew_application.policy import AuthorizationSnapshot
 
 # RuntimeEventPage -> events -> event -> payload consumes three M1 JSON levels.
 _NATIVE_METADATA_MAX_DEPTH = 21
@@ -382,11 +386,110 @@ def reassemble_native_events(snapshot: SealedRuntimeSnapshot) -> tuple[SealedNat
     return tuple(result)
 
 
+@dataclass(slots=True)
+class _RuntimeCohort:
+    subject: AuthorizationSubject
+    record: EvaluationRunReadRecord
+    owner: asyncio.Task[Any] | None
+    snapshot: SealedRuntimeSnapshot | None
+    guard: Callable[[], Awaitable[None]]
+    projections: dict[str, Any]
+
+    def require_owner(self, subject: AuthorizationSubject, record: EvaluationRunReadRecord) -> None:
+        if (
+            self.subject != subject
+            or self.record != record
+            or self.owner is not asyncio.current_task()
+        ):
+            raise InvalidMutation("Sealed cohort belongs to another reader, Run or task")
+
+
 class SealedRuntimeSourceReader:
     def __init__(
         self, index: ProtectedPrivacyIndexReader, archives: ProtectedPrivacyArchiveReader
     ) -> None:
         self._index, self._archives = index, archives
+        self._cohort: ContextVar[_RuntimeCohort | None] = ContextVar(
+            "sealed_runtime_judgment_cohort", default=None
+        )
+
+    @asynccontextmanager
+    async def cohort(
+        self,
+        subject: AuthorizationSubject,
+        record: EvaluationRunReadRecord,
+        permissions: Callable[[], Awaitable[AuthorizationSnapshot]],
+    ) -> AsyncIterator[None]:
+        """One internal Run judgment, bracketed by complete original rereads.
+
+        No result escapes this context before the final source/IAM fence. Bytes
+        already read under that exact authority may be reused inside the serial
+        cohort; current IAM is checked on each reuse. Standalone case/API reads
+        keep the ordinary complete reread and never see another request's data.
+        """
+        if self._cohort.get() is not None:
+            raise InvalidMutation("Nested sealed runtime cohorts are not allowed")
+        authority = await permissions()
+
+        async def guard() -> None:
+            if await permissions() != authority:
+                raise AuthorizationDenied("Current IAM changed during source materialization")
+
+        with self._archives.cohort_archives(subject, guard) as archives:
+            snapshot = await self.read_run(subject, record)
+            checksum = snapshot.source_checksum
+            frame = _RuntimeCohort(subject, record, asyncio.current_task(), snapshot, guard, {})
+            del snapshot
+            token = self._cohort.set(frame)
+            archives.reuse = True
+            try:
+                yield
+            finally:
+                self._cohort.reset(token)
+                archives.reuse = False
+                archives.values.clear()
+                frame.snapshot = None
+                frame.projections.clear()
+            # Do not retain the first large graph while reconstructing the last.
+            await guard()
+            final = await self.read_run(subject, record)
+            if final.source_checksum != checksum:
+                raise InvalidMutation("Sealed sources changed during the complete Run judgment")
+            await guard()
+
+    def _projection(
+        self, snapshot: SealedRuntimeSnapshot, key: str, compute: Callable[[], Any]
+    ) -> Any:
+        frame = self._cohort.get()
+        if frame is None:
+            return compute()
+        frame.require_owner(frame.subject, frame.record)
+        if frame.snapshot is not snapshot:
+            raise InvalidMutation("Derived runtime source belongs to another sealed window")
+        if key not in frame.projections:
+            frame.projections[key] = compute()
+        return frame.projections[key]
+
+    def native_events(self, snapshot: SealedRuntimeSnapshot) -> tuple[SealedNativeEvent, ...]:
+        return cast(
+            tuple[SealedNativeEvent, ...],
+            self._projection(snapshot, "native-events", lambda: reassemble_native_events(snapshot)),
+        )
+
+    def decoded_host(self, snapshot: SealedRuntimeSnapshot, decoder: Any) -> Any:
+        def decode() -> Any:
+            tuples = []
+            for event in self.native_events(snapshot):
+                payload = dict(event.payload)
+                if event.kind in {"process_run_stdout", "process_run_stderr"}:
+                    payload.update(
+                        epoch_id=str(event.epoch_id),
+                        producer_instance_id=str(event.producer_instance_id),
+                    )
+                tuples.append((event.kind, payload, event.raw))
+            return decoder(tuple(tuples))
+
+        return self._projection(snapshot, f"host-decoder-{id(decoder)}", decode)
 
     async def _read(
         self, subject: AuthorizationSubject, record: EvaluationRunReadRecord
@@ -469,6 +572,12 @@ class SealedRuntimeSourceReader:
     async def read_run(
         self, subject: AuthorizationSubject, record: EvaluationRunReadRecord
     ) -> SealedRuntimeSnapshot:
+        frame = self._cohort.get()
+        if frame is not None:
+            frame.require_owner(subject, record)
+            await frame.guard()
+            assert frame.snapshot is not None
+            return frame.snapshot
         # Retain the exact canonical digest rather than two simultaneous copies
         # of a large window. _read validates every source and original chain on
         # each pass; the digest includes every event, archive and authority byte.
@@ -1135,7 +1244,7 @@ class SealedPrivacySupplementReader:
         }:
             raise InvalidMutation("Runtime member sources belong to another original native Task")
         snapshot = await self._sealed.read_run(subject, record)
-        events = reassemble_native_events(snapshot)
+        events = self._sealed.native_events(snapshot)
         opening = next(event.payload for event in events if event.kind == "sealed_runtime_opening")
         roster = {
             (UUID(item["producer_instance_id"]), UUID(item["epoch_id"])): item
@@ -1162,16 +1271,7 @@ class SealedPrivacySupplementReader:
             ):
                 raise InvalidMutation("Original connected SDK identity is unavailable")
             clients.append((namespace, identity, item["role"], payload_checksum(dict(payload))))
-        tuples = []
-        for event in events:
-            payload = dict(event.payload)
-            if event.kind in {"process_run_stdout", "process_run_stderr"}:
-                payload.update(
-                    epoch_id=str(event.epoch_id),
-                    producer_instance_id=str(event.producer_instance_id),
-                )
-            tuples.append((event.kind, payload, event.raw))
-        report = self._host_decoder(tuple(tuples))
+        report = self._sealed.decoded_host(snapshot, self._host_decoder)
         exported = (
             [item for item in report.identities if item.get("family") == "published_traceparent"]
             if not report.violations and not report.unavailable_codes
@@ -1255,17 +1355,8 @@ class SealedPrivacySupplementReader:
         if privacy_case_binding(record, native, contents) != binding:
             raise InvalidMutation("Sealed privacy belongs to another original content/native case")
         snapshot = await self._sealed.read_run(subject, record)
-        events = reassemble_native_events(snapshot)
-        tuples = []
-        for event in events:
-            payload = dict(event.payload)
-            if event.kind in {"process_run_stdout", "process_run_stderr"}:
-                payload.update(
-                    epoch_id=str(event.epoch_id),
-                    producer_instance_id=str(event.producer_instance_id),
-                )
-            tuples.append((event.kind, payload, event.raw))
-        report = self._host_decoder(tuple(tuples))
+        events = self._sealed.native_events(snapshot)
+        report = self._sealed.decoded_host(snapshot, self._host_decoder)
         host_violations = set(report.violations)
         host_gaps = set(report.unavailable_codes)
         from gridcrew_contracts.model_authorizations import ModelAuthorizationEnvelope

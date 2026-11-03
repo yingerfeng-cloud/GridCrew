@@ -40,8 +40,11 @@ from gridcrew_observability.privacy_native_http import replay_native_http
 from gridcrew_observability.privacy_public_health import response_proof
 
 NativeRecord = tuple[str, Mapping[str, Any], bytes]
-MAX_RECORDS = 65536
-MAX_BYTES = 536870912
+# Match the complete native-window record profile. These are total source
+# bounds, independently enforced before replay; individual carrier bounds below
+# remain unchanged. Real multi-Task windows exceed the former small-run limit.
+MAX_RECORDS = 1048576
+MAX_BYTES = 4 * 1024 * 1024 * 1024
 
 
 def _sha(raw: bytes) -> str:

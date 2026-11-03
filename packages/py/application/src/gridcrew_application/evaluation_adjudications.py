@@ -6,6 +6,8 @@ scores, settles budgets, publishes an employee or grants a release qualification
 
 import asyncio
 import json
+from collections.abc import Awaitable, Callable
+from contextlib import AbstractAsyncContextManager, nullcontext
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
 from typing import Protocol
@@ -284,6 +286,15 @@ class EvaluationAdjudicationService:
         privacy: EvaluationPrivacyWitnessService | None = None,
         current_rules: EvaluationRuleReader,
         allow_usage_based: bool = False,
+        source_session: Callable[
+            [
+                AuthorizationSubject,
+                EvaluationRunReadRecord,
+                Callable[[], Awaitable[AuthorizationSnapshot]],
+            ],
+            AbstractAsyncContextManager[None],
+        ]
+        | None = None,
     ) -> None:
         self._native, self._contents, self._costs = native, contents, costs
         self._journals, self._authorization = journals, authorization
@@ -298,6 +309,7 @@ class EvaluationAdjudicationService:
             )
         self._current_rules = current_rules
         self._allow_usage_based = allow_usage_based
+        self._source_session = source_session
 
     async def _opening(
         self,
@@ -645,18 +657,24 @@ class EvaluationAdjudicationService:
                 await self._opening(subject, record)
                 rules = self._rules(record)
                 journal = await self._journals.reconcile(subject, run_id, collection_id)
-                cases = await self._cohort(subject, record, journal, rules)
-                result = aggregate_case_judgments(
-                    record,
-                    tuple(v[0] for v in cases),
-                    tuple(v[1] for v in cases),
-                    allow_usage_based=self._allow_usage_based,
+                session = (
+                    self._source_session(subject, record, lambda: self._permissions(subject))
+                    if self._source_session is not None
+                    else nullcontext()
                 )
-                if await self._cohort(subject, record, journal, rules) != cases:
-                    raise InvalidMutation("Original case sources changed during full judgment")
-                if await self._journals.reconcile(subject, run_id, collection_id) != journal:
-                    raise InvalidMutation("Original journal changed during full judgment")
-                await self._fence(subject, run_id, record, permissions)
+                async with session:
+                    cases = await self._cohort(subject, record, journal, rules)
+                    result = aggregate_case_judgments(
+                        record,
+                        tuple(v[0] for v in cases),
+                        tuple(v[1] for v in cases),
+                        allow_usage_based=self._allow_usage_based,
+                    )
+                    if await self._cohort(subject, record, journal, rules) != cases:
+                        raise InvalidMutation("Original case sources changed during full judgment")
+                    if await self._journals.reconcile(subject, run_id, collection_id) != journal:
+                        raise InvalidMutation("Original journal changed during full judgment")
+                    await self._fence(subject, run_id, record, permissions)
                 return result
         except TimeoutError:
             raise InvalidMutation("Run judgment exceeded its complete cohort time bound") from None

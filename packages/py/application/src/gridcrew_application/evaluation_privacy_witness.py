@@ -5,9 +5,11 @@ replays their native operation authorizations and reads every M1 archive under
 this reader's current permissions twice. An inventory is never a live proof.
 """
 
+import asyncio
 import hashlib
-from collections.abc import Callable
-from contextlib import AbstractContextManager, nullcontext
+from collections.abc import Awaitable, Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager, nullcontext
+from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import Any, Protocol
 from uuid import UUID
@@ -223,6 +225,19 @@ def _replay(
     return violations, gaps
 
 
+@dataclass(slots=True)
+class _CohortArchives:
+    subject: AuthorizationSubject
+    owner: asyncio.Task[Any] | None
+    guard: Callable[[], Awaitable[None]]
+    values: dict[str, _ReadArchive]
+    reuse: bool = False
+
+    def require_owner(self, subject: AuthorizationSubject) -> None:
+        if self.subject != subject or self.owner is not asyncio.current_task():
+            raise InvalidMutation("Privacy materialization belongs to another reader or task")
+
+
 class ProtectedPrivacyArchiveReader:
     """Current artifact/evidence reads, exact scope, immutable bytes, post-I/O fences."""
 
@@ -234,6 +249,29 @@ class ProtectedPrivacyArchiveReader:
     ) -> None:
         self._artifacts = artifacts
         self._proof_scope = proof_scope
+        self._cohort: ContextVar[_CohortArchives | None] = ContextVar(
+            "protected_privacy_cohort_archives", default=None
+        )
+
+    @contextmanager
+    def cohort_archives(
+        self, subject: AuthorizationSubject, guard: Callable[[], Awaitable[None]]
+    ) -> Iterator["_CohortArchives"]:
+        """Internal, single-task materialization; never shared between requests.
+
+        Capture original reads first. The sealed reader enables reuse only after
+        the complete two-pass read succeeds, and disables it for the final full
+        reread. Unknown references always use the ordinary protected reader.
+        """
+        if self._cohort.get() is not None:
+            raise InvalidMutation("Nested privacy source materialization is not allowed")
+        frame = _CohortArchives(subject, asyncio.current_task(), guard, {})
+        token = self._cohort.set(frame)
+        try:
+            yield frame
+        finally:
+            frame.values.clear()
+            self._cohort.reset(token)
 
     async def read(
         self, subject: AuthorizationSubject, ref: RuntimeArchiveReference
@@ -241,7 +279,45 @@ class ProtectedPrivacyArchiveReader:
         # Only the closed-business proof-worker server factory supplies this
         # scope. It never changes permissions or accepts an HTTP purpose field.
         with self._proof_scope() if self._proof_scope is not None else nullcontext():
-            return await self._read(subject, ref)
+            frame = self._cohort.get()
+            if frame is not None:
+                frame.require_owner(subject)
+                key = payload_checksum(ref.model_dump(mode="json"))
+                if frame.reuse and key in frame.values:
+                    await frame.guard()
+                    return frame.values[key]
+            result = await self._read(subject, ref)
+            if frame is not None and not frame.reuse:
+                if len(frame.values) >= 8192 and key not in frame.values:
+                    raise InvalidMutation(
+                        "Privacy source materialization exceeds its archive bound"
+                    )
+                frame.values[key] = result
+            return result
+
+    async def read_many(
+        self, subject: AuthorizationSubject, references: tuple[RuntimeArchiveReference, ...]
+    ) -> tuple[_ReadArchive, ...]:
+        """One complete internal archive read, with current IAM on both sides.
+
+        Cached bytes have already passed the enclosing Run's full protected read.
+        Missing references still execute ordinary M1 reads. Standalone callers
+        retain those reads for every reference. No result leaves the enclosing
+        judgment before its final complete original-source reread.
+        """
+        frame = self._cohort.get()
+        if frame is None or not frame.reuse:
+            return tuple([await self.read(subject, ref) for ref in references])
+        frame.require_owner(subject)
+        await frame.guard()
+        result = []
+        for ref in references:
+            key = payload_checksum(ref.model_dump(mode="json"))
+            result.append(
+                frame.values[key] if key in frame.values else await self.read(subject, ref)
+            )
+        await frame.guard()
+        return tuple(result)
 
     async def _read(
         self, subject: AuthorizationSubject, ref: RuntimeArchiveReference
@@ -568,8 +644,8 @@ class EvaluationPrivacyWitnessService:
         ordered = tuple(refs[k] for k in sorted(refs, key=lambda key: tuple(map(str, key))))
         if not ordered:
             raise InvalidMutation("Whole-case privacy requires actual original archives")
-        first = tuple([await self._archives.read(subject, ref) for ref in ordered])
-        second = tuple([await self._archives.read(subject, ref) for ref in ordered])
+        first = await self._archives.read_many(subject, ordered)
+        second = await self._archives.read_many(subject, ordered)
         if first != second or await self._sources.read(subject, binding) != sources:
             raise InvalidMutation(
                 "Privacy originals/current authorizations changed during complete reread"

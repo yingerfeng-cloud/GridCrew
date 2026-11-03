@@ -106,6 +106,7 @@ def _evaluation_adjudications(
         if usage_based
         else pinned_evaluation_rules,
         allow_usage_based=usage_based,
+        source_session=_sealed.cohort,
     )
 
 

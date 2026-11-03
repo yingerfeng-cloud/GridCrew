@@ -1,17 +1,45 @@
 """Actual original Run/IAM/native reader orchestration with explicit source envelopes."""
 
 import asyncio
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import pytest
 from gridcrew_application import AuthorizationDenied, AuthorizationSubject, InvalidMutation
 from gridcrew_application.evaluation_adjudications import aggregate_case_judgments
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
+from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
+from gridcrew_application.policy import AuthorizationSnapshot
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
 from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
 from gridcrew_persistence.models import AuditEvent, OutboxEvent, TemporalDispatchRecord
 
 from tests.fixtures.m3_evaluation_adjudications import JudgmentFixture
+
+
+async def test_Run_result_cannot_escape_the_final_materialized_source_fence(
+    tmp_path: Path,
+) -> None:
+    x = await JudgmentFixture.create(tmp_path)
+    entered = []
+
+    @asynccontextmanager
+    async def changed_source(
+        subject: AuthorizationSubject,
+        record: EvaluationRunReadRecord,
+        permissions: Callable[[], Awaitable[AuthorizationSnapshot]],
+    ) -> AsyncIterator[None]:
+        assert subject == x.f.subject and record.snapshot.run_id == x.f.identity
+        assert await permissions() is not None
+        entered.append(True)
+        yield
+        raise InvalidMutation("Source changed at final complete materialization fence")
+
+    x.service._source_session = changed_source
+    with pytest.raises(InvalidMutation, match="final complete"):
+        await x.service.read_run(x.f.subject, x.f.identity, x.journal.closing.collection_id)
+    assert entered == [True] and x.content_reads == x.cost_reads == 360
 
 
 class PreparationPort:

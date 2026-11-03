@@ -1,0 +1,168 @@
+"""Bounded whole-Run reads using actual archive/IAM/codec code and memory I/O.
+
+No fixture here is a claim about live native process closure or M3 acceptance.
+"""
+
+import asyncio
+from dataclasses import replace
+from typing import Any
+from uuid import uuid4
+
+import pytest
+from gridcrew_application import AuthorizationDenied, AuthorizationService, InvalidMutation
+from gridcrew_application.evaluation_privacy_sealed_sources import SealedRuntimeSourceReader
+from gridcrew_application.evaluation_privacy_witness import ProtectedPrivacyArchiveReader
+
+from tests.test_m3_privacy_sealed_sources import encode, prepare, reader
+
+
+async def setup() -> Any:
+    x = await prepare()
+    token = await encode(x)
+    existing, _ = await reader(x, token)
+    x.source = SealedRuntimeSourceReader(
+        existing._index, ProtectedPrivacyArchiveReader(x.artifacts)
+    )
+    authorization = AuthorizationService(x.iam, x.iam)
+
+    async def permissions() -> Any:
+        subject = x.x.f.subject
+        value = await authorization.load_trusted_snapshot(
+            principal_id=subject.principal_id,
+            actor_type=subject.actor_type,
+            authentication_method=subject.authentication_method,
+            tenant_id=subject.tenant_id,
+            source_fingerprint=subject.source_fingerprint,
+            correlation_id=subject.correlation_id,
+            trace_id=subject.trace_id,
+        )
+        if value is None:
+            raise AuthorizationDenied("Actual test IAM reader disabled")
+        return value
+
+    x.permissions = permissions
+    return x
+
+
+async def test_1080_case_window_reads_use_four_complete_source_passes() -> None:
+    x = await setup()
+    before = len(x.blobs.reads)
+    async with x.source.cohort(x.x.f.subject, x.record, x.permissions):
+        snapshot = await x.source.read_run(x.x.f.subject, x.record)
+        initial = len(x.blobs.reads)
+        count = len(snapshot.archives)
+        ref = snapshot.archives[0]
+        first = await x.source._archives.read(x.x.f.subject, ref)
+        for _ in range(1080):
+            assert await x.source.read_run(x.x.f.subject, x.record) is snapshot
+            assert await x.source._archives.read(x.x.f.subject, ref) is first
+        assert len(x.blobs.reads) == initial
+    assert len(x.blobs.reads) - before == 4 * count
+    assert x.iam.loads > 1080  # Each reuse still consults the current real IAM port.
+    await x.source.read_run(x.x.f.subject, x.record)
+    assert len(x.blobs.reads) - before == 6 * count
+
+
+@pytest.mark.parametrize("action", ["artifact:download", "evidence:read"])
+async def test_current_revocation_rejects_before_cached_source_or_bytes(action: str) -> None:
+    x = await setup()
+    with pytest.raises(AuthorizationDenied):
+        async with x.source.cohort(x.x.f.subject, x.record, x.permissions):
+            snapshot = await x.source.read_run(x.x.f.subject, x.record)
+            before = len(x.blobs.reads)
+            x.iam.denied.add(action)
+            await x.source._archives.read(x.x.f.subject, snapshot.archives[0])
+    assert len(x.blobs.reads) == before
+    assert x.source._cohort.get() is None and x.source._archives._cohort.get() is None
+
+
+async def test_source_metadata_change_is_rejected_by_final_complete_reread() -> None:
+    x = await setup()
+    with pytest.raises(InvalidMutation, match="M1 scope"):
+        async with x.source.cohort(x.x.f.subject, x.record, x.permissions):
+            snapshot = await x.source.read_run(x.x.f.subject, x.record)
+            identity = snapshot.archives[0].reference.artifact.artifact_id
+            x.store.artifacts[identity] = replace(x.store.artifacts[identity], status="archived")
+    assert x.source._cohort.get() is None and x.source._archives._cohort.get() is None
+
+
+async def test_iam_change_after_last_case_prevents_result_escape() -> None:
+    x = await setup()
+    with pytest.raises(AuthorizationDenied):
+        async with x.source.cohort(x.x.f.subject, x.record, x.permissions):
+            await x.source.read_run(x.x.f.subject, x.record)
+            x.iam.denied.add("artifact:download")
+
+
+@pytest.mark.parametrize("change", ["reader", "Run", "child_task"])
+async def test_materialized_sources_cannot_cross_reader_Run_or_coroutine(change: str) -> None:
+    x = await setup()
+    async with x.source.cohort(x.x.f.subject, x.record, x.permissions):
+        with pytest.raises(InvalidMutation, match="another"):
+            if change == "reader":
+                await x.source.read_run(replace(x.x.f.subject, principal_id=uuid4()), x.record)
+            elif change == "Run":
+                await x.source.read_run(
+                    x.x.f.subject,
+                    replace(
+                        x.record,
+                        snapshot=x.record.snapshot.model_copy(update={"run_id": uuid4()}),
+                    ),
+                )
+            else:
+                await asyncio.create_task(x.source.read_run(x.x.f.subject, x.record))
+
+
+async def test_cancellation_drops_window_and_does_not_trigger_another_full_scan() -> None:
+    x = await setup()
+    before = len(x.blobs.reads)
+    with pytest.raises(asyncio.CancelledError):
+        async with x.source.cohort(x.x.f.subject, x.record, x.permissions):
+            snapshot = await x.source.read_run(x.x.f.subject, x.record)
+            count = len(snapshot.archives)
+            raise asyncio.CancelledError
+    assert len(x.blobs.reads) - before == 2 * count
+    assert x.source._cohort.get() is None and x.source._archives._cohort.get() is None
+
+
+async def test_nested_cohort_is_rejected_and_outer_remains_valid() -> None:
+    x = await setup()
+    async with x.source.cohort(x.x.f.subject, x.record, x.permissions):
+        with pytest.raises(InvalidMutation, match="Nested"):
+            async with x.source.cohort(x.x.f.subject, x.record, x.permissions):
+                pytest.fail("nested source session must never enter")
+        await x.source.read_run(x.x.f.subject, x.record)
+
+
+async def test_reassembly_and_host_decoder_are_computed_once_in_this_cohort() -> None:
+    x = await setup()
+    calls = []
+
+    def decode(events: Any) -> Any:
+        calls.append(events)
+        return tuple((kind, len(raw)) for kind, _, raw in events)
+
+    async with x.source.cohort(x.x.f.subject, x.record, x.permissions):
+        snapshot = await x.source.read_run(x.x.f.subject, x.record)
+        result = x.source.decoded_host(snapshot, decode)
+        for _ in range(180):
+            assert x.source.decoded_host(snapshot, decode) is result
+        assert len(calls) == 1
+    x.source.decoded_host(snapshot, decode)
+    assert len(calls) == 2
+
+
+async def test_complete_archive_batches_keep_original_bytes_and_current_iam_fences() -> None:
+    x = await setup()
+    async with x.source.cohort(x.x.f.subject, x.record, x.permissions):
+        snapshot = await x.source.read_run(x.x.f.subject, x.record)
+        refs = snapshot.archives
+        before = len(x.blobs.reads)
+        first = await x.source._archives.read_many(x.x.f.subject, refs)
+        assert first == await x.source._archives.read_many(x.x.f.subject, refs)
+        assert len(first) == len(refs) and all(r.content for r in first)
+        assert len(x.blobs.reads) == before
+        x.iam.denied.add("artifact:download")
+        with pytest.raises(AuthorizationDenied):
+            await x.source._archives.read_many(x.x.f.subject, refs)
+        x.iam.denied.clear()
