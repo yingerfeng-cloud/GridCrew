@@ -12,6 +12,8 @@ import json
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, cast
 
+from gridcrew_observability.privacy_control_object_io import KIND as CONTROL_IO_KIND
+from gridcrew_observability.privacy_control_object_io import control_object_keys
 from gridcrew_observability.privacy_infrastructure_logs import (
     InfrastructureLogContext,
     InfrastructureService,
@@ -156,6 +158,22 @@ def _native_semantic_context(
         # Include deleted/transient objects from actual SDK calls, not only the
         # two inventories. Never infer a new path from the infrastructure log.
         keys = {key for p in pages for key in p.get("keys", ())}
+        if any(kind == CONTROL_IO_KIND for kind, _meta, _raw in records):
+            openings = [meta for kind, meta, _raw in records if kind == "sealed_runtime_opening"]
+            prefixes = {p.get("prefix") for p in pages}
+            _need(source_context is not None and len(openings) == len(prefixes) == 1)
+            prefix = prefixes.pop()
+            _need(type(prefix) is str)
+            assert source_context is not None and isinstance(prefix, str)
+            keys.update(
+                control_object_keys(
+                    records,
+                    source_context,
+                    binding=openings[0]["binding"],
+                    bucket=result["seaweed_collection"],
+                    prefix=prefix,
+                )
+            )
         for kind, meta, _raw in records:
             if kind != "object_sdk_start":
                 continue
@@ -184,6 +202,7 @@ def replay_infrastructure(records: Sequence[NativeRecord], report: Any) -> None:
     if not selected:
         return
     known = {
+        CONTROL_IO_KIND,
         "infrastructure_native_observation",
         "infrastructure_byte_verification_basis",
         "infrastructure_stream_report",

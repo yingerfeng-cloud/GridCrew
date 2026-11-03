@@ -55,6 +55,7 @@ from gridcrew_application.policy import AuthorizationSnapshot
 _NATIVE_METADATA_MAX_DEPTH = 21
 _INFRASTRUCTURE_SOURCE_KINDS = frozenset(
     {
+        "infrastructure_control_object_io",
         "infrastructure_native_observation",
         "infrastructure_byte_verification_basis",
         "infrastructure_stream_report",

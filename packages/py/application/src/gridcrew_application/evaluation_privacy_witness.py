@@ -66,6 +66,7 @@ def privacy_witness_verifier_checksum() -> str:
             ("gridcrew_observability", "privacy_infrastructure_streams.py"),
             ("gridcrew_observability", "privacy_infrastructure_logs.py"),
             ("gridcrew_observability", "privacy_infrastructure_replay.py"),
+            ("gridcrew_observability", "privacy_control_object_io.py"),
             ("gridcrew_observability", "privacy_infrastructure_text.py"),
             ("gridcrew_observability", "privacy_temporal_server_logs.py"),
             ("gridcrew_observability", "privacy_temporal_sdk_logs.py"),

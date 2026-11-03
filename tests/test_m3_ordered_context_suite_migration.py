@@ -18,13 +18,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_exact_historical0092_and_two_only_scorer_additions_preserve_0091_body() -> None:
-    assert migration_head(ROOT) == "0095_m3_integrity_prompt_suite"
+    assert migration_head(ROOT) == "0096_m3_native_prompt_suite"
     assert MIGRATION.revision == "0092_m3_ordered_context_suite"
     assert len(MIGRATION.revision) <= 32 and MIGRATION.down_revision == PREVIOUS.revision
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE
-    current = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
+    current = import_module("migrations.versions.0096_m3_native_prompt_suite")
     assert current.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
-    assert current.PREVIOUS.PREVIOUS.SUITE.NEW_CODE == MIGRATION.NEW_CODE
+    assert current.PREVIOUS.PREVIOUS.PREVIOUS.SUITE.NEW_CODE == MIGRATION.NEW_CODE
     before, after = MIGRATION.original_body(), MIGRATION.updated_body()
     assert before == PREVIOUS.updated_body(MIGRATION.FUNCTION)
     assert after.count(MIGRATION.NEW_CODE) == 2

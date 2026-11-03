@@ -24,7 +24,8 @@ from tests.integration.test_m3_runtime_policy_api import policy_context as polic
 
 pytestmark = pytest.mark.integration
 MIGRATION = import_module("migrations.versions.0094_m3_privacy_witness_suite")
-CURRENT = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
+CURRENT = import_module("migrations.versions.0096_m3_native_prompt_suite")
+INTEGRITY = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
 HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
 HISTORICAL_USAGE_CODES = tuple(re.findall(r"'([0-9a-f]{64})'", MIGRATION.OLD_CHECK))
 LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
@@ -241,6 +242,11 @@ async def test_whole_source_roundtrip_keeps_history_all_function_metadata_and_co
                 CURRENT.FUNCTION, CURRENT.updated_body(), CURRENT.original_body()
             )
         )
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(
+                INTEGRITY.FUNCTION, INTEGRITY.updated_body(), INTEGRITY.original_body()
+            )
+        )
         before, stored = await _catalog(c), await _stored_suite(c, p)
         assert next(r.prosrc for r in before[0] if r.proname == MIGRATION.FUNCTION) == (
             MIGRATION.updated_body()
@@ -275,6 +281,11 @@ async def test_whole_source_roundtrip_keeps_history_all_function_metadata_and_co
                 )
         assert await _catalog(c) == before
 
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(
+                INTEGRITY.FUNCTION, INTEGRITY.original_body(), INTEGRITY.updated_body()
+            )
+        )
         await c.exec_driver_sql(
             HELPER.replacement_sql(
                 CURRENT.FUNCTION, CURRENT.original_body(), CURRENT.updated_body()
