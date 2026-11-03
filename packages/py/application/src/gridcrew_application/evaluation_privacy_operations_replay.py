@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, replace
+from types import MappingProxyType
 from typing import Any, Literal
 from uuid import UUID, uuid5
 
 from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
+from gridcrew_contracts.evaluation_privacy_runtime import RuntimePrivacyBinding
 from gridcrew_contracts.evaluation_privacy_witness import (
     PrivacyCaseBinding,
     PrivacyObjectAllocation,
@@ -41,6 +44,14 @@ def _uuid(value: Any) -> UUID | None:
 
 def _envelope(value: Any) -> ModelAuthorizationEnvelope | None:
     return ModelAuthorizationEnvelope.model_validate(value) if value is not None else None
+
+
+def _freeze(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: _freeze(child) for key, child in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze(child) for child in value)
+    return value
 
 
 def _activity_checksum(event: Any) -> str | None:
@@ -142,23 +153,43 @@ def _fixed_bucket_health_probe(
         return False
 
 
-async def compile_operation_windows(
-    subject: AuthorizationSubject,
-    binding: PrivacyCaseBinding,
+@dataclass(frozen=True, slots=True)
+class OperationLedger:
+    """Pure finite indices over one original sealed window; no authorization grant."""
+
+    runtime: RuntimePrivacyBinding
+    events: Sequence[Any]
+    snapshot: Any
+    all_task_ids: frozenset[UUID]
+    environment: str
+    starts: Mapping[UUID, Any]
+    ends: Mapping[UUID, Any]
+    sdk_starts: Mapping[UUID, Any]
+    sdk_ends: Mapping[UUID, Any]
+    fences: Mapping[UUID, Mapping[str, Any]]
+    streams: Mapping[UUID, tuple[Any, ...]]
+    auths: Mapping[str, ModelAuthorizationEnvelope]
+    physical: Mapping[str, frozenset[str]]
+    inventory_refs: tuple[Any, ...]
+    closing_objects: Mapping[str, Any]
+    sdk_by_m1: Mapping[UUID, tuple[Any, ...]]
+    starts_by_task: Mapping[UUID | None, Mapping[UUID, Any]]
+    sdk_by_task: Mapping[UUID | None, Mapping[UUID, Any]]
+    sdk_by_key: Mapping[str, tuple[tuple[UUID, Any], ...]]
+    violations: tuple[str, ...]
+    gaps: tuple[str, ...]
+
+
+def build_operation_ledger(
     events: Sequence[Any],
     snapshot: Any,
-    artifacts: ArtifactService,
-    contents: EvaluationCaseContentSources,
-    *,
+    runtime: RuntimePrivacyBinding,
     all_task_ids: frozenset[UUID],
     environment: str,
-) -> tuple[PrivacyObjectWindow, PrivacyReadArchiveWindow]:
-    """Every physical request is inventoried, including failed and unowned writes.
-
-    Events are already reconstructed from server-selected, current-authorized M1
-    pages. The actual parent seals and all 180 native chains are independently
-    required by the reader/Worker guard, rather than by this decoder's inputs.
-    """
+) -> OperationLedger:
+    """Inventory every operation before selecting a case, retaining global gaps."""
+    if snapshot.binding != runtime:
+        raise InvalidMutation("Operation ledger belongs to another runtime window")
     violations: set[str] = set()
     gaps: set[str] = set()
     starts: dict[UUID, Any] = {}
@@ -170,8 +201,20 @@ async def compile_operation_windows(
     auths: dict[str, ModelAuthorizationEnvelope] = {}
     inventories: dict[str, list[Any]] = {"opening": [], "closing": []}
     for event in events:
-        p = event.payload
         kind = event.kind
+        if kind not in {
+            "activity_authorization",
+            "m1_operation_start",
+            "m1_operation_end",
+            "m1_source_fence",
+            "object_sdk_start",
+            "object_sdk_end",
+            "physical_inventory_page",
+            "physical_inventory_object",
+        } and not kind.startswith("object_stream"):
+            continue
+        event = replace(event, payload=_freeze(event.payload))
+        p = event.payload
         if kind == "activity_authorization" and p.get("authorization_checksum"):
             digest = str(p["authorization_checksum"])
             if _digest(event.raw) != digest:
@@ -261,9 +304,7 @@ async def compile_operation_windows(
                 violations.add("physical_inventory_native_key_duplicated")
             if (
                 not isinstance(prefix, str)
-                or not prefix.startswith(
-                    f"{environment}/tenants/{binding.runtime.scope.tenant_id}/"
-                )
+                or not prefix.startswith(f"{environment}/tenants/{runtime.scope.tenant_id}/")
                 or any(not k.startswith(prefix) for k in current)
             ):
                 violations.add("physical_inventory_exact_prefix_differs")
@@ -272,6 +313,107 @@ async def compile_operation_windows(
         if not pages or pages[-1].payload.get("is_truncated") is not False:
             gaps.add("physical_inventory_complete_native_pages_unavailable")
         physical[phase] = keys
+    closing_objects = {}
+    for event in events:
+        if (
+            event.kind == "physical_inventory_object"
+            and event.payload.get("inventory_phase") == "closing"
+        ):
+            event = replace(event, payload=_freeze(event.payload))
+            key = event.payload.get("key")
+            if not isinstance(key, str) or key in closing_objects:
+                violations.add("physical_closing_object_identity_differs")
+                continue
+            if event.payload.get("size_bytes") != len(event.raw) or event.payload.get(
+                "sha256"
+            ) != _digest(event.raw):
+                violations.add("physical_closing_object_bytes_differ")
+            closing_objects[key] = event
+    # Preserve the full SDK ledger, including unowned operations. Associate
+    # each physical request once instead of rescanning all requests per M1 row.
+    sdk_by_m1: dict[UUID, list[Any]] = {}
+    for event in sdk_starts.values():
+        parent = _uuid(event.payload.get("m1_operation_id"))
+        if parent is not None:
+            sdk_by_m1.setdefault(parent, []).append(event)
+    starts_by_task: dict[UUID | None, dict[UUID, Any]] = {}
+    sdk_by_task: dict[UUID | None, dict[UUID, Any]] = {}
+    sdk_by_key: dict[str, list[tuple[UUID, Any]]] = {}
+    all_written: set[str] = set()
+    for identity, event in starts.items():
+        starts_by_task.setdefault(_uuid(event.payload.get("task_id")), {})[identity] = event
+    for identity, event in sdk_starts.items():
+        sdk_by_task.setdefault(_uuid(event.payload.get("task_id")), {})[identity] = event
+        request = json.loads(str(event.payload.get("request_json")))
+        key = request.get("Key")
+        if isinstance(key, str):
+            sdk_by_key.setdefault(key, []).append((identity, event))
+            if event.payload.get("operation") in {"put_object", "copy_object"}:
+                all_written.add(key)
+    if physical["closing"] - physical["opening"] - all_written:
+        violations.add("physical_object_outside_native_allocation_inventory")
+    return OperationLedger(
+        runtime,
+        events,
+        snapshot,
+        all_task_ids,
+        environment,
+        MappingProxyType(starts),
+        MappingProxyType(ends),
+        MappingProxyType(sdk_starts),
+        MappingProxyType(sdk_ends),
+        MappingProxyType({k: MappingProxyType(v) for k, v in fences.items()}),
+        MappingProxyType({k: tuple(v) for k, v in streams.items()}),
+        MappingProxyType(auths),
+        MappingProxyType({k: frozenset(v) for k, v in physical.items()}),
+        tuple(inventory_refs),
+        MappingProxyType(closing_objects),
+        MappingProxyType({k: tuple(v) for k, v in sdk_by_m1.items()}),
+        MappingProxyType({k: MappingProxyType(v) for k, v in starts_by_task.items()}),
+        MappingProxyType({k: MappingProxyType(v) for k, v in sdk_by_task.items()}),
+        MappingProxyType({k: tuple(v) for k, v in sdk_by_key.items()}),
+        tuple(sorted(violations)),
+        tuple(sorted(gaps)),
+    )
+
+
+async def compile_operation_windows(
+    subject: AuthorizationSubject,
+    binding: PrivacyCaseBinding,
+    events: Sequence[Any],
+    snapshot: Any,
+    artifacts: ArtifactService,
+    contents: EvaluationCaseContentSources,
+    *,
+    all_task_ids: frozenset[UUID],
+    environment: str,
+    ledger: OperationLedger | None = None,
+) -> tuple[PrivacyObjectWindow, PrivacyReadArchiveWindow]:
+    """Every physical request is inventoried, including failed and unowned writes.
+
+    Events are already reconstructed from server-selected, current-authorized M1
+    pages. The actual parent seals and all 180 native chains are independently
+    required by the reader/Worker guard, rather than by this decoder's inputs.
+    """
+    ledger = ledger or build_operation_ledger(
+        events, snapshot, binding.runtime, all_task_ids, environment
+    )
+    if (
+        ledger.events is not events
+        or ledger.snapshot is not snapshot
+        or ledger.runtime != binding.runtime
+        or ledger.all_task_ids != all_task_ids
+        or ledger.environment != environment
+        or binding.task_id not in all_task_ids
+    ):
+        raise InvalidMutation("Operation ledger cannot cross its original source window")
+    violations, gaps = set(ledger.violations), set(ledger.gaps)
+    starts, ends = ledger.starts_by_task.get(binding.task_id, {}), ledger.ends
+    sdk_starts, sdk_ends = ledger.sdk_by_task.get(binding.task_id, {}), ledger.sdk_ends
+    fences, streams, auths = ledger.fences, ledger.streams, ledger.auths
+    physical, inventory_refs = ledger.physical, ledger.inventory_refs
+    closing_objects, sdk_by_m1 = ledger.closing_objects, ledger.sdk_by_m1
+    sdk_by_key = ledger.sdk_by_key
     # Current exact original private Evidence is selected from typed original
     # case references, not from metadata written by a requester or log line.
     private_by_key: dict[str, Any] = {}
@@ -293,31 +435,9 @@ async def compile_operation_windows(
             if key in private_by_key and private_by_key[key] != evidence:
                 raise InvalidMutation("Competing original private object authorities")
             private_by_key[key] = evidence
-    closing_objects = {}
-    for event in events:
-        if (
-            event.kind == "physical_inventory_object"
-            and event.payload.get("inventory_phase") == "closing"
-        ):
-            key = event.payload.get("key")
-            if not isinstance(key, str) or key in closing_objects:
-                violations.add("physical_closing_object_identity_differs")
-                continue
-            if event.payload.get("size_bytes") != len(event.raw) or event.payload.get(
-                "sha256"
-            ) != _digest(event.raw):
-                violations.add("physical_closing_object_bytes_differ")
-            closing_objects[key] = event
     operations = []
     allocations = []
     case_physical_keys = set()
-    # Preserve the full SDK ledger, including unowned operations. Associate
-    # each physical request once instead of rescanning all requests per M1 row.
-    sdk_by_m1: dict[UUID, list[Any]] = {}
-    for event in sdk_starts.values():
-        parent = _uuid(event.payload.get("m1_operation_id"))
-        if parent is not None:
-            sdk_by_m1.setdefault(parent, []).append(event)
     for identity, event in starts.items():
         p = event.payload
         if _uuid(p.get("task_id")) != binding.task_id:
@@ -473,7 +593,7 @@ async def compile_operation_windows(
                 readback_id = None
                 if not actors:
                     readback_writes = []
-                    for candidate_id, candidate in sdk_starts.items():
+                    for candidate_id, candidate in sdk_by_key.get(key, ()):
                         prior_end = sdk_ends.get(candidate_id)
                         if (
                             candidate.sequence >= event.sequence
@@ -584,7 +704,9 @@ async def compile_operation_windows(
                 source_key = None
             prior_writes = [
                 candidate
-                for candidate in sdk_starts.values()
+                for _, candidate in (
+                    sdk_by_key.get(source_key, ()) if source_key is not None else ()
+                )
                 if candidate.sequence < event.sequence
                 and candidate.payload.get("operation") == "put_object"
                 and json.loads(str(candidate.payload.get("request_json"))).get("Key") == source_key
@@ -642,7 +764,7 @@ async def compile_operation_windows(
         if observed is not None and observed.raw != raw:
             violations.add("physical_closing_original_object_differs_from_write")
         later_deletes = []
-        for candidate_id, candidate in sdk_starts.items():
+        for candidate_id, candidate in sdk_by_key.get(key, ()):
             if (
                 candidate.sequence > event.sequence
                 and candidate.payload.get("operation") == "delete_object"
@@ -686,15 +808,6 @@ async def compile_operation_windows(
                 private_authority=write_authority,
             )
         )
-    # A newly present key without any captured write is not an empty inventory.
-    all_written = set()
-    for event in sdk_starts.values():
-        if event.payload.get("operation") in {"put_object", "copy_object"}:
-            request = json.loads(str(event.payload.get("request_json")))
-            if isinstance(request.get("Key"), str):
-                all_written.add(request["Key"])
-    if physical["closing"] - physical["opening"] - all_written:
-        violations.add("physical_object_outside_native_allocation_inventory")
     refs = snapshot.archives
     opening = snapshot.manifest.opening
     closing = snapshot.manifest.closing

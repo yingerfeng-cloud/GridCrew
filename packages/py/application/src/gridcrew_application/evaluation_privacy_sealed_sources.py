@@ -1352,6 +1352,31 @@ class SealedPrivacySupplementReader:
             ),
         )
 
+    def _operation_ledger(
+        self,
+        snapshot: SealedRuntimeSnapshot,
+        runtime: RuntimePrivacyBinding,
+        all_task_ids: frozenset[UUID],
+    ) -> Any:
+        from gridcrew_application.evaluation_privacy_operations_replay import build_operation_ledger
+
+        if runtime != snapshot.binding:
+            raise InvalidMutation("Operation ledger belongs to another runtime window")
+        ledger = self._sealed._projection(
+            snapshot,
+            f"operation-ledger-{id(self)}",
+            lambda: build_operation_ledger(
+                self._sealed.native_events(snapshot),
+                snapshot,
+                runtime,
+                all_task_ids,
+                self._environment,
+            ),
+        )
+        if ledger.all_task_ids != all_task_ids or ledger.environment != self._environment:
+            raise InvalidMutation("Operation ledger belongs to another original assignment set")
+        return ledger
+
     def _build_host_sources(
         self, snapshot: SealedRuntimeSnapshot, runtime: RuntimePrivacyBinding
     ) -> HostPrivacySources:
@@ -1501,17 +1526,19 @@ class SealedPrivacySupplementReader:
         if privacy_case_binding(record, native, contents) != binding:
             raise InvalidMutation("Sealed privacy belongs to another original content/native case")
         snapshot = await self._sealed.read_run(subject, record)
-        events = self._sealed.native_events(snapshot)
         host = self._host_sources(snapshot, binding.runtime)
+        all_task_ids = frozenset(a.task_id for a in record.receipt.tasks)
+        ledger = self._operation_ledger(snapshot, binding.runtime, all_task_ids)
         objects, accesses = await compile_operation_windows(
             subject,
             binding,
-            events,
+            ledger.events,
             snapshot,
             self._artifacts,
             contents,
-            all_task_ids=frozenset(a.task_id for a in record.receipt.tasks),
+            all_task_ids=all_task_ids,
             environment=self._environment,
+            ledger=ledger,
         )
         if await self._queries._read(subject, binding.runtime.run_id) != record:
             raise InvalidMutation("Original Run changed during sealed source materialization")

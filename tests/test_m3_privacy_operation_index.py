@@ -4,7 +4,7 @@ import hashlib
 import json
 from types import SimpleNamespace
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from gridcrew_application import evaluation_privacy_operations_replay as replay
@@ -25,6 +25,7 @@ async def test_complete_sdk_association_does_not_rescan_every_request_for_every_
     producer, epoch = uuid4(), uuid4()
     references = supplement.sources.host.archives
     snapshot = SimpleNamespace(
+        binding=binding.runtime,
         archives=references,
         manifest=SimpleNamespace(opening=references[0], closing=references[1]),
     )
@@ -100,3 +101,81 @@ async def test_complete_sdk_association_does_not_rescan_every_request_for_every_
     assert "private_object_read_authority_unavailable" in accesses.unavailable_codes
     assert not objects.allocations
     assert len(calls) < 20 * (len(parents) + 200)
+    ledger = replay.build_operation_ledger(
+        events, snapshot, binding.runtime, frozenset({binding.task_id}), "test"
+    )
+    with pytest.raises(TypeError):
+        ledger.starts[parents[0]] = None  # type: ignore[index]
+    with pytest.raises(TypeError):
+        ledger.starts[parents[0]].payload["task_id"] = str(uuid4())
+    second = await replay.compile_operation_windows(
+        x.f.subject,
+        binding,
+        events,
+        snapshot,
+        x.artifacts,
+        SoftwareContents(),
+        all_task_ids=frozenset({binding.task_id}),
+        environment="test",
+        ledger=ledger,
+    )
+    assert second == (objects, accesses)
+    with pytest.raises(replay.InvalidMutation, match="original source window"):
+        await replay.compile_operation_windows(
+            x.f.subject,
+            binding,
+            list(events),
+            snapshot,
+            x.artifacts,
+            SoftwareContents(),
+            all_task_ids=frozenset({binding.task_id}),
+            environment="test",
+            ledger=ledger,
+        )
+
+
+async def test_reused_operation_ledger_still_requires_current_private_evidence_reads() -> None:
+    from gridcrew_application import AuthorizationDenied
+
+    class EvidenceContents(BaseModel):
+        evidence_id: UUID
+        evidence_checksum: str
+
+    x, binding, _, _, supplement, _, _ = await witness_fixture()
+    references = supplement.sources.host.archives
+    snapshot = SimpleNamespace(
+        binding=binding.runtime,
+        archives=references,
+        manifest=SimpleNamespace(opening=references[0], closing=references[1]),
+    )
+    events: tuple[Any, ...] = ()
+    tasks = frozenset({binding.task_id})
+    ledger = replay.build_operation_ledger(events, snapshot, binding.runtime, tasks, "test")
+    evidence = await x.artifacts.get_evidence(
+        x.f.subject, references[0].reference.upload_evidence_id
+    )
+    contents = EvidenceContents(evidence_id=evidence.id, evidence_checksum=evidence.checksum)
+    await replay.compile_operation_windows(
+        x.f.subject,
+        binding,
+        events,
+        snapshot,
+        x.artifacts,
+        contents,
+        all_task_ids=tasks,
+        environment="test",
+        ledger=ledger,
+    )
+    x.iam.denied.add("evidence:read")
+    with pytest.raises(AuthorizationDenied):
+        await replay.compile_operation_windows(
+            x.f.subject,
+            binding,
+            events,
+            snapshot,
+            x.artifacts,
+            contents,
+            all_task_ids=tasks,
+            environment="test",
+            ledger=ledger,
+        )

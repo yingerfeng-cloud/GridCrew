@@ -227,3 +227,43 @@ async def test_complete_archive_batches_keep_original_bytes_and_current_iam_fenc
         with pytest.raises(AuthorizationDenied):
             await x.source._archives.read_many(x.x.f.subject, refs)
         x.iam.denied.clear()
+
+
+async def test_complete_operation_indices_are_built_once_per_owned_window(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from gridcrew_application import evaluation_privacy_operations_replay as replay
+
+    x = await setup()
+    supplement = SealedPrivacySupplementReader(
+        x.source, None, None, None, x.artifacts, decode_sealed_host, environment="test"
+    )
+    original = replay.build_operation_ledger
+    calls = []
+
+    def build(*args: Any) -> Any:
+        calls.append(True)
+        return original(*args)
+
+    monkeypatch.setattr(replay, "build_operation_ledger", build)
+    tasks = frozenset(a.task_id for a in x.record.receipt.tasks)
+    async with x.source.cohort(x.x.f.subject, x.record, x.permissions):
+        snapshot = await x.source.read_run(x.x.f.subject, x.record)
+        first = supplement._operation_ledger(snapshot, snapshot.binding, tasks)
+        for _ in range(360):
+            assert await x.source.read_run(x.x.f.subject, x.record) is snapshot
+            assert supplement._operation_ledger(snapshot, snapshot.binding, tasks) is first
+        assert len(calls) == 1
+        with pytest.raises(TypeError):
+            first.physical["closing"] = frozenset()
+        with pytest.raises(InvalidMutation, match="assignment set"):
+            supplement._operation_ledger(snapshot, snapshot.binding, frozenset({uuid4()}))
+
+        async def child() -> Any:
+            return supplement._operation_ledger(snapshot, snapshot.binding, tasks)
+
+        with pytest.raises(InvalidMutation, match="another"):
+            await asyncio.create_task(child())
+    supplement._operation_ledger(snapshot, snapshot.binding, tasks)
+    supplement._operation_ledger(snapshot, snapshot.binding, tasks)
+    assert len(calls) == 3  # Standalone reads never acquire the previous scope's cache.
