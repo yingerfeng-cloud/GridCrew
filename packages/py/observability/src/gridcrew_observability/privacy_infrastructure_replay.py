@@ -321,7 +321,7 @@ def replay_infrastructure(records: Sequence[NativeRecord], report: Any) -> None:
             if not (complete and code == "empty_stream_requires_independent_source_inventory")
         )
         report.member(
-            "logs",
+            "process_outputs",
             {
                 "family": "infrastructure_container_output",
                 "service": service,

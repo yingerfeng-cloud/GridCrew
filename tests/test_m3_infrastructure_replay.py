@@ -14,6 +14,7 @@ from gridcrew_application import InvalidMutation
 from gridcrew_application import evaluation_privacy_sealed_sources as sources
 from gridcrew_application.evaluation_privacy_witness import privacy_witness_verifier_checksum
 from gridcrew_contracts import evaluation_history_boundary as resources
+from gridcrew_contracts.evaluation_privacy_runtime import RUNTIME_FACES
 from gridcrew_observability.privacy_infrastructure_logs import IMAGE_PROFILES
 from gridcrew_observability.privacy_infrastructure_replay import (
     _native_semantic_context,
@@ -185,6 +186,19 @@ def test_verified_content_still_depends_on_all_eight_independent_EOF_sources() -
         "temporal": 2,
         "seaweedfs": 2,
     }
+
+
+def test_infrastructure_member_faces_match_the_actual_host_reader_contract() -> None:
+    rows = protected_memory_records({"run_id": "memory-run"})
+    report = decode_sealed_host(rows)
+    infrastructure = [
+        member
+        for member in report.members
+        if member.native_identity.get("family") == "infrastructure_container_output"
+    ]
+    assert len(infrastructure) == 8
+    assert {member.face for member in infrastructure} == {"process_outputs"}
+    assert all(member.face in RUNTIME_FACES for member in report.members)
 
 
 @pytest.mark.parametrize(
