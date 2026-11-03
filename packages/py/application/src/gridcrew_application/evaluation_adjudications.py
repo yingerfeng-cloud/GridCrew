@@ -27,7 +27,10 @@ from gridcrew_contracts.evaluation_history_member_sources import EvaluationCaseH
 from gridcrew_contracts.evaluation_journal_reconciliation import EvaluationJournalReconciliation
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
 from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
-from gridcrew_contracts.evaluation_privacy_sources import EvaluationCasePrivacySources
+from gridcrew_contracts.evaluation_privacy_sources import (
+    EvaluationCasePrivacySources,
+    privacy_source_checksum,
+)
 from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from gridcrew_domain.assembly import payload_checksum
 
@@ -539,9 +542,16 @@ class EvaluationAdjudicationService:
                 body["history_members"] = source.history_members.model_dump(mode="json")
                 inventory, witness = await self._privacy_case(subject, record, source, journal)
                 assert inventory is not None
-                body["privacy_sources"] = inventory.model_dump(mode="json")
+                # Complete shared-window inventories have their own 128 MiB
+                # bound. Hash every original member without re-embedding the
+                # entire host window in each of the 180 case comparison bodies.
+                body["privacy_sources_checksum"] = privacy_source_checksum(
+                    inventory.model_dump(mode="json")
+                )
                 if witness is not None:
-                    body["privacy_witness"] = witness.witness.model_dump(mode="json")
+                    body["privacy_witness_checksum"] = privacy_source_checksum(
+                        witness.witness.model_dump(mode="json")
+                    )
             # A frozen checksum, rather than aliasing the original mutable lookup
             # objects, detects changes during the second complete source read.
             length = len(source.native.model_dump_json().encode()) + len(

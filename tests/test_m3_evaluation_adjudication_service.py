@@ -3,7 +3,10 @@
 import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
 import pytest
 from gridcrew_application import AuthorizationDenied, AuthorizationSubject, InvalidMutation
@@ -13,9 +16,89 @@ from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_application.policy import AuthorizationSnapshot
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
 from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
+from gridcrew_contracts.evaluation_privacy_sources import (
+    SOURCE_FACES,
+    EvaluationCasePrivacySources,
+    PrivacySourceFaceInventory,
+    PrivacySourceMember,
+    privacy_source_checksum,
+)
 from gridcrew_persistence.models import AuditEvent, OutboxEvent, TemporalDispatchRecord
 
 from tests.fixtures.m3_evaluation_adjudications import JudgmentFixture
+
+
+async def test_large_complete_privacy_inventory_is_rechecked_without_repeating_its_body(
+    tmp_path: Path,
+) -> None:
+    """One-entry internal digest check, not a registered or accepted partial Run."""
+    x = await JudgmentFixture.create(tmp_path)
+    record = await x.f.query_service._read(x.f.subject, x.f.identity)
+    assignment = record.receipt.tasks[0]
+    record = replace(record, receipt=record.receipt.model_copy(update={"tasks": (assignment,)}))
+    members = tuple(
+        PrivacySourceMember(member_id=f"{i:064x}", source_checksum="a" * 64) for i in range(60000)
+    )
+    faces = tuple(
+        PrivacySourceFaceInventory(
+            face=face,
+            expected=members if face == "telemetry" else None,
+            observed=members if face == "telemetry" else (),
+            status="inventory_observed" if face == "telemetry" else "unavailable",
+        )
+        for face in SOURCE_FACES
+    )
+
+    def document(values: tuple[PrivacySourceFaceInventory, ...]) -> EvaluationCasePrivacySources:
+        body = dict(
+            run_id=record.snapshot.run_id,
+            run_checksum=record.receipt.checksum,
+            plan_checksum="b" * 64,
+            round_number=assignment.round,
+            case_id=assignment.case_id,
+            task_id=assignment.task_id,
+            faces=values,
+            privacy="not_established",
+        )
+        # Hash the same JSON form as the actual contract validator.
+        provisional = EvaluationCasePrivacySources.model_construct(**body, source_checksum="0" * 64)
+        body["source_checksum"] = privacy_source_checksum(
+            provisional.model_dump(mode="json", exclude={"source_checksum"})
+        )
+        return EvaluationCasePrivacySources.model_validate(body)
+
+    inventory = document(faces)
+    assert len(inventory.model_dump_json().encode()) > 16777216
+    original = x.service._case_sources
+
+    async def source(*args: Any) -> Any:
+        value = await original(*args)
+        # Explicit software member port only; no real History proof is claimed.
+        return replace(value, history_members=SimpleNamespace(model_dump=lambda **_: {}))
+
+    async def privacy(*_: Any) -> Any:
+        return inventory, None
+
+    x.service._case_sources = source  # type: ignore[method-assign]
+    x.service._privacy_case = privacy  # type: ignore[method-assign]
+    before = await x.service._source_cohort(x.f.subject, record)
+    assert await x.service._source_cohort(x.f.subject, record) == before
+    changed = (*members[:-1], members[-1].model_copy(update={"source_checksum": "c" * 64}))
+    inventory = document(
+        tuple(
+            PrivacySourceFaceInventory(
+                face="telemetry",
+                expected=members,
+                observed=changed,
+                differing_member_ids=(members[-1].member_id,),
+                status="unavailable",
+            )
+            if face.face == "telemetry"
+            else face
+            for face in faces
+        )
+    )
+    assert await x.service._source_cohort(x.f.subject, record) != before
 
 
 @pytest.mark.parametrize("operation", ["read_run", "authorize_archived_sources"])
