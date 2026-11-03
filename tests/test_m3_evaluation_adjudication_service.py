@@ -18,8 +18,10 @@ from gridcrew_persistence.models import AuditEvent, OutboxEvent, TemporalDispatc
 from tests.fixtures.m3_evaluation_adjudications import JudgmentFixture
 
 
+@pytest.mark.parametrize("operation", ["read_run", "authorize_archived_sources"])
 async def test_Run_result_cannot_escape_the_final_materialized_source_fence(
     tmp_path: Path,
+    operation: str,
 ) -> None:
     x = await JudgmentFixture.create(tmp_path)
     entered = []
@@ -38,8 +40,29 @@ async def test_Run_result_cannot_escape_the_final_materialized_source_fence(
 
     x.service._source_session = changed_source
     with pytest.raises(InvalidMutation, match="final complete"):
-        await x.service.read_run(x.f.subject, x.f.identity, x.journal.closing.collection_id)
+        call = (
+            x.service.read_run if operation == "read_run" else x.service.authorize_archived_sources
+        )
+        await call(x.f.subject, x.f.identity, x.journal.closing.collection_id)
     assert entered == [True] and x.content_reads == x.cost_reads == 360
+
+
+@pytest.mark.parametrize("operation", ["read_run", "authorize_archived_sources"])
+async def test_permission_loss_during_final_source_exit_is_rechecked_before_return(
+    tmp_path: Path, operation: str
+) -> None:
+    x = await JudgmentFixture.create(tmp_path)
+
+    @asynccontextmanager
+    async def revoked_after_sources(*args: object) -> AsyncIterator[None]:
+        yield
+        x.f.denied_actions.add("evaluation:read")
+
+    x.service._source_session = revoked_after_sources
+    call = x.service.read_run if operation == "read_run" else x.service.authorize_archived_sources
+    with pytest.raises(AuthorizationDenied):
+        await call(x.f.subject, x.f.identity, x.journal.closing.collection_id)
+    assert x.content_reads == x.cost_reads == 360
 
 
 class PreparationPort:

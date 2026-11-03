@@ -102,6 +102,7 @@ from gridcrew_persistence.capability_models import SkillRun, ToolCall
 from gridcrew_persistence.capability_result_models import SkillRunResult, ToolCallResult
 from gridcrew_persistence.document_tool_dispatch_models import DocumentToolDispatchRecord
 from gridcrew_persistence.document_transport_models import DocumentTransportRecord
+from gridcrew_persistence.evaluation_case_materialization import CaseSourceMaterialization
 from gridcrew_persistence.evaluation_model_sources import _EvidenceReads, _value
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
 from gridcrew_persistence.historical_file_tool_authorizations import (
@@ -256,7 +257,9 @@ class SqlEvaluationCapabilitySources:
         *,
         authorization_blobs: ModelSourceBlobs | None = None,
         environment: str = "test",
+        materialization: CaseSourceMaterialization | None = None,
     ) -> None:
+        self._materialization = materialization
         self._sessions, self._decisions = sessions, decisions
         self._authorization, self._registry, self._artifacts = authorization, registry, artifacts
         self._tasks = tasks
@@ -1195,6 +1198,10 @@ class SqlEvaluationCapabilitySources:
     ) -> EvaluationCaseCapabilitySources:
         try:
             async with asyncio.timeout(75):
+                if self._materialization is not None:
+                    return await self._materialization.read(
+                        self, "capabilities", subject, source, lambda: self._read(subject, source)
+                    )
                 return await self._read(subject, source)
         except TimeoutError:
             raise InvalidMutation("Historical capability reads exceeded their bound") from None

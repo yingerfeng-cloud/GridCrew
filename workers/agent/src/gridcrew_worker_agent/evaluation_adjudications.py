@@ -82,7 +82,7 @@ def _evaluation_adjudications(
         reader,
         costs._costs,
         _evaluation_journal_reconciliation(
-            settings, engine, client, counters=counters, usage_based=usage_based
+            settings, engine, client, counters=counters, usage_based=usage_based, contents=contents
         ),
         reader._inventory._authorization,
         deliveries=SqlEvaluationDeliverySources(reader),
@@ -106,7 +106,9 @@ def _evaluation_adjudications(
         if usage_based
         else pinned_evaluation_rules,
         allow_usage_based=usage_based,
-        source_session=_sealed.cohort,
+        source_session=partial(reader._materialization.cohort, sealed=_sealed)
+        if reader._materialization is not None
+        else _sealed.cohort,
     )
 
 

@@ -99,6 +99,7 @@ from gridcrew_persistence.evaluation_capability_sources import (
     _Rows,
     _rows,
 )
+from gridcrew_persistence.evaluation_case_materialization import CaseSourceMaterialization
 from gridcrew_persistence.evaluation_publication_contents import HistoricalPublicationContents
 from gridcrew_persistence.file_content_v2 import RecordedFileToolV2, recheck_file_output_v2
 from gridcrew_persistence.file_content_v3 import RecordedFileToolV3, recheck_file_output_v3
@@ -148,7 +149,9 @@ class SqlEvaluationContentSources:
         *,
         publication_environments: ConnectorEnvironmentService | None = None,
         native_approvals: HistoricalApprovalNativeReader | None = None,
+        materialization: CaseSourceMaterialization | None = None,
     ) -> None:
+        self._materialization = materialization
         self._inventory, self._decisions = inventory, decisions
         from gridcrew_application.historical_descriptors import archived_contracts
 
@@ -683,6 +686,10 @@ class SqlEvaluationContentSources:
     ) -> EvaluationCaseContentSources:
         try:
             async with asyncio.timeout(120):
+                if self._materialization is not None:
+                    return await self._materialization.root(
+                        self, "contents", subject, source, lambda: self._read(subject, source)
+                    )
                 return await self._read(subject, source)
         except TimeoutError:
             raise InvalidMutation("Historical content reads exceeded their bound") from None

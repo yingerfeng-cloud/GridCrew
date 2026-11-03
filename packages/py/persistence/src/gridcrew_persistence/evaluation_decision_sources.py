@@ -71,6 +71,7 @@ from gridcrew_persistence.agent_decision_evidence import (
     CandidateDecoder,
     _reference,
 )
+from gridcrew_persistence.evaluation_case_materialization import CaseSourceMaterialization
 from gridcrew_persistence.evaluation_model_sources import _EvidenceReads, _rows, _value
 from gridcrew_persistence.evaluation_request_inputs import required_evaluation_observations
 from gridcrew_persistence.model_calls import _request
@@ -160,7 +161,9 @@ class SqlEvaluationDecisionSources:
         environment: str,
         messages: HistoricalModelMessageReader | None = None,
         estimated_inputs_enabled: bool = False,
+        materialization: CaseSourceMaterialization | None = None,
     ) -> None:
+        self._materialization = materialization
         if environment not in {"local", "test", "development", "staging", "production"}:
             raise ValueError("explicit historical decision storage environment required")
         self._sessions, self._models, self._authorization = sessions, models, authorization
@@ -566,6 +569,10 @@ class SqlEvaluationDecisionSources:
     ) -> HistoricalDecisionAnalysis:
         try:
             async with asyncio.timeout(45):
+                if self._materialization is not None:
+                    return await self._materialization.read(
+                        self, "decisions", subject, source, lambda: self._read(subject, source)
+                    )
                 return await self._read(subject, source)
         except TimeoutError:
             raise InvalidMutation(

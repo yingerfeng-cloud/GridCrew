@@ -12,6 +12,29 @@ from tests.fixtures.m3_evaluation_contents import EvaluationContentFixture
 from tests.fixtures.m3_evaluation_publication_contents import EvaluationPublicationFixture
 
 
+@pytest.mark.parametrize("kind", ["file", "file_v2", "file_v3"])
+async def test_versioned_local_file_dispatches_do_not_require_http_journal_entries(
+    monkeypatch: pytest.MonkeyPatch,
+    kind: str,
+) -> None:
+    """Adapter contract over validated file facts; no real v2/v3 run is claimed."""
+    x = await EvaluationContentFixture.create(monkeypatch, document=False)
+    original = await x.reader.read(x.f.base.collector, x.f.native)
+    assert len(original.capabilities.dispatches) == 1
+    dispatch = original.capabilities.dispatches[0].model_copy(update={"kind": kind})
+    inventory = original.capabilities.model_copy(update={"dispatches": (dispatch,)})
+    contents = original.model_copy(update={"capabilities": inventory})
+
+    async def read_versioned_file(_subject: object, _native: object) -> object:
+        return contents
+
+    monkeypatch.setattr(x.reader, "read", read_versioned_file)
+    result = await SqlEvaluationJournalRequests(x.reader).read(x.f.base.collector, x.f.native)
+    assert result.requests == ()
+    assert len(result.tool_registration_ids) == 1
+    assert not result.unverified_registration_ids
+
+
 @pytest.mark.parametrize("document", [False, True])
 async def test_all_original_document_dispatches_use_verified_raw_http_bytes(
     monkeypatch: pytest.MonkeyPatch,

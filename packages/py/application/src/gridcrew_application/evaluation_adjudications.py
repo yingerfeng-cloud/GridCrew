@@ -563,21 +563,39 @@ class EvaluationAdjudicationService:
                 record = await self._native._queries._read(subject, run_id)
                 await self._opening(subject, record, archived=True)
                 current = self._installed_rules()
-                journal = await self._journals.reconcile(subject, run_id, collection_id)
-                before = await self._source_cohort(subject, record, journal)
-                if await self._source_cohort(subject, record, journal) != before:
-                    raise InvalidMutation("Original sources changed during archived result recheck")
-                if await self._journals.reconcile(subject, run_id, collection_id) != journal:
-                    raise InvalidMutation("Original journal changed during archived result recheck")
+                session = (
+                    self._source_session(subject, record, lambda: self._permissions(subject))
+                    if self._source_session is not None
+                    else nullcontext()
+                )
+                async with session:
+                    journal = await self._journals.reconcile(subject, run_id, collection_id)
+                    before = await self._source_cohort(subject, record, journal)
+                    if await self._source_cohort(subject, record, journal) != before:
+                        raise InvalidMutation(
+                            "Original sources changed during archived result recheck"
+                        )
+                    if await self._journals.reconcile(subject, run_id, collection_id) != journal:
+                        raise InvalidMutation(
+                            "Original journal changed during archived result recheck"
+                        )
+                    if await self._native._queries._read(subject, run_id) != record:
+                        raise InvalidMutation("Original Run changed during archived result recheck")
+                    await self._opening(subject, record, archived=True)
+                    if await self._permissions(subject) != permissions:
+                        raise AuthorizationDenied(
+                            "Current IAM changed during archived result recheck"
+                        )
+                    if self._installed_rules() != current:
+                        raise InvalidMutation(
+                            "Current reader implementation changed during archive reads"
+                        )
                 if await self._native._queries._read(subject, run_id) != record:
-                    raise InvalidMutation("Original Run changed during archived result recheck")
-                await self._opening(subject, record, archived=True)
+                    raise InvalidMutation("Original Run changed after archived source fence")
                 if await self._permissions(subject) != permissions:
-                    raise AuthorizationDenied("Current IAM changed during archived result recheck")
+                    raise AuthorizationDenied("Current IAM changed after archived source fence")
                 if self._installed_rules() != current:
-                    raise InvalidMutation(
-                        "Current reader implementation changed during archive reads"
-                    )
+                    raise InvalidMutation("Current reader changed after archived source fence")
         except TimeoutError:
             raise InvalidMutation(
                 "Archived result source authorization exceeded its time bound"
@@ -656,13 +674,13 @@ class EvaluationAdjudicationService:
                 record = await self._native._queries._read(subject, run_id)
                 await self._opening(subject, record)
                 rules = self._rules(record)
-                journal = await self._journals.reconcile(subject, run_id, collection_id)
                 session = (
                     self._source_session(subject, record, lambda: self._permissions(subject))
                     if self._source_session is not None
                     else nullcontext()
                 )
                 async with session:
+                    journal = await self._journals.reconcile(subject, run_id, collection_id)
                     cases = await self._cohort(subject, record, journal, rules)
                     result = aggregate_case_judgments(
                         record,
@@ -675,6 +693,7 @@ class EvaluationAdjudicationService:
                     if await self._journals.reconcile(subject, run_id, collection_id) != journal:
                         raise InvalidMutation("Original journal changed during full judgment")
                     await self._fence(subject, run_id, record, permissions)
+                await self._fence(subject, run_id, record, permissions)
                 return result
         except TimeoutError:
             raise InvalidMutation("Run judgment exceeded its complete cohort time bound") from None

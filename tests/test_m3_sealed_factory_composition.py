@@ -22,6 +22,7 @@ from gridcrew_application.evaluation_privacy_sealed_sources import (
     SealedRuntimeSourceReader,
 )
 from gridcrew_config import Settings
+from gridcrew_persistence.evaluation_case_materialization import CaseSourceMaterialization
 from gridcrew_persistence.evaluation_privacy_index import SqlPrivacyWindowIndex
 from gridcrew_persistence.evaluation_privacy_runtime_openings import SqlRuntimeOpeningIndex
 from gridcrew_worker_agent import evaluation_adjudications as worker_sources
@@ -133,6 +134,21 @@ async def test_default_api_and_worker_construct_same_protected_sources_without_i
     )
     require_graph(api._adjudications)
     require_graph(worker)
+    assert worker._journals._requests._contents is worker._contents
+    for service in (api._adjudications, worker):
+        for contents in (service._contents, service._journals._requests._contents):
+            materialization = contents._materialization
+            assert (
+                isinstance(materialization, CaseSourceMaterialization)
+                if usage_based
+                else (materialization is None)
+            )
+            inventory = contents._inventory
+            decisions = inventory._decisions
+            models = decisions._models
+            assert inventory._materialization is materialization
+            assert decisions._materialization is materialization
+            assert models._materialization is materialization
     composition.connect.assert_not_awaited()
 
 

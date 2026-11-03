@@ -54,6 +54,7 @@ from gridcrew_persistence.evaluation_approval_authorizations import (
     SqlEvaluationApprovalAuthorizations,
 )
 from gridcrew_persistence.evaluation_capability_sources import SqlEvaluationCapabilitySources
+from gridcrew_persistence.evaluation_case_materialization import CaseSourceMaterialization
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_cost_sources import SqlEvaluationCostSources
 from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
@@ -109,6 +110,7 @@ def _evaluation_result_reader(
     usage_based: bool = False,
 ) -> EvaluationResultService:
     r = runtime
+    materialization = CaseSourceMaterialization(r.authorization) if usage_based else None
     sessions = async_sessionmaker(r.engine, expire_on_commit=False)
     native = EvaluationCaseNativeSourceService(
         r.evaluation_run_queries,
@@ -143,6 +145,7 @@ def _evaluation_result_reader(
         else None,
         input_estimator=VisibleChatInputEstimator() if usage_based else None,
         rejection_classifier=is_unaccepted_model_request if usage_based else None,
+        materialization=materialization,
     )
     deployment = packaged_deployment_catalog(files("gridcrew_temporal_workflows"))
     checker = AgentDecisionChecker(
@@ -163,6 +166,7 @@ def _evaluation_result_reader(
         ModelCandidateDecoder(),
         environment=r.settings.env.value,
         estimated_inputs_enabled=usage_based,
+        materialization=materialization,
         messages=SqlEvaluationMessageSources(
             sessions,
             r.authorization,
@@ -200,6 +204,7 @@ def _evaluation_result_reader(
         r.tasks,
         authorization_blobs=r.object_store,
         environment=r.settings.env.value,
+        materialization=materialization,
     )
     environments = ConnectorEnvironmentService(
         r.authorization,
@@ -214,6 +219,7 @@ def _evaluation_result_reader(
         partial(_inspect_file, bounded=True),
         publication_environments=environments,
         native_approvals=TemporalHistoricalApprovalReader(client),
+        materialization=materialization,
     )
     journals = EvaluationJournalReconciliationService(
         EvaluationJournalCapturedSourceService(
@@ -266,6 +272,9 @@ def _evaluation_result_reader(
         if usage_based
         else pinned_evaluation_rules,
         allow_usage_based=usage_based,
+        source_session=partial(materialization.cohort, sealed=_sealed)
+        if materialization is not None
+        else None,
     )
     return EvaluationResultService(
         adjudications,

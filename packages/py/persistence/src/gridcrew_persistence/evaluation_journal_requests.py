@@ -68,12 +68,17 @@ class SqlEvaluationPriorFaultJournalRequests:
 class SqlEvaluationJournalRequests:
     def __init__(self, contents: SqlEvaluationContentSources) -> None:
         self._contents = contents
+        self._materialization = contents._materialization
 
     async def read(
         self, subject: AuthorizationSubject, native: EvaluationCaseNativeSources
     ) -> EvaluationCaseJournalRequests:
         try:
             async with asyncio.timeout(180):
+                if self._materialization is not None:
+                    return await self._materialization.root(
+                        self, "journal", subject, native, lambda: self._read(subject, native)
+                    )
                 return await self._read(subject, native)
         except ValueError:
             raise InvalidMutation(
@@ -236,7 +241,12 @@ class SqlEvaluationJournalRequests:
                             else "not_recorded",
                         )
                     )
-            expected = {d.dispatch_id for d in inventory.dispatches if d.kind != "file"}
+            expected = {
+                d.dispatch_id
+                for d in inventory.dispatches
+                if d.kind
+                in {"document", "publication_preview", "publication_lookup", "publication_write"}
+            }
             if {r.dispatch_id for r in requests} != expected or len(requests) != len(expected):
                 raise InvalidMutation(
                     "Journal attribution omits or duplicates original HTTP dispatches"

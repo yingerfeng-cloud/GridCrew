@@ -42,6 +42,7 @@ from gridcrew_persistence.evaluation_approval_authorizations import (
     SqlEvaluationApprovalAuthorizations,
 )
 from gridcrew_persistence.evaluation_capability_sources import SqlEvaluationCapabilitySources
+from gridcrew_persistence.evaluation_case_materialization import CaseSourceMaterialization
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
 from gridcrew_persistence.evaluation_message_sources import SqlEvaluationMessageSources
@@ -145,6 +146,7 @@ def _evaluation_model_sources(
             else None,
             input_estimator=VisibleChatInputEstimator() if usage_based else None,
             rejection_classifier=is_unaccepted_model_request if usage_based else None,
+            materialization=CaseSourceMaterialization(authorization) if usage_based else None,
         ),
     )
 
@@ -193,6 +195,7 @@ def _evaluation_decision_sources(
             ModelCandidateDecoder(),
             environment=settings.env.value,
             estimated_inputs_enabled=usage_based,
+            materialization=models._materialization,
             messages=SqlEvaluationMessageSources(
                 models._sessions,
                 models._authorization,
@@ -259,6 +262,7 @@ def _evaluation_capability_sources(
             decisions._models._tasks,
             authorization_blobs=decisions._models._blobs,
             environment=settings.env.value,
+            materialization=decisions._materialization,
         ),
     )
 
@@ -302,5 +306,6 @@ def _evaluation_content_sources(
                 DiscoverableConnectorTargets(()),
             ),
             native_approvals=TemporalHistoricalApprovalReader(client),
+            materialization=inventory._materialization,
         ),
     )

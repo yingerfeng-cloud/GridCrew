@@ -53,6 +53,7 @@ from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from gridcrew_persistence.evaluation_case_materialization import CaseSourceMaterialization
 from gridcrew_persistence.evaluation_model_inputs import (
     HistoricalEvidenceReader,
     HistoricalInputEncoder,
@@ -230,7 +231,9 @@ class SqlEvaluationModelSources:
         estimated_encoder: EstimatedEncoder | None = None,
         input_estimator: ModelMessageInputEstimator | None = None,
         rejection_classifier: Callable[[ModelWireContext, bytes], bool] | None = None,
+        materialization: CaseSourceMaterialization | None = None,
     ) -> None:
+        self._materialization = materialization
         self._prior_fault_inputs = prior_fault_inputs
         self._privacy_run_queries = privacy_run_queries
         if environment not in {"local", "test", "development", "staging", "production"}:
@@ -632,6 +635,10 @@ class SqlEvaluationModelSources:
     ) -> EvaluationCaseModelSources:
         try:
             async with asyncio.timeout(15):
+                if self._materialization is not None:
+                    return await self._materialization.read(
+                        self, "models", subject, source, lambda: self._read(subject, source)
+                    )
                 return await self._read(subject, source)
         except (ValueError, OSError, KeyError, TimeoutError):
             raise InvalidMutation("Historical model sources are invalid or unavailable") from None
