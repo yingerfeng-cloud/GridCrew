@@ -65,7 +65,8 @@ type FrozenTuple = tuple[UUID, UUID, str, bytes, bytes]
 # Bound the whole window separately from one record, without reading it twice
 # into memory. These limits do not permit partial-prefix acceptance.
 NATIVE_JOURNAL_MAX_BYTES = 2 * 1024 * 1024 * 1024
-NATIVE_JOURNAL_RECORD_MAX_BYTES = 8 * 1024 * 1024
+# Includes a full bounded receiver index (16 MiB) encoded as base64 in one record.
+NATIVE_JOURNAL_RECORD_MAX_BYTES = 32 * 1024 * 1024
 
 
 def _raw(value: Any) -> bytes:

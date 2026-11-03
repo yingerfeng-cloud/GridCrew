@@ -13,6 +13,7 @@ import os
 import secrets
 import selectors
 import signal
+import stat
 import subprocess
 import sys
 import threading
@@ -37,7 +38,6 @@ from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
     ExportTraceServiceResponse,
 )
 
-from scripts.m3_application_support import private_json
 from scripts.m3_database_support import ROOT, controlled_environment
 from scripts.m3_funding_continuity import private_directory
 
@@ -47,6 +47,55 @@ if TYPE_CHECKING:
 MAX_BATCH_BYTES = 4 * 1024 * 1024
 MAX_CAPTURE_BYTES = 512 * 1024 * 1024
 MAX_CAPTURE_BATCHES = MAX_ATTEMPTS
+# A full 32768-batch index is about 11 MiB with the receiver's fixed row schema.
+# Configuration inputs retain their separate 4 MiB limit.
+MAX_RECEIVER_MANIFEST_BYTES = 16 * 1024 * 1024
+
+
+def read_receiver_manifest(path: Path) -> dict[str, Any]:
+    """Read the complete closed receiver index, retaining strict private-file checks."""
+    if path.name != "receiver.json" or any(parent.is_symlink() for parent in (path, *path.parents)):
+        raise ValueError("Exact owned receiver manifest required")
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    with os.fdopen(descriptor, "rb") as stream:
+        before = os.fstat(stream.fileno())
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or stat.S_IMODE(before.st_mode) != 0o600
+            or before.st_uid != os.getuid()
+            or before.st_nlink != 1
+            or before.st_size > MAX_RECEIVER_MANIFEST_BYTES
+        ):
+            raise ValueError("Bounded owned regular 0600 receiver manifest required")
+        raw = stream.read(MAX_RECEIVER_MANIFEST_BYTES + 1)
+        after = os.fstat(stream.fileno())
+        stable = (
+            "st_dev",
+            "st_ino",
+            "st_uid",
+            "st_mode",
+            "st_nlink",
+            "st_size",
+            "st_mtime_ns",
+            "st_ctime_ns",
+        )
+        if len(raw) != before.st_size or any(
+            getattr(before, key) != getattr(after, key) for key in stable
+        ):
+            raise ValueError("Complete receiver manifest changed during read")
+
+    def pairs(values: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in values:
+            if key in result:
+                raise ValueError("Receiver manifest cannot contain duplicate JSON members")
+            result[key] = value
+        return result
+
+    value = json.loads(raw, object_pairs_hook=pairs)
+    if not isinstance(value, dict):
+        raise ValueError("Receiver manifest requires an explicit JSON object")
+    return value
 
 
 class Receiver:
@@ -354,7 +403,7 @@ def local_otlp(
                         raise RuntimeError("Owned telemetry output exceeded its bound")
         if child is not None and child.returncode != 0:
             raise RuntimeError("Owned telemetry receiver did not close successfully")
-        observed = private_json(output / "receiver.json")
+        observed = read_receiver_manifest(output / "receiver.json")
         if (
             observed["failed_requests"]
             or not observed["receiver_drained"]
