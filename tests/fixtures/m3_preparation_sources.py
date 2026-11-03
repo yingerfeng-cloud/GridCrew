@@ -61,6 +61,8 @@ from gridcrew_persistence.models import (
     Task,
     TemporalDispatchRecord,
 )
+from sqlalchemy import inspect
+from sqlalchemy.exc import InvalidRequestError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.sql import operators
 from sqlalchemy.sql.elements import BindParameter, BooleanClauseList, Grouping
@@ -455,7 +457,10 @@ class PreparationSourcesFixture:
         if self.on_get:
             self.on_get(cls, identity)
         if cls is Task:
-            return self.sql_task if identity == (self.task.tenant_id, self.task.id) else None
+            keys = identity if isinstance(identity, tuple) else (identity,)
+            if len(keys) != len(inspect(Task).primary_key):
+                raise InvalidRequestError("Task identifier differs from its actual primary key")
+            return self.sql_task if keys == (self.task.id,) else None
         assert cls is ActivityOperation
         return next((r for r in self.operations if (r.tenant_id, r.operation_id) == identity), None)
 

@@ -20,8 +20,46 @@ from gridcrew_contracts.task_agent_inputs import TaskAgentPreparationDocument
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.models import Task
 from pydantic import ValidationError
+from sqlalchemy import inspect
+from sqlalchemy.exc import InvalidRequestError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from tests.fixtures.m3_preparation_sources import PRIVATE_MARKER, PreparationSourcesFixture
+
+
+async def test_initial_and_final_task_reads_use_the_actual_single_primary_key() -> None:
+    x = PreparationSourcesFixture()
+    assert tuple(column.key for column in inspect(Task).primary_key) == ("id",)
+    # SQLAlchemy itself rejects the old tenant/id pair before attempting I/O.
+    async with AsyncSession() as session:
+        with pytest.raises(InvalidRequestError, match="Incorrect number of values"):
+            await session.get(Task, (x.task.tenant_id, x.task.id))
+    await x.collect()
+    assert [identity for cls, identity, _ in x.sql_gets if cls is Task] == [
+        x.task.id,
+        x.task.id,
+    ]
+
+
+@pytest.mark.parametrize("stage", ["initial", "final"])
+@pytest.mark.parametrize("field", ["id", "tenant_id", "organization_id", "workspace_id"])
+async def test_single_primary_key_keeps_all_original_sql_scope_fences(
+    stage: str, field: str
+) -> None:
+    x = PreparationSourcesFixture()
+    count = 0
+
+    def change(cls: type[Any], _: Any) -> None:
+        nonlocal count
+        if cls is Task:
+            count += 1
+            if count == (1 if stage == "initial" else 2):
+                x.sql_task = copy.copy(x.task)
+                setattr(x.sql_task, field, uuid4())
+
+    x.on_get = change
+    with pytest.raises(InvalidMutation, match=r"missing or differs|inventory changed"):
+        await x.collect()
 
 
 @pytest.mark.parametrize("kind", ["initial", "resume", "restore"])

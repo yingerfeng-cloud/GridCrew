@@ -177,9 +177,7 @@ class SqlEvaluationPreparationSources:
         runs = {run.target.run_id: run.target for run in source.runs}
         prepared = []
         async with self._sessions() as session:
-            task = await session.get(
-                Task, (subject.tenant_id, source.task_id), populate_existing=True
-            )
+            task = await session.get(Task, source.task_id, populate_existing=True)
             if task is None or (
                 task.tenant_id,
                 task.id,
@@ -241,9 +239,7 @@ class SqlEvaluationPreparationSources:
             current_cognitions, current_cognition_stamps = await read_cognitions(
                 session, task, source
             )
-            task = await session.get(
-                Task, (subject.tenant_id, source.task_id), populate_existing=True
-            )
+            task = await session.get(Task, source.task_id, populate_existing=True)
             if (
                 tuple(_stamp(row) for row in current) != stamps
                 or current_start_stamps != start_stamps
