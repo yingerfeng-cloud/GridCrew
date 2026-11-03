@@ -11,6 +11,7 @@ from uuid import UUID, uuid4
 from gridcrew_config import Settings
 from gridcrew_config.worker_collectors import WorkerCollectorManifest, load_worker_collectors
 from gridcrew_config.worker_runtime import load_reference_worker_runtime
+from gridcrew_observability.privacy_otlp import MAX_ATTEMPTS
 from gridcrew_tool_gateway.connector_target_configuration import (
     TargetManifest,
     load_connector_targets,
@@ -109,7 +110,7 @@ def metadata(
             "receiver": "scripts.m3_local_otlp",
             "max_batch_bytes": 4194304,
             "max_capture_bytes": 536870912,
-            "max_batches": 4096,
+            "max_batches": MAX_ATTEMPTS,
             "sampling": "always_on_before_runtime_configuration",
             "prometheus_query_source": None,
         },

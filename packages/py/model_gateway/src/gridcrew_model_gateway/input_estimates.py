@@ -28,6 +28,7 @@ def model_input_estimator_checksum() -> str:
         ("gridcrew_contracts", "model_input_estimates.py"),
         ("gridcrew_model_gateway", "input_estimates.py"),
         ("gridcrew_model_gateway", "http_transport.py"),
+        ("gridcrew_model_gateway", "native_output.py"),
     ):
         digest.update((package + "/" + name).encode() + b"\0")
         digest.update(hashlib.sha256(files(package).joinpath(name).read_bytes()).digest())

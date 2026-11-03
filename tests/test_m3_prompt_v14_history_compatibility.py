@@ -167,7 +167,10 @@ def test_v13_bound_initial_and_repair_bytes_keep_pre_edit_goldens(
 ) -> None:
     fixed_identities(monkeypatch)
     fixture, approved = v13_history_fixture()
-    raw = compose(fixture, approved)
+    # These are historical descriptor bytes, independent of later live handlers.
+    from tests.fixtures.m3_historical_descriptors import archived_fixture
+
+    raw = compose(archived_fixture(fixture), approved)
     if repaired:
         raw = repair(raw)
     assert (len(raw), hashlib.sha256(raw).hexdigest()) == V13_BOUND_MESSAGES[repaired]

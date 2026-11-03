@@ -332,3 +332,14 @@ def test_receiver_closing_exact_counts_instance_and_drain_are_required(damage: s
     else:
         actual["receiver_drained"] = False
     assert "receiver_window_differs" in ledger.close_window(actual)["gaps"]
+
+
+def test_whole_run_exports_continue_after_4096_without_dropping_or_reordering() -> None:
+    ledger, _, wire, client = fixture()
+    raw = request()
+    for _ in range(4097):
+        client.Export(raw)
+    assert len(wire.calls) == len(ledger.attempts) == ledger.sequence == 4097
+    assert all(row["receiver_ack_matches"] for row in ledger.attempts)
+    assert not ledger.gaps and ledger.inflight == 0
+    assert ledger.total_bytes == 4097 * len(raw.SerializeToString())

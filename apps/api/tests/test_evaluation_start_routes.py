@@ -306,3 +306,42 @@ def test_exhausted_or_inconsistent_shared_funding_forecast_is_rejected(
         result = post(client, path, f)
     assert result.status_code == 503
     assert_no_assignments(f)
+
+
+def test_real_create_run_location_preserves_complete_202_body_in_owned_capture(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from gridcrew_api.privacy_http_inventory import route_inventory
+    from gridcrew_application.authorization_capture import observe_authorizations
+    from gridcrew_observability.privacy_http import PrivacyHTTP
+
+    f = EvaluationStartFixture(monkeypatch)
+    original, path = client_for(f)
+    with original:
+        receipt = post(original, path, f)
+    assert receipt.status_code == 202
+    events = []
+    capture = PrivacyHTTP(
+        original.app,
+        lambda kind, row, raw: events.append((kind, row, raw)),
+        observe_authorizations,
+        inventory_reader=route_inventory,
+        epoch=str(uuid4()),
+        source_checksum="1" * 64,
+        descriptor_checksum="2" * 64,
+        enabled=True,
+    )
+    capture.open_window(receipt.json()["run_id"], "3" * 64, "4" * 64)
+    with TestClient(capture) as client:
+        recovered = post(client, path, f)
+    closed = capture.close_window()
+    assert recovered.status_code == 202 and recovered.content == receipt.content
+    assert (
+        b"".join(raw for kind, _, raw in events if kind == "http_response_chunk")
+        == recovered.content
+    )
+    assert not closed["exchanges"][0]["suppress_body"]
+    assert len(f.rows[Task]) == 180
+    # The IAM port in this software fixture has no original snapshot. This test
+    # proves the real typed route/Location/body, never complete privacy or real IAM.
+    assert "authorization_original_unavailable" in closed["gaps"]

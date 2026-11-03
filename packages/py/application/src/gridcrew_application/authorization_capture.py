@@ -13,6 +13,7 @@ from gridcrew_contracts.model_authorizations import (
     CapturedAuthorizationGrant,
     CapturedAuthorizationSnapshot,
     ModelAuthorizationEnvelope,
+    ObservedAuthorizationInputs,
 )
 from gridcrew_domain.assembly import payload_checksum
 
@@ -96,7 +97,21 @@ class ObservedAuthorizations:
         if self.unavailable_codes:
             return None
         try:
-            return self.capture.envelope()
+            # Observation keeps the complete multi-Task HTTP decision inventory.
+            # Required send captures retain their original 256 KiB limit above.
+            contract = (
+                ModelAuthorizationEnvelope
+                if len(self.capture.checks) <= 2048
+                else ObservedAuthorizationInputs
+            )
+            result = contract(
+                evaluator_checksum=authorization_evaluator_checksum(),
+                snapshots=dict(self.capture.snapshots),
+                checks=tuple(self.capture.checks),
+            )
+            if len(result.model_dump_json().encode()) > 4194304:
+                raise ValueError("Complete observation exceeds its byte bound")
+            return result
         except Exception:
             self._gaps.add("authorization_capture_unavailable")
             return None

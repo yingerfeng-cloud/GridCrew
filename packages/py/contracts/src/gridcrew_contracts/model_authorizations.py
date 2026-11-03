@@ -80,6 +80,14 @@ class ModelAuthorizationEnvelope(FrozenContract):
         return self
 
 
+class ObservedAuthorizationInputs(ModelAuthorizationEnvelope):
+    """Complete observation only; model send documents retain their 2048 bound."""
+
+    checks: tuple[CapturedAuthorizationCheck, ...] = Field(
+        min_length=1, max_length=8192, repr=False
+    )
+
+
 class ModelAuthorizationBinding(FrozenContract):
     evidence_id: UUID
     evidence_checksum: Checksum

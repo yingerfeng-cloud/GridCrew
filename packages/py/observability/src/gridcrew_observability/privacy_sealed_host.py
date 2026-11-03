@@ -70,7 +70,7 @@ def _nonfinite(value: str) -> None:
     raise ValueError("nonfinite JSON value")
 
 
-def _load(raw: bytes, maximum: int = 8388608) -> Any:
+def _load(raw: bytes, maximum: int = 8388608, *, max_nodes: int = 131072) -> Any:
     if not isinstance(raw, bytes) or len(raw) > maximum:
         raise ValueError("bounded original JSON required")
     value = json.loads(raw, object_pairs_hook=_pairs, parse_constant=_nonfinite)
@@ -78,7 +78,7 @@ def _load(raw: bytes, maximum: int = 8388608) -> Any:
     while stack:
         item, depth = stack.pop()
         nodes += 1
-        if nodes > 131072 or depth > 48:
+        if nodes > max_nodes or depth > 48:
             raise ValueError("JSON shape exceeds source profile")
         if isinstance(item, dict):
             stack.extend((child, depth + 1) for child in item.values())
@@ -401,7 +401,7 @@ def _otlp(records: Sequence[NativeRecord], report: _Report) -> None:
     for kind, row, raw in records:
         if kind == "otlp_receiver":
             try:
-                value = _load(raw)
+                value = _load(raw, 67108864, max_nodes=1048576)
                 if not isinstance(value, dict):
                     raise ValueError
                 receiver_documents.append(value)
@@ -1110,7 +1110,7 @@ def _http(records: Sequence[NativeRecord], report: _Report) -> None:
                 meta, raw = auth[0]
                 observation = observations[0]
                 try:
-                    envelope = _load(raw, 262144)
+                    envelope = _load(raw, 4194304, max_nodes=524288)
                     if (
                         meta.get("bytes") != len(raw)
                         or meta.get("checksum") != _sha(raw)

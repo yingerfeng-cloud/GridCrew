@@ -45,7 +45,9 @@ from opentelemetry.sdk.version import __version__ as _SDK_VERSION
 Sink = Callable[[str, dict[str, Any], bytes], None]
 MAX_BATCH_BYTES = 4 * 1024 * 1024
 MAX_WINDOW_BYTES = 512 * 1024 * 1024
-MAX_ATTEMPTS = 4096
+# Whole 180-Task windows produce more than 4096 synchronous span exports.
+# Keep the original 512 MiB byte fence and fail closed at this finite inventory.
+MAX_ATTEMPTS = 32768
 _PREFIX = "x-gridcrew-otlp-"
 
 

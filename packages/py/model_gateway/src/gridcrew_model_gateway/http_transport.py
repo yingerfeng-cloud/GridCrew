@@ -7,7 +7,7 @@ import re
 from collections.abc import Callable
 from datetime import UTC, datetime
 from time import monotonic
-from typing import Literal
+from typing import Literal, cast
 
 import httpx
 from gridcrew_contracts.gateways import ModelCallRequest
@@ -168,6 +168,14 @@ def _encode_text_chat_payload(
         "max_completion_tokens": r.max_output_tokens - (10 if primary else 0),
         "response_format": {"type": "json_object"},
     }
+    from gridcrew_model_gateway.native_output import encode_native_output
+
+    try:
+        native = encode_native_output(r, t, cast(list[dict[str, str]], messages))
+    except ValueError:
+        raise ModelTransportInputError("native_output_projection_invalid") from None
+    if native is not None:
+        body["messages"], body["response_format"] = native
     if openai:
         body.update(
             {

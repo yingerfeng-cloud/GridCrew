@@ -1394,7 +1394,7 @@ class SealedPrivacySupplementReader:
         report = self._sealed.decoded_host(snapshot, self._host_decoder)
         host_violations = set(report.violations)
         host_gaps = set(report.unavailable_codes)
-        from gridcrew_contracts.model_authorizations import ModelAuthorizationEnvelope
+        from gridcrew_contracts.model_authorizations import ObservedAuthorizationInputs
 
         from gridcrew_application.authorization import AuthorizationRequest, ResourceScope
         from gridcrew_application.authorization_capture import authorization_evaluator_checksum
@@ -1406,7 +1406,7 @@ class SealedPrivacySupplementReader:
         if not http_auths and not verified_public:
             host_gaps.add("original_http_authorization_ledger_unavailable")
         for event in http_auths:
-            envelope = ModelAuthorizationEnvelope.model_validate_json(event.raw)
+            envelope = ObservedAuthorizationInputs.model_validate_json(event.raw)
             if envelope.evaluator_checksum != authorization_evaluator_checksum():
                 host_gaps.add("original_http_authorization_evaluator_unavailable")
                 continue

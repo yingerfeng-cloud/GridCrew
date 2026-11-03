@@ -66,6 +66,7 @@ from gridcrew_application.model_messages import (
     ACCEPTANCE_PROMPT_V17,
     ACCEPTANCE_PROMPT_V18,
     ACCEPTANCE_PROMPT_V20,
+    ACCEPTANCE_PROMPT_V21,
     APPROVED_ACCEPTANCE_PROMPTS,
     SKILL_OPTION_PAIR_ENCODING,
     SKILL_OPTION_PAIR_ENCODING_V13,
@@ -94,6 +95,7 @@ TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V17,
     ACCEPTANCE_PROMPT_V18,
     ACCEPTANCE_PROMPT_V20,
+    ACCEPTANCE_PROMPT_V21,
 )
 
 
@@ -346,6 +348,14 @@ def observe_input_boundary(
             and system.get("instructions") not in TYPED_ACCEPTANCE_PROMPTS
         ):
             violations.add("case_input")
+        if system.get("instructions") == ACCEPTANCE_PROMPT_V21:
+            if (
+                system.get("profile") != "gridcrew.model.acceptance-context.v5"
+                or system.get("_gridcrew_output_mode") != "protocol_native_v1"
+            ):
+                violations.add("system_instructions")
+        elif "_gridcrew_output_mode" in system:
+            violations.add("system_instructions")
         if system.get("profile") == "gridcrew.model.acceptance-context.v5":
             try:
                 if system.get("instructions") not in TYPED_ACCEPTANCE_PROMPTS:
@@ -382,6 +392,7 @@ def observe_input_boundary(
             ACCEPTANCE_PROMPT_V17,
             ACCEPTANCE_PROMPT_V18,
             ACCEPTANCE_PROMPT_V20,
+            ACCEPTANCE_PROMPT_V21,
         ):
             request_view_versions &= {5}
         else:

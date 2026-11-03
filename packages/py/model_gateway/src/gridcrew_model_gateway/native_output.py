@@ -1,0 +1,386 @@
+"""Versioned strict output projection for owned M3 messages, never an authority.
+
+Legacy messages retain their exact wire bytes. Only an explicit server-composed
+mode selects this codec. Capability schemas and business values retain their
+exact meaning; the same output validators and Tool Gateway still apply.
+"""
+
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+from collections import Counter
+from collections.abc import Callable
+from functools import lru_cache
+from typing import Any, cast
+
+from gridcrew_contracts.acceptance_decisions import AcceptanceAgentDecisionV2
+from gridcrew_contracts.agent_decisions import AgentDecisionIdentity
+from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.json_values import decode_json
+from gridcrew_contracts.model_targets import ModelTargetDescriptor
+
+NATIVE_OUTPUT_MARKER = "_gridcrew_output_mode"
+NATIVE_OUTPUT_MODE = "protocol_native_v1"
+
+SYMBOLS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_"
+MAPS = {"properties", "patternProperties", "$defs", "definitions", "dependentSchemas"}
+ARRAYS = {"allOf", "anyOf", "oneOf", "prefixItems"}
+SINGLES = {
+    "additionalProperties",
+    "contains",
+    "not",
+    "if",
+    "then",
+    "else",
+    "propertyNames",
+    "unevaluatedProperties",
+    "unevaluatedItems",
+    "additionalItems",
+}
+DECODE = (
+    "Schema=[codes,values...]; codes use 0-9A-Za-z-_ to index keys; type/$ref index "
+    "types/refs. null slots are unused. Keep literal names/values; recursively expand "
+    "sole $s from schema_fragments, then resolve JSON Schema $ref."
+)
+
+
+def project_context(original: dict[str, Any]) -> dict[str, Any]:
+    if original.get("profile") != "gridcrew.model.acceptance-context.v5":
+        raise ValueError("native_output_requires_exact_ordered_context")
+    metadata = original.get("schema_node_encoding")
+    pool = original.get("schema_fragments")
+    capabilities = original.get("capabilities")
+    if (
+        not isinstance(metadata, dict)
+        or not isinstance(pool, dict)
+        or not isinstance(capabilities, list)
+    ):
+        raise ValueError("native_output_requires_complete_schema_context")
+    keys, refs, types = metadata.get("keys"), metadata.get("refs"), metadata.get("types")
+    if (
+        metadata.get("profile") != "gridcrew.json-schema.ordered-nodes.v1"
+        or not isinstance(keys, list)
+        or not 1 <= len(keys) <= len(SYMBOLS)
+        or any(not isinstance(key, str) for key in keys)
+        or len(keys) != len(set(keys))
+        or not isinstance(refs, list)
+        or any(not isinstance(ref, str) for ref in refs)
+        or types != ["null", "boolean", "object", "array", "number", "integer", "string"]
+        or len(pool) > 30
+        or len(capabilities) > 32
+    ):
+        raise ValueError("native_output_schema_metadata_invalid")
+    used_keys: set[int] = set()
+    used_refs: set[int] = set()
+    needed: set[str] = set()
+    count = 0
+
+    def walk(node: Any, ancestry: tuple[str, ...] = (), depth: int = 0) -> None:
+        nonlocal count
+        count += 1
+        if count > 8192 or depth > 32:
+            raise ValueError("native_output_schema_graph_bound")
+        if isinstance(node, bool):
+            return
+        if (
+            not isinstance(node, list)
+            or not node
+            or not isinstance(node[0], str)
+            or len(node) != len(node[0]) + 1
+            or len(set(node[0])) != len(node[0])
+        ):
+            raise ValueError("native_output_schema_node_invalid")
+        for code, value in zip(node[0], node[1:], strict=True):
+            index = SYMBOLS.find(code)
+            if not 0 <= index < len(keys):
+                raise ValueError("native_output_schema_key_invalid")
+            used_keys.add(index)
+            key = keys[index]
+            if key == "$s":
+                if (
+                    node[0] != code
+                    or not isinstance(value, str)
+                    or value not in pool
+                    or value in ancestry
+                ):
+                    raise ValueError("native_output_schema_fragment_invalid")
+                if value not in needed:
+                    walk(pool[value], (*ancestry, value), depth + 1)
+                    needed.add(value)
+            elif key == "$ref":
+                if type(value) is not int or not 0 <= value < len(refs):
+                    raise ValueError("native_output_schema_ref_invalid")
+                used_refs.add(value)
+            elif key == "type":
+                values = value if isinstance(value, list) else [value]
+                if not values or any(
+                    type(item) is not int or not 0 <= item < len(types) for item in values
+                ):
+                    raise ValueError("native_output_schema_type_invalid")
+            elif key in MAPS and isinstance(value, dict):
+                for child in value.values():
+                    walk(child, ancestry, depth + 1)
+            elif key in ARRAYS and isinstance(value, list):
+                for child in value:
+                    walk(child, ancestry, depth + 1)
+            elif key == "items":
+                if isinstance(value, list) and (not value or not isinstance(value[0], str)):
+                    for child in value:
+                        walk(child, ancestry, depth + 1)
+                else:
+                    walk(value, ancestry, depth + 1)
+            elif key in SINGLES and isinstance(value, (list, bool)):
+                walk(value, ancestry, depth + 1)
+            # Names/defaults/const/enum/examples are literals, never schema nodes.
+
+    for capability in capabilities:
+        if not isinstance(capability, dict):
+            raise ValueError("native_output_capability_invalid")
+        walk(capability["input_json_schema"])
+        walk(capability["output_json_schema"])
+    result = copy.deepcopy(original)
+    result["profile"] = "gridcrew.model.protocol-native-context.v1"
+    result.pop("output_json_schema")
+    result.pop("schema_encoding")
+    result["schema_fragments"] = {key: copy.deepcopy(pool[key]) for key in pool if key in needed}
+    result["schema_node_encoding"] = {
+        "profile": "gridcrew.json-schema.ordered-nodes.v2",
+        "keys": [key if index in used_keys else None for index, key in enumerate(keys)],
+        "types": list(types),
+        "refs": [ref if index in used_refs else None for index, ref in enumerate(refs)],
+        "decode": DECODE,
+    }
+    return result
+
+
+_SCHEMA_MAPS = ("properties", "patternProperties", "$defs", "definitions", "dependentSchemas")
+_SCHEMA_LISTS = ("allOf", "anyOf", "oneOf", "prefixItems")
+_SCHEMA_SINGLES = (
+    "items",
+    "additionalProperties",
+    "contains",
+    "not",
+    "if",
+    "then",
+    "else",
+    "propertyNames",
+    "unevaluatedProperties",
+    "unevaluatedItems",
+    "additionalItems",
+)
+
+
+def _schema_map(node: Any, visit: Callable[[dict[str, Any]], dict[str, Any] | None]) -> Any:
+    if not isinstance(node, dict):
+        return copy.deepcopy(node)
+    changed = visit(node)
+    if changed is not None:
+        return changed
+    result = copy.deepcopy(node)
+    for key in _SCHEMA_MAPS:
+        if isinstance(node.get(key), dict):
+            result[key] = {name: _schema_map(child, visit) for name, child in node[key].items()}
+    for key in _SCHEMA_LISTS:
+        if isinstance(node.get(key), list):
+            result[key] = [_schema_map(child, visit) for child in node[key]]
+    for key in _SCHEMA_SINGLES:
+        if isinstance(node.get(key), dict):
+            result[key] = _schema_map(node[key], visit)
+    return result
+
+
+def native_schema(node: dict[str, Any]) -> dict[str, Any]:
+    def convert(schema: dict[str, Any]) -> dict[str, Any]:
+        value = {
+            key: copy.deepcopy(child)
+            for key, child in schema.items()
+            if key not in {"title", "description", "default", "discriminator"}
+        }
+        if "oneOf" in value:
+            discriminator = schema.get("discriminator")
+            if not isinstance(discriminator, dict) or discriminator.get("propertyName") != "kind":
+                raise ValueError("unsupported_native_union")
+            alternatives = value.pop("oneOf")
+            mapping = discriminator.get("mapping", {})
+            if len(mapping) != len(alternatives) or {
+                branch.get("$ref") for branch in alternatives
+            } != set(mapping.values()):
+                raise ValueError("ambiguous_native_union")
+            value["anyOf"] = alternatives
+        if "const" in value:
+            value["enum"] = [value.pop("const")]
+        if value.get("type") == "object":
+            if value.get("additionalProperties") is not False:
+                raise ValueError("native_object_not_closed")
+            value["required"] = list(value.get("properties", {}))
+        return value
+
+    # Walk schema positions after applying each local normalization; literal
+    # property names, const/default/example data are never schema keywords.
+    def walk(value: Any) -> Any:
+        if not isinstance(value, dict):
+            return copy.deepcopy(value)
+        result = convert(value)
+        for key in _SCHEMA_MAPS:
+            if isinstance(result.get(key), dict):
+                result[key] = {name: walk(child) for name, child in result[key].items()}
+        for key in _SCHEMA_LISTS:
+            if isinstance(result.get(key), list):
+                result[key] = [walk(child) for child in result[key]]
+        for key in _SCHEMA_SINGLES:
+            if isinstance(result.get(key), dict):
+                result[key] = walk(result[key])
+        return result
+
+    return cast(dict[str, Any], walk(node))
+
+
+def kind_constrained_schema() -> dict[str, Any]:
+    schema = AcceptanceAgentDecisionV2.model_json_schema()
+    definitions = schema["$defs"]
+    base = definitions["AssetVersionContract"]
+    for name, kinds in (
+        ("PositionReference", ["position"]),
+        ("SkillReference", ["skill"]),
+        ("CapabilityReference", ["skill", "tool"]),
+    ):
+        node = copy.deepcopy(base)
+        node["properties"]["kind"] = {"type": "string", "enum": kinds}
+        definitions[name] = node
+    schema["properties"]["position_reference"] = {"$ref": "#/$defs/PositionReference"}
+    schema["properties"]["selected_skill"] = {
+        "anyOf": [{"$ref": "#/$defs/SkillReference"}, {"type": "null"}]
+    }
+    definitions["AgentPlanStep"]["properties"]["capability"] = {
+        "$ref": "#/$defs/CapabilityReference"
+    }
+    del definitions["AssetVersionContract"]
+    return schema
+
+
+def factor_native(schema: dict[str, Any]) -> dict[str, Any]:
+    value = copy.deepcopy(schema)
+    aliases = {name: chr(65 + i) for i, name in enumerate(value["$defs"])}
+
+    def alias(node: dict[str, Any]) -> dict[str, Any] | None:
+        ref = node.get("$ref")
+        if isinstance(ref, str) and ref.startswith("#/$defs/"):
+            return {"$ref": "#/$defs/" + aliases[ref[len("#/$defs/") :]]}
+        return None
+
+    value = _schema_map(value, alias)
+    value["$defs"] = {aliases[name]: node for name, node in value["$defs"].items()}
+    for _ in range(20):
+        counts: Counter[bytes] = Counter()
+
+        def count(node: dict[str, Any], counts: Counter[bytes] = counts) -> None:
+            if "$ref" not in node and "type" in node:
+                counts[raw(node)] += 1
+
+        _schema_map(value, count)
+        before = len(raw(value))
+        best: tuple[int, dict[str, Any]] | None = None
+        for key, number in counts.items():
+            if number < 2:
+                continue
+            name = next(
+                chr(i) for i in range(65, 123) if chr(i).isalpha() and chr(i) not in value["$defs"]
+            )
+
+            def replace(
+                node: dict[str, Any], name: str = name, key: bytes = key
+            ) -> dict[str, Any] | None:
+                return {"$ref": "#/$defs/" + name} if raw(node) == key else None
+
+            candidate = cast(dict[str, Any], _schema_map(value, replace))
+            candidate["$defs"][name] = json.loads(key)
+            cost = len(raw(candidate))
+            if cost < before and (best is None or cost < best[0]):
+                best = (cost, candidate)
+        if best is None:
+            break
+        value = best[1]
+    return value
+
+
+def raw(value: object) -> bytes:
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
+
+
+@lru_cache(maxsize=1)
+def schema_bytes() -> bytes:
+    return raw(factor_native(native_schema(kind_constrained_schema())))
+
+
+def contract_checksum() -> str:
+    original = json.dumps(
+        AcceptanceAgentDecisionV2.model_json_schema(),
+        ensure_ascii=False,
+        separators=(",", ":"),
+        sort_keys=True,
+        allow_nan=False,
+    ).encode()
+    return hashlib.sha256(original).hexdigest()
+
+
+def response_format(request: ModelCallRequest, system: dict[str, Any]) -> dict[str, Any]:
+    reference = request.output_contract
+    if (reference.schema_key, reference.schema_version, reference.checksum) != (
+        "gridcrew.agent.acceptance-decision.v2",
+        2,
+        contract_checksum(),
+    ):
+        raise ValueError("native_output_contract_mismatch")
+    c = request.context
+    expected = AgentDecisionIdentity(
+        context_checksum=hashlib.sha256(
+            json.dumps(
+                c.model_dump(mode="json"),
+                ensure_ascii=False,
+                separators=(",", ":"),
+                sort_keys=True,
+                allow_nan=False,
+            ).encode()
+        ).hexdigest(),
+        release_checksum=c.release.checksum,
+        input_digest=c.input_digest,
+        input_revision=c.input_revision,
+        run_generation=c.run_generation,
+    )
+    if AgentDecisionIdentity.model_validate(system.get("decision_identity")) != expected:
+        raise ValueError("native_output_identity_mismatch")
+    schema = json.loads(schema_bytes())
+    identity = schema["$defs"][schema["properties"]["identity"]["$ref"].removeprefix("#/$defs/")]
+    for field in ("context_checksum", "release_checksum", "input_digest"):
+        identity["properties"][field] = {"type": "string", "enum": [getattr(expected, field)]}
+    return {
+        "type": "json_schema",
+        "json_schema": {"name": "gc_decision", "strict": True, "schema": schema},
+    }
+
+
+def encode_native_output(
+    request: ModelCallRequest,
+    target: ModelTargetDescriptor,
+    messages: list[dict[str, str]],
+) -> tuple[list[dict[str, str]], dict[str, Any]] | None:
+    """Project only explicitly selected owned frames; no network or key access."""
+    try:
+        system = decode_json(messages[0]["content"], max_bytes=65536)
+    except ValueError:
+        return None  # Legacy system instructions may be plain text.
+    if not isinstance(system, dict) or NATIVE_OUTPUT_MARKER not in system:
+        return None
+    if system.pop(NATIVE_OUTPUT_MARKER) != NATIVE_OUTPUT_MODE:
+        raise ValueError("native_output_mode_invalid")
+    clean = cast(dict[str, Any], system)
+    # Validate the exact compiled output and request identity for either route.
+    native = response_format(request, clean)
+    output = copy.deepcopy(messages)
+    if target.target_key == "openai.global.terra61.v1":
+        output[0]["content"] = raw(project_context(clean)).decode()
+        return output, native
+    output[0]["content"] = raw(clean).decode()
+    return output, {"type": "json_object"}

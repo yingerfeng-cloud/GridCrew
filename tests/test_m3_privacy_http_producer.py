@@ -18,13 +18,15 @@ class Payload(BaseModel):
 
 
 class FakeApp:
-    def __init__(self, path: str = "/api/v1/data/{artifact_id}") -> None:
+    def __init__(self, path: str = "/api/v1/data/{artifact_id}", *, method: str = "GET") -> None:
         self.table = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
 
         async def endpoint() -> Payload:
             return Payload(value="synthetic")
 
-        self.table.get(path, response_model=Payload, operation_id="read_synthetic_data")(endpoint)
+        self.table.api_route(
+            path, methods=[method], response_model=Payload, operation_id="read_synthetic_data"
+        )(endpoint)
         self.routes = self.table.routes
         self.messages: list[dict[str, Any]] = [
             {"type": "http.response.start", "status": 200, "headers": []},
@@ -54,8 +56,10 @@ class FakeApp:
             raise self.error
 
 
-def fixture(path: str = "/api/v1/data/{artifact_id}") -> tuple[Any, Any, list[Any], Any]:
-    app = FakeApp(path)
+def fixture(
+    path: str = "/api/v1/data/{artifact_id}", *, method: str = "GET"
+) -> tuple[Any, Any, list[Any], Any]:
+    app = FakeApp(path, method=method)
     events = []
     observer = SimpleNamespace(
         max_checks=8192,
@@ -91,6 +95,7 @@ async def exchange(
     send_failure: BaseException | None = None,
     fail_final_only: bool = False,
     disconnect: bool = False,
+    method: str = "GET",
 ) -> list[Any]:
     sent = []
 
@@ -110,7 +115,7 @@ async def exchange(
         sent.append(message)
 
     await capture(
-        {"type": "http", "method": "GET", "path": "/not-archived-raw-path", "headers": headers},
+        {"type": "http", "method": method, "path": "/not-archived-raw-path", "headers": headers},
         receive,
         send,
     )

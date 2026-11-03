@@ -26,7 +26,7 @@ MAX_BODY_BYTES = 8 * 1024 * 1024
 MAX_WINDOW_BYTES = 128 * 1024 * 1024
 MAX_CHUNKS = 8192
 MAX_EXCHANGES = 4096
-MAX_AUTH_BYTES = 262144
+MAX_AUTH_BYTES = 4 * 1024 * 1024
 _SECRET_SEGMENTS = frozenset(
     {
         "auth",
@@ -357,8 +357,19 @@ class PrivacyHTTP:
                 row["status"] = status if type(status) is int and 100 <= status <= 599 else None
                 if row["status"] is None:
                     row["gaps"].add("response_status_invalid")
-                if any(
-                    k.lower() in {b"set-cookie", b"location"} for k, _ in message.get("headers", ())
+                headers = message.get("headers", ())
+                locations = [v for k, v in headers if k.lower() == b"location"]
+                # The normal create-Run 202 response points to this exact owned
+                # Run. Redirects, credentials and every other Location stay opaque.
+                run_location = (
+                    row["status"] == 202
+                    and (row.get("route") or {}).get("path")
+                    == "/api/v1/employee-releases/{release_id}/evaluation-runs"
+                    and (row.get("route") or {}).get("method") == "POST"
+                    and locations == [f"/api/v1/evaluation-runs/{row['run_id']}".encode()]
+                )
+                if any(k.lower() == b"set-cookie" for k, _ in headers) or (
+                    locations and not run_location
                 ):
                     row["suppress_body"] = True
                     row["gaps"].add("credential_response_body_excluded")

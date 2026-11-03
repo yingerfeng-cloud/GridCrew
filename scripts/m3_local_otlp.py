@@ -27,6 +27,7 @@ from uuid import UUID, uuid4
 
 import grpc  # type: ignore[import-untyped]
 from gridcrew_observability.export_binding import LocalOtlpBinding, bind_local_otlp
+from gridcrew_observability.privacy_otlp import MAX_ATTEMPTS
 from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import (
     ExportMetricsServiceRequest,
     ExportMetricsServiceResponse,
@@ -45,7 +46,7 @@ if TYPE_CHECKING:
 
 MAX_BATCH_BYTES = 4 * 1024 * 1024
 MAX_CAPTURE_BYTES = 512 * 1024 * 1024
-MAX_CAPTURE_BATCHES = 4096
+MAX_CAPTURE_BATCHES = MAX_ATTEMPTS
 
 
 class Receiver:
