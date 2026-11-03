@@ -29,6 +29,7 @@ from gridcrew_contracts.evaluation_privacy_runtime import (
     NATIVE_METADATA_CHUNK_BYTES,
     NATIVE_METADATA_MAX_BYTES,
     NATIVE_WINDOW_MAX_EVENTS,
+    HostPrivacySources,
     RuntimeArchiveIndex,
     RuntimeArchiveReference,
     RuntimeEventPage,
@@ -1331,30 +1332,39 @@ class SealedPrivacySupplementReader:
             raise InvalidMutation("Original Run changed during runtime identity source reads")
         return tuple(result)
 
-    async def read(self, subject: AuthorizationSubject, binding: Any) -> Any:
-        from gridcrew_contracts.evaluation_privacy_runtime import RUNTIME_FACES, HostPrivacySources
+    def _host_sources(
+        self, snapshot: SealedRuntimeSnapshot, runtime: RuntimePrivacyBinding
+    ) -> HostPrivacySources:
+        """Reuse only this immutable whole-window derivation, inside its owned cohort.
+
+        Public reads still obtain the current authorized snapshot before this call;
+        case-specific object/access reads remain independent. The enclosing cohort
+        rereads every original byte and IAM before any result can escape.
+        """
+        if runtime != snapshot.binding:
+            raise InvalidMutation("Host source derivation belongs to another runtime window")
+        return cast(
+            HostPrivacySources,
+            self._sealed._projection(
+                snapshot,
+                f"host-privacy-sources-{id(self)}",
+                lambda: self._build_host_sources(snapshot, runtime),
+            ),
+        )
+
+    def _build_host_sources(
+        self, snapshot: SealedRuntimeSnapshot, runtime: RuntimePrivacyBinding
+    ) -> HostPrivacySources:
+        from gridcrew_contracts.evaluation_privacy_runtime import RUNTIME_FACES
         from gridcrew_contracts.evaluation_privacy_sources import (
             PrivacySourceFaceInventory,
             PrivacySourceMember,
         )
 
-        from gridcrew_application.evaluation_privacy_operations_replay import (
-            compile_operation_windows,
-        )
         from gridcrew_application.evaluation_privacy_witness import (
-            PrivacySupplementSources,
-            privacy_case_binding,
             privacy_witness_verifier_checksum,
         )
 
-        record = await self._queries._read(subject, binding.runtime.run_id)
-        native = await self._native.read_case(
-            subject, binding.runtime.run_id, binding.round_number, binding.case_id
-        )
-        contents = await self._contents.read(subject, native)
-        if privacy_case_binding(record, native, contents) != binding:
-            raise InvalidMutation("Sealed privacy belongs to another original content/native case")
-        snapshot = await self._sealed.read_run(subject, record)
         events = self._sealed.native_events(snapshot)
         report = self._sealed.decoded_host(snapshot, self._host_decoder)
         host_violations = set(report.violations)
@@ -1394,7 +1404,7 @@ class SealedPrivacySupplementReader:
                     check.reason_code,
                 ):
                     host_violations.add("original_http_authorization_decision_differs")
-                scope = binding.runtime.scope
+                scope = runtime.scope
                 if (
                     original.context.tenant_id != scope.tenant_id
                     or check.tenant_id != scope.tenant_id
@@ -1457,7 +1467,7 @@ class SealedPrivacySupplementReader:
                 )
             )
         values: dict[str, Any] = dict(
-            binding=binding.runtime,
+            binding=runtime,
             opening=snapshot.manifest.opening,
             closing=snapshot.manifest.closing,
             faces=tuple(faces),
@@ -1469,9 +1479,30 @@ class SealedPrivacySupplementReader:
         canonical = HostPrivacySources.model_construct(**values).model_dump(
             mode="json", exclude={"source_checksum"}
         )
-        host = HostPrivacySources.model_validate(
+        return HostPrivacySources.model_validate(
             {**canonical, "source_checksum": payload_checksum(canonical)}
         )
+
+    async def read(self, subject: AuthorizationSubject, binding: Any) -> Any:
+
+        from gridcrew_application.evaluation_privacy_operations_replay import (
+            compile_operation_windows,
+        )
+        from gridcrew_application.evaluation_privacy_witness import (
+            PrivacySupplementSources,
+            privacy_case_binding,
+        )
+
+        record = await self._queries._read(subject, binding.runtime.run_id)
+        native = await self._native.read_case(
+            subject, binding.runtime.run_id, binding.round_number, binding.case_id
+        )
+        contents = await self._contents.read(subject, native)
+        if privacy_case_binding(record, native, contents) != binding:
+            raise InvalidMutation("Sealed privacy belongs to another original content/native case")
+        snapshot = await self._sealed.read_run(subject, record)
+        events = self._sealed.native_events(snapshot)
+        host = self._host_sources(snapshot, binding.runtime)
         objects, accesses = await compile_operation_windows(
             subject,
             binding,

@@ -10,8 +10,13 @@ from uuid import uuid4
 
 import pytest
 from gridcrew_application import AuthorizationDenied, AuthorizationService, InvalidMutation
-from gridcrew_application.evaluation_privacy_sealed_sources import SealedRuntimeSourceReader
+from gridcrew_application.evaluation_privacy_sealed_sources import (
+    SealedPrivacySupplementReader,
+    SealedRuntimeSourceReader,
+)
 from gridcrew_application.evaluation_privacy_witness import ProtectedPrivacyArchiveReader
+from gridcrew_observability.privacy_sealed_host import decode_sealed_host
+from pydantic import ValidationError
 
 from tests.test_m3_privacy_sealed_sources import encode, prepare, reader
 
@@ -150,6 +155,62 @@ async def test_reassembly_and_host_decoder_are_computed_once_in_this_cohort() ->
         assert len(calls) == 1
     x.source.decoded_host(snapshot, decode)
     assert len(calls) == 2
+
+
+async def test_complete_host_document_is_derived_once_and_is_deeply_immutable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x = await setup()
+    source = SealedPrivacySupplementReader(
+        x.source, None, None, None, x.artifacts, decode_sealed_host, environment="test"
+    )
+    original = source._build_host_sources
+    calls = []
+
+    def build(*args: Any) -> Any:
+        calls.append(True)
+        return original(*args)
+
+    monkeypatch.setattr(source, "_build_host_sources", build)
+    async with x.source.cohort(x.x.f.subject, x.record, x.permissions):
+        snapshot = await x.source.read_run(x.x.f.subject, x.record)
+        first = source._host_sources(snapshot, snapshot.binding)
+        for _ in range(360):
+            # Public source reads check current IAM before this pure derivation.
+            assert await x.source.read_run(x.x.f.subject, x.record) is snapshot
+            assert source._host_sources(snapshot, snapshot.binding) is first
+        assert len(calls) == 1 and first.binding == snapshot.binding
+        with pytest.raises(ValidationError, match="frozen"):
+            first.source_checksum = "f" * 64
+        with pytest.raises(ValidationError, match="frozen"):
+            first.faces[0].status = "unavailable"
+        assert first.faces[0].observed
+        with pytest.raises(ValidationError, match="frozen"):
+            first.faces[0].observed[0].source_checksum = "f" * 64
+        changed = first.model_copy(update={"violations": ("software_port_change",)})
+        assert changed.violations != source._host_sources(snapshot, snapshot.binding).violations
+    assert x.source._cohort.get() is None
+    source._host_sources(snapshot, snapshot.binding)
+    source._host_sources(snapshot, snapshot.binding)
+    assert len(calls) == 3  # Standalone derivations never reuse an earlier scope.
+
+
+async def test_host_derivation_rejects_foreign_runtime_and_inherited_child_context() -> None:
+    x = await setup()
+    source = SealedPrivacySupplementReader(
+        x.source, None, None, None, x.artifacts, decode_sealed_host, environment="test"
+    )
+    async with x.source.cohort(x.x.f.subject, x.record, x.permissions):
+        snapshot = await x.source.read_run(x.x.f.subject, x.record)
+        source._host_sources(snapshot, snapshot.binding)
+        with pytest.raises(InvalidMutation, match="another runtime"):
+            source._host_sources(snapshot, snapshot.binding.model_copy(update={"run_id": uuid4()}))
+
+        async def child() -> Any:
+            return source._host_sources(snapshot, snapshot.binding)
+
+        with pytest.raises(InvalidMutation, match="another"):
+            await asyncio.create_task(child())
 
 
 async def test_complete_archive_batches_keep_original_bytes_and_current_iam_fences() -> None:
