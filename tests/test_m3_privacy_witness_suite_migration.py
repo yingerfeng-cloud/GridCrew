@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_exact_current_source_has_only_two_additive_sql_allowances() -> None:
-    assert migration_head(ROOT) == "0096_m3_native_prompt_suite"
+    assert migration_head(ROOT) == "0097_m3_approval_prompt_suite"
     assert MIGRATION.revision == "0094_m3_privacy_witness_suite"
     assert len(MIGRATION.revision) <= 32 and MIGRATION.down_revision == PREVIOUS.revision
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE
@@ -65,7 +65,7 @@ def test_dynamic_witness_pin_needs_no_historical_sql_shape_relaxation() -> None:
     pin = pinned_evaluation_rules(usage_based=True)
     assert (
         pin.scoring_code_checksum
-        == import_module("migrations.versions.0096_m3_native_prompt_suite").NEW_CODE
+        == import_module("migrations.versions.0097_m3_approval_prompt_suite").NEW_CODE
     )
     assert pin.observer_code is not None
     assert pin.privacy_witness_verifier_checksum == privacy_witness_verifier_checksum()

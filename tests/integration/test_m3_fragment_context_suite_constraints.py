@@ -52,14 +52,20 @@ async def _use_0089_guard(
     role4 = import_module("migrations.versions.0093_m3_role_boundaries_v4")
     privacy = import_module("migrations.versions.0094_m3_privacy_witness_suite")
     native = import_module("migrations.versions.0096_m3_native_prompt_suite")
+    approval = import_module("migrations.versions.0097_m3_approval_prompt_suite")
     integrity = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
-    assert M3_HEAD == native.revision
+    assert M3_HEAD == approval.revision
     assert name in current.FUNCTIONS
     assert current.original_body(name) == business.updated_body(name)
     query = text("SELECT prosrc FROM pg_proc WHERE oid=CAST(:function AS regprocedure)")
     identity = {"function": f"public.{name}()"}
     actual = await connection.scalar(query, identity)
     if name == ordered.FUNCTION:
+        assert actual == approval.updated_body()
+        await connection.exec_driver_sql(
+            HELPER.replacement_sql(name, actual, approval.original_body())
+        )
+        actual = await connection.scalar(query, identity)
         assert actual == native.updated_body()
         await connection.exec_driver_sql(
             HELPER.replacement_sql(name, actual, native.original_body())

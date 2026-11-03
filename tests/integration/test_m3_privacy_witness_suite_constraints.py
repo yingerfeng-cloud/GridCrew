@@ -24,7 +24,7 @@ from tests.integration.test_m3_runtime_policy_api import policy_context as polic
 
 pytestmark = pytest.mark.integration
 MIGRATION = import_module("migrations.versions.0094_m3_privacy_witness_suite")
-CURRENT = import_module("migrations.versions.0096_m3_native_prompt_suite")
+CURRENT = import_module("migrations.versions.0097_m3_approval_prompt_suite")
 INTEGRITY = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
 HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
 HISTORICAL_USAGE_CODES = tuple(re.findall(r"'([0-9a-f]{64})'", MIGRATION.OLD_CHECK))

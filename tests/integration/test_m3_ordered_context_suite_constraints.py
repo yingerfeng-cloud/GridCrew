@@ -127,14 +127,20 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
     role4 = import_module("migrations.versions.0093_m3_role_boundaries_v4")
     privacy = import_module("migrations.versions.0094_m3_privacy_witness_suite")
     native = import_module("migrations.versions.0096_m3_native_prompt_suite")
+    approval = import_module("migrations.versions.0097_m3_approval_prompt_suite")
     integrity = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
-    assert M3_HEAD == native.revision
+    assert M3_HEAD == approval.revision
     url = owned_url()
     await asyncio.to_thread(migrate, url, M3_HEAD)
     engine = create_async_engine(url)
     try:
         async with engine.connect() as c:
             current_head_original = await function_catalog(c)
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    approval.FUNCTION, approval.updated_body(), approval.original_body()
+                )
+            )
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     native.FUNCTION, native.updated_body(), native.original_body()
@@ -205,6 +211,11 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     native.FUNCTION, native.original_body(), native.updated_body()
+                )
+            )
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    approval.FUNCTION, approval.original_body(), approval.updated_body()
                 )
             )
             assert await function_catalog(c) == current_head_original

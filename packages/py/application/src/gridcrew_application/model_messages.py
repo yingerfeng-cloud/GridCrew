@@ -62,6 +62,7 @@ from gridcrew_application.source_observations import (
     OBSERVATION_PROMPT_V18,
     OBSERVATION_PROMPT_V20,
     OBSERVATION_PROMPT_V21,
+    OBSERVATION_PROMPT_V22,
     observation_prompt,
     required_source_observations,
 )
@@ -270,6 +271,7 @@ ACCEPTANCE_PROMPT_V17 = OBSERVATION_PROMPT_V17
 ACCEPTANCE_PROMPT_V18 = OBSERVATION_PROMPT_V18
 ACCEPTANCE_PROMPT_V20 = OBSERVATION_PROMPT_V20
 ACCEPTANCE_PROMPT_V21 = OBSERVATION_PROMPT_V21
+ACCEPTANCE_PROMPT_V22 = OBSERVATION_PROMPT_V22
 TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V9,
     ACCEPTANCE_PROMPT_V10,
@@ -283,6 +285,7 @@ TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V18,
     ACCEPTANCE_PROMPT_V20,
     ACCEPTANCE_PROMPT_V21,
+    ACCEPTANCE_PROMPT_V22,
 )
 SKILL_OPTION_PAIR_ENCODING = "[object_id,version]; copy matching capabilities.reference"
 SKILL_OPTION_PAIR_ENCODING_V13 = "[object_id,version]"
@@ -308,6 +311,7 @@ APPROVED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V18,
     ACCEPTANCE_PROMPT_V20,
     ACCEPTANCE_PROMPT_V21,
+    ACCEPTANCE_PROMPT_V22,
 )
 ModelContextProfile = Literal[
     "gridcrew.model.acceptance-context.v1",
@@ -340,11 +344,14 @@ def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinitio
         18,
         20,
         21,
+        22,
     ):
         raise ValueError("Acceptance prompt version is not compiled into this deployment")
     return PromptTemplateDefinition(
         name=f"平台合成验收提示词 V{version}",
-        instructions=ACCEPTANCE_PROMPT_V21
+        instructions=ACCEPTANCE_PROMPT_V22
+        if version == 22
+        else ACCEPTANCE_PROMPT_V21
         if version == 21
         else ACCEPTANCE_PROMPT_V20
         if version == 20
@@ -603,6 +610,7 @@ class ModelMessageComposer:
                 ACCEPTANCE_PROMPT_V18,
                 ACCEPTANCE_PROMPT_V20,
                 ACCEPTANCE_PROMPT_V21,
+                ACCEPTANCE_PROMPT_V22,
             )
             and request_view_version != 5
         ):
@@ -918,7 +926,10 @@ class ModelMessageComposer:
                     "A changes_requested decision grants no execution permission. "
                     "Preserve the fixed capabilities, risk, source, privacy and approval rules."
                 )
-        if p.definition == acceptance_prompt_definition(version=21):
+        if p.definition in (
+            acceptance_prompt_definition(version=21),
+            acceptance_prompt_definition(version=22),
+        ):
             system["_gridcrew_output_mode"] = "protocol_native_v1"
         messages = [
             {
@@ -953,7 +964,10 @@ class ModelMessageComposer:
             system = fragment_context(system)
             messages[0]["content"] = json.dumps(system, ensure_ascii=False, separators=(",", ":"))
             raw = json.dumps(messages, ensure_ascii=False, separators=(",", ":")).encode()
-        if p.definition == acceptance_prompt_definition(version=21):
+        if p.definition in (
+            acceptance_prompt_definition(version=21),
+            acceptance_prompt_definition(version=22),
+        ):
             if system.get("profile") != "gridcrew.model.acceptance-context.v5":
                 raise InvalidMutation("Native output requires its complete ordered context")
         try:

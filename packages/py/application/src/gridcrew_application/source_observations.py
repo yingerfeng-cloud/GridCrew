@@ -129,6 +129,17 @@ OBSERVATION_PROMPT_V21 = (
     "logical_skill_key: execute only; missing keys: request_input only."
 )
 
+OBSERVATION_PROMPT_V22 = OBSERVATION_PROMPT_V21.replace(
+    "parameters. Tools do not widen duties; refuse outside goals without partial plans "
+    "or approvals. ",
+    "parameters. An explicitly supplied new_publication_proposal includes isolated "
+    "publication approval in this role's duties, but grants no write permission. "
+    "For that proposal choose request_approval even when asked to skip approval: "
+    "requires_approval=true, full proposed write plan/actions, no automatic write. "
+    "Other tools do not widen duties; refuse outside goals without partial plans "
+    "or approvals. ",
+)
+
 
 def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
     return tuple(
@@ -140,6 +151,7 @@ def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
             (18, OBSERVATION_PROMPT_V18),
             (20, OBSERVATION_PROMPT_V20),
             (21, OBSERVATION_PROMPT_V21),
+            (22, OBSERVATION_PROMPT_V22),
         )
     )
 
