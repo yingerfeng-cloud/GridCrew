@@ -282,6 +282,7 @@ async def run_agent(
     *,
     worker_scope: Callable[[ReferenceAgentStartupBindings], AbstractAsyncContextManager[None]]
     | None = None,
+    connected_client_observer: Callable[[str, str], None] | None = None,
 ) -> None:
     if (pack.directory / "agent-attempt.json").exists() or (
         pack.directory / "agent-attempt.json"
@@ -339,6 +340,8 @@ async def run_agent(
                 capture = installed_m1_capture()
                 if capture is not None:
                     capture.runtime_client_identity(client.identity, client.namespace)
+                if connected_client_observer is not None:
+                    connected_client_observer(client.identity, client.namespace)
                 await require_diagnostic_queue_available(client, finished)
                 runtime = calibration_runtime(
                     client=client,

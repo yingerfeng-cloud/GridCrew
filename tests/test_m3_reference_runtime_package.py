@@ -263,8 +263,9 @@ async def test_agent_starts_only_after_both_receipts_and_never_reloads_or_retrie
     monkeypatch.setattr(calibration_bindings, "private_store", AsyncMock(return_value=(Mock(), {})))
     monkeypatch.setattr(calibration_bindings, "authorization", lambda _: Mock())
     connections: list[Any] = []
-    capture = Mock()
-    monkeypatch.setattr(runner, "installed_m1_capture", lambda: capture)
+    # The real pre-bootstrap stage has no business M1 capture installed.
+    monkeypatch.setattr(runner, "installed_m1_capture", lambda: None)
+    connected = Mock()
 
     async def connect(*a: Any, **kw: Any) -> Any:
         client = SimpleNamespace(identity=kw["identity"], namespace=kw["namespace"])
@@ -294,7 +295,7 @@ async def test_agent_starts_only_after_both_receipts_and_never_reloads_or_retrie
     worker = AsyncMock()
     monkeypatch.setattr(runner, "prepared_reference_agent_worker", worker)
     if failure == "none":
-        await runner.run_agent(runtime_pack)
+        await runner.run_agent(runtime_pack, connected_client_observer=connected)
         assert len(sequence) == len(connections) == 2
         assert (
             worker.await_args is not None
@@ -302,11 +303,11 @@ async def test_agent_starts_only_after_both_receipts_and_never_reloads_or_retrie
         )
     else:
         with pytest.raises((InvalidMutation, asyncio.CancelledError)):
-            await runner.run_agent(runtime_pack)
+            await runner.run_agent(runtime_pack, connected_client_observer=connected)
         assert len(sequence) == len(connections) == 1
         worker.assert_not_awaited()
     engine.dispose.assert_awaited_once()
-    assert capture.runtime_client_identity.call_args_list == [
+    assert connected.call_args_list == [
         call(client.identity, client.namespace) for client in connections
     ]
     with pytest.raises(ValueError, match="read_original_attempt_only"):
