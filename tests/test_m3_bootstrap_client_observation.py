@@ -11,6 +11,7 @@ def journal():
     rows = []
     sink = SimpleNamespace(phase="bootstrap")
     sink.emit = lambda kind, row: rows.append((sink.phase, kind, dict(row)))
+    sink.emit_family = lambda family, kind, row: rows.append((sink.phase, kind, dict(row)))
     return sink, rows
 
 

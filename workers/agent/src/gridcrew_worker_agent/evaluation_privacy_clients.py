@@ -39,7 +39,7 @@ class NativeBootstrapClients:
             process_uid=self._uid,
             observed_at=datetime.now(UTC).isoformat(),
         )
-        self._journal.emit("runtime_native_client", row)
+        self._journal.emit_family("bootstrap", "runtime_native_client", row)
         self._observed.append(row)
 
     def replay_after_opening(self) -> None:
