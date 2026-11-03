@@ -48,6 +48,7 @@ from gridcrew_application.acceptance_decisions import (
     acceptance_semantic_catalog_checksum,
 )
 from gridcrew_application.evaluation_approval_authorizations import approval_authorization_violation
+from gridcrew_application.evaluation_case_privacy_references import reference_verified_privacy
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_delivery_authorizations import delivery_authorization_violation
 from gridcrew_application.evaluation_history_boundaries import history_boundary_violation
@@ -123,6 +124,7 @@ def case_judgment_verifier_checksum(*, usage_based: bool = False) -> str:
                 "gridcrew_application",
                 (
                     "evaluation_case_judgments.py",
+                    "evaluation_case_privacy_references.py",
                     "evaluation_usage_judgments.py",
                     "cognitive_returns.py",
                     "evaluation_adjudications.py",
@@ -174,6 +176,7 @@ def case_judgment_verifier_checksum(*, usage_based: bool = False) -> str:
                 "gridcrew_contracts",
                 (
                     "evaluation_adjudications.py",
+                    "evaluation_privacy_references.py",
                     "evaluation_timings.py",
                     "evaluation_native.py",
                     "approval_authorizations.py",
@@ -991,6 +994,11 @@ def adjudicate_original_case(
             values[k].status for k in cast(tuple[AssertionKey, ...], ("disposition", "skill_route"))
         )
     )
+    privacy_reference = (
+        reference_verified_privacy(privacy_sources, privacy_witness)
+        if usage_based and privacy_sources is not None and privacy_witness is not None
+        else None
+    )
     return EvaluationCaseJudgment(
         profile="gridcrew.evaluation.case-judgment.v2"
         if usage_based
@@ -1016,8 +1024,9 @@ def adjudicate_original_case(
         history_plan_contents=history_plan_contents,
         history_cognition_contents=history_cognition_contents,
         history_member_claims=history_member_claims,
-        privacy_sources=privacy_sources,
-        privacy_witness=witness_document,
+        privacy_sources=privacy_sources if privacy_reference is None else None,
+        privacy_witness=witness_document if privacy_reference is None else None,
+        privacy_reference=privacy_reference,
         delivery_source_checksum=payload_checksum(delivery.model_dump(mode="json"))
         if delivery is not None
         else None,

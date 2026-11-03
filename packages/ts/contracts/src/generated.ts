@@ -5846,6 +5846,7 @@ export interface components {
        * @enum {string}
        */
       position_key: "source_cite" | "file_verify" | "delivery_review";
+      privacy_reference?: components["schemas"]["EvaluationCasePrivacyReference"] | null;
       privacy_sources?: components["schemas"]["EvaluationCasePrivacySources"] | null;
       privacy_witness?: components["schemas"]["EvaluationPrivacyWitness"] | null;
       /**
@@ -5890,6 +5891,50 @@ export interface components {
       timing?: components["schemas"]["EvaluationCaseTiming"] | null;
       /** Verifier Checksum */
       verifier_checksum: string;
+    };
+    /** EvaluationCasePrivacyReference */
+    EvaluationCasePrivacyReference: {
+      /** Archive Count */
+      archive_count: number;
+      /** Archives Checksum */
+      archives_checksum: string;
+      binding: components["schemas"]["PrivacyCaseBinding"];
+      /** Current Read Count */
+      current_read_count: number;
+      /** Current Reads Checksum */
+      current_reads_checksum: string;
+      /** Faces */
+      faces: components["schemas"]["PrivacyFaceReference"][];
+      /** History Claims Checksum */
+      history_claims_checksum: string;
+      /**
+       * History Claims Status
+       * @enum {string}
+       */
+      history_claims_status: "covered" | "not_recheckable" | "failed";
+      /** Inventory Checksum */
+      inventory_checksum: string;
+      /**
+       * Observed Window Closed At
+       * Format: date-time
+       */
+      observed_window_closed_at: string;
+      /** Original Authorization Source Checksum */
+      original_authorization_source_checksum: string;
+      /**
+       * Profile
+       * @default gridcrew.evaluation.case-privacy-reference.v1
+       * @constant
+       */
+      profile: "gridcrew.evaluation.case-privacy-reference.v1";
+      /** Unavailable Codes */
+      unavailable_codes: string[];
+      /** Verifier Checksum */
+      verifier_checksum: string;
+      /** Violations */
+      violations: string[];
+      /** Witness Checksum */
+      witness_checksum: string;
     };
     /** EvaluationCasePrivacySources */
     EvaluationCasePrivacySources: {
@@ -9177,6 +9222,31 @@ export interface components {
       evidence_metadata_checksum: string;
       /** Source Checksum */
       source_checksum: string;
+    };
+    /** PrivacyFaceReference */
+    PrivacyFaceReference: {
+      /** Differing Count */
+      differing_count: number;
+      /** Expected Count */
+      expected_count: number | null;
+      face: components["schemas"]["PrivacySourceFace"];
+      /** Inventory Checksum */
+      inventory_checksum: string;
+      /** Missing Count */
+      missing_count: number;
+      /** Observed Count */
+      observed_count: number;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "inventory_observed" | "zero_members_proven" | "unavailable";
+      /** Unavailable Codes */
+      unavailable_codes: string[];
+      /** Unexpected Count */
+      unexpected_count: number;
+      /** Zero Basis Checksums */
+      zero_basis_checksums: string[];
     };
     /** @enum {string} */
     PrivacySourceFace:

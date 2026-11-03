@@ -76,6 +76,13 @@ async function choose(page: Page, control: Locator, label: string, search = fals
   await control.click();
   if (search) await control.fill(label);
   const option = page.locator(".ant-select-dropdown:visible").getByText(label, { exact: true });
+  // The non-searchable platform list virtualizes older and newer versions.
+  // Navigate the actual widget so the requested option is rendered before clicking.
+  if (!search) {
+    for (let index = 0; index < 50 && (await option.count()) === 0; index += 1) {
+      await control.press("ArrowDown");
+    }
+  }
   await expect(option).toHaveCount(1);
   await option.click();
   await control.press("Escape");
@@ -161,14 +168,17 @@ for (const role of roleKeys) {
     expect(catalogResponse.status()).toBe(200);
     const catalog = record(await catalogResponse.json());
     if (!Array.isArray(catalog.items)) throw new Error("m3.browser.template_catalog_unavailable");
-    const template = catalog.items.map(record).find((item) => item.key === role);
+    const template = catalog.items
+      .map(record)
+      .filter((item) => item.key === role && typeof item.version === "number")
+      .sort((a, b) => Number(b.version) - Number(a.version))[0];
     if (!template || typeof template.name !== "string" || typeof template.version !== "number") {
       throw new Error("m3.browser.template_source_unavailable");
     }
     await choose(
       page,
       region.locator("#assembly-platform-source"),
-      `${template.name} · v${template.version}`,
+      `${template.name} · V${template.version}`,
     );
     await region.getByLabel("租户模板标识", { exact: true }).fill(`${runKey}.template`);
     await region.getByLabel("创建或复制说明", { exact: true }).fill("M3 合成资料浏览器装配验收");

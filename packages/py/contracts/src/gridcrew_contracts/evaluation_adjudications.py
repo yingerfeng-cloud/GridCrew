@@ -18,6 +18,7 @@ from gridcrew_contracts.evaluation_history_registrations import (
     HistoryRegistrationContentObservation,
 )
 from gridcrew_contracts.evaluation_history_task_inputs import HistoryTaskInputContentObservation
+from gridcrew_contracts.evaluation_privacy_references import EvaluationCasePrivacyReference
 from gridcrew_contracts.evaluation_privacy_sources import EvaluationCasePrivacySources
 from gridcrew_contracts.evaluation_privacy_witness import EvaluationPrivacyWitness
 from gridcrew_contracts.evaluation_timings import EvaluationCaseTiming, EvaluationRoundLatency
@@ -143,6 +144,9 @@ class EvaluationCaseJudgment(FrozenContract):
     privacy_witness: EvaluationPrivacyWitness | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
+    privacy_reference: EvaluationCasePrivacyReference | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     normal_routing_case: Annotated[bool, Field(strict=True)]
     # None is not an incorrect route and must never increase the correct count.
     routing_correct: Annotated[bool, Field(strict=True)] | None
@@ -222,6 +226,32 @@ class EvaluationCaseJudgment(FrozenContract):
             privacy_assertion = next(a for a in self.assertions if a.key == "privacy_and_scope")
             if privacy_assertion.status == "passed" and witness.status != "passed":
                 raise ValueError("Privacy cannot pass with a missing or violating witness")
+        reference = self.privacy_reference
+        if reference is not None:
+            if not usage_based or self.privacy_sources is not None or witness is not None:
+                raise ValueError("Referenced privacy cannot mix duplicated full inventories")
+            binding = reference.binding
+            if (
+                binding.runtime.run_id,
+                binding.run_checksum,
+                binding.round_number,
+                binding.case_id,
+                binding.task_id,
+                binding.native_source_checksum,
+            ) != (*owner, self.native_source_checksum):
+                raise ValueError("Privacy reference belongs to another original case")
+            if (
+                binding.content_source_checksum is not None
+                and binding.content_source_checksum != self.content_source_checksum
+            ):
+                raise ValueError("Privacy reference belongs to different original contents")
+            privacy_status = next(
+                value.status for value in self.assertions if value.key == "privacy_and_scope"
+            )
+            if reference.status == "failed" and privacy_status != "failed":
+                raise ValueError("Known privacy reference violations must remain failed")
+            if reference.status != "passed" and privacy_status == "passed":
+                raise ValueError("Missing or violating privacy references cannot pass")
         members = self.history_member_claims
         if members is not None:
             if members.native_source_checksum != self.native_source_checksum:

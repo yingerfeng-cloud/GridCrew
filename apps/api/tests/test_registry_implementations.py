@@ -83,7 +83,7 @@ def fixture() -> tuple[TestClient, Service, UUID]:
     return TestClient(app), service, tenant
 
 
-@pytest.mark.parametrize("route,kind", zip(ROUTES, KINDS, strict=True))
+@pytest.mark.parametrize("route,kind", tuple(zip(ROUTES, KINDS, strict=True)))
 def test_static_implementation_route_uses_explicit_target_scope_and_no_store(
     route: str, kind: AssetKind
 ) -> None:

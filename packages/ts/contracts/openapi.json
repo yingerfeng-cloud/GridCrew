@@ -6003,6 +6003,16 @@
             "title": "Position Key",
             "type": "string"
           },
+          "privacy_reference": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationCasePrivacyReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "privacy_sources": {
             "anyOf": [
               {
@@ -6151,6 +6161,127 @@
           "status"
         ],
         "title": "EvaluationCaseJudgment",
+        "type": "object"
+      },
+      "EvaluationCasePrivacyReference": {
+        "additionalProperties": false,
+        "properties": {
+          "archive_count": {
+            "maximum": 65536.0,
+            "minimum": 1.0,
+            "title": "Archive Count",
+            "type": "integer"
+          },
+          "archives_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Archives Checksum",
+            "type": "string"
+          },
+          "binding": {
+            "$ref": "#/components/schemas/PrivacyCaseBinding"
+          },
+          "current_read_count": {
+            "maximum": 65536.0,
+            "minimum": 1.0,
+            "title": "Current Read Count",
+            "type": "integer"
+          },
+          "current_reads_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Current Reads Checksum",
+            "type": "string"
+          },
+          "faces": {
+            "items": {
+              "$ref": "#/components/schemas/PrivacyFaceReference"
+            },
+            "maxItems": 17,
+            "minItems": 17,
+            "title": "Faces",
+            "type": "array"
+          },
+          "history_claims_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "History Claims Checksum",
+            "type": "string"
+          },
+          "history_claims_status": {
+            "enum": [
+              "covered",
+              "not_recheckable",
+              "failed"
+            ],
+            "title": "History Claims Status",
+            "type": "string"
+          },
+          "inventory_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Inventory Checksum",
+            "type": "string"
+          },
+          "observed_window_closed_at": {
+            "format": "date-time",
+            "title": "Observed Window Closed At",
+            "type": "string"
+          },
+          "original_authorization_source_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Original Authorization Source Checksum",
+            "type": "string"
+          },
+          "profile": {
+            "const": "gridcrew.evaluation.case-privacy-reference.v1",
+            "default": "gridcrew.evaluation.case-privacy-reference.v1",
+            "title": "Profile",
+            "type": "string"
+          },
+          "unavailable_codes": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Unavailable Codes",
+            "type": "array"
+          },
+          "verifier_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Verifier Checksum",
+            "type": "string"
+          },
+          "violations": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 64,
+            "title": "Violations",
+            "type": "array"
+          },
+          "witness_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Witness Checksum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "binding",
+          "inventory_checksum",
+          "witness_checksum",
+          "archives_checksum",
+          "archive_count",
+          "current_reads_checksum",
+          "current_read_count",
+          "faces",
+          "original_authorization_source_checksum",
+          "history_claims_checksum",
+          "history_claims_status",
+          "violations",
+          "unavailable_codes",
+          "verifier_checksum",
+          "observed_window_closed_at"
+        ],
+        "title": "EvaluationCasePrivacyReference",
         "type": "object"
       },
       "EvaluationCasePrivacySources": {
@@ -13642,6 +13773,97 @@
           "authorization_checksum"
         ],
         "title": "PrivacyCurrentSourceRead",
+        "type": "object"
+      },
+      "PrivacyFaceReference": {
+        "additionalProperties": false,
+        "properties": {
+          "differing_count": {
+            "maximum": 65536.0,
+            "minimum": 0.0,
+            "title": "Differing Count",
+            "type": "integer"
+          },
+          "expected_count": {
+            "anyOf": [
+              {
+                "maximum": 65536.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Count"
+          },
+          "face": {
+            "$ref": "#/components/schemas/PrivacySourceFace"
+          },
+          "inventory_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Inventory Checksum",
+            "type": "string"
+          },
+          "missing_count": {
+            "maximum": 65536.0,
+            "minimum": 0.0,
+            "title": "Missing Count",
+            "type": "integer"
+          },
+          "observed_count": {
+            "maximum": 65536.0,
+            "minimum": 0.0,
+            "title": "Observed Count",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "inventory_observed",
+              "zero_members_proven",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unavailable_codes": {
+            "items": {
+              "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+              "type": "string"
+            },
+            "maxItems": 32,
+            "title": "Unavailable Codes",
+            "type": "array"
+          },
+          "unexpected_count": {
+            "maximum": 65536.0,
+            "minimum": 0.0,
+            "title": "Unexpected Count",
+            "type": "integer"
+          },
+          "zero_basis_checksums": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Zero Basis Checksums",
+            "type": "array"
+          }
+        },
+        "required": [
+          "face",
+          "inventory_checksum",
+          "expected_count",
+          "observed_count",
+          "missing_count",
+          "unexpected_count",
+          "differing_count",
+          "unavailable_codes",
+          "zero_basis_checksums",
+          "status"
+        ],
+        "title": "PrivacyFaceReference",
         "type": "object"
       },
       "PrivacySourceFace": {

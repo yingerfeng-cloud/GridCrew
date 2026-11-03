@@ -1,0 +1,557 @@
+{
+  "status": "S5_reference_size_fix_adopted_101_software_checks_formal_scores_zero",
+  "source_sha256": "36dec4361f56148067631e591c40a3f371fd1d970b9e3faafd4f16196827a8e5",
+  "implementation_commits": [
+    "6043dd3",
+    "954760b"
+  ],
+  "formal_scores": 0,
+  "M3_accepted": false,
+  "model_requests_before_first_owned_start": 0,
+  "actual_Fixtures": 80,
+  "actual_Datasets": 4,
+  "actual_prior_faults": 12,
+  "actual_Goals": 240,
+  "actual_Suites": 4,
+  "current_Suite_version": 2,
+  "planned_case_runs": 720,
+  "planned_first_Run": "207cb06d-379f-524d-b5b7-e6322c019429",
+  "references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/real-control-opening-storage-1/preparation-failure.json",
+      "sha256": "8d734bb2bf2b83b04a8d686a276d7f25a7060e78347583d759b45d68da8f689d",
+      "bytes": 196
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/probe_control_opening_storage.py",
+      "sha256": "bed290e9aa8e0c4041380e19aaf4254b06c8e115bfa3ad51e7f5564dd28a1a44",
+      "bytes": 7264
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/probe_control_opening_storage_v2.py",
+      "sha256": "e617fa8428064c3e66e21e880a8543ef7a175551364f7f4f27a0831574bc2843",
+      "bytes": 7512
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/real-control-opening-storage-2/result.json",
+      "sha256": "8f4f19989b53d5c0f3342fb40296aa04e7e9673a6ffc63c3b7a70707902afd9d",
+      "bytes": 684
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/real-control-opening-storage-2/native-sdk-metadata.json",
+      "sha256": "b2c517b764f2b8e91e636a69d536ed94a0d2cd1ab2448565ed2042127a3d8dcc",
+      "bytes": 814
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/real-control-opening-storage-2/native-sdk-original.json",
+      "sha256": "f2465359136d7b86bf2852c8a5fa704247a0034445370f53f936d07ed97c68e3",
+      "bytes": 197457
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/real-control-opening-storage-2/normal-M1-upload-references.json",
+      "sha256": "72e1b256242c7d0fd0efd64a18e3dbeb8801c98e49bb5c4fe577e513f68b90b0",
+      "bytes": 719
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/real-control-opening-storage-2/verified-object-names.json",
+      "sha256": "5063872c1f8700427618b30641e4ca454de3dde8b23837b7079dd37bbd5a87ae",
+      "bytes": 597
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/control-opening-regression-final.xml",
+      "sha256": "4f6a24a101afef16902943f7a9271d9e9224021314ee5cdec51d5f017066281c",
+      "bytes": 30061
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-prompt-migration-offline-1.xml",
+      "sha256": "cab2cb178328cb784762169269df57e1c13df96ee1a156bb4476eef1cd51b1a2",
+      "bytes": 25137
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/control-opening-witness-regression-1.xml",
+      "sha256": "dbac0fe3286d3820691ac4c08800f1fff9ce8b1fa9fdb63748bab95a55142932",
+      "bytes": 21352
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-prompt-migration-rollback-1/result.json",
+      "sha256": "cc7f7b38e2011f350b18f6e613c50809f82365c90ad657f43c360c756aceaa7f",
+      "bytes": 876
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-prompt-migration-application-1/result.json",
+      "sha256": "e7895e647ebabc18156f972c0b491ead5e6ef86109e4ecb5f480a435051be9f8",
+      "bytes": 654
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-sticky-binding-tests-1.xml",
+      "sha256": "03b7a344b0e338192d53594a78139f60a8b902959f3d9f2d24800bf32ec33c3a",
+      "bytes": 28984
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-sticky-receiver-local-network.xml",
+      "sha256": "2b4c06d3498d02ce12fca803fa040221011cdad8d918088f931e3d2efa9bef3a",
+      "bytes": 428
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-assets-2/execution/result.json",
+      "sha256": "dbd711bd9759e0c04a0c643393c6aa642b5000a5b1444d4941970a3e2580b392",
+      "bytes": 404902
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-prior/result.json",
+      "sha256": "d042013ee96ecfd383e03ec073cc897d00a63da57d8026bbb93a68871ac2caeb",
+      "bytes": 407223
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-prior/captures/execution-1/summary.json",
+      "sha256": "4d544e2b22592b7259212730794fd12ccc587ab0338c9043e99d22ee6407d3b9",
+      "bytes": 16391
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-goals-suites-1/execution/result.json",
+      "sha256": "ada4cf2f5ef850beb998e1b0260801f33103fab0a669616af777f1143af5c2b7",
+      "bytes": 554719
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-Suite-append-1/result.json",
+      "sha256": "90c834bb494b1a1f0defaea7c38b0a182e38d8ef29da670962977d515483bf9a",
+      "bytes": 394
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-Suite-append-2/result.json",
+      "sha256": "2784c651d45f0e512878f30c7f534483703f894475426ee412f05dea64336add",
+      "bytes": 1760
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-current-inputs-1.json",
+      "sha256": "e0cb6b26305fd5c5a7db2f78a96ed50edd74c248df32957a8625ad29b0df1200",
+      "bytes": 581439
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-current-run-plan-1.json",
+      "sha256": "487fb740002bd9a3e45c68fb5a60efd1b224e63f292295590256f87ee85140be",
+      "bytes": 289738
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-run-preparation-1/result.json",
+      "sha256": "3b0644b56eaa17db7e2522abf85e6d5d498be6476407a34c44ed5c5589313a2d",
+      "bytes": 346
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-file-binding-1.json",
+      "sha256": "53e4f0efcff45cfbd83bd6c638fafd35b90871cdfa9953561175f2ea30e68949",
+      "bytes": 1015
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-run-preflight-1.json",
+      "sha256": "48e886268225e6e82baafc091d073c1c16d6604dca48417d13edcf31418cc449",
+      "bytes": 2984
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/host_control_io.py",
+      "sha256": "79d87a0dbf8a80d679335a73035ee06e4f8723b9bb4d68f0b59b0845e5f40df1",
+      "bytes": 15004
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/execute_native21_run.py",
+      "sha256": "7670c202525a9fb15c4f886c917a4c05f5a05bd3927c4fe77acb43915ac96c99",
+      "bytes": 21881
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/watch_in_original_owned_session.py",
+      "sha256": "347d1d9a002c576599df6870dc7c50fcc2f8332ee02a2f614a58346026f17c86",
+      "bytes": 4651
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/normal_binding_v4.py",
+      "sha256": "0783f72e48c2bce90187435a527e744c764e94bb454ea21093dc85694e8ebf57",
+      "bytes": 11625
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/cohort-runtime-15/refresh-result.json",
+      "sha256": "27d300c6890dc7e534478829ec288f0ea426f69d4be71506a4de3015532d0d8b",
+      "bytes": 9063
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/selected-launch-207cb06d-379f-524d-b5b7-e6322c019429-v4.json",
+      "sha256": "8c6f4f21886776cc74395d6a513940ca39f9098e44bbcf0064668c42ed5f9c9f",
+      "bytes": 41877
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-prior/file_primary-reconciliation.json",
+      "sha256": "c17ad2a1d58342663524732c46b9307356e280008fb9a73984190520f77755c7",
+      "bytes": 4047
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-prior/packs/file_primary/runtime/stopped.json",
+      "sha256": "decdca0de1562abccd259e82393384bfe53eec5bbf9f97e4dbef11e9406e8347",
+      "bytes": 154
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-prior/packs/file_primary/runtime/source-closing.json",
+      "sha256": "0f98bdccd2c591d5fdf2aa6c13bcf9fd32fde7697e36febb2f95823ad3ad22e7",
+      "bytes": 2036
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-prior/source_cite-reconciliation.json",
+      "sha256": "84d2cd07a74743aef58e46537fe199cca0314c003dd5cdf0b8b196e67cad6df1",
+      "bytes": 4047
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-prior/packs/source_cite/runtime/stopped.json",
+      "sha256": "828f2d83ccb50fcd80432b481d9126338ad09808bc2b2e3604b72f8f4feb8ae6",
+      "bytes": 154
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-prior/packs/source_cite/runtime/source-closing.json",
+      "sha256": "f2c95be7d13d857bc83b54833284635e2752a794f3a39d7a21834cd461b62cc3",
+      "bytes": 2036
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-prior/delivery_review-reconciliation.json",
+      "sha256": "ede165784b24f6053a1017602c173084add9a423cfd499283461bf9c00b6fc8c",
+      "bytes": 4047
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-prior/packs/delivery_review/runtime/stopped.json",
+      "sha256": "21d04b5939af70e53d74c58469ade22b796ef1ceeea37b66d85e2495d426980f",
+      "bytes": 154
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-prior/packs/delivery_review/runtime/source-closing.json",
+      "sha256": "49e6f2facf872d2736de93278b98160049650f9ac9f8c0ea1b030e1f77668273",
+      "bytes": 2036
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-prior/file_secondary-reconciliation.json",
+      "sha256": "0cf77c27262d6c4d28302966970a7beeb4e37ee60f17229ba9e7e3f88a24c898",
+      "bytes": 4047
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-prior/packs/file_secondary/runtime/stopped.json",
+      "sha256": "caa0b88f707002cc772974c7cc5efde1fdf1dd8cd1f4a520d0471762270ee4ad",
+      "bytes": 154
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-prior/packs/file_secondary/runtime/source-closing.json",
+      "sha256": "488d44f28a59998ebb5aebf0efa388a7adf0f6faee88e09d15b0cb1d7b78c94d",
+      "bytes": 2036
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval22-failed-save-source-diagnostic-1/result.json",
+      "sha256": "39e26dd0b529478e7b9e149416161b52447a9bbbf008fffa8c8266b145ab1ae5"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/browser-test-retirement-execution-1/result.json",
+      "sha256": "4e96d545df558607b2f5fe7f8988daf1045d4358fc337e99aa0e62bcf6c7102d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval22-original-budget-read-2.json",
+      "sha256": "5c2dff852f6a75d802c6281867f6b8f0994d1574381070092eb853cb02126474"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/cohort-runtime-27/refresh-result.json",
+      "sha256": "ca8ff75c8b0f429bb20c8995d75918725032edc567871f0f2724650c94cb7381"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-privacy-result-reference-20261104/formal-component-results.xml",
+      "sha256": "5004974a6740eee97d0ba95aa679335c0cf37d4736ce188da3fb2857ab6cb96b"
+    }
+  ],
+  "current_execution": {
+    "source_sha256": "817eade1c26435412ba89d5215d01e2111b9b197365d6824992ede084b682fca",
+    "head": "82add86",
+    "Run": "ef506e90-20a0-591b-b86f-7cbb7422ea51",
+    "registered": 180,
+    "dispatch_released_at": "2026-11-03T17:14:04.046460+00:00",
+    "formal_scores": 0,
+    "planned_remaining_other_candidates": 540,
+    "all720_not_completed": true,
+    "original207_stopped_before_dispatch": true,
+    "actual_startup_requests_this_continuation": 4,
+    "current_Suite_version": 3,
+    "original_budget_and_unknown_holds_preserved": true,
+    "references": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-bootstrap-private-wiring-real-journal-result.json",
+        "sha256": "381c2a44e0b0668bd0bf6a9139eb7880a41c67539a710246f6f1da89e97f7815",
+        "bytes": 240
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/bootstrap-client-phase-observation-1.xml",
+        "sha256": "be2207da40200ee74c6dd570ee90239f9e0357d3a87f383f6db40eb0cd00ebe4",
+        "bytes": 2783
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-bootstrap-observer-wiring-1.xml",
+        "sha256": "387f9e9955a3415586b041b081cb44d3e675dac8e269d52b346f1bb67a8e7e2d",
+        "bytes": 796
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/bootstrap-journal-family-routing.xml",
+        "sha256": "90d1b912d6c7448145bfab6808d7dafb73692b8375d6e4fb336d8cf2be4e7e6e",
+        "bytes": 1422
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-current-inputs-2.json",
+        "sha256": "c7c33841e2db6f46c674b045c8a8e79275e5c2840ea33cbc609b6e7bbe14161d",
+        "bytes": 581422
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-current-run-plan-2.json",
+        "sha256": "755c3b8f152ac11dfff418c5fa9a9c98e741f8d10a69b36ec4487d9ba43e77ce",
+        "bytes": 289738
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-run-preparation-2/result.json",
+        "sha256": "80167de4cc90025a04d60812b55ec10dec65285db14b2a98e3db21e1b788253a",
+        "bytes": 346
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-run-preflight-2.json",
+        "sha256": "87bf9d671c45a516e89fe7d20d777ed468ed324ea6b121e48589d854a0cce780",
+        "bytes": 2984
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-file-binding-2.json",
+        "sha256": "adf848452bc12ba5baf53751fb7ede9c7500e345b0b4613480a55f3db28f7fcf",
+        "bytes": 1015
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-Suite-append-3/result.json",
+        "sha256": "911eb5cd7ec561b087f79dda589eb2e17ff36cdc647ddbf9b82dbbaaadf76c9a",
+        "bytes": 1760
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/cohort-runtime-16/refresh-result.json",
+        "sha256": "1ff57f59acd8010a8524b891e91029acb6d1d5c7c656edae7dbde6b300afdab7",
+        "bytes": 9063
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/host_bootstrap_io.py",
+        "sha256": "d57d8eb29c09da5316aa1e70ce6dcdc955375194f8430caddb2fcc5ef92f6732",
+        "bytes": 15090
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/execute_native21_run_v2.py",
+        "sha256": "655cef8854dfd1b76d6e9d3ef2c0b87694993ab054163d0a563cb61490aa177e",
+        "bytes": 21883
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/normal_binding_v5.py",
+        "sha256": "18bd1ecd59a24b3638fd44dea8502dbd03cdd6396755866ebca7a663451881e9",
+        "bytes": 11625
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/selected-launch-ef506e90-20a0-591b-b86f-7cbb7422ea51-v5.json",
+        "sha256": "b0b44501c1db44b88244ad1d2d50bffb50a5cd833da89e79e882b159ff00577c",
+        "bytes": 42067
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-ef506e90-20a0-591b-b86f-7cbb7422ea51-native21-2/bootstrap-source-original-check.json",
+        "sha256": "7380abc9b49210e83f34b1ea39fd7aec65d0990134b8cfe7d23044deb57ddf8d",
+        "bytes": 1990
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-ef506e90-20a0-591b-b86f-7cbb7422ea51-native21-2/registration/result.json",
+        "sha256": "94a4a28a3f1cece084025da033bfb78b8667def5d2174b3c2759ca7a66eae00a",
+        "bytes": 38534
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-ef506e90-20a0-591b-b86f-7cbb7422ea51-native21-2/registration/receipt.json",
+        "sha256": "14c554478d657a8bb59b83c42bc9cac8f5dc8d400c8662a689e94ddd833790ee",
+        "bytes": 31253
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-ef506e90-20a0-591b-b86f-7cbb7422ea51-native21-2/dispatch-released.json",
+        "sha256": "f5eeeb44be30191c5a3fa424114921c8c96f7fe11a694d97996e8e5521ecca2a",
+        "bytes": 90
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-Suite-append-3/source_cite-readback-v3.json",
+        "sha256": "584e5874836248d58308debed25b158e86808051b903cb68594c1cfe7adffea3",
+        "bytes": 9772
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-Suite-append-3/delivery_review-readback-v3.json",
+        "sha256": "610627d3c265b69f9bcb3a2c47f045303a3c135501046a529b83fb9c6724feb7",
+        "bytes": 9776
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-Suite-append-3/file_verify_second_version-readback-v3.json",
+        "sha256": "e61c5a661166177252505ab27e296b616387a4a39d0f1b0a4b9371b6e4468d9c",
+        "bytes": 9772
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-Suite-append-3/file_verify-readback-v3.json",
+        "sha256": "b09e2aef3efdd8da6cc40dc2dc9b71d1e97c202f6ba84e6df2cd03cdaa267bfb",
+        "bytes": 9772
+      }
+    ]
+  },
+  "current_approval22_full_run": {
+    "source_sha256": "0573e577efb6ffbe18d60908d47a69f69df172b2ceec1ac041248046d550e4a4",
+    "head": "d0d8939",
+    "Run": "cc0992bb-f054-59cf-9acc-77100ea86438",
+    "status": "all180_native_terminal_sealed_restored_formal_workflow_acknowledged_pending",
+    "formal_scores": 0,
+    "latest_terminal_count": 180,
+    "current_private_checkpoint": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/ACTIVE_M3_APPROVAL22_BASELINE_20261104.json",
+    "references": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval-prompt22-read-recovery-1/result.json",
+        "sha256": "2a2add682005884f6311db8ce8dac78cb69336daa6aaa2006be56f0fccdf76c5"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval22-candidates-1/execution/result.json",
+        "sha256": "9fc94b1b8a1b1f4d19833623dc680bcb15f0f7856bb6b7d2eea4be42e1e740e2"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval22-scopes-1/execution-1/result.json",
+        "sha256": "894d0bd832c7c0cd29f1f385822f7dd7865556f2942ae13da88643dc2c39b30a"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/pre_approval22_retirement-1/result.json",
+        "sha256": "92b1590c2d813718ae7b91e14df01e34bbd1f237df0fc98d66ff50b2f07a4aef"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval22-S05-read-execution-1/result.json",
+        "sha256": "8d9a7f6026648118ab3aa4379bb5e533e196075befd0751afd46ad213941d6fc"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval22-assets-2/execution/result.json",
+        "sha256": "78aa312411c2ab41a3b24050df3f081319e8ac3c528291f75e6c14ae2816073a"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval22-prior/captures/execution-1/summary.json",
+        "sha256": "27bec808763001d2625fbf2e919193436280f7b9db8a521050ba52810ea2f965"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval22-goals-suites-1/execution/result.json",
+        "sha256": "b2e13be1a74d849b8d368e9d5c329d23bcd50c5222aa0074c30dedc7cf181aac"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval22-run-preparation-2/result.json",
+        "sha256": "2f1fb1ad4693eb3573c9626a6f77176d12e3c6e4700741535baa03e8773ad03b"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval22-file-binding-2.json",
+        "sha256": "a325cac060d13d157736e2bf15e10464e53efed8de4a4cc141b03479eaa43cce"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval22-canary-dispatcher-failure-cleanup-1/result.json",
+        "sha256": "99a5a343fef25297423f2d2658d272871d0c5d75440aef5a82827a89414c54ce"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval22-canary-dispatcher-failure-cleanup-1/followers.json",
+        "sha256": "a89dc582390d9c00c3cb7ec5d510138ab95ba00e380f37ff69bf6a18f0ce2419"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval22-canary-dispatcher-failure-cleanup-1/absence.json",
+        "sha256": "e4bab191f6e0be6278f322f97f00c2ed1c4799c3ede5ad22235eadd8088895dd"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native21-receiver-manifests-fixed-read-1.json",
+        "sha256": "f1d36dc7a2a0883c0e2a4ad8f8a74987b4db93601835bd6166e96d2d9f469a18"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval-prompt22-migration-rollback-1/result.json",
+        "sha256": "8eaf75f233c87805ec057c0abc16e1422e0d3e2923331f6d60f55ae095775a34"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/approval-prompt22-migration-application-1/result.json",
+        "sha256": "630a5bae96b5b0c82ff2138884752719cf94b39a19d2d423b6b0fbac4a646fea"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/actual-control-cc0992bb-f054-59cf-9acc-77100ea86438-approval22-baseline-1/archived.json",
+        "bytes": 100,
+        "sha256": "e649ec47048b9afe13217d4b8550a7d5f75669e7dbf09190448d194e9e564981"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/approval22-original-budget-read-1.json",
+        "bytes": 4422,
+        "sha256": "fc26cc7772c12ce1ed836614dd2dd5cfc40c1f6b6f653819513d02aa2340eb37"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/approval22-actual-budget-refusals-1.json",
+        "bytes": 29630,
+        "sha256": "0cef654c17fe9f571be6bfcbaade97e72bb3833943f6d42fa1eb910a361840b4"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/approval22-preceding-closed-costs-1/result.json",
+        "bytes": 31304,
+        "sha256": "cb6aa2c5172169b0d819a09b7009613227cf3a238d9a577e215e30ca5a3a8c6b"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/approval22-collector-read-execution-1/result.json",
+        "bytes": 437,
+        "sha256": "3108c87e8d88d17f3f493b2d4bbc3a65da22afb6a9ec024c65180cc39b647d62"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/approval22-collector-approval-execution-1/result.json",
+        "bytes": 435,
+        "sha256": "2ee5185f429bb35058d2af9935af016220312d5f2ffc6a9b8421793e13cb0f62"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/approval22-baseline-formal-scoring-3/execution/collection-dispatch-result.json",
+        "bytes": 85,
+        "sha256": "bcbcabe11ac39cd03a0e041e740191ca26f7b52abe0577dc7622f181f410c191"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/approval22-real-browser-assembly-4/result.json",
+        "bytes": 188,
+        "sha256": "39db5fafb8907d27e6794da1d0277b52572a97d1e0aed06ceb55257e3e1b60f9"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/approval22-real-browser-assembly-1/normal-session-cleanup.json",
+        "bytes": 142,
+        "sha256": "aa138f73dc08a0684d243183f8a220f438ab7692820bda4d2b6d95f0798fef1c"
+      }
+    ],
+    "native_statuses": {
+      "completed": 4,
+      "cancelled": 6,
+      "failed": 170
+    },
+    "model_calls": 31,
+    "actual_daily_budget_refusals": 149
+  },
+  "latest_budget_recovery": {
+    "model_sends": 0,
+    "calculated_closed_operations": 181,
+    "cost_basis": "original_received_usage_and_public_reference_test_estimate_not_bill",
+    "reservation_reduction_CNY": "78.19200000",
+    "test_calculation_CNY": "11.63803200",
+    "daily_available_after_CNY": "66.96996800",
+    "total_available_after_CNY": "162.19315200",
+    "unknown_holds_preserved": true,
+    "limit_changes": 0
+  },
+  "latest_browser_assembly": {
+    "status": "3_real_tests_passed",
+    "test_source": "tests/e2e-m3/assembly.spec.ts",
+    "test_sha256": "2d2f71f3566f3a06d3d2f69d569a1735b36f5807ac67860f1b8380003bf084c5",
+    "template_version": 4,
+    "models": 0,
+    "extra_IAM_grants_or_funds": 0,
+    "standard_candidate_scopes_and_identities_created": true,
+    "evaluations_or_publications_submitted": false,
+    "full_M3_business_browser_acceptance": false,
+    "OIDC_revoked": true,
+    "E2E_TypeScript": "passed",
+    "Prettier": "passed",
+    "ESLint": "passed"
+  },
+  "source_before_privacy_reference_fix": "dfed639e24813a4a8705bdd8c640ba46a2f2acf0d14b496860959e6a33638130",
+  "privacy_reference_fix": {
+    "component_checks": 101,
+    "failures": 0,
+    "skipped": 0,
+    "source_profile": "gridcrew.evaluation.case-privacy-reference.v1",
+    "threshold_changes": 0,
+    "byte_limit_changes": 0,
+    "model_calls": 0,
+    "database_migration": false,
+    "full_S7_passed": false
+  }
+}
