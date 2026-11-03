@@ -311,6 +311,13 @@ async def compile_operation_windows(
     operations = []
     allocations = []
     case_physical_keys = set()
+    # Preserve the full SDK ledger, including unowned operations. Associate
+    # each physical request once instead of rescanning all requests per M1 row.
+    sdk_by_m1: dict[UUID, list[Any]] = {}
+    for event in sdk_starts.values():
+        parent = _uuid(event.payload.get("m1_operation_id"))
+        if parent is not None:
+            sdk_by_m1.setdefault(parent, []).append(event)
     for identity, event in starts.items():
         p = event.payload
         if _uuid(p.get("task_id")) != binding.task_id:
@@ -359,9 +366,7 @@ async def compile_operation_windows(
         if resource is None:
             gaps.add("native_m1_resource_unavailable")
             continue
-        related = [
-            e for e in sdk_starts.values() if _uuid(e.payload.get("m1_operation_id")) == identity
-        ]
+        related = sdk_by_m1.get(identity, ())
         key_checksums: list[str] = []
         for row in related:
             request = json.loads(str(row.payload.get("request_json")))
