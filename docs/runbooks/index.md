@@ -40,7 +40,7 @@
 
 - [M3 原始账单来源私有导入](M3_BILLING_SOURCE_IMPORT.md) - 原生 JSON、私有原件及待核验语义；不作为首次调用的前置条件。
 
-- [M3 独立数据库复验](M3_DATABASE_VALIDATION.md) - 本次获准运行 129/129 通过；休眠缓存诊断、精确归属与清理有记录，前端与模型未启动。
+- [M3 独立数据库复验](M3_DATABASE_VALIDATION.md) - 2026-11-05 当前 0097／53 模块／962 项全部通过，0 failed／skip／unexpected；独立集合完全一致、临时资源已清理、既有资源前后完全一致，0 模型请求。旧失败及修正原件保留。
 
 - [M3 发布人工处理与原 Task 恢复](M3_PUBLICATION_RECOVERY.md)
 
