@@ -18,6 +18,8 @@ import grpc  # type: ignore[import-untyped]
 
 PREFIX = "x-gridcrew-otlp-"
 SERVICE = "gridcrew.private.sources.v1.OtlpWindow"
+# Same finite envelope as the independent receiver manifest; requests stay 4 KiB.
+MAX_CONTROL_RESPONSE_BYTES = 16 * 1024 * 1024
 
 
 class OwnedReceiver(Protocol):
@@ -253,7 +255,7 @@ class OwnedOtlpControlClient:
             metadata=(("x-gridcrew-local-telemetry", self._token),),
             timeout=3,
         )
-        if len(raw) > 1048576:
+        if len(raw) > MAX_CONTROL_RESPONSE_BYTES:
             raise ValueError("The original receiver prefix exceeds its profile")
         result = json.loads(raw)
         if not isinstance(result, dict) or any(result.get(k) != v for k, v in identity.items()):

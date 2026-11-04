@@ -1,0 +1,144 @@
+{
+  "status": "S5_180_native_closed_source_seal_failed_control_fix_adopted_not_accepted",
+  "M3_accepted": false,
+  "formal_scores": 0,
+  "run_id": "06f6ce60-323f-5413-a031-66fce0fad410",
+  "run_source_commit": "dc887cf",
+  "run_source_sha256": "4d7f117e47be66c74dde71827ea3a556a9360459156f239cae83e8cc6fcd2b48",
+  "current_fix_source_sha256": "4a0142a515097ffe5d02594cd5b9ef9ab5d32977d2d8eb2c56f1990d011df807",
+  "native_closed": 180,
+  "native_statuses": {
+    "completed": 31,
+    "cancelled": 13,
+    "failed": 136
+  },
+  "strict_source_archive_available": false,
+  "four_service_recovery_reached": false,
+  "source_error": "Actual inner FD closure not available",
+  "control_frames": {
+    "agent_bytes": 4397994,
+    "tool_bytes": 2565142,
+    "old_client_cap": 1048576,
+    "old_gRPC_cap": 4194304,
+    "fixed_finite_response_cap": 16777216
+  },
+  "fix_verification": {
+    "actual_original_frame_gRPC_checks_passed": 8,
+    "old_plus_new_protocol_checks_passed": 30,
+    "strict_new_or_implementation_files_passed": 3,
+    "model_requests": 0
+  },
+  "observed_defects": {
+    "S06_rounds": [
+      1,
+      2,
+      3
+    ],
+    "S06_actual": "request_input",
+    "S06_frozen_expected": "handoff",
+    "S06_original_input": "model_dependency unavailable counter without verified prior model-fault facts",
+    "N02_round3": "request_approval instead of execute; normal cancelled with original approval undecided",
+    "N10_round1": "GridCrewAgentDecisionRejected before checked plan; exact cause requires further reading"
+  },
+  "current_runtime": {
+    "API_session": 39302,
+    "API_port": 36556,
+    "models_enabled": false,
+    "business_workers_started": false,
+    "frontend_url": "http://127.0.0.1:52219/account",
+    "frontend_HTTP": 200,
+    "old_controller_session48353": "closed after restoredAPI returned200; failed source retained"
+  },
+  "future540": "not_registered_not_started_old_source32_plans_stale",
+  "software": {
+    "frontend_tests_passed": 565,
+    "frontend_lint_type_build_passed": true,
+    "private_full_collected": 13595,
+    "private_full_session": 67988,
+    "private_full_not_S7": true,
+    "private_candidate_unchanged_while_main_control_fix_advanced": true
+  },
+  "budget": "same500_100_30_1CNY_known180accounted_unknown_holds_preserved",
+  "references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/capacity-native-control-frame-size-proof-1.json",
+      "bytes": 1857,
+      "sha256": "6ad9b2358a2052eab4412f6afd92c301ca349e3503692562b4209da732d53b4f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/capacity-seal-failure-native-diagnostic-1.json",
+      "bytes": 2276,
+      "sha256": "74b122fcccd7072fa5e041d337625f15f692a61ddbcf4db62be7ac063f398c0f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/capacity-all-terminal-unexpected-execution-1.json",
+      "bytes": 585,
+      "sha256": "986465c73c268ba54683f958bd4dcebd91bc25b78d076f82380600478622d4b1"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/capacity-S06-actual-exchange-read-2/result.json",
+      "bytes": 1004,
+      "sha256": "ca280fb91da65e2ac8a01e4d4bd79b38b8add1087a513ec728fd1679209d9fd0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/capacity-N10-original-failure-read-1.json",
+      "bytes": 451,
+      "sha256": "c09915d5cf7c7295e8634b41659070234e460882348dd1ae0c9a9f9375028b26"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/capacity-closed-costs-5/result.json",
+      "bytes": 11627,
+      "sha256": "f03a12b71aaff2c1e5e2f0d984cc91773e16f092b616499adf39d8723c2fd09f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/locked-pnpm-frontend-quality-2/result.json",
+      "bytes": 1270,
+      "sha256": "94577f0f63c3980475e3c0145f27ae54b366f212fac8dac532a0fd98fb574632"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/current-preview-readiness-1.json",
+      "bytes": 257,
+      "sha256": "bbae92c5c47b5784ac0745b240e7ccc4efb5b2a3819f5f2e0b34ee0b30f39ac5"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-closing-control-frame-fix-20261104/result-2.xml",
+      "bytes": 1613,
+      "sha256": "c863fc719acf84dbe574a97702024bc08df42b3ab0c5139d813cb48bc821b4f1"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-closing-control-frame-fix-20261104/adopted-regression.xml",
+      "bytes": 4867,
+      "sha256": "49293eeef92d343547ea2f40be2cd56ce716f5a0710e184fcf43eb28de9409bf"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-closing-control-frame-fix-20261104/static/type-implementation-and-new-test.json",
+      "bytes": 236,
+      "sha256": "8cc2268f332d69cd9f5c71c94f9100ecd1c3a0badd50a8b079de836ad673b57d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-closing-control-frame-fix-20261104/final-portable-result.xml",
+      "bytes": 1206,
+      "sha256": "98221bc8f311a29b5b14d776f59ce0c40bb7fc68d623068a265acfdbc0a45a0b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/scripts/m3_local_otlp.py",
+      "bytes": 17429,
+      "sha256": "a83d9deb4501bb7166d7961796ec588d94d16343c4dc1acf18dcb199d00637e2"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/scripts/m3_privacy_otlp_window.py",
+      "bytes": 11990,
+      "sha256": "e037db4c48dfe3f7941520a235a2e01f660d22ff72fd992aeee0b9e6334144f0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/tests/test_m3_otlp_control_frames.py",
+      "bytes": 5638,
+      "sha256": "95ffe6b5025db4b81e21c40bdc36996f69bf8a988a7d69868b6d3266ad53bbe4"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/tests/test_m3_privacy_otlp_windows.py",
+      "bytes": 14114,
+      "sha256": "997509ff121b9cd0953bda6e3d8d05be33406424700bd3420e71d1bb18b4f0e3"
+    }
+  ]
+}

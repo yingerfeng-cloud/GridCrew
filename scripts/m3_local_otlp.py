@@ -280,11 +280,18 @@ class LocalOtlpSession:
     def privacy_window_control(self) -> OwnedOtlpControlClient:
         if self.privacy_publisher_instance is None or self._private_nonce is None:
             raise ValueError("Explicit owned privacy publisher required")
-        from scripts.m3_privacy_otlp_window import OwnedOtlpControlClient
+        from scripts.m3_privacy_otlp_window import (
+            MAX_CONTROL_RESPONSE_BYTES,
+            OwnedOtlpControlClient,
+        )
 
         channel = grpc.insecure_channel(
             self.endpoint.removeprefix("http://"),
-            options=(("grpc.enable_http_proxy", 0), ("grpc.enable_retries", 0)),
+            options=(
+                ("grpc.enable_http_proxy", 0),
+                ("grpc.enable_retries", 0),
+                ("grpc.max_receive_message_length", MAX_CONTROL_RESPONSE_BYTES),
+            ),
         )
         return OwnedOtlpControlClient(channel, self._private_nonce)
 

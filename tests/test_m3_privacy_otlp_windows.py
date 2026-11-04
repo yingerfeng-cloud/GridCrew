@@ -368,8 +368,13 @@ def test_control_client_uses_only_owned_channel_and_roundtrips_actual_saved_orig
     assert len(memory.files) == len(memory.synced) == 2
 
 
-@pytest.mark.parametrize("response", [b"[]", b"{}", b"x" * 1048577])
-def test_control_client_rejects_unbound_or_oversized_response(response: bytes) -> None:
+@pytest.mark.parametrize("case", ["array", "unbound", "oversize"])
+def test_control_client_rejects_unbound_or_oversized_response(case: str) -> None:
+    response = {
+        "array": b"[]",
+        "unbound": b"{}",
+        "oversize": b"x" * (m.MAX_CONTROL_RESPONSE_BYTES + 1),
+    }[case]
     client = m.OwnedOtlpControlClient(
         SimpleNamespace(unary_unary=lambda _: lambda *args, **kwargs: response), "a" * 64
     )
