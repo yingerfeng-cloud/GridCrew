@@ -361,6 +361,45 @@ def response_format(request: ModelCallRequest, system: dict[str, Any]) -> dict[s
     }
 
 
+def _shared_scope(schema: dict[str, Any], system: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+    """Carry shared reference constants in the strict schema once, without losing them."""
+    from gridcrew_model_gateway.native_catalog import _definition, _pinned_object
+
+    defaults = system.get("reference_defaults", {})
+    if set(defaults) != {"scope", "schema_version"}:
+        return schema, False
+    value = copy.deepcopy(schema)
+    selected = _definition(value, value["properties"]["selected_skill"]["anyOf"][0])
+    plan = _definition(value, value["properties"]["plan"]["items"])
+    capability = _definition(value, plan["properties"]["capability"])
+    for node in (selected, capability):
+        node["properties"]["scope"] = _pinned_object(defaults["scope"])
+        node["properties"]["schema_version"] = {
+            "type": "integer",
+            "enum": [defaults["schema_version"]],
+        }
+    value = factor_native(value)
+    definitions = value["$defs"]
+    seen: set[str] = set()
+    pending: list[str] = []
+
+    def visit(node: dict[str, Any]) -> None:
+        ref = node.get("$ref")
+        if isinstance(ref, str) and ref.startswith("#/$defs/"):
+            name = ref.removeprefix("#/$defs/")
+            if name not in seen:
+                if name not in definitions:
+                    raise ValueError("native_context_unresolved_output_reference")
+                seen.add(name)
+                pending.append(name)
+
+    _schema_map({key: child for key, child in value.items() if key != "$defs"}, visit)
+    while pending:
+        _schema_map(definitions[pending.pop()], visit)
+    value["$defs"] = {name: child for name, child in definitions.items() if name in seen}
+    return value, True
+
+
 def encode_native_output(
     request: ModelCallRequest,
     target: ModelTargetDescriptor,
@@ -380,7 +419,11 @@ def encode_native_output(
     catalog_constraints = isinstance(governance, dict) and governance.get("profile") in {
         "gridcrew.model.trusted-governance.v7",
         "gridcrew.model.trusted-governance.v8",
+        "gridcrew.model.trusted-governance.v9",
     }
+    compact_metadata = isinstance(governance, dict) and governance.get("profile") == (
+        "gridcrew.model.trusted-governance.v9"
+    )
     # Validate the exact compiled output and request identity for either route.
     native = response_format(request, clean)
     if catalog_constraints:
@@ -441,7 +484,22 @@ def encode_native_output(
                 }
                 if len(raw(table)) < len(raw(capabilities)):
                     projected["capabilities"] = table
+        if compact_metadata:
+            from gridcrew_model_gateway.native_context import compact_context
+
+            native["json_schema"]["schema"], shared = _shared_scope(
+                native["json_schema"]["schema"], clean
+            )
+            if shared:
+                del projected["reference_defaults"]
+                del projected["reference_expansion"]
+            projected = compact_context(projected)
         output[0]["content"] = raw(projected).decode()
         return output, native
+    if compact_metadata:
+        from gridcrew_model_gateway.native_context import capability_table, compact_context
+
+        capability_table(clean)
+        clean = compact_context(clean)
     output[0]["content"] = raw(clean).decode()
     return output, {"type": "json_object"}
