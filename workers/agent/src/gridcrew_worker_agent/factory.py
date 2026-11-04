@@ -272,7 +272,7 @@ def _compose_cognitive_activities(
     ledger = SqlModelBudgetLedger(
         sessions, admission, observation=budget_observation, test_costs=test_costs
     )
-    native = TemporalModelExecutionVerifier(client)
+    native = TemporalModelExecutionVerifier(client, remaining_send_window=reference_inputs)
     execution_proof = SqlTaskExecutionProof(native)
     checker = AgentDecisionChecker(
         registry, policies, artifacts, native, deployed_agent_contracts(), deployment

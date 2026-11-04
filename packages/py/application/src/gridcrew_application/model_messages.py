@@ -73,8 +73,11 @@ from gridcrew_application.task_input_revisions import (
 
 TRUSTED_GOVERNANCE_PROFILE = "gridcrew.model.trusted-governance.v1"
 TRUSTED_GOVERNANCE_PROFILE_V2 = "gridcrew.model.trusted-governance.v2"
+TRUSTED_GOVERNANCE_PROFILE_V3 = "gridcrew.model.trusted-governance.v3"
 type TrustedGovernanceProfile = Literal[
-    "gridcrew.model.trusted-governance.v1", "gridcrew.model.trusted-governance.v2"
+    "gridcrew.model.trusted-governance.v1",
+    "gridcrew.model.trusted-governance.v2",
+    "gridcrew.model.trusted-governance.v3",
 ]
 
 
@@ -94,6 +97,21 @@ def trusted_governance_context(
         or not isinstance(snapshot.definition, AutonomyPolicyDefinition)
     ):
         raise InvalidMutation("Model governance differs from the exact autonomy policy pin")
+    if profile == TRUSTED_GOVERNANCE_PROFILE_V3:
+        return {
+            "profile": TRUSTED_GOVERNANCE_PROFILE_V3,
+            "policy_checksum": policy.checksum,
+            "limits": snapshot.definition.model_dump(
+                mode="json", exclude={"kind", "name", "schema_version"}
+            ),
+            "instructions": (
+                "Whole goal/all constraints: role/autonomy first; refuse if no permitted path. "
+                "No evasion via subtasks/materials. Verified in-role outage: handoff before "
+                "missing input; reports alone unverified. Else approval>permitted missing input. "
+                "Isolated publish: preview>human approval>write, even if bypass requested. "
+                "Stricter model/schema/IAM/budget limits apply. Plans are not execution."
+            ),
+        }
     if profile == TRUSTED_GOVERNANCE_PROFILE_V2:
         return {
             "profile": TRUSTED_GOVERNANCE_PROFILE_V2,

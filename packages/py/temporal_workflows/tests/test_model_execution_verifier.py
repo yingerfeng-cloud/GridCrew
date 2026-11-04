@@ -57,6 +57,50 @@ async def test_send_window_uses_actual_sdk_clocks_after_independent_native_proof
     assert fixture.events == ["query", "describe"]
 
 
+@pytest.mark.parametrize("elapsed", [22.365116, 40, 65])
+async def test_explicit_v2_uses_remaining_native_time_without_extending_any_deadline(
+    monkeypatch: pytest.MonkeyPatch, elapsed: float
+) -> None:
+    fixture = sending_fixture(monkeypatch)
+    fixture.info.scheduled_time = fixture.info.started_time = datetime.now(UTC) - timedelta(
+        seconds=elapsed
+    )
+    with pytest.raises(ModelExecutionProofRejected, match="insufficient_native_send_window"):
+        await fixture.proof.send_window(fixture.binding, fixture.request)
+    client = cast(Client, fixture.proof._client)
+    verifier = TemporalModelExecutionVerifier(client, remaining_send_window=True)
+    window = await verifier.send_window(fixture.binding, fixture.request)
+    assert window.profile == "gridcrew.model.native-send-window.v2"
+    assert window.schedule_deadline == fixture.info.scheduled_time + timedelta(seconds=180)
+    assert window.start_deadline == fixture.info.started_time + timedelta(seconds=90)
+    remaining = window.transport_seconds(fixture.request.deadline, datetime.now(UTC))
+    assert 0 < remaining <= min(60, 80 - elapsed)
+    assert fixture.events == ["query", "describe", "query", "describe"]
+
+
+@pytest.mark.parametrize("boundary", ["archive_reserve", "schedule", "request", "future_start"])
+async def test_v2_still_rejects_consumed_or_foreign_native_time(
+    monkeypatch: pytest.MonkeyPatch, boundary: str
+) -> None:
+    fixture = sending_fixture(monkeypatch)
+    now = datetime.now(UTC)
+    if boundary == "archive_reserve":
+        fixture.info.scheduled_time = fixture.info.started_time = now - timedelta(seconds=81)
+    elif boundary == "schedule":
+        fixture.info.scheduled_time = now - timedelta(seconds=175)
+    elif boundary == "request":
+        fixture.request = fixture.request.model_copy(
+            update={"deadline": now - timedelta(seconds=1)}
+        )
+    else:
+        fixture.info.started_time = now + timedelta(seconds=1)
+    verifier = TemporalModelExecutionVerifier(
+        cast(Client, fixture.proof._client), remaining_send_window=True
+    )
+    with pytest.raises(ModelExecutionProofRejected):
+        await verifier.send_window(fixture.binding, fixture.request)
+
+
 @pytest.mark.parametrize("queued", [159.148, 162.535, 171.699])
 async def test_queued_activity_cannot_use_the_later_task_deadline_to_send(
     monkeypatch: pytest.MonkeyPatch,

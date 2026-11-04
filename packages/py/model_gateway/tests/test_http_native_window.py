@@ -17,6 +17,44 @@ class ResponseStream(httpx.AsyncByteStream):
         yield b"{}"
 
 
+async def test_v2_admission_after_real_failure_elapsed_time_keeps_http_and_archive_bounds() -> None:
+    prepared, send = prepared_exchange()
+    assert send.native_window is not None
+    now = datetime.now(UTC)
+    elapsed = 22.365116
+    data = send.native_window.model_dump()
+    data.update(
+        profile="gridcrew.model.native-send-window.v2",
+        scheduled_at=now - timedelta(seconds=elapsed),
+        started_at=now - timedelta(seconds=elapsed),
+        schedule_deadline=now + timedelta(seconds=180 - elapsed),
+        start_deadline=now + timedelta(seconds=90 - elapsed),
+    )
+    window = ModelNativeSendWindow.model_validate(data)
+    window.require_sending(prepared.request.deadline, now)
+    send = send.model_copy(update={"native_window": window})
+    calls = 0
+
+    async def handle(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        timeout = request.extensions["timeout"]
+        assert 50 < timeout["read"] <= 80 - elapsed
+        assert timeout["connect"] == 5
+        return httpx.Response(200, stream=ResponseStream())
+
+    captured = await HttpModelTransport(transport=httpx.MockTransport(handle)).exchange(
+        prepared, send
+    )
+    assert calls == 1 and captured.context.http_status == 200
+    # The v1 contract still rejects the same pre-commit timing vector.
+    legacy = ModelNativeSendWindow.model_validate(
+        {**data, "profile": "gridcrew.model.native-send-window.v1"}
+    )
+    with pytest.raises(ValueError, match="insufficient_native_send_window"):
+        legacy.require_sending(prepared.request.deadline, now)
+
+
 @pytest.mark.parametrize("change", ["missing", "task", "generation", "future_start"])
 async def test_http_rejects_missing_or_foreign_native_window_before_any_POST(change: str) -> None:
     prepared, send = prepared_exchange()

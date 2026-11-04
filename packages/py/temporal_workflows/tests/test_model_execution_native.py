@@ -38,7 +38,9 @@ PROBE_BUILD = "gridcrew.software.model-proof-v1"
 
 class ProbeRequest(FrozenContract):
     request: ModelCallRequest
-    scenario: Literal["current", "changed_input", "retry", "cancel", "send_window"]
+    scenario: Literal[
+        "current", "changed_input", "retry", "cancel", "send_window", "remaining_send_window"
+    ]
 
 
 @workflow.defn(name="GridCrewSoftwareModelExecutionProofWorkflow")
@@ -53,10 +55,10 @@ class NativeProofWorkflow:
             result_type=str,
             task_queue=COGNITIVE_TASK_QUEUE,
             start_to_close_timeout=timedelta(
-                seconds=90 if request.scenario == "send_window" else 30
+                seconds=90 if request.scenario in {"send_window", "remaining_send_window"} else 30
             ),
             schedule_to_close_timeout=timedelta(
-                seconds=180 if request.scenario == "send_window" else 60
+                seconds=180 if request.scenario in {"send_window", "remaining_send_window"} else 60
             ),
             heartbeat_timeout=timedelta(seconds=10),
             retry_policy=RetryPolicy(
@@ -140,6 +142,24 @@ class NativeProofActivities:
         try:
             verifier = TemporalModelExecutionVerifier(self.client)
             await verifier.verify(binding, request.request)
+            if request.scenario == "remaining_send_window":
+                # Actual SDK wall time and heartbeats, not a forged activity.Info.
+                # No provider or HTTP transport is installed in this software probe.
+                for _ in range(22):
+                    activity.heartbeat({"phase": "software-input-preparation"})
+                    await asyncio.sleep(1)
+                with pytest.raises(
+                    ModelExecutionProofRejected, match="insufficient_native_send_window"
+                ):
+                    await verifier.send_window(binding, request.request)
+                verifier = TemporalModelExecutionVerifier(self.client, remaining_send_window=True)
+                window = await verifier.send_window(binding, request.request)
+                assert window.profile == "gridcrew.model.native-send-window.v2"
+                assert window.start_deadline == info.started_time + timedelta(seconds=90)
+                assert window.schedule_deadline == info.scheduled_time + timedelta(seconds=180)
+                assert (
+                    0 < window.transport_seconds(request.request.deadline, datetime.now(UTC)) < 60
+                )
             if request.scenario == "send_window":
                 window = await verifier.send_window(binding, request.request)
                 assert window.activity_id == info.activity_id and window.binding == binding
@@ -160,7 +180,9 @@ class NativeProofActivities:
 
 
 def request(
-    scenario: Literal["current", "changed_input", "retry", "cancel", "send_window"],
+    scenario: Literal[
+        "current", "changed_input", "retry", "cancel", "send_window", "remaining_send_window"
+    ],
 ) -> ProbeRequest:
     data = inputs().model_copy(update={"deadline": datetime.now(UTC) + timedelta(minutes=5)})
     return ProbeRequest(
@@ -225,6 +247,14 @@ async def test_native_query_pending_attempt_input_change_retry_cancellation_and_
                 )
                 assert await sending.result() == "verified", activities.events
                 send_history = await sending.fetch_history()
+                remaining = await environment.client.start_workflow(
+                    NativeProofWorkflow.run,
+                    request("remaining_send_window"),
+                    id="model-remaining-window-" + uuid4().hex,
+                    task_queue=WORKFLOW_QUEUE,
+                )
+                assert await remaining.result() == "verified", activities.events
+                remaining_history = await remaining.fetch_history()
                 changed = await environment.client.execute_workflow(
                     NativeProofWorkflow.run,
                     request("changed_input"),
@@ -274,4 +304,7 @@ async def test_native_query_pending_attempt_input_change_retry_cancellation_and_
             await Replayer(
                 workflows=[NativeProofWorkflow], data_converter=DATA_CONVERTER
             ).replay_workflow(send_history)
+            await Replayer(
+                workflows=[NativeProofWorkflow], data_converter=DATA_CONVERTER
+            ).replay_workflow(remaining_history)
             assert tuple(activities.events) == before

@@ -25,6 +25,7 @@ from gridcrew_application.model_input_exports import ApprovedModelPayload
 from gridcrew_application.model_messages import (
     TRUSTED_GOVERNANCE_PROFILE,
     TRUSTED_GOVERNANCE_PROFILE_V2,
+    TRUSTED_GOVERNANCE_PROFILE_V3,
     ModelContextProfile,
     ModelMessageComposer,
     TrustedGovernanceProfile,
@@ -352,6 +353,7 @@ class SqlEvaluationMessageSources:
             if not isinstance(marker_profile, str) or marker_profile not in {
                 TRUSTED_GOVERNANCE_PROFILE,
                 TRUSTED_GOVERNANCE_PROFILE_V2,
+                TRUSTED_GOVERNANCE_PROFILE_V3,
             }:
                 raise InvalidMutation("Original trusted governance context is invalid")
             governance_profile = cast(TrustedGovernanceProfile, marker_profile)

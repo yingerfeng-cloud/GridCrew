@@ -1,6 +1,6 @@
 {
-  "status": "S5_reference_size_fix_adopted_101_software_checks_formal_scores_zero",
-  "source_sha256": "36dec4361f56148067631e591c40a3f371fd1d970b9e3faafd4f16196827a8e5",
+  "status": "S5_native_window_v2_governance_v3_repair_real_model_rerun_pending_formal0",
+  "source_sha256": "6458907594b3619e38a1e5ac87c2dea5eae955e29b1a28bcd3225ea1b85efb03",
   "implementation_commits": [
     "6043dd3",
     "954760b"
@@ -256,6 +256,54 @@
     {
       "path": "/Users/joiefu/Project/GridCrew/.tools/m3-privacy-result-reference-20261104/formal-component-results.xml",
       "sha256": "5004974a6740eee97d0ba95aa679335c0cf37d4736ce188da3fb2857ab6cb96b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/privacy-reference-native-failure-window-clocks-1.json",
+      "sha256": "2cb125b8a396f21747545a2285269220739c46a4077f08e8121a12107c8add45"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/privacy-reference-input-roundtrip-1.json",
+      "sha256": "e5ed8aa1057bb5ffea6bbdfcda372e3ae5a1828eb8428cb9b52b0b2caf50e2b3"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/privacy-reference-bounded-stop-2/result.json",
+      "sha256": "4d92a87558a5a6a261a088126ee1fa37255d621720c94106ea4be13a3c465aef"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/privacy-reference-abort-actual-native-idle-1.json",
+      "sha256": "4b44cee42409ca508598864eabdccac6965d9c1c40d69419bf17863c90c927fd"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/privacy-reference-five-app-stop-intent-1.json",
+      "sha256": "fb5667b7bd440ad372f692112278e12b33a77043da69bb4e2b2d5af53151b49d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/privacy-reference-API-followers-stop-intent-1.json",
+      "sha256": "0c20ac4b912ffa9c260cec66dc3c65f1b933d5e0faba39b54d19a4d4b15208e0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-window-v2-component-1/results.xml",
+      "sha256": "c8add8251dd36d17781b4f10a9402cd06c36b48ce98ed289361fe5ddf389834a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-window-v2-actual-SDK-1/results.xml",
+      "sha256": "cee75b78b096fe490756c8bd6d512b1abdd727d5b1a9064ad464bd2f8fa8af4a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/governance-v3-component-1/results.xml",
+      "sha256": "8b06639663db44885bddb9d6726f5a980d053f76412d2e488ec8514c5eeb9aab"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/governance-v3-actual-input-projection-1.json",
+      "sha256": "112545d040353f757b3745d39a6c81dacfde82ca99bae93eab6dd32adabb66fd"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/privacy-reference-complete-software-1/actual-executed-failures.json",
+      "sha256": "575ec8cb80f1ad6e7bb3b3fc4b906431a3d34b1c2cfb1a1c3975e22bfd791863"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/privacy-reference-direct-frontend-1/result.json",
+      "sha256": "495d6dda23cf21ad74ab74b0e50ae5ae9831ce0e313cd1e43b5a0b5615361554"
     }
   ],
   "current_execution": {
@@ -553,5 +601,22 @@
     "model_calls": 0,
     "database_migration": false,
     "full_S7_passed": false
+  },
+  "source_before_native_window_v2": "36dec4361f56148067631e591c40a3f371fd1d970b9e3faafd4f16196827a8e5",
+  "native_window_v2": {
+    "software_checks": 96,
+    "actual_SDK_checks": 1,
+    "actual_SDK_seconds": 23,
+    "governance_checks": 62,
+    "real_provider_acceptance": false,
+    "full_regression": false
+  },
+  "partial_real_Run": {
+    "id": "e7d17707-c778-5538-a119-ca52ec4d8ddd",
+    "stopped_new_dispatch": true,
+    "actual_global_running": 0,
+    "full_archive": false,
+    "formal_scores": 0,
+    "old_registration_and_failures_retained": true
   }
 }

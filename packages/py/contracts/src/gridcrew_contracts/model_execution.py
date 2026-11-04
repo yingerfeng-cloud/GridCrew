@@ -27,9 +27,9 @@ class ModelExecutionBinding(FrozenContract):
 class ModelNativeSendWindow(FrozenContract):
     """Server-derived SDK clocks; an input payload cannot grant a longer Activity."""
 
-    profile: Literal["gridcrew.model.native-send-window.v1"] = (
-        "gridcrew.model.native-send-window.v1"
-    )
+    profile: Literal[
+        "gridcrew.model.native-send-window.v1", "gridcrew.model.native-send-window.v2"
+    ] = "gridcrew.model.native-send-window.v1"
     tenant_id: UUID
     task_id: UUID
     binding: ModelExecutionBinding
@@ -63,8 +63,17 @@ class ModelNativeSendWindow(FrozenContract):
         )
 
     def require_sending(self, request_deadline: datetime, now: datetime) -> None:
-        if self.started_at > now or self.transport_seconds(request_deadline, now) < (
-            MODEL_EXCHANGE_SECONDS
+        # v2 uses the transport's existing remaining-time clamp. The original
+        # SDK deadlines, 60-second HTTP maximum and 10-second archive reserve hold.
+        # Historical v1 documents keep their full-exchange admission requirement.
+        remaining = self.transport_seconds(request_deadline, now)
+        if (
+            self.started_at > now
+            or remaining <= 0
+            or (
+                self.profile == "gridcrew.model.native-send-window.v1"
+                and remaining < MODEL_EXCHANGE_SECONDS
+            )
         ):
             raise ModelExecutionProofRejected("model.execution.insufficient_native_send_window")
 

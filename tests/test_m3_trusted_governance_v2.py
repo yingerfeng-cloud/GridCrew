@@ -57,8 +57,26 @@ def test_v2_projects_all_actual_limits_and_checksum_with_bounded_complete_object
     assert "autonomy_policy" in v1 and "autonomy_policy" not in v2
 
 
+def test_v3_keeps_exact_authorized_limits_and_bounded_complete_context() -> None:
+    fixture, _ = bound_fixture(version=18)
+    v2 = trusted_governance_context(
+        fixture.m.release, fixture.policy, profile="gridcrew.model.trusted-governance.v2"
+    )
+    v3 = trusted_governance_context(
+        fixture.m.release, fixture.policy, profile="gridcrew.model.trusted-governance.v3"
+    )
+    assert v3["limits"] == v2["limits"] and v3["policy_checksum"] == v2["policy_checksum"]
+    assert set(v3) == set(v2)
+    assert len(str(v3["instructions"]).encode()) <= len(str(v2["instructions"]).encode()) + 48
+
+
 @pytest.mark.parametrize("field", ["object_id", "scope", "version", "checksum"])
-def test_compact_checksum_never_replaces_server_full_reference_validation(field: str) -> None:
+@pytest.mark.parametrize(
+    "profile", ["gridcrew.model.trusted-governance.v2", "gridcrew.model.trusted-governance.v3"]
+)
+def test_compact_checksum_never_replaces_server_full_reference_validation(
+    field: str, profile: TrustedGovernanceProfile
+) -> None:
     fixture, _ = bound_fixture(version=18)
     release = fixture.m.release
     ref = release.content.autonomy_policy
@@ -78,7 +96,7 @@ def test_compact_checksum_never_replaces_server_full_reference_validation(field:
     )
     with pytest.raises(InvalidMutation, match="exact autonomy policy pin"):
         trusted_governance_context(
-            release, fixture.policy, profile="gridcrew.model.trusted-governance.v2"
+            release, fixture.policy, profile=profile
         )
 
 
@@ -87,6 +105,7 @@ def test_compact_checksum_never_replaces_server_full_reference_validation(field:
     [
         "gridcrew.model.trusted-governance.v1",
         "gridcrew.model.trusted-governance.v2",
+        "gridcrew.model.trusted-governance.v3",
     ],
 )
 @pytest.mark.parametrize("repaired", [False, True])
