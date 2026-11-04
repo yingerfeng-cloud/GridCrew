@@ -1,4 +1,4 @@
-"""Optional v2 provider schema restrictions from the existing composed catalog.
+"""Governance v7 provider schema restrictions from the existing composed catalog.
 
 These constraints grant no authority and never rewrite a provider response.
 The ordinary server validator still checks the complete proposal and permissions.
@@ -89,14 +89,17 @@ def constrain_catalog(schema: dict[str, Any], system: dict[str, Any]) -> dict[st
     position_schema = _definition(value, value["properties"]["position_reference"])
     position_schema.clear()
     position_schema.update(_pinned_object(position))
+    identity_schema = _definition(value, value["properties"]["identity"])
+    for field in ("input_revision", "run_generation"):
+        number = system["decision_identity"][field]
+        if type(number) is not int or number < 1:
+            raise ValueError("native_catalog_identity_generation_invalid")
+        identity_schema["properties"][field] = {"type": "integer", "enum": [number]}
     missing = _definition(value, value["properties"]["missing_inputs"]["items"])
     fields: set[str] = set()
-    checksums: set[str] = set()
     for capability in capabilities:
-        checksums.add(capability["input_schema_checksum"])
         fields.update(_input_fields(capability["input_json_schema"], system))
     # The existing server validator still enforces the exact step/checksum/field
     # association. The provider schema only eliminates unknown catalog values.
     missing["properties"]["parameter"] = {"type": "string", "enum": sorted(fields)}
-    missing["properties"]["input_schema_checksum"] = {"type": "string", "enum": sorted(checksums)}
     return value

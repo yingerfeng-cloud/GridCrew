@@ -23,7 +23,6 @@ from gridcrew_contracts.model_targets import ModelTargetDescriptor
 
 NATIVE_OUTPUT_MARKER = "_gridcrew_output_mode"
 NATIVE_OUTPUT_MODE = "protocol_native_v1"
-NATIVE_OUTPUT_MODE_V2 = "protocol_native_v2"
 
 SYMBOLS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_"
 MAPS = {"properties", "patternProperties", "$defs", "definitions", "dependentSchemas"}
@@ -374,13 +373,17 @@ def encode_native_output(
         return None  # Legacy system instructions may be plain text.
     if not isinstance(system, dict) or NATIVE_OUTPUT_MARKER not in system:
         return None
-    mode = system.pop(NATIVE_OUTPUT_MARKER)
-    if mode not in {NATIVE_OUTPUT_MODE, NATIVE_OUTPUT_MODE_V2}:
+    if system.pop(NATIVE_OUTPUT_MARKER) != NATIVE_OUTPUT_MODE:
         raise ValueError("native_output_mode_invalid")
     clean = cast(dict[str, Any], system)
+    governance = clean.get("governance")
+    catalog_constraints = (
+        isinstance(governance, dict)
+        and governance.get("profile") == "gridcrew.model.trusted-governance.v7"
+    )
     # Validate the exact compiled output and request identity for either route.
     native = response_format(request, clean)
-    if mode == NATIVE_OUTPUT_MODE_V2:
+    if catalog_constraints:
         from gridcrew_model_gateway.native_catalog import constrain_catalog
 
         try:
@@ -393,11 +396,14 @@ def encode_native_output(
     output = copy.deepcopy(messages)
     if target.target_key == "openai.global.terra61.v1":
         projected = project_context(clean)
-        if mode == NATIVE_OUTPUT_MODE_V2:
+        if catalog_constraints:
             # These exact constants are already present in the strict response
             # schema. Keep the role text, capabilities and every business value.
             del projected["position_reference"]
             del projected["decision_identity"]
+            # response_format() already verified this exact contract checksum;
+            # the complete strict schema is carried in the same provider body.
+            del projected["output_contract"]
             skill_pairs = {
                 (capability["reference"]["object_id"], capability["reference"]["version"])
                 for capability in clean["capabilities"]
@@ -421,9 +427,20 @@ def encode_native_output(
                 del projected["selected_skill_options"]
                 del projected["selected_skill_options_encoding"]
             if "reference_expansion" in projected:
-                projected["reference_expansion"] = (
-                    "Merge reference_defaults into capabilities.reference; output full references."
-                )
+                projected["reference_expansion"] = "Apply reference_defaults."
+            capabilities = projected["capabilities"]
+            columns = list(capabilities[0])
+            if all(list(capability) == columns for capability in capabilities):
+                # Lossless table encoding removes repeated metadata keys. Each
+                # row retains every original schema, reference and business value.
+                table = {
+                    "columns": columns,
+                    "rows": [
+                        [capability[column] for column in columns] for capability in capabilities
+                    ],
+                }
+                if len(raw(table)) < len(raw(capabilities)):
+                    projected["capabilities"] = table
         output[0]["content"] = raw(projected).decode()
         return output, native
     output[0]["content"] = raw(clean).decode()
