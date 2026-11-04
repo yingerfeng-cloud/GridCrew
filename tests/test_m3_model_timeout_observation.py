@@ -69,7 +69,7 @@ async def test_timeout_callback_reaches_private_existing_span_without_wire_chang
     assert attributes[PREFIX + "phase"] == "request"
     window = cast(float, attributes[PREFIX + "window_seconds"])
     assert 0 < window <= 60
-    assert attributes[PREFIX + "connect_cap_seconds"] == min(5, window)
+    assert attributes[PREFIX + "connect_cap_seconds"] == min(15, window)
     assert 0 <= cast(float, attributes[PREFIX + "elapsed_seconds"]) < 60
     assert attributes["gridcrew.model.outcome"] == "unknown"
     exported = spans[0].to_json()
@@ -149,7 +149,7 @@ def test_all_finite_timeout_kinds_survive_privacy(
         ("window_seconds", True),
         ("window_seconds", 0),
         ("window_seconds", 61),
-        ("connect_cap_seconds", 6),
+        ("connect_cap_seconds", 16),
         ("elapsed_seconds", -1),
         ("elapsed_seconds", float("nan")),
         ("elapsed_seconds", float("inf")),

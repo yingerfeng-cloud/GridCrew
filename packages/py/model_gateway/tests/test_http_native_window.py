@@ -40,7 +40,7 @@ async def test_v2_admission_after_real_failure_elapsed_time_keeps_http_and_archi
         calls += 1
         timeout = request.extensions["timeout"]
         assert 50 < timeout["read"] <= 80 - elapsed
-        assert timeout["connect"] == 5
+        assert timeout["connect"] == min(15, timeout["read"])
         return httpx.Response(200, stream=ResponseStream())
 
     captured = await HttpModelTransport(transport=httpx.MockTransport(handle)).exchange(
@@ -103,7 +103,7 @@ async def test_http_timeout_uses_native_deadline_and_keeps_archive_time() -> Non
         calls += 1
         timeout = request.extensions["timeout"]
         assert 5 < timeout["read"] <= 10
-        assert timeout["connect"] == 5
+        assert timeout["connect"] == min(15, timeout["read"])
         return httpx.Response(200, stream=ResponseStream())
 
     result = await HttpModelTransport(transport=httpx.MockTransport(handle)).exchange(
@@ -125,3 +125,38 @@ async def test_expired_native_window_never_reaches_HTTP_even_with_later_request_
 
     with pytest.raises(ModelTransportInputError, match="bounded_current_request_required"):
         await HttpModelTransport(transport=httpx.MockTransport(handle)).exchange(prepared, send)
+
+
+async def test_recorded_55_second_window_allows_bounded_connection_setup_without_retry() -> None:
+    prepared, send = prepared_exchange()
+    assert send.native_window is not None
+    now = datetime.now(UTC)
+    window = send.native_window.model_copy(
+        update={
+            "profile": "gridcrew.model.native-send-window.v2",
+            "started_at": now - timedelta(seconds=24.193671),
+            "scheduled_at": now - timedelta(seconds=24.193671),
+            "start_deadline": now + timedelta(seconds=65.806329),
+            "schedule_deadline": now + timedelta(seconds=155.806329),
+        }
+    )
+    send = send.model_copy(update={"native_window": window})
+    calls = 0
+
+    async def handle(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        timeout = request.extensions["timeout"]
+        assert timeout["connect"] == 15
+        assert 54 < timeout["read"] <= 55.806329
+        raise httpx.ConnectTimeout("synthetic connect timeout remains uncertain")
+
+    result = await HttpModelTransport(transport=httpx.MockTransport(handle)).exchange(
+        prepared, send
+    )
+    assert calls == 1 and result.context.transport_error == "timeout" and not result.body
+    from gridcrew_model_gateway.transport_receipt import normalize_transport_receipt
+
+    receipt = normalize_transport_receipt(result.context, result.body)
+    assert receipt.outcome == "unknown" and receipt.cost.status == "unknown"
+    assert receipt.usage.input_tokens is None and receipt.response is None

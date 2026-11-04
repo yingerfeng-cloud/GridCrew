@@ -66,7 +66,7 @@ def observe_model_timeout(
             return
         if not (
             0 < window_seconds <= 60
-            and 0 < connect_cap_seconds <= min(5, window_seconds)
+            and 0 < connect_cap_seconds <= min(15, window_seconds)
             and 0 <= elapsed_seconds <= 1e12
         ):
             return

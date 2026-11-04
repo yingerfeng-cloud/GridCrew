@@ -293,7 +293,10 @@ class HttpModelTransport:
         if remaining <= 0:
             raise ModelTransportInputError("bounded_current_request_required")
         failure = "connection_lost"
-        connect_cap = min(5.0, remaining)
+        # Cross-region proxy/TLS setup must fit inside the original exchange
+        # window, rather than imposing a separate five-second failure point.
+        # This never extends the native deadline or retries an uncertain send.
+        connect_cap = min(15.0, remaining)
         phase: ModelTimeoutPhase = "initializing"
         started = monotonic()
         timeout = asyncio.timeout(remaining)
