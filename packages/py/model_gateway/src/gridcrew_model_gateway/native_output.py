@@ -377,10 +377,10 @@ def encode_native_output(
         raise ValueError("native_output_mode_invalid")
     clean = cast(dict[str, Any], system)
     governance = clean.get("governance")
-    catalog_constraints = (
-        isinstance(governance, dict)
-        and governance.get("profile") == "gridcrew.model.trusted-governance.v7"
-    )
+    catalog_constraints = isinstance(governance, dict) and governance.get("profile") in {
+        "gridcrew.model.trusted-governance.v7",
+        "gridcrew.model.trusted-governance.v8",
+    }
     # Validate the exact compiled output and request identity for either route.
     native = response_format(request, clean)
     if catalog_constraints:

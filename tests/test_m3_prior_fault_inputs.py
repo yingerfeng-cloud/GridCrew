@@ -408,6 +408,7 @@ async def test_actual_export_and_history_upgrade_metadata_only_after_current_sub
         "gridcrew.model.trusted-governance.v5",
         "gridcrew.model.trusted-governance.v6",
         "gridcrew.model.trusted-governance.v7",
+        "gridcrew.model.trusted-governance.v8",
     ],
 )
 async def test_complete_first_model_messages_and_independent_recheck_use_only_verified_finite_facts(

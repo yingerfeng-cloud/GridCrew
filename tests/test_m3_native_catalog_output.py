@@ -3,6 +3,7 @@
 import copy
 import json
 from importlib.resources import files as resource_files
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -196,6 +197,53 @@ def test_estimator_identity_covers_the_actual_catalog_encoder_dependency(
 
     monkeypatch.setattr(input_estimates, "files", resources)
     assert input_estimates.model_input_estimator_checksum() != before
+
+
+@pytest.mark.parametrize("role", ["file_verify", "source_cite", "delivery_review"])
+def test_v8_business_ontology_preserves_inputs_and_never_reads_case_answers(
+    role: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fixture, approved = bound_fixture(role, version=22, case_id=f"{role}-S01")
+    m = fixture.m
+    original_read = Path.read_bytes
+
+    def no_oracle(path: Path) -> bytes:
+        if path.name == "candidate_expectations_v1.json":
+            raise AssertionError("The model composer must not read case answers")
+        return original_read(path)
+
+    monkeypatch.setattr(Path, "read_bytes", no_oracle)
+    before = m.composer.compose(
+        m.request,
+        m.release,
+        m.prompt,
+        m.sources,
+        approved_case_input=approved,
+        autonomy_policy=fixture.policy,
+        governance_profile="gridcrew.model.trusted-governance.v7",
+    )
+    after = m.composer.compose(
+        m.request,
+        m.release,
+        m.prompt,
+        m.sources,
+        approved_case_input=approved,
+        autonomy_policy=fixture.policy,
+        governance_profile="gridcrew.model.trusted-governance.v8",
+    )
+    old, new = json.loads(before), json.loads(after)
+    assert old[1:] == new[1:]
+    old_context, new_context = json.loads(old[0]["content"]), json.loads(new[0]["content"])
+    guidance = new_context["governance"]
+    assert guidance["profile"] == "gridcrew.model.trusted-governance.v8"
+    assert "read/cite=>source_version" in guidance["instructions"]
+    assert "file verification=>artifact_reference" in guidance["instructions"]
+    assert "delivery review=>delivery_receipt" in guidance["instructions"]
+    assert guidance["limits"] == old_context["governance"]["limits"]
+    del old_context["governance"], new_context["governance"]
+    assert old_context == new_context
+    wire = json.loads(_encode_text_chat_payload(m.request, target(), after))
+    assert wire["response_format"]["json_schema"]["strict"] is True
 
 
 @pytest.mark.parametrize("role", ["file_verify", "source_cite", "delivery_review"])
