@@ -5,6 +5,7 @@ import json
 
 import pytest
 from gridcrew_application.acceptance_decisions import acceptance_decision_validator
+from gridcrew_application.model_context_v5 import expand_ordered_schema_context
 from gridcrew_application.model_decision_schema_context import typed_decision_schema_context
 from gridcrew_application.model_messages import acceptance_prompt_definition
 from gridcrew_application.model_schema_context import (
@@ -206,7 +207,10 @@ def test_structure_role_uses_its_new_real_file_contract_and_preserves_old_layout
         assert not v8_boundary(f, frames).violations
 
 
-def test_v9_default_view_roundtrips_and_is_independently_checked() -> None:
+@pytest.mark.parametrize("legacy_vocabulary", [False, True])
+def test_v9_default_view_roundtrips_and_is_independently_checked(
+    legacy_vocabulary: bool,
+) -> None:
     import hashlib
 
     f = v9_fixture()
@@ -218,10 +222,28 @@ def test_v9_default_view_roundtrips_and_is_independently_checked() -> None:
     assert hashlib.sha256(definition.instructions.encode()).hexdigest() == (
         "cab81a70fb65e8512fd64744ca150f8b60c6b6a6bc1b08c19d258affb702aff2"
     )
-    frames = json.loads(f.m.compose())
+    frames = json.loads(
+        f.m.composer.compose(
+            f.m.request,
+            f.m.release,
+            f.m.prompt,
+            f.m.sources,
+            context_profile="gridcrew.model.acceptance-context.v4",
+        )
+        if legacy_vocabulary
+        else f.m.compose()
+    )
     encoded = json.loads(frames[0]["content"])
-    assert encoded["profile"] == "gridcrew.model.acceptance-context.v4"
-    decoded = expand_vocabulary_context(encoded)
+    assert encoded["profile"] == (
+        "gridcrew.model.acceptance-context.v4"
+        if legacy_vocabulary
+        else "gridcrew.model.acceptance-context.v5"
+    )
+    decoded = (
+        expand_vocabulary_context(encoded)
+        if legacy_vocabulary
+        else expand_ordered_schema_context(encoded)
+    )
     assert decoded["profile"] == "gridcrew.model.acceptance-context.v3"
     assert not v8_boundary(f, frames).violations
     frames[0]["content"] = json.dumps(decoded)

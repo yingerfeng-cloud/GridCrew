@@ -80,9 +80,17 @@ async def test_actual_direct_and_skill_document_check_capture_replays(
 async def test_nested_capture_is_complete_within_tool_bound_and_oversized_iam_is_rejected(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    envelope, _ = await captured(monkeypatch, nested=True)
-    # This production capture exceeds the old model-only 256 KiB envelope limit.
+    original, dispatch = await captured(monkeypatch, nested=True)
+    assert not original_document_tool_authorization_violations(
+        original, dispatch.document, dispatch.request
+    )
+    # Explicit repeated-check vectors exercise both byte boundaries even when
+    # the actual nested capture becomes smaller after permission-read changes.
+    envelope = original.model_copy(
+        update={"iam": original.iam.model_copy(update={"checks": original.iam.checks * 2})}
+    )
     assert 262144 < len(envelope.iam.model_dump_json().encode()) <= 524288
+    ToolAuthorizationEnvelope.model_validate(envelope.model_dump())
     checks = envelope.iam.checks * 2
     assert len(checks) <= 2048
     enlarged = envelope.model_copy(
