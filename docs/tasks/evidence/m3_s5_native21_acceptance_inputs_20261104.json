@@ -740,5 +740,46 @@
         "sha256": "8c42baef03c737338167c885ed2cd00078a7fc68f6d1a08118571f4fd962283e"
       }
     ]
+  },
+  "bootstrap_capacity_and_dead_child_followup": {
+    "source_sha256": "4d7f117e47be66c74dde71827ea3a556a9360459156f239cae83e8cc6fcd2b48",
+    "planned_Run_never_registered": "142a45e5-8f62-5516-888a-d782b47deb7a",
+    "model_requests": 0,
+    "formal_score_count": 0,
+    "status": "original_capacity_failure_reproduced_capacity_and_early_exit_checks_pass_real_snapshot_then_canary_pending",
+    "references": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/task-bound-bootstrap-funding-capacity-1.json",
+        "sha256": "0cad8b7c25db8fe9f6288dffa0982c522a7c801abf03473cf6c35dbd047996fb"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/task-bound-bootstrap-original-failure-repro-1.json",
+        "sha256": "edd6bf7f2b03dff6f5b91dd0dbe1d102c2b1a528f067505eea14b6e131955f64"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/funding-reader-capacity-components-1.xml",
+        "sha256": "7b152572e2e08602fe5b7a3abfde3535c2969495e24629ca0e24f5ae66333563"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/funding-reader-capacity-components-2.xml",
+        "sha256": "cb0d88e336f3b2230fe62d944745c847be9d1b60efc331773a77408fdd87d550"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/funding-reader-capacity-mypy.txt",
+        "sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prebound-bootstrap-exit-v9.xml",
+        "sha256": "7b2f1a2738f301d1ba9185c5f384272889be8bfcd89fbd1661faf9327b67676e"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/funding-reader-capacity-Suite6-rules-unchanged.json",
+        "sha256": "19ef24f14991646aa46412c73f50fedb018067fb229614bc5197130276e25a15"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-142a45e5-8f62-5516-888a-d782b47deb7a-task-bound-1/failure-7dc0629e07594f0db820314fc721bf1b.json",
+        "sha256": "5814b41d4845b43d85f88828cb8762a5e41214ff8fac78b7ddbbedb6cef6d464"
+      }
+    ]
   }
 }

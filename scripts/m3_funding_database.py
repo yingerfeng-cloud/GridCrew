@@ -20,7 +20,9 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from scripts.m3_application_support import ApplicationPack, canonical, load_application
 
-MAX_ROWS = 10000
+# Includes preserved historical Task bindings plus the complete 720-case cohort.
+# This is a bounded read capacity, independent of all monetary authorization limits.
+MAX_ROWS = 16384
 QUERIES = {
     "pools": (
         "SELECT profile_key, tenant_id, created_by FROM model_budget_pools ORDER BY profile_key"

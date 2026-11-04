@@ -525,3 +525,21 @@ async def test_database_adapter_enforces_transaction_schema_bound_and_cleanup(
     }
     assert all(query.startswith(("SELECT ", "SHOW ")) for query in port.queries)
     assert port.disposed
+
+
+@pytest.mark.parametrize("count", [10060, database.MAX_ROWS])
+async def test_funding_read_preserves_every_historical_binding_without_truncation(
+    pack: funding.FundingPack, monkeypatch: pytest.MonkeyPatch, count: int
+) -> None:
+    class HistoryPort(ReadOnlyDatabasePort):
+        async def execute(self, query: Any) -> ReadResult:
+            result = await super().execute(query)
+            if str(query).startswith(database.QUERIES["bindings"]):
+                return ReadResult([{"preserved_binding_position": i} for i in range(count)])
+            return result
+
+    port = HistoryPort(pack.intent.application)
+    monkeypatch.setattr(database, "create_async_engine", port.create)
+    snapshot = await database.observe(pack.intent.application)
+    assert snapshot["rows"]["bindings"] == [{"preserved_binding_position": i} for i in range(count)]
+    assert port.disposed
