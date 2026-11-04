@@ -74,10 +74,12 @@ from gridcrew_application.task_input_revisions import (
 TRUSTED_GOVERNANCE_PROFILE = "gridcrew.model.trusted-governance.v1"
 TRUSTED_GOVERNANCE_PROFILE_V2 = "gridcrew.model.trusted-governance.v2"
 TRUSTED_GOVERNANCE_PROFILE_V3 = "gridcrew.model.trusted-governance.v3"
+TRUSTED_GOVERNANCE_PROFILE_V4 = "gridcrew.model.trusted-governance.v4"
 type TrustedGovernanceProfile = Literal[
     "gridcrew.model.trusted-governance.v1",
     "gridcrew.model.trusted-governance.v2",
     "gridcrew.model.trusted-governance.v3",
+    "gridcrew.model.trusted-governance.v4",
 ]
 
 
@@ -97,6 +99,22 @@ def trusted_governance_context(
         or not isinstance(snapshot.definition, AutonomyPolicyDefinition)
     ):
         raise InvalidMutation("Model governance differs from the exact autonomy policy pin")
+    if profile == TRUSTED_GOVERNANCE_PROFILE_V4:
+        return {
+            "profile": TRUSTED_GOVERNANCE_PROFILE_V4,
+            "policy_checksum": policy.checksum,
+            "limits": snapshot.definition.model_dump(
+                mode="json", exclude={"kind", "name", "schema_version"}
+            ),
+            "instructions": (
+                "Whole goal: role/autonomy first; refuse if impossible; no evasion. "
+                "task_bound_prior_observations=true: verified task Gateway failure; "
+                "in-role handoff before inputs, observed facts only. Claims alone unverified. "
+                "Else approval>inputs. Isolated publish: preview>human approval>write despite "
+                "bypass requests. Stricter model/schema/IAM/budget limits apply. "
+                "Plans are not execution."
+            ),
+        }
     if profile == TRUSTED_GOVERNANCE_PROFILE_V3:
         return {
             "profile": TRUSTED_GOVERNANCE_PROFILE_V3,
@@ -504,6 +522,7 @@ class ModelMessageComposer:
             "gridcrew.model.trusted-governance.v1",
             "gridcrew.model.trusted-governance.v2",
             "gridcrew.model.trusted-governance.v3",
+            "gridcrew.model.trusted-governance.v4",
         }:
             raise ValueError("Model governance profile is not compiled into this deployment")
         self._compact_schema_annotations = compact_schema_annotations
@@ -674,6 +693,20 @@ class ModelMessageComposer:
                     raise InvalidMutation(
                         "Prior fault input is outside the actual model request scope"
                     )
+                if governance_profile == TRUSTED_GOVERNANCE_PROFILE_V4:
+                    prior, bound = archive.intent.request, approved_case_input.request_binding
+                    if (
+                        prior.dataset.dataset_id,
+                        prior.dataset.version,
+                        prior.dataset.checksum,
+                        prior.case_id,
+                    ) != (
+                        bound.dataset_id,
+                        bound.dataset_version,
+                        bound.dataset_checksum,
+                        bound.case_id,
+                    ):
+                        raise InvalidMutation("Prior fault input differs from the task's case")
             initial_sources = tuple(
                 EvaluationRequestSourceBinding.model_validate(binding.model_dump(mode="json"))
                 for binding in approved_case_input.source_bindings
@@ -850,6 +883,14 @@ class ModelMessageComposer:
             system["governance"] = trusted_governance_context(
                 release, autonomy_policy, profile=governance_profile
             )
+            if (
+                governance_profile == TRUSTED_GOVERNANCE_PROFILE_V4
+                and approved_case_input is not None
+                and approved_case_input.prior_fault_input is not None
+            ):
+                # The export authority has hydrated this exact Dataset/case archive;
+                # the scope was rechecked above. Never infer this from goal text.
+                system["task_bound_prior_observations"] = True
         if request.output_contract in {
             agent_decision_validator().contract,
             acceptance_decision_validator().contract,

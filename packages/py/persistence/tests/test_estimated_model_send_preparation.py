@@ -59,7 +59,11 @@ async def test_estimated_preparer_defaults_closed_before_reading_inputs(enabled:
 @pytest.mark.parametrize("backup", [False, True])
 @pytest.mark.parametrize(
     "governance_profile",
-    ["gridcrew.model.trusted-governance.v2", "gridcrew.model.trusted-governance.v3"],
+    [
+        "gridcrew.model.trusted-governance.v2",
+        "gridcrew.model.trusted-governance.v3",
+        "gridcrew.model.trusted-governance.v4",
+    ],
 )
 async def test_estimated_mode_reuses_real_authorized_composition_without_counter(
     backup: bool,

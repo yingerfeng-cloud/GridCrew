@@ -104,9 +104,26 @@ def test_v3_keeps_exact_authorized_limits_and_bounded_complete_context() -> None
     assert len(str(v3["instructions"]).encode()) <= len(str(v2["instructions"]).encode()) + 48
 
 
+def test_v4_retains_policy_and_fits_the_previously_validated_input_bound() -> None:
+    fixture, _ = bound_fixture(version=18)
+    v3 = trusted_governance_context(
+        fixture.m.release, fixture.policy, profile="gridcrew.model.trusted-governance.v3"
+    )
+    v4 = trusted_governance_context(
+        fixture.m.release, fixture.policy, profile="gridcrew.model.trusted-governance.v4"
+    )
+    assert v4["limits"] == v3["limits"] and v4["policy_checksum"] == v3["policy_checksum"]
+    assert len(str(v4["instructions"]).encode()) <= len(str(v3["instructions"]).encode())
+
+
 @pytest.mark.parametrize("field", ["object_id", "scope", "version", "checksum"])
 @pytest.mark.parametrize(
-    "profile", ["gridcrew.model.trusted-governance.v2", "gridcrew.model.trusted-governance.v3"]
+    "profile",
+    [
+        "gridcrew.model.trusted-governance.v2",
+        "gridcrew.model.trusted-governance.v3",
+        "gridcrew.model.trusted-governance.v4",
+    ],
 )
 def test_compact_checksum_never_replaces_server_full_reference_validation(
     field: str, profile: TrustedGovernanceProfile
@@ -138,6 +155,7 @@ def test_compact_checksum_never_replaces_server_full_reference_validation(
         "gridcrew.model.trusted-governance.v1",
         "gridcrew.model.trusted-governance.v2",
         "gridcrew.model.trusted-governance.v3",
+        "gridcrew.model.trusted-governance.v4",
     ],
 )
 @pytest.mark.parametrize("repaired", [False, True])

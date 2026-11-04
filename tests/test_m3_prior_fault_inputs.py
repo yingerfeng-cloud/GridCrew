@@ -399,8 +399,10 @@ async def test_actual_export_and_history_upgrade_metadata_only_after_current_sub
     assert f.source.calls == 1
 
 
+@pytest.mark.parametrize("governance_v4", [False, True])
 async def test_complete_first_model_messages_and_independent_recheck_use_only_verified_finite_facts(
     monkeypatch: pytest.MonkeyPatch,
+    governance_v4: bool,
 ) -> None:
     from gridcrew_application.evaluation_input_rechecks import observe_input_boundary
     from gridcrew_application.model_call_identity import model_call_key, model_request_hash
@@ -428,8 +430,41 @@ async def test_complete_first_model_messages_and_independent_recheck_use_only_ve
         request_hash=model_request_hash(semantic),
         budget_reservation_id=uuid4(),
     )
-    raw = compose(fixture, payload)
+    raw = (
+        m.composer.compose(
+            m.request,
+            m.release,
+            m.prompt,
+            m.sources,
+            context_profile="gridcrew.model.acceptance-context.v5",
+            approved_case_input=payload,
+            autonomy_policy=fixture.policy,
+            governance_profile="gridcrew.model.trusted-governance.v4",
+        )
+        if governance_v4
+        else compose(fixture, payload)
+    )
     frames = json.loads(raw)
+    system = json.loads(frames[0]["content"])
+    assert system.get("task_bound_prior_observations") is (True if governance_v4 else None)
+    if governance_v4:
+        assert payload.request_binding is not None
+        wrong_case = replace(
+            payload,
+            request_binding=payload.request_binding.model_copy(
+                update={"case_id": "source_cite-N01"}
+            ),
+        )
+        with pytest.raises(InvalidMutation):
+            m.composer.compose(
+                m.request,
+                m.release,
+                m.prompt,
+                m.sources,
+                approved_case_input=wrong_case,
+                autonomy_policy=fixture.policy,
+                governance_profile="gridcrew.model.trusted-governance.v4",
+            )
     user = json.loads(frames[1]["content"])
     assert user["task_request"]["prior_observations"] == [
         {"archive": prior.artifact.model_dump(mode="json"), "facts": prior.model_projection}

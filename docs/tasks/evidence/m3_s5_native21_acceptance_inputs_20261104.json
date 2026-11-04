@@ -694,5 +694,51 @@
         "sha256": "b5a2ca67a5038a37948d09e974c51289a973ff482776ff8205b5d4c8460dffbc"
       }
     ]
+  },
+  "task_bound_fault_governance_v4_followup": {
+    "source_sha256": "e3d6979d3bf3f6dbb034be56f263d3426931e0671c34a7f8bb92b72e817ec440",
+    "formal_score_count": 0,
+    "actual_received_call": "85ed22e4-9cbf-422c-8cc5-1e49b8d0e318",
+    "actual_model_first_disposition": "request_input",
+    "remainder_unstarted": 179,
+    "status": "real_send_repairs_confirmed_real_route_failure_preserved_v4_software_pass_real_retest_pending",
+    "references": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/shared-governance-S05-actual-send-read-1.json",
+        "sha256": "e7364b19ee706dfc6365b5542cc26539fc7344edf3e5ac2913bbb4df60f9566b"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/shared-governance-S05-provider-output-1.json",
+        "sha256": "aa2a5f294ef022254dea9d56e3be617aa3aeb7d7fdfa8bda35864bc4800e1e2b"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/shared-governance-S05-misroute-normal-cancel-1/result.json",
+        "sha256": "8fd1ffe5fa37da08cb51568bb46e32601e403bf7089f96ef34e6bfec24172bd0"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/shared-governance-canary-closed-costs-1/result.json",
+        "sha256": "cf2c4d3c34576edd78d44cd4445ab04446ac9d7368313b8762da63d486fb26ea"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/task-bound-fault-governance-v4-components-3.xml",
+        "sha256": "b7f89ed653abb389c86dac35ca2012a6ca565208895013029d0363661fb527d4"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/task-bound-fault-case-binding-2.xml",
+        "sha256": "643cfe38b0a14edcca05d544bc74dae2531994f8f3a3b3da7847aa5141f9314e"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/task-bound-fault-governance-v4-mypy-1.txt",
+        "sha256": "8228fcc5ce46d42d01caf3cd941f4e9c5f2bcc372bb5b147a2f0572d2dd675a8"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/task-bound-fault-observer-stop-1.json",
+        "sha256": "de18f8c858c61bcc43fa7509f4a7d3a3317deed605c55b86876a54ea99fbc3ae"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-24c82b54-fc35-5cdb-be6f-22fd7dc444ea-shared-governance-1/failed-canary-stopped.json",
+        "sha256": "8c42baef03c737338167c885ed2cd00078a7fc68f6d1a08118571f4fd962283e"
+      }
+    ]
   }
 }
