@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass, replace
 from types import SimpleNamespace
-from typing import Any, cast
+from typing import Any, ClassVar, Literal, cast
 from uuid import UUID, uuid5
 
 import pytest
@@ -39,8 +39,15 @@ from gridcrew_persistence.source_read_models import ConnectorSourceRegistration
 from gridcrew_persistence.task_input_revisions import SqlTaskInputRevisionReader
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from tests.fixtures.m3_approval_replan import ReviewFixture
 from tests.fixtures.m3_historical_revisions import HistoricalRevisionProbe, revision_probe
 from tests.fixtures.m3_model_messages import MessageFixture
+
+
+class EvaluationReviewFixture(ReviewFixture):
+    # The three revision profiles use evaluation inputs. Sandbox inputs require
+    # their real copy map, which the sandbox Task fixtures build independently.
+    purpose: ClassVar[Literal["sandbox", "evaluation"]] = "evaluation"
 
 
 class RevisionEgressPorts:
@@ -218,6 +225,7 @@ async def revision_egress_probe(
 
     def rebind(m: MessageFixture) -> None:
         permission = m.body["content"]["permission_policies"][0]
+        permission["scope"] = {**permission["scope"], "organization_id": None, "workspace_id": None}
         permission["checksum"] = policy_checksum(
             effect="allow", actions=("model_input:export",), conditions={}
         )
@@ -252,7 +260,7 @@ async def revision_egress_probe(
         original(m)
 
     monkeypatch.setattr(MessageFixture, "rebind", rebind)
-    p = await revision_probe(monkeypatch, profile)
+    p = await revision_probe(monkeypatch, profile, review_fixture=EvaluationReviewFixture)
     ports = RevisionEgressPorts(p, policies)
     authorization = AuthorizationService(
         cast(AuthorizationReader, ports), cast(SecurityAuditWriter, ports)

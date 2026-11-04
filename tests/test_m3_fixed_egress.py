@@ -111,6 +111,8 @@ async def test_actual_revision_writers_live_export_and_independent_native_prefix
     from tests.fixtures.m3_revision_egress import revision_egress_probe
 
     p = await revision_egress_probe(monkeypatch, profile)
+    assert p.original.request.context.purpose == "evaluation"
+    assert p.original.fixture.task.input_manifest["purpose"] == "evaluation"
     original = revision_authorization_prefix(p.live)
     historical = revision_authorization_prefix(p.historical.revisions)
     assert len(original) == 1 and original == historical and original[0].kind == profile

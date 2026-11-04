@@ -109,7 +109,12 @@ class HistoricalRevisionProbe:
     sent_at: Any
 
 
-async def revision_probe(monkeypatch: pytest.MonkeyPatch, profile: str) -> HistoricalRevisionProbe:
+async def revision_probe(
+    monkeypatch: pytest.MonkeyPatch,
+    profile: str,
+    *,
+    review_fixture: type[ReviewFixture] = ReviewFixture,
+) -> HistoricalRevisionProbe:
     f: Any
     if profile == "parameter":
         f = await InputRevisionFixture().initialize()
@@ -129,7 +134,7 @@ async def revision_probe(monkeypatch: pytest.MonkeyPatch, profile: str) -> Histo
         parent = f.binding
         previous = None
     else:
-        f = await ReviewFixture.create(monkeypatch)
+        f = await review_fixture.create(monkeypatch)
         await f.returned()
         inputs = await f.revised_inputs()
         opening = f.input_rows[InputRequest][0]

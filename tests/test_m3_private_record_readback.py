@@ -190,6 +190,7 @@ async def prepare(monkeypatch: pytest.MonkeyPatch) -> tuple[Any, tuple[SealedNat
 
 async def decode(x: Any, events: tuple[SealedNativeEvent, ...]) -> Any:
     snapshot = SimpleNamespace(
+        binding=x.binding.runtime,
         archives=(x.window.opening,),
         manifest=SimpleNamespace(opening=x.window.opening, closing=x.window.closing),
     )
