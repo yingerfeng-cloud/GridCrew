@@ -13,6 +13,10 @@ from scripts.verify_m3_s0_design_freeze import (
     COGNITIVE_LOCK_EXTENSION,
     DELIVERY_LOCK_ARCHIVE,
     DELIVERY_LOCK_EXTENSION,
+    DISPATCHER_STORE_LOCK_ARCHIVE,
+    DISPATCHER_STORE_LOCK_EXTENSION,
+    ENV_EXAMPLE_ARCHIVE,
+    ENV_EXAMPLE_EXTENSION,
     LOCK_ARCHIVE,
     LOCK_EXTENSION,
     MANIFEST,
@@ -59,6 +63,10 @@ def frozen_copy(tmp_path: Path) -> Path:
         READER_LOCK_EXTENSION,
         WORKER_READ_CODEC_LOCK_ARCHIVE,
         WORKER_READ_CODEC_LOCK_EXTENSION,
+        DISPATCHER_STORE_LOCK_ARCHIVE,
+        DISPATCHER_STORE_LOCK_EXTENSION,
+        ENV_EXAMPLE_ARCHIVE,
+        ENV_EXAMPLE_EXTENSION,
     ):
         if (ROOT / path).is_file():
             shutil.copyfile(ROOT / path, tmp_path / path)
@@ -67,6 +75,105 @@ def frozen_copy(tmp_path: Path) -> Path:
 
 def test_real_frozen_sources_match() -> None:
     assert verify(ROOT) == []
+
+
+def test_freeze_cache_cannot_survive_a_later_receipt_change(frozen_copy: Path) -> None:
+    assert verify(frozen_copy) == []
+    receipt = frozen_copy / DISPATCHER_STORE_LOCK_EXTENSION
+    original = receipt.read_bytes()
+    receipt.write_bytes(original + b"invalid")
+    assert verify(frozen_copy)
+    receipt.write_bytes(original)
+    assert verify(frozen_copy) == []
+
+
+def test_freeze_cache_rejects_input_change_during_verification(
+    frozen_copy: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scripts import verify_m3_s0_design_freeze as module
+
+    original = module._verify_files
+
+    def mutate_after_checks(root: Path) -> list[str]:
+        result = original(root)
+        assert result == []
+        receipt = root / ENV_EXAMPLE_EXTENSION
+        receipt.write_bytes(receipt.read_bytes() + b" ")
+        return result
+
+    monkeypatch.setattr(module, "_verify_files", mutate_after_checks)
+    assert verify(frozen_copy) == ["design freeze inputs changed during verification"]
+
+
+@pytest.mark.parametrize("change", ["external", "extra_edge", "removed_edge", "receipt", "base"])
+def test_dispatcher_store_extension_cannot_adopt_other_changes(
+    frozen_copy: Path, change: str
+) -> None:
+    import hashlib
+    import re
+
+    lock = frozen_copy / "uv.lock"
+    content = lock.read_text()
+    receipt = frozen_copy / DISPATCHER_STORE_LOCK_EXTENSION
+    document = json.loads(receipt.read_text())
+    if change == "external":
+        updated = content.replace('version = "0.28.1"', 'version = "0.28.2"', 1)
+        assert updated != content
+        content = updated
+    elif change in {"extra_edge", "removed_edge"}:
+        block = re.search(r'name = "gridcrew-dispatcher".*?(?=\n\[\[package\]\])', content, re.S)
+        assert block is not None
+        updated = block.group()
+        if change == "extra_edge":
+            updated = updated.replace(
+                "dependencies = [", 'dependencies = [\n    { name = "unapproved" },', 1
+            )
+        else:
+            updated = updated.replace('    { name = "gridcrew-object-store" },\n', "", 1)
+        assert updated != block.group()
+        content = content[: block.start()] + updated + content[block.end() :]
+    elif change == "receipt":
+        document["allow_other_changes"] = True
+    else:
+        base = frozen_copy / DISPATCHER_STORE_LOCK_ARCHIVE
+        base.write_bytes(base.read_bytes() + b" ")
+    lock.write_text(content)
+    document.update(
+        implementation_bytes=len(lock.read_bytes()),
+        implementation_sha256=hashlib.sha256(lock.read_bytes()).hexdigest(),
+    )
+    receipt.write_text(json.dumps(document))
+    assert verify(frozen_copy)
+
+
+@pytest.mark.parametrize("change", ["active_value", "comment", "receipt", "base"])
+def test_openai_example_comments_preserve_all_active_defaults(
+    frozen_copy: Path, change: str
+) -> None:
+    import hashlib
+
+    example = frozen_copy / ".env.m3.example"
+    content = example.read_text()
+    receipt = frozen_copy / ENV_EXAMPLE_EXTENSION
+    document = json.loads(receipt.read_text())
+    if change == "active_value":
+        updated = content.replace("=false", "=true", 1)
+        assert updated != content
+        content = updated
+    elif change == "comment":
+        content += "# unrecorded comment\n"
+    elif change == "receipt":
+        document["allow_other_changes"] = True
+    else:
+        base = frozen_copy / ENV_EXAMPLE_ARCHIVE
+        base.write_bytes(base.read_bytes() + b" ")
+    example.write_text(content)
+    document.update(
+        implementation_bytes=len(example.read_bytes()),
+        implementation_sha256=hashlib.sha256(example.read_bytes()).hexdigest(),
+    )
+    receipt.write_text(json.dumps(document))
+    assert verify(frozen_copy)
 
 
 @pytest.mark.parametrize(

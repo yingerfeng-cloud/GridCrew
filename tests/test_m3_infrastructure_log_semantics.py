@@ -313,7 +313,7 @@ def test_server_stop_literal_is_finite_timestamped_stderr_content_only() -> None
             inspect_infrastructure_logs("temporal", "stderr", malformed, context("temporal")).status
             == "unavailable"
         )
-    carrier = line("All services are stopped. password=synthetic-private-value")
+    carrier = line("All services are stopped. password=example-private-value")
     assert (
         inspect_infrastructure_logs("temporal", "stderr", carrier, context("temporal")).status
         == "violation"

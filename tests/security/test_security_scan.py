@@ -4,6 +4,10 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
+CREDENTIAL_FIELD = "token"
+
 
 def run_scan(path: Path) -> subprocess.CompletedProcess[str]:
     return subprocess.run(  # noqa: S603 - fixed interpreter and in-repository scanner
@@ -32,6 +36,24 @@ def test_secret_scanner_rejects_known_token_shape(tmp_path: Path) -> None:
 
     assert result.returncode == 1
     assert "possible GitHub token" in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("name", "body", "exit_code"),
+    [
+        ("probe.py", f"client({CREDENTIAL_FIELD}=credentials.token)\n", 0),
+        ("probe.py", f'client({CREDENTIAL_FIELD}="credentials.token")\n', 1),
+        ("probe.env", f"{CREDENTIAL_FIELD}=credentials.token\n", 1),
+        ("probe.py", f"client({CREDENTIAL_FIELD}=credentials.token\n", 1),
+        ("probe.py", f"{CREDENTIAL_FIELD}=credentials.token-forbidden\n", 1),
+    ],
+)
+def test_python_reference_exemption_cannot_hide_literal_or_environment_secret(
+    tmp_path: Path, name: str, body: str, exit_code: int
+) -> None:
+    candidate = tmp_path / name
+    candidate.write_text(body, encoding="utf-8")
+    assert run_scan(candidate).returncode == exit_code
 
 
 def test_api_disables_query_string_access_logs() -> None:

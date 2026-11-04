@@ -9,7 +9,6 @@ from uuid import UUID, uuid4
 
 import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation, ResourceConflict
-from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_workflow import (
     EvaluationWorkflowDispatchService,
     EvaluationWorkflowStart,
@@ -63,7 +62,10 @@ async def test_changed_code_or_requester_or_production_prevents_source_collectio
         await w.service.close(
             replace(w.intent, subject=replace(w.intent.subject, principal_id=uuid4()))
         )
-    w.service.authority.current_rules = evaluation_rules
+    original_rules = w.service.authority.current_rules()
+    changed_rules = original_rules.model_copy(update={"scoring_code_checksum": "0" * 64})
+    assert changed_rules != original_rules
+    w.service.authority.current_rules = lambda: changed_rules
     with pytest.raises(InvalidMutation, match="original Run and code"):
         await w.service.close(w.intent)
     w.service.authority.environment = "production"

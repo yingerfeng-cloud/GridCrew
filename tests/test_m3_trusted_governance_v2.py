@@ -31,7 +31,7 @@ def test_configured_governance_matches_across_funding_and_send_and_keeps_old_ove
     inputs = ModelCallInputs.model_validate(
         m.request.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
     )
-    kwargs = {
+    kwargs: dict[str, Any] = {
         "approved_case_input": approved,
         "autonomy_policy": fixture.policy,
         "context_profile": "gridcrew.model.acceptance-context.v5",
@@ -116,6 +116,39 @@ def test_v4_retains_policy_and_fits_the_previously_validated_input_bound() -> No
     assert len(str(v4["instructions"]).encode()) <= len(str(v3["instructions"]).encode())
 
 
+def test_v5_input_and_send_use_same_limits_without_inventing_observed_faults() -> None:
+    fixture, approved = bound_fixture(version=18)
+    m = fixture.m
+    composer = ModelMessageComposer(
+        tuple(CompiledModelOutput(ref, raw.encode()) for ref, raw in m.composer._schemas.items()),
+        agent_capabilities=tuple(m.composer._agent_contracts.values()),
+        compact_schema_annotations=m.composer._compact_schema_annotations,
+        governance_profile="gridcrew.model.trusted-governance.v5",
+    )
+    inputs = ModelCallInputs.model_validate(
+        m.request.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
+    )
+    kwargs: dict[str, Any] = {
+        "approved_case_input": approved,
+        "autonomy_policy": fixture.policy,
+        "context_profile": "gridcrew.model.acceptance-context.v5",
+    }
+    funding = composer.compose(inputs, m.release, m.prompt, m.sources, **kwargs)
+    send = composer.compose(m.request, m.release, m.prompt, m.sources, **kwargs)
+    assert funding == send
+    rows = json.loads(send)
+    system = json.loads(rows[0]["content"])
+    assert "task_bound_prior_observations" not in system
+    assert (
+        system["governance"]["limits"]
+        == trusted_governance_context(m.release, fixture.policy)["limits"]
+    )
+    # Governance can restrict a caller's requested route, never rewrite its task
+    # or introduce an expected answer into the actual model input.
+    old = json.loads(m.composer.compose(m.request, m.release, m.prompt, m.sources, **kwargs))
+    assert rows[1] == old[1]
+
+
 @pytest.mark.parametrize("field", ["object_id", "scope", "version", "checksum"])
 @pytest.mark.parametrize(
     "profile",
@@ -123,6 +156,7 @@ def test_v4_retains_policy_and_fits_the_previously_validated_input_bound() -> No
         "gridcrew.model.trusted-governance.v2",
         "gridcrew.model.trusted-governance.v3",
         "gridcrew.model.trusted-governance.v4",
+        "gridcrew.model.trusted-governance.v5",
     ],
 )
 def test_compact_checksum_never_replaces_server_full_reference_validation(
@@ -156,6 +190,7 @@ def test_compact_checksum_never_replaces_server_full_reference_validation(
         "gridcrew.model.trusted-governance.v2",
         "gridcrew.model.trusted-governance.v3",
         "gridcrew.model.trusted-governance.v4",
+        "gridcrew.model.trusted-governance.v5",
     ],
 )
 @pytest.mark.parametrize("repaired", [False, True])

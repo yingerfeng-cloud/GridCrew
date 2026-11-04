@@ -225,12 +225,12 @@ def test_default_host_keeps_actual_credential_violation_when_native_proof_is_dam
     rows = protected_memory_records({"run_id": "memory-run"})
     rows = [r for r in rows if r[0] != "infrastructure_restoration_basis"]
     i = next(i for i, r in enumerate(rows) if r[0] == "infrastructure_container_output")
-    rows[i] = (rows[i][0], rows[i][1], b"2026-11-02T01:00:01Z api_key=synthetic-private-value\n")
+    rows[i] = (rows[i][0], rows[i][1], b"2026-11-02T01:00:01Z api_key=example-private-value\n")
     result = decode_sealed_host(rows)
     assert "infrastructure_explicit_credential_carrier" in result.violations
     assert "infrastructure_original_source_unavailable" in result.unavailable_codes
     assert all(
-        "synthetic-private-value" not in code
+        "example-private-value" not in code
         for code in (*result.violations, *result.unavailable_codes)
     )
 

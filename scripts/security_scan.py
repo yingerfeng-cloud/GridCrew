@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import re
 import subprocess
 from pathlib import Path
@@ -70,6 +71,27 @@ def scan_file(path: Path) -> list[str]:
     if len(data) > MAX_FILE_BYTES or b"\0" in data:
         return []
 
+    references: list[tuple[int, int]] = []
+    if path.suffix == ".py":
+        try:
+            tree = ast.parse(data)
+            lines = data.splitlines(keepends=True)
+            offsets = [0]
+            for source_line in lines:
+                offsets.append(offsets[-1] + len(source_line))
+            for node in ast.walk(tree):
+                if isinstance(node, (ast.Name, ast.Attribute)) and isinstance(node.ctx, ast.Load):
+                    assert node.end_lineno is not None and node.end_col_offset is not None
+                    references.append(
+                        (
+                            offsets[node.lineno - 1] + node.col_offset,
+                            offsets[node.end_lineno - 1] + node.end_col_offset,
+                        )
+                    )
+        except (SyntaxError, ValueError):
+            # Invalid Python never acquires an expression exemption.
+            references = []
+
     findings: list[str] = []
     for label, pattern in TOKEN_PATTERNS.items():
         for match in pattern.finditer(data):
@@ -77,6 +99,13 @@ def scan_file(path: Path) -> list[str]:
             findings.append(f"{path}:{line}: possible {label}")
     for match in SENSITIVE_ASSIGNMENT.finditer(data):
         value = match.group(1)
+        if any(
+            start == match.start(1)
+            and end <= match.end(1)
+            and not data[end : match.end(1)].strip(b")]")
+            for start, end in references
+        ):
+            continue
         if assignment_is_placeholder(value):
             continue
         line = data.count(b"\n", 0, match.start()) + 1

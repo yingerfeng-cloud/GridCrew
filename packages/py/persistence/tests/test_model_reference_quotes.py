@@ -297,7 +297,13 @@ async def test_private_reference_and_estimated_input_metadata_are_filtered_in_ap
 async def test_generic_evidence_creator_cannot_mint_public_reference_binding_kind() -> None:
     with pytest.raises(InvalidMutation, match="controlled runtime producer"):
         await ArtifactService.create_evidence(
-            cast(ArtifactService, None),
+            ArtifactService(
+                cast(Any, None),
+                cast(Any, None),
+                cast(Any, None),
+                environment="test",
+                max_upload_bytes=1,
+            ),
             cast(Any, None),
             workspace_id=None,
             source_kind=KIND,

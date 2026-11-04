@@ -106,7 +106,7 @@ def test_ringpop_public_summary_labels_stay_bound_to_an_independent_native_endpo
         "[stopAt=12345678901234567890]",
         "[stopAt=\uff11\uff12\uff13]",
         "[draining=true]private-suffix",
-        "[draining=true][secret=synthetic-value]",
+        "[draining=true][secret=example-value]",
         "[draining=true",
         "[draining=true]]",
     ],

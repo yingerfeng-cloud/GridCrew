@@ -385,7 +385,13 @@ async def test_default_transport_refuses_estimated_sender_before_archiving(
 async def test_generic_evidence_api_cannot_mint_estimated_original_kind() -> None:
     with pytest.raises(InvalidMutation, match="controlled runtime producer"):
         await ArtifactService.create_evidence(
-            cast(ArtifactService, None),
+            ArtifactService(
+                cast(Any, None),
+                cast(Any, None),
+                cast(Any, None),
+                environment="test",
+                max_upload_bytes=1,
+            ),
             cast(Any, None),
             workspace_id=None,
             source_kind="model_input_envelope_v2",

@@ -148,9 +148,9 @@ def test_fixed_template_selects_only_exact_nonsecret_keys_and_no_command_fields(
     )
     # The memory renderer models filtering, and is explicitly not a native Go-template proof.
     configured = [
-        "PASSWORD=synthetic-forbidden-value",
-        "MODEL_API_KEY=synthetic-forbidden-value",
-        "BIND_ON_IP_SECRET=synthetic-forbidden-value",
+        "PASSWORD=example-forbidden-value",
+        "MODEL_API_KEY=example-forbidden-value",
+        "BIND_ON_IP_SECRET=example-forbidden-value",
         "BIND_ON_IP=127.0.0.1",
     ]
     filtered = [v for v in configured if v.partition("=")[0] in ALLOWED_ENV_KEYS]
@@ -221,9 +221,9 @@ def test_unknown_duplicate_and_untyped_projection_fields_never_succeed(
     cli, expected, port = memory
     value = projection(expected)
     if damage == "extra":
-        value["raw_Env"] = ["PASSWORD=synthetic-forbidden-value"]
+        value["raw_Env"] = ["PASSWORD=example-forbidden-value"]
     elif damage == "env_extra":
-        value["environment"].append("MODEL_API_KEY=synthetic-forbidden-value")
+        value["environment"].append("MODEL_API_KEY=example-forbidden-value")
     elif damage == "env_duplicate":
         value["environment"] = ["BIND_ON_IP=127.0.0.1", "BIND_ON_IP=0.0.0.0"]
     elif damage == "port":
@@ -243,7 +243,7 @@ def test_unknown_duplicate_and_untyped_projection_fields_never_succeed(
     port.projection = raw(value)
     with pytest.raises(ValueError) as caught:
         capture_semantic_configuration(cli, expected)
-    assert "synthetic-forbidden-value" not in str(caught.value)
+    assert "example-forbidden-value" not in str(caught.value)
 
 
 def test_duplicate_JSON_key_and_wrong_projection_epoch(

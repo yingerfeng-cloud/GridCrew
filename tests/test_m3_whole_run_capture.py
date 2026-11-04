@@ -49,7 +49,7 @@ async def test_only_exact_owned_run_202_location_keeps_business_body(damage: str
     )
     location = f"/api/v1/evaluation-runs/{capture.window['run_id']}".encode()
     if damage == "query":
-        location += b"?token=synthetic-secret"
+        location += b"?token=example-secret"
     if damage == "foreign":
         location = b"/api/v1/evaluation-runs/00000000-0000-4000-8000-000000000001"
     headers = [(b"location", location)]

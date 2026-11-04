@@ -358,7 +358,13 @@ async def test_duplicate_consistent_receipts_count_once_with_a_bounded_read(
 async def test_generic_evidence_creator_cannot_mint_budget_calculation() -> None:
     with pytest.raises(InvalidMutation, match="controlled runtime producer"):
         await ArtifactService.create_evidence(
-            cast(ArtifactService, None),
+            ArtifactService(
+                cast(Any, None),
+                cast(Any, None),
+                cast(Any, None),
+                environment="test",
+                max_upload_bytes=1,
+            ),
             cast(Any, None),
             workspace_id=None,
             source_kind=TEST_COST_KIND,

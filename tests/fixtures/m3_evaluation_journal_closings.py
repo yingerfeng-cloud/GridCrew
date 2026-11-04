@@ -249,6 +249,10 @@ class ClosingFixture(EvaluationQueryFixture):
             snapshot.scope, f.actual_authorization
         )
         f.writer._journals = EvaluationJournalOpeningService(f.opening_reader, f.artifacts)
+        if rules is not None and rules.privacy_witness_verifier_checksum is not None:
+            from tests.fixtures.m3_observer_opening_metadata import ObserverOpeningMetadataPort
+
+            f.writer._privacy_openings = ObserverOpeningMetadataPort(f)
         receipt = await f.writer.create(f.subject, f.request_run, "journal-closing-run")
         f.identity = receipt.run_id
         f.windows = FixtureWindowReader(journals)

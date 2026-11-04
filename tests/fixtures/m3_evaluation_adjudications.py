@@ -173,6 +173,7 @@ class JudgmentFixture:
             f.actual_authorization,
             current_rules=(lambda: rules) if rules is not None else evaluation_rules,
             allow_usage_based=usage_based_enabled,
+            privacy_openings=f.writer._privacy_openings,
         )
         return x
 

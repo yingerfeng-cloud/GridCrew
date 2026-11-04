@@ -6,6 +6,9 @@ import copy
 import hashlib
 import json
 import tomllib
+from collections.abc import Callable
+from contextvars import ContextVar
+from functools import wraps
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,6 +63,28 @@ def _same_json(left: object, right: object) -> bool:
     )
 
 
+_RULE_CACHE: ContextVar[dict[tuple[str, Path, str, bytes], bool] | None] = ContextVar(
+    "design_freeze_rule_cache", default=None
+)
+
+
+def _memoized_rule(
+    rule: Callable[[Path, dict[str, object], bytes], bool],
+) -> Callable[[Path, dict[str, object], bytes], bool]:
+    @wraps(rule)
+    def checked(root: Path, original: dict[str, object], current: bytes) -> bool:
+        cache = _RULE_CACHE.get()
+        if cache is None:
+            return rule(root, original, current)
+        key = (rule.__name__, root.resolve(), json.dumps(original, sort_keys=True), current)
+        if key not in cache:
+            cache[key] = rule(root, original, current)
+        return cache[key]
+
+    return checked
+
+
+@_memoized_rule
 def _tool_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
     """Only the planned first-party Tool Gateway graph delta; external records remain exact."""
     if not _owned_file(root, LOCK_ARCHIVE) or not _owned_file(root, LOCK_EXTENSION):
@@ -132,6 +157,7 @@ def _tool_lock_extension(root: Path, original: dict[str, object], current: bytes
         return False
 
 
+@_memoized_rule
 def _codec_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
     if _tool_lock_extension(root, original, current):
         return True
@@ -187,6 +213,7 @@ def _codec_lock_extension(root: Path, original: dict[str, object], current: byte
         return False
 
 
+@_memoized_rule
 def _internal_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
     if _codec_lock_extension(root, original, current):
         return True
@@ -226,6 +253,7 @@ def _internal_lock_extension(root: Path, original: dict[str, object], current: b
         return False
 
 
+@_memoized_rule
 def _agent_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
     if _internal_lock_extension(root, original, current):
         return True
@@ -294,6 +322,7 @@ def _agent_lock_extension(root: Path, original: dict[str, object], current: byte
         return False
 
 
+@_memoized_rule
 def _worker_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
     """Four exact existing first-party edges; preserve every external and other lock field."""
     if _agent_lock_extension(root, original, current):
@@ -344,6 +373,7 @@ def _worker_lock_extension(root: Path, original: dict[str, object], current: byt
         return False
 
 
+@_memoized_rule
 def _cognitive_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
     """Only Agent's five existing workspace edges and the existing SQLAlchemy constraint."""
     if _worker_lock_extension(root, original, current):
@@ -402,6 +432,7 @@ def _cognitive_lock_extension(root: Path, original: dict[str, object], current: 
         return False
 
 
+@_memoized_rule
 def _delivery_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
     """Only Artifact Worker's three existing workspace service dependencies."""
     if _cognitive_lock_extension(root, original, current):
@@ -456,6 +487,7 @@ def _delivery_lock_extension(root: Path, original: dict[str, object], current: b
         return False
 
 
+@_memoized_rule
 def _reader_lock_extension(root: Path, original: dict[str, object], current: bytes) -> bool:
     """Recognize the already-recorded API reader's one existing workspace dependency."""
     if _delivery_lock_extension(root, original, current):
@@ -504,6 +536,7 @@ def _unique_receipt_fields(pairs: list[tuple[str, object]]) -> dict[str, object]
     return result
 
 
+@_memoized_rule
 def _worker_read_codec_lock_extension(
     root: Path, original: dict[str, object], current: bytes
 ) -> bool:
@@ -563,6 +596,112 @@ def _worker_read_codec_lock_extension(
         return False
 
 
+DISPATCHER_STORE_LOCK_ARCHIVE = Path(
+    "docs/tasks/evidence/m3_s7_before_dispatcher_object_store_20261104.lock"
+)
+DISPATCHER_STORE_LOCK_EXTENSION = Path(
+    "docs/tasks/evidence/m3_s7_dispatcher_object_store_lock_extension_20261104.json"
+)
+ENV_EXAMPLE_ARCHIVE = Path("docs/tasks/evidence/m3_s0_frozen_env_example_20261012.env")
+ENV_EXAMPLE_EXTENSION = Path(
+    "docs/tasks/evidence/m3_s7_openai_example_comments_extension_20261104.json"
+)
+OPENAI_EXAMPLE_COMMENTS = b"""
+# Optional software-only OpenAI candidate; default pair and call enablement remain unchanged.
+# GRIDCREW_M3_PRIMARY_PROVIDER=openai
+# GRIDCREW_M3_OPENAI_PRICE_VERSION=openai-terra61-usd-budget-20261029-v1
+# OPENAI_API_KEY is process-only; do not copy it into this file.
+
+# Optional observed local HTTP tunnel, OpenAI only; omitted means direct.
+# GRIDCREW_M3_OPENAI_PROXY_URL=http://127.0.0.1:15236
+"""
+
+
+@_memoized_rule
+def _dispatcher_store_lock_extension(
+    root: Path, original: dict[str, object], current: bytes
+) -> bool:
+    """One existing internal object-store edge; preserve the complete prior lock chain."""
+    if _worker_read_codec_lock_extension(root, original, current):
+        return True
+    if not _owned_file(root, DISPATCHER_STORE_LOCK_ARCHIVE) or not _owned_file(
+        root, DISPATCHER_STORE_LOCK_EXTENSION
+    ):
+        return False
+    try:
+        before = (root / DISPATCHER_STORE_LOCK_ARCHIVE).read_bytes()
+        if not _worker_read_codec_lock_extension(root, original, before):
+            return False
+        receipt = json.loads(
+            (root / DISPATCHER_STORE_LOCK_EXTENSION).read_text(),
+            object_pairs_hook=_unique_receipt_fields,
+        )
+        if not _same_json(
+            receipt,
+            {
+                "schema_version": 1,
+                "scope": "existing_first_party_dispatcher_object_store_only",
+                "base_path": str(DISPATCHER_STORE_LOCK_ARCHIVE),
+                "base_bytes": len(before),
+                "base_sha256": hashlib.sha256(before).hexdigest(),
+                "implementation_path": "uv.lock",
+                "implementation_bytes": len(current),
+                "implementation_sha256": hashlib.sha256(current).hexdigest(),
+            },
+        ):
+            return False
+        expected = tomllib.loads(before.decode())
+        (package,) = [p for p in expected["package"] if p["name"] == "gridcrew-dispatcher"]
+        name, path = "gridcrew-object-store", "packages/py/object_store"
+        if any(p["name"] == name for p in package["dependencies"]):
+            return False
+        package["dependencies"] = sorted(
+            [*package["dependencies"], {"name": name}], key=lambda p: p["name"]
+        )
+        package["metadata"]["requires-dist"] = sorted(
+            [*package["metadata"]["requires-dist"], {"name": name, "editable": path}],
+            key=lambda p: p["name"],
+        )
+        return _same_json(tomllib.loads(current.decode()), expected)
+    except (ValueError, TypeError, KeyError, UnicodeError):
+        return False
+
+
+@_memoized_rule
+def _openai_example_comments_extension(
+    root: Path, original: dict[str, object], current: bytes
+) -> bool:
+    """Only the already approved optional OpenAI comments; no active value changes."""
+    if not _owned_file(root, ENV_EXAMPLE_ARCHIVE) or not _owned_file(root, ENV_EXAMPLE_EXTENSION):
+        return False
+    try:
+        before = (root / ENV_EXAMPLE_ARCHIVE).read_bytes()
+        if (
+            len(before) != original["bytes"]
+            or hashlib.sha256(before).hexdigest() != original["sha256"]
+        ):
+            return False
+        receipt = json.loads(
+            (root / ENV_EXAMPLE_EXTENSION).read_text(),
+            object_pairs_hook=_unique_receipt_fields,
+        )
+        return current == before + OPENAI_EXAMPLE_COMMENTS and _same_json(
+            receipt,
+            {
+                "schema_version": 1,
+                "scope": "approved_optional_openai_comments_only",
+                "base_path": str(ENV_EXAMPLE_ARCHIVE),
+                "base_bytes": len(before),
+                "base_sha256": hashlib.sha256(before).hexdigest(),
+                "implementation_path": ".env.m3.example",
+                "implementation_bytes": len(current),
+                "implementation_sha256": hashlib.sha256(current).hexdigest(),
+            },
+        )
+    except (ValueError, TypeError, KeyError, UnicodeError):
+        return False
+
+
 APPROVED_PATHS = frozenset(
     {
         "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md",
@@ -594,7 +733,7 @@ APPROVED_PATHS = frozenset(
 )
 
 
-def verify(root: Path) -> list[str]:
+def _verify_files(root: Path) -> list[str]:
     document = json.loads((root / MANIFEST).read_text())
     errors = []
     if document.get("status") != "design_frozen_runtime_not_verified":
@@ -627,11 +766,50 @@ def verify(root: Path) -> list[str]:
             continue
         content = source.read_bytes()
         if len(content) != entry["bytes"] or hashlib.sha256(content).hexdigest() != entry["sha256"]:
-            if path != Path("uv.lock") or not _worker_read_codec_lock_extension(
-                root, entry, content
-            ):
+            admitted_extension = (
+                path == Path("uv.lock") and _dispatcher_store_lock_extension(root, entry, content)
+            ) or (
+                path == Path(".env.m3.example")
+                and _openai_example_comments_extension(root, entry, content)
+            )
+            if not admitted_extension:
                 errors.append(f"frozen source changed: {path}")
     return errors
+
+
+# Cache only within one call and fence every public input again afterwards.
+# This removes repeated traversal of the same extension-chain prefixes without
+# retaining a prior approval after any file changes.
+VERIFICATION_INPUT_PATHS = frozenset(
+    {
+        MANIFEST,
+        *(Path(name) for name in APPROVED_PATHS),
+        *(
+            value
+            for name, value in tuple(globals().items())
+            if name.endswith(("_ARCHIVE", "_EXTENSION")) and isinstance(value, Path)
+        ),
+    }
+)
+
+
+def _input_snapshot(root: Path) -> dict[Path, bytes | None]:
+    return {
+        path: (root / path).read_bytes() if _owned_file(root, path) else None
+        for path in VERIFICATION_INPUT_PATHS
+    }
+
+
+def verify(root: Path) -> list[str]:
+    before = _input_snapshot(root)
+    token = _RULE_CACHE.set({})
+    try:
+        errors = _verify_files(root)
+        if _input_snapshot(root) != before:
+            errors.append("design freeze inputs changed during verification")
+        return errors
+    finally:
+        _RULE_CACHE.reset(token)
 
 
 def main() -> int:

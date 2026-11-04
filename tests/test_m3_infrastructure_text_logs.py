@@ -371,7 +371,7 @@ def test_public_filer_signature_socket_error_requires_same_peer_and_native_http_
         filer_socket_error().replace("Unavailable", "Unknown"),
         filer_socket_error().replace("no such file or directory", "synthetic private body"),
         filer_socket_error() + " synthetic private body",
-        filer_socket_error() + " password=synthetic-forbidden-value",
+        filer_socket_error() + " password=example-forbidden-value",
     ],
 )
 def test_filer_signature_socket_error_does_not_approve_free_error_or_path(error: str) -> None:

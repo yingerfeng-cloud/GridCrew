@@ -26,6 +26,10 @@ async def test_complete_pinned_run_result_retains_original_rules_and_core_code_d
     result = await f.service.capture(f.x.f.subject, f.request, "pinned-result")
     record = await f.x.f.query_service._read(f.x.f.subject, f.request.run_id)
     assert record.snapshot.rules == rules
+    assert record.snapshot.privacy_opening is not None
+    assert record.snapshot.privacy_opening.profile.endswith(".v2")
+    # Metadata-only orchestration ports cannot manufacture a complete privacy result.
+    assert all(case.status != "passed" for case in result.judgment.cases)
     assert result.receipt.document.rules_checksum == payload_checksum(rules.model_dump(mode="json"))
     assert len(result.judgment.cases) == 180 and len(result.judgment.rounds) == 3
     assert (

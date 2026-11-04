@@ -213,9 +213,14 @@ def test_timed_out_gate_is_recorded_and_cannot_pass(
     assert (stack.directory / "software-timeout.log").stat().st_mode & 0o777 == 0o600
 
 
+@pytest.mark.parametrize("disable_autoload", [False, True])
 def test_actual_software_pytest_invocation_records_complete_result(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, disable_autoload: bool
 ) -> None:
+    if disable_autoload:
+        monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
+    else:
+        monkeypatch.delenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", raising=False)
     stack = stack_at(tmp_path, monkeypatch)
     result = stack.pytest(
         "software-result-probe",

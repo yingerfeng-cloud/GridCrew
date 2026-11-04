@@ -7,7 +7,7 @@ from typing import cast
 from uuid import UUID, uuid4
 
 import pytest
-from gridcrew_application import AuthorizationDenied, InvalidMutation
+from gridcrew_application import AuthorizationDenied, AuthorizationSubject, InvalidMutation
 from gridcrew_application.artifacts import (
     ArtifactObjectStore,
     ArtifactService,
@@ -39,6 +39,18 @@ class EvidencePort:
         )
 
 
+class AuthorizedEvidencePort:
+    """Preserve the actual decorated M1 call behind the coroutine reader protocol."""
+
+    def __init__(self, service: ArtifactService) -> None:
+        self.service = service
+
+    async def get_evidence(
+        self, subject: AuthorizationSubject, evidence_id: UUID
+    ) -> EvidenceRecord:
+        return await self.service.get_evidence(subject, evidence_id)
+
+
 async def read(f: ToolAuthorizationFixture):  # type: ignore[no-untyped-def]
     base = f.f.f.f
     service = ArtifactService(
@@ -49,7 +61,13 @@ async def read(f: ToolAuthorizationFixture):  # type: ignore[no-untyped-def]
         max_upload_bytes=1048576,
     )
     return await historical_document_tool_authorization(
-        service, base.collector, base.blobs, f.request, f.dispatch.document, f.evidence, "test"
+        AuthorizedEvidencePort(service),
+        base.collector,
+        base.blobs,
+        f.request,
+        f.dispatch.document,
+        f.evidence,
+        "test",
     )
 
 

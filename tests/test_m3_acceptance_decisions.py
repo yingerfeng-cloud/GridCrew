@@ -186,7 +186,7 @@ def test_v2_catalog_is_only_the_same_logical_vocabulary_with_core_duties() -> No
     assert acceptance_semantic_catalog_checksum(version=2) != acceptance_semantic_catalog_checksum()
 
 
-@pytest.mark.parametrize("version", [0, 4, True, 1.0, "1"])
+@pytest.mark.parametrize("version", [0, 99, True, 1.0, "1"])
 def test_catalog_rejects_uncompiled_or_coerced_version(version: Any) -> None:
     with pytest.raises(ValueError):
         acceptance_semantic_catalog(version=version)

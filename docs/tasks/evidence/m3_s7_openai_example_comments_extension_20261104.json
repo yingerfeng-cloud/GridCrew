@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "scope": "approved_optional_openai_comments_only",
+  "base_path": "docs/tasks/evidence/m3_s0_frozen_env_example_20261012.env",
+  "base_bytes": 1184,
+  "base_sha256": "1f6e2bb100b6b3d62e6c54fad2369fe72f16f08a6e18926212bc852dea119072",
+  "implementation_path": ".env.m3.example",
+  "implementation_bytes": 1584,
+  "implementation_sha256": "9fdd165a2a54f2c3bca75499069b95147c7145b4bec4beb62e818e7dbc3bbeec"
+}

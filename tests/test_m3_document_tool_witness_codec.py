@@ -32,11 +32,16 @@ from tests.test_m3_tool_authorization_replay import captured
 
 
 def repeated(iam: ModelAuthorizationEnvelope) -> ModelAuthorizationEnvelope:
-    return ModelAuthorizationEnvelope(
-        evaluator_checksum=iam.evaluator_checksum,
-        snapshots=dict(iam.snapshots),
-        checks=iam.checks * 2,
-    )
+    # Exercise the current shared 512 KiB bound, retaining all logical positions.
+    for factor in range(2, 2048 // len(iam.checks) + 1):
+        logical = ModelAuthorizationEnvelope(
+            evaluator_checksum=iam.evaluator_checksum,
+            snapshots=dict(iam.snapshots),
+            checks=iam.checks * factor,
+        )
+        if len(logical.model_dump_json().encode()) > 524288:
+            return logical
+    raise AssertionError("Synthetic repeated capture must exceed the unchanged byte bound")
 
 
 def v2(old: ToolAuthorizationEnvelope, iam: DocumentToolIAMV2) -> ToolAuthorizationEnvelopeV2:
@@ -82,7 +87,7 @@ async def test_v1_bytes_and_shared_default_remain_v1_but_doc_overflow_is_lossles
     )
     raw = encode_document_tool_envelope(envelope)
     assert len(raw) <= 1048576 and decode_document_tool_envelope(raw) == envelope
-    assert document_tool_iam(envelope).checks == old.iam.checks * 2
+    assert document_tool_iam(envelope).checks == logical.checks
 
 
 @pytest.fixture
@@ -210,11 +215,22 @@ async def test_current_write_readback_and_historical_replay_preserve_all_logical
 ) -> None:
     f = await tool_authorization_fixture(monkeypatch, nested=True, authorize=False)
     original = document_tool_authorization_capture
+    from gridcrew_application.authorization_capture import authorization_evaluator_checksum
+
+    old_evaluator_checksum = authorization_evaluator_checksum()
 
     def synthetic_repeats(capture: AuthorizationCapture) -> Any:
         # Explicit synthetic repeated observations; the actual source/current
         # checks and both first/final captures still execute normally.
-        checks = capture.checks * 2
+        checks = list(
+            repeated(
+                ModelAuthorizationEnvelope(
+                    evaluator_checksum=old_evaluator_checksum,
+                    snapshots=dict(capture.snapshots),
+                    checks=tuple(capture.checks),
+                )
+            ).checks
+        )
         assert len(checks) <= 2048
         return original(AuthorizationCapture(snapshots=dict(capture.snapshots), checks=checks))
 

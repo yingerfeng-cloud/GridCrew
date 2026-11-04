@@ -3,7 +3,7 @@
 import copy
 from contextlib import contextmanager
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 from uuid import uuid4
 
 import pytest
@@ -126,9 +126,9 @@ def test_disabled_before_route_enumeration_or_sink_or_observer() -> None:
     with pytest.raises(ValueError, match="disabled"):
         m.PrivacyHTTP(
             None,
-            None,
-            None,
-            inventory_reader=None,
+            cast(Any, None),
+            cast(Any, None),
+            inventory_reader=cast(Any, None),
             epoch="invalid",
             source_checksum="bad",
             descriptor_checksum="bad",
@@ -139,9 +139,9 @@ def test_inventory_reader_is_required_and_server_injected() -> None:
     with pytest.raises(ValueError, match="server-owned"):
         m.PrivacyHTTP(
             None,
-            None,
-            None,
-            inventory_reader=None,
+            cast(Any, None),
+            cast(Any, None),
+            inventory_reader=cast(Any, None),
             epoch=str(uuid4()),
             source_checksum="1" * 64,
             descriptor_checksum="2" * 64,

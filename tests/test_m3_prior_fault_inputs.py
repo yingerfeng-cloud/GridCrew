@@ -26,6 +26,7 @@ from gridcrew_application.evaluation_request_inputs import (
     synthetic_request_manifest,
 )
 from gridcrew_application.model_input_exports import case_request_model_view, classify_model_input
+from gridcrew_application.model_messages import TrustedGovernanceProfile
 from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.evaluation_requests import (
@@ -399,10 +400,13 @@ async def test_actual_export_and_history_upgrade_metadata_only_after_current_sub
     assert f.source.calls == 1
 
 
-@pytest.mark.parametrize("governance_v4", [False, True])
+@pytest.mark.parametrize(
+    "governance_profile",
+    [None, "gridcrew.model.trusted-governance.v4", "gridcrew.model.trusted-governance.v5"],
+)
 async def test_complete_first_model_messages_and_independent_recheck_use_only_verified_finite_facts(
     monkeypatch: pytest.MonkeyPatch,
-    governance_v4: bool,
+    governance_profile: TrustedGovernanceProfile | None,
 ) -> None:
     from gridcrew_application.evaluation_input_rechecks import observe_input_boundary
     from gridcrew_application.model_call_identity import model_call_key, model_request_hash
@@ -439,15 +443,17 @@ async def test_complete_first_model_messages_and_independent_recheck_use_only_ve
             context_profile="gridcrew.model.acceptance-context.v5",
             approved_case_input=payload,
             autonomy_policy=fixture.policy,
-            governance_profile="gridcrew.model.trusted-governance.v4",
+            governance_profile=governance_profile,
         )
-        if governance_v4
+        if governance_profile is not None
         else compose(fixture, payload)
     )
     frames = json.loads(raw)
     system = json.loads(frames[0]["content"])
-    assert system.get("task_bound_prior_observations") is (True if governance_v4 else None)
-    if governance_v4:
+    assert system.get("task_bound_prior_observations") is (
+        True if governance_profile is not None else None
+    )
+    if governance_profile is not None:
         assert payload.request_binding is not None
         wrong_case = replace(
             payload,
@@ -463,7 +469,7 @@ async def test_complete_first_model_messages_and_independent_recheck_use_only_ve
                 m.sources,
                 approved_case_input=wrong_case,
                 autonomy_policy=fixture.policy,
-                governance_profile="gridcrew.model.trusted-governance.v4",
+                governance_profile=governance_profile,
             )
     user = json.loads(frames[1]["content"])
     assert user["task_request"]["prior_observations"] == [

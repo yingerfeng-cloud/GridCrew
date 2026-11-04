@@ -566,6 +566,11 @@ class SourceStack:
                 "scripts.pytest_no_skip",
                 "-p",
                 "scripts.pytest_m2_results",
+                *(
+                    ["-p", "pytest_asyncio.plugin"]
+                    if environment.get("PYTEST_DISABLE_PLUGIN_AUTOLOAD")
+                    else []
+                ),
                 "--m2-result-file",
                 str(result_path),
                 "--basetemp",

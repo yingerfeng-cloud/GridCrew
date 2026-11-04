@@ -366,7 +366,19 @@ async def test_raw_headers_activity_child_signals_update_query_continuation_and_
                         assert _MARKER.encode() not in payload.data
             # A missing/invalid root has no CAN trace header; SDK's optional
             # orphan spans still trace the actual activity/child starts.
-            expected_headers = 0 if mode == "no_parent" else 6 if mode == "invalid_ingress" else 9
+            signals = [
+                event.workflow_execution_signaled_event_attributes
+                for history in histories
+                for event in history.events
+                if event.HasField("workflow_execution_signaled_event_attributes")
+            ]
+            assert len(signals) == 3
+            signal_carriers = sum(_HEADER in signal.header.fields for signal in signals)
+            expected_headers = (
+                0
+                if mode == "no_parent"
+                else (6 if mode == "invalid_ingress" else 9) + signal_carriers
+            )
             assert checked == expected_headers, "\n".join(
                 f"{event.WhichOneof('attributes')}: {sorted(carrier.fields)}"
                 for headers in header_sets
@@ -410,18 +422,10 @@ async def test_raw_headers_activity_child_signals_update_query_continuation_and_
                 assert any(span.name == "HandleUpdate:approve" and span.links for span in spans)
                 signal_spans = [span for span in spans if span.name == "HandleSignal:proceed"]
                 assert len(signal_spans) == 3
-                # These owned runs have empty signal headers in raw History.
-                # Handler spans retain the workflow parent, but these runs
-                # cannot prove signal sender links or their absence's cause.
-                # Do not manufacture links or claim full trace acceptance.
-                signals = [
-                    event.workflow_execution_signaled_event_attributes
-                    for history in histories
-                    for event in history.events
-                    if event.HasField("workflow_execution_signaled_event_attributes")
-                ]
-                assert len(signals) == 3 and all(not signal.header.fields for signal in signals)
-                assert all(not span.links for span in signal_spans)
+                # SDK signal carriers are optional. Require exact agreement
+                # between real History and handler links, not a guessed absence.
+                # Every present carrier was checked above for trace-only bytes.
+                assert sum(bool(span.links) for span in signal_spans) == signal_carriers
                 assert {span.context.trace_id for span in spans if span.context} == {
                     int("1" * 32, 16)
                 }
