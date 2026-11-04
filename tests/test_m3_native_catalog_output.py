@@ -2,6 +2,7 @@
 
 import copy
 import json
+from importlib.resources import files as resource_files
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -107,7 +108,7 @@ def test_repeated_metadata_vector_uses_lossless_table_without_dropping_any_schem
 
 
 def test_missing_input_names_are_from_catalog_and_checksum_validation_is_retained() -> None:
-    _, system, body = capture()
+    _, _, body = capture()
     schema = body["response_format"]["json_schema"]["schema"]
     missing = definition(schema, schema["properties"]["missing_inputs"]["items"])
     parameter = missing["properties"]["parameter"]
@@ -179,7 +180,7 @@ def test_estimator_identity_covers_the_actual_catalog_encoder_dependency(
 ) -> None:
     from gridcrew_model_gateway import input_estimates
 
-    original = getattr(input_estimates, "files")
+    original = resource_files
     before = input_estimates.model_input_estimator_checksum()
 
     def resources(package: str) -> Any:
