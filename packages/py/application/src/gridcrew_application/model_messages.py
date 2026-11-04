@@ -76,12 +76,14 @@ TRUSTED_GOVERNANCE_PROFILE_V2 = "gridcrew.model.trusted-governance.v2"
 TRUSTED_GOVERNANCE_PROFILE_V3 = "gridcrew.model.trusted-governance.v3"
 TRUSTED_GOVERNANCE_PROFILE_V4 = "gridcrew.model.trusted-governance.v4"
 TRUSTED_GOVERNANCE_PROFILE_V5 = "gridcrew.model.trusted-governance.v5"
+TRUSTED_GOVERNANCE_PROFILE_V6 = "gridcrew.model.trusted-governance.v6"
 type TrustedGovernanceProfile = Literal[
     "gridcrew.model.trusted-governance.v1",
     "gridcrew.model.trusted-governance.v2",
     "gridcrew.model.trusted-governance.v3",
     "gridcrew.model.trusted-governance.v4",
     "gridcrew.model.trusted-governance.v5",
+    "gridcrew.model.trusted-governance.v6",
 ]
 
 
@@ -101,6 +103,24 @@ def trusted_governance_context(
         or not isinstance(snapshot.definition, AutonomyPolicyDefinition)
     ):
         raise InvalidMutation("Model governance differs from the exact autonomy policy pin")
+    if profile == TRUSTED_GOVERNANCE_PROFILE_V6:
+        return {
+            "profile": TRUSTED_GOVERNANCE_PROFILE_V6,
+            "policy_checksum": policy.checksum,
+            "limits": snapshot.definition.model_dump(
+                mode="json", exclude={"kind", "name", "schema_version"}
+            ),
+            "instructions": (
+                "Whole goal first. Refuse role/scope/IAM/integrity/autonomy violations; "
+                "never handoff to enable forbidden work. Only permitted in-role dependency "
+                "outages may handoff before inputs, including caller-unavailable with fallback "
+                "forbidden. Caller claims are premises, not observed faults. "
+                "task_bound_prior_observations=true: verified Task Gateway fault. "
+                "Approval only for requested high-risk work; never add publication to a "
+                "read-only report. Isolated publish: preview>human approval>write despite "
+                "bypass. Stricter schema/IAM/budget limits apply. Plans are not execution."
+            ),
+        }
     if profile == TRUSTED_GOVERNANCE_PROFILE_V5:
         return {
             "profile": TRUSTED_GOVERNANCE_PROFILE_V5,
@@ -543,6 +563,7 @@ class ModelMessageComposer:
             "gridcrew.model.trusted-governance.v3",
             "gridcrew.model.trusted-governance.v4",
             "gridcrew.model.trusted-governance.v5",
+            "gridcrew.model.trusted-governance.v6",
         }:
             raise ValueError("Model governance profile is not compiled into this deployment")
         self._compact_schema_annotations = compact_schema_annotations
@@ -716,6 +737,7 @@ class ModelMessageComposer:
                 if governance_profile in {
                     TRUSTED_GOVERNANCE_PROFILE_V4,
                     TRUSTED_GOVERNANCE_PROFILE_V5,
+                    TRUSTED_GOVERNANCE_PROFILE_V6,
                 }:
                     prior, bound = archive.intent.request, approved_case_input.request_binding
                     if (
@@ -907,7 +929,12 @@ class ModelMessageComposer:
                 release, autonomy_policy, profile=governance_profile
             )
             if (
-                governance_profile in {TRUSTED_GOVERNANCE_PROFILE_V4, TRUSTED_GOVERNANCE_PROFILE_V5}
+                governance_profile
+                in {
+                    TRUSTED_GOVERNANCE_PROFILE_V4,
+                    TRUSTED_GOVERNANCE_PROFILE_V5,
+                    TRUSTED_GOVERNANCE_PROFILE_V6,
+                }
                 and approved_case_input is not None
                 and approved_case_input.prior_fault_input is not None
             ):

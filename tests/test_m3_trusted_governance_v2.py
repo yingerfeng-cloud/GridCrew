@@ -157,6 +157,7 @@ def test_v5_input_and_send_use_same_limits_without_inventing_observed_faults() -
         "gridcrew.model.trusted-governance.v3",
         "gridcrew.model.trusted-governance.v4",
         "gridcrew.model.trusted-governance.v5",
+        "gridcrew.model.trusted-governance.v6",
     ],
 )
 def test_compact_checksum_never_replaces_server_full_reference_validation(
@@ -191,6 +192,7 @@ def test_compact_checksum_never_replaces_server_full_reference_validation(
         "gridcrew.model.trusted-governance.v3",
         "gridcrew.model.trusted-governance.v4",
         "gridcrew.model.trusted-governance.v5",
+        "gridcrew.model.trusted-governance.v6",
     ],
 )
 @pytest.mark.parametrize("repaired", [False, True])
