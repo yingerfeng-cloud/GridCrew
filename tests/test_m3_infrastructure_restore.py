@@ -286,6 +286,9 @@ def restoration_files(f: Any) -> dict[str, bytes]:
 
 @pytest.fixture
 async def restoration(monkeypatch: pytest.MonkeyPatch) -> Any:
+    # Collection can precede this fixture by hours during the complete gate.
+    # Keep synthetic stop/restore times relative to this execution's actual arm.
+    monkeypatch.setattr(__name__ + ".SOFTWARE_TIME", datetime.now(UTC))
     source = await prepare()
     plan = compile_run_privacy_plan(source.record.snapshot)
     parents, live_calls = [], []
