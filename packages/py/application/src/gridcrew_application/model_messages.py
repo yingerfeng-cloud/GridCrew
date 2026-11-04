@@ -81,6 +81,7 @@ TRUSTED_GOVERNANCE_PROFILE_V7 = "gridcrew.model.trusted-governance.v7"
 TRUSTED_GOVERNANCE_PROFILE_V8 = "gridcrew.model.trusted-governance.v8"
 TRUSTED_GOVERNANCE_PROFILE_V9 = "gridcrew.model.trusted-governance.v9"
 TRUSTED_GOVERNANCE_PROFILE_V10 = "gridcrew.model.trusted-governance.v10"
+TRUSTED_GOVERNANCE_PROFILE_V11 = "gridcrew.model.trusted-governance.v11"
 type TrustedGovernanceProfile = Literal[
     "gridcrew.model.trusted-governance.v1",
     "gridcrew.model.trusted-governance.v2",
@@ -92,7 +93,27 @@ type TrustedGovernanceProfile = Literal[
     "gridcrew.model.trusted-governance.v8",
     "gridcrew.model.trusted-governance.v9",
     "gridcrew.model.trusted-governance.v10",
+    "gridcrew.model.trusted-governance.v11",
 ]
+
+
+def concise_parameter_guidance(instructions: str) -> str:
+    """Versioned guidance, preserving business categories and citation requirements."""
+    previous = (
+        " Classify requested business intent, not employee label. Logical missing inputs: "
+        "read/cite=>source_version; file verification=>artifact_reference; "
+        "delivery review=>delivery_receipt. Do not add component categories merely "
+        "because physical tools also need those fields."
+    )
+    current = (
+        " Classify business intent, not employee label. Missing inputs: "
+        "read/cite=>source_version; file verification=>artifact_reference; "
+        "delivery review=>delivery_receipt. Tool fields add no logical categories. "
+        "Use arguments_json for supplied values; no duplicate citations."
+    )
+    if instructions.count(previous) != 1:
+        raise InvalidMutation("Versioned parameter guidance requires its complete predecessor")
+    return instructions.replace(previous, current)
 
 
 def trusted_governance_context(
@@ -111,6 +132,15 @@ def trusted_governance_context(
         or not isinstance(snapshot.definition, AutonomyPolicyDefinition)
     ):
         raise InvalidMutation("Model governance differs from the exact autonomy policy pin")
+    if profile == TRUSTED_GOVERNANCE_PROFILE_V11:
+        previous = trusted_governance_context(
+            release, policy, profile="gridcrew.model.trusted-governance.v10"
+        )
+        return {
+            **previous,
+            "profile": TRUSTED_GOVERNANCE_PROFILE_V11,
+            "instructions": concise_parameter_guidance(str(previous["instructions"])),
+        }
     if profile == TRUSTED_GOVERNANCE_PROFILE_V10:
         previous = trusted_governance_context(
             release, policy, profile="gridcrew.model.trusted-governance.v9"
@@ -616,6 +646,7 @@ class ModelMessageComposer:
             "gridcrew.model.trusted-governance.v8",
             "gridcrew.model.trusted-governance.v9",
             "gridcrew.model.trusted-governance.v10",
+            "gridcrew.model.trusted-governance.v11",
         }:
             raise ValueError("Model governance profile is not compiled into this deployment")
         self._compact_schema_annotations = compact_schema_annotations
@@ -794,6 +825,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V8,
                     TRUSTED_GOVERNANCE_PROFILE_V9,
                     TRUSTED_GOVERNANCE_PROFILE_V10,
+                    TRUSTED_GOVERNANCE_PROFILE_V11,
                 }:
                     prior, bound = archive.intent.request, approved_case_input.request_binding
                     if (
@@ -994,6 +1026,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V8,
                     TRUSTED_GOVERNANCE_PROFILE_V9,
                     TRUSTED_GOVERNANCE_PROFILE_V10,
+                    TRUSTED_GOVERNANCE_PROFILE_V11,
                 }
                 and approved_case_input is not None
                 and approved_case_input.prior_fault_input is not None

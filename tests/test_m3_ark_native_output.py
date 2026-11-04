@@ -71,8 +71,12 @@ def restore_server_annotations(schema: dict[str, Any]) -> dict[str, Any]:
 
 
 @pytest.mark.parametrize("role", ["file_verify", "source_cite", "delivery_review"])
+@pytest.mark.parametrize(
+    "profile", ["gridcrew.model.trusted-governance.v10", "gridcrew.model.trusted-governance.v11"]
+)
 def test_ark_v10_enforces_same_output_structure_and_retains_all_server_constraints(
     role: str,
+    profile: TrustedGovernanceProfile,
 ) -> None:
     fixture, approved = bound_fixture(role, version=22, case_id=f"{role}-N02")
     m = fixture.m
@@ -83,7 +87,7 @@ def test_ark_v10_enforces_same_output_structure_and_retains_all_server_constrain
         m.sources,
         approved_case_input=approved,
         autonomy_policy=fixture.policy,
-        governance_profile="gridcrew.model.trusted-governance.v10",
+        governance_profile=profile,
     )
     ark_target = prepared_exchange(primary=False)[0].target
     assert ark_target.target_key == "ark.cn.lite.260915"
@@ -175,3 +179,48 @@ def test_ark_schema_annotations_never_modify_property_names_or_business_literals
 def test_ark_annotations_retain_string_delimiters_and_numeric_bounds() -> None:
     schema = {"type": "string", "pattern": '^a,"b.*$', "format": "uri", "minLength": 1}
     assert restore_server_annotations(ark_response_schema(schema)) == schema
+
+
+def test_v11_keeps_user_sources_prompt_pins_and_limits_while_reducing_reference_repetition() -> (
+    None
+):
+    fixture, approved = bound_fixture("file_verify", version=22, case_id="file_verify-N02")
+    m = fixture.m
+    systems = []
+    users = []
+    for profile in (
+        "gridcrew.model.trusted-governance.v10",
+        "gridcrew.model.trusted-governance.v11",
+    ):
+        messages = json.loads(
+            m.composer.compose(
+                m.request,
+                m.release,
+                m.prompt,
+                m.sources,
+                approved_case_input=approved,
+                autonomy_policy=fixture.policy,
+                governance_profile=profile,
+            )
+        )
+        systems.append(json.loads(messages[0]["content"]))
+        users.append(messages[1:])
+    old, new = systems
+    assert users[0] == users[1]
+    old_policy, new_policy = old.pop("governance"), new.pop("governance")
+    assert old == new
+    assert old_policy["limits"] == new_policy["limits"]
+    assert old_policy["policy_checksum"] == new_policy["policy_checksum"]
+    before, after = old_policy["instructions"], new_policy["instructions"]
+    assert (
+        before[: before.index(" Classify requested")] == after[: after.index(" Classify business")]
+    )
+    for category in (
+        "read/cite=>source_version",
+        "file verification=>artifact_reference",
+        "delivery review=>delivery_receipt",
+    ):
+        assert category in before and category in after
+    assert "Use arguments_json for supplied values" in after
+    assert "no duplicate citations" in after
+    assert len(after.encode()) <= len(before.encode()) + 3

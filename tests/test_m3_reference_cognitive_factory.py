@@ -71,7 +71,7 @@ async def test_prepared_graph_shares_original_authority_journal_usage_proof_and_
         composer = graph._preparer._estimated._composer
         assert composer is gateway._sender._preparer._estimated._composer
         assert composer is not None
-        assert composer._governance_profile == "gridcrew.model.trusted-governance.v10"
+        assert composer._governance_profile == "gridcrew.model.trusted-governance.v11"
         assert (
             graph._preparer._counted._composer._governance_profile
             == gateway._sender._preparer._counted._composer._governance_profile

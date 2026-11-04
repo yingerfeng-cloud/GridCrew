@@ -506,15 +506,21 @@ def encode_native_output(
         "gridcrew.model.trusted-governance.v8",
         "gridcrew.model.trusted-governance.v9",
         "gridcrew.model.trusted-governance.v10",
+        "gridcrew.model.trusted-governance.v11",
     }
     compact_metadata = isinstance(governance, dict) and governance.get("profile") in {
         "gridcrew.model.trusted-governance.v9",
         "gridcrew.model.trusted-governance.v10",
+        "gridcrew.model.trusted-governance.v11",
     }
     ark_strict = (
         target.target_key == "ark.cn.lite.260915"
         and isinstance(governance, dict)
-        and governance.get("profile") == "gridcrew.model.trusted-governance.v10"
+        and governance.get("profile")
+        in {
+            "gridcrew.model.trusted-governance.v10",
+            "gridcrew.model.trusted-governance.v11",
+        }
     )
     # Validate the exact compiled output and request identity for either route.
     native = response_format(request, clean)

@@ -69,6 +69,7 @@ async def test_estimated_preparer_defaults_closed_before_reading_inputs(enabled:
         "gridcrew.model.trusted-governance.v8",
         "gridcrew.model.trusted-governance.v9",
         "gridcrew.model.trusted-governance.v10",
+        "gridcrew.model.trusted-governance.v11",
     ],
 )
 async def test_estimated_mode_reuses_real_authorized_composition_without_counter(
