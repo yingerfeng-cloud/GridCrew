@@ -7,7 +7,12 @@ from uuid import uuid4
 
 import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation
-from gridcrew_application.model_messages import ModelMessageInputEstimator
+from gridcrew_application.model_messages import (
+    CompiledModelOutput,
+    ModelMessageComposer,
+    ModelMessageInputEstimator,
+    TrustedGovernanceProfile,
+)
 from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.model_input_estimates import ModelInputTokenEstimate
@@ -52,17 +57,31 @@ async def test_estimated_preparer_defaults_closed_before_reading_inputs(enabled:
 
 
 @pytest.mark.parametrize("backup", [False, True])
+@pytest.mark.parametrize(
+    "governance_profile",
+    ["gridcrew.model.trusted-governance.v2", "gridcrew.model.trusted-governance.v3"],
+)
 async def test_estimated_mode_reuses_real_authorized_composition_without_counter(
     backup: bool,
+    governance_profile: TrustedGovernanceProfile,
 ) -> None:
     f = Harness("counter_missing", usage_based=True)
+    f.messages.composer = ModelMessageComposer(
+        tuple(
+            CompiledModelOutput(ref, raw.encode())
+            for ref, raw in f.messages.composer._schemas.items()
+        ),
+        governance_profile=governance_profile,
+    )
     if backup:
         target = ModelTargetDescriptor.model_validate(
             f.inventory.descriptor_data("ark.cn.lite.260915")
         )
         f.target, f.attempt.target_key = target, target.target_key
         f.grant = replace(f.grant, verified_targets=(target,))
-    preparer = SqlEstimatedModelSendPreparer(f.preparer, VisibleChatInputEstimator(), enabled=True)
+    preparer = SqlEstimatedModelSendPreparer(
+        f.preparer, VisibleChatInputEstimator(), enabled=True, composer=f.messages.composer
+    )
     prepared = await preparer.prepare(f.request, f.claim)
     assert prepared.messages_json == f.messages.compose()
     assert prepared.estimate == estimate_chat_input(f.request, f.target, prepared.messages_json)

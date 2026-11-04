@@ -11,7 +11,6 @@ from gridcrew_application.model_messages import (
     ModelMessageComposer,
     ModelMessageInputEstimator,
     ModelMessageTokenCounter,
-    TrustedGovernanceProfile,
     load_model_autonomy_policy,
 )
 from gridcrew_application.model_repairs import repair_messages
@@ -219,11 +218,6 @@ class SqlModelSendPreparer:
                 != autonomy_policy
             ):
                 raise InvalidMutation("Model autonomy policy changed during send preparation")
-            governance_profile: TrustedGovernanceProfile = (
-                "gridcrew.model.trusted-governance.v3"
-                if estimated
-                else "gridcrew.model.trusted-governance.v2"
-            )
             if approved_case_input is None:
                 messages = selected_composer.compose(
                     request,
@@ -232,7 +226,6 @@ class SqlModelSendPreparer:
                     tuple(sources),
                     revisions=revisions,
                     autonomy_policy=autonomy_policy,
-                    governance_profile=governance_profile,
                 )
             else:
                 messages = selected_composer.compose(
@@ -243,7 +236,6 @@ class SqlModelSendPreparer:
                     revisions=revisions,
                     approved_case_input=approved_case_input,
                     autonomy_policy=autonomy_policy,
-                    governance_profile=governance_profile,
                 )
             if self._repairs is not None:
                 repair = await self._repairs.read(session, request, grant, claim)

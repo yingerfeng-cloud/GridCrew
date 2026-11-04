@@ -653,5 +653,46 @@
         "sha256": "33eb899426f9905843f69abed7a0f6d8674f800ebf364e49bd79ab8e34a14681"
       }
     ]
+  },
+  "shared_governance_preparation_followup": {
+    "source_sha256": "1f2edec3d538be72bca36cacae0fb7c6bba5c17939357e48742b879103f753c8",
+    "formal_score_count": 0,
+    "failed_Run": "fbf0517a-3afc-574d-8011-65a29cc980d6",
+    "remainder_unstarted": 179,
+    "status": "shared_composer_fix_components_pass_real_canary_pending",
+    "references": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/shared-governance-preparation-components-1.xml",
+        "sha256": "69ab84dd4e5051d4b8090bc95029dd5d954d659353c35b4a9c4cda9a73be2ee0"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/shared-governance-preparation-components-2.xml",
+        "sha256": "9383bddc97f7ef9d83ba27e514d6400ca21a69fe27ce4b63738d395bb2b365e6"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/shared-governance-preparation-components-3.xml",
+        "sha256": "73012ab159667586a73b7b389479a9625c984c37d8965eb8476807c8ad6ebb51"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/shared-governance-preparation-mypy-1.txt",
+        "sha256": "8228fcc5ce46d42d01caf3cd941f4e9c5f2bcc372bb5b147a2f0572d2dd675a8"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/shared-governance-original-PG-readonly-1/result.json",
+        "sha256": "8a85534a27f4b088a195478d103cd01aac6128bee544668d2bae8ce4d00a5acd"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/shared-governance-S05-unsent-preserved-1.json",
+        "sha256": "f18f7ab0150099943d8bc7ae937d3fd062b619d423591cb3a85e27a3db7dbe0f"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-window-S05-failure-1/result.json",
+        "sha256": "f3600628db8a81770c4a461d2c6479423a9c1a81eb94d66f83bcced03d6023fb"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-fbf0517a-3afc-574d-8011-65a29cc980d6-native-window-1/failed-canary-stopped.json",
+        "sha256": "b5a2ca67a5038a37948d09e974c51289a973ff482776ff8205b5d4c8460dffbc"
+      }
+    ]
   }
 }

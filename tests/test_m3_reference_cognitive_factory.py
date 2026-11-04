@@ -67,6 +67,16 @@ async def test_prepared_graph_shares_original_authority_journal_usage_proof_and_
         assert isinstance(graph._preparer, SqlVersionedModelCallPreparer)
         gateway = cast(Any, graph._runtime._models)
         assert isinstance(gateway._sender._preparer, SqlVersionedModelSendPreparer)
+        # Funding and sending must pin identical bytes, including governance.
+        composer = graph._preparer._estimated._composer
+        assert composer is gateway._sender._preparer._estimated._composer
+        assert composer is not None
+        assert composer._governance_profile == "gridcrew.model.trusted-governance.v3"
+        assert (
+            graph._preparer._counted._composer._governance_profile
+            == gateway._sender._preparer._counted._composer._governance_profile
+            == "gridcrew.model.trusted-governance.v2"
+        )
         ledger = graph._preparer._counted._ledger
         usage = gateway._store._usage_limits
         assert (

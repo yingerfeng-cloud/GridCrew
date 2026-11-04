@@ -8,6 +8,11 @@ from uuid import uuid4
 
 import pytest
 from gridcrew_application import AuthorizationDenied, IdempotencyConflict, InvalidMutation
+from gridcrew_application.model_messages import (
+    CompiledModelOutput,
+    ModelMessageComposer,
+    TrustedGovernanceProfile,
+)
 from gridcrew_config.model_gateway import ModelGatewaySettings
 from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_contracts.gateways import ModelCallRequest
@@ -40,10 +45,19 @@ async def test_funding_wrapper_is_closed_before_starting_any_transaction(enabled
     assert not f.events and f.reservation is None and f.operation is None
 
 
+@pytest.mark.parametrize(
+    "governance_profile",
+    ["gridcrew.model.trusted-governance.v2", "gridcrew.model.trusted-governance.v3"],
+)
 async def test_same_transaction_reserves_real_funds_then_pins_both_exact_estimates(
     monkeypatch: pytest.MonkeyPatch,
+    governance_profile: TrustedGovernanceProfile,
 ) -> None:
     f = Harness("counter_missing", usage_based=True)
+    f.m.composer = ModelMessageComposer(
+        tuple(CompiledModelOutput(ref, raw.encode()) for ref, raw in f.m.composer._schemas.items()),
+        governance_profile=governance_profile,
+    )
     seen = []
 
     def forbidden(*_: object) -> str:
@@ -64,7 +78,9 @@ async def test_same_transaction_reserves_real_funds_then_pins_both_exact_estimat
             seen.append(actual)
             return actual
 
-    preparer = SqlEstimatedModelCallPreparer(f.preparer, Estimator(), enabled=True)
+    preparer = SqlEstimatedModelCallPreparer(
+        f.preparer, Estimator(), enabled=True, composer=f.m.composer
+    )
     request = await preparer.prepare(f.semantic)
     assert f.operation is not None and f.reservation is not None
     doc = EstimatedModelPreparationDocument.model_validate(f.operation.external_receipt)

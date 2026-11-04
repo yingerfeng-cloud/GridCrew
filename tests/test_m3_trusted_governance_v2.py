@@ -7,14 +7,48 @@ from typing import Any
 import pytest
 from gridcrew_application import InvalidMutation
 from gridcrew_application.model_messages import (
+    CompiledModelOutput,
     ModelMessageComposer,
     TrustedGovernanceProfile,
     trusted_governance_context,
 )
+from gridcrew_contracts.gateways import ModelCallInputs
 
 from tests.fixtures.m3_evaluation_messages import EvaluationMessageFixture
 from tests.test_m3_prompt_v10 import fixed_identities
 from tests.test_m3_prompt_v12_history_compatibility import bound_fixture, repair
+
+
+def test_configured_governance_matches_across_funding_and_send_and_keeps_old_overrides() -> None:
+    fixture, approved = bound_fixture(version=18)
+    m = fixture.m
+    current = ModelMessageComposer(
+        tuple(CompiledModelOutput(ref, raw.encode()) for ref, raw in m.composer._schemas.items()),
+        agent_capabilities=tuple(m.composer._agent_contracts.values()),
+        compact_schema_annotations=m.composer._compact_schema_annotations,
+        governance_profile="gridcrew.model.trusted-governance.v3",
+    )
+    inputs = ModelCallInputs.model_validate(
+        m.request.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
+    )
+    kwargs = {
+        "approved_case_input": approved,
+        "autonomy_policy": fixture.policy,
+        "context_profile": "gridcrew.model.acceptance-context.v5",
+    }
+    before = current.compose(inputs, m.release, m.prompt, m.sources, **kwargs)
+    send = current.compose(m.request, m.release, m.prompt, m.sources, **kwargs)
+    assert before == send
+    assert json.loads(json.loads(send)[0]["content"])["governance"]["profile"].endswith(".v3")
+    for profile in (
+        "gridcrew.model.trusted-governance.v1",
+        "gridcrew.model.trusted-governance.v2",
+    ):
+        assert current.compose(
+            m.request, m.release, m.prompt, m.sources, governance_profile=profile, **kwargs
+        ) == m.composer.compose(
+            m.request, m.release, m.prompt, m.sources, governance_profile=profile, **kwargs
+        )
 
 
 def test_v1_full_original_governance_and_repair_wire_keep_pre_edit_captures(
@@ -95,9 +129,7 @@ def test_compact_checksum_never_replaces_server_full_reference_validation(
         }
     )
     with pytest.raises(InvalidMutation, match="exact autonomy policy pin"):
-        trusted_governance_context(
-            release, fixture.policy, profile=profile
-        )
+        trusted_governance_context(release, fixture.policy, profile=profile)
 
 
 @pytest.mark.parametrize(

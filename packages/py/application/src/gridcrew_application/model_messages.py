@@ -496,10 +496,18 @@ class ModelMessageComposer:
         *,
         agent_capabilities: Sequence[AgentCapabilityContract] = (),
         compact_schema_annotations: bool = False,
+        governance_profile: TrustedGovernanceProfile = "gridcrew.model.trusted-governance.v2",
     ) -> None:
         if type(compact_schema_annotations) is not bool:
             raise ValueError("Model context profile must be explicit")
+        if governance_profile not in {
+            "gridcrew.model.trusted-governance.v1",
+            "gridcrew.model.trusted-governance.v2",
+            "gridcrew.model.trusted-governance.v3",
+        }:
+            raise ValueError("Model governance profile is not compiled into this deployment")
         self._compact_schema_annotations = compact_schema_annotations
+        self._governance_profile = governance_profile
         schemas = {}
         identities = set()
         for output in outputs:
@@ -536,8 +544,10 @@ class ModelMessageComposer:
         context_profile: ModelContextProfile | None = None,
         approved_case_input: ApprovedModelPayload | None = None,
         autonomy_policy: RuntimePolicyVersionRecord | None = None,
-        governance_profile: TrustedGovernanceProfile = "gridcrew.model.trusted-governance.v2",
+        governance_profile: TrustedGovernanceProfile | None = None,
     ) -> bytes:
+        if governance_profile is None:
+            governance_profile = self._governance_profile
         if context_profile not in {
             None,
             "gridcrew.model.acceptance-context.v1",
