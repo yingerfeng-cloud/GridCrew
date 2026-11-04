@@ -8,6 +8,7 @@ not a list copied from the execution report. Nothing normalizes case identities.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -22,6 +23,8 @@ if __package__ in {None, ""}:
 from scripts.m3_software_results import verify_pytest_result  # noqa: E402
 
 SELECTION = ("-m", "not integration and not e2e")
+MAX_DIAGNOSTIC_BYTES = 32 * 1024
+MAX_FAILURE_FILES = 256
 
 
 def write_private(path: Path, value: dict[str, Any]) -> None:
@@ -44,6 +47,42 @@ class Collection:
         )
 
 
+class FailureDiagnostics:
+    """Retain the actual failure before a later timeout can hide pytest's summary."""
+
+    def __init__(self, directory: Path) -> None:
+        directory.mkdir(mode=0o700)
+        self.directory = directory
+        self.count = 0
+
+    def pytest_runtest_logreport(self, report: Any) -> None:
+        if not report.failed:
+            return
+        self.count += 1
+        if self.count > MAX_FAILURE_FILES:
+            return  # The independent canonical outcome report still records every case.
+        raw = report.longreprtext.encode("utf-8")
+        truncated = len(raw) > MAX_DIAGNOSTIC_BYTES
+        head = raw[:4096] if truncated else raw
+        tail = raw[-(MAX_DIAGNOSTIC_BYTES - 4096) :] if truncated else b""
+        node_checksum = hashlib.sha256(report.nodeid.encode()).hexdigest()
+        write_private(
+            self.directory / f"{self.count:06d}-{node_checksum}.json",
+            {
+                "profile": "gridcrew.m3.software-failure-diagnostic.v1",
+                "nodeid_sha256": node_checksum,
+                "phase": report.when,
+                "outcome": report.outcome,
+                "longrepr_sha256": hashlib.sha256(raw).hexdigest(),
+                "longrepr_bytes": len(raw),
+                "truncated": truncated,
+                "reason_head": head.decode("utf-8", errors="replace"),
+                "reason_tail": tail.decode("utf-8", errors="replace"),
+                "acceptance_evidence": False,
+            },
+        )
+
+
 def run(directory: Path) -> dict[str, object]:
     import pytest
 
@@ -63,6 +102,7 @@ def run(directory: Path) -> dict[str, object]:
     if not collector.nodes or len(set(collector.nodes)) != len(collector.nodes):
         raise RuntimeError("independent Python collection is empty or duplicated")
     report = directory / "python-results.json"
+    diagnostics = FailureDiagnostics(directory / "failure-diagnostics")
     exit_code = pytest.main(
         [
             *common,
@@ -76,7 +116,8 @@ def run(directory: Path) -> dict[str, object]:
             str(report),
             "--basetemp",
             str(directory / "pytest"),
-        ]
+        ],
+        plugins=[diagnostics],
     )
     if exit_code != 0:
         raise RuntimeError("actual Python execution failed; original report is retained")
