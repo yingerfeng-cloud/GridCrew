@@ -53,6 +53,7 @@ async def test_funding_wrapper_is_closed_before_starting_any_transaction(enabled
         "gridcrew.model.trusted-governance.v4",
         "gridcrew.model.trusted-governance.v5",
         "gridcrew.model.trusted-governance.v6",
+        "gridcrew.model.trusted-governance.v7",
     ],
 )
 async def test_same_transaction_reserves_real_funds_then_pins_both_exact_estimates(

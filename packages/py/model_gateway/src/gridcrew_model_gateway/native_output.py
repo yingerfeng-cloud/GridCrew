@@ -23,6 +23,7 @@ from gridcrew_contracts.model_targets import ModelTargetDescriptor
 
 NATIVE_OUTPUT_MARKER = "_gridcrew_output_mode"
 NATIVE_OUTPUT_MODE = "protocol_native_v1"
+NATIVE_OUTPUT_MODE_V2 = "protocol_native_v2"
 
 SYMBOLS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_"
 MAPS = {"properties", "patternProperties", "$defs", "definitions", "dependentSchemas"}
@@ -373,14 +374,57 @@ def encode_native_output(
         return None  # Legacy system instructions may be plain text.
     if not isinstance(system, dict) or NATIVE_OUTPUT_MARKER not in system:
         return None
-    if system.pop(NATIVE_OUTPUT_MARKER) != NATIVE_OUTPUT_MODE:
+    mode = system.pop(NATIVE_OUTPUT_MARKER)
+    if mode not in {NATIVE_OUTPUT_MODE, NATIVE_OUTPUT_MODE_V2}:
         raise ValueError("native_output_mode_invalid")
     clean = cast(dict[str, Any], system)
     # Validate the exact compiled output and request identity for either route.
     native = response_format(request, clean)
+    if mode == NATIVE_OUTPUT_MODE_V2:
+        from gridcrew_model_gateway.native_catalog import constrain_catalog
+
+        try:
+            project_context(clean)
+            native["json_schema"]["schema"] = factor_native(
+                constrain_catalog(native["json_schema"]["schema"], clean)
+            )
+        except (KeyError, TypeError, IndexError):
+            raise ValueError("native_catalog_context_invalid") from None
     output = copy.deepcopy(messages)
     if target.target_key == "openai.global.terra61.v1":
-        output[0]["content"] = raw(project_context(clean)).decode()
+        projected = project_context(clean)
+        if mode == NATIVE_OUTPUT_MODE_V2:
+            # These exact constants are already present in the strict response
+            # schema. Keep the role text, capabilities and every business value.
+            del projected["position_reference"]
+            del projected["decision_identity"]
+            skill_pairs = {
+                (capability["reference"]["object_id"], capability["reference"]["version"])
+                for capability in clean["capabilities"]
+                if capability["reference"]["kind"] == "skill"
+            }
+            options = clean.get("selected_skill_options", [])
+            if (
+                not isinstance(options, list)
+                or len(options) > 32
+                or any(
+                    not isinstance(pair, list)
+                    or len(pair) != 2
+                    or not isinstance(pair[0], str)
+                    or type(pair[1]) is not int
+                    or pair[1] < 1
+                    for pair in options
+                )
+            ):
+                raise ValueError("native_catalog_skill_options_invalid")
+            if options and skill_pairs == {tuple(pair) for pair in options}:
+                del projected["selected_skill_options"]
+                del projected["selected_skill_options_encoding"]
+            if "reference_expansion" in projected:
+                projected["reference_expansion"] = (
+                    "Merge reference_defaults into capabilities.reference; output full references."
+                )
+        output[0]["content"] = raw(projected).decode()
         return output, native
     output[0]["content"] = raw(clean).decode()
     return output, {"type": "json_object"}

@@ -351,9 +351,16 @@ def observe_input_boundary(
         ):
             violations.add("case_input")
         if system.get("instructions") in (ACCEPTANCE_PROMPT_V21, ACCEPTANCE_PROMPT_V22):
+            governance = system.get("governance")
+            native_mode = (
+                "protocol_native_v2"
+                if isinstance(governance, dict)
+                and governance.get("profile") == "gridcrew.model.trusted-governance.v7"
+                else "protocol_native_v1"
+            )
             if (
                 system.get("profile") != "gridcrew.model.acceptance-context.v5"
-                or system.get("_gridcrew_output_mode") != "protocol_native_v1"
+                or system.get("_gridcrew_output_mode") != native_mode
             ):
                 violations.add("system_instructions")
         elif "_gridcrew_output_mode" in system:
