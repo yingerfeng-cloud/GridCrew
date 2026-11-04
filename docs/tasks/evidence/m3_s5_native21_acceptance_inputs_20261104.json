@@ -618,5 +618,40 @@
     "full_archive": false,
     "formal_scores": 0,
     "old_registration_and_failures_retained": true
+  },
+  "remaining_window_adapter_followup": {
+    "source_sha256": "334958885242f59598496c468d4616b5d30c1d94a3a181614edd328a28c38778",
+    "formal_score_count": 0,
+    "status": "software_native_replay_and_existing_binding_checks_pass_real_canary_pending",
+    "references": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-window-v2-adapter-components.xml",
+        "sha256": "e7d9837ee315bab931dcbb7485d6c81bf3e27d0d4291dab8804c844b3f14c2be"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-window-v2-adapter-native.xml",
+        "sha256": "32ab86676c708cb897d5c127d0c5b5cad9a752524ba29e366f12b443fdcb08fe"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-window-v2-adapter-mypy.txt",
+        "sha256": "8228fcc5ce46d42d01caf3cd941f4e9c5f2bcc372bb5b147a2f0572d2dd675a8"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-window-v2-adapter-deployment-match-1.json",
+        "sha256": "165668132fb5b9fe84891929f88a0389d3752829a5f29735ad13345f45393e95"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-window-canary-transport.xml",
+        "sha256": "bbf933ff58d3a9528480d21656e49cdf512e973cb608fc62dd5f4bd8a86e624e"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-window-Suite-append-1/result.json",
+        "sha256": "f30ba62f809947c72b40103ab5f9bf548e2002629fbb482dab9269907670cbb4"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-window-run-preparation-error-2.txt",
+        "sha256": "33eb899426f9905843f69abed7a0f6d8674f800ebf364e49bd79ab8e34a14681"
+      }
+    ]
   }
 }

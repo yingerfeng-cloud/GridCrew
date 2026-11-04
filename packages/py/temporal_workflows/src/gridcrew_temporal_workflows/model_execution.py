@@ -68,11 +68,8 @@ def _require_activity(binding: ModelExecutionBinding, client: Client) -> activit
 
 
 class TemporalModelExecutionVerifier:
-    def __init__(self, client: Client, *, remaining_send_window: bool = False) -> None:
-        if type(remaining_send_window) is not bool:
-            raise ValueError("Explicit native send-window selection required")
+    def __init__(self, client: Client) -> None:
         self._client = client
-        self._remaining_send_window = remaining_send_window
 
     async def verify(self, binding: ModelExecutionBinding, request: ModelCallRequest) -> None:
         await self._verify(binding, request)
@@ -82,9 +79,7 @@ class TemporalModelExecutionVerifier:
     ) -> ModelNativeSendWindow:
         await self._verify(binding, request)
         info = _require_activity(binding, self._client)
-        window = self._window(
-            binding, request, info, remaining_send_window=self._remaining_send_window
-        )
+        window = self._window(binding, request, info)
         window.require_sending(request.deadline, datetime.now(UTC))
         return window
 
@@ -95,9 +90,7 @@ class TemporalModelExecutionVerifier:
         # reach this check, before creating the repair claim or intent.
         await self._verify(binding, request)
         info = _require_activity(binding, self._client)
-        window = self._window(
-            binding, request, info, remaining_send_window=self._remaining_send_window
-        )
+        window = self._window(binding, request, info)
         now = datetime.now(UTC)
         try:
             window.require_sending(request.deadline, now)
@@ -121,18 +114,11 @@ class TemporalModelExecutionVerifier:
 
     @staticmethod
     def _window(
-        binding: ModelExecutionBinding,
-        request: ModelCallRequest,
-        info: activity.Info,
-        *,
-        remaining_send_window: bool = False,
+        binding: ModelExecutionBinding, request: ModelCallRequest, info: activity.Info
     ) -> ModelNativeSendWindow:
         assert info.schedule_to_close_timeout is not None
         assert info.start_to_close_timeout is not None
         return ModelNativeSendWindow(
-            profile="gridcrew.model.native-send-window.v2"
-            if remaining_send_window
-            else "gridcrew.model.native-send-window.v1",
             tenant_id=request.context.scope.tenant_id,
             task_id=request.context.owner_id,
             binding=binding,

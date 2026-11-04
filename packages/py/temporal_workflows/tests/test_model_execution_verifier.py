@@ -19,6 +19,7 @@ from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_TASK_QUEUE,
     TemporalModelExecutionVerifier,
 )
+from gridcrew_temporal_workflows.model_send_window_v2 import RemainingTemporalModelExecutionVerifier
 from temporalio import activity
 from temporalio.api.enums.v1 import PendingActivityState
 from temporalio.client import Client, WorkflowExecutionStatus
@@ -68,7 +69,7 @@ async def test_explicit_v2_uses_remaining_native_time_without_extending_any_dead
     with pytest.raises(ModelExecutionProofRejected, match="insufficient_native_send_window"):
         await fixture.proof.send_window(fixture.binding, fixture.request)
     client = cast(Client, fixture.proof._client)
-    verifier = TemporalModelExecutionVerifier(client, remaining_send_window=True)
+    verifier = RemainingTemporalModelExecutionVerifier(client)
     window = await verifier.send_window(fixture.binding, fixture.request)
     assert window.profile == "gridcrew.model.native-send-window.v2"
     assert window.schedule_deadline == fixture.info.scheduled_time + timedelta(seconds=180)
@@ -94,9 +95,7 @@ async def test_v2_still_rejects_consumed_or_foreign_native_time(
         )
     else:
         fixture.info.started_time = now + timedelta(seconds=1)
-    verifier = TemporalModelExecutionVerifier(
-        cast(Client, fixture.proof._client), remaining_send_window=True
-    )
+    verifier = RemainingTemporalModelExecutionVerifier(cast(Client, fixture.proof._client))
     with pytest.raises(ModelExecutionProofRejected):
         await verifier.send_window(fixture.binding, fixture.request)
 

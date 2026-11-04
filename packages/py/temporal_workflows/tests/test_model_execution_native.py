@@ -7,6 +7,7 @@ from typing import Literal
 from uuid import uuid4
 
 import pytest
+from gridcrew_temporal_workflows.model_send_window_v2 import RemainingTemporalModelExecutionVerifier
 from temporalio import activity, workflow
 from temporalio.client import Client, WorkflowExecutionStatus, WorkflowFailureError
 from temporalio.common import RetryPolicy
@@ -152,7 +153,7 @@ class NativeProofActivities:
                     ModelExecutionProofRejected, match="insufficient_native_send_window"
                 ):
                     await verifier.send_window(binding, request.request)
-                verifier = TemporalModelExecutionVerifier(self.client, remaining_send_window=True)
+                verifier = RemainingTemporalModelExecutionVerifier(self.client)
                 window = await verifier.send_window(binding, request.request)
                 assert window.profile == "gridcrew.model.native-send-window.v2"
                 assert window.start_deadline == info.started_time + timedelta(seconds=90)

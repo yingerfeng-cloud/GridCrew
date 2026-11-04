@@ -272,7 +272,15 @@ def _compose_cognitive_activities(
     ledger = SqlModelBudgetLedger(
         sessions, admission, observation=budget_observation, test_costs=test_costs
     )
-    native = TemporalModelExecutionVerifier(client, remaining_send_window=reference_inputs)
+    native: TemporalModelExecutionVerifier
+    if reference_inputs:
+        from gridcrew_temporal_workflows.model_send_window_v2 import (
+            RemainingTemporalModelExecutionVerifier,
+        )
+
+        native = RemainingTemporalModelExecutionVerifier(client)
+    else:
+        native = TemporalModelExecutionVerifier(client)
     execution_proof = SqlTaskExecutionProof(native)
     checker = AgentDecisionChecker(
         registry, policies, artifacts, native, deployed_agent_contracts(), deployment
