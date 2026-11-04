@@ -130,7 +130,7 @@ def test_v9_preserves_all_capability_constraints_inputs_and_policy(role: str, ba
     old, system = json.loads(before[0]["content"]), json.loads(messages[0]["content"])
     old["governance"]["profile"] = "gridcrew.model.trusted-governance.v9"
     assert old == system  # Same complete prompt, policy, catalog and logical input.
-    selected = prepared_exchange()[0].target if backup else target()
+    selected = prepared_exchange(primary=False)[0].target if backup else target()
     body = json.loads(_encode_text_chat_payload(m.request, selected, encoded))
     actual = json.loads(body["messages"][0]["content"])
     if backup:

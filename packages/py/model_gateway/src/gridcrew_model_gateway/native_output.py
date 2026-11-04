@@ -400,6 +400,91 @@ def _shared_scope(schema: dict[str, Any], system: dict[str, Any]) -> tuple[dict[
     return value, True
 
 
+ARK_CONSTRAINT_NOTE = "Bounds: "
+_ARK_CONSTRAINT_CODES = {
+    "minLength": "l",
+    "maxLength": "L",
+    "minItems": "i",
+    "maxItems": "I",
+    "minimum": "n",
+    "maximum": "N",
+    "pattern": "p",
+    "format": "f",
+    "minProperties": "o",
+    "maxProperties": "O",
+    "exclusiveMinimum": "e",
+    "exclusiveMaximum": "E",
+    "multipleOf": "m",
+}
+_ARK_SCHEMA_KEYS = {
+    "type",
+    "$ref",
+    "$defs",
+    "definitions",
+    "const",
+    "enum",
+    "anyOf",
+    "oneOf",
+    "allOf",
+    "prefixItems",
+    "items",
+    "unevaluatedItems",
+    "properties",
+    "required",
+    "additionalProperties",
+    "unevaluatedProperties",
+    "description",
+    "$comment",
+}
+
+
+def ark_response_schema(schema: dict[str, Any]) -> dict[str, Any]:
+    """Use Ark's documented structural subset; retain other server checks as annotations.
+
+    The complete backend contract remains authoritative. Annotation data is
+    lossless, and property/enum business literals are never treated as schemas.
+    """
+
+    used: set[str] = set()
+
+    def walk(node: Any) -> Any:
+        if not isinstance(node, dict):
+            return copy.deepcopy(node)
+        value = copy.deepcopy(node)
+        if "description" in value or "$comment" in value:
+            raise ValueError("ark_schema_annotation_collision")
+        unsupported = {key: value.pop(key) for key in tuple(value) if key not in _ARK_SCHEMA_KEYS}
+        if unsupported:
+            if unsupported.keys() - _ARK_CONSTRAINT_CODES.keys():
+                raise ValueError("ark_schema_unsupported_server_constraint")
+            used.update(unsupported)
+            # JSON values remain exact, including commas/quotes in patterns.
+            # The root legend gives each code's original JSON Schema keyword.
+            value["$comment"] = ",".join(
+                _ARK_CONSTRAINT_CODES[key] + raw(item).decode() for key, item in unsupported.items()
+            )
+        reference = value.get("$ref")
+        if isinstance(reference, str) and not reference.startswith("#/"):
+            raise ValueError("ark_schema_local_references_required")
+        for key in _SCHEMA_MAPS:
+            if isinstance(value.get(key), dict):
+                value[key] = {name: walk(child) for name, child in value[key].items()}
+        for key in _SCHEMA_LISTS:
+            if isinstance(value.get(key), list):
+                value[key] = [walk(child) for child in value[key]]
+        for key in _SCHEMA_SINGLES:
+            if isinstance(value.get(key), dict):
+                value[key] = walk(value[key])
+        return value
+
+    result = cast(dict[str, Any], walk(schema))
+    if used:
+        result["description"] = ARK_CONSTRAINT_NOTE + ",".join(
+            code + "=" + key for key, code in _ARK_CONSTRAINT_CODES.items() if key in used
+        )
+    return result
+
+
 def encode_native_output(
     request: ModelCallRequest,
     target: ModelTargetDescriptor,
@@ -420,9 +505,16 @@ def encode_native_output(
         "gridcrew.model.trusted-governance.v7",
         "gridcrew.model.trusted-governance.v8",
         "gridcrew.model.trusted-governance.v9",
+        "gridcrew.model.trusted-governance.v10",
     }
-    compact_metadata = isinstance(governance, dict) and governance.get("profile") == (
-        "gridcrew.model.trusted-governance.v9"
+    compact_metadata = isinstance(governance, dict) and governance.get("profile") in {
+        "gridcrew.model.trusted-governance.v9",
+        "gridcrew.model.trusted-governance.v10",
+    }
+    ark_strict = (
+        target.target_key == "ark.cn.lite.260915"
+        and isinstance(governance, dict)
+        and governance.get("profile") == "gridcrew.model.trusted-governance.v10"
     )
     # Validate the exact compiled output and request identity for either route.
     native = response_format(request, clean)
@@ -437,7 +529,7 @@ def encode_native_output(
         except (KeyError, TypeError, IndexError):
             raise ValueError("native_catalog_context_invalid") from None
     output = copy.deepcopy(messages)
-    if target.target_key == "openai.global.terra61.v1":
+    if target.target_key == "openai.global.terra61.v1" or ark_strict:
         projected = project_context(clean)
         if catalog_constraints:
             # These exact constants are already present in the strict response
@@ -495,6 +587,8 @@ def encode_native_output(
                 del projected["reference_expansion"]
             projected = compact_context(projected)
         output[0]["content"] = raw(projected).decode()
+        if ark_strict:
+            native["json_schema"]["schema"] = ark_response_schema(native["json_schema"]["schema"])
         return output, native
     if compact_metadata:
         from gridcrew_model_gateway.native_context import capability_table, compact_context
