@@ -1,0 +1,111 @@
+{
+  "status": "real_OpenAI_single_Task_completed_full180_same_Run_in_progress_not_acceptance",
+  "observed_at": "2026-11-05T04:41:53.376524+00:00",
+  "source_commit": "4cece01",
+  "source_sha256": "7de626aeb7f6c873b2be62c486e0a19acfee1599adb4dd8f959dd30b55a25baf",
+  "policy_version": 6,
+  "primary_target": "openai.global.terra61.v1",
+  "fallback_target": "ark.cn.lite.260915",
+  "max_output_tokens": 4096,
+  "maximum_physical_model_attempts_per_Task": 2,
+  "run_id": "749406fb-1339-5e62-874a-f969d9492381",
+  "canary": {
+    "actual": "execute",
+    "expected": "execute",
+    "native_run_id": "01a1a9e4-5a3c-7e5f-af62-5a233a63cb1e",
+    "native_status": "COMPLETED",
+    "round": 1,
+    "task_id": "4fb0ad06-1f74-5b59-af32-88460b653713"
+  },
+  "native_terminal_tasks": 38,
+  "native_status_counts": {
+    "cancelled": 1,
+    "close_not_recorded": 2,
+    "completed": 10,
+    "failed": 27,
+    "not_started": 140
+  },
+  "formal_case_scores": 0,
+  "M3_accepted": false,
+  "stage": "S5",
+  "original_budget_unchanged": true,
+  "same_Run_resumed_after_readonly_cost_timeout": true,
+  "completed_Tasks_replayed": 0,
+  "read_only_pause_classification_original_preserved": true,
+  "raw_model_native_facts_or_case_expectations_modified": false,
+  "guidance_validation": {
+    "related": 162,
+    "history_and_limits": 469,
+    "control_checks": 38,
+    "strict_mypy": "passed four production sources",
+    "ruff_and_format": "passed six changed files"
+  },
+  "remaining": "finish current180 source archive and formal scoring, then original720 and S6/S7; S8 remains separately authorized",
+  "references": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap5-v12-run1-native-history.json",
+      "sha256": "88c7efe9504713a238d06c34963fb001789c08cd0aeb35caf0050c32712d37f2",
+      "bytes": 36088
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6-openai-primary-candidate-1/execution/result.json",
+      "sha256": "a28a07a29f2b235283c67df4f9ebfb41a52f613cc2f825d027e4b07e77679246",
+      "bytes": 53881
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6-openai-primary-scopes-1/execution-1/result.json",
+      "sha256": "e1c484930102c5974c2e72d86e602a694c7a08e805a8219b2a747696366bcfc3",
+      "bytes": 433
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6-openai-goals-suites-1/execution/result.json",
+      "sha256": "cb5cba2d7278c3636881410e1fc7faab698e5e5b8521c56f1626c78d63f48c77",
+      "bytes": 136447
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6-openai-single-success-1.json",
+      "sha256": "c09e5159b3031797a9d8ac3c23133bc1a2fc14443efe6855bce2f53afd5c05bc",
+      "bytes": 2254
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-749406fb-1339-5e62-874a-f969d9492381-cap6-openai-1/continue-intent.json",
+      "sha256": "54317c5f0e73b3128075d725668ef75e53ae60040ccf99a7004271b8a7ef7c6e",
+      "bytes": 323
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-749406fb-1339-5e62-874a-f969d9492381-cap6-openai-1/resume-readonly-intent-1.json",
+      "sha256": "207b411e55e65a85f014a866e8ef0d8b4ba129957b9179c0ceb7b89cf8363075",
+      "bytes": 570
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-749406fb-1339-5e62-874a-f969d9492381-cap6-openai-1/dispatch-resumed-1.json",
+      "sha256": "41d35d4308fb937d007600efb2f6bde008840c90eea8b5bcd2bf0cab02a3392b",
+      "bytes": 134
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-749406fb-1339-5e62-874a-f969d9492381-cap6-openai-1/dispatch-pause-intent-1.original.json",
+      "sha256": "2c3f0ca2ed2e5702c3577f12bfd86767dd9fc03825229b39c834b405ccf86876",
+      "bytes": 315
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-749406fb-1339-5e62-874a-f969d9492381-cap6-openai-1/readonly-cost-pause-classification-correction-1.json",
+      "sha256": "8aecb3b0d8d268ebff6c3cc8dd2200683666aa311e6a8fbe4ce1494b90a6210e",
+      "bytes": 2226
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-749406fb-1339-5e62-874a-f969d9492381-cap6-openai-1/readonly-cost-failures/checkpoint-002/result.json",
+      "sha256": "babde5dadfc665ebc8641f4ccba3234016eea285060cc9e4a977d3d264ff165f",
+      "bytes": 229
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-749406fb-1339-5e62-874a-f969d9492381-cap6-openai-1/watch-a1a5b263022f45d2a6a5898910f9abcf/observation-011/result.json",
+      "sha256": "ccd811f745712062fea70962e0e765a7a4802829d23e048617122542c99d2c29",
+      "bytes": 2408
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-v18-20261105/offline-control-cap6-openai-1.xml",
+      "sha256": "af68dc938a6c375601c9785f87e7c8931f57bbeb90f5f4d4a1d3b00ad6c919c3",
+      "bytes": 8362
+    }
+  ]
+}
