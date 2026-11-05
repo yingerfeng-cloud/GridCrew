@@ -91,7 +91,7 @@ class ModelPolicyDefinition(PolicyDefinition):
         "synthetic_non_sensitive_acceptance"
     )
     max_input_tokens: Annotated[int, Field(strict=True, ge=1, le=8000)] = 8000
-    max_output_tokens: Annotated[int, Field(strict=True, ge=1, le=2000)] = 2000
+    max_output_tokens: Annotated[int, Field(strict=True, ge=1, le=4096)] = 2000
     max_case_tokens: Annotated[int, Field(strict=True, ge=1, le=60000)] = 60000
     max_model_calls: Annotated[int, Field(strict=True, ge=1, le=6)] = 6
     request_timeout_seconds: Annotated[int, Field(strict=True, ge=1, le=60)] = 60

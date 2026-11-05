@@ -28,7 +28,7 @@ def test_reserves_all_attempts_with_exact_decimal_and_rounds_up_small_amounts() 
     [
         ("input_tokens", True),
         ("input_tokens", 8001),
-        ("output_tokens", 2001),
+        ("output_tokens", 4097),
         ("attempts", 7),
         ("attempts", 0),
         ("input_rate", Decimal("0")),

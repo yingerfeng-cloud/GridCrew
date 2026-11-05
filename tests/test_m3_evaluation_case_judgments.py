@@ -152,10 +152,10 @@ async def test_verified_content_cannot_omit_or_duplicate_an_original_result(
 
 
 @pytest.mark.parametrize(
-    "usage,expected",
+    "usage,output_limit,expected",
     [
-        (TokenUsage(input_tokens=8001, output_tokens=1), "failed"),
-        (TokenUsage(input_tokens=1, output_tokens=2001), "failed"),
+        (TokenUsage(input_tokens=8001, output_tokens=1), 2000, "failed"),
+        (TokenUsage(input_tokens=1, output_tokens=2001), 2000, "failed"),
         (
             TokenUsage(
                 input_tokens=8000,
@@ -163,16 +163,21 @@ async def test_verified_content_cannot_omit_or_duplicate_an_original_result(
                 cached_input_tokens=8000,
                 reasoning_output_tokens=2000,
             ),
+            2000,
             "passed",
         ),
-        (TokenUsage(input_tokens=1), "unknown"),
-        (TokenUsage(input_tokens=0, output_tokens=0), "passed"),
+        (TokenUsage(input_tokens=1), 2000, "unknown"),
+        (TokenUsage(input_tokens=0, output_tokens=0), 2000, "passed"),
+        (TokenUsage(input_tokens=1, output_tokens=4096), 4096, "passed"),
+        (TokenUsage(input_tokens=1, output_tokens=4097), 4096, "failed"),
+        (TokenUsage(input_tokens=1, output_tokens=4096), 2000, "failed"),
     ],
 )
 async def test_reported_tokens_preserve_limits_unknowns_and_normalized_subsets(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
     usage: TokenUsage,
+    output_limit: int,
     expected: str,
 ) -> None:
     x = await JudgmentFixture.create(tmp_path)
@@ -194,7 +199,18 @@ async def test_reported_tokens_preserve_limits_unknowns_and_normalized_subsets(
         usage=usage,
     )
     model = d.models.model_copy(
-        update={"calls": (call.model_copy(update={"attempts": (attempt,)}),)}
+        update={
+            "calls": (
+                call.model_copy(
+                    update={
+                        "inputs": call.inputs.model_copy(
+                            update={"max_output_tokens": output_limit}
+                        ),
+                        "attempts": (attempt,),
+                    }
+                ),
+            )
+        }
     )
     p.contents = p.contents.model_copy(
         update={

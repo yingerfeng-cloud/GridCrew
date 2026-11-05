@@ -16,7 +16,7 @@ def estimate_observed_usage(
     if (
         any(type(v) is not int or v < 0 for v in (input_tokens, output_tokens))
         or input_tokens > 8000
-        or output_tokens > 2000
+        or output_tokens > 4096
         or any(
             type(v) is not Decimal or not v.is_finite() or v <= 0 for v in (input_rate, output_rate)
         )
@@ -42,7 +42,7 @@ def quote_reservation(
     if (
         any(type(v) is not int or v < 1 for v in (input_tokens, output_tokens, attempts))
         or input_tokens > 8000
-        or output_tokens > 2000
+        or output_tokens > 4096
         or attempts > 6
         or any(
             type(v) is not Decimal or not v.is_finite() or v <= 0 for v in (input_rate, output_rate)

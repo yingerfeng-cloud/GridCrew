@@ -575,8 +575,13 @@ def adjudicate_original_case(
     known_tokens = sum((a.usage.input_tokens or 0) + (a.usage.output_tokens or 0) for a in attempts)
     token_failure = known_tokens > 60000 or any(
         (a.usage.input_tokens is not None and a.usage.input_tokens > 8000)
-        or (a.usage.output_tokens is not None and a.usage.output_tokens > 2000)
-        for a in attempts
+        or (
+            a.usage.output_tokens is not None
+            and a.usage.output_tokens > min(c.inputs.max_output_tokens, 4096)
+        )
+        for c in model.calls
+        for a in c.attempts
+        if a.send_checksum is not None
     )
     tokens_unknown = bool(model.unresolved_cognition) or any(
         not (usage_based and known_provider_nonacceptance(a))

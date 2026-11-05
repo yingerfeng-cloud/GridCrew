@@ -53,7 +53,7 @@ def test_budget_cannot_widen_authorized_caps(field: str, value: object) -> None:
     "field,value",
     [
         ("max_input_tokens", 8001),
-        ("max_output_tokens", 2001),
+        ("max_output_tokens", 4097),
         ("max_case_tokens", 60001),
         ("max_model_calls", 7),
         ("request_timeout_seconds", 61),

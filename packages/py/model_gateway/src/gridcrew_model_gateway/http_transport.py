@@ -141,7 +141,7 @@ def _encode_text_chat_payload(
         type(r.max_input_tokens) is not int
         or not 1 <= r.max_input_tokens <= 8000
         or type(r.max_output_tokens) is not int
-        or not (11 if primary else 1) <= r.max_output_tokens <= 2000
+        or not (11 if primary else 1) <= r.max_output_tokens <= 4096
     ):
         raise ModelTransportInputError("bounded_current_request_required")
     try:

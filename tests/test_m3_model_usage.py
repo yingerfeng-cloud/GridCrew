@@ -290,7 +290,7 @@ def test_usage_estimate_exact_decimal_quantum(value: int, expected: str) -> None
         ("input_tokens", True),
         ("input_tokens", -1),
         ("input_tokens", 8001),
-        ("output_tokens", 2001),
+        ("output_tokens", 4097),
         ("input_rate", Decimal("NaN")),
         ("input_rate", 0.5),
     ],

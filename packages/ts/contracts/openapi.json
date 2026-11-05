@@ -12164,7 +12164,7 @@
           },
           "max_output_tokens": {
             "default": 2000,
-            "maximum": 2000.0,
+            "maximum": 4096.0,
             "minimum": 1.0,
             "title": "Max Output Tokens",
             "type": "integer"

@@ -696,7 +696,7 @@ class SqlEvaluationModelSources:
                     or request.context.purpose != "evaluation"
                     or request.context.release.object_id != task.employee_release_id
                     or request.max_input_tokens > 8000
-                    or request.max_output_tokens > 2000
+                    or request.max_output_tokens > 4096
                 ):
                     raise InvalidMutation(
                         "Model call differs from its native cognition and fixed Task"
