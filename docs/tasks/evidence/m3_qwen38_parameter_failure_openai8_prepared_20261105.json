@@ -1,0 +1,94 @@
+{
+  "status": "Qwen_canary_failed_known_usage_OpenAI8_assets_ready_not_run_not_accepted",
+  "source_sha256": "9d751eb77834ac524e38b460a7f89c314d409d4824c20f830e72d62c79af0729",
+  "Qwen_last_run": "f65debaa-5815-5210-8fae-743a3342ac4d",
+  "Task": "86e87e00-30f9-5fed-be58-5136040b5e82",
+  "native_status": "FAILED",
+  "physical_requests": 1,
+  "input_tokens": 3685,
+  "output_tokens": 1413,
+  "decision": "execute",
+  "failure": "agent.parameters_incomplete_or_extra",
+  "actual_missing_parameter": "locators required by selected file.verify.skill.v3",
+  "Tool_executed": false,
+  "unstarted": 179,
+  "History": {
+    "path": ".tools/m3-owned-business-host-20261102/domestic4096-index-native-backup-3/result.json",
+    "sha256": "7bb79310d1508abd73fe6bf34975aea76dd471c864b89c04ae4a19b86b5e5d6e"
+  },
+  "response": {
+    "path": ".tools/m3-owned-business-host-20261102/domestic4096-index-response-1.json",
+    "sha256": "56b2feb674aa967dc8e1428d50bb33a9e0994e97f4624aedef6c23addddf8d07"
+  },
+  "known_test_costs": {
+    "path": ".tools/m3-owned-business-host-20261102/cap6lifecycle-f65debaa581552108fae743a3342ac4d-live-costs-001/result.json",
+    "sha256": "826e103e7579a53b95ba36d36cacfeb37d1667999d0738e86635a8559f95d8ff"
+  },
+  "new_unknown_calls": 0,
+  "prior_unknown_holds_preserved": true,
+  "Qwen_controller_and_owned_workers_stopped": true,
+  "no_more_Flash_prompt_tuning_calls": true,
+  "OpenAI8": {
+    "policy_and_candidate": {
+      "path": ".tools/m3-owned-business-host-20261102/openai4096-v8-primary-candidate-1/execution/result.json",
+      "sha256": "9b637671a661664c31c2eaec109372c9fc5914b2d72cce05d2af7ff122f11d6b"
+    },
+    "same_employee_restricted7": {
+      "path": ".tools/m3-owned-business-host-20261102/openai4096-v8-primary-scopes-1/execution-1/result.json",
+      "sha256": "a50ca3338062762d27f224409e4cd323b36b67145aa5396fbe3d5516ded1d032"
+    },
+    "old_future_qualification_retired_preserving_history": {
+      "path": ".tools/m3-owned-business-host-20261102/openai4096-v8-replaced-qualification-1/result.json",
+      "sha256": "e7005398b1826468173fb521a3f2772f6be82653a03f972f8692b6df32e266b8"
+    },
+    "existing_read_roles2": {
+      "path": ".tools/m3-owned-business-host-20261102/openai4096-v8-two-existing-read-associations-1/execution-1/result.json",
+      "sha256": "3c7ac8238e705ba3f6385ad56747c3c087495658169f4e88a16521859285c89d"
+    },
+    "20_source_artifacts_and_Dataset": {
+      "path": ".tools/m3-owned-business-host-20261102/openai4096-v8-assets-1/execution/result.json",
+      "sha256": "5bbd56cf6d68ba884935bd3cca10ca667188e54f95bc2ee13e111ad365e978dd"
+    },
+    "3_real_fault_archives_EOF": {
+      "path": ".tools/m3-owned-business-host-20261102/openai4096-v8-prior-1/file_primary-reconciliation.json",
+      "sha256": "128abc0833e93a710e6aa7e99ec8394170f1b878ac444f461ca45752db5a9631"
+    },
+    "60_actual_Goals_and_Suite": {
+      "path": ".tools/m3-owned-business-host-20261102/openai4096-v8-goals-suites-1/execution/result.json",
+      "sha256": "985a9a2de2eeae05213d4c91a206a330c1e15707df4ecc4ffc01d7ac50f726f4"
+    },
+    "runtime55": {
+      "path": ".tools/m3-owned-business-host-20261102/cohort-runtime-55/refresh-result.json",
+      "sha256": "6e599be3578ba07effef424fe1053fb83d97d85d0ca79eb20a3c4ca420bc83b0"
+    },
+    "control63": {
+      "path": ".tools/m3-owned-business-launcher-v21-20261105/offline-control-1.xml",
+      "sha256": "9b4ad230dd11d6eb048f8356ba813cc45694b873a672dd9b527e47e2c45874a1"
+    },
+    "credential_isolation3": {
+      "path": ".tools/m3-owned-business-launcher-v21-20261105/offline-openai-environment-1.xml",
+      "sha256": "0b208685f0354ba13725b378b0fa9a2333486772f7e14424c1fb85a2d9acf8c9"
+    },
+    "model_calls": 0,
+    "fund_changes": 0,
+    "output_limit": 4096,
+    "physical_attempts_per_Task": 2,
+    "original_CNY_budgets": [
+      500,
+      100,
+      30,
+      1
+    ]
+  },
+  "preserved_preparation_failures": [
+    "old idempotency namespace rejected409 before creation",
+    "new201 and two200 readbacks succeeded; summary KeyError; fresh actual twoGET read-only recovery, no recreate"
+  ],
+  "binding_recovery": {
+    "path": ".tools/m3-owned-business-host-20261102/openai4096-v8-prior-1/environments2/recovery-readonly-1/result.json",
+    "sha256": "f983ed14e9868c2cca8119e1b295e57a22226f0078c48146690c1b4ba513ef2b"
+  },
+  "formal_scores": 0,
+  "formal_total": 720,
+  "next": "one actual OpenAI N02, native completion and exact checked plan before remaining179"
+}

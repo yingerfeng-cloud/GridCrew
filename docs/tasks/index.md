@@ -1,6 +1,6 @@
 # GridCrew任务书索引
 
-**M3 当前在 S5，尚未验收，正式评分 0／720。** 严格Schema已在真实Qwen请求中生效：Run `71c2160d…` 首条一次请求取得3586／1079真实用量，结构通过，无超时，但模型误把已有文件引用判断为缺参，服务端以`agent.missing_input_invalid`拒绝。其余179条未启动，本次已按真实usage核算，旧未知占款保持；专用应用已关闭。已补齐现有source_index／字段映射的通用说明，51项检查通过；下一步同候选Suite3／新运行包再验证一条，成功才扩批。[最新事实](evidence/m3_qwen38_source_index_fix_20261105.json)。
+**M3 当前在 S5，尚未验收，正式评分 0／720。** Qwen最后一条已选择正确Skill，但漏必填locators，被服务端拒绝，原179条未启动；真实用量已核算，旧未知占款保留。已停止Flash付费调参；采用用户已授权的OpenAI主／Ark备策略v8，同员工候选、受限原7＋2关联、20原件、Dataset、3项真实故障归档、60份Goal及Suite已就绪，66项控制／环境检查通过，尚未启动新OpenAI请求。原4096／最多2次及500／100／30／1元保持；下一步只验证1条，成功才扩批。[本次事实](evidence/m3_qwen38_parameter_failure_openai8_prepared_20261105.json)。
 
 [准入修复](evidence/m3_total_task_availability_fix_20261105.json)的82项检查及真实Run创建已通过；原账本和原子预留不变。原13714项Python、962项PostgreSQL、27份M3 History和21项M2兼容结果保留各自来源，不代替最终S7。[真实界面入口](http://127.0.0.1:52219/account)已只读核验24名员工并截图。
 
