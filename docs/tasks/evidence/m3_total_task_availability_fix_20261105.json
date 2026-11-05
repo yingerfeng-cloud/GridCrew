@@ -1,0 +1,85 @@
+{
+  "status": "implemented_and_software_checked_real_retest_pending",
+  "source_sha256": "9d0b8daa823c32ce2b490e0edcf299107a0449f452cc8a1c4b2abf10f83619f4",
+  "prior_attempt": {
+    "planned_run": "12926510-664b-5e46-aa77-91b0b206367b",
+    "creation_HTTP_status": 503,
+    "formal_Tasks_started": 0,
+    "bootstrap_requests": 2,
+    "bootstrap_metering": "framing_unverified_original_holds_retained",
+    "controller_exit": 0,
+    "OIDC_logout_HTTP_status": 200,
+    "post_logout_me_HTTP_status": 401
+  },
+  "readonly_diagnosis": {
+    "total_limit": "500",
+    "held": "323.10304000",
+    "test_calculated_settled": "95.82619280",
+    "available": "81.07076720",
+    "old_complete_Run_forecast": "82.02240000",
+    "complete_Task_forecast": "0.45568000",
+    "round60_forecast": "27.34080000"
+  },
+  "implementation": "usage_based_total_and_daily_availability_require_one_complete_Task_quote_atomic_reservations_still_required",
+  "legacy_complete_Run_forecast": "unchanged",
+  "limits_cny": {
+    "total": 500,
+    "daily": 100,
+    "round": 30,
+    "task": 1
+  },
+  "unknown_holds_released": 0,
+  "new_funds_or_limit_changes": 0,
+  "budget_ledger_and_quote_sources": [
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget.py",
+      "sha256": "bac58151fb3b18214aa0de5dd6913d31ad8abed3d7510c625e872c6bcd578ac2",
+      "unchanged_from_previous_commit": true
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget_accounts.py",
+      "sha256": "05da406e1aa8c5c1c31c45214832d883204f94bb90ace8ce79fd3094e2fc8d22",
+      "unchanged_from_previous_commit": true
+    },
+    {
+      "path": "packages/py/domain/src/gridcrew_domain/model_budget.py",
+      "sha256": "e93abd2ce0586733f6cfbd8e6afb6e79bec6292577ffeeb25421ad72b5b878d0",
+      "unchanged_from_previous_commit": true
+    },
+    {
+      "path": "packages/py/domain/src/gridcrew_domain/model_prices.py",
+      "sha256": "f3379358ee70018f069914f183812dda302cba6d4e08ebc52b7b6c8b309120f3",
+      "unchanged_from_previous_commit": true
+    }
+  ],
+  "software_validation": {
+    "start_admission_and_capacity": 53,
+    "original_budget_and_price_tests": 29,
+    "strict_mypy_files": 2,
+    "ruff": "passed",
+    "database_migration_changes": false,
+    "paid_requests_by_software_checks": 0
+  },
+  "proofs": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6-lifecycle-admission-diagnostic-2/result.json",
+      "sha256": "112f39a54583200b05fa15fd4859800abbaddd065688bbf3acd06b4d7cc54c99"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6-total-task-admission-1.xml",
+      "sha256": "d600456a084f537c8d0d04465b51ca362ddc6a4925fee41df2260a891e62c20c"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6-original-budget-prices-1.xml",
+      "sha256": "8bef6cc32112934a0f2deccbe26e4a2307dd8bfe034569524ef1e0afe9c34545"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6-original-budget-prices-2.xml",
+      "sha256": "dc30f016dda68fd8e5b9987a5ee6842e653c415ca9ab79afce320fe0b4da6657"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-12926510-664b-5e46-aa77-91b0b206367b-cap6-lifecycle-1/registration/POST.json",
+      "sha256": "0de1d149ee564be73686a66f44d4e072ba00600799c998340662f0685ef58231"
+    }
+  ]
+}

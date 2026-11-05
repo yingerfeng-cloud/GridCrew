@@ -321,11 +321,16 @@ async def test_usage_daily_can_cover_a_complete_task_without_covering_all_three_
     [
         ({"daily_remaining": "0.43199999"}, False),
         ({"daily_remaining": "0"}, False),
-        ({"total_remaining": "77.75999999"}, False),
+        ({"total_remaining": "77.75999999"}, True),
         ({"total_remaining": "77.76"}, True),
+        ({"total_remaining": "0.43199999"}, False),
+        ({"total_remaining": "0.432"}, True),
+        ({"total_remaining": "0"}, False),
         ({"daily_limit": "1", "daily_remaining": "0.43199999"}, False),
         ({"daily_limit": "1", "daily_remaining": "0.432"}, True),
-        ({"total_limit": "100", "total_remaining": "77.75999999"}, False),
+        ({"total_limit": "100", "total_remaining": "77.75999999"}, True),
+        ({"total_limit": "100", "total_remaining": "0.43199999"}, False),
+        ({"total_limit": "100", "total_remaining": "0.432"}, True),
     ],
 )
 async def test_usage_forecasts_keep_exact_total_day_and_lower_account_limits(
@@ -340,6 +345,55 @@ async def test_usage_forecasts_keep_exact_total_day_and_lower_account_limits(
         with pytest.raises(EvaluationRunUnavailable):
             await f.require(monkeypatch)
     assert f.ledger == original  # No reservation, release, reset or allocation in admission.
+
+
+@pytest.mark.parametrize(
+    "remaining,allowed", [("81.07076720", True), ("0.45568", True), ("0.45567999", False)]
+)
+async def test_approved_4096_two_attempt_task_fits_actual_available_total(
+    remaining: str, allowed: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    f = AdmissionFixture(OPENAI, ARK)
+    f.snapshot.model_settings = f.policy.model_copy(
+        update={"max_output_tokens": 4096, "max_model_calls": 2}
+    )
+    f.ledger = funded_ledger(f, daily_remaining="72.05455920", total_remaining=remaining)
+    original = f.ledger
+    # Task .45568 / round 27.3408 / Run 82.0224 remain the same forecasts.
+    # Lower total availability can start a Task; actual sends still need funds.
+    if allowed:
+        await f.require(monkeypatch)
+    else:
+        with pytest.raises(EvaluationRunUnavailable):
+            await f.require(monkeypatch)
+    assert f.ledger == original and f.ledger.unresolved_reservations == 1
+
+
+async def test_total_unknown_hold_is_not_available_money(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = AdmissionFixture(OPENAI, ARK)
+    f.ledger = funded_ledger(f, daily_remaining="73.956968", total_remaining="0.4")
+    assert f.ledger.accounts[0].limit - f.ledger.accounts[0].settled == Decimal("0.5")
+    with pytest.raises(EvaluationRunUnavailable):
+        await f.require(monkeypatch)
+    assert f.ledger.accounts[0].held == Decimal("0.1")
+    assert f.ledger.unresolved_reservations == 1
+
+
+@pytest.mark.parametrize("remaining,allowed", [("1.29599999", False), ("1.296", True)])
+async def test_legacy_total_keeps_the_original_complete_run_forecast(
+    remaining: str, allowed: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    f = AdmissionFixture(OLD, ARK, usage=False)
+    f.ledger = funded_ledger(f, daily_remaining="73.956968", total_remaining=remaining)
+    original = f.ledger
+    if allowed:
+        await f.require(monkeypatch)
+    else:
+        with pytest.raises(EvaluationRunUnavailable):
+            await f.require(monkeypatch)
+    assert f.ledger == original and f.ledger_calls == [False]
 
 
 @pytest.mark.parametrize("kind,limit", [("task", 431999), ("round", 25919999)])

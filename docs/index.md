@@ -10,6 +10,8 @@
 
 当前详细状态以[验收推进状态](tasks/GridCrew_M3_验收推进状态_20261104.md)与[容量采用及接续记录](tasks/GridCrew_M3_4096容量采用与真实验收接续记录_20261105.md)为准；[真实界面入口](http://127.0.0.1:52219/account)。
 
+新窗口在正式 Task 前被额外整批资金预测拒绝（81.07 可用／82.02 预测）。已按 ADR-014 对齐逐 Task 启动可用检查，原硬额度、原子预留与占款不变；82 项相关检查通过，真实复验待新来源绑定。[修复核验](tasks/evidence/m3_total_task_availability_fix_20261105.json)。
+
 ## 工作基线
 
 1. [AGENTS.md](../AGENTS.md)、[任务索引](tasks/index.md)。

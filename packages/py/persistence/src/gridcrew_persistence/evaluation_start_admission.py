@@ -167,9 +167,11 @@ async def _require(
         used = account.recomputed_held + account.recomputed_settled if account else Decimal(0)
         with localcontext() as precision:
             precision.prec = 64
-            # ADR-014 admits work within the daily cap, not a whole Run guaranteed today.
-            # Each actual request still needs the ordinary atomic Gateway reservation.
-            required = task if usage_based and kind == "daily" else run_amount
+            # ADR-014 admits complete Tasks against remaining total/day funds.
+            # A forecast is not a whole-Run guarantee or an actual reservation.
+            # Every physical request still needs the original atomic ledger check;
+            # unresolved holds are already included in ``used`` above.
+            required = task if usage_based else run_amount
             if required > limit - used:
                 raise InvalidMutation("Shared funds cannot cover the required evaluation forecast")
 
