@@ -510,6 +510,7 @@ def encode_native_output(
         "gridcrew.model.trusted-governance.v12",
         "gridcrew.model.trusted-governance.v13",
         "gridcrew.model.trusted-governance.v14",
+        "gridcrew.model.trusted-governance.v15",
     }
     compact_metadata = isinstance(governance, dict) and governance.get("profile") in {
         "gridcrew.model.trusted-governance.v9",
@@ -518,6 +519,7 @@ def encode_native_output(
         "gridcrew.model.trusted-governance.v12",
         "gridcrew.model.trusted-governance.v13",
         "gridcrew.model.trusted-governance.v14",
+        "gridcrew.model.trusted-governance.v15",
     }
     ark_strict = (
         target.target_key == "ark.cn.lite.260915"
@@ -529,6 +531,7 @@ def encode_native_output(
             "gridcrew.model.trusted-governance.v12",
             "gridcrew.model.trusted-governance.v13",
             "gridcrew.model.trusted-governance.v14",
+            "gridcrew.model.trusted-governance.v15",
         }
     )
     bailian_strict = (
@@ -538,18 +541,22 @@ def encode_native_output(
         in {
             "gridcrew.model.trusted-governance.v13",
             "gridcrew.model.trusted-governance.v14",
+            "gridcrew.model.trusted-governance.v15",
         }
     )
     # Validate the exact compiled output and request identity for either route.
     native = response_format(request, clean)
     if catalog_constraints:
-        from gridcrew_model_gateway.native_catalog import constrain_catalog
+        from gridcrew_model_gateway.native_catalog import constrain_catalog, constrain_source_inputs
 
         try:
             project_context(clean)
-            native["json_schema"]["schema"] = factor_native(
-                constrain_catalog(native["json_schema"]["schema"], clean)
-            )
+            schema = constrain_catalog(native["json_schema"]["schema"], clean)
+            if isinstance(governance, dict) and governance.get("profile") == (
+                "gridcrew.model.trusted-governance.v15"
+            ):
+                schema = constrain_source_inputs(schema, request, messages)
+            native["json_schema"]["schema"] = factor_native(schema)
         except (KeyError, TypeError, IndexError):
             raise ValueError("native_catalog_context_invalid") from None
     output = copy.deepcopy(messages)

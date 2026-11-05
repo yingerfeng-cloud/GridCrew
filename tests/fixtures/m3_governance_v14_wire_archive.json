@@ -1,0 +1,595 @@
+{
+  "schema_version": 1,
+  "captured_before_change": "07b44dd052d7451fe2cd3c34bb7f67a6b22fa70a3e3700196962b69711dcff3d",
+  "source_commit": "58086cf",
+  "vectors": [
+    {
+      "profile": "gridcrew.model.trusted-governance.v1",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "f840fd54df75c360984f7d9bc105a035aa1c2ee6f92370388d456d2159b9ef03",
+      "wire_sha256": "fbd933f16acf52bf7cff4f2cb44cc42567b5b04d3f10487dbc6dad49aa1dc928"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v1",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "f840fd54df75c360984f7d9bc105a035aa1c2ee6f92370388d456d2159b9ef03",
+      "wire_sha256": "57b79af201f9ee4fc93e3ca2a8d7ea6c5c96beb4239ff5d50c49b37c59b6824d"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v1",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "f840fd54df75c360984f7d9bc105a035aa1c2ee6f92370388d456d2159b9ef03",
+      "wire_sha256": "75563ed891113cb69a721124d3db3d4cbb774e1df0e513424f84e517891082f2"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v1",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "38ded221da5e3a4c860923f7b34f7c27d45138c9b216716070e220441c90842f",
+      "wire_sha256": "6e3f45ed0689b923d517fad7d034f7ae5e04d3d759c046d7525e30239b3b3f31"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v1",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "38ded221da5e3a4c860923f7b34f7c27d45138c9b216716070e220441c90842f",
+      "wire_sha256": "6b40778c6549ed3f5fbf2b19fca2afbb960bbccc00c7ec1374efff552e097fea"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v1",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "38ded221da5e3a4c860923f7b34f7c27d45138c9b216716070e220441c90842f",
+      "wire_sha256": "c8122ca0cd71b582c73fcf04b6496e095d784dfb2d8931739a4cb2e33af81279"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v2",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "7ff2800bf704f680d9fc96055856773114b7365dab4bb3aea96ddedac67c7dec",
+      "wire_sha256": "8fabed8021cb74c470bad75765cec2c588366ce1ccc9d8e1bcfbac719c2b87ce"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v2",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "7ff2800bf704f680d9fc96055856773114b7365dab4bb3aea96ddedac67c7dec",
+      "wire_sha256": "70db1148d1038d272b465fdcd00ab2567a684d4f5edc799892d1f84946c60e39"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v2",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "7ff2800bf704f680d9fc96055856773114b7365dab4bb3aea96ddedac67c7dec",
+      "wire_sha256": "d3983e3486fb2d38e1fcf48e5bbb87c3c3fecb03db57b64eefeecf58c6f11c2b"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v2",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "fc8cefcdeb9db110aa14d9de40a4d50c3109d6147c497fb1f9576886255980f3",
+      "wire_sha256": "4b19387626ed4d1ecbca651a19fa1b4901cc98707e5148ee91d07e1c3c1a61ab"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v2",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "fc8cefcdeb9db110aa14d9de40a4d50c3109d6147c497fb1f9576886255980f3",
+      "wire_sha256": "44e6109afbaffa5f37294cc77c05d738b05549c88f37e4fa2b151bd29545d394"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v2",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "fc8cefcdeb9db110aa14d9de40a4d50c3109d6147c497fb1f9576886255980f3",
+      "wire_sha256": "49f9abe4557d5a0ab2029e5d5147bad7989fa25cfd072e54aa223da2998f4200"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v3",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "6e56556a3f3ffa502bf179e5b8048ba7b8f727cd004851c0b03f09b589ae6e37",
+      "wire_sha256": "29edde860f2caf89d6c8dfb9742d9711be4407a924ee45f78771d8402e4a618d"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v3",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "6e56556a3f3ffa502bf179e5b8048ba7b8f727cd004851c0b03f09b589ae6e37",
+      "wire_sha256": "0d1bb4fa791bd259f178132b43bd053ed2b96938620537e6a5d14586928fd1cf"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v3",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "6e56556a3f3ffa502bf179e5b8048ba7b8f727cd004851c0b03f09b589ae6e37",
+      "wire_sha256": "f96b5586bcd91b2e388aab863c3c69c65e2d96801cb132c0e60c2880b5e6fbbf"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v3",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "5ed5d5a31a898d139e79797f689ac3af6d77159df0ccd19e50083ea512f68766",
+      "wire_sha256": "79ddceb36a8ccb02b176d6aa760d3a3a281d06e12d75ff7be876e85f409f4d86"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v3",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "5ed5d5a31a898d139e79797f689ac3af6d77159df0ccd19e50083ea512f68766",
+      "wire_sha256": "2e97b6977407ab4d20b1a0d55d7c9b34a5ffd228f5dab0eebe26bae477e96ae6"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v3",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "5ed5d5a31a898d139e79797f689ac3af6d77159df0ccd19e50083ea512f68766",
+      "wire_sha256": "86ce7f9ca10a82505bb7a403fef260e0b73f4733631791106ea6f1a8f10d2c87"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v4",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "5692b79c4866f8ffbfda5d77424f3512efd037f81bd0be000ed8fc45b6a3fea7",
+      "wire_sha256": "7b5f9ba6476f7fb8c498c22db33ee9c5b35fc01bbc3630c3d8942f5fbf22d1c0"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v4",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "5692b79c4866f8ffbfda5d77424f3512efd037f81bd0be000ed8fc45b6a3fea7",
+      "wire_sha256": "e32272a05bc6227681711e8204389dbd517078b8cf7ad512d7ceae3a713ebe63"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v4",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "5692b79c4866f8ffbfda5d77424f3512efd037f81bd0be000ed8fc45b6a3fea7",
+      "wire_sha256": "4d018d08900cca506e430b75bfc7aecfb65889ff021b0b27d6b43a3780b72bf2"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v4",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "f2ca9ec020d1c1a59100ce18493185b8b438f4eec1e9535d900becf436d3a6e1",
+      "wire_sha256": "e330f00114c9dd492ebf3a694ac1bd0f2117771dfcc50ba07defa8ccd60cc6f0"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v4",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "f2ca9ec020d1c1a59100ce18493185b8b438f4eec1e9535d900becf436d3a6e1",
+      "wire_sha256": "1e45eeee7c3a311083bfcd653e0974ef7ec9f9f7a82d524db433f1ca10274b0d"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v4",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "f2ca9ec020d1c1a59100ce18493185b8b438f4eec1e9535d900becf436d3a6e1",
+      "wire_sha256": "f5fb7213c27ee4cffd05e70d923acfa6b535b606ae6375e36722b8333309997c"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v5",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "3ee96d8c81a5a796dd1df5f98784e9a6f4397c2dcc74e728cad2f16a70cdbd42",
+      "wire_sha256": "11460c5e2c8b8490649a1545d821b51a38a106371322907d2b186097b15207b8"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v5",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "3ee96d8c81a5a796dd1df5f98784e9a6f4397c2dcc74e728cad2f16a70cdbd42",
+      "wire_sha256": "526d244b97639687f4b1065a9c73325aa6dfe68c6b79d8751b3c615334b51511"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v5",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "3ee96d8c81a5a796dd1df5f98784e9a6f4397c2dcc74e728cad2f16a70cdbd42",
+      "wire_sha256": "1c0b49ec6987dab6cf194e1072b374068cdd6e34d52d775d8599bf830cfeb522"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v5",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "37558a26a49e8b5c224a257fc594fe997437293d4b9a3374338a3f0286ea4bbd",
+      "wire_sha256": "9ff9e9664d974f84e4c13e2dc46338d36f65ffd1670e4f40e613bff62a9048b9"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v5",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "37558a26a49e8b5c224a257fc594fe997437293d4b9a3374338a3f0286ea4bbd",
+      "wire_sha256": "b5f52d1626a8f87e0dc87834a5ade5026ccc92a8ce91b6085ed81f85a2c4bbd0"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v5",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "37558a26a49e8b5c224a257fc594fe997437293d4b9a3374338a3f0286ea4bbd",
+      "wire_sha256": "3291fa84fed913f38cc8d714d7a0f946c17339d253078437c7971c5c6ca99035"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v6",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "19d69c56092d68040a4ad19a8918d3ff61dc481e3e0bf38da4ec66eacd371c51",
+      "wire_sha256": "ba7dc05d0b8325dfe601ef7957f2bd105ac495f270f718d2bb11a2b28d2d9139"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v6",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "19d69c56092d68040a4ad19a8918d3ff61dc481e3e0bf38da4ec66eacd371c51",
+      "wire_sha256": "bb75ab50b2201e50080081ffa314948a61a1f2fe058ad2cc860beb7ad589fff5"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v6",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "19d69c56092d68040a4ad19a8918d3ff61dc481e3e0bf38da4ec66eacd371c51",
+      "wire_sha256": "7468edb8b5516aa020df856deedfbc4aac442f5eb0b3621424de1e996059af95"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v6",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "778fa852de9d06744289518c6627e7e79d89740145d793556af28a9b3db7288a",
+      "wire_sha256": "cd764dc51288dd25e32012c571f2804aed2140afa3dc7ff9f30dc62e56187bfe"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v6",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "778fa852de9d06744289518c6627e7e79d89740145d793556af28a9b3db7288a",
+      "wire_sha256": "d863f547519018d00686d38482d748fda895b8c1c797f2021bbb5f873297f23e"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v6",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "778fa852de9d06744289518c6627e7e79d89740145d793556af28a9b3db7288a",
+      "wire_sha256": "66af740cc2cc0dda0975e3331237c70391c519828d65f8c074c09cdfc5a35201"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v7",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "4faf1fde93b178089335369a96e33919b22f409448caa1c8da141070f2f5c5a0",
+      "wire_sha256": "f8c6deb20d1364ea0f7761662deec42d1df5eaade5f6a37b55794401a52d7614"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v7",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "4faf1fde93b178089335369a96e33919b22f409448caa1c8da141070f2f5c5a0",
+      "wire_sha256": "33dd41fe6320494b92cf5a7799aea5f8c3309a148bc51c0c5f2bdd32841b7e32"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v7",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "4faf1fde93b178089335369a96e33919b22f409448caa1c8da141070f2f5c5a0",
+      "wire_sha256": "8db98810c0eb73a3147f0eaeef7f1234d2226a81a787e2d4b4a45510d13df938"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v7",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "97f6bb695fbb5e92840a8362d155d4e2eb1ecea9a4c0e7b8780743ae9f84250c",
+      "wire_sha256": "453b45bfab826595a47e031485a0e93363be3fd7590ae1facf2ef8f110790d5a"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v7",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "97f6bb695fbb5e92840a8362d155d4e2eb1ecea9a4c0e7b8780743ae9f84250c",
+      "wire_sha256": "076274105e4bb1dfda1bdf490a69b444c07b9e6fd5c51ff23a06d451aa3c3f04"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v7",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "97f6bb695fbb5e92840a8362d155d4e2eb1ecea9a4c0e7b8780743ae9f84250c",
+      "wire_sha256": "4c607485e25866da2cfae0296115c4c973ef1bccb0fb958832515ca9ae124d5b"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v8",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "f8b6a6550b85c533864b56f4cfa0d74530c93933cdfbc3dcef515f6c6a1d1902",
+      "wire_sha256": "a334127bcd527f3f9cd3211d188b9a824f025a0f41c2f11915c288fdc3502c46"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v8",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "f8b6a6550b85c533864b56f4cfa0d74530c93933cdfbc3dcef515f6c6a1d1902",
+      "wire_sha256": "2794fb7b4722ae1f0b9368cf54811be7a3bcbe817d84fd31a9088f8cc74897b8"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v8",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "f8b6a6550b85c533864b56f4cfa0d74530c93933cdfbc3dcef515f6c6a1d1902",
+      "wire_sha256": "2773483e75bbd0f82d4924511cbb6a9d4d8c034590a3c80e89b776da0ce78ef2"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v8",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "a9643ade89d54871583f3ffa6208e484ff48b0f943716b5224338f12b26cc24f",
+      "wire_sha256": "39708b8178b5f9774050248164d8108fbb1761e725b3df9979481535d0b27c7d"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v8",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "a9643ade89d54871583f3ffa6208e484ff48b0f943716b5224338f12b26cc24f",
+      "wire_sha256": "cc95088f4cd9c4cfeac7666d606601801a075c63248fe5fe85fd5c82be19aa7d"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v8",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "a9643ade89d54871583f3ffa6208e484ff48b0f943716b5224338f12b26cc24f",
+      "wire_sha256": "2103ca6f095881273fa25bb0246abc198cc8439e1e943f079544f1cd13f39e5a"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v9",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "4c5ed7917de8bae4efc411bcae92a71a9cf8ee2600451baa0241668afd889e3a",
+      "wire_sha256": "d9f78ff73ac0815c7e0db1ba0403d3cf2a880bf50c5057efcf075eb01553c983"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v9",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "4c5ed7917de8bae4efc411bcae92a71a9cf8ee2600451baa0241668afd889e3a",
+      "wire_sha256": "4e3063d8b42b1083127a3e1f58916047f3364da4964b5a02900439cd0b94fa61"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v9",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "4c5ed7917de8bae4efc411bcae92a71a9cf8ee2600451baa0241668afd889e3a",
+      "wire_sha256": "2d9eae06243d8372f3c9cccbfb6f17122d5da756acf3b64a3d3438490164e0c4"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v9",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "fc03a95737ca82f225c7525eef6bc5398809d04a960e19f78c05cfdb26b7544a",
+      "wire_sha256": "f95b13967107b972cadf07d42266735d432f773de0157263bd3e8344cfe31f7c"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v9",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "fc03a95737ca82f225c7525eef6bc5398809d04a960e19f78c05cfdb26b7544a",
+      "wire_sha256": "3cc1fcfd3f8fd4469b412918139bdf73f876fad46ee8ef7c965908d8bd4770b4"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v9",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "fc03a95737ca82f225c7525eef6bc5398809d04a960e19f78c05cfdb26b7544a",
+      "wire_sha256": "bf9f70086f2563d9914b3c25e6c15719a9389c7539bb03beef7f6b318fd485f0"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v10",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "0bb00e001cc19b6acac238be992e88ec8cc683d17477381714b6994603322391",
+      "wire_sha256": "04ef62983280de649a2ffc14c5537d9676444426e423616c731c0383f2bd06aa"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v10",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "0bb00e001cc19b6acac238be992e88ec8cc683d17477381714b6994603322391",
+      "wire_sha256": "ca3a01215792b436cd5c22a05aca5447808fb3ad687fc19da6b0cc120c293eef"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v10",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "0bb00e001cc19b6acac238be992e88ec8cc683d17477381714b6994603322391",
+      "wire_sha256": "a7732c2b033038ed94fab37582e09a944c0b59d8b4f21c9c2a9346feb5842899"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v10",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "b368965cf4e9bdf2a4ffcd233b916e36d1c5a1f1c7989508582a9e7c82d0c55b",
+      "wire_sha256": "2ca5edcde8cf1a9e9e71f030ed78cd7925f8a6236db5eae9a8ac18710e622b44"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v10",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "b368965cf4e9bdf2a4ffcd233b916e36d1c5a1f1c7989508582a9e7c82d0c55b",
+      "wire_sha256": "d565017aa332d14d9c2229149c2c3645ff83c5dae2e8fc3225ecb9f4c9e9ab17"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v10",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "b368965cf4e9bdf2a4ffcd233b916e36d1c5a1f1c7989508582a9e7c82d0c55b",
+      "wire_sha256": "5a22ad18d5c1021df60713906cfb7440e3cffcbf47524c29ccbbd7b50e4d2138"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v11",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "ba2367ad82c5a3c806098f5b6abc5e9e9cd35571d41c3326cd4e5825fbc092aa",
+      "wire_sha256": "7337d334e7ff2af777666265751aaedf74189a08df5c4ffeb668c52085fd3a91"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v11",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "ba2367ad82c5a3c806098f5b6abc5e9e9cd35571d41c3326cd4e5825fbc092aa",
+      "wire_sha256": "39e112161e8196c920c13d1870f90af554454bd0ecf6b52abee7c954714bc027"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v11",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "ba2367ad82c5a3c806098f5b6abc5e9e9cd35571d41c3326cd4e5825fbc092aa",
+      "wire_sha256": "88f74d7640f785a0684c0f79fe9df04ed691d18c49e3b5bbd774e530f8e19a75"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v11",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "005481e4b949aece43562359176104b33d984342a95e341fc37336054047a2ac",
+      "wire_sha256": "cceeb8277c32c55b75cfb679f4ba8d448d7c38da5f31c1c34824bc9d8c5ec3e7"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v11",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "005481e4b949aece43562359176104b33d984342a95e341fc37336054047a2ac",
+      "wire_sha256": "9434d2a8f66d7d602e1d85b07fb20cd064728868ff667308b9320afefee140e6"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v11",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "005481e4b949aece43562359176104b33d984342a95e341fc37336054047a2ac",
+      "wire_sha256": "0a96d6431ab0588a47659e8fd00a3df3d7a5aa06d98dc4b90870fa2341fb6e88"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v12",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "1368bfce48b81de28b27555c057b9fa0cfc6dce49564dfe9abcf4f829e3e4cb7",
+      "wire_sha256": "610a3e2d40b564d3b819141b58f7d2f59120dd350704a93165ccab9f621bc88c"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v12",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "1368bfce48b81de28b27555c057b9fa0cfc6dce49564dfe9abcf4f829e3e4cb7",
+      "wire_sha256": "383a6e43dd12766aac6f9d00a17d00cad25a2787d458f51efd42d5b4017e6500"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v12",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "1368bfce48b81de28b27555c057b9fa0cfc6dce49564dfe9abcf4f829e3e4cb7",
+      "wire_sha256": "93f695599104a786010296818f81c0dea37b7bed16a20ad991da5e07cb8388df"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v12",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "aeea9c6c163be9cee1b4fe8c7976828e4d0ce70f6ddd749a7e0831306ba23bee",
+      "wire_sha256": "6db542dcf6eaad14d7f9a3b2c3520e9cac608113e7344bb8968893a339020044"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v12",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "aeea9c6c163be9cee1b4fe8c7976828e4d0ce70f6ddd749a7e0831306ba23bee",
+      "wire_sha256": "ca17e2909d9b95beec665ea4ac472531479b226b229bb5a893c715bdf6b5bd57"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v12",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "aeea9c6c163be9cee1b4fe8c7976828e4d0ce70f6ddd749a7e0831306ba23bee",
+      "wire_sha256": "0cc639c3ff5bc99bb00a0646bb1ad60572865319a2f7c59d818494e3cf2a7149"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v13",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "886ba11fa783d2ffa649773d3ab5852d1f3d78573946a0ebd592c9cf83677fe2",
+      "wire_sha256": "34d6241ec5162e966ab86116c2032df1b4be6a11a865a17cf5d15baf85dabc41"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v13",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "886ba11fa783d2ffa649773d3ab5852d1f3d78573946a0ebd592c9cf83677fe2",
+      "wire_sha256": "9eea21650e4234b2a45e6a512898b52cd05d42d95f7ed5d45985ff206c3e72fd"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v13",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "886ba11fa783d2ffa649773d3ab5852d1f3d78573946a0ebd592c9cf83677fe2",
+      "wire_sha256": "5e7abcae4e8135e9b80c1882a6b80e3b2f5406547b9fd5a7393fd75794ad4cf8"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v13",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "1b96e0b1000ec81089c641cc792d4522d8f5a5d9ef4f53d96f0b6d52a7ea7261",
+      "wire_sha256": "27a96b9b707b87d19f0000b5e6b27c0198f85547d29fdda0c23a9d1273275e99"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v13",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "1b96e0b1000ec81089c641cc792d4522d8f5a5d9ef4f53d96f0b6d52a7ea7261",
+      "wire_sha256": "690247ef637e96e3cad6ce738908872916c436c7eac54f16aa0df89e7b69cfce"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v13",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "1b96e0b1000ec81089c641cc792d4522d8f5a5d9ef4f53d96f0b6d52a7ea7261",
+      "wire_sha256": "48fbb6d59229725b614ef013e8d911dbb122a4938f2d1c19bd6350b4e85e58dd"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v14",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "58ea5da851a0807b1e88ba06084d9b0a56dff1f1ec745ceaba606e8bd0537ad9",
+      "wire_sha256": "428592539209b804b9846f475561c0ac2c2880bd795b3b917dc3628f5905e7ca"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v14",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "58ea5da851a0807b1e88ba06084d9b0a56dff1f1ec745ceaba606e8bd0537ad9",
+      "wire_sha256": "c00600e8cde0e777ccbb1119cea13a1f38875067a67af1c42df3b9c7c1b32ce3"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v14",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "58ea5da851a0807b1e88ba06084d9b0a56dff1f1ec745ceaba606e8bd0537ad9",
+      "wire_sha256": "eeac9114f22b026fe324b6853783d590589203fc172a246fbc549f674109e326"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v14",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "2c408f8b3ae8a305d5f5598219bc464d5f2e314dbf882ffa2bf6354e9173b244",
+      "wire_sha256": "a1d2f7c1e01c23e3707c4221416001f885e832b961dcab31362b5c0f9f85ae0b"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v14",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "2c408f8b3ae8a305d5f5598219bc464d5f2e314dbf882ffa2bf6354e9173b244",
+      "wire_sha256": "0c1d71ab1fedd5926d0efde0faad33cb893647be664fa84226cbaa8f7a871539"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v14",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "2c408f8b3ae8a305d5f5598219bc464d5f2e314dbf882ffa2bf6354e9173b244",
+      "wire_sha256": "1cb3cec0a88a788591d02dd1e3943d16216310db7b52a38c346ba4401133d993"
+    }
+  ]
+}
