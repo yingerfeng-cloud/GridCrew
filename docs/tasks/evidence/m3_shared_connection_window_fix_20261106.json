@@ -1,0 +1,91 @@
+{
+  "date": "2026-11-06",
+  "milestone": "M3",
+  "stage": "S5",
+  "accepted": false,
+  "formal_case_runs_scored": 0,
+  "formal_case_runs_required": 720,
+  "latest_run_id": "fd05a28f-ad86-5a95-9b34-17062c68a691",
+  "native_histories_preserved": 21,
+  "native_status_counts": {
+    "FAILED": 15,
+    "COMPLETED": 5,
+    "CANCELED": 1
+  },
+  "unstarted": 159,
+  "first_N02": "native COMPLETED and original checked execute plan verified before releasing the remaining 179",
+  "stop": {
+    "reason": "model.timeout",
+    "timeout_kind": "connect",
+    "available_exchange_seconds": 52.009486,
+    "independent_connect_cap_seconds": 15,
+    "observed_elapsed_seconds": 15.005840625148267,
+    "response_or_usage_received": false,
+    "unknown_call_retained_and_not_resent": true,
+    "evidence": {
+      "path": ".tools/m3-owned-business-host-20261102/openai8-read-fix-run2-unknown-spans-1.json",
+      "sha256": "7706344849b38efb19c377bfbbc7b351a7721534d5989c86f315cb8f87fb5b6c"
+    }
+  },
+  "implementation": {
+    "change": "Connection setup and response share the original overall exchange deadline; remove the separate 15-second connect cap.",
+    "overall_exchange_limit_seconds": 60,
+    "native_activity_limit_seconds": 90,
+    "additional_retries": 0,
+    "budget_and_unknown_rules_changed": false,
+    "real_provider_retest_after_this_change": false
+  },
+  "software_validation": {
+    "connect-shared-window-gateway-regression-3.xml": {
+      "passed": 273,
+      "report": {
+        "path": ".tools/m3-owned-business-host-20261102/connect-shared-window-gateway-regression-3.xml",
+        "sha256": "b37cf95b748975cfb90fb5ee072d13befdfccb23b49ff5e1959da2901783b12a"
+      }
+    },
+    "current-freeze-and-factory-regression-1.xml": {
+      "passed": 69,
+      "report": {
+        "path": ".tools/m3-owned-business-host-20261102/current-freeze-and-factory-regression-1.xml",
+        "sha256": "c546059bace36df1071aa7977ed49305fbe25f35e3792574911748e720ebedde"
+      }
+    }
+  },
+  "additional_validation": {
+    "strict_mypy": "6 files passed",
+    "ruff_and_format": "8 files passed",
+    "frozen_design": "20 original sources passed; exact original taskbook restored; no new verifier exceptions"
+  },
+  "postgresql": {
+    "passed": 962,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "source_commit": "75346bd",
+    "source_sha256": "9398c6f00420dfb97dc656d7b161722cfc8f1927cd406d0c25e5f9dac451085a",
+    "isolated_resources_cleaned": true,
+    "existing_resources_unchanged": true,
+    "report": {
+      "path": ".tools/m3-owned-business-host-20261102/database-send-read-9398-1/execution/result.json",
+      "sha256": "508ea60d64afcda60f88a6222b019c96eac320e4a683c0c20241b78524f8d68e"
+    }
+  },
+  "incomplete_full_software_runs": {
+    "old_factory_default_assertion": "expected v11, actual approved v14; corrected in the current test",
+    "later_stop": "taskbook progress heading differed from frozen design; exact original restored",
+    "prior_failures_retained": true,
+    "full_current_S7_passed": false
+  },
+  "runtime_state": {
+    "owned_model_workers": "off",
+    "local_API": "off",
+    "original_foundation_services": "preserved",
+    "frontend_port": 52219
+  },
+  "remaining": [
+    "complete and formally score original 720 case-runs",
+    "browser assembly/publication/formal Task flow",
+    "remaining S6 and final S7; S8 separately authorized"
+  ],
+  "execution_priority": "Only existing caps and required usage records; do not add billing reconciliation or full input-metering prerequisites."
+}

@@ -146,7 +146,7 @@ _ENUMS = {
 }
 _MODEL_TIMEOUT_SECONDS = {
     "gridcrew.model.timeout.window_seconds": 60,
-    "gridcrew.model.timeout.connect_cap_seconds": 15,
+    "gridcrew.model.timeout.connect_cap_seconds": 60,
     "gridcrew.model.timeout.elapsed_seconds": 1e12,
 }
 _COUNTS = frozenset(

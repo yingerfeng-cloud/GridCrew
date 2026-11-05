@@ -72,7 +72,7 @@ async def test_request_timeout_subtypes_keep_the_same_unknown_result_and_only_sa
     actual_kind, phase, window, connect, elapsed = observations[0]
     assert (actual_kind, phase) == (kind, "request")
     assert extensions[0] == {"connect": connect, "read": window, "write": window, "pool": window}
-    assert 0 < window <= 60 and connect == min(15.0, window)
+    assert 0 < window <= 60 and connect == window
     assert elapsed >= 0 and math.isfinite(elapsed)
     assert all(type(value) is float for value in (window, connect, elapsed))
     assert all(type(value) in {str, float} for value in observations[0])

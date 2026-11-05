@@ -40,7 +40,7 @@ async def test_v2_admission_after_real_failure_elapsed_time_keeps_http_and_archi
         calls += 1
         timeout = request.extensions["timeout"]
         assert 50 < timeout["read"] <= 80 - elapsed
-        assert timeout["connect"] == min(15, timeout["read"])
+        assert timeout["connect"] == timeout["read"]
         return httpx.Response(200, stream=ResponseStream())
 
     captured = await HttpModelTransport(transport=httpx.MockTransport(handle)).exchange(
@@ -103,7 +103,7 @@ async def test_http_timeout_uses_native_deadline_and_keeps_archive_time() -> Non
         calls += 1
         timeout = request.extensions["timeout"]
         assert 5 < timeout["read"] <= 10
-        assert timeout["connect"] == min(15, timeout["read"])
+        assert timeout["connect"] == timeout["read"]
         return httpx.Response(200, stream=ResponseStream())
 
     result = await HttpModelTransport(transport=httpx.MockTransport(handle)).exchange(
@@ -147,7 +147,7 @@ async def test_recorded_55_second_window_allows_bounded_connection_setup_without
         nonlocal calls
         calls += 1
         timeout = request.extensions["timeout"]
-        assert timeout["connect"] == 15
+        assert timeout["connect"] == timeout["read"]
         assert 54 < timeout["read"] <= 55.806329
         raise httpx.ConnectTimeout("synthetic connect timeout remains uncertain")
 
