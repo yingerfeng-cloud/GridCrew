@@ -1,0 +1,63 @@
+{
+  "status": "source_visibility_software_verified_real_retest_pending",
+  "stage": "S5",
+  "formal_scores": 0,
+  "required_scores": 720,
+  "source_fingerprint": "b648f79a4047050da2d8ae81a452989a96e27c9f89253409a0e184b85054a432",
+  "real_failure_before_fix": {
+    "run_id": "ef2b286f-7004-5fad-bf57-feadeb16bb61",
+    "source_commit": "e290f4f",
+    "Task_id": "a387b008-14cc-545a-93a1-211287697345",
+    "case_id": "file_verify-N02",
+    "native_status": "FAILED",
+    "started_Tasks": 1,
+    "unstarted_Tasks": 179,
+    "actual_responses": 1,
+    "input_tokens": 6504,
+    "output_tokens": 3498,
+    "rejection": "agent.argument_sources_conflict",
+    "defect": "The generated proposal duplicated literal parameters with source_field references to hidden Goal JSON. The old generation schema incorrectly advertised that Goal as readable JSON source.",
+    "history": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/ark9-disposition-run7-partial-native-backup-1/result.json",
+    "metadata": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/ark9-disposition-run7-model-metadata-1.json",
+    "controller_exit_code": 0,
+    "models_and_owned_workers_stopped": true,
+    "API_and_frontend_restored": 200,
+    "observer_error": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/run7-observer-event-selection-error-1.json",
+    "observer_error_effect": "extra wait only; no additional Task or retry"
+  },
+  "fix": {
+    "profile": "gridcrew.model.trusted-governance.v18",
+    "JSON_input_and_citation_sources": "Only explicit source headers with exported content and application/json, never hidden request/Goal references.",
+    "metadata_only_proposals": "Omit optional claims/evidence_references from generation schema when no source content is exported; original domain defaults are empty. Retain step_output parameter bindings for actual multi-step plans.",
+    "text_citations": "Restrict to explicit exported source headers.",
+    "schema_size": "Remove only unreachable definitions. All reachable constraints and normal execution/approval fields remain.",
+    "authority_and_runtime_evidence": "Original response bytes, server validators and original Domain contract unchanged. Final real Skill/Tool receipts, Artifact/Evidence and factual checks remain mandatory; no response repair/canonicalization is added.",
+    "legacy_compatibility": "v1-v17; 102 archived initial/repair provider wire vectors"
+  },
+  "checks": {
+    "related_tests_passed": 637,
+    "related_junit": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/source-visibility-related-1.xml",
+    "post_type_annotation_fix_tests": 17,
+    "post_type_annotation_fix_junit": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/source-visibility-after-type-fix-1.xml",
+    "strict_mypy_files": 8,
+    "strict_mypy": "passed",
+    "ruff": "passed",
+    "earlier_mypy": "two test-only typing errors corrected (work-list annotation and separate empty tuple assertions); runtime code unchanged after passing related tests",
+    "actual_input_and_independent_schema_validation": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/source-visibility-actual-schema-check-1/result.json",
+    "independent_validator": "already installed, locked ajv 6.15.0; no dependency installation",
+    "original_provider_proposal_valid_under_new_schema": false,
+    "proposal_without_claims_still_invalid": true,
+    "literal_offline_vector_valid": true,
+    "literal_vector_is_real_response_or_Task_proof": false,
+    "new_actual_input_projection_estimates": [
+      7015,
+      7237
+    ],
+    "projection_is_admission_or_execution_proof": false,
+    "S0_frozen_sources": 20,
+    "S0_status": "passed"
+  },
+  "new_model_calls_during_this_source_visibility_fix": 0,
+  "limits": "Original 4096 output / 2 attempts / Activity90 and archive reserve / 500-100-30-1 CNY limits unchanged.",
+  "next": "Freeze the tested fix, reuse same candidate, Dataset, 60 Goals, existing priors and permissions; append matching Suite and verify one real N02 before remaining 179. Complete original720, browser publication/formal Task and S6/S7; S8 separate."
+}

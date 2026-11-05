@@ -88,6 +88,14 @@ TRUSTED_GOVERNANCE_PROFILE_V14 = "gridcrew.model.trusted-governance.v14"
 TRUSTED_GOVERNANCE_PROFILE_V15 = "gridcrew.model.trusted-governance.v15"
 TRUSTED_GOVERNANCE_PROFILE_V16 = "gridcrew.model.trusted-governance.v16"
 TRUSTED_GOVERNANCE_PROFILE_V17 = "gridcrew.model.trusted-governance.v17"
+TRUSTED_GOVERNANCE_PROFILE_V18 = "gridcrew.model.trusted-governance.v18"
+METADATA_BINDING_GUIDANCE = (
+    " Sources marked raw_content_exported=false expose metadata only. Supply that metadata"
+    " as literals. input_references stays [] unless consuming an earlier plan step's output;"
+    " omit that parameter from arguments_json. The request/Goal artifact is not inspected"
+    " source content. Content citations require exported content; real Skill/Tool results"
+    " provide verified facts."
+)
 DISPOSITION_GUIDANCE = (
     "Only disposition=execute sets semantics.logical_skill_key to a non-null key."
     " For request_approval/request_input/handoff/refuse it MUST be null, even with"
@@ -154,6 +162,7 @@ type TrustedGovernanceProfile = Literal[
     "gridcrew.model.trusted-governance.v15",
     "gridcrew.model.trusted-governance.v16",
     "gridcrew.model.trusted-governance.v17",
+    "gridcrew.model.trusted-governance.v18",
 ]
 
 
@@ -206,6 +215,15 @@ def trusted_governance_context(
         or not isinstance(snapshot.definition, AutonomyPolicyDefinition)
     ):
         raise InvalidMutation("Model governance differs from the exact autonomy policy pin")
+    if profile == TRUSTED_GOVERNANCE_PROFILE_V18:
+        previous = trusted_governance_context(
+            release, policy, profile="gridcrew.model.trusted-governance.v17"
+        )
+        return {
+            **previous,
+            "profile": TRUSTED_GOVERNANCE_PROFILE_V18,
+            "instructions": str(previous["instructions"]) + METADATA_BINDING_GUIDANCE,
+        }
     if profile == TRUSTED_GOVERNANCE_PROFILE_V17:
         previous = trusted_governance_context(
             release, policy, profile="gridcrew.model.trusted-governance.v16"
@@ -777,6 +795,7 @@ class ModelMessageComposer:
             "gridcrew.model.trusted-governance.v15",
             "gridcrew.model.trusted-governance.v16",
             "gridcrew.model.trusted-governance.v17",
+            "gridcrew.model.trusted-governance.v18",
         }:
             raise ValueError("Model governance profile is not compiled into this deployment")
         self._compact_schema_annotations = compact_schema_annotations
@@ -962,6 +981,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V15,
                     TRUSTED_GOVERNANCE_PROFILE_V16,
                     TRUSTED_GOVERNANCE_PROFILE_V17,
+                    TRUSTED_GOVERNANCE_PROFILE_V18,
                 }:
                     prior, bound = archive.intent.request, approved_case_input.request_binding
                     if (
@@ -1169,6 +1189,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V15,
                     TRUSTED_GOVERNANCE_PROFILE_V16,
                     TRUSTED_GOVERNANCE_PROFILE_V17,
+                    TRUSTED_GOVERNANCE_PROFILE_V18,
                 }
                 and approved_case_input is not None
                 and approved_case_input.prior_fault_input is not None

@@ -114,6 +114,7 @@ def constrain_source_inputs(
     messages: list[dict[str, str]],
     *,
     constrain_citations: bool = False,
+    metadata_aware: bool = False,
 ) -> dict[str, Any]:
     """V15 generation hints exclude source-field reads the server would always reject.
 
@@ -135,15 +136,31 @@ def constrain_source_inputs(
         for ref in request.input_references
     }
     excluded: set[str] = set()
+    visible: set[str] = set()
+    visible_json: set[str] = set()
     for source in sources:
         if not isinstance(source, dict) or not isinstance(source.get("media_type"), str):
             raise ValueError("native_source_header_invalid")
         source_key = key(source.get("artifact"))
         if source_key not in references:
             raise ValueError("native_source_reference_not_requested")
+        if (
+            metadata_aware
+            and "raw_content_exported" in source
+            and type(source["raw_content_exported"]) is not bool
+        ):
+            raise ValueError("native_source_export_flag_invalid")
         if source["media_type"] != "application/json":
             excluded.add(source_key)
-    allowed = [ref for source_key, ref in references.items() if source_key not in excluded]
+        if source.get("raw_content_exported") is not False:
+            visible.add(source_key)
+            if source["media_type"] == "application/json":
+                visible_json.add(source_key)
+    allowed = [
+        ref
+        for source_key, ref in references.items()
+        if (source_key in visible_json if metadata_aware else source_key not in excluded)
+    ]
     value = copy.deepcopy(schema)
 
     def resolve(node: dict[str, Any]) -> dict[str, Any]:
@@ -157,7 +174,10 @@ def constrain_source_inputs(
     reference = resolve(resolve(plan["properties"]["input_references"])["items"])
     choice = resolve(reference["properties"]["value"])
 
-    def narrow_sources(choice: dict[str, Any], kind: str) -> None:
+    def narrow_sources(
+        choice: dict[str, Any], kind: str, sources: list[dict[str, Any]] | None = None
+    ) -> None:
+        permitted = allowed if sources is None else sources
         branches = choice["anyOf"]
         source_branches = [
             branch
@@ -167,19 +187,64 @@ def constrain_source_inputs(
         if len(source_branches) != 1:
             raise ValueError("native_source_schema_branch_invalid")
         branch = source_branches[0]
-        if allowed:
+        if permitted:
             resolve(branch)["properties"]["source"] = (
-                _pinned_object(allowed[0])
-                if len(allowed) == 1
-                else {"anyOf": [_pinned_object(ref) for ref in allowed]}
+                _pinned_object(permitted[0])
+                if len(permitted) == 1
+                else {"anyOf": [_pinned_object(ref) for ref in permitted]}
             )
         else:
             choice["anyOf"] = [item for item in branches if item is not branch]
 
     narrow_sources(choice, "source_field")
-    if constrain_citations:
+    if metadata_aware and not visible:
+        # These are optional AgentDecision fields with empty domain defaults.
+        # With no exported content, a model cannot substantiate content claims.
+        # Keep the original validator and original response bytes untouched.
+        for name in ("evidence_references", "claims"):
+            del value["properties"][name]
+        value["required"] = [
+            name for name in value["required"] if name not in {"evidence_references", "claims"}
+        ]
+    elif constrain_citations:
         # V16 covers evidence citations as well as parameter reads. V15 keeps
         # its original provider bytes for historical input reconstruction.
         citations = resolve(resolve(value["properties"]["evidence_references"])["items"])
         narrow_sources(citations, "json_field")
+        if metadata_aware:
+            narrow_sources(
+                citations,
+                "text_lines",
+                [ref for source_key, ref in references.items() if source_key in visible],
+            )
+    if metadata_aware:
+        _prune_unused_definitions(value)
     return value
+
+
+def _prune_unused_definitions(schema: dict[str, Any]) -> None:
+    """Drop unreachable schema declarations, never a reachable field or constraint."""
+    definitions = schema.get("$defs", {})
+    used: set[str] = set()
+    pending = [value for name, value in schema.items() if name != "$defs"]
+    visited = 0
+    while pending:
+        visited += 1
+        if visited > 32768:
+            raise ValueError("native_source_schema_graph_bound")
+        node = pending.pop()
+        if isinstance(node, dict):
+            reference = node.get("$ref")
+            if reference is not None:
+                if not isinstance(reference, str) or not reference.startswith("#/$defs/"):
+                    raise ValueError("native_source_schema_reference_invalid")
+                name = reference.removeprefix("#/$defs/")
+                if name not in definitions:
+                    raise ValueError("native_source_schema_reference_missing")
+                if name not in used:
+                    used.add(name)
+                    pending.append(definitions[name])
+            pending.extend(value for name, value in node.items() if name != "$ref")
+        elif isinstance(node, list):
+            pending.extend(node)
+    schema["$defs"] = {name: value for name, value in definitions.items() if name in used}

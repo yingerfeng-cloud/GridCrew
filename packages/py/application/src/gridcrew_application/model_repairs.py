@@ -19,9 +19,10 @@ def _disposition_hint(message: object) -> str:
     except ValueError:
         return ""  # Older system instructions can be plain text.
     governance = system.get("governance") if isinstance(system, dict) else None
-    if not isinstance(governance, dict) or governance.get("profile") != (
-        "gridcrew.model.trusted-governance.v17"
-    ):
+    if not isinstance(governance, dict) or governance.get("profile") not in {
+        "gridcrew.model.trusted-governance.v17",
+        "gridcrew.model.trusted-governance.v18",
+    }:
         return ""
     from gridcrew_application.model_messages import DISPOSITION_GUIDANCE
 
