@@ -1,0 +1,58 @@
+{
+  "status": "real_canary_failed_followup_fix_software_verified_not_real_retested",
+  "stage": "S5",
+  "formal_scores_completed": 0,
+  "formal_scores_required": 720,
+  "failed_run": {
+    "run_id": "d6c6ec0d-7bea-52fd-860c-62ca7dc532da",
+    "task_id": "00ca9a79-20f5-54aa-bb13-b09e80695ffc",
+    "case_id": "file_verify-N02",
+    "round": 1,
+    "source_commit": "7fabfb3",
+    "source_fingerprint": "b0bcd2e4243df7512978e0e61eb89a8ff421de93cf7b5d7f9c8cd650463bb494",
+    "native_status": "FAILED",
+    "unstarted": 179,
+    "actual_responses": 1,
+    "finish_reason": "stop",
+    "input_tokens": 6487,
+    "output_tokens": 2092,
+    "rejection": "agent.claim_value_mismatch",
+    "actual_defect": "Literal file-verification arguments were corrected, but the model cited text/plain inspection metadata as JSON file content. The unchanged server rejected those citations.",
+    "native_history_backup": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/ark9-json-source-run5-partial-native-backup-1/result.json",
+    "original_response": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/ark9-json-source-run5-raw-responses-1/result.json",
+    "controller_exit_code": 0,
+    "models_and_owned_workers_stopped": true,
+    "original_foundation_preserved": true,
+    "restored_API_and_frontend_HTTP_status": 200
+  },
+  "fix": {
+    "source_fingerprint": "b3b5f5127db84a0d319eb7f0109c72fc3d124b2e6fec2b13f60aeb4a9f4af751",
+    "governance_profile": "gridcrew.model.trusted-governance.v16",
+    "behavior": "Restrict json_field evidence sources as well as source_field parameters using the composed MIME headers. Explain original-content citations versus metadata literals; a plan need not claim execution facts. Preserve original semantic validation and returned model bytes.",
+    "prior_governance_versions_unchanged": "v1-v15; 90 archived normal/repair provider wire vectors",
+    "real_retest_completed": false
+  },
+  "checks": {
+    "related_tests_passed": 546,
+    "failures": 0,
+    "skipped": 0,
+    "junit": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/metadata-citation-related-2.xml",
+    "earlier_collection_error": {
+      "artifact": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/metadata-citation-related-1.xml",
+      "reason": "Direct pytest entry point omitted repository import root when package tests were first. Corrected to python -m pytest; no product code or assertions were relaxed."
+    },
+    "strict_mypy_files": 7,
+    "ruff": "passed",
+    "S0_frozen_sources": 20,
+    "S0_status": "passed",
+    "original_input_projection": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/ark9-run5-v16-original-input-projection-1/result.json",
+    "projected_input_estimates": [
+      7680,
+      7808
+    ],
+    "projection_is_admission_or_execution_proof": false
+  },
+  "limits": "Existing input/output/attempt and 500/100/30/1 CNY limits; no new budget, permission or billing workflow.",
+  "next": "Freeze this fix, reuse the same candidate/Dataset/60 goals/permissions, append matching Suite and validate one N02 before continuing the remaining 179. Finish original 720, browser publication/formal Task and S6/S7; S8 needs separate authorization.",
+  "full_software_baseline": "Previous 13,829 software tests passed on 0570671; this related regression does not replace final S7."
+}

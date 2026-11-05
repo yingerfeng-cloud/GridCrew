@@ -109,7 +109,11 @@ def constrain_catalog(schema: dict[str, Any], system: dict[str, Any]) -> dict[st
 
 
 def constrain_source_inputs(
-    schema: dict[str, Any], request: ModelCallRequest, messages: list[dict[str, str]]
+    schema: dict[str, Any],
+    request: ModelCallRequest,
+    messages: list[dict[str, str]],
+    *,
+    constrain_citations: bool = False,
 ) -> dict[str, Any]:
     """V15 generation hints exclude source-field reads the server would always reject.
 
@@ -152,21 +156,30 @@ def constrain_source_inputs(
     plan = resolve(resolve(value["properties"]["plan"])["items"])
     reference = resolve(resolve(plan["properties"]["input_references"])["items"])
     choice = resolve(reference["properties"]["value"])
-    branches = choice["anyOf"]
-    source_branches = [
-        branch
-        for branch in branches
-        if resolve(resolve(branch)["properties"]["kind"]).get("enum") == ["source_field"]
-    ]
-    if len(source_branches) != 1:
-        raise ValueError("native_source_schema_branch_invalid")
-    branch = source_branches[0]
-    if allowed:
-        resolve(branch)["properties"]["source"] = (
-            _pinned_object(allowed[0])
-            if len(allowed) == 1
-            else {"anyOf": [_pinned_object(ref) for ref in allowed]}
-        )
-    else:
-        choice["anyOf"] = [item for item in branches if item is not branch]
+
+    def narrow_sources(choice: dict[str, Any], kind: str) -> None:
+        branches = choice["anyOf"]
+        source_branches = [
+            branch
+            for branch in branches
+            if resolve(resolve(branch)["properties"]["kind"]).get("enum") == [kind]
+        ]
+        if len(source_branches) != 1:
+            raise ValueError("native_source_schema_branch_invalid")
+        branch = source_branches[0]
+        if allowed:
+            resolve(branch)["properties"]["source"] = (
+                _pinned_object(allowed[0])
+                if len(allowed) == 1
+                else {"anyOf": [_pinned_object(ref) for ref in allowed]}
+            )
+        else:
+            choice["anyOf"] = [item for item in branches if item is not branch]
+
+    narrow_sources(choice, "source_field")
+    if constrain_citations:
+        # V16 covers evidence citations as well as parameter reads. V15 keeps
+        # its original provider bytes for historical input reconstruction.
+        citations = resolve(resolve(value["properties"]["evidence_references"])["items"])
+        narrow_sources(citations, "json_field")
     return value
