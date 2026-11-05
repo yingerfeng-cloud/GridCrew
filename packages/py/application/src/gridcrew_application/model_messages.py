@@ -83,6 +83,7 @@ TRUSTED_GOVERNANCE_PROFILE_V9 = "gridcrew.model.trusted-governance.v9"
 TRUSTED_GOVERNANCE_PROFILE_V10 = "gridcrew.model.trusted-governance.v10"
 TRUSTED_GOVERNANCE_PROFILE_V11 = "gridcrew.model.trusted-governance.v11"
 TRUSTED_GOVERNANCE_PROFILE_V12 = "gridcrew.model.trusted-governance.v12"
+TRUSTED_GOVERNANCE_PROFILE_V13 = "gridcrew.model.trusted-governance.v13"
 PARAMETER_SOURCE_GUIDANCE = (
     " For each plan step, arguments_json keys and input_references.parameter must be disjoint."
     " Supply each parameter exactly once: either its literal value in arguments_json or one"
@@ -102,6 +103,7 @@ type TrustedGovernanceProfile = Literal[
     "gridcrew.model.trusted-governance.v10",
     "gridcrew.model.trusted-governance.v11",
     "gridcrew.model.trusted-governance.v12",
+    "gridcrew.model.trusted-governance.v13",
 ]
 
 
@@ -140,6 +142,11 @@ def trusted_governance_context(
         or not isinstance(snapshot.definition, AutonomyPolicyDefinition)
     ):
         raise InvalidMutation("Model governance differs from the exact autonomy policy pin")
+    if profile == TRUSTED_GOVERNANCE_PROFILE_V13:
+        previous = trusted_governance_context(
+            release, policy, profile="gridcrew.model.trusted-governance.v12"
+        )
+        return {**previous, "profile": TRUSTED_GOVERNANCE_PROFILE_V13}
     if profile == TRUSTED_GOVERNANCE_PROFILE_V12:
         previous = trusted_governance_context(
             release, policy, profile="gridcrew.model.trusted-governance.v11"
@@ -665,6 +672,7 @@ class ModelMessageComposer:
             "gridcrew.model.trusted-governance.v10",
             "gridcrew.model.trusted-governance.v11",
             "gridcrew.model.trusted-governance.v12",
+            "gridcrew.model.trusted-governance.v13",
         }:
             raise ValueError("Model governance profile is not compiled into this deployment")
         self._compact_schema_annotations = compact_schema_annotations
@@ -845,6 +853,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V10,
                     TRUSTED_GOVERNANCE_PROFILE_V11,
                     TRUSTED_GOVERNANCE_PROFILE_V12,
+                    TRUSTED_GOVERNANCE_PROFILE_V13,
                 }:
                     prior, bound = archive.intent.request, approved_case_input.request_binding
                     if (
@@ -1047,6 +1056,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V10,
                     TRUSTED_GOVERNANCE_PROFILE_V11,
                     TRUSTED_GOVERNANCE_PROFILE_V12,
+                    TRUSTED_GOVERNANCE_PROFILE_V13,
                 }
                 and approved_case_input is not None
                 and approved_case_input.prior_fault_input is not None

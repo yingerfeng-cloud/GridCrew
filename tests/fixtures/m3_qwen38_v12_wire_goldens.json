@@ -1,0 +1,74 @@
+{
+  "file_verify/False/openai": [
+    15612,
+    "831837500efaa0dece113d6af5c83c9927a355eb665761c68ca8ad3904173ba4"
+  ],
+  "file_verify/False/bailian": [
+    14530,
+    "0a2d6fba234484ce9e2b9868d58de4f2df7a9cfdb5ba328e1a066386ba7445d1"
+  ],
+  "file_verify/False/ark": [
+    15625,
+    "23f1a57ced26feae3c647edca9f17e235f4ad15eba1ba2a610375d85de61de63"
+  ],
+  "file_verify/True/openai": [
+    15924,
+    "2506425138fb68c3d2d3901c9cbfafeab3aaff9659a60f765f3eca3e1fcdf4b6"
+  ],
+  "file_verify/True/bailian": [
+    14842,
+    "5b4aef29e0f081cead555ea34c1757ed1bc1c1eca3f1a4ee6d9166ee33a461dd"
+  ],
+  "file_verify/True/ark": [
+    15937,
+    "f28a437d02c45933f5505dcb6dc2011952ddb79458f46280f8c4332830bb2c78"
+  ],
+  "source_cite/False/openai": [
+    17534,
+    "ea4bc11d1663415da5382998922f7b6b31c3d85e9790b2db4e7b7c0a2915ba06"
+  ],
+  "source_cite/False/bailian": [
+    16383,
+    "ef6d038d9b650091ba56ad2034703ac6366b2374fbcdacfe1dc576ea35bddf01"
+  ],
+  "source_cite/False/ark": [
+    17547,
+    "fdf10801abde324730e0c45175c80b50397717fb49dcab4f664059267d2f9c6c"
+  ],
+  "source_cite/True/openai": [
+    17846,
+    "3d64b8789dfb52806bbe32409faa7eba626b386bfefd0bbcd433c93b39a7a489"
+  ],
+  "source_cite/True/bailian": [
+    16695,
+    "0923abead5f19f3161f82170ac6be9c95c853e55a2728a5988b64bd7ec5837a9"
+  ],
+  "source_cite/True/ark": [
+    17859,
+    "ed30b9d9e7aa6b572e09986ac3d286cbd2e111f38b201a413cc5e9f8052fd30b"
+  ],
+  "delivery_review/False/openai": [
+    17650,
+    "0abfa8bc941215e3aaeab0f7365087d3439a8d1280373cabe44c13458f25f6ef"
+  ],
+  "delivery_review/False/bailian": [
+    16499,
+    "7aa48dc53640fc2a7d2c70c1bd8212448ba4175374422fb690e6df69becbbeb2"
+  ],
+  "delivery_review/False/ark": [
+    17663,
+    "03737d591424f838e0eb2e91203b31d4cebefddc58bd67521de648649c5876b7"
+  ],
+  "delivery_review/True/openai": [
+    17962,
+    "0358850ca3c2bb6d027255f7af739071e500aa166eb43a5ff74b4fd0df20f3ab"
+  ],
+  "delivery_review/True/bailian": [
+    16811,
+    "51896ae499d694cd8a566eaf5b968aa8442a20749f5024f047dffad41028d19a"
+  ],
+  "delivery_review/True/ark": [
+    17975,
+    "ddfde2e04210d98801f8a344f6605f94572f20f294a0683de6004187b12ebbc6"
+  ]
+}

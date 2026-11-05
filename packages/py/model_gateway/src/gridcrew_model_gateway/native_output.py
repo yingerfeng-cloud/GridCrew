@@ -508,12 +508,14 @@ def encode_native_output(
         "gridcrew.model.trusted-governance.v10",
         "gridcrew.model.trusted-governance.v11",
         "gridcrew.model.trusted-governance.v12",
+        "gridcrew.model.trusted-governance.v13",
     }
     compact_metadata = isinstance(governance, dict) and governance.get("profile") in {
         "gridcrew.model.trusted-governance.v9",
         "gridcrew.model.trusted-governance.v10",
         "gridcrew.model.trusted-governance.v11",
         "gridcrew.model.trusted-governance.v12",
+        "gridcrew.model.trusted-governance.v13",
     }
     ark_strict = (
         target.target_key == "ark.cn.lite.260915"
@@ -523,7 +525,13 @@ def encode_native_output(
             "gridcrew.model.trusted-governance.v10",
             "gridcrew.model.trusted-governance.v11",
             "gridcrew.model.trusted-governance.v12",
+            "gridcrew.model.trusted-governance.v13",
         }
+    )
+    bailian_strict = (
+        target.target_key == "bailian.cn.qwen38flash.v1"
+        and isinstance(governance, dict)
+        and governance.get("profile") == "gridcrew.model.trusted-governance.v13"
     )
     # Validate the exact compiled output and request identity for either route.
     native = response_format(request, clean)
@@ -538,7 +546,7 @@ def encode_native_output(
         except (KeyError, TypeError, IndexError):
             raise ValueError("native_catalog_context_invalid") from None
     output = copy.deepcopy(messages)
-    if target.target_key == "openai.global.terra61.v1" or ark_strict:
+    if target.target_key == "openai.global.terra61.v1" or ark_strict or bailian_strict:
         projected = project_context(clean)
         if catalog_constraints:
             # These exact constants are already present in the strict response
