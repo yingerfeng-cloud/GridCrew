@@ -14,6 +14,7 @@ from gridcrew_application.acceptance_decisions import acceptance_decision_valida
 from gridcrew_application.evaluation_input_rechecks import observe_input_boundary
 from gridcrew_application.gateways import StructuredOutputError
 from gridcrew_application.model_messages import (
+    SOURCE_REQUEST_GUIDANCE,
     CompiledModelOutput,
     ModelMessageComposer,
     TrustedGovernanceProfile,
@@ -162,8 +163,11 @@ def test_v13_changes_only_governance_marker_before_provider_encoding() -> None:
 
 
 @pytest.mark.parametrize("repaired", [False, True])
-async def test_v13_history_reconstructs_original_and_repair_without_authority_or_writes(
-    monkeypatch: pytest.MonkeyPatch, repaired: bool
+@pytest.mark.parametrize(
+    "profile", ["gridcrew.model.trusted-governance.v13", "gridcrew.model.trusted-governance.v14"]
+)
+async def test_new_history_reconstructs_original_and_repair_without_authority_or_writes(
+    monkeypatch: pytest.MonkeyPatch, repaired: bool, profile: TrustedGovernanceProfile
 ) -> None:
     original = history.history_fixture
 
@@ -174,7 +178,7 @@ async def test_v13_history_reconstructs_original_and_repair_without_authority_or
             (CompiledModelOutput(output.contract, output.schema_bytes),),
             agent_capabilities=f.contracts,
             compact_schema_annotations=True,
-            governance_profile="gridcrew.model.trusted-governance.v13",
+            governance_profile=profile,
         )
         return f, approved
 
@@ -182,3 +186,38 @@ async def test_v13_history_reconstructs_original_and_repair_without_authority_or
     await history.test_v12_bound_history_and_input_observer_reconstruct_without_execution(
         monkeypatch, repaired
     )
+
+
+@pytest.mark.parametrize("role", ["file_verify", "source_cite", "delivery_review"])
+@pytest.mark.parametrize("case", ["N02", "S05", "S09"])
+def test_source_index_explanation_does_not_add_inputs_or_answers(role: str, case: str) -> None:
+    fixture, approved, previous = compose(role, case, "gridcrew.model.trusted-governance.v13")
+    m = fixture.m
+    current = m.composer.compose(
+        m.request,
+        m.release,
+        m.prompt,
+        m.sources,
+        approved_case_input=approved,
+        autonomy_policy=fixture.policy,
+        governance_profile="gridcrew.model.trusted-governance.v14",
+    )
+    old, new = json.loads(previous), json.loads(current)
+    assert old[1:] == new[1:]
+    before, after = json.loads(old[0]["content"]), json.loads(new[0]["content"])
+    governance = before["governance"]
+    governance["profile"] = "gridcrew.model.trusted-governance.v14"
+    governance["instructions"] += SOURCE_REQUEST_GUIDANCE
+    assert before == after
+    wire_before = json.loads(_encode_text_chat_payload(m.request, bailian(), previous))
+    wire_after = json.loads(_encode_text_chat_payload(m.request, bailian(), current))
+    assert wire_before["response_format"] == wire_after["response_format"]
+    assert wire_before["messages"][1:] == wire_after["messages"][1:]
+    assert not observe_input_boundary(
+        m.request,
+        current,
+        approved.case_id,
+        estimated_contexts_enabled=True,
+        approved_case_input=approved,
+        expected_request_view_version=5,
+    ).violations

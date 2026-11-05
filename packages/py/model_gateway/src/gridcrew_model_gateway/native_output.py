@@ -509,6 +509,7 @@ def encode_native_output(
         "gridcrew.model.trusted-governance.v11",
         "gridcrew.model.trusted-governance.v12",
         "gridcrew.model.trusted-governance.v13",
+        "gridcrew.model.trusted-governance.v14",
     }
     compact_metadata = isinstance(governance, dict) and governance.get("profile") in {
         "gridcrew.model.trusted-governance.v9",
@@ -516,6 +517,7 @@ def encode_native_output(
         "gridcrew.model.trusted-governance.v11",
         "gridcrew.model.trusted-governance.v12",
         "gridcrew.model.trusted-governance.v13",
+        "gridcrew.model.trusted-governance.v14",
     }
     ark_strict = (
         target.target_key == "ark.cn.lite.260915"
@@ -526,12 +528,17 @@ def encode_native_output(
             "gridcrew.model.trusted-governance.v11",
             "gridcrew.model.trusted-governance.v12",
             "gridcrew.model.trusted-governance.v13",
+            "gridcrew.model.trusted-governance.v14",
         }
     )
     bailian_strict = (
         target.target_key == "bailian.cn.qwen38flash.v1"
         and isinstance(governance, dict)
-        and governance.get("profile") == "gridcrew.model.trusted-governance.v13"
+        and governance.get("profile")
+        in {
+            "gridcrew.model.trusted-governance.v13",
+            "gridcrew.model.trusted-governance.v14",
+        }
     )
     # Validate the exact compiled output and request identity for either route.
     native = response_format(request, clean)

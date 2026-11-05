@@ -36,6 +36,7 @@ from gridcrew_application.model_messages import (
     TRUSTED_GOVERNANCE_PROFILE_V11,
     TRUSTED_GOVERNANCE_PROFILE_V12,
     TRUSTED_GOVERNANCE_PROFILE_V13,
+    TRUSTED_GOVERNANCE_PROFILE_V14,
     ModelContextProfile,
     ModelMessageComposer,
     TrustedGovernanceProfile,
@@ -374,6 +375,7 @@ class SqlEvaluationMessageSources:
                 TRUSTED_GOVERNANCE_PROFILE_V11,
                 TRUSTED_GOVERNANCE_PROFILE_V12,
                 TRUSTED_GOVERNANCE_PROFILE_V13,
+                TRUSTED_GOVERNANCE_PROFILE_V14,
             }:
                 raise InvalidMutation("Original trusted governance context is invalid")
             governance_profile = cast(TrustedGovernanceProfile, marker_profile)
