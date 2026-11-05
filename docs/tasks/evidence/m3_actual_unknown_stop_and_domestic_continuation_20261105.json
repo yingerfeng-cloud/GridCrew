@@ -1,0 +1,113 @@
+{
+  "status": "actual_unknown_stop_preserved_not_full_Run_or_accepted",
+  "source_commit": "a280a22",
+  "source_sha256": "9d0b8daa823c32ce2b490e0edcf299107a0449f452cc8a1c4b2abf10f83619f4",
+  "run_id": "516fb1b7-593a-5cef-bf61-e3ca6515f0e0",
+  "native_history_count": 64,
+  "native_status_counts": {
+    "FAILED": 50,
+    "COMPLETED": 13,
+    "CANCELED": 1
+  },
+  "unstarted": 116,
+  "unknown_calls": [
+    {
+      "case_id": "source_cite-S08",
+      "round": 3,
+      "task_id": "a7fa9590-5691-5fa7-b215-5f9030a9f345",
+      "call_id": "0e2d84e0-552f-4474-8be6-fde61e5444c8",
+      "target_key": "openai.global.terra61.v1",
+      "sent_at": "2026-11-05 08:24:56.637762+00:00",
+      "receipt_created_at": "2026-11-05 08:25:08.996489+00:00",
+      "reason": "model.connection_lost",
+      "usage": "missing",
+      "resent": false
+    }
+  ],
+  "accounting": {
+    "known_calculated_Tasks": 60,
+    "retained_unknown_or_unsent": 2,
+    "official_bill_claimed": false,
+    "total_held_cny": "326.01440000",
+    "total_test_calculated_cny": "99.72861680",
+    "limit_changes_or_new_funds": 0
+  },
+  "cleanup": {
+    "native_running": 0,
+    "owned_apps_and_Workers": "closed",
+    "original_infrastructure_stopped": false,
+    "single_API_restored_models_off": true,
+    "controller_exit_code": 0
+  },
+  "network_metadata_checks": {
+    "proxy_HTTP_200": 3,
+    "direct_ConnectTimeout": 3,
+    "model_inference_requests": 0,
+    "inference_reliability_proved": false
+  },
+  "domestic_next": {
+    "model_policy_version": 7,
+    "policy_checksum": "6236798046c895afa251aacabf98f34f5f7e3e482d6db00c09a82f6df1cca27c",
+    "primary": "bailian.cn.qwen38flash.v1",
+    "fallback": "ark.cn.lite.260915",
+    "output": 4096,
+    "maximum_physical_attempts_per_Task": 2,
+    "candidate": "e28e3515-9d31-4dd1-a248-ea0f2fe8003e",
+    "workspace": "af476e34-d8c6-43c3-ad8b-3bdac7f4ce95",
+    "seven_approved_associations": "completed",
+    "models_started": 0,
+    "offline_control_and_environment_tests": 66
+  },
+  "preview": {
+    "employee_items": 24,
+    "normal_OIDC": true,
+    "OIDC_revoked": true,
+    "models": 0,
+    "business_writes": 0,
+    "screenshot": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/frontend-roster-current-20261105-1/employee-roster-ready.png"
+  },
+  "formal_scores": 0,
+  "original720_scope_unchanged": true,
+  "proofs": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6-taskfunding-partial-native-backup-1/result.json",
+      "sha256": "055ca11e21253d4b5cd3d4883f1c6c88cb99c11d35b77ccffb25a05db9d7b970"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6-taskfunding-unknown-model-metadata-1.json",
+      "sha256": "408cf53013e7896b69aec5567ed3087fe1d81a3bba9e6ef4a32536e64b5c0be5"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6-taskfunding-known-costs-after-unknown-1/result.json",
+      "sha256": "777d568b04c06e5da7d94ab70a706f67f7a4c64fe525658e58d6def2fd913aed"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/openai-network-catalog-diagnostic-20261105-1/result.json",
+      "sha256": "36fe547662abbbab6acb07b37350d166fcf1c1cfb4fb8ceff039c77d7fb4bf46"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-516fb1b7-593a-5cef-bf61-e3ca6515f0e0-cap6-taskfunding-1/dispatch-paused-1.json",
+      "sha256": "a1fa959bcfc40504bba0be34b8dc4f4c055454ea94b816545b74dff987f412d8"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-516fb1b7-593a-5cef-bf61-e3ca6515f0e0-cap6-taskfunding-1/failed-aborted.json",
+      "sha256": "033b8b45936fc89b28a4e12a873f1b89507b2cb6545456bf052e6f7ba1c08279"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/domestic4096-primary-candidate-1/execution/result.json",
+      "sha256": "048a65eff6900a66be1f7bda542c6cc6835f1a0ae6e4953cc6ce7257f4fe037b"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/domestic4096-primary-scopes-1/execution-1/result.json",
+      "sha256": "a3b697393978c9746ab9cb9ef6cf550a553b64bb153ff83c8e21147b60713ca1"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frontend-roster-current-20261105-1/result.json",
+      "sha256": "189962d47093b28257a8775c4d3ae35c82c78e1032094d9667bd64f652127510"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-v20-20261105/offline-domestic-control-1.xml",
+      "sha256": "b08f27f5811d7d8df6dc71924769d38430e11e32eca2863aaf0c5e0e5ed47054"
+    }
+  ]
+}
