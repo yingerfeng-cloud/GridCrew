@@ -493,7 +493,15 @@ class SqlModelCallJournal:
                     raise InvalidMutation("Input binding differs from its exact claim")
                 await self._inputs.verify_input(session, request, claim, targets[0], expected_input)
                 await self._verify_fallback(session, call, attempt, request, grant)
-                # Storage reads can outlive a lease, a calendar budget day or current permission.
+            previous_policy = grant.model_policy_definition
+            if self._usage_limits is not None:
+                await self._usage_limits.verify_sending(session, request, grant, claim)
+            if expected_input is not None or self._usage_limits is not None:
+                # Neither proof sends a model request or executes a business
+                # action. Recheck current authority after both, before archiving
+                # authorization or committing a send. Repeating the complete
+                # source/Release proof between those reads consumes the same
+                # native Activity window without protecting an external action.
                 if self._authorizations is None:
                     grant = await self._authority.authorize(session, request, "send")
                 else:
@@ -506,15 +514,8 @@ class SqlModelCallJournal:
                     or attempt.target_key not in grant.allowed_model_targets
                 ):
                     raise InvalidMutation("Verified model target changed during input proof")
-            if self._usage_limits is not None:
-                await self._usage_limits.verify_sending(session, request, grant, claim)
-                previous_policy = grant.model_policy_definition
-                grant = await self._authority.authorize(session, request, "send")
-                _grant_matches(request, grant)
-                if (
+                if self._usage_limits is not None and (
                     grant.model_policy_definition != previous_policy
-                    or targets[0] not in grant.verified_targets
-                    or attempt.target_key not in grant.allowed_model_targets
                 ):
                     raise InvalidMutation("Model authority changed during actual usage proof")
             prepared_authorization = None

@@ -1,0 +1,77 @@
+{
+  "status": "running_not_accepted",
+  "observed_at_utc": "2026-11-05 12:31:36 UTC",
+  "source_commit": "3299243",
+  "source_sha256": "9d751eb77834ac524e38b460a7f89c314d409d4824c20f830e72d62c79af0729",
+  "run_id": "8ee84e84-0540-5ff0-b3c4-a37e399b91c1",
+  "candidate_id": "2cd1d9a3-192f-43fa-a134-a14bb5e47df6",
+  "model_policy_version": 8,
+  "provider": "openai",
+  "first_N02": {
+    "native_completed": true,
+    "original_checked_plan_verified": true,
+    "known_usage_test_accounted": true,
+    "remainder_same_Run_released": true,
+    "proof": ".tools/m3-owned-business-host-20261102/actual-control-8ee84e84-0540-5ff0-b3c4-a37e399b91c1-openai4096-v8-1/continue-sent.json"
+  },
+  "live_observation": {
+    "step": 30,
+    "terminal": 30,
+    "native_statuses": {
+      "cancelled": 1,
+      "close_not_recorded": 2,
+      "completed": 3,
+      "failed": 26,
+      "not_started": 148
+    },
+    "stop_new_starts": false,
+    "original_observation": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-8ee84e84-0540-5ff0-b3c4-a37e399b91c1-openai4096-v8-1/watch-ab35cc5d62c74580a8f7ee0fa327d2c3/observation-030/result.json"
+  },
+  "formal_scores": 0,
+  "formal_total": 720,
+  "formal_score_pending_complete_source_and_independent_scoring": true,
+  "limits": {
+    "output_tokens": 4096,
+    "physical_attempts_per_Task": 2,
+    "CNY": [
+      500,
+      100,
+      30,
+      1
+    ]
+  },
+  "software_gate": {
+    "status": "running_in_independent_snapshot",
+    "source_commit": "3299243",
+    "last_observed_call_reports": 682,
+    "last_observed_failed_reports": 0,
+    "final_result_pending": true,
+    "directory": ".tools/m3-owned-business-host-20261102/frozen-3299243-current-software-1",
+    "exec_session": 95679,
+    "original_services_access": false,
+    "model_requests": 0
+  },
+  "completed_change_checks": {
+    "strict_schema_fix": 215,
+    "source_association_fix": 51,
+    "launch_control": 63,
+    "credential_isolation": 3,
+    "not_additive_final_S7": true
+  },
+  "modified_implementation_files": [
+    "packages/py/model_gateway/src/gridcrew_model_gateway/native_output.py",
+    "packages/py/application/src/gridcrew_application/model_messages.py",
+    "packages/py/persistence/src/gridcrew_persistence/evaluation_message_sources.py",
+    "workers/agent/src/gridcrew_worker_agent/factory.py",
+    "tests/test_m3_qwen38_native_schema.py"
+  ],
+  "remaining": [
+    "complete this180 Run and preserve full sources",
+    "independent formal scoring",
+    "remaining3 candidates/720 total andversioncomparison",
+    "browser publication/Task andremainingS6/S7",
+    "S8 requiresseparateauthorization"
+  ],
+  "goal_status": "active",
+  "no_goal_completion_claim": true
+}
