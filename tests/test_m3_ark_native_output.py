@@ -72,7 +72,12 @@ def restore_server_annotations(schema: dict[str, Any]) -> dict[str, Any]:
 
 @pytest.mark.parametrize("role", ["file_verify", "source_cite", "delivery_review"])
 @pytest.mark.parametrize(
-    "profile", ["gridcrew.model.trusted-governance.v10", "gridcrew.model.trusted-governance.v11"]
+    "profile",
+    [
+        "gridcrew.model.trusted-governance.v10",
+        "gridcrew.model.trusted-governance.v11",
+        "gridcrew.model.trusted-governance.v12",
+    ],
 )
 def test_ark_v10_enforces_same_output_structure_and_retains_all_server_constraints(
     role: str,
