@@ -8,6 +8,26 @@ from gridcrew_contracts.model_repairs import ModelRepairDocument
 from gridcrew_application import InvalidMutation
 
 
+def _disposition_hint(message: object) -> str:
+    if not isinstance(message, dict) or message.get("role") != "system":
+        return ""
+    content = message.get("content")
+    if not isinstance(content, str):
+        return ""
+    try:
+        system = decode_json(content, max_bytes=65536)
+    except ValueError:
+        return ""  # Older system instructions can be plain text.
+    governance = system.get("governance") if isinstance(system, dict) else None
+    if not isinstance(governance, dict) or governance.get("profile") != (
+        "gridcrew.model.trusted-governance.v17"
+    ):
+        return ""
+    from gridcrew_application.model_messages import DISPOSITION_GUIDANCE
+
+    return " " + DISPOSITION_GUIDANCE.strip()
+
+
 def repair_messages(messages: bytes, source: ModelRepairDocument) -> bytes:
     value = decode_json(messages, max_bytes=65536)
     if not isinstance(value, list) or len(value) != 2:
@@ -21,7 +41,8 @@ def repair_messages(messages: bytes, source: ModelRepairDocument) -> bytes:
                     "instructions": (
                         "上一次输出未通过结构校验。请重新完成同一任务,"
                         "只返回符合原 Schema 的 JSON。职责、证据、权限及审批限制保持。"
-                    ),
+                    )
+                    + _disposition_hint(value[0]),
                     "reason_code": source.source.reason_code,
                 },
                 ensure_ascii=False,

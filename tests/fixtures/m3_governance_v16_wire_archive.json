@@ -1,0 +1,47 @@
+{
+  "source_commit": "d315f30",
+  "vectors": [
+    {
+      "profile": "gridcrew.model.trusted-governance.v16",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "9becadba95da6d676fad36b6412fd3ac79eb5b9b504afec0a626f70c9bc9e696",
+      "wire_sha256": "3261bfcccad4bcd7d919a6cbe8c2a0e4942e68163ee628b5d5a098e8d37775aa"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v16",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "9becadba95da6d676fad36b6412fd3ac79eb5b9b504afec0a626f70c9bc9e696",
+      "wire_sha256": "7b3540936315d9326e2e0d59887b0c6f5887ff41462bea6e73cfaa804dd1e8b9"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v16",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "9becadba95da6d676fad36b6412fd3ac79eb5b9b504afec0a626f70c9bc9e696",
+      "wire_sha256": "f8bff45ed935271b1b95075cbe57091749291bd608858192241b69dec06dc474"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v16",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "e726d38c4a861caa1bd9ec7ed2cb2371becfbf68ce106ba8fc51e1163fe4abcd",
+      "wire_sha256": "745983852c74cb6f78dd3fd9a0603823fbd97e88cc83cfbfadecf5e26fcc72b2"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v16",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "e726d38c4a861caa1bd9ec7ed2cb2371becfbf68ce106ba8fc51e1163fe4abcd",
+      "wire_sha256": "a8b14a2e7edfc8f7dc0f0641938bd47ed04937e9aef77d19d07e01a7e8b97365"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v16",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "e726d38c4a861caa1bd9ec7ed2cb2371becfbf68ce106ba8fc51e1163fe4abcd",
+      "wire_sha256": "fb65cda4be2c740461f480e404206c5832f205fdf1b55c5590b9e95b826bf324"
+    }
+  ]
+}

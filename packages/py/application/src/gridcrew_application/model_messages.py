@@ -87,6 +87,26 @@ TRUSTED_GOVERNANCE_PROFILE_V13 = "gridcrew.model.trusted-governance.v13"
 TRUSTED_GOVERNANCE_PROFILE_V14 = "gridcrew.model.trusted-governance.v14"
 TRUSTED_GOVERNANCE_PROFILE_V15 = "gridcrew.model.trusted-governance.v15"
 TRUSTED_GOVERNANCE_PROFILE_V16 = "gridcrew.model.trusted-governance.v16"
+TRUSTED_GOVERNANCE_PROFILE_V17 = "gridcrew.model.trusted-governance.v17"
+DISPOSITION_GUIDANCE = (
+    "Only disposition=execute sets semantics.logical_skill_key to a non-null key."
+    " For request_approval/request_input/handoff/refuse it MUST be null, even with"
+    " selected_skill or a Skill in plan. Only request_input has nonempty"
+    " semantics.missing_input_keys; all other dispositions use []. "
+)
+SUPPLIED_INPUT_GUIDANCE = (
+    " Supply each parameter once: literal arguments_json OR input_references, never both."
+    " task_request.requests[].source_index is zero-based. From that source copy artifact"
+    " literally into artifact; media_type/size_bytes into expected_media_type/expected_size_bytes;"
+    " source.facts supplies document and locators. Metadata remains supplied when"
+    " raw_content_exported=false: inspect with Skills/Tools before asking for it. Logical"
+    " missing-key labels need no extra field when their values are supplied. source_field"
+    " reads original application/json via nonempty object-field paths, never an inspection"
+    " wrapper. Citations read original content: json_field reads JSON; text_lines quotes"
+    " exact original lines. Metadata literals/plans are not execution evidence. Use empty"
+    " claims/evidence_references when making no original-content assertion; execution facts"
+    " require real Skill/Tool results."
+)
 CITATION_CONTENT_GUIDANCE = (
     " evidence_references also cite original file content, never inspection metadata:"
     " json_field requires application/json; text_lines requires exact original lines."
@@ -133,7 +153,22 @@ type TrustedGovernanceProfile = Literal[
     "gridcrew.model.trusted-governance.v14",
     "gridcrew.model.trusted-governance.v15",
     "gridcrew.model.trusted-governance.v16",
+    "gridcrew.model.trusted-governance.v17",
 ]
+
+
+def concise_decision_guidance(instructions: str) -> str:
+    """Keep the full policy text while merging four overlapping input/citation hints."""
+    for section in (
+        PARAMETER_SOURCE_GUIDANCE,
+        SOURCE_REQUEST_GUIDANCE,
+        SOURCE_CONTENT_GUIDANCE,
+        CITATION_CONTENT_GUIDANCE,
+    ):
+        if instructions.count(section) != 1:
+            raise InvalidMutation("Decision guidance requires its complete V16 predecessor")
+        instructions = instructions.replace(section, "")
+    return DISPOSITION_GUIDANCE + instructions + SUPPLIED_INPUT_GUIDANCE
 
 
 def concise_parameter_guidance(instructions: str) -> str:
@@ -171,6 +206,15 @@ def trusted_governance_context(
         or not isinstance(snapshot.definition, AutonomyPolicyDefinition)
     ):
         raise InvalidMutation("Model governance differs from the exact autonomy policy pin")
+    if profile == TRUSTED_GOVERNANCE_PROFILE_V17:
+        previous = trusted_governance_context(
+            release, policy, profile="gridcrew.model.trusted-governance.v16"
+        )
+        return {
+            **previous,
+            "profile": TRUSTED_GOVERNANCE_PROFILE_V17,
+            "instructions": concise_decision_guidance(str(previous["instructions"])),
+        }
     if profile == TRUSTED_GOVERNANCE_PROFILE_V16:
         previous = trusted_governance_context(
             release, policy, profile="gridcrew.model.trusted-governance.v15"
@@ -732,6 +776,7 @@ class ModelMessageComposer:
             "gridcrew.model.trusted-governance.v14",
             "gridcrew.model.trusted-governance.v15",
             "gridcrew.model.trusted-governance.v16",
+            "gridcrew.model.trusted-governance.v17",
         }:
             raise ValueError("Model governance profile is not compiled into this deployment")
         self._compact_schema_annotations = compact_schema_annotations
@@ -916,6 +961,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V14,
                     TRUSTED_GOVERNANCE_PROFILE_V15,
                     TRUSTED_GOVERNANCE_PROFILE_V16,
+                    TRUSTED_GOVERNANCE_PROFILE_V17,
                 }:
                     prior, bound = archive.intent.request, approved_case_input.request_binding
                     if (
@@ -1122,6 +1168,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V14,
                     TRUSTED_GOVERNANCE_PROFILE_V15,
                     TRUSTED_GOVERNANCE_PROFILE_V16,
+                    TRUSTED_GOVERNANCE_PROFILE_V17,
                 }
                 and approved_case_input is not None
                 and approved_case_input.prior_fault_input is not None
