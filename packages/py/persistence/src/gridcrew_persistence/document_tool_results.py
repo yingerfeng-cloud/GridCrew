@@ -304,10 +304,12 @@ class SqlDocumentToolResults(SqlCapabilityResultPublication):
 
     async def reuse(self, request: FileToolRequest) -> TaskAgentReceipt | None:
         request = _request(request)
-        await self._dispatches._check(request)
         parent, op_id, _ = tool_request_identity(request)
         c = parent.decision.inputs.context
         async with self._sessions() as session:
+            # A missing result returns no authority or data. A present result still
+            # requires the full current source and output proof below.
+            await self._dispatches._checks._registrations._authorize(session, parent)
             row = await session.scalar(
                 select(ToolCallResult)
                 .where(
@@ -320,6 +322,7 @@ class SqlDocumentToolResults(SqlCapabilityResultPublication):
             )
         if row is None:
             return None
+        await self._dispatches._check(request)
         doc = CapabilityResultDocument.model_validate(row.body)
         receipt = TaskAgentReceipt(
             execution_id=row.id,

@@ -439,9 +439,11 @@ class _SqlPlatformSkillResults(SqlCapabilityResultPublication):
 
     async def reuse(self, request: TaskAgentStepRequest) -> TaskAgentReceipt | None:
         request = _request(request)
-        await self._check(request)
         c = request.decision.inputs.context
         async with self._sessions() as session:
+            # Absence is no execution permit. Keep this scoped lookup before the
+            # complete result/source reconstruction; prepare still checks before I/O.
+            await self._checks._registrations._authorize(session, request)
             previous = await session.scalar(
                 select(SkillRunResult)
                 .where(
@@ -455,6 +457,7 @@ class _SqlPlatformSkillResults(SqlCapabilityResultPublication):
             )
         if previous is None:
             return None
+        await self._check(request)
         doc = CapabilityResultDocument.model_validate(previous.body)
         receipt = TaskAgentReceipt(
             execution_id=previous.id,

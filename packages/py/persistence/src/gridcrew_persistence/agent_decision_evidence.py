@@ -270,18 +270,23 @@ class SqlAgentDecisionEvidence:
         request: ModelCallRequest,
         operation: ActivityOperation,
         observation_id: UUID,
+        *,
+        also_evidence_ids: tuple[UUID, ...] = (),
     ) -> tuple[BudgetGrant, AuthorizationSubject]:
+        identities = (observation_id, *also_evidence_ids)
+        if len(identities) > 2 or len(set(identities)) != len(identities):
+            raise InvalidMutation("Decision source checks require distinct bounded Evidence")
         grant = await self._admission.verify_operation(session, operation)
         _grant_matches(request, grant)
         actor = grant.context
-        evidence = await session.get(Evidence, observation_id)
+        evidence_rows = [await session.get(Evidence, identity) for identity in identities]
         task = await session.scalar(
             select(Task).where(
                 Task.tenant_id == request.context.scope.tenant_id,
                 Task.id == request.context.owner_id,
             )
         )
-        if evidence is None or task is None:
+        if any(evidence is None for evidence in evidence_rows) or task is None:
             raise ResourceNotFound("Decision source or Task disappeared")
         subject = AuthorizationSubject(
             actor.principal_id,
@@ -293,41 +298,47 @@ class SqlAgentDecisionEvidence:
             actor.trace_id,
         )
         versions = set(grant.policy_versions)
-        for action, kind, identity in (
-            (Action.EXECUTION_READ, "workflow_execution", request.context.owner_id),
-            (Action.EVIDENCE_READ, "evidence", observation_id),
-        ):
-            context, decision = await self._authorization.authorize(
-                principal_id=subject.principal_id,
-                actor_type=subject.actor_type,
-                authentication_method=subject.authentication_method,
-                tenant_id=subject.tenant_id,
-                request=AuthorizationRequest(
-                    action.value,
-                    kind,
-                    identity,
-                    ResourceScope(
-                        subject.tenant_id,
-                        grant.organization_id,
-                        grant.workspace_id,
-                    ),
+        scope = ResourceScope(subject.tenant_id, grant.organization_id, grant.workspace_id)
+        targets = [
+            (
+                AuthorizationRequest(
+                    Action.EXECUTION_READ.value,
+                    "workflow_execution",
+                    request.context.owner_id,
+                    scope,
                 ),
-                source_fingerprint=subject.source_fingerprint,
-                correlation_id=subject.correlation_id,
-                trace_id=subject.trace_id,
-                resource=ResourceAttributes(
-                    evidence.actor_id if action is Action.EVIDENCE_READ else task.owner_principal_id
-                ),
+                ResourceAttributes(task.owner_principal_id),
             )
-            if (
-                context is None
-                or not decision.allowed
-                or (context.tenant_id, context.principal_id, context.actor_type)
-                != (subject.tenant_id, subject.principal_id, subject.actor_type)
-            ):
-                raise AuthorizationDenied(
-                    "Original decision actor cannot read the current execution/evidence"
+        ]
+        for identity, evidence in zip(identities, evidence_rows, strict=True):
+            assert evidence is not None
+            targets.append(
+                (
+                    AuthorizationRequest(Action.EVIDENCE_READ.value, "evidence", identity, scope),
+                    ResourceAttributes(evidence.actor_id),
                 )
+            )
+        context, decisions = await self._authorization.authorize_many(
+            principal_id=subject.principal_id,
+            actor_type=subject.actor_type,
+            authentication_method=subject.authentication_method,
+            tenant_id=subject.tenant_id,
+            targets=tuple(targets),
+            source_fingerprint=subject.source_fingerprint,
+            correlation_id=subject.correlation_id,
+            trace_id=subject.trace_id,
+        )
+        if (
+            context is None
+            or len(decisions) != len(targets)
+            or any(not decision.allowed for decision in decisions)
+            or (context.tenant_id, context.principal_id, context.actor_type)
+            != (subject.tenant_id, subject.principal_id, subject.actor_type)
+        ):
+            raise AuthorizationDenied(
+                "Original decision actor cannot read the current execution/evidence"
+            )
+        for decision in decisions:
             versions.update(decision.policy_versions)
         return replace(grant, policy_versions=tuple(sorted(versions))), subject
 
@@ -453,10 +464,12 @@ class SqlAgentDecisionEvidence:
         if len(receipt.evidence_ids) != 1:
             raise InvalidMutation("Decision requires its original one transport observation")
         grant, subject = await self._original_actor(
-            session, request, operation, receipt.evidence_ids[0]
+            session,
+            request,
+            operation,
+            receipt.evidence_ids[0],
+            also_evidence_ids=() if expected is None else (expected.evidence_id,),
         )
-        if expected is not None:
-            await self._original_actor(session, request, operation, expected.evidence_id)
         observed = await self._observations.read_observation(session, request, receipt)
         await self._observations.verify_consistent_receipts(session, request, receipt)
         candidate = self._decoder.extract(observed.context, observed.body)
