@@ -129,14 +129,19 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
     native = import_module("migrations.versions.0096_m3_native_prompt_suite")
     approval = import_module("migrations.versions.0097_m3_approval_prompt_suite")
     integrity = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
-    latest = import_module("migrations.versions.0098_m3_openai_pair")
-    assert M3_HEAD == latest.revision and latest.down_revision == approval.revision
+    latest = import_module("migrations.versions.0099_m3_exact_args_suite")
+    assert M3_HEAD == latest.revision and latest.down_revision == "0098_m3_openai_pair"
     url = owned_url()
     await asyncio.to_thread(migrate, url, M3_HEAD)
     engine = create_async_engine(url)
     try:
         async with engine.connect() as c:
             current_head_original = await function_catalog(c)
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    latest.FUNCTION, latest.updated_body(), latest.original_body()
+                )
+            )
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     approval.FUNCTION, approval.updated_body(), approval.original_body()
@@ -217,6 +222,11 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     approval.FUNCTION, approval.original_body(), approval.updated_body()
+                )
+            )
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    latest.FUNCTION, latest.original_body(), latest.updated_body()
                 )
             )
             assert await function_catalog(c) == current_head_original

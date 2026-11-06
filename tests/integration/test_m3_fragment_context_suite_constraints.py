@@ -54,14 +54,19 @@ async def _use_0089_guard(
     native = import_module("migrations.versions.0096_m3_native_prompt_suite")
     approval = import_module("migrations.versions.0097_m3_approval_prompt_suite")
     integrity = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
-    latest = import_module("migrations.versions.0098_m3_openai_pair")
-    assert M3_HEAD == latest.revision and latest.down_revision == approval.revision
+    latest = import_module("migrations.versions.0099_m3_exact_args_suite")
+    assert M3_HEAD == latest.revision and latest.down_revision == "0098_m3_openai_pair"
     assert name in current.FUNCTIONS
     assert current.original_body(name) == business.updated_body(name)
     query = text("SELECT prosrc FROM pg_proc WHERE oid=CAST(:function AS regprocedure)")
     identity = {"function": f"public.{name}()"}
     actual = await connection.scalar(query, identity)
     if name == ordered.FUNCTION:
+        assert actual == latest.updated_body()
+        await connection.exec_driver_sql(
+            HELPER.replacement_sql(name, actual, latest.original_body())
+        )
+        actual = await connection.scalar(query, identity)
         assert actual == approval.updated_body()
         await connection.exec_driver_sql(
             HELPER.replacement_sql(name, actual, approval.original_body())

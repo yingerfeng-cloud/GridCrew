@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-11-06",
-  "status": "S5_all_OpenAI_partial_Run_closed_on_unknown_version23_guidance_verified_not_live_retested",
+  "status": "S5_four_all_OpenAI_candidates_and_inputs_adopted_exact_guard_software_and_full_isolated_PG_passed_original_application_next",
   "source_sha256": "1037cb80fa989c579d4efcd833b8455f90bcca1efd2fb2c034427b4e39b90d40",
   "base_commit": "e44b3e8",
   "user_authorization": "User explicitly requested another Ark model or all OpenAI after Ark account overdue; selected all OpenAI, existing process OPENAI_API_KEY reuse already authorized.",
@@ -143,7 +143,7 @@
   "actual_paid_model_requests_for_this_change": null,
   "formal_scored_cases": 0,
   "required_case_runs": 720,
-  "next": "Verify reduced dispatch concurrency with readonly blocking observation; preserve old unknowns, use versioned guidance and complete original 720-case acceptance.",
+  "next": "Finish isolated PostgreSQL validation; apply exact 0099 original-local schema compatibility; reuse first60 actual Goal registrations, create missing Suites and remaining three sets; continue original720 acceptance with lower dispatch concurrency.",
   "adoption": {
     "original_database": {
       "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-migration-application-1/result.json",
@@ -283,7 +283,7 @@
       "workers_and_paid_runtime_stopped": true
     }
   },
-  "latest_source_sha256": "557b221e3d4fde8d277ce32ed3d7d4c4c9525f7464c0ab36b787342f7dbcc49c",
+  "latest_source_sha256": "41a5268a1988fd7784df133e76fe1cda223c042cb7d12a027a3120b6ad639c85",
   "planned_live_order": {
     "primary": "gpt-6.1-terra",
     "fallback": "gpt-6-luna",
@@ -600,5 +600,103 @@
     "failed": 0,
     "new_models": 0,
     "full_S6_claimed": false
-  }
+  },
+  "four_candidate_adoption": {
+    "candidates": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai23-candidates-1/execution/result.json",
+      "sha256": "b9dafa57f403c0d7c55dd86de6ebeb96e0a4fbfa7fd17d645eb1d8f609a7fbb5"
+    },
+    "old_future_qualifications": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai23-replaced-qualification-1/result.json",
+      "sha256": "f45bd701b283fd7b76c299b6912f693c29cd1e68124595cdfd0913597ab2bbb7"
+    },
+    "current_collector_eligible32": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai23-scope-preflight-1.json",
+      "sha256": "7f47134ea61f5c8ea3dd865aafccb4233d0d041d171e419e73e4e879898364ee"
+    },
+    "existing_role_or_member_associations": 40,
+    "new_roles_policies_clients_keys_funding": 0,
+    "registered_original_artifacts": 80,
+    "Datasets": 4,
+    "assets": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai23-assets-1/execution/result.json",
+      "sha256": "af21ec090f8c782ee4647e9d195c159939687911ef0615bd45bd788f91369a12"
+    },
+    "sources": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai23-prior-1/captures-complete-1/summary.json",
+      "sha256": "f822fc88fc51ad32748a27711bf882a8d89bc17da2314ba52f4d026458356000"
+    },
+    "source_closure": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai23-prior-1/source-closure-1.json",
+      "sha256": "bc6ea99c8336039ee6294417fcbd4e313092970eba801493fc70606eb85fa6c1"
+    },
+    "actual_fault_observations": 12,
+    "extra_document_GETs": 0,
+    "actual_model_requests_after_prompt23_adoption": 0
+  },
+  "exact_scoring_guard_compatibility": {
+    "diagnostic": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai23-suite-guard-diagnostic-1.json",
+      "sha256": "e68e8cacbc4635c720e3b9a6d910555c9cb026eda62b7d8a83fa5527fa0821dc"
+    },
+    "migration": "migrations/versions/0099_m3_exact_args_suite.py",
+    "new_scoring_code": "813bf466b97977440c60d39d1be5336f8182cd57bea264311d454904b1d44717",
+    "software_passed": 152,
+    "software_original": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai23-suite-compatibility-software-1.xml",
+      "sha256": "1524c467d70316492dd003731ce6c0a95fed9b0af9f62bc0f836ae69c52491bc"
+    },
+    "isolated_PostgreSQL_plan": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai23-suite-db-20261106-1/plan.json",
+      "sha256": "25942d186b2ff54170b2439d00f3595f75b6319d43463a81af06b10c4b4152dd"
+    },
+    "isolated_PostgreSQL_status": "passed",
+    "original_database_applied": false,
+    "first_actual_registered_Goals_preserved": 60,
+    "failed_Suite_POST_known_HTTP": 409,
+    "recovery_plan": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai23-goals-suites-2/plan.json",
+      "sha256": "3ec5d0f4e9b3ceae3671215318a474d5b2dee3290249cdbcfd2ff553a398747e"
+    },
+    "isolated_PostgreSQL_passed": 974,
+    "empty_and_M2_upgrade_passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_resources_cleaned": true,
+    "preexisting_resources_unchanged": true,
+    "isolated_PostgreSQL_result": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai23-suite-db-20261106-1/execution/result.json",
+      "sha256": "29cfe71f2215b68c7a5be1a71cd6cf07bd28ecf735d7d5b6cd77cdaa6d6d799e"
+    }
+  },
+  "turn_changed_files": [
+    "docs/index.md",
+    "docs/tasks/GridCrew_M3_验收推进状态_20261104.md",
+    "docs/tasks/evidence/m3_all_openai_switch_20261106.json",
+    "docs/tasks/index.md",
+    "migrations/versions/0099_m3_exact_args_suite.py",
+    "packages/py/application/src/gridcrew_application/evaluation_input_rechecks.py",
+    "packages/py/application/src/gridcrew_application/model_messages.py",
+    "packages/py/application/src/gridcrew_application/source_observations.py",
+    "packages/py/persistence/tests/test_model_budget_accounts.py",
+    "tests/integration/test_m3_business_request_manifest.py",
+    "tests/integration/test_m3_fragment_context_suite_constraints.py",
+    "tests/integration/test_m3_ordered_context_suite_constraints.py",
+    "tests/integration/test_m3_privacy_witness_suite_constraints.py",
+    "tests/integration/test_m3_role_v4_constraints.py",
+    "tests/test_m3_approval_prompt_suite_migration.py",
+    "tests/test_m3_database_validation.py",
+    "tests/test_m3_exact_args_suite_migration.py",
+    "tests/test_m3_integrity_prompt_suite_migration.py",
+    "tests/test_m3_native_prompt_suite_migration.py",
+    "tests/test_m3_ordered_context_suite_migration.py",
+    "tests/test_m3_prior_fault_input_migration.py",
+    "tests/test_m3_privacy_witness_suite_migration.py",
+    "tests/test_m3_prompt_v21.py",
+    "tests/test_m3_prompt_v22.py",
+    "tests/test_m3_role_v4_migration.py",
+    "tests/test_m3_sandbox_suite_migration.py",
+    "tests/test_m3_usage_evaluation_rules.py"
+  ]
 }

@@ -24,7 +24,8 @@ from tests.integration.test_m3_runtime_policy_api import policy_context as polic
 
 pytestmark = pytest.mark.integration
 MIGRATION = import_module("migrations.versions.0094_m3_privacy_witness_suite")
-CURRENT = import_module("migrations.versions.0097_m3_approval_prompt_suite")
+CURRENT = import_module("migrations.versions.0099_m3_exact_args_suite")
+APPROVAL = import_module("migrations.versions.0097_m3_approval_prompt_suite")
 NATIVE = import_module("migrations.versions.0096_m3_native_prompt_suite")
 INTEGRITY = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
 HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
@@ -238,11 +239,11 @@ async def test_whole_source_roundtrip_keeps_history_all_function_metadata_and_co
     async with v3_suite_scope(policy_context, MIGRATION.OLD_CODE) as (c, p):
         await _insert_suite(c, p)
         current_head_original = await _catalog(c)
-        successors = (CURRENT, NATIVE, INTEGRITY)
+        successors = (CURRENT, APPROVAL, NATIVE, INTEGRITY)
         for successor, predecessor in zip(
-            successors, (NATIVE, INTEGRITY, MIGRATION), strict=True
+            successors, (APPROVAL, NATIVE, INTEGRITY, MIGRATION), strict=True
         ):
-            assert successor.down_revision == predecessor.revision
+            assert successor.PREVIOUS is predecessor
             assert successor.original_body() == predecessor.updated_body()
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
@@ -290,3 +291,16 @@ async def test_whole_source_roundtrip_keeps_history_all_function_metadata_and_co
                 )
             )
         assert await _catalog(c) == current_head_original
+
+
+async def test_exact_parameter_suite_history_blocks_0099_downgrade_without_metadata_change(
+    policy_context: Context,
+) -> None:
+    async with v3_suite_scope(policy_context, CURRENT.NEW_CODE) as (c, p):
+        await _insert_suite(c, p)
+        before = await _catalog(c)
+        with pytest.raises(DBAPIError, match="Suite history prevents downgrade") as rejected:
+            async with c.begin_nested():
+                await c.exec_driver_sql(CURRENT.DOWNGRADE_GUARD)
+        assert getattr(rejected.value.orig, "sqlstate", None) == "23514"
+        assert await _catalog(c) == before

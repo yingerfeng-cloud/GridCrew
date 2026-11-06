@@ -1,6 +1,6 @@
 # GridCrew 文档索引
 
-**M3 当前在 S5，尚未验收，正式评分 0／720。** 当前采用 OpenAI Terra 主／Luna 备，火山不参与新调用。最近批次因一条结果未知暂停后关闭：39条原生终止、141条未启动，原始History及未知占款保留。已核实准备阶段SQL等待挤占模型时间；正在接续修复，未把局部通过记为完整验收。[当前证据](tasks/evidence/m3_all_openai_switch_20261106.json)。
+**M3 当前在 S5，尚未验收，正式评分 0／720。** 四个候选已统一采用 OpenAI Terra 主／Luna 备，火山不参与新调用。80份合成资料、4个Dataset和12条真实工具故障原件已接续；旧四候选未来资格已撤销。评测登记遇到旧评分源码约束，0099兼容补丁的152项软件检查通过，独立PostgreSQL复验974项通过。[当前证据](tasks/evidence/m3_all_openai_switch_20261106.json)。
 
 [准入修复](tasks/evidence/m3_total_task_availability_fix_20261105.json)的82项检查及真实Run创建已通过；原账本和原子预留不变。原13714项Python、962项PostgreSQL、27份M3 History和21项M2兼容结果保留各自来源，不代替最终S7。[真实界面入口](http://127.0.0.1:52219/account)已只读核验24名员工并截图。
 
