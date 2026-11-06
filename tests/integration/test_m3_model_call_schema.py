@@ -136,7 +136,7 @@ async def _native_input_graph_rejects(
             )
             marker = "WHERE b.input_evidence_id IS NOT NULL AND "
             assert body.count(marker) == 1
-            predicate = body.split(marker, 1)[1].split("\n    ) THEN", 1)[0].strip()
+            predicate = body.split(marker, 1)[1].split("\n    )", 1)[0].strip()
             tables = {
                 "b": "model_call_send_bindings",
                 "a": "model_call_attempts",
@@ -166,6 +166,113 @@ async def _native_input_graph_rejects(
             )
             assert type(result) is bool
             return result
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.parametrize("version", [1, 2])
+@pytest.mark.parametrize("fault", [None, "fence", "payload_checksum"])
+async def test_commit_guard_checks_the_complete_graph_after_a_valid_prefix(
+    version: int, fault: str | None
+) -> None:
+    """Real deferred trigger over typed temporary SQL fixtures; no model/native Task proof."""
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    tables = {
+        "b": "model_call_send_bindings",
+        "a": "model_call_attempts",
+        "c": "model_calls",
+        "o": "activity_operations",
+        "t": "tasks",
+        "e": "evidence",
+        "p": "model_policy_versions",
+    }
+
+    async def commit_fixture() -> None:
+        async with engine.begin() as connection:
+            for table in tables.values():
+                await connection.execute(
+                    text(f"CREATE TEMP TABLE {table} AS SELECT * FROM public.{table} WITH NO DATA")  # noqa: S608 -- fixed test tables
+                )
+            for number in range(2):
+                rows = _input_graph_rows(version)
+                tenant, call = rows["b"]["tenant_id"], rows["b"]["call_id"]
+                operation, policy = str(uuid4()), str(uuid4())
+                rows["b"]["attempt_number"] = 1
+                rows["a"].update(tenant_id=tenant, call_id=call)
+                rows["c"].update(
+                    tenant_id=tenant,
+                    id=call,
+                    operation_id=operation,
+                    model_policy_id=policy,
+                    model_policy_version=1,
+                )
+                rows["o"].update(tenant_id=tenant, operation_id=operation, task_id=rows["t"]["id"])
+                rows["t"]["tenant_id"] = tenant
+                rows["e"]["tenant_id"] = tenant
+                rows["p"].update(tenant_id=tenant, object_id=policy, version=1)
+                if number == 1 and fault is not None:
+                    rows["e"]["verification_details"][fault] = 2 if fault == "fence" else "f" * 64
+                for alias, table in tables.items():
+                    await connection.execute(
+                        text(
+                            f"INSERT INTO {table} SELECT * FROM jsonb_populate_record("  # noqa: S608 -- fixed typed test tables
+                            f"NULL::pg_temp.{table}, CAST(:row AS jsonb))"
+                        ),
+                        {"row": json.dumps(rows[alias])},
+                    )
+            await connection.execute(text("CREATE TEMP TABLE input_guard_probe (id integer)"))
+            await connection.execute(
+                text(
+                    "CREATE CONSTRAINT TRIGGER input_guard_probe_check AFTER INSERT "
+                    "ON input_guard_probe DEFERRABLE INITIALLY DEFERRED FOR EACH ROW "
+                    "EXECUTE FUNCTION public.gridcrew_model_input_binding_graph()"
+                )
+            )
+            await connection.execute(text("INSERT INTO input_guard_probe VALUES (1)"))
+            # Exiting the transaction runs the original installed deferred function.
+
+    try:
+        if fault is None:
+            await commit_fixture()
+        else:
+            with pytest.raises(DBAPIError, match="model send differs from captured input"):
+                await commit_fixture()
+    finally:
+        await engine.dispose()
+
+
+async def test_commit_plan_migration_round_trip_preserves_function_identity_and_guards() -> None:
+    migration = import_module("migrations.versions.0100_m3_commit_query_plans")
+    url = owned_url()
+    await asyncio.to_thread(migrate, url, M3_HEAD)
+    engine = create_async_engine(url)
+    query = text(
+        "SELECT oid::bigint,proowner::bigint,proacl::text,prosecdef,prosrc FROM pg_proc "
+        "WHERE oid='public.gridcrew_model_input_binding_graph()'::regprocedure"
+    )
+    indexes = ("ix_model_budget_links_account", "ix_model_budget_settlement_reservation_kind")
+    try:
+        async with engine.connect() as connection:
+            original = (await connection.execute(query)).one()
+            assert original.prosrc == migration.updated_body()
+            for name in indexes:
+                assert await connection.scalar(text("SELECT to_regclass(:name)"), {"name": name})
+            from tests.integration.test_m3_model_calibration_registration import _downgrade
+
+        await asyncio.to_thread(_downgrade, url, migration.down_revision)
+        async with engine.connect() as connection:
+            old = (await connection.execute(query)).one()
+            assert old[:-1] == original[:-1] and old.prosrc == migration.original_body()
+            for name in indexes:
+                assert (
+                    await connection.scalar(text("SELECT to_regclass(:name)"), {"name": name})
+                    is None
+                )
+        await asyncio.to_thread(migrate, url, M3_HEAD)
+        async with engine.connect() as connection:
+            assert (await connection.execute(query)).one() == original
     finally:
         await engine.dispose()
 

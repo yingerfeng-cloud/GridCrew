@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_exact_current_source_has_only_two_additive_sql_allowances() -> None:
-    assert migration_head(ROOT) == "0099_m3_exact_args_suite"
+    assert migration_head(ROOT) == "0100_m3_commit_query_plans"
     assert MIGRATION.revision == "0094_m3_privacy_witness_suite"
     assert len(MIGRATION.revision) <= 32 and MIGRATION.down_revision == PREVIOUS.revision
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE

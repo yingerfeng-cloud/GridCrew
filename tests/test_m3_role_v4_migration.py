@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_exact_current_role_profiles_and_scorer_keep_all_historical_source_bytes() -> None:
-    assert migration_head(ROOT) == "0099_m3_exact_args_suite"
+    assert migration_head(ROOT) == "0100_m3_commit_query_plans"
     assert MIGRATION.revision == "0093_m3_role_boundaries_v4"
     assert len(MIGRATION.revision) <= 32 and MIGRATION.down_revision == MIGRATION.SUITE.revision
     assert json.loads(MIGRATION.V4_PROFILES_JSON) == {

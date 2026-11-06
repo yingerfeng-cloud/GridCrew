@@ -49,7 +49,7 @@ def test_selected_inventory_uses_new_primary_without_rebinding_old_alias() -> No
         inventory.resolve_credential(inventory.tenant_id, NEW_KEY, inventory.binding_id)
         is settings.bailian_api_key
     )
-    with pytest.raises(ValueError, match="approved primary"):
+    with pytest.raises(ValueError, match="approved pair"):
         inventory.descriptor_data("bailian.cn.flash.20260715")
 
 
