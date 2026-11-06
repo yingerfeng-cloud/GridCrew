@@ -8,10 +8,14 @@ from __future__ import annotations
 import base64
 import binascii
 import hashlib
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
-from typing import cast
+from typing import TYPE_CHECKING, cast
 from uuid import UUID, uuid5
+
+if TYPE_CHECKING:
+    from gridcrew_persistence.capability_call_checks import SqlCapabilityCallChecks
 
 from gridcrew_application import (
     ArtifactService,
@@ -118,7 +122,11 @@ from gridcrew_persistence.selected_permissions import (
     require_selected_permission_sets,
 )
 from gridcrew_persistence.task_agent_delivery import SqlTaskAgentDeliveryReader
-from gridcrew_persistence.task_agent_steps import CheckedTaskAgentStep, TaskAgentStepSourceRead
+from gridcrew_persistence.task_agent_steps import (
+    CheckedTaskAgentStep,
+    TaskAgentStepSourceRead,
+    _BracketedStepRead,
+)
 
 
 def require_nested_skill_attempt(
@@ -198,6 +206,32 @@ class _Read:
     documents: list[DocumentToolDispatchDocument] = field(default_factory=list)
     count: int = 0
     publications: list[tuple[TaskAgentReceipt, ReadPublicationResult]] = field(default_factory=list)
+
+
+@dataclass
+class _ResultReadScope:
+    """One read-only result validation; cannot survive a publication or send."""
+
+    source: _BracketedStepRead
+    outputs: SqlTaskCapabilityOutputs
+    request: TaskAgentStepRequest
+    require_binding: Callable[[], None]
+    states: list[_Read] = field(default_factory=list)
+
+    async def read(self, request: TaskAgentStepRequest) -> CheckedTaskAgentStep:
+        return await self.source.read(request)
+
+    async def finish(self, refresh: Callable[[], Awaitable[None]]) -> None:
+        async def final() -> None:
+            self.require_binding()
+            await self.outputs.recheck_read_states(self.states)
+            # Metadata and the complete source proof can suspend. Check the
+            # actual pending native step again before the final resource checks.
+            await self.source.read(self.request)
+            await refresh()
+            self.require_binding()
+
+        await self.source.finish(final)
 
 
 class SqlTaskCapabilityOutputs:
@@ -647,6 +681,9 @@ class SqlTaskCapabilityOutputs:
         self,
         request: TaskAgentStepRequest | TaskAgentNestedToolRequest,
         receipt: TaskAgentReceipt,
+        *,
+        _source: TaskAgentStepSourceRead | None = None,
+        _states: list[_Read] | None = None,
     ) -> FrozenContract:
         """Reauthorize an existing fact for this exact current step; never execute it again."""
         nested = request if isinstance(request, TaskAgentNestedToolRequest) else None
@@ -657,8 +694,45 @@ class SqlTaskCapabilityOutputs:
             raise InvalidMutation(
                 "Current result receipt differs from the exact pending capability"
             )
-        values = await self._read(parent, (receipt, nested))
+        values = await self._read(parent, (receipt, nested), _source=_source, _states=_states)
         return values[parent.step.step_key]
+
+    @asynccontextmanager
+    async def _validation_scope(
+        self,
+        request: TaskAgentStepRequest,
+        checks: SqlCapabilityCallChecks,
+        owner_binding: Callable[[], None],
+    ) -> AsyncIterator[_ResultReadScope | None]:
+        """Share semantics only inside one explicitly finished, read-only validation."""
+        reader, check_outputs = checks._registrations._source, checks._outputs
+        if (
+            request.approval is not None
+            or self._registrations._source is not reader
+            or checks._nested._registrations._source is not reader
+            or (check_outputs is not None and check_outputs is not self)
+        ):
+            yield None
+            return
+
+        def require_binding() -> None:
+            owner_binding()
+            if (
+                self._registrations._source is not reader
+                or checks._registrations._source is not reader
+                or checks._nested._registrations._source is not reader
+                or checks._outputs is not check_outputs
+            ):
+                raise InvalidMutation("Result validation source binding changed during read")
+
+        async def authorize(exact: TaskAgentStepRequest) -> None:
+            require_binding()
+            async with self._sessions() as session:
+                await checks._registrations._authorize(session, exact)
+            require_binding()
+
+        async with reader.bracketed_read(request, authorize) as source:
+            yield _ResultReadScope(source, self, request, require_binding)
 
     async def read_delivery(self, request: TaskAgentDeliveryRequest) -> dict[str, FrozenContract]:
         """Reauthorize the entire completed plan under its own live delivery proof."""

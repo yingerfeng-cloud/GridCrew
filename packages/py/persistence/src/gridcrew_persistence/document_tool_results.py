@@ -21,21 +21,26 @@ from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.capability_results import CapabilityResultDocument
 from gridcrew_contracts.document_connector import DocumentReadOutput
 from gridcrew_contracts.document_transport import DocumentTransportDocument
-from gridcrew_contracts.task_agent import TaskAgentReceipt
+from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest, TaskAgentReceipt
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
+from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs, _Read
 from gridcrew_persistence.capability_publication import (
     CapabilityResultOrigin,
     SqlCapabilityResultPublication,
 )
 from gridcrew_persistence.capability_result_models import SkillRunResult, ToolCallResult
-from gridcrew_persistence.document_tool_dispatches import SqlDocumentToolDispatches, _request
+from gridcrew_persistence.document_tool_dispatches import (
+    SqlDocumentToolDispatches,
+    _CheckedDocument,
+    _request,
+)
 from gridcrew_persistence.document_transport_models import DocumentTransportRecord
 from gridcrew_persistence.models import ArtifactEvidenceLink
 from gridcrew_persistence.pending_tool_checks import tool_request_identity
+from gridcrew_persistence.task_agent_steps import TaskAgentStepSourceRead
 
 
 class SqlDocumentToolResults(SqlCapabilityResultPublication):
@@ -322,16 +327,53 @@ class SqlDocumentToolResults(SqlCapabilityResultPublication):
             )
         if row is None:
             return None
-        await self._dispatches._check(request)
-        doc = CapabilityResultDocument.model_validate(row.body)
-        receipt = TaskAgentReceipt(
-            execution_id=row.id,
-            step_key=parent.step.step_key,
-            capability=doc.capability,
-            output=doc.output,
-            evidence_id=row.evidence_id,
-            evidence_checksum=row.checksum,
-            tool_operations=1,
-        )
-        await self._outputs.read_result(request, receipt)
-        return receipt
+        outputs, dispatches = self._outputs, self._dispatches
+        checks = dispatches._checks
+
+        def require_binding() -> None:
+            if (
+                self._outputs is not outputs
+                or self._dispatches is not dispatches
+                or dispatches._checks is not checks
+            ):
+                raise InvalidMutation("Document result readers changed during reuse")
+
+        async def read(
+            source: TaskAgentStepSourceRead | None = None, states: list[_Read] | None = None
+        ) -> tuple[TaskAgentReceipt, _CheckedDocument]:
+            checked = (
+                await dispatches._check(request)
+                if source is None
+                else await dispatches._check(request, _source=source, _states=states)
+            )
+            doc = CapabilityResultDocument.model_validate(row.body)
+            receipt = TaskAgentReceipt(
+                execution_id=row.id,
+                step_key=parent.step.step_key,
+                capability=doc.capability,
+                output=doc.output,
+                evidence_id=row.evidence_id,
+                evidence_checksum=row.checksum,
+                tool_operations=1,
+            )
+            await outputs.read_result(request, receipt, _source=source, _states=states)
+            return receipt, checked
+
+        async with outputs._validation_scope(parent, checks, require_binding) as scope:
+            if scope is None:
+                return (await read())[0]
+            receipt, checked = await read(scope.read, scope.states)
+
+            async def refresh() -> None:
+                async with self._sessions() as session:
+                    if isinstance(request, TaskAgentNestedToolRequest):
+                        await checks._nested.current(session, request, _source=scope.read)
+                    current = await checks._current(session, parent, checked.parent.parameters)
+                if (
+                    current != checked.parent
+                    or await dispatches._check_enrollment(checked.call, current) != checked
+                ):
+                    raise InvalidMutation("Document result source changed during reuse")
+
+            await scope.finish(refresh)
+            return receipt

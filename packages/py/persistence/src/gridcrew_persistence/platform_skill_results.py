@@ -59,7 +59,7 @@ from gridcrew_persistence.capability_call_checks import (
     SqlCapabilityCallChecks,
 )
 from gridcrew_persistence.capability_models import SkillRun
-from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
+from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs, _Read
 from gridcrew_persistence.capability_publication import (
     CapabilityResultOrigin,
     SqlCapabilityResultPublication,
@@ -67,6 +67,7 @@ from gridcrew_persistence.capability_publication import (
 from gridcrew_persistence.capability_result_models import SkillRunResult
 from gridcrew_persistence.model_execution import _binding
 from gridcrew_persistence.models import ActivityOperation, Task
+from gridcrew_persistence.task_agent_steps import TaskAgentStepSourceRead
 
 
 class _VerifiedChild:
@@ -175,9 +176,18 @@ class _SqlPlatformSkillResults(SqlCapabilityResultPublication):
         )
 
     async def _check(
-        self, request: TaskAgentStepRequest
+        self,
+        request: TaskAgentStepRequest,
+        *,
+        _source: TaskAgentStepSourceRead | None = None,
+        _states: list[_Read] | None = None,
     ) -> tuple[CheckedCapabilityCall, TaskAgentNestedToolRequest]:
-        checked = await self._checks.check(request)
+        checked = await self._checks.check(request, _source=_source, _states=_states)
+        return await self._check_enrollment(request, checked)
+
+    async def _check_enrollment(
+        self, request: TaskAgentStepRequest, checked: CheckedCapabilityCall
+    ) -> tuple[CheckedCapabilityCall, TaskAgentNestedToolRequest]:
         if type(checked.parameters) is not self._input_type or (checked.environment is None) != (
             self._profile == "file"
         ):
@@ -214,6 +224,8 @@ class _SqlPlatformSkillResults(SqlCapabilityResultPublication):
         request: TaskAgentStepRequest,
         admitted: CapabilityAttemptAdmission,
         checked: CheckedCapabilityCall,
+        *,
+        _source: TaskAgentStepSourceRead | None = None,
     ) -> TaskAgentNativeAttempt:
         c = request.decision.inputs.context
         op_id, digest = capability_operation_id(request), capability_request_hash(request)
@@ -294,7 +306,7 @@ class _SqlPlatformSkillResults(SqlCapabilityResultPublication):
             )
         ):
             raise IdempotencyConflict(f"{self._label} lost its current original pending admission")
-        await self._checks._registrations._source.read(request)
+        await (_source or self._checks._registrations._source.read)(request)
         task = await session.scalar(
             select(Task).where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
         )
@@ -380,11 +392,21 @@ class _SqlPlatformSkillResults(SqlCapabilityResultPublication):
         admitted = await self._attempts.admit(request)
         recorded_at = datetime.now(UTC)
 
-        async def verify(session: AsyncSession) -> CapabilityResultOrigin:
-            native = await self._current(session, request, admitted, checked)
-            value = await self._outputs.read_result(nested, child)
+        outputs, checks = self._outputs, self._checks
+
+        def require_binding() -> None:
+            if self._outputs is not outputs or self._checks is not checks:
+                raise InvalidMutation("Skill result readers changed during validation")
+
+        async def read(
+            session: AsyncSession,
+            source: TaskAgentStepSourceRead | None = None,
+            states: list[_Read] | None = None,
+        ) -> CapabilityResultOrigin:
+            native = await self._current(session, request, admitted, checked, _source=source)
+            value = await outputs.read_result(nested, child, _source=source, _states=states)
             output = await self._compute(checked.parameters, value)
-            if await self._current(session, request, admitted, checked) != native:
+            if await self._current(session, request, admitted, checked, _source=source) != native:
                 raise IdempotencyConflict(
                     f"{self._label} attempt changed while computing its output"
                 )
@@ -404,6 +426,26 @@ class _SqlPlatformSkillResults(SqlCapabilityResultPublication):
                 output=output,
                 child_result_ids=(child.execution_id,),
             )
+
+        async def verify(session: AsyncSession) -> CapabilityResultOrigin:
+            # Each callback finishes its own read before _publish can write.
+            # The two publication callbacks never share a source projection.
+            async with outputs._validation_scope(request, checks, require_binding) as scope:
+                if scope is None:
+                    return await read(session)
+                origin = await read(session, scope.read, scope.states)
+
+                async def refresh() -> None:
+                    if (
+                        await self._current(session, request, admitted, checked, _source=scope.read)
+                        != origin.native_attempt
+                    ):
+                        raise IdempotencyConflict(
+                            f"{self._label} attempt changed during complete source proof"
+                        )
+
+                await scope.finish(refresh)
+                return origin
 
         return await self._publish(request, verify)
 
@@ -457,16 +499,46 @@ class _SqlPlatformSkillResults(SqlCapabilityResultPublication):
             )
         if previous is None:
             return None
-        await self._check(request)
-        doc = CapabilityResultDocument.model_validate(previous.body)
-        receipt = TaskAgentReceipt(
-            execution_id=previous.id,
-            step_key=request.step.step_key,
-            capability=doc.capability,
-            output=doc.output,
-            evidence_id=previous.evidence_id,
-            evidence_checksum=previous.checksum,
-            tool_operations=1,
-        )
-        await self._outputs.read_result(request, receipt)
-        return receipt
+        outputs, checks = self._outputs, self._checks
+
+        def require_binding() -> None:
+            if self._outputs is not outputs or self._checks is not checks:
+                raise InvalidMutation("Skill result readers changed during reuse")
+
+        async def read(
+            source: TaskAgentStepSourceRead | None = None, states: list[_Read] | None = None
+        ) -> tuple[TaskAgentReceipt, CheckedCapabilityCall, TaskAgentNestedToolRequest]:
+            checked, nested = (
+                await self._check(request)
+                if source is None
+                else await self._check(request, _source=source, _states=states)
+            )
+            doc = CapabilityResultDocument.model_validate(previous.body)
+            receipt = TaskAgentReceipt(
+                execution_id=previous.id,
+                step_key=request.step.step_key,
+                capability=doc.capability,
+                output=doc.output,
+                evidence_id=previous.evidence_id,
+                evidence_checksum=previous.checksum,
+                tool_operations=1,
+            )
+            await outputs.read_result(request, receipt, _source=source, _states=states)
+            return receipt, checked, nested
+
+        async with outputs._validation_scope(request, checks, require_binding) as scope:
+            if scope is None:
+                return (await read())[0]
+            receipt, checked, nested = await read(scope.read, scope.states)
+
+            async def refresh() -> None:
+                async with self._sessions() as session:
+                    current = await checks._current(session, request, checked.parameters)
+                if current != checked or await self._check_enrollment(request, current) != (
+                    checked,
+                    nested,
+                ):
+                    raise InvalidMutation("Skill result source changed during reuse")
+
+            await scope.finish(refresh)
+            return receipt

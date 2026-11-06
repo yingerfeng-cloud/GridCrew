@@ -11,6 +11,7 @@ from gridcrew_application import (
     InvalidMutation,
     policy_checksum,
 )
+from gridcrew_application.assembly import asset_reference_from_contract
 from gridcrew_contracts.model_execution import ModelExecutionBinding
 from gridcrew_contracts.platform_skills import FileInspectionInput
 from gridcrew_contracts.task_agent import (
@@ -26,6 +27,23 @@ from gridcrew_persistence.selected_permissions import require_selected_permissio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_capability_calls import ACTIONS, call_fixture
+
+
+@pytest.mark.parametrize("tool,document", [(False, False), (True, False), (False, True)])
+async def test_current_metadata_uses_one_pinned_registry_graph(
+    monkeypatch: pytest.MonkeyPatch, tool: bool, document: bool
+) -> None:
+    f = await call_fixture(monkeypatch, tool=tool, document=document)
+    request = f.f.request
+    checked = await f.checks.check(request)
+    registry = f.f.f.d.registry
+    registry.read_graph.reset_mock()
+    async with f.f as session:
+        assert await f.checks._current(session, request, checked.parameters) == checked
+    registry.read_graph.assert_awaited_once()
+    assert registry.read_graph.await_args.kwargs["roots"] == (
+        asset_reference_from_contract(request.step.capability),
+    )
 
 
 @pytest.mark.parametrize("tool", [False, True])

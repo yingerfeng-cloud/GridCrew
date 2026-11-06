@@ -22,9 +22,9 @@ from gridcrew_application.capability_identity import capability_operation_id
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.policy import Action
 from gridcrew_application.registry import RegistryService
-from gridcrew_application.registry_resolution import scope_allows
+from gridcrew_application.registry_resolution import ResolvedDependency, scope_allows
 from gridcrew_application.runtime_policies import RuntimePolicyService
-from gridcrew_contracts.assembly import AssetVersionContract, FrozenContract
+from gridcrew_contracts.assembly import AssetVersionContract, DependencyContract, FrozenContract
 from gridcrew_contracts.document_connector import DocumentReadInput
 from gridcrew_contracts.document_facts import DocumentFactsInput
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
@@ -32,7 +32,7 @@ from gridcrew_contracts.platform_skills import DocumentCitationInput, FileInspec
 from gridcrew_contracts.registry import RegistryGovernance
 from gridcrew_contracts.runtime_policies import DataScopePolicyDefinition
 from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest, TaskAgentStepRequest
-from gridcrew_domain.assembly import AssetKind, AssetScope, payload_checksum
+from gridcrew_domain.assembly import AssetKind, AssetScope, DependencyDescriptor, payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -368,6 +368,31 @@ class SqlCapabilityCallChecks:
             ResourceAttributes(status="executable"),
         )
         nodes = {n.descriptor.reference: n for n in snapshot.dependency_manifest.nodes}
+
+        def descriptor(value: DependencyContract) -> DependencyDescriptor:
+            return DependencyDescriptor(
+                asset_reference_from_contract(value.reference),
+                value.binding_id,
+                value.implementation_digest,
+                value.input_schema_checksum,
+                value.output_schema_checksum,
+            )
+
+        # The existing Registry graph reader loads only this pinned closure and
+        # authorizes each actual owner/scope before and after the version I/O.
+        # Recursive get_version calls otherwise reread every descendant per node.
+        graph = await self._registry.read_graph(
+            subject,
+            roots=(asset_reference_from_contract(request.step.capability),),
+            manifest={
+                asset_reference_from_contract(ref): ResolvedDependency(
+                    descriptor(node.descriptor),
+                    tuple(descriptor(child) for child in node.dependencies),
+                )
+                for ref, node in nodes.items()
+                if ref.kind in {"skill", "tool", "connector"}
+            },
+        )
         visited: set[AssetVersionContract] = set()
         governance: list[RegistryGovernance] = []
 
@@ -381,10 +406,7 @@ class SqlCapabilityCallChecks:
                     "Capability dependency is not a governed read-only executable"
                 )
             kind = AssetKind(capability.kind)
-            obj = await self._registry.get_object(subject, kind, capability.object_id)
-            version = await self._registry.get_version(
-                subject, kind, capability.object_id, capability.version
-            )
+            obj, version = graph[asset_reference_from_contract(capability)]
             if (
                 (obj.kind, obj.id, obj.scope)
                 != (kind, capability.object_id, asset_reference_from_contract(capability).scope)

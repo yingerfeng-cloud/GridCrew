@@ -99,5 +99,6 @@ async def test_present_result_requires_complete_current_proof_before_body_or_out
     with pytest.raises(AuthorizationDenied):
         await publisher.reuse(request)
 
-    full.assert_awaited_once_with(request)
+    full.assert_awaited_once()
+    assert full.await_args.args == (request,)
     output.assert_not_awaited()

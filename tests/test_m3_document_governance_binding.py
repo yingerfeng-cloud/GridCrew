@@ -155,6 +155,30 @@ def _case(*, revised: bool) -> SimpleNamespace:
         ),
         get_version=AsyncMock(side_effect=lambda _s, _k, key, _v: versions[str(key)]),
     )
+
+    async def read_graph(subject: Any, *, roots: Any, manifest: Any) -> Any:
+        # Explicit Registry I/O port for this detached governance fixture. The
+        # production Registry graph's IAM/I/O fences have their own real tests.
+        result = {}
+
+        async def load(reference: Any) -> None:
+            if reference in result:
+                return
+            version = versions[str(reference.object_id)]
+            expected = manifest[reference]
+            assert version.reference == reference
+            assert version.descriptor() == expected.descriptor
+            assert version.definition.dependencies == expected.dependencies
+            obj = await registry.get_object(subject, reference.kind, reference.object_id)
+            result[reference] = obj, version
+            for child in expected.dependencies:
+                await load(child.reference)
+
+        for root in roots:
+            await load(root)
+        return result
+
+    registry.read_graph = AsyncMock(side_effect=read_graph)
     # Explicitly isolated I/O ports; the production guard itself is not substituted.
     ports: tuple[Any, ...] = (
         None,
