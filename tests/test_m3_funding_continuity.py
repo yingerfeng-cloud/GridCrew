@@ -527,7 +527,7 @@ async def test_database_adapter_enforces_transaction_schema_bound_and_cleanup(
     assert port.disposed
 
 
-@pytest.mark.parametrize("count", [10060, database.MAX_ROWS])
+@pytest.mark.parametrize("count", [10060, 16432 + 720, database.MAX_ROWS])
 async def test_funding_read_preserves_every_historical_binding_without_truncation(
     pack: funding.FundingPack, monkeypatch: pytest.MonkeyPatch, count: int
 ) -> None:

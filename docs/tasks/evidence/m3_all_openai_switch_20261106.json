@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-11-06",
-  "status": "all_OpenAI_nested_read_fix_654_passed_real_performance_pending_S5_not_accepted",
+  "status": "all_OpenAI_nested_and_read_capacity_fixes_passed_real_pilot_pending_S5_not_accepted",
   "source_sha256": "1037cb80fa989c579d4efcd833b8455f90bcca1efd2fb2c034427b4e39b90d40",
   "base_commit": "e44b3e8",
   "user_authorization": "User explicitly requested another Ark model or all OpenAI after Ark account overdue; selected all OpenAI, existing process OPENAI_API_KEY reuse already authorized.",
@@ -15,7 +15,7 @@
     "credential_reference": "env:OPENAI_API_KEY",
     "credential_values_recorded": false,
     "calls_currently_enabled": false,
-    "controlled_acceptance_window_running": true,
+    "controlled_acceptance_window_running": false,
     "ordinary_env_calls_enabled": false
   },
   "limits": {
@@ -283,7 +283,7 @@
       "workers_and_paid_runtime_stopped": true
     }
   },
-  "latest_source_sha256": "9dd92f04dfe22c9f5e3ec1c940aeb9c6dab321b389072aca6105a2c603bd218d",
+  "latest_source_sha256": "8d27acce0b150fe24a0f315dbafe337c4041f2a475d9a99c76af046413dae2c3",
   "planned_live_order": {
     "primary": "gpt-6.1-terra",
     "fallback": "gpt-6-luna",
@@ -1299,5 +1299,44 @@
     "real_performance_status": "pending_no_claim",
     "original_99_231498921_second_Task_preserved": true,
     "temporary_HTTP_permission_errors_retained_then_full_rerun_passed": true
+  },
+  "funding_read_capacity_fix_20261107": {
+    "source_sha256": "8d27acce0b150fe24a0f315dbafe337c4041f2a475d9a99c76af046413dae2c3",
+    "old_capacity": 16384,
+    "new_capacity": 32768,
+    "historical_bindings": 16432,
+    "related_tests": 39,
+    "failures": 0,
+    "skips": 0,
+    "original_readonly_verified": {
+      "pools": 1,
+      "accounts": 2949,
+      "reservations": 2436,
+      "bindings": 16432,
+      "outbox": 1,
+      "audit": 1
+    },
+    "budget_limits_or_balances_changed": false,
+    "failed_start_models": 0,
+    "failed_start_Run_registered": false,
+    "failed_start_children_alive": 0,
+    "failed_controller_exit": 1,
+    "failed_controller_logout_error": "ConnectError_API_not_yet_restored",
+    "next_API_runtime": 92,
+    "Suite4_observer_rules_exactly_unchanged": true,
+    "proofs": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/funding-read-capacity-diagnostic-1.json",
+        "sha256": "9aae7f2422e24c8686a43b58aa63e2c1c3964475cd53f48de803a55cc3c5803e"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/funding-read-capacity-original92-1.json",
+        "sha256": "55c8e709d1e3b6ddd0f43afa7ead92dcb7ff98c4f5b10ec4cb07341ab69d64a3"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/funding-read-capacity-1.xml",
+        "sha256": "1bcf32abd4d09a1a0cb56efe07e51f86722f7d36025346d0454a83834f04741b"
+      }
+    ]
   }
 }
