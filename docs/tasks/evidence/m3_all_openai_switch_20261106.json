@@ -68,6 +68,15 @@
         "path": "/Users/joiefu/Project/GridCrew/.tools/m3-all-openai-database-20261106-1/test-exception-correction-1/execution/result.json",
         "sha256": "9cc170a71c18556aee9bdfe94f0914a0fee5b65aa39fac0feccb86b492665d0b"
       }
+    },
+    "generated_contracts": {
+      "canonical_OpenAPI_reproducible": true,
+      "TypeScript_reproducible": true,
+      "contracts_tests_passed": 2,
+      "web_typecheck": "passed",
+      "installed_locked_tools_used": true,
+      "dependencies_changed": false,
+      "initial_wrapper_failure": "pnpm automatic dependency check attempted an install, then failed on network/no-TTY; direct existing generator, formatter, test and compiler used."
     }
   },
   "preserved_failures": [
@@ -82,10 +91,31 @@
     {
       "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai-luna-terra-targeted-1.xml",
       "sha256": "dee01b2b40c48c4cb80098e85d9d01dc4d88a893622266481bee53b839dad4be"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-primary-candidate-2/execution/result.json",
+      "sha256": "48e11c3e185cce03f2032c1b0a6a9d18528267449ea47837f42c31b4c8b9c296"
     }
   ],
   "actual_paid_model_requests_for_this_change": 0,
   "formal_scored_cases": 0,
   "required_case_runs": 720,
-  "next": "Apply the verified additive migration to original M3 database; register new immutable OpenAI policy/candidate with the existing restricted continuity authorization; run first actual N02 before remaining original batch."
+  "next": "Continue already-authorized restricted workspace associations and original real assets; run one actual N02 through the existing Gateways before the remaining batch.",
+  "adoption": {
+    "original_database": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-migration-application-1/result.json",
+      "sha256": "a061fa1dad095a5c47cc719b3d14b6d5d28c95a3d9ebd058e3e93674dfb29055"
+    },
+    "original_business_row_counts_preserved": true,
+    "policy_candidate": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-primary-candidate-2/execution-2/result.json",
+      "sha256": "e751d4f1af784840b71b76cfcee965a6548e6a63bdc698391d7d93b0b650f59c"
+    },
+    "policy_version": 10,
+    "candidate_release_id": "dbf7623c-ac3c-4223-a8a1-07e03dd84867",
+    "evaluation_workspace_id": "a1bb65a5-9e20-4083-95a2-4bde1477d0ce",
+    "normal_OIDC_revoked": true,
+    "old_histories_preserved": true,
+    "model_requests": 0
+  }
 }
