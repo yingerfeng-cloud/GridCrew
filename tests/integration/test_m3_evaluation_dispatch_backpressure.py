@@ -54,6 +54,7 @@ TABLES = (
     "activity_operations",
     "model_calls",
     "model_call_attempts",
+    "model_call_receipts",
 )
 
 

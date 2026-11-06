@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "status": "S5_incomplete",
+  "formal_scored_cases": 0,
+  "required_case_runs": 720,
+  "tested_source_sha256": "47c6eccbdc1e9ccbcb96bb5626e3fb7e9c673b7e9745d5a9a26850ab65d51ae4",
+  "base_commit": "5f280a9",
+  "actual_run": {
+    "run_id": "8f777865-5e32-5b39-af64-457fdb67dc75",
+    "native_histories": 94,
+    "native_status_counts": {
+      "FAILED": 71,
+      "COMPLETED": 18,
+      "CANCELED": 5
+    },
+    "unstarted": 86,
+    "formal_score_claimed": false,
+    "original_controller_exited": 0,
+    "physical_attempt_rows": 91,
+    "call_states": {
+      "received": 91
+    },
+    "transport_failures": 32,
+    "actual_provider_error": {
+      "http_status": 403,
+      "code": "AccountOverdueError"
+    },
+    "auxiliary_checkpoint_error": "TimeoutError after 900 seconds; 30 completed Task receipts preserved",
+    "first_N02_native_completed": true
+  },
+  "change": {
+    "scope": "Same-Run permanent HTTP failure stops start dispatch and new model claim/send; unknown and permanent failure remain distinct. Ordinary semantic validation, transient fallback and late receipts keep original semantics.",
+    "migrations_changed": false,
+    "budget_caps_changed": false,
+    "new_model_calls_for_fix": 0
+  },
+  "verification": {
+    "software": {
+      "passed": 87,
+      "failed": 0,
+      "skipped": 0,
+      "source": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/provider-stop-software-2.xml",
+        "sha256": "201e7ca6da1763c628dea3fa1b264ee3b29a870d5634098c559d602c2d6150d9"
+      }
+    },
+    "strict_mypy": {
+      "files": 7,
+      "result": "passed"
+    },
+    "postgresql": {
+      "empty_and_M2_upgrade_passed": 1,
+      "integration_passed": 967,
+      "modules": 53,
+      "skipped": 0,
+      "unexpected": 0,
+      "owned_resources_cleaned": true,
+      "preexisting_resources_unchanged": true,
+      "source": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-provider-stop-database-20261106-1/clean-retest-1/execution/result.json",
+        "sha256": "bd73c796c0f1d6b9048a1c6a6fe6c429450f8cf0504f9914a9ef95e2f0efde8a"
+      }
+    },
+    "S0_frozen_sources": 20
+  },
+  "original_failures": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-provider-stop-database-20261106-1/execution/result.json",
+      "sha256": "d5b64307cb0539737498b4d2ea9edfc5fb981ba74ef5a730cd4c3c35cc3def06"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-provider-stop-database-20261106-1/test-data-correction-1/execution/result.json",
+      "sha256": "5dae39bf8413440badaeb7ee1eee78fc87b1e71151c42b6e8a97bb33e8cb5b81"
+    }
+  ],
+  "actual_sources": {
+    "native_history_index": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/ark9-visibility-run8-partial-native-backup-1/result.json",
+      "sha256": "cd5cdef4719c699f5ef8c18134a5b2df4952b6d5d4e1c3cd2309d1c6edf54253"
+    },
+    "provider_response_readback": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/run8-provider-http-errors-readback-1.json",
+      "sha256": "66936ef08f98dee20e2e31846c049fb3275d72462691d6225f9b8f872289c696"
+    },
+    "closed_cohort": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-8f777865-5e32-5b39-af64-457fdb67dc75-ark9-visibility-8/failed-aborted.json",
+      "sha256": "6f225194f3b36269e2ba06b31aee18a1df9a8269207c08dc09bc220c0be24d98"
+    },
+    "OpenAI_catalog_only": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai-catalog-readback-20261106-1.json",
+      "sha256": "c42bc9a6304045a4a424b82eabc9e4390b8d45e9c5740886b24d335a737bc18d"
+    }
+  },
+  "next": "User explicitly selected all-OpenAI after Ark arrears; implement a new Luna/Sol pair, preserve old records, then first real N02 and original complete acceptance. No new fee workflow.",
+  "remaining": [
+    "complete720_scoring",
+    "browser_assembly_publication_formal_Task",
+    "S6_remaining",
+    "S7_unique_candidate",
+    "S8_separate_authorization"
+  ]
+}

@@ -98,7 +98,10 @@ async def test_real_transport_predicates_only_select_persisted_sandbox_tasks(
                 "workflow_id TEXT,run_id TEXT,run_generation INTEGER,source TEXT,"
                 "sync_status TEXT,state TEXT)",
                 "CREATE TABLE model_calls (tenant_id TEXT,id TEXT,operation_id TEXT,state TEXT)",
-                "CREATE TABLE model_call_attempts (tenant_id TEXT,call_id TEXT,state TEXT)",
+                "CREATE TABLE model_call_attempts (tenant_id TEXT,call_id TEXT,state TEXT,"
+                "number INTEGER DEFAULT 1)",
+                "CREATE TABLE model_call_receipts (tenant_id TEXT,call_id TEXT,"
+                "attempt_number INTEGER,body TEXT)",
                 "CREATE TABLE activity_operations (tenant_id TEXT,operation_id TEXT,"
                 "task_id TEXT,operation_type TEXT)",
             ):

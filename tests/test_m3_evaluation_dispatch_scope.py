@@ -4,6 +4,7 @@ This tests transport isolation, not PostgreSQL leases, valid evaluation graphs,
 authorization or Temporal execution; those remain independent runtime gates.
 """
 
+import json
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any, cast
@@ -159,7 +160,10 @@ async def test_original_claim_and_close_queries_select_only_original_run_members
                 "workflow_id TEXT,run_id TEXT,run_generation INTEGER,source TEXT,"
                 "sync_status TEXT,state TEXT)",
                 "CREATE TABLE model_calls (tenant_id TEXT,id TEXT,operation_id TEXT,state TEXT)",
-                "CREATE TABLE model_call_attempts (tenant_id TEXT,call_id TEXT,state TEXT)",
+                "CREATE TABLE model_call_attempts (tenant_id TEXT,call_id TEXT,state TEXT,"
+                "number INTEGER DEFAULT 1)",
+                "CREATE TABLE model_call_receipts (tenant_id TEXT,call_id TEXT,"
+                "attempt_number INTEGER,body TEXT)",
                 "CREATE TABLE activity_operations (tenant_id TEXT,operation_id TEXT,"
                 "task_id TEXT,operation_type TEXT)",
             ):
@@ -323,10 +327,87 @@ def test_model_or_attempt_unknown_is_exact_to_its_task_run_and_tenant(
                 (tenant.hex, call.hex, op.hex, call_state),
             )
             c.exec_driver_sql(
-                "INSERT INTO model_call_attempts VALUES (?,?,?)",
+                "INSERT INTO model_call_attempts (tenant_id,call_id,state) VALUES (?,?,?)",
                 (tenant.hex, call.hex, attempt_state),
             )
             assert set(c.execute(_pending_capacity()).scalars()) == {free, other_tenant_task}
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize(
+    "category,reason,outcome,receipt_attempt,foreign_receipt,blocked",
+    [
+        ("permanent_dependency", "wire.http_response_error", "failed", 1, False, True),
+        ("transient_dependency", "wire.http_response_error", "failed", 1, False, False),
+        ("validation", "model.semantic_validation_required", "failed", 1, False, False),
+        ("validation", "wire.http_response_error", "failed", 1, False, False),
+        ("permanent_dependency", "model.actual_model_mismatch", "failed", 1, False, False),
+        ("permanent_dependency", "wire.http_response_error", "succeeded", 1, False, False),
+        ("permanent_dependency", "wire.http_response_error", "failed", 2, False, False),
+        ("permanent_dependency", "wire.http_response_error", "failed", 1, True, False),
+    ],
+)
+def test_permanent_http_failure_stops_only_its_run_and_preserves_other_work(
+    category: str,
+    reason: str,
+    outcome: str,
+    receipt_attempt: int,
+    foreign_receipt: bool,
+    blocked: bool,
+) -> None:
+    """Execute the production selection, including JSON receipt and exact attempt joins."""
+    engine = create_engine("sqlite://")
+    tenant, foreign, run, other_run = (uuid4() for _ in range(4))
+    bad, pending, free, ordinary, other_tenant = (uuid4() for _ in range(5))
+    operation, call = uuid4(), uuid4()
+    try:
+        with engine.begin() as c:
+            _capacity_tables(c)
+            for task, t, assigned_run in (
+                (bad, tenant, run),
+                (pending, tenant, run),
+                (free, tenant, other_run),
+                (ordinary, tenant, None),
+                (other_tenant, foreign, run),
+            ):
+                c.exec_driver_sql(
+                    "INSERT INTO temporal_dispatch_records VALUES (?,?,'start',?,'pending')",
+                    (task.hex, t.hex, task.hex),
+                )
+                if assigned_run is not None:
+                    c.exec_driver_sql(
+                        "INSERT INTO evaluation_case_tasks VALUES (?,?,?)",
+                        (t.hex, assigned_run.hex, task.hex),
+                    )
+            c.exec_driver_sql(
+                "INSERT INTO activity_operations VALUES (?,?,?,'model_call')",
+                (tenant.hex, operation.hex, bad.hex),
+            )
+            c.exec_driver_sql(
+                "INSERT INTO model_calls VALUES (?,?,?,'received')",
+                (tenant.hex, call.hex, operation.hex),
+            )
+            c.exec_driver_sql(
+                "INSERT INTO model_call_attempts VALUES (?,?,'received',1)",
+                (tenant.hex, call.hex),
+            )
+            c.exec_driver_sql(
+                "INSERT INTO model_call_receipts VALUES (?,?,?,?)",
+                (
+                    foreign.hex if foreign_receipt else tenant.hex,
+                    call.hex,
+                    receipt_attempt,
+                    json.dumps(
+                        {"outcome": outcome, "error": {"category": category, "reason_code": reason}}
+                    ),
+                ),
+            )
+            expected = {free, ordinary, other_tenant}
+            if not blocked:
+                expected.update((bad, pending))
+            assert set(c.execute(_pending_capacity()).scalars()) == expected
+            assert c.exec_driver_sql("SELECT COUNT(*) FROM model_call_receipts").scalar() == 1
     finally:
         engine.dispose()
 
@@ -360,6 +441,9 @@ def _capacity_tables(c: Connection) -> None:
         "CREATE TABLE activity_operations (tenant_id TEXT,operation_id TEXT,"
         "task_id TEXT,operation_type TEXT)",
         "CREATE TABLE model_calls (tenant_id TEXT,id TEXT,operation_id TEXT,state TEXT)",
-        "CREATE TABLE model_call_attempts (tenant_id TEXT,call_id TEXT,state TEXT)",
+        "CREATE TABLE model_call_attempts (tenant_id TEXT,call_id TEXT,state TEXT,"
+        "number INTEGER DEFAULT 1)",
+        "CREATE TABLE model_call_receipts (tenant_id TEXT,call_id TEXT,"
+        "attempt_number INTEGER,body TEXT)",
     ):
         c.exec_driver_sql(ddl)

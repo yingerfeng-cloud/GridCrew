@@ -60,7 +60,7 @@ from tests.integration.test_m3_evaluation_dispatch_backpressure import (
 from tests.integration.test_m3_registry_migrations import owned_runtime_url
 
 pytestmark = pytest.mark.integration
-EXTRA_TABLES = ("model_budget_reservations", "model_call_send_bindings", "model_call_receipts")
+EXTRA_TABLES = ("model_budget_reservations", "model_call_send_bindings")
 
 
 @dataclass
@@ -276,6 +276,49 @@ async def test_same_run_explicit_unknown_blocks_new_claim_and_already_claimed_se
             else:
                 await ports.journal().mark_sending(pending)
         await unchanged_unsent(f, request, call, claimed=pending is not None)
+
+
+@pytest.mark.parametrize("stage", ["claim", "send"])
+@pytest.mark.parametrize(
+    "category,reason,stopped",
+    [
+        ("permanent_dependency", "wire.http_response_error", True),
+        ("transient_dependency", "wire.http_response_error", False),
+        ("validation", "model.semantic_validation_required", False),
+    ],
+)
+async def test_received_provider_failure_stops_dispatch_and_sending_without_marking_unknown(
+    stage: str, category: str, reason: str, stopped: bool
+) -> None:
+    """Real receipt/Run-lock predicates; synthetic transport/IAM/budget ports send no HTTP."""
+    async with fixture(extra_tables=EXTRA_TABLES) as f:
+        run, tasks = await assigned(f, count=2)
+        request, call, ports = await new_call(f, tasks[0])
+        pending = await claim(ports, call) if stage == "send" else None
+        failed_request, failed_call, failed_ports = await new_call(f, tasks[1])
+        failed_claim = await claim(failed_ports, failed_call)
+        assert await failed_ports.journal().mark_sending(failed_claim)
+        response = receipt(failed_request, failed_ports, unknown_result=False).model_copy(
+            update={
+                "error": GatewayError.model_validate({"category": category, "reason_code": reason})
+            }
+        )
+        await failed_ports.journal().append_receipt(f.ids["tenant"], failed_call, response)
+        async with async_sessionmaker(f.engine)() as s:
+            received = await s.get(ModelCall, failed_call)
+            assert received is not None and received.state == "received"
+        if stopped:
+            assert await f.claim(run) == ()
+            with pytest.raises(InvalidMutation, match="permanent provider failure"):
+                if pending is None:
+                    await claim(ports, call)
+                else:
+                    await ports.journal().mark_sending(pending)
+            await unchanged_unsent(f, request, call, claimed=pending is not None)
+        elif pending is None:
+            assert await claim(ports, call)
+        else:
+            assert await ports.journal().mark_sending(pending)
 
 
 @pytest.mark.parametrize("ordinary", [False, True])

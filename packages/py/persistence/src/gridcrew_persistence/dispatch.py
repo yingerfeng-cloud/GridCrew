@@ -26,6 +26,9 @@ from sqlalchemy.sql.selectable import FromClause
 
 from gridcrew_persistence.evaluation_dispatch_scope import DispatchScope, EvaluationDispatchScope
 from gridcrew_persistence.evaluation_model_stop import (
+    evaluation_model_provider_unavailable as _evaluation_provider_unavailable,
+)
+from gridcrew_persistence.evaluation_model_stop import (
     evaluation_model_unknown as _evaluation_unknown,
 )
 from gridcrew_persistence.evaluation_run_models import EvaluationCaseTask, EvaluationRun
@@ -183,6 +186,9 @@ def _evaluation_candidate_capacity() -> ColumnElement[bool]:
         and_(
             occupied < EVALUATION_DISPATCH_POLICY.maximum_in_flight,
             ~_evaluation_unknown(EvaluationCaseTask.tenant_id, EvaluationCaseTask.run_id),
+            ~_evaluation_provider_unavailable(
+                EvaluationCaseTask.tenant_id, EvaluationCaseTask.run_id
+            ),
         ),
     )
 
@@ -410,8 +416,18 @@ class SqlTemporalDispatchStore:
                         reservations[key] = await self._evaluation_in_flight(session, selected)
                     reserved = reservations[key]
                     if record.target_id not in reserved:
-                        if len(reserved) >= selected.maximum_in_flight or await session.scalar(
-                            select(_evaluation_unknown(selected.tenant_id, selected.run_id))
+                        if (
+                            len(reserved) >= selected.maximum_in_flight
+                            or await session.scalar(
+                                select(_evaluation_unknown(selected.tenant_id, selected.run_id))
+                            )
+                            or await session.scalar(
+                                select(
+                                    _evaluation_provider_unavailable(
+                                        selected.tenant_id, selected.run_id
+                                    )
+                                )
+                            )
                         ):
                             continue
                 task = await session.scalar(
