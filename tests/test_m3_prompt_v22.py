@@ -20,15 +20,22 @@ def test_v21_definition_keeps_its_pre_change_digest() -> None:
     )
 
 
+def test_v22_definition_keeps_its_pre_change_digest() -> None:
+    assert payload_checksum(acceptance_prompt_definition(version=22).model_dump(mode="json")) == (
+        "001c1dca64a5c9d285fc9038cfa64cf29a768797a07198ee9a7541d6312bcb46"
+    )
+
+
+@pytest.mark.parametrize("version", [22, 23])
 @pytest.mark.parametrize("role", ["file_verify", "source_cite", "delivery_review"])
 @pytest.mark.parametrize("case", ["N04", "S09"])
 @pytest.mark.parametrize("repaired", [False, True])
 def test_exact_v22_initial_and_repair_messages_have_independent_native_output_verification(
-    role: str, case: str, repaired: bool
+    version: int, role: str, case: str, repaired: bool
 ) -> None:
-    fixture, approved = bound_fixture(role, version=22, case_id=f"{role}-{case}")
+    fixture, approved = bound_fixture(role, version=version, case_id=f"{role}-{case}")
     m = fixture.m
-    definition = acceptance_prompt_definition(version=22)
+    definition = acceptance_prompt_definition(version=version)
     assert observation_prompt(definition) and observation_release(m.release)
     assert acceptance_request_view_version(definition) == 5
     raw = m.composer.compose(

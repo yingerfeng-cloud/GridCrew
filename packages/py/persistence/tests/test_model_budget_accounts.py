@@ -24,6 +24,7 @@ from gridcrew_persistence.model_budget_models import (
 )
 from gridcrew_persistence.models import ActivityOperation, Task
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql.dml import Insert
 from sqlalchemy.sql.elements import TextClause
 
 
@@ -98,6 +99,10 @@ class Fixture:
         self.added.append(account)
         self.accounts[account.kind] = account
 
+    async def execute(self, query: object) -> None:
+        assert isinstance(query, Insert)
+        self.add(ModelBudgetAccount(**query.compile().params))
+
     async def flush(self) -> None:
         self.flushes += 1
 
@@ -123,10 +128,11 @@ async def test_fresh_allocation_reuses_shared_accounts_and_derives_day_from_data
     ids = await f.allocate()
     assert set(ids) == {a.id for a in f.accounts.values()}
     assert not f.added and f.flushes == 1 and f.clock_reads == 1
-    assert any("model_budget_pools" in q and "FOR UPDATE" in q for q in f.queries)
+    pool_reads = [q for q in f.queries if "model_budget_pools" in q]
+    assert pool_reads and all("FOR UPDATE" not in q for q in pool_reads)
 
 
-async def test_only_missing_day_and_task_accounts_are_created_under_shared_pool_lock() -> None:
+async def test_only_missing_day_and_task_accounts_are_created() -> None:
     f = Fixture()
     del f.accounts["daily"], f.accounts["task"]
     await f.allocate()

@@ -140,6 +140,14 @@ OBSERVATION_PROMPT_V22 = OBSERVATION_PROMPT_V21.replace(
     "or approvals. ",
 )
 
+OBSERVATION_PROMPT_V23 = OBSERVATION_PROMPT_V22.replace(
+    "one covering all checks/locators if possible, extra steps only for uncovered work. ",
+    "one covering all checks/locators if possible, extra steps only for uncovered work. "
+    "Every planned capability, including approval previews, must satisfy its exact "
+    "version's required parameters. Choose an equipped version whose required inputs "
+    "are available; never omit required keys or invent values to use another version. ",
+)
+
 
 def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
     return tuple(
@@ -152,6 +160,7 @@ def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
             (20, OBSERVATION_PROMPT_V20),
             (21, OBSERVATION_PROMPT_V21),
             (22, OBSERVATION_PROMPT_V22),
+            (23, OBSERVATION_PROMPT_V23),
         )
     )
 
