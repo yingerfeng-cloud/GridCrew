@@ -13,6 +13,7 @@ from gridcrew_application import IdempotencyConflict, InvalidMutation, ResourceN
 from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
 from gridcrew_domain.model_budget import CEILINGS, money
 from sqlalchemy import select, text
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.model_budget_models import (
@@ -86,11 +87,13 @@ class SqlBoundModelBudgetAccounts:
                 ModelBudgetReservation.operation_id == operation.operation_id,
             )
         )
-        # The shared root serializes allocation with all existing reserve/settle transactions.
-        query = select(ModelBudgetPool).where(ModelBudgetPool.profile_key == PROFILE)
-        if reservation is None:
-            query = query.with_for_update()
-        pool = await session.scalar(query)
+        # Allocating a bucket does not change a balance. Do not hold the shared
+        # funding lock across the caller's subsequent input and dependency I/O.
+        # The unique bucket key arbitrates concurrent allocation; reserve/settle
+        # still serialize and check all balances in the original ledger.
+        pool = await session.scalar(
+            select(ModelBudgetPool).where(ModelBudgetPool.profile_key == PROFILE)
+        )
         if pool is None or pool.tenant_id != task.tenant_id or pool.profile_key != PROFILE:
             raise ResourceNotFound("Approved tenant funding pool is unavailable")
         binding = await session.get(ModelBudgetTaskBinding, (task.tenant_id, task.id))
@@ -165,17 +168,30 @@ class SqlBoundModelBudgetAccounts:
                 )
             )
             if account is None:
-                account = ModelBudgetAccount(
-                    id=uuid4(),
-                    tenant_id=task.tenant_id,
-                    profile_key=PROFILE,
-                    kind=kind,
-                    bucket_key=bucket,
-                    limit_amount=caps[kind],
-                    held_amount=Decimal("0"),
-                    settled_amount=Decimal("0"),
+                await session.execute(
+                    insert(ModelBudgetAccount)
+                    .values(
+                        id=uuid4(),
+                        tenant_id=task.tenant_id,
+                        profile_key=PROFILE,
+                        kind=kind,
+                        bucket_key=bucket,
+                        limit_amount=caps[kind],
+                        held_amount=Decimal("0"),
+                        settled_amount=Decimal("0"),
+                    )
+                    .on_conflict_do_nothing(constraint="uq_model_budget_bucket")
                 )
-                session.add(account)
+                account = await session.scalar(
+                    select(ModelBudgetAccount).where(
+                        ModelBudgetAccount.tenant_id == task.tenant_id,
+                        ModelBudgetAccount.profile_key == PROFILE,
+                        ModelBudgetAccount.kind == kind,
+                        ModelBudgetAccount.bucket_key == bucket,
+                    )
+                )
+                if account is None:
+                    raise InvalidMutation("Concurrent budget allocation belongs to another tenant")
             if account.kind != kind or account.bucket_key != bucket:
                 raise InvalidMutation("Budget account does not match the server-selected bucket")
             accounts.append(account)

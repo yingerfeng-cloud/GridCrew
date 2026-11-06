@@ -1,20 +1,22 @@
 {
   "schema_version": 1,
   "date": "2026-11-06",
-  "status": "S5_incomplete_all_OpenAI_implemented_not_live_verified",
+  "status": "S5_all_OpenAI_first_execute_completed_batch_stopped_on_unknown_not_scored",
   "source_sha256": "1037cb80fa989c579d4efcd833b8455f90bcca1efd2fb2c034427b4e39b90d40",
   "base_commit": "e44b3e8",
   "user_authorization": "User explicitly requested another Ark model or all OpenAI after Ark account overdue; selected all OpenAI, existing process OPENAI_API_KEY reuse already authorized.",
   "routing": {
-    "primary": "gpt-6-luna",
-    "fallback": "gpt-6.1-terra",
+    "primary": "gpt-6.1-terra",
+    "fallback": "gpt-6-luna",
     "excluded_live_providers": [
       "ark",
       "bailian"
     ],
     "credential_reference": "env:OPENAI_API_KEY",
     "credential_values_recorded": false,
-    "calls_currently_enabled": false
+    "calls_currently_enabled": false,
+    "controlled_acceptance_window_running": false,
+    "ordinary_env_calls_enabled": false
   },
   "limits": {
     "currency": "CNY",
@@ -110,7 +112,14 @@
         "sha256": "7f641214422c641cdb8c4b6fbe77e5a250fc39c9629152c09f1558cf2888c0ac"
       },
       "migration_changed": false,
-      "dependencies_changed": false
+      "dependencies_changed": false,
+      "control_checks": {
+        "passed": 4,
+        "source": {
+          "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai11-run1-controls-1.xml",
+          "sha256": "6726c05e37acc0c16deff6f5d6b1718ed1088b4562652116fcf094ef07f055de"
+        }
+      }
     }
   },
   "preserved_failures": [
@@ -131,10 +140,10 @@
       "sha256": "48e11c3e185cce03f2032c1b0a6a9d18528267449ea47837f42c31b4c8b9c296"
     }
   ],
-  "actual_paid_model_requests_for_this_change": 5,
+  "actual_paid_model_requests_for_this_change": null,
   "formal_scored_cases": 0,
   "required_case_runs": 720,
-  "next": "Register the Terra-primary/Luna-fallback immutable configuration and same-employee candidate under existing authorization, then reuse the original acceptance procedure.",
+  "next": "Adopt the verified same-ledger lock fix; refresh source-bound runtime and append the existing Suite, then run a fresh N02 and the original batch. Do not resend old unknown requests.",
   "adoption": {
     "original_database": {
       "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-migration-application-1/result.json",
@@ -279,8 +288,167 @@
     "primary": "gpt-6.1-terra",
     "fallback": "gpt-6-luna",
     "reason": "Use the higher-capacity existing model for structured task planning after the real Luna semantic failure; no new output patching or contract weakening.",
-    "new_policy_registration_pending": true,
+    "new_policy_registration_pending": false,
     "caps_unchanged": true,
-    "ordinary_calls_enabled": false
+    "ordinary_calls_enabled": false,
+    "now_adopted_policy_version": 11
+  },
+  "adopted_live_order": {
+    "primary": "gpt-6.1-terra",
+    "fallback": "gpt-6-luna",
+    "policy_version": 11,
+    "candidate_release_id": "d8d81a1c-9e33-4920-a44c-6bb337ac4509",
+    "evaluation_workspace_id": "b06a69da-b5ff-4eb8-a2b9-baf35cc5b3b5",
+    "policy_candidate_receipt": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai11-primary-candidate-1/execution/result.json",
+      "sha256": "d184458d5ce098ce579ae7ec0bd6e8036b21f73de42a8bc15dc6290e3d0a5b9e"
+    },
+    "restricted_scopes": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai11-primary-scopes-1/execution-1/result.json",
+        "sha256": "bbcfc08f94ccac90c1d47e68e4d03468573fc57f70a427e32160c49717d214af"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai11-two-existing-read-associations-1/execution-1/result.json",
+        "sha256": "3f138b810f83deb248ab998e6cc6c79f09a7388ade94d6d55e51184b918cf0f6"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai11-replaced-qualification-1/result.json",
+        "sha256": "db8220c8f738c6435a525dd4ad9622270dcd52ae870dd083c20dcac4e84d8185"
+      }
+    ],
+    "original_case_assets": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai11-goals-suites-1/execution/result.json",
+      "sha256": "bb4b4468ebb525e04e3ebef4892a848dba1c4bafae598e1c432c145700fb829d"
+    },
+    "startup_results": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/cohort-runtime-71/agent-runtime/bootstrap-openai.global.terra61.v1.result.json",
+        "sha256": "69bff6c9b15fea20aeddabf703976f8ad2dbebb168bddbf8da611bca57aae488"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/cohort-runtime-71/agent-runtime/bootstrap-openai.global.luna6.v1.result.json",
+        "sha256": "3ec08b93a93b739c9e87c35422de976f25fc99427b4e4f722d44455536f2a506"
+      }
+    ]
+  },
+  "live_acceptance": {
+    "run_id": "e9d7c36e-b38b-5a21-b13c-6074a5ba452c",
+    "total_assignments": 180,
+    "first_case": "file_verify-N02",
+    "first_task_id": "1f4539df-765d-5f33-9b70-63966c43f419",
+    "native_status": "COMPLETED",
+    "full_execute_plan_checked": true,
+    "remaining_179_released": true,
+    "continuation_original": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-e9d7c36e-b38b-5a21-b13c-6074a5ba452c-openai11-1/continue-intent.json",
+      "sha256": "7f8f2d6d97ac73aa6960d6c66f720a671a8ffa25a4ec7ca930883ae4198695da"
+    },
+    "continuation_sent": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-e9d7c36e-b38b-5a21-b13c-6074a5ba452c-openai11-1/continue-sent.json",
+      "sha256": "ae346921e79215980e7e77d45db0b83a954af0d63d5d85127d8656256c928557"
+    },
+    "formal_scored": false,
+    "M3_accepted": false,
+    "batch_running": false,
+    "terminal_tasks": 10,
+    "unstarted": 170,
+    "paid_worker_stopped": true,
+    "controller_exit": 0
+  },
+  "known_minimum_requests_before_remainder": 8,
+  "request_count_final": false,
+  "interrupted_batch": {
+    "reason": "one_received_unknown_timeout_receipt",
+    "unknown_sends": 1,
+    "unknown_not_retried": true,
+    "known_http_responses": 6,
+    "unsent_registered_calls": 1,
+    "complete_native_history": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai11-run1-partial-native-backup-1/result.json",
+      "sha256": "1da11e39ed2decae94e62d5af662f573ac4112b0a7e5b4d7c67667af5100e640"
+    },
+    "model_metadata": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai11-run1-paused-model-metadata-1.json",
+      "sha256": "286a34c2fbc6e9396b6d5105d97c517cb1cc93afa5f07e1bcff86d4f026b11cb"
+    },
+    "owned_cleanup": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-e9d7c36e-b38b-5a21-b13c-6074a5ba452c-openai11-1/failed-aborted.json",
+      "sha256": "a9815b4a9d93303f124645168494bfee3244b817a89567adfadfb39f529b0a6d"
+    },
+    "native_status_counts": {
+      "COMPLETED": 1,
+      "FAILED": 9
+    },
+    "native_status_is_not_case_score": true,
+    "timing": {
+      "cognitive_activity_seconds": 85.85,
+      "SQL_seconds": 45.406,
+      "max_SQL_wait_seconds": 43.856,
+      "before_model_send_seconds": 67.817,
+      "remaining_transport_about_seconds": 12
+    },
+    "preliminary_cause": "Unreserved bucket allocation locks the shared funding root before input I/O; concurrent preparations serialize. A same-ledger allocation/lock fix and PostgreSQL concurrency checks are being prepared."
+  },
+  "allocation_lock_fix": {
+    "status": "software_and_PostgreSQL_verified_not_yet_live_retested",
+    "source_sha256": "e1b5ea2d5cebede2eb052243fad7cd8e91edabdd264b6d189e280f15d77757b6",
+    "implementation": [
+      "packages/py/persistence/src/gridcrew_persistence/model_budget_accounts.py",
+      "packages/py/persistence/src/gridcrew_persistence/model_budget.py"
+    ],
+    "behavior": "Bucket creation uses the existing unique key instead of holding the shared root lock during input I/O. Ledger reserve and settlement retain an exclusive FOR NO KEY UPDATE root lock, compatible with account foreign-key checks, followed by the original ordered balance locks.",
+    "limits_and_unknown_holds_unchanged": true,
+    "schema_changes": false,
+    "software": {
+      "passed": 106,
+      "report": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai11-allocation-lock-software-2.xml",
+        "sha256": "5b3ecd06048e88a11a40b721ec7ae71833254782621ab395046fa932cf8597a5"
+      },
+      "earlier_report": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai11-allocation-lock-software-1.xml",
+        "sha256": "d50df54cce2adef321f843d57632593d440fdb9c3f4d7f8464f24b67034dc9b2"
+      },
+      "earlier_fixture_errors": 2,
+      "earlier_failure_cause": "Concurrent editing of a test source invalidated preparation provenance; the complete same selection passed after source stabilization."
+    },
+    "S0_checks": {
+      "passed": 58,
+      "report": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai11-allocation-lock-s0-1.xml",
+        "sha256": "ca47996bd21f66b513ed6e95051eefc7c90472c081b08e18a85c2c81e48dfcf0"
+      }
+    },
+    "strict_mypy_files_passed": 2,
+    "ruff": "passed",
+    "database": {
+      "unique_cases_covered": 973,
+      "full_run_passed": 969,
+      "new_concurrency_cases": 4,
+      "focused_module_passed": 5,
+      "empty_and_M2_upgrade_passed": 1,
+      "same_source_single_full_green_report": false,
+      "only_test_name_changed_after_full_run": true,
+      "production_and_migrations_unchanged_after_full_run": true,
+      "report": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-allocation-lock-db-20261106-1/test-fixture-name-correction-1/execution/result.json",
+        "sha256": "7738d559c5b31ae1c0f4152d45ed06be5482966971c672b7a5e10c762a1434f5"
+      },
+      "full_failure_report": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-allocation-lock-db-20261106-1/execution/m3-database-integration.json",
+        "sha256": "a86f220309639228a9faa142d40e25cb030a0b7bee0ffab117402481fcdbb8ae"
+      },
+      "initial_new_case_failure": "Required ModelPolicyDefinition.name omitted from the new SQL fixture; corrected before the focused concurrency cases actually executed.",
+      "owned_resources_cleaned": true,
+      "preexisting_resources_unchanged": true,
+      "model_sends": 0
+    },
+    "reuse_next_run": {
+      "candidate": "d8d81a1c-9e33-4920-a44c-6bb337ac4509",
+      "new_IAM_grants": 0,
+      "new_fixture_registration": 0,
+      "new_Suite_version_required_for_current_verifier": true
+    }
   }
 }

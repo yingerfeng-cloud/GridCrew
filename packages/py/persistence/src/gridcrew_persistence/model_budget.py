@@ -149,7 +149,10 @@ class SqlModelBudgetLedger:
                 ModelBudgetPool.tenant_id == tenant,
                 ModelBudgetPool.profile_key == "m3-acceptance-v1",
             )
-            .with_for_update()
+            # Serialize balance changes without conflicting with the FK key-share
+            # held by a different Task's newly allocated account. Pool keys never
+            # change; FOR NO KEY UPDATE retains exclusive balance serialization.
+            .with_for_update(key_share=True)
         )
         if pool is None:
             raise ResourceNotFound("Approved model funding pool is unavailable")
