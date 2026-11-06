@@ -100,7 +100,7 @@
   "actual_paid_model_requests_for_this_change": 0,
   "formal_scored_cases": 0,
   "required_case_runs": 720,
-  "next": "Continue already-authorized restricted workspace associations and original real assets; run one actual N02 through the existing Gateways before the remaining batch.",
+  "next": "Use a fresh runtime package and planned Run for the corrected single-model bootstraps, then first real N02 and the original remainder.",
   "adoption": {
     "original_database": {
       "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-migration-application-1/result.json",
@@ -116,6 +116,61 @@
     "evaluation_workspace_id": "a1bb65a5-9e20-4083-95a2-4bde1477d0ce",
     "normal_OIDC_revoked": true,
     "old_histories_preserved": true,
-    "model_requests": 0
-  }
+    "model_requests": 0,
+    "restricted_scope_continuity": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-primary-scopes-1/execution-1/result.json",
+        "sha256": "676cfe6f468fc65e0f1a82da01638bf62828995da6f61877fee8f19c1a563fc0"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-two-existing-read-associations-1/execution-1/result.json",
+        "sha256": "a4484a301304fb8daef968be6e15bffbd5729a54f7f6358a58a7dd9b0058d0a0"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-replaced-qualification-1/result.json",
+        "sha256": "d856bea49057f1113b9776edba0211b4118829d4379b884beb383973028f3bf2"
+      }
+    ],
+    "real_assets": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-assets-1/execution/result.json",
+        "sha256": "1ee0bd2bc24d22b4d863fc76aa28643016e237507d6d7dcfd6070c6e4d3ed639"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-prior-1/captures/execution-1/summary.json",
+        "sha256": "dc31f20c6746cbd6797b275d6db364651d559ed85ea98167abdcbb8e111ec293"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-prior-1/file_primary-reconciliation.json",
+        "sha256": "48a91a60cc0f390d9162adc28d643705c8b236e1e1319834b809f7a51ec85d7f"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-goals-suites-1/execution/result.json",
+        "sha256": "10d24e269db3e1cbe7bec62d4669183ceb3d13a8f0d6505219d74f6276e0c36e"
+      }
+    ],
+    "first_startup": {
+      "observed_failure": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-32b69e13-5307-5402-9e6d-2a3366cef020-openai10-1/failure-fc5e8200bf65468eb43a9e27febd89e6.json",
+        "sha256": "c3c53684ec364089d740d485ff63779bb251ff54abc7911da3ca50ea81c8ec8b"
+      },
+      "controller_exit": 0,
+      "Run_registered": false,
+      "agent_attempt_marker_exists": false,
+      "bootstrap_journal_bytes": 0,
+      "model_requests": 0,
+      "cause_reproduced_offline": "single Terra bootstrap inherited the whole Luna-pair price reference and was rejected before any bootstrap launch",
+      "fix": "Each single OpenAI target selects its own existing frozen reference for both plan checksum and runtime file.",
+      "check": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-bootstrap-reference-fix-1.xml",
+        "sha256": "c8dd1f937db921f9f30ee8bcfd1ba1fc3baa148d0265a586acaab21493da96c6"
+      },
+      "checks_passed": 22,
+      "strict_mypy_files": 2,
+      "S0_sources_passed": 20,
+      "migration_changed": false,
+      "assets_rebuilt_for_fix": false
+    }
+  },
+  "latest_source_sha256": "80f1a17cb1ef1561f0435be02cb679b7e7dcaa30dba830f7fb00a22a30372d44"
 }

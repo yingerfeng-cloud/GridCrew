@@ -5,7 +5,8 @@ import json
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from typing import Any, Final
+from types import SimpleNamespace
+from typing import Any, Final, cast
 from uuid import uuid4
 
 import httpx
@@ -285,3 +286,55 @@ def test_live_luna_terra_pair_fits_existing_limits_and_excludes_ark() -> None:
     assert max(reservations) < 1 and max(reservations) * 60 < 30
     with pytest.raises(ValueError):
         inv.descriptor_data("ark.cn.lite.260915")
+
+
+@pytest.mark.parametrize("fallback", [SOL, TERRA])
+def test_original_runtime_splits_pair_into_exact_single_model_bootstrap_references(
+    fallback: str,
+) -> None:
+    from scripts.run_m3_reference_runtime import bootstrap_plans, bootstrap_reference
+
+    base = original_plan()
+    inv = (
+        inventory(openai_fallback_model="gpt-6.1-terra", openai_fallback_price_version=TERRA_PRICE)
+        if fallback == TERRA
+        else inventory()
+    )
+    references = {
+        "requester_principal_id": str(base.requester_principal_id),
+        "collector_principal_id": str(base.collector_principal_id),
+        "associated_release": {"id": str(base.tasks[0].employee_release_id)},
+    }
+    pack = cast(
+        Any,
+        SimpleNamespace(
+            plan={"run_request_id": str(base.run_id)},
+            calibration=SimpleNamespace(
+                plan={
+                    "tenant_id": str(inv.tenant_id),
+                    "organization_id": str(base.organization_id),
+                    "workspace_id": str(base.workspace_id),
+                    "target_keys": [LUNA, fallback],
+                    "reference_price_sha256": OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT,
+                },
+                funding=SimpleNamespace(intent=SimpleNamespace(references=references)),
+            ),
+        ),
+    )
+    configured = cast(
+        Any,
+        SimpleNamespace(
+            cognition=SimpleNamespace(
+                inventory=inv, collector=SimpleNamespace(principal_id=base.collector_principal_id)
+            )
+        ),
+    )
+    plans = bootstrap_plans(pack, configured, base.executor_principal_id)
+    assert len(plans) == 2 and sum(p.hold_cny for p in plans) == 2
+    for key, plan in zip(inv.target_keys, plans, strict=True):
+        assert len(plan.tasks) == 1 and plan.tasks[0].target.target_key == key
+        assert plan.tasks[0].target.credential_binding_id == inv.binding_id
+        path, checksum = bootstrap_reference(pack, key)
+        assert (path, checksum) == reference_selection(key)
+        assert plan.reference_price_checksum == checksum
+        verify_calibration_reference(path, plan)

@@ -25,6 +25,7 @@ import uvicorn
 from gridcrew_api.reference_app import prepared_reference_app
 from gridcrew_application.evaluation_privacy_operations import installed_m1_capture
 from gridcrew_config.model_calibration import CalibrationSwitch
+from gridcrew_config.model_gateway import OPENAI_MODELS
 from gridcrew_contracts.model_calibration import (
     CALIBRATION_QUEUE,
     CALIBRATION_WORKFLOW,
@@ -108,6 +109,12 @@ def role_lock(pack: ReferenceRuntimePackage, role: Role) -> Iterator[None]:
         os.close(descriptor)
 
 
+def bootstrap_reference(pack: ReferenceRuntimePackage, target_key: str) -> tuple[Path, str]:
+    """Each single-target OpenAI probe uses that model's frozen reference."""
+    primary = pack.calibration.plan["target_keys"][0]
+    return reference_selection(target_key if target_key in OPENAI_MODELS else primary)
+
+
 def bootstrap_plans(
     pack: ReferenceRuntimePackage,
     configured: ReferenceAgentStartupBindings,
@@ -146,7 +153,7 @@ def bootstrap_plans(
                 ),
                 created_at=created,
                 expires_at=created + timedelta(seconds=900),
-                reference_price_checksum=base.plan["reference_price_sha256"],
+                reference_price_checksum=bootstrap_reference(pack, key)[1],
             )
         )
     return tuple(plans)
@@ -352,7 +359,7 @@ async def run_agent(
                     collector=collector,
                     sessions=sessions,
                     blobs=blobs,
-                    reference_path=reference_selection(pack.calibration.plan["target_keys"][0])[0],
+                    reference_path=bootstrap_reference(pack, plan.tasks[0].target.target_key)[0],
                     environment="development",
                     switch=CalibrationSwitch(True, plan.run_id, plan.checksum),
                 )
