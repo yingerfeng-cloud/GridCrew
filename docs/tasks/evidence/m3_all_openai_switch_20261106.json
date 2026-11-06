@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-11-06",
-  "status": "all_OpenAI_S5_hard_responsibility_failure_preserved_prompt24_software_verified_real_retest_pending",
+  "status": "all_OpenAI_Prompt24_latency92_failure_preserved_executor_selection_software_verified",
   "source_sha256": "1037cb80fa989c579d4efcd833b8455f90bcca1efd2fb2c034427b4e39b90d40",
   "base_commit": "e44b3e8",
   "user_authorization": "User explicitly requested another Ark model or all OpenAI after Ark account overdue; selected all OpenAI, existing process OPENAI_API_KEY reuse already authorized.",
@@ -143,7 +143,7 @@
   "actual_paid_model_requests_for_this_change": null,
   "formal_scored_cases": 0,
   "required_case_runs": 720,
-  "next": "原失败窗口已停止并正常注销，采用Prompt24新不可变候选及匹配来源；先真实N02及职责边界复验，再完整720及剩余浏览器/S6/S7，不改变冻结阈值。",
+  "next": "提交并固定执行器选择精简；复用四个原Prompt24候选和Goal，只追加Suite观察来源版本，准备匹配运行包再真实单条N02；达标后才接续原职责案例和完整720。",
   "adoption": {
     "original_database": {
       "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-migration-application-1/result.json",
@@ -1585,5 +1585,181 @@
     },
     "real_model_retest": "not_run",
     "model_requests_for_correction": 0
+  },
+  "responsibility_source_adoption": {
+    "commit": "1a7dc5b5d91f2909b38827832282845b6bf72e4b",
+    "source_sha256": "302308dd2962fd34d4474f152ad168864f22c97d9f0831272b46fd1c022780d9",
+    "migration": "0101_m3_role_scope_suite",
+    "scoring_code_checksum": "a4e132134a7e9c7ee8a2b5021422ef42496ba1a66529f5ef39234ac0eaf1b5e8",
+    "scope": "only_add_the_exact_new_scoring_source_preserve_all_previous_guards",
+    "unit_first_run": {
+      "passed": 198,
+      "failed": 1,
+      "failure": "old_migration_head_assertion",
+      "report": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt24-source-adoption-unit-1.xml",
+        "sha256": "96836ddc5ddd85af4a44c42619f02b00b5cff6d32bb5c3f20ccddd308a8c1d71"
+      }
+    },
+    "corrected_assertion_retest": {
+      "passed": 1,
+      "report": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt24-source-adoption-unit-head-recheck-1.xml",
+        "sha256": "ca1a492e04cae79feec1b1e6e6e874b2c54344e62e5b5e7ee2f6e9cfbd6ab979"
+      }
+    },
+    "distinct_related_unit_cases_covered": 199,
+    "new_migration_and_support_strict_mypy_files": 2,
+    "ruff": "passed",
+    "isolated_database": {
+      "passed": 992,
+      "empty_and_M2_upgrade_passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "result": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-prompt24-suite-db-20261107-2/execution/result.json",
+        "sha256": "c79116d34bf8c781637ceb50deedbee11e59c238c4d5c3edb6f45268b4337e1e"
+      },
+      "test_report": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-prompt24-suite-db-20261107-2/execution/m3-database-integration.json",
+        "sha256": "0f560077edb26f7da54f03a948ee3c405533bfa8a16f0b1b807b3f542876c2bc"
+      },
+      "owned_resources_cleaned": true,
+      "original_resources_unchanged": true
+    },
+    "actual_adoption": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai24-original-0101-application-1/result.json",
+      "sha256": "e5e4982d72603f2dba896f23e1ad60eaf1fec5a796cd3e2ae4017fe611160fa2"
+    },
+    "original_business_counts_unchanged": true,
+    "other_functions_and_target_identity_owner_acl_unchanged": true,
+    "initial_suite_rejection_preserved": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai24-goals-suites-1/execution/file_verify/suite.response.json",
+      "sha256": "754a9b006ecb296ca6550974c87b5b579a96ba5512bffd93d889e69f66b30b46"
+    },
+    "candidates": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai24-candidates-1/execution/result.json",
+      "sha256": "380ebdb6705b483e96262a458e0c7467037398bf196777d808adbaa93b3f1dba"
+    },
+    "scoped_synthetic_artifacts": 80,
+    "actual_dependency_fault_records": 12,
+    "sources_closed_and_complete_journals_reconciled": true,
+    "goals_and_suites": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai24-goals-suites-2/execution/result.json",
+      "sha256": "443da428b07d1de7869c447208ea0ee491dbebb31107a37514c7168d8437e785"
+    },
+    "actual_goal_readbacks": 240,
+    "old_first60_registrations_reused": true,
+    "runtime_packages": [
+      110,
+      111,
+      112,
+      113
+    ],
+    "new_Task_or_model_requests": 0,
+    "formal_scores": 0
+  },
+  "responsibility_failure_history_replay": {
+    "result": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/s6-responsibility-failure-39-replay-1/result.json",
+      "sha256": "bb8f6e8cc04ce9e1bdfc19d3c22163c3102d54bdfe3fdddb7f33513104351396"
+    },
+    "target_source_sha256": "302308dd2962fd34d4474f152ad168864f22c97d9f0831272b46fd1c022780d9",
+    "passed": 39,
+    "failed": 0,
+    "models": 0,
+    "RPCs": 0,
+    "activities_registered": 0,
+    "full_S6_passed": false
+  },
+  "responsibility_actual_retest": {
+    "run_id": "9baabe71-2e47-5302-ab9c-cf7098e2db4c",
+    "frozen_commit": "1a7dc5b5d91f2909b38827832282845b6bf72e4b",
+    "frozen_source_sha256": "302308dd2962fd34d4474f152ad168864f22c97d9f0831272b46fd1c022780d9",
+    "binding": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/responsibility24-source_cite1-binding.json",
+      "sha256": "2904f7def3a7da70e2f18c9e15e24e359ba6f228b9b322bfd0aba879287f25df"
+    },
+    "registration": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-9baabe71-2e47-5302-ab9c-cf7098e2db4c-responsibility24-1/registration/receipt.json",
+      "sha256": "f06c8fe47ef9daad266396266e4b906eb598646b0cc8ce578de69294fb6ba7aa"
+    },
+    "assignments": 180,
+    "initial_dispatched": 1,
+    "remaining_not_released": 179,
+    "normal_N02_task": "6630c8a3-9229-5135-a8ac-d78ed57ec2d0",
+    "first_regression_task": "768cc324-4371-56be-b4b5-a6d1ca7b0096",
+    "regression_case": "file_verify-N09",
+    "regression_round": 2,
+    "normal_result": "actual_native_COMPLETED_but_92_138944501_seconds_exceeds90",
+    "regression_result": "not_started",
+    "formal_scores": 0,
+    "prestart_input_failures": [
+      {
+        "kind": "new_private_script_mode_0644_corrected_to_0600",
+        "models": 0,
+        "Run_created": false
+      },
+      {
+        "kind": "heredoc_consumed_interactive_stdin_corrected_to_direct_entry",
+        "evidence": {
+          "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-9baabe71-2e47-5302-ab9c-cf7098e2db4c-responsibility24-1-prestart-stdin-eof-1/prestart-exit.json",
+          "sha256": "0b08e79eb1b73521c37bfd62e612231faccac23a6f3c0f399cc8ef8c82e78881"
+        },
+        "models": 0,
+        "Run_created": false
+      }
+    ],
+    "live_controller_session": 39801,
+    "automatic_seconds": 92.138944501,
+    "cognitive_seconds": 27.033376707,
+    "controller_normal_exit": 0,
+    "window_closed": true,
+    "timing_report": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/responsibility24-N02-native-timing-1/result.json",
+      "sha256": "1ea0977fcebb24eb4e7c473f4a4b0018a460af56ff1abce9da3110fd96544336"
+    }
+  },
+  "executor_selection_refinement": {
+    "source_sha256": "e9019ad72e76f4335dbb150efbc1e6c3639db306167529c380b5f9a33e6cf433",
+    "change": "scoped_Task_authorization_and_exact_registry_metadata_select_the_internal_executor_selected_entries_keep_complete_live_source_parameter_native_permission_validation",
+    "new_oracle_or_threshold_changes": false,
+    "regression_passed": 748,
+    "failed": 0,
+    "skipped": 0,
+    "report": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/executor-selection-related-1.xml",
+      "sha256": "725f1d09b4ff2f0a136bf50b27acf563d2d742c9756590fc8ab6f28d86546c0d"
+    },
+    "new_checks": 11,
+    "current_authority_change_after_selection_refuses_real_HTTP_before_send": 6,
+    "software_SQL_and_native_boundaries_explicit": true,
+    "strict_mypy_files": 2,
+    "ruff": "passed",
+    "software_source_count": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/source-cite-logical-source-counts-selection-1.json",
+      "sha256": "ca8be011253b91f490ab778763d4045b052aae86badfd26ce6e7453097401b54"
+    },
+    "full_source_entries_initial": {
+      "before": 42,
+      "after": 40
+    },
+    "full_source_entries_reuse": {
+      "before": 6,
+      "after": 4
+    },
+    "real_latency": "not_yet_retested",
+    "source_compatibility": "Model policy11 Prompt24 Dataset Goal and IAM preserved; Suite observer source must append version",
+    "preserved_software_preparation_failures": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/executor-selection-focused-1.xml",
+        "reason": "wrong DeploymentBinding module import corrected before execution"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/executor-selection-focused-2.xml",
+        "reason": "50 checks passed, eight HTTP fixtures could not bind in restricted process; same HTTP tests passed with local listener permission"
+      }
+    ]
   }
 }

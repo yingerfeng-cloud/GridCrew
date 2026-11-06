@@ -32,7 +32,13 @@ from gridcrew_contracts.platform_skills import DocumentCitationInput, FileInspec
 from gridcrew_contracts.registry import RegistryGovernance
 from gridcrew_contracts.runtime_policies import DataScopePolicyDefinition
 from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest, TaskAgentStepRequest
-from gridcrew_domain.assembly import AssetKind, AssetScope, DependencyDescriptor, payload_checksum
+from gridcrew_domain.assembly import (
+    AssetKind,
+    AssetScope,
+    DependencyDescriptor,
+    payload_checksum,
+)
+from gridcrew_domain.registry import DeploymentBinding
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -78,6 +84,28 @@ class SqlCapabilityCallChecks:
         self._registry, self._policies, self._platform = registry, policies, platform
         self._artifacts, self._environments, self._nested = artifacts, environments, nested
         self._outputs = outputs
+
+    async def select_binding(self, request: TaskAgentStepRequest) -> DeploymentBinding:
+        """Select an internal executor; the selected entry still checks before any effect."""
+        request = TaskAgentStepRequest.model_validate(request.model_dump())
+        async with self._sessions() as session:
+            context = await self._registrations._authorize(session, request)
+        c, ref = request.decision.inputs.context, request.step.capability
+        subject = AuthorizationSubject(
+            context.principal_id,
+            context.actor_type,
+            context.authentication_method,
+            context.tenant_id,
+            f"capability-call:{capability_operation_id(request)}",
+            str(c.correlation_id),
+            c.correlation_id.hex,
+        )
+        version = await self._registry.get_version(
+            subject, AssetKind(ref.kind), ref.object_id, ref.version
+        )
+        if version.descriptor().reference != asset_reference_from_contract(ref):
+            raise InvalidMutation("Executor selection requires its exact pinned capability")
+        return version.definition.binding
 
     async def check(
         self,

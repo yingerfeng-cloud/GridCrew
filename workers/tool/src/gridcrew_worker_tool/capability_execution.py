@@ -76,14 +76,9 @@ class TaskCapabilityExecutor:
             source = await self._checks._registrations._source.read(request)
             if source.step.contract.binding.binding_id == PUBLICATION_TOOL_BINDING:
                 return await self._publication.execute(request)
-        checked = await self._checks.check(request)
-        version = await self._checks._registry.get_version(
-            checked.subject,
-            AssetKind(checked.capability.kind),
-            checked.capability.object_id,
-            checked.capability.version,
-        )
-        binding = version.definition.binding
+        # Routing is a scoped metadata read. Every selected Gateway/Skill entry
+        # retains its complete source, parameter, native and permission checks.
+        binding = await self._checks.select_binding(request)
         key = (binding.kind, binding.binding_id)
         if key == (AssetKind.TOOL, FILE_TOOL_BINDING):
             return await self._file_gateway.execute_and_publish(request, self._file_results)

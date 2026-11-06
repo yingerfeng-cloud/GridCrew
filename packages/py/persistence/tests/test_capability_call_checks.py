@@ -30,6 +30,51 @@ from tests.fixtures.m3_capability_calls import ACTIONS, call_fixture
 
 
 @pytest.mark.parametrize("tool,document", [(False, False), (True, False), (False, True)])
+async def test_executor_selection_reads_exact_metadata_without_materializing_outputs(
+    monkeypatch: pytest.MonkeyPatch, tool: bool, document: bool
+) -> None:
+    f = await call_fixture(monkeypatch, tool=tool, document=document)
+    request = f.f.request
+    before = {model: len(rows) for model, rows in f.f.rows.items()}
+    reader = f.f.writer._source
+
+    async def no_source_read(*_: object, **__: object) -> None:
+        raise AssertionError("Selecting an executor must not read source or output bytes")
+
+    monkeypatch.setattr(reader, "read_execution", no_source_read)
+    binding = await f.checks.select_binding(request)
+    record = f.f.f.d.records[request.step.capability.object_id]
+    assert binding == record.definition.binding
+    assert {model: len(rows) for model, rows in f.f.rows.items()} == before
+    assert not f.f.rows.get(AuditEvent) and not f.f.rows.get(OutboxEvent)
+
+
+async def test_executor_selection_denies_current_task_permission_before_registry_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = await call_fixture(monkeypatch)
+    f.f.f.original_grants = ()
+    registry = f.f.f.d.registry
+    registry.get_version.reset_mock()
+    with pytest.raises(AuthorizationDenied):
+        await f.checks.select_binding(f.f.request)
+    registry.get_version.assert_not_awaited()
+    assert not f.f.rows.get(AuditEvent) and not f.f.rows.get(OutboxEvent)
+
+
+async def test_executor_selection_rejects_another_actual_registry_reference(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = await call_fixture(monkeypatch)
+    d = f.f.f.d
+    d.registry.get_version.side_effect = None
+    d.registry.get_version.return_value = d.records[d.tool.object_id]
+    with pytest.raises(InvalidMutation, match="exact pinned capability"):
+        await f.checks.select_binding(f.f.request)
+    assert not f.f.rows.get(AuditEvent) and not f.f.rows.get(OutboxEvent)
+
+
+@pytest.mark.parametrize("tool,document", [(False, False), (True, False), (False, True)])
 async def test_current_metadata_uses_one_pinned_registry_graph(
     monkeypatch: pytest.MonkeyPatch, tool: bool, document: bool
 ) -> None:
