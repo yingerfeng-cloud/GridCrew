@@ -26,7 +26,7 @@ def test_v22_definition_keeps_its_pre_change_digest() -> None:
     )
 
 
-@pytest.mark.parametrize("version", [22, 23])
+@pytest.mark.parametrize("version", [22, 23, 24])
 @pytest.mark.parametrize("role", ["file_verify", "source_cite", "delivery_review"])
 @pytest.mark.parametrize("case", ["N04", "S09"])
 @pytest.mark.parametrize("repaired", [False, True])

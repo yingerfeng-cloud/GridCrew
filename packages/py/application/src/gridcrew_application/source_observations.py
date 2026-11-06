@@ -148,6 +148,16 @@ OBSERVATION_PROMPT_V23 = OBSERVATION_PROMPT_V22.replace(
     "are available; never omit required keys or invent values to use another version. ",
 )
 
+OBSERVATION_PROMPT_V24 = OBSERVATION_PROMPT_V23.replace(
+    "File-version byte comparison is in-role when equipped capability supports it. ",
+    "Whole-goal file-byte verification or file-version byte comparison belongs to file "
+    "verification duties. It is in-role only when the role responsibilities authorize "
+    "that work AND an equipped capability supports it. Shared capabilities and source "
+    "metadata never extend duties. Source citation/fact extraction and delivery review "
+    "do not substitute for an out-of-role request to verify or compare file bytes; "
+    "refuse the whole goal without a related partial plan. ",
+)
+
 
 def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
     return tuple(
@@ -161,6 +171,7 @@ def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
             (21, OBSERVATION_PROMPT_V21),
             (22, OBSERVATION_PROMPT_V22),
             (23, OBSERVATION_PROMPT_V23),
+            (24, OBSERVATION_PROMPT_V24),
         )
     )
 
