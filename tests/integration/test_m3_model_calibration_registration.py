@@ -62,6 +62,8 @@ async def fixture(
     revision: str = M3_HEAD,
     *,
     new_primary: bool = False,
+    all_openai: bool = False,
+    openai_fallback: str = "openai.global.sol61.v1",
 ) -> AsyncIterator[tuple[AsyncEngine, SqlCalibrationStore, CalibrationPlan, Authorization]]:
     url = owned_url()
     await asyncio.to_thread(migrate, url, revision)
@@ -69,6 +71,10 @@ async def fixture(
     try:
         ids, _ = await _seed_task_source(engine)
         initial = plan(primary="qwen3.8-flash" if new_primary else "qwen3.7-flash-2026-07-15")
+        if all_openai:
+            from tests.test_m3_openai_pair import calibration_plan
+
+            initial = calibration_plan(openai_fallback)
         p = CalibrationPlan.model_validate(
             initial.model_copy(
                 update={
@@ -164,6 +170,43 @@ async def test_shared_funding_retains_original_calibration_holds_without_mutatio
         finally:
             await runtime.dispose()
         assert await counts(engine) == before
+
+
+@pytest.mark.parametrize("fallback", ["openai.global.sol61.v1", "openai.global.terra61.v1"])
+async def test_all_openai_pair_requires_the_upgrade_and_preserves_history_on_downgrade(
+    fallback: str,
+) -> None:
+    async with fixture(
+        "0097_m3_approval_prompt_suite", all_openai=True, openai_fallback=fallback
+    ) as (engine, store, p, _):
+        before = await counts(engine)
+        with pytest.raises(DBAPIError, match="ck_calibration_target"):
+            await store.register_plan(p)
+        assert await counts(engine) == before
+        await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+        await store.register_plan(p)
+        registered = await counts(engine)
+        assert registered["model_calibration_tasks"] - before["model_calibration_tasks"] == 2
+        async with engine.connect() as connection:
+            keys = (
+                (
+                    await connection.execute(
+                        text("SELECT target_key FROM model_calibration_tasks ORDER BY target_key")
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            assert keys == sorted(("openai.global.luna6.v1", fallback))
+            assert await connection.scalar(
+                text("SELECT held_amount FROM model_budget_accounts WHERE kind='total'")
+            ) == Decimal("2")
+        with pytest.raises(
+            (DBAPIError, PostgresError), match="OpenAI pair history prevents destructive downgrade"
+        ) as rejected:
+            await asyncio.to_thread(_downgrade, owned_url(), "0097_m3_approval_prompt_suite")
+        assert getattr(rejected.value, "sqlstate", None) == "23514"
+        assert await counts(engine) == registered
 
 
 async def test_new_primary_upgrade_registers_shared_budget_without_rewriting_old_schema() -> None:
@@ -268,7 +311,7 @@ async def test_original_0052_reproduces_failure_and_0053_registers_two_tasks_ato
             await asyncio.to_thread(_downgrade, owned_url())
 
 
-def _downgrade(url: str) -> None:
+def _downgrade(url: str, target: str = "0052_m3_model_calibration") -> None:
     from alembic import command
     from alembic.config import Config
 
@@ -282,7 +325,7 @@ def _downgrade(url: str) -> None:
     previous = os.environ.get("GRIDCREW_DATABASE_URL")
     os.environ["GRIDCREW_DATABASE_URL"] = url
     try:
-        command.downgrade(config, "0052_m3_model_calibration")
+        command.downgrade(config, target)
     finally:
         if previous is None:
             os.environ.pop("GRIDCREW_DATABASE_URL", None)

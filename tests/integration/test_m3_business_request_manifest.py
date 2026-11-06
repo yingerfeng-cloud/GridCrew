@@ -332,7 +332,9 @@ async def test_0089_actual_upgrade_bodies_roundtrip_preserve_oid_owner_acl_and_t
     assert m.revision == "0089_m3_request_manifest_v2" and len(m.revision) <= 32
     assert m.down_revision == "0088_m3_file_v3_result_graph"
     current = import_module("migrations.versions.0097_m3_approval_prompt_suite")
-    assert M3_HEAD == current.revision and len(current.revision) <= 32
+    latest = import_module("migrations.versions.0098_m3_openai_pair")
+    assert M3_HEAD == latest.revision and latest.down_revision == current.revision
+    assert len(latest.revision) <= 32
     await asyncio.to_thread(migrate, url, M3_HEAD)
     engine = create_async_engine(url)
     try:

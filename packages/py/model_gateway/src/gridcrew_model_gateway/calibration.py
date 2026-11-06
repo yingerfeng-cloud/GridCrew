@@ -45,12 +45,26 @@ def calibration_target(plan: CalibrationPlan, probe: CalibrationProbe) -> ModelT
     if len(tasks) != 1:
         raise ValueError("calibration.original_target_required")
     target = tasks[0].target
-    if target.target_key == "openai.global.terra61.v1" and (target.region, target.thinking) != (
+    if target.provider_profile == "openai_global_chat_v1" and (target.region, target.thinking) != (
         "global",
-        "low",
+        "none" if target.target_key == "openai.global.luna6.v1" else "low",
     ):
         raise ValueError("calibration.approved_exact_target_required")
     expected = {
+        "openai.global.luna6.v1": (
+            "openai_global_chat_v1",
+            "gpt-6-luna",
+            "https://api.openai.com/v1",
+            "env:OPENAI_API_KEY",
+            "openai-luna6-usd-budget-20261106-v1",
+        ),
+        "openai.global.sol61.v1": (
+            "openai_global_chat_v1",
+            "gpt-6.1-sol",
+            "https://api.openai.com/v1",
+            "env:OPENAI_API_KEY",
+            "openai-sol61-usd-budget-20261106-v1",
+        ),
         "openai.global.terra61.v1": (
             "openai_global_chat_v1",
             "gpt-6.1-terra",
@@ -107,7 +121,7 @@ def encode_calibration_payload(plan: CalibrationPlan, probe: CalibrationProbe) -
         body.pop("thinking", None)
         body.update(
             {
-                "reasoning_effort": "low",
+                "reasoning_effort": target.thinking,
                 "store": False,
                 "service_tier": "default",
                 "prompt_cache_options": {"mode": "explicit", "ttl": "30m"},

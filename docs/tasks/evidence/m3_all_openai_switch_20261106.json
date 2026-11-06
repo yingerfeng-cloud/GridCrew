@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "status": "S5_incomplete_all_OpenAI_implemented_not_live_verified",
+  "source_sha256": "1037cb80fa989c579d4efcd833b8455f90bcca1efd2fb2c034427b4e39b90d40",
+  "base_commit": "e44b3e8",
+  "user_authorization": "User explicitly requested another Ark model or all OpenAI after Ark account overdue; selected all OpenAI, existing process OPENAI_API_KEY reuse already authorized.",
+  "routing": {
+    "primary": "gpt-6-luna",
+    "fallback": "gpt-6.1-terra",
+    "excluded_live_providers": [
+      "ark",
+      "bailian"
+    ],
+    "credential_reference": "env:OPENAI_API_KEY",
+    "credential_values_recorded": false,
+    "calls_currently_enabled": false
+  },
+  "limits": {
+    "currency": "CNY",
+    "total": 500,
+    "daily": 100,
+    "round": 30,
+    "task": 1,
+    "max_output_tokens": 4096,
+    "physical_calls_per_Task": 2,
+    "changed": false
+  },
+  "implementation": {
+    "gateway": "existing Model Gateway",
+    "new_migration": "0098_m3_openai_pair",
+    "new_dependencies": false,
+    "old_model_history_preserved": true,
+    "new_reference_price_sha256": "ac89efc9a32af79a075556cf56c34608a0706396636853706ba463cf7d7c1063",
+    "reference_is_official_account_bill": false
+  },
+  "verification": {
+    "new_model_unit_tests": 16,
+    "new_model_unit_result": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai-pair-final-source-1.xml",
+      "sha256": "20085e66932ba3a1a98c755432649835e65a6762a760aa1e8107467a115ba781"
+    },
+    "related_tests": {
+      "passed_before_final_pair_adjustment": 1375,
+      "source": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai-pair-related-1.xml",
+        "sha256": "9220d43880dcd2625cb1b5e99146efa1ed6ac777fe8cb3a57e2876bff6e322a3"
+      }
+    },
+    "stable_package_retest": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai-pair-stable-source-retest-1.xml",
+      "sha256": "73edeaabfe06ab1cef5409ab06183f3b9608ee3059a2073ac6d84f874b359fad"
+    },
+    "strict_mypy_files": 20,
+    "ruff": "passed",
+    "S0_frozen_sources": 20,
+    "database": {
+      "unique_cases_covered": 969,
+      "full_run_passed": 967,
+      "corrected_test_exceptions_focused_passed": 2,
+      "production_or_migration_changed_between_full_and_focused": false,
+      "empty_M2_upgrade_passed": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "owned_resources_cleaned": true,
+      "original_environment_unchanged": true,
+      "source": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-all-openai-database-20261106-1/test-exception-correction-1/execution/result.json",
+        "sha256": "9cc170a71c18556aee9bdfe94f0914a0fee5b65aa39fac0feccb86b492665d0b"
+      }
+    }
+  },
+  "preserved_failures": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-all-openai-database-20261106-1/execution/result.json",
+      "sha256": "6c64510670046fdc1053e6e33f38a7f263ee0cf0a9588ce3976b1512d1423f18"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-all-openai-database-20261106-1/clean-retest-1/execution/result.json",
+      "sha256": "d2422ffcb43ba48ccb42d814b897aa85f0983007d3d8d288c9815ff5e4f74c01"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai-luna-terra-targeted-1.xml",
+      "sha256": "dee01b2b40c48c4cb80098e85d9d01dc4d88a893622266481bee53b839dad4be"
+    }
+  ],
+  "actual_paid_model_requests_for_this_change": 0,
+  "formal_scored_cases": 0,
+  "required_case_runs": 720,
+  "next": "Apply the verified additive migration to original M3 database; register new immutable OpenAI policy/candidate with the existing restricted continuity authorization; run first actual N02 before remaining original batch."
+}

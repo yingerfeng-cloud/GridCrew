@@ -586,7 +586,12 @@ def encode_native_output(
         except (KeyError, TypeError, IndexError):
             raise ValueError("native_catalog_context_invalid") from None
     output = copy.deepcopy(messages)
-    if target.target_key == "openai.global.terra61.v1" or ark_strict or bailian_strict:
+    if (
+        target.target_key
+        in {"openai.global.terra61.v1", "openai.global.luna6.v1", "openai.global.sol61.v1"}
+        or ark_strict
+        or bailian_strict
+    ):
         projected = project_context(clean)
         if catalog_constraints:
             # These exact constants are already present in the strict response

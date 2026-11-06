@@ -20,6 +20,16 @@ OPENAI_CREDENTIAL_REF = "env:OPENAI_API_KEY"
 OPENAI_BASE_URL: Final = "https://api.openai.com/v1"
 OPENAI_TARGET_KEY: Final = "openai.global.terra61.v1"
 OPENAI_PRICE_VERSION: Final = "openai-terra61-usd-budget-20261029-v1"
+OPENAI_MODELS: Final = {
+    OPENAI_TARGET_KEY: "gpt-6.1-terra",
+    "openai.global.luna6.v1": "gpt-6-luna",
+    "openai.global.sol61.v1": "gpt-6.1-sol",
+}
+OPENAI_PRICES: Final = {
+    "gpt-6.1-terra": OPENAI_PRICE_VERSION,
+    "gpt-6-luna": "openai-luna6-usd-budget-20261106-v1",
+    "gpt-6.1-sol": "openai-sol61-usd-budget-20261106-v1",
+}
 BAILIAN_BEIJING_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 ARK_BEIJING_URL = "https://ark.cn-beijing.volces.com/api/v3"
 BAILIAN_MODELS = {
@@ -55,14 +65,31 @@ class ModelGatewaySettings(BaseSettings):
     round_budget: Decimal = Field(default=Decimal("30"), gt=0, le=30)
     task_budget: Decimal = Field(default=Decimal("1"), gt=0, le=1)
     primary_provider: Literal["bailian", "openai"] = "bailian"
+    fallback_provider: Literal["ark", "openai"] = "ark"
     openai_base_url: Literal["https://api.openai.com/v1"] = OPENAI_BASE_URL
-    openai_model: Literal["gpt-6.1-terra"] = "gpt-6.1-terra"
+    openai_model: Literal["gpt-6.1-terra", "gpt-6-luna", "gpt-6.1-sol"] = "gpt-6.1-terra"
+    openai_fallback_model: Literal["gpt-6.1-terra", "gpt-6-luna", "gpt-6.1-sol"] = "gpt-6.1-terra"
     # Opt-in to the observed OS-owned HTTP loopback proxy. Never discover or trust ambient proxies.
     openai_proxy_url: Literal["http://127.0.0.1:15236"] | None = None
     openai_api_key: SecretStr | None = Field(
         default=None, repr=False, exclude=True, validation_alias="OPENAI_API_KEY"
     )
-    openai_price_version: Literal["openai-terra61-usd-budget-20261029-v1"] | None = None
+    openai_price_version: (
+        Literal[
+            "openai-terra61-usd-budget-20261029-v1",
+            "openai-luna6-usd-budget-20261106-v1",
+            "openai-sol61-usd-budget-20261106-v1",
+        ]
+        | None
+    ) = None
+    openai_fallback_price_version: (
+        Literal[
+            "openai-terra61-usd-budget-20261029-v1",
+            "openai-luna6-usd-budget-20261106-v1",
+            "openai-sol61-usd-budget-20261106-v1",
+        ]
+        | None
+    ) = None
     bailian_base_url: str = BAILIAN_BEIJING_URL
     bailian_model: str = Field(default="qwen3.7-flash-2026-07-15", min_length=1, max_length=256)
     bailian_api_key: SecretStr | None = Field(default=None, repr=False, exclude=True)
@@ -117,6 +144,26 @@ class ModelGatewaySettings(BaseSettings):
     def enforce_authorized_configuration(self) -> Self:
         if not self.task_budget <= self.round_budget <= self.daily_budget <= self.total_budget:
             raise ValueError("budget caps must be ordered task <= round <= daily <= total")
+        if (
+            self.openai_price_version is not None
+            and self.openai_price_version != OPENAI_PRICES[self.openai_model]
+        ):
+            raise ValueError("OpenAI model and fixed reference price must match")
+        if self.fallback_provider == "openai":
+            if self.primary_provider != "openai" or (
+                self.openai_model,
+                self.openai_fallback_model,
+            ) not in {
+                ("gpt-6-luna", "gpt-6.1-sol"),
+                ("gpt-6.1-sol", "gpt-6-luna"),
+                ("gpt-6-luna", "gpt-6.1-terra"),
+            }:
+                raise ValueError("all-OpenAI routing requires two different OpenAI models")
+            if (
+                self.openai_fallback_price_version is not None
+                and self.openai_fallback_price_version != OPENAI_PRICES[self.openai_fallback_model]
+            ):
+                raise ValueError("OpenAI fallback model and fixed reference price must match")
         if self.calls_enabled and self.configuration_gaps:
             raise ValueError(
                 "model calls cannot be enabled before authorized configuration is ready"
@@ -137,12 +184,14 @@ class ModelGatewaySettings(BaseSettings):
                 gaps.append("openai_price_version")
         elif self.bailian_api_key is None:
             gaps.append("bailian_api_key")
-        if self.ark_api_key is None:
+        if self.fallback_provider == "ark" and self.ark_api_key is None:
             gaps.append("ark_api_key")
         if self.primary_provider == "bailian" and self.bailian_price_version is None:
             gaps.append("bailian_price_version")
-        if self.ark_price_version is None:
+        if self.fallback_provider == "ark" and self.ark_price_version is None:
             gaps.append("ark_price_version")
+        if self.fallback_provider == "openai" and self.openai_fallback_price_version is None:
+            gaps.append("openai_fallback_price_version")
         return tuple(gaps)
 
     def safe_status(self) -> dict[str, object]:
@@ -179,6 +228,15 @@ class ModelGatewaySettings(BaseSettings):
                 "price_version": self.bailian_price_version,
             },
             "fallback": {
+                "base_url": self.openai_base_url,
+                "model": self.openai_fallback_model,
+                "credential_ref": OPENAI_CREDENTIAL_REF,
+                "proxy_url": self.openai_proxy_url,
+                "credential_present": self.openai_api_key is not None,
+                "price_version": self.openai_fallback_price_version,
+            }
+            if self.fallback_provider == "openai"
+            else {
                 "base_url": self.ark_base_url,
                 "model": self.ark_model,
                 "credential_ref": ARK_CREDENTIAL_REF,

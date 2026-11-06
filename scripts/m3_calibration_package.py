@@ -24,6 +24,7 @@ from gridcrew_contracts.model_calibration import (
     calibration_identity,
 )
 from gridcrew_contracts.model_reference_prices import (
+    OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT,
     OPENAI_REFERENCE_PRICE_SNAPSHOT,
     QWEN38_REFERENCE_PRICE_SNAPSHOT,
 )
@@ -41,6 +42,13 @@ REFERENCE = ROOT / "docs/architecture/M3_MODEL_PRICE_REFERENCE.json"
 
 
 def reference_selection(primary_target: str) -> tuple[Path, str]:
+    if primary_target in {"openai.global.luna6.v1", "openai.global.sol61.v1"}:
+        return (
+            ROOT
+            / "packages/py/model_gateway/src/gridcrew_model_gateway/data"
+            / "m3_model_price_reference_20261106.json",
+            OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT,
+        )
     if primary_target == "openai.global.terra61.v1":
         return (
             ROOT
@@ -128,6 +136,7 @@ def metadata(
     request_id: UUID,
     *,
     primary_target: str = TARGETS[0],
+    fallback_target: str | None = None,
 ) -> dict[str, Any]:
     if request_id.version != 4 or not all(
         p.is_absolute() for p in (directory, funding_path, executor_path, model_env)
@@ -161,7 +170,17 @@ def metadata(
         "provider_credential_values_in_plan": False,
         "reference_price_sha256": reference_sha,
         "catalog_sha256": CATALOG_CHECKSUM,
-        "target_keys": [primary_target, TARGETS[1]],
+        "target_keys": [
+            primary_target,
+            fallback_target
+            or (
+                "openai.global.terra61.v1"
+                if primary_target == "openai.global.luna6.v1"
+                else "openai.global.luna6.v1"
+                if primary_target == "openai.global.sol61.v1"
+                else TARGETS[1]
+            ),
+        ],
         "task_limit": 2,
         "request_limit": 8,
         "task_request_limit": 4,
@@ -206,6 +225,7 @@ def load(path: Path) -> CalibrationPackage:
         Path(plan["model_environment_reference"]),
         UUID(plan["run_request_id"]),
         primary_target=plan["target_keys"][0],
+        fallback_target=plan["target_keys"][1],
     )
     if canonical(plan) != canonical(expected):
         raise CalibrationPackageStopped("calibration_package_source_scope_or_original_changed")
@@ -226,6 +246,7 @@ def prepare(
     output: Path,
     *,
     primary_target: str = TARGETS[0],
+    fallback_target: str | None = None,
 ) -> dict[str, Any]:
     if (
         output.exists()
@@ -241,6 +262,7 @@ def prepare(
         model_env.absolute(),
         uuid4(),
         primary_target=primary_target,
+        fallback_target=fallback_target,
     )
     output.mkdir(mode=0o700)
     write_private(output / "plan.json", json.dumps(value, ensure_ascii=False, indent=2) + "\n")

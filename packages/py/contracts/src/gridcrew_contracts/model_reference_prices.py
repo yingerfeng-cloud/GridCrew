@@ -16,16 +16,19 @@ QWEN38_REFERENCE_PRICE_SNAPSHOT: Final = (
 OPENAI_REFERENCE_PRICE_SNAPSHOT: Final = (
     "e05fc690e7c3ab028871086d839b5b84e22161cc3c4d6ac410587c8209b468a6"
 )
+OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT: Final = (
+    "ac89efc9a32af79a075556cf56c34608a0706396636853706ba463cf7d7c1063"
+)
 
 
 class ModelBudgetConversion(FrozenContract):
     """Dated engineering budget assumption, never a provider CNY quote or official FX rate."""
 
     source_currency: Literal["USD"] = "USD"
-    source_input_per_million: Literal["1.00"] = "1.00"
-    source_output_per_million: Literal["5.00"] = "5.00"
+    source_input_per_million: Literal["1.00", "0.10", "2.00"] = "1.00"
+    source_output_per_million: Literal["5.00", "0.50", "10.00"] = "5.00"
     budget_cny_per_usd: Literal["8.00"] = "8.00"
-    checked_on: Literal["2026-10-29"] = "2026-10-29"
+    checked_on: Literal["2026-10-29", "2026-11-06"] = "2026-10-29"
     basis: Literal["fixed_test_budget_assumption_not_official_fx_or_cny_price"] = (
         "fixed_test_budget_assumption_not_official_fx_or_cny_price"
     )
@@ -35,6 +38,8 @@ class ModelBudgetConversion(FrozenContract):
 
 
 def reference_snapshot_for_target(target: ModelTargetDescriptor) -> str:
+    if target.target_key in {"openai.global.luna6.v1", "openai.global.sol61.v1"}:
+        return OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT
     if target.target_key == "openai.global.terra61.v1":
         return OPENAI_REFERENCE_PRICE_SNAPSHOT
     return (
@@ -54,8 +59,11 @@ class ModelReferencePriceDocument(FrozenContract):
         "6e75d7741c13bd26ad90ebc31f47eba79c109289bcf31ec0543a331c6fdd3c2d",
         "a1586008f95674e243e7cf8ff6981fd6dbe18167d73f6755c7aa58db1927f26c",
         "e05fc690e7c3ab028871086d839b5b84e22161cc3c4d6ac410587c8209b468a6",
+        "ac89efc9a32af79a075556cf56c34608a0706396636853706ba463cf7d7c1063",
     ] = REFERENCE_PRICE_SNAPSHOT
-    snapshot_checked_on: Literal["2026-10-12", "2026-10-25", "2026-10-29"] = "2026-10-12"
+    snapshot_checked_on: Literal["2026-10-12", "2026-10-25", "2026-10-29", "2026-11-06"] = (
+        "2026-10-12"
+    )
     status: Literal["public_reference_only"] = "public_reference_only"
     bound_at: AwareDatetime
     expires_at: AwareDatetime
@@ -85,12 +93,23 @@ class ModelReferencePriceDocument(FrozenContract):
         expected_date = {
             "bailian.cn.qwen38flash.v1": "2026-10-25",
             "openai.global.terra61.v1": "2026-10-29",
+            "openai.global.luna6.v1": "2026-11-06",
+            "openai.global.sol61.v1": "2026-11-06",
         }.get(self.target.target_key, "2026-10-12")
-        if self.target.target_key == "openai.global.terra61.v1":
+        conversions = {
+            "openai.global.terra61.v1": ("1.00", "5.00", "8", "40"),
+            "openai.global.luna6.v1": ("0.10", "0.50", "0.8", "4"),
+            "openai.global.sol61.v1": ("2.00", "10.00", "16", "80"),
+        }
+        if self.target.target_key in conversions:
+            input_usd, output_usd, input_cny, output_cny = conversions[self.target.target_key]
             if (
                 self.budget_conversion is None
-                or self.input_cny_per_million != Decimal("8")
-                or self.output_cny_per_million != Decimal("40")
+                or self.budget_conversion.source_input_per_million != input_usd
+                or self.budget_conversion.source_output_per_million != output_usd
+                or self.budget_conversion.checked_on != expected_date
+                or self.input_cny_per_million != Decimal(input_cny)
+                or self.output_cny_per_million != Decimal(output_cny)
             ):
                 raise ValueError("OpenAI test budget needs the fixed USD conversion assumption")
         elif self.budget_conversion is not None:

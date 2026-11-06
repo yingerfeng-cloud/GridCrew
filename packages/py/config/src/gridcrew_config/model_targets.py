@@ -12,7 +12,7 @@ from gridcrew_config.model_gateway import (
     BAILIAN_CREDENTIAL_REF,
     BAILIAN_MODELS,
     OPENAI_CREDENTIAL_REF,
-    OPENAI_TARGET_KEY,
+    OPENAI_MODELS,
     ModelGatewaySettings,
 )
 
@@ -46,7 +46,9 @@ class ModelTargetInventory:
     @property
     def primary_target_key(self) -> str:
         if self._settings.primary_provider == "openai":
-            return OPENAI_TARGET_KEY
+            return next(
+                key for key, model in OPENAI_MODELS.items() if model == self._settings.openai_model
+            )
         matches = [
             key for key, model in BAILIAN_MODELS.items() if model == self._settings.bailian_model
         ]
@@ -56,6 +58,13 @@ class ModelTargetInventory:
 
     @property
     def target_keys(self) -> tuple[str, str]:
+        if self._settings.fallback_provider == "openai":
+            fallback = next(
+                key
+                for key, model in OPENAI_MODELS.items()
+                if model == self._settings.openai_fallback_model
+            )
+            return self.primary_target_key, fallback
         return self.primary_target_key, "ark.cn.lite.260915"
 
     def resolve_credential(
@@ -72,7 +81,7 @@ class ModelTargetInventory:
         self.descriptor_data(target_key)
         secret = (
             self._settings.openai_api_key
-            if target_key == OPENAI_TARGET_KEY
+            if target_key in OPENAI_MODELS
             else self._settings.bailian_api_key
             if target_key in BAILIAN_MODELS
             else self._settings.ark_api_key
@@ -83,19 +92,23 @@ class ModelTargetInventory:
 
     def descriptor_data(self, target_key: str) -> dict[str, object]:
         s = self._settings
-        if target_key == OPENAI_TARGET_KEY:
+        if target_key not in self.target_keys:
+            raise ValueError("model target key is outside the approved pair")
+        if target_key in OPENAI_MODELS:
             if s.primary_provider != "openai" or s.openai_api_key is None:
                 raise ValueError("approved OpenAI model or credential is unavailable")
             return {
                 "target_key": target_key,
                 "provider_profile": "openai_global_chat_v1",
-                "model": s.openai_model,
+                "model": OPENAI_MODELS[target_key],
                 "base_url": s.openai_base_url,
-                "price_version": s.openai_price_version,
+                "price_version": s.openai_price_version
+                if target_key == self.primary_target_key
+                else s.openai_fallback_price_version,
                 "credential_ref": OPENAI_CREDENTIAL_REF,
                 "credential_binding_id": self.binding_id,
                 "region": "global",
-                "thinking": "low",
+                "thinking": "none" if target_key == "openai.global.luna6.v1" else "low",
             }
         if target_key in BAILIAN_MODELS:
             if s.bailian_model != BAILIAN_MODELS[target_key] or s.bailian_api_key is None:
@@ -146,7 +159,7 @@ class ModelTargetInventory:
         self.descriptor_data(target_key)
         secret = (
             self._settings.openai_api_key
-            if target_key == OPENAI_TARGET_KEY
+            if target_key in OPENAI_MODELS
             else self._settings.bailian_api_key
             if target_key in BAILIAN_MODELS
             else self._settings.ark_api_key

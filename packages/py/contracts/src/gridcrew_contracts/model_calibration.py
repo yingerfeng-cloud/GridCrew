@@ -13,6 +13,7 @@ from pydantic import AwareDatetime, Field, model_validator
 from gridcrew_contracts.assembly import Checksum, FrozenContract, non_nil_uuid
 from gridcrew_contracts.gateways import TokenUsage
 from gridcrew_contracts.model_reference_prices import (
+    OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT,
     OPENAI_REFERENCE_PRICE_SNAPSHOT,
     QWEN38_REFERENCE_PRICE_SNAPSHOT,
 )
@@ -138,9 +139,21 @@ class CalibrationPlan(FrozenContract):
             CALIBRATION_REFERENCE_PRICE_SHA256,
             QWEN38_REFERENCE_PRICE_SNAPSHOT,
             OPENAI_REFERENCE_PRICE_SNAPSHOT,
+            OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT,
         }:
             raise ValueError("calibration.frozen_reference_price_required")
         keys = [task.target.target_key for task in self.tasks]
+        added = {"openai.global.luna6.v1", "openai.global.sol61.v1"}
+        pair = added | {"openai.global.terra61.v1"}
+        if self.reference_price_checksum == OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT and (
+            not set(keys) <= pair or not set(keys) & added
+        ):
+            raise ValueError("calibration.fixed_model_reference_pair_required")
+        if set(keys) & added and (
+            not set(keys) <= pair
+            or self.reference_price_checksum != OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT
+        ):
+            raise ValueError("calibration.fixed_model_reference_pair_required")
         if (
             (
                 "bailian.cn.qwen38flash.v1" in keys
@@ -153,7 +166,8 @@ class CalibrationPlan(FrozenContract):
             or (
                 "openai.global.terra61.v1" in keys
                 and (
-                    self.reference_price_checksum != OPENAI_REFERENCE_PRICE_SNAPSHOT
+                    self.reference_price_checksum
+                    not in {OPENAI_REFERENCE_PRICE_SNAPSHOT, OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT}
                     or any(k.startswith("bailian.") for k in keys)
                 )
             )

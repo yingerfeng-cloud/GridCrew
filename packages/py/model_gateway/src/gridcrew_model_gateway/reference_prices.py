@@ -6,6 +6,7 @@ from datetime import datetime
 from importlib.resources import files
 
 from gridcrew_contracts.model_reference_prices import (
+    OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT,
     OPENAI_REFERENCE_PRICE_SNAPSHOT,
     QWEN38_REFERENCE_PRICE_SNAPSHOT,
     REFERENCE_PRICE_SNAPSHOT,
@@ -46,6 +47,17 @@ class FrozenPublicModelPrices:
         ):
             raise ValueError("Frozen public reference price snapshot differs")
         self._openai = openai
+        pair = (
+            files("gridcrew_model_gateway")
+            .joinpath("data/m3_model_price_reference_20261106.json")
+            .read_bytes()
+        )
+        if (
+            len(pair) != 3129
+            or hashlib.sha256(pair).hexdigest() != OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT
+        ):
+            raise ValueError("Frozen public reference price snapshot differs")
+        self._openai_pair = pair
 
     def quote(
         self,
@@ -56,8 +68,15 @@ class FrozenPublicModelPrices:
     ) -> ModelReferencePriceDocument:
         new_primary = target.target_key == "bailian.cn.qwen38flash.v1"
         is_openai = target.target_key == "openai.global.terra61.v1"
+        is_pair = target.target_key in {"openai.global.luna6.v1", "openai.global.sol61.v1"}
         document = json.loads(
-            self._openai if is_openai else self._successor if new_primary else self._raw
+            self._openai_pair
+            if is_pair
+            else self._openai
+            if is_openai
+            else self._successor
+            if new_primary
+            else self._raw
         )
         matches = [
             q
@@ -88,12 +107,16 @@ class FrozenPublicModelPrices:
         selected = matches[0]
         return ModelReferencePriceDocument(
             target=target,
-            snapshot_checksum=OPENAI_REFERENCE_PRICE_SNAPSHOT
+            snapshot_checksum=OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT
+            if is_pair
+            else OPENAI_REFERENCE_PRICE_SNAPSHOT
             if is_openai
             else QWEN38_REFERENCE_PRICE_SNAPSHOT
             if new_primary
             else REFERENCE_PRICE_SNAPSHOT,
-            snapshot_checked_on="2026-10-29"
+            snapshot_checked_on="2026-11-06"
+            if is_pair
+            else "2026-10-29"
             if is_openai
             else "2026-10-25"
             if new_primary

@@ -15,13 +15,19 @@ from gridcrew_contracts.assembly import (
 )
 
 PrimaryTargetKey = Literal[
-    "bailian.cn.flash.20260715", "bailian.cn.qwen38flash.v1", "openai.global.terra61.v1"
+    "bailian.cn.flash.20260715",
+    "bailian.cn.qwen38flash.v1",
+    "openai.global.terra61.v1",
+    "openai.global.luna6.v1",
+    "openai.global.sol61.v1",
 ]
 TargetKey = Literal[
     "bailian.cn.flash.20260715",
     "bailian.cn.qwen38flash.v1",
     "ark.cn.lite.260915",
     "openai.global.terra61.v1",
+    "openai.global.luna6.v1",
+    "openai.global.sol61.v1",
 ]
 CredentialReference = Literal[
     "env:GRIDCREW_M3_BAILIAN_API_KEY", "env:GRIDCREW_M3_ARK_API_KEY", "env:OPENAI_API_KEY"
@@ -39,7 +45,7 @@ class ModelTargetDescriptor(FrozenContract):
     credential_binding_id: UUID
     region: Literal["cn-beijing", "global"] = "cn-beijing"
     interface: Literal["chat_completions"] = "chat_completions"
-    thinking: Literal["disabled", "low"] = "disabled"
+    thinking: Literal["disabled", "low", "none"] = "disabled"
     modality: Literal["text"] = "text"
 
     @model_validator(mode="after")

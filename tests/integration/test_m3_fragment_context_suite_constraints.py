@@ -54,7 +54,8 @@ async def _use_0089_guard(
     native = import_module("migrations.versions.0096_m3_native_prompt_suite")
     approval = import_module("migrations.versions.0097_m3_approval_prompt_suite")
     integrity = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
-    assert M3_HEAD == approval.revision
+    latest = import_module("migrations.versions.0098_m3_openai_pair")
+    assert M3_HEAD == latest.revision and latest.down_revision == approval.revision
     assert name in current.FUNCTIONS
     assert current.original_body(name) == business.updated_body(name)
     query = text("SELECT prosrc FROM pg_proc WHERE oid=CAST(:function AS regprocedure)")

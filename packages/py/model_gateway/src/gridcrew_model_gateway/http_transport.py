@@ -99,9 +99,19 @@ def _encode_text_chat_payload(
 ) -> bytes:
     """Shared text-only wire shape; callers separately establish their measurement mode."""
     r, t = request, target
-    openai = t.target_key == "openai.global.terra61.v1"
+    openai_models = {
+        "openai.global.terra61.v1": "gpt-6.1-terra",
+        "openai.global.luna6.v1": "gpt-6-luna",
+        "openai.global.sol61.v1": "gpt-6.1-sol",
+    }
+    openai = t.target_key in openai_models
     if (t.region, t.interface, t.thinking, t.modality) != (
-        ("global", "chat_completions", "low", "text")
+        (
+            "global",
+            "chat_completions",
+            "none" if t.target_key == "openai.global.luna6.v1" else "low",
+            "text",
+        )
         if openai
         else (
             "cn-beijing",
@@ -129,7 +139,7 @@ def _encode_text_chat_payload(
         )
     elif openai:
         endpoint_allowed = t.base_url == "https://api.openai.com/v1"
-        expected = ("openai_global_chat_v1", "gpt-6.1-terra", "env:OPENAI_API_KEY")
+        expected = ("openai_global_chat_v1", openai_models[t.target_key], "env:OPENAI_API_KEY")
     elif t.target_key == "ark.cn.lite.260915":
         endpoint_allowed = t.base_url == "https://ark.cn-beijing.volces.com/api/v3"
         expected = ("ark_cn_chat_v3", "doubao-seed-2-1-lite-260915", "env:GRIDCREW_M3_ARK_API_KEY")
@@ -179,7 +189,7 @@ def _encode_text_chat_payload(
     if openai:
         body.update(
             {
-                "reasoning_effort": "low",
+                "reasoning_effort": t.thinking,
                 "store": False,
                 "prompt_cache_options": {"mode": "explicit", "ttl": "30m"},
                 "service_tier": "default",
