@@ -8,6 +8,7 @@ from pydantic import Field, model_validator
 
 from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey, non_nil_uuid
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
+from gridcrew_contracts.runtime_policies import APPROVED_MODEL_TARGET_PAIRS
 
 
 class ModelTargetQuotePin(FrozenContract):
@@ -76,11 +77,7 @@ class EstimatedModelPreparationDocument(FrozenContract):
         for name in ("tenant_id", "task_id", "operation_id", "reservation_id"):
             non_nil_uuid(getattr(self, name), name)
         keys = {p.target.target_key for p in self.quote_pins}
-        if keys not in (
-            {"bailian.cn.flash.20260715", "ark.cn.lite.260915"},
-            {"bailian.cn.qwen38flash.v1", "ark.cn.lite.260915"},
-            {"openai.global.terra61.v1", "ark.cn.lite.260915"},
-        ):
+        if not any(keys == set(pair) for pair in APPROVED_MODEL_TARGET_PAIRS):
             raise ValueError("preparation must bind both exact targets")
         return self
 

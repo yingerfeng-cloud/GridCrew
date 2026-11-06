@@ -14,6 +14,11 @@ import pytest
 from gridcrew_config.model_gateway import ModelGatewaySettings
 from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_contracts.model_calibration import CalibrationPlan, calibration_identity
+from gridcrew_contracts.model_preparation import (
+    EstimatedModelPreparationDocument,
+    ModelTargetQuotePin,
+    read_model_preparation,
+)
 from gridcrew_contracts.model_reference_prices import OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_contracts.runtime_policies import ModelPolicyDefinition
@@ -338,3 +343,43 @@ def test_original_runtime_splits_pair_into_exact_single_model_bootstrap_referenc
         assert (path, checksum) == reference_selection(key)
         assert plan.reference_price_checksum == checksum
         verify_calibration_reference(path, plan)
+
+
+@pytest.mark.parametrize("fallback", [SOL, TERRA])
+def test_funded_preparation_accepts_the_selected_pair_and_rejects_duplicate_targets(
+    fallback: str,
+) -> None:
+    inv = (
+        inventory(openai_fallback_model="gpt-6.1-terra", openai_fallback_price_version=TERRA_PRICE)
+        if fallback == TERRA
+        else inventory()
+    )
+    pins = tuple(
+        ModelTargetQuotePin(
+            target=ModelTargetDescriptor.model_validate(inv.descriptor_data(key)),
+            access_evidence_id=uuid4(),
+            access_evidence_checksum="a" * 64,
+            price_evidence_id=uuid4(),
+            price_evidence_checksum="b" * 64,
+        )
+        for key in inv.target_keys
+    )
+    document = EstimatedModelPreparationDocument(
+        tenant_id=inv.tenant_id,
+        task_id=uuid4(),
+        operation_id=uuid4(),
+        request_hash="c" * 64,
+        reservation_id=uuid4(),
+        amount_cny=Decimal("0.45568"),
+        quote_pins=pins,
+        messages_checksum="d" * 64,
+        estimate_profiles=("gridcrew.model.visible-utf8-estimate.v1",) * 2,
+        estimate_checksums=("e" * 64, "f" * 64),
+    )
+    assert read_model_preparation(document.model_dump(), estimated_inputs_enabled=True) == document
+    with pytest.raises(ValueError, match="disabled"):
+        read_model_preparation(document.model_dump())
+    with pytest.raises(ValueError, match="both exact targets"):
+        EstimatedModelPreparationDocument.model_validate(
+            document.model_dump() | {"quote_pins": (pins[0], pins[0])}
+        )

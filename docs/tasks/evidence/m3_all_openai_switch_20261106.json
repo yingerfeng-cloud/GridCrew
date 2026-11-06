@@ -77,6 +77,26 @@
       "installed_locked_tools_used": true,
       "dependencies_changed": false,
       "initial_wrapper_failure": "pnpm automatic dependency check attempted an install, then failed on network/no-TTY; direct existing generator, formatter, test and compiler used."
+    },
+    "funded_preparation_fix": {
+      "source": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-funded-preparation-fix-1.xml",
+        "sha256": "bf77a587ab0636ce914dfc040c33d8a5a68a55abd4266f930d69cf9c7b38bdf9"
+      },
+      "passed": 186,
+      "strict_mypy_files": 2,
+      "budget_caps_changed": false,
+      "database_schema_changed": false,
+      "new_dependency": false,
+      "contract_change": "Estimated preparation validates against the already-approved central target-pair catalog; legacy counted preparation remains unchanged."
+    },
+    "bounded_existing_receipt_control": {
+      "source": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-run3-controls-1.xml",
+        "sha256": "cfb0e8847d6e82acad3a9e938a5f53e292dfa7caa3106d39ced1de015c8438ac"
+      },
+      "passed": 4,
+      "mode": "20-item batches, max 8 concurrent closed-receipt operations, checkpoint every 5 closed Tasks; same ledger, no model sends, no new funds."
     }
   },
   "preserved_failures": [
@@ -97,10 +117,10 @@
       "sha256": "48e11c3e185cce03f2032c1b0a6a9d18528267449ea47837f42c31b4c8b9c296"
     }
   ],
-  "actual_paid_model_requests_for_this_change": 0,
+  "actual_paid_model_requests_for_this_change": 2,
   "formal_scored_cases": 0,
   "required_case_runs": 720,
-  "next": "Use a fresh runtime package and planned Run for the corrected single-model bootstraps, then first real N02 and the original remainder.",
+  "next": "Reuse the same immutable candidate, existing goals and dataset; append the matching current-source Suite and run one fresh N02 before the original remainder.",
   "adoption": {
     "original_database": {
       "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-migration-application-1/result.json",
@@ -170,7 +190,45 @@
       "S0_sources_passed": 20,
       "migration_changed": false,
       "assets_rebuilt_for_fix": false
+    },
+    "real_OpenAI_responses": {
+      "actual_models": [
+        "gpt-6-luna",
+        "gpt-6.1-terra"
+      ],
+      "physical_requests": 2,
+      "input_output_tokens_each": [
+        26,
+        11
+      ],
+      "native_bootstrap_results": [
+        {
+          "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/cohort-runtime-68/agent-runtime/bootstrap-openai.global.luna6.v1.result.json",
+          "sha256": "7d7af41120e0c5825aa928cc78f235183e85439d2f47c6363ff1401b83417f57"
+        },
+        {
+          "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/cohort-runtime-68/agent-runtime/bootstrap-openai.global.terra61.v1.result.json",
+          "sha256": "2331555b9e7edd80603dba234a188075e1502fb3fa1fa95d8db6a4b4c714e71b"
+        }
+      ],
+      "actual_billing_verified": false
+    },
+    "first_business_Task": {
+      "run_id": "e8f828ce-7ad9-5be9-a6b3-405ed3627088",
+      "case": "file_verify-N02",
+      "native_status": "FAILED",
+      "remaining_unstarted": 179,
+      "formal_scored": false,
+      "history": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-run2-first-native-backup-1/result.json",
+        "sha256": "f352a9f06b3f7b658aa30a1b41ca1a525e4e666eb741106d67262ffe76715d43"
+      },
+      "controller_exit": 0,
+      "apps_and_workers_stopped": true,
+      "model_off_API_ready_HTTP": 200,
+      "model_sends_in_business_Task": 0,
+      "failed_at": "EstimatedModelPreparationDocument still enumerated only legacy target pairs; new all-OpenAI preparation rejected before invocation and rolled back."
     }
   },
-  "latest_source_sha256": "80f1a17cb1ef1561f0435be02cb679b7e7dcaa30dba830f7fb00a22a30372d44"
+  "latest_source_sha256": "760b0d98fa3d07d815f7676ac53df319033aa12f81f0cef4e357fa800987032c"
 }
