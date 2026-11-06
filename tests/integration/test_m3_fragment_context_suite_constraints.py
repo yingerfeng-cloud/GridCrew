@@ -55,8 +55,10 @@ async def _use_0089_guard(
     approval = import_module("migrations.versions.0097_m3_approval_prompt_suite")
     integrity = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
     latest = import_module("migrations.versions.0099_m3_exact_args_suite")
-    current_head = import_module("migrations.versions.0100_m3_commit_query_plans")
-    assert M3_HEAD == current_head.revision and current_head.down_revision == latest.revision
+    current_head = import_module("migrations.versions.0101_m3_role_scope_suite")
+    assert M3_HEAD == current_head.revision
+    assert current_head.down_revision == "0100_m3_commit_query_plans"
+    assert current_head.PREVIOUS is latest
     assert latest.down_revision == "0098_m3_openai_pair"
     assert name in current.FUNCTIONS
     assert current.original_body(name) == business.updated_body(name)
@@ -64,6 +66,11 @@ async def _use_0089_guard(
     identity = {"function": f"public.{name}()"}
     actual = await connection.scalar(query, identity)
     if name == ordered.FUNCTION:
+        assert actual == current_head.updated_body()
+        await connection.exec_driver_sql(
+            HELPER.replacement_sql(name, actual, current_head.original_body())
+        )
+        actual = await connection.scalar(query, identity)
         assert actual == latest.updated_body()
         await connection.exec_driver_sql(
             HELPER.replacement_sql(name, actual, latest.original_body())
