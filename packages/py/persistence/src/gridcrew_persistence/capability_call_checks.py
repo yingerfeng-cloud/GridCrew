@@ -39,7 +39,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs, _Read
 from gridcrew_persistence.capability_registrations import SqlCapabilityRegistrations
 from gridcrew_persistence.models import EmployeeRelease, Task
-from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
+from gridcrew_persistence.nested_tool_calls import CheckedNestedTool, SqlNestedToolCalls
 from gridcrew_persistence.selected_permissions import (
     require_current_actions,
     require_selected_permission_sets,
@@ -159,6 +159,72 @@ class SqlCapabilityCallChecks:
         _states: list[_Read] | None = None,
     ) -> tuple[CheckedCapabilityCall, CheckedCapabilityCall]:
         request = TaskAgentNestedToolRequest.model_validate(request.model_dump())
+        reader, outputs = self._registrations._source, self._outputs
+        needs_outputs = bool(request.parent.dependencies or request.parent.step.depends_on)
+        if (
+            _source is not None
+            or request.parent.approval is not None
+            or self._nested._registrations._source is not reader
+            or (needs_outputs and (outputs is None or outputs._registrations._source is not reader))
+        ):
+            call, parent, _ = await self._nested_call(request, _source=_source, _states=_states)
+            return call, parent
+
+        def require_binding() -> None:
+            if (
+                self._registrations._source is not reader
+                or self._nested._registrations._source is not reader
+                or self._outputs is not outputs
+                or (
+                    needs_outputs
+                    and (outputs is None or outputs._registrations._source is not reader)
+                )
+            ):
+                raise InvalidMutation("Nested capability source binding changed during read")
+
+        async def authorize(exact: TaskAgentStepRequest) -> None:
+            require_binding()
+            async with self._sessions() as session:
+                await self._registrations._authorize(session, exact)
+            require_binding()
+
+        # This scope covers validation only. It never spans registration, an
+        # attempt claim, result publication, or the actual Tool Gateway send.
+        async with reader.bracketed_read(request.parent, authorize) as source:
+            states: list[_Read] = []
+            call, parent, nested = await self._nested_call(
+                request, _source=source.read, _states=states
+            )
+
+            async def refresh() -> None:
+                require_binding()
+                if states:
+                    assert outputs is not None
+                    await outputs.recheck_read_states(states)
+                async with self._sessions() as session:
+                    current = await self._nested.current(session, request, _source=source.read)
+                    if current != nested:
+                        raise InvalidMutation(
+                            "Nested capability attempt changed during source proof"
+                        )
+                    if await self._current(session, request.parent, parent.parameters) != parent:
+                        raise InvalidMutation(
+                            "Nested action permissions changed during source proof"
+                        )
+                require_binding()
+
+            await source.finish(refresh)
+            if _states is not None:
+                _states.extend(states)
+            return call, parent
+
+    async def _nested_call(
+        self,
+        request: TaskAgentNestedToolRequest,
+        *,
+        _source: TaskAgentStepSourceRead | None,
+        _states: list[_Read] | None,
+    ) -> tuple[CheckedCapabilityCall, CheckedCapabilityCall, CheckedNestedTool]:
         parent = await self.check(request.parent, _source=_source, _states=_states)
         async with self._sessions() as session:
             checked = await self._nested.current(session, request, _source=_source)
@@ -175,17 +241,21 @@ class SqlCapabilityCallChecks:
         parameters = checked.contract.input_type.model_validate_json(
             parameters.model_dump_json(), strict=True
         )
-        return CheckedCapabilityCall(
-            parent.subject,
-            parent.context,
-            request.tool,
-            parameters,
-            parent.release_checksum,
-            payload_checksum(parameters.model_dump(mode="json")),
-            parent.timeout_seconds,
-            parent.governance_timeout_seconds,
-            parent.environment,
-        ), parent
+        return (
+            CheckedCapabilityCall(
+                parent.subject,
+                parent.context,
+                request.tool,
+                parameters,
+                parent.release_checksum,
+                payload_checksum(parameters.model_dump(mode="json")),
+                parent.timeout_seconds,
+                parent.governance_timeout_seconds,
+                parent.environment,
+            ),
+            parent,
+            checked,
+        )
 
     async def _current(
         self,

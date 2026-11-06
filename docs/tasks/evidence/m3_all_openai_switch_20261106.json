@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-11-06",
-  "status": "all_OpenAI_active_policy_S5_performance_fix_software_verified_real_retest_pending",
+  "status": "all_OpenAI_nested_read_fix_654_passed_real_performance_pending_S5_not_accepted",
   "source_sha256": "1037cb80fa989c579d4efcd833b8455f90bcca1efd2fb2c034427b4e39b90d40",
   "base_commit": "e44b3e8",
   "user_authorization": "User explicitly requested another Ark model or all OpenAI after Ark account overdue; selected all OpenAI, existing process OPENAI_API_KEY reuse already authorized.",
@@ -143,7 +143,7 @@
   "actual_paid_model_requests_for_this_change": null,
   "formal_scored_cases": 0,
   "required_case_runs": 720,
-  "next": "冻结性能补丁与匹配观察来源，先做一条真实N02复验；达标后续完整720，不扩建历史费用工作。",
+  "next": "新来源单条N02实测通过原90秒条件后才继续原180/720；不扩建费用，不提高门槛，不重复旧发送。",
   "adoption": {
     "original_database": {
       "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-migration-application-1/result.json",
@@ -283,7 +283,7 @@
       "workers_and_paid_runtime_stopped": true
     }
   },
-  "latest_source_sha256": "d97f7eaa040312dd82bf28e5e0b7b5347d04958f25ff059b34b3385c32dca2ab",
+  "latest_source_sha256": "9dd92f04dfe22c9f5e3ec1c940aeb9c6dab321b389072aca6105a2c603bd218d",
   "planned_live_order": {
     "primary": "gpt-6.1-terra",
     "fallback": "gpt-6-luna",
@@ -333,28 +333,66 @@
     ]
   },
   "live_acceptance": {
-    "run_id": "eee1f796-fbd6-50be-8153-151a2b65db42",
-    "role": "source_cite",
-    "source_sha256": "d77c337cab55587cee556e8bda004b4cea5ced0eea3ec4e380d149bf2280a4af",
-    "commit": "b453e3f8",
-    "runtime": 81,
-    "launcher": 29,
-    "status": "first_real_N02_completed_114_6_seconds_over90_not_expanded_window_normally_closed",
-    "controller_session": 16734,
-    "total_assignments": 180,
-    "formal_scores": 0,
-    "new_candidate_or_Dataset_or_Goals_or_permissions": false,
-    "initial_case": "source_cite-N02",
-    "prior_prelogin_failure_preserved": true,
-    "initial_task_id": "35e098f3-5df6-57f4-bff4-01009e0eeea9",
-    "initial_native_status": "COMPLETED",
-    "cognition_seconds": 25.630871497,
-    "automatic_seconds": 114.606569039,
+    "status": "all_OpenAI_operational_performance_still_over90_no_expansion",
+    "commit": "b89aace0",
+    "source_sha256": "d97f7eaa040312dd82bf28e5e0b7b5347d04958f25ff059b34b3385c32dca2ab",
+    "run_id": "84982241-23c2-5532-acba-2b57fb4f68e9",
+    "task_id": "e9bae83c-ee02-57a9-b8f7-42e9d8d60127",
     "native_closed": 1,
     "unstarted": 179,
-    "controller_exited": 0,
-    "model_off_API_session": 69043,
-    "real_models_and_workers_active": false
+    "formal_scored_cases": 0,
+    "required_cases": 720,
+    "automatic_seconds": 99.231498921,
+    "cognition_seconds": 26.62777954,
+    "tool_step_seconds": [
+      30.565062209,
+      30.267877625
+    ],
+    "deliver_seconds": 10.53883638,
+    "tool_SQL_per_step": 21490,
+    "prior_tool_SQL_per_step": 29139,
+    "prior_automatic_seconds": 114.606569039,
+    "absolute_automatic_improvement_seconds": 15.375070117999996,
+    "window_closed_normally": true,
+    "controller_session": 54392,
+    "controller_exit_code": 0,
+    "model_off_API_session": 35089,
+    "model_off_API_runtime": 84,
+    "model_off_API_record": "cohort-runtime-84/application/usage-v2-api-openai23-serial-84-2.json",
+    "model_or_worker_active": false,
+    "future_bindings_85_86_87_still_unstarted": true,
+    "future_bindings_source": "d97f7eaa040312dd82bf28e5e0b7b5347d04958f25ff059b34b3385c32dca2ab",
+    "proofs": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/readopt-source-cite-pilot-timing-1/result.json",
+        "sha256": "ea9f8b9ce849febeba8b6f811ca7db40f34569a3d3ca3421ba2059f801e2704d"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/readopt-source-cite-pilot-timing-1/native-history.json",
+        "sha256": "aad447b9c63b54e1b48fbe28bdba57df5b42a99d3d17f4f0f53932fd7e7de69a"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/readopt-source-cite-pilot-span-summary-1.json",
+        "sha256": "e47009693157af2897df36f56c038a44ec18cc7b39f52abf95efa8ca349511ab"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/readopt-suite-versions-1/result.json",
+        "sha256": "f2bd7a3fddcbc9ee95af70e4d8f7e1a005d38702895ecfb8b1f8f234437e2eb7"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/readopt-runs-preparation-1/result.json",
+        "sha256": "0259eaef76ccacc0a6510c31cbdb5d3ac587b8e646502475a58d305d601ed8a1"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/readopt-four-bindings-1.json",
+        "sha256": "30223adc9bd75638a875dd5bbfeaac5026e1f7c51bad4561dfeddd722cf4e3f3"
+      }
+    ],
+    "next": "仅优化剩余只读重复核验。优先检查SqlCapabilityCallChecks._check_nested与结果读取在同一只读操作中的已有bracketed_read接线；保留完整首尾源核验、当前IAM和原生证明。不要继续未达90秒的批次，不扩建费用，不复用已登记Run或更改原结果。",
+    "handoff": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/readopt-pilot-closed-performance-handoff-1.json",
+      "sha256": "0b36868e8236c3fba1eb68ebb37db9f0a568b97a885a0182f5c074138d5664b0"
+    }
   },
   "known_minimum_requests_before_remainder": 8,
   "request_count_final": false,
@@ -1015,7 +1053,7 @@
       "sha256": "470be401baacbbd764af7b2513edc021ffa8512bd571f2f946f3252a18e76e3d"
     }
   },
-  "latest_commit": "b453e3f8",
+  "latest_commit": "b89aace0",
   "previous_live_acceptance_before_commit100": {
     "run_id": "c444afa6-b103-5df0-8d67-12f623d661b0",
     "total_assignments": 180,
@@ -1207,5 +1245,59 @@
       "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/source-cite-pilot-and-read-optimization-handoff-1.json",
       "sha256": "dc6aed2d12118e07ed5d5f12c4efcedb5b0162cb97ea298acc0ede8aedfdb52a"
     }
+  },
+  "previous_live_acceptance_before_readopt": {
+    "run_id": "eee1f796-fbd6-50be-8153-151a2b65db42",
+    "role": "source_cite",
+    "source_sha256": "d77c337cab55587cee556e8bda004b4cea5ced0eea3ec4e380d149bf2280a4af",
+    "commit": "b453e3f8",
+    "runtime": 81,
+    "launcher": 29,
+    "status": "first_real_N02_completed_114_6_seconds_over90_not_expanded_window_normally_closed",
+    "controller_session": 16734,
+    "total_assignments": 180,
+    "formal_scores": 0,
+    "new_candidate_or_Dataset_or_Goals_or_permissions": false,
+    "initial_case": "source_cite-N02",
+    "prior_prelogin_failure_preserved": true,
+    "initial_task_id": "35e098f3-5df6-57f4-bff4-01009e0eeea9",
+    "initial_native_status": "COMPLETED",
+    "cognition_seconds": 25.630871497,
+    "automatic_seconds": 114.606569039,
+    "native_closed": 1,
+    "unstarted": 179,
+    "controller_exited": 0,
+    "model_off_API_session": 69043,
+    "real_models_and_workers_active": false
+  },
+  "nested_read_fix_20261107": {
+    "source_sha256": "9dd92f04dfe22c9f5e3ec1c940aeb9c6dab321b389072aca6105a2c603bd218d",
+    "production_files": [
+      "packages/py/persistence/src/gridcrew_persistence/capability_call_checks.py"
+    ],
+    "test_files": [
+      "tests/test_m3_nested_check_projection.py"
+    ],
+    "related_tests": 654,
+    "failures": 0,
+    "skips": 0,
+    "new_tests": 27,
+    "strict_mypy": "passed",
+    "ruff": "passed",
+    "dependent_full_source_reads_before_after": [
+      5,
+      2
+    ],
+    "complete_output_graphs": 2,
+    "scoped_native_and_IAM_current": true,
+    "scope_spans_mutation_or_send": false,
+    "approved_or_independent_sources": "complete original reader",
+    "report": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/nested-check-related-1.xml",
+      "sha256": "a4d5c2c336e2e0ce038fded8c44890bbb2dc0443eb86d5b4c34ab597a9200a67"
+    },
+    "real_performance_status": "pending_no_claim",
+    "original_99_231498921_second_Task_preserved": true,
+    "temporary_HTTP_permission_errors_retained_then_full_rerun_passed": true
   }
 }
