@@ -41,7 +41,14 @@ TARGETS = ("bailian.cn.flash.20260715", "ark.cn.lite.260915")
 REFERENCE = ROOT / "docs/architecture/M3_MODEL_PRICE_REFERENCE.json"
 
 
-def reference_selection(primary_target: str) -> tuple[Path, str]:
+def reference_selection(
+    primary_target: str, fallback_target: str | None = None
+) -> tuple[Path, str]:
+    if primary_target == "openai.global.terra61.v1" and fallback_target in {
+        "openai.global.luna6.v1",
+        "openai.global.sol61.v1",
+    }:
+        return reference_selection(fallback_target)
     if primary_target in {"openai.global.luna6.v1", "openai.global.sol61.v1"}:
         return (
             ROOT
@@ -144,7 +151,7 @@ def metadata(
         raise CalibrationPackageStopped("explicit_run_request_and_absolute_references_required")
     funding = load_funding(funding_path)
     original = historical_executor(executor_path, funding)
-    reference_path, reference_sha = reference_selection(primary_target)
+    reference_path, reference_sha = reference_selection(primary_target, fallback_target)
     if (
         reference_path.is_symlink()
         or hashlib.sha256(reference_path.read_bytes()).hexdigest() != reference_sha

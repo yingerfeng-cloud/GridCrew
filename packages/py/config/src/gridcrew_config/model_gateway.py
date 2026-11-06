@@ -157,6 +157,7 @@ class ModelGatewaySettings(BaseSettings):
                 ("gpt-6-luna", "gpt-6.1-sol"),
                 ("gpt-6.1-sol", "gpt-6-luna"),
                 ("gpt-6-luna", "gpt-6.1-terra"),
+                ("gpt-6.1-terra", "gpt-6-luna"),
             }:
                 raise ValueError("all-OpenAI routing requires two different OpenAI models")
             if (

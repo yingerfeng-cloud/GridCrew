@@ -44,6 +44,7 @@ APPROVED_MODEL_TARGET_PAIRS: tuple[tuple[TargetKey, TargetKey], ...] = (
     ("openai.global.luna6.v1", "openai.global.sol61.v1"),
     ("openai.global.sol61.v1", "openai.global.luna6.v1"),
     ("openai.global.luna6.v1", "openai.global.terra61.v1"),
+    ("openai.global.terra61.v1", "openai.global.luna6.v1"),
 )
 
 

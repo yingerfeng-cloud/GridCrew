@@ -293,18 +293,27 @@ def test_live_luna_terra_pair_fits_existing_limits_and_excludes_ark() -> None:
         inv.descriptor_data("ark.cn.lite.260915")
 
 
-@pytest.mark.parametrize("fallback", [SOL, TERRA])
+@pytest.mark.parametrize("primary,fallback", [(LUNA, SOL), (LUNA, TERRA), (TERRA, LUNA)])
 def test_original_runtime_splits_pair_into_exact_single_model_bootstrap_references(
+    primary: str,
     fallback: str,
 ) -> None:
     from scripts.run_m3_reference_runtime import bootstrap_plans, bootstrap_reference
 
     base = original_plan()
-    inv = (
-        inventory(openai_fallback_model="gpt-6.1-terra", openai_fallback_price_version=TERRA_PRICE)
-        if fallback == TERRA
-        else inventory()
-    )
+    if primary == TERRA:
+        inv = inventory(
+            openai_model="gpt-6.1-terra",
+            openai_price_version=TERRA_PRICE,
+            openai_fallback_model="gpt-6-luna",
+            openai_fallback_price_version=LUNA_PRICE,
+        )
+    elif fallback == TERRA:
+        inv = inventory(
+            openai_fallback_model="gpt-6.1-terra", openai_fallback_price_version=TERRA_PRICE
+        )
+    else:
+        inv = inventory()
     references = {
         "requester_principal_id": str(base.requester_principal_id),
         "collector_principal_id": str(base.collector_principal_id),
@@ -319,8 +328,8 @@ def test_original_runtime_splits_pair_into_exact_single_model_bootstrap_referenc
                     "tenant_id": str(inv.tenant_id),
                     "organization_id": str(base.organization_id),
                     "workspace_id": str(base.workspace_id),
-                    "target_keys": [LUNA, fallback],
-                    "reference_price_sha256": OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT,
+                    "target_keys": list(inv.target_keys),
+                    "reference_price_sha256": reference_selection(primary, fallback)[1],
                 },
                 funding=SimpleNamespace(intent=SimpleNamespace(references=references)),
             ),
@@ -383,3 +392,34 @@ def test_funded_preparation_accepts_the_selected_pair_and_rejects_duplicate_targ
         EstimatedModelPreparationDocument.model_validate(
             document.model_dump() | {"quote_pins": (pins[0], pins[0])}
         )
+
+
+def test_terra_primary_luna_fallback_preserves_reference_and_policy_limits() -> None:
+    inv = inventory(
+        openai_model="gpt-6.1-terra",
+        openai_price_version=TERRA_PRICE,
+        openai_fallback_model="gpt-6-luna",
+        openai_fallback_price_version=LUNA_PRICE,
+    )
+    assert inv.target_keys == (TERRA, LUNA) and inv.authorized_configuration
+    policy = ModelPolicyDefinition(
+        name="OpenAI Terra primary",
+        input_verification="observed_usage_reference_v2",
+        primary_target=TERRA,
+        fallback_target=LUNA,
+        primary_price_version=TERRA_PRICE,
+        fallback_price_version=LUNA_PRICE,
+        max_output_tokens=4096,
+        max_model_calls=2,
+    )
+    assert policy.budgets.task == 1000000 and policy.budgets.round == 30000000
+    assert reference_selection(TERRA, LUNA) == reference_selection(LUNA)
+    assert reference_selection(TERRA)[1] != reference_selection(LUNA)[1]
+    combined = calibration_plan(TERRA)
+    reversed_plan = CalibrationPlan.model_validate(
+        combined.model_dump() | {"tasks": tuple(reversed(combined.tasks))}
+    )
+    assert [t.target.target_key for t in reversed_plan.tasks] == [TERRA, LUNA]
+    assert reversed_plan.reference_price_checksum == reference_selection(TERRA, LUNA)[1]
+    for key, effort in ((TERRA, "low"), (LUNA, "none")):
+        assert inv.descriptor_data(key)["thinking"] == effort

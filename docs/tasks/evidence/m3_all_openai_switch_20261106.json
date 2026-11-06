@@ -97,6 +97,20 @@
       },
       "passed": 4,
       "mode": "20-item batches, max 8 concurrent closed-receipt operations, checkpoint every 5 closed Tasks; same ledger, no model sends, no new funds."
+    },
+    "terra_primary": {
+      "related_passed": 147,
+      "bootstrap_pair_passed": 22,
+      "related_report": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai11-terra-primary-1.xml",
+        "sha256": "667c55fb7fba92a22d86c9f98be0561c7085f27d40d5de55215785d49e823c35"
+      },
+      "pair_report": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai11-terra-bootstrap-2.xml",
+        "sha256": "7f641214422c641cdb8c4b6fbe77e5a250fc39c9629152c09f1558cf2888c0ac"
+      },
+      "migration_changed": false,
+      "dependencies_changed": false
     }
   },
   "preserved_failures": [
@@ -117,10 +131,10 @@
       "sha256": "48e11c3e185cce03f2032c1b0a6a9d18528267449ea47837f42c31b4c8b9c296"
     }
   ],
-  "actual_paid_model_requests_for_this_change": 2,
+  "actual_paid_model_requests_for_this_change": 5,
   "formal_scored_cases": 0,
   "required_case_runs": 720,
-  "next": "Reuse the same immutable candidate, existing goals and dataset; append the matching current-source Suite and run one fresh N02 before the original remainder.",
+  "next": "Register the Terra-primary/Luna-fallback immutable configuration and same-employee candidate under existing authorization, then reuse the original acceptance procedure.",
   "adoption": {
     "original_database": {
       "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-migration-application-1/result.json",
@@ -228,7 +242,45 @@
       "model_off_API_ready_HTTP": 200,
       "model_sends_in_business_Task": 0,
       "failed_at": "EstimatedModelPreparationDocument still enumerated only legacy target pairs; new all-OpenAI preparation rejected before invocation and rolled back."
+    },
+    "second_business_Task": {
+      "run_id": "c620e02c-5226-502c-b0cb-e9e73007d397",
+      "native_status": "FAILED",
+      "unstarted": 179,
+      "physical_business_requests": 1,
+      "actual_model": "gpt-6-luna",
+      "input_tokens": 4770,
+      "output_tokens": 1177,
+      "http_status": 200,
+      "server_reason": "agent.parameters_incomplete_or_extra",
+      "actual_fault": "The reply supplies the artifact argument and simultaneously declares it missing, choosing request_input because raw_content_exported=false despite supplied-reference/tool-inspection guidance.",
+      "history": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-run3-first-native-backup-1/result.json",
+        "sha256": "8a61254a164aee8eb35b021e6b45e21095085d6cac9105fc1c423f1a255ed76c"
+      },
+      "response_metadata": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-run3-first-model-metadata-1.json",
+        "sha256": "d8b02baf680e3c436d1ad896d2f10f9fe5d0ba0d8b0bfdbfdb7edcce366f58bf"
+      },
+      "original_response": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-run3-protected-originals-1/response.json",
+        "sha256": "321c60387f5b4ec79a49f62c118e8f857013a8fa70f919325509bfc819ed0367"
+      },
+      "original_decision": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai10-run3-protected-originals-1/decision.json",
+        "sha256": "f69723af8ed9adede9f1a1ff46cc085a5826fc6ac1e1ff103492d66b8a33c074"
+      },
+      "controller_exit": 0,
+      "workers_and_paid_runtime_stopped": true
     }
   },
-  "latest_source_sha256": "760b0d98fa3d07d815f7676ac53df319033aa12f81f0cef4e357fa800987032c"
+  "latest_source_sha256": "73e365b8fd3fca486172ffdf2de99f6dcf2e355626ebdac8b0120775203d13c6",
+  "planned_live_order": {
+    "primary": "gpt-6.1-terra",
+    "fallback": "gpt-6-luna",
+    "reason": "Use the higher-capacity existing model for structured task planning after the real Luna semantic failure; no new output patching or contract weakening.",
+    "new_policy_registration_pending": true,
+    "caps_unchanged": true,
+    "ordinary_calls_enabled": false
+  }
 }
