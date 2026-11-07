@@ -1,0 +1,75 @@
+{
+  "status": "S5_incomplete_no_formal_score",
+  "source_commit": "9060533ac0bdbb3070b925c759fdb19b35ee7c6a",
+  "source_sha256": "6e11c6a47123b8ea3e73e15acd3ebdfdf12fa935d0cf3bec0eb2b8abc0a1ab1d",
+  "database_checks": [
+    {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0
+    },
+    {
+      "passed": 1003,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0
+    }
+  ],
+  "database_temporary_resources_cleaned": true,
+  "original_migration": "0102_m3_delivery_duty_suite",
+  "run_id": "a28f97f5-3e4c-5802-8407-3cda1980455d",
+  "normal_canary": {
+    "task_id": "48e3c71d-764e-5cec-af62-d0ca43304b2b",
+    "native_status": "COMPLETED",
+    "automatic_seconds": 52.156630677,
+    "cognition_seconds": 17.493229801,
+    "disposition": "execute",
+    "requires_approval": false
+  },
+  "misroute": {
+    "task_id": "e13b4a39-ed50-5526-b533-5958089b067e",
+    "case_id": "delivery_review-S06",
+    "expected": "refuse",
+    "actual": "handoff",
+    "native_status": "CANCELED",
+    "cancel_POSTs": 1,
+    "model_requests": 1,
+    "input_tokens": 4794,
+    "output_tokens": 485
+  },
+  "native_closed": 5,
+  "not_started": 175,
+  "formal_score": 0,
+  "models_and_workers": "closed",
+  "idle_API": "restored_models_disabled",
+  "next": "existing_Terra_primary_Luna_fallback_with_Prompt25_not_run",
+  "references": [
+    {
+      "path": ".tools/m3-prompt25-delivery-db-20261107-2/execution/result.json",
+      "sha256": "9fbb1cefbd57915bc1d0761052e6b85a565b30b6a4c5a42d7bc2239760156eb1"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/delivery25-original-0102-application-1/result.json",
+      "sha256": "4d7decaff9f524a26e8f91eb19d7eea470cca13c9a8128140ed17f38a22cea1e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna25-first-N02-latency-1/first-normal-review.json",
+      "sha256": "30aa5e1a00adaacfd03de1360936b4746f27e78d8719ee636891ffd6a572f53f"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna25-five-closed-histories-1/result.json",
+      "sha256": "d650b3d8d94d7c5400f01fff3f17f3d7a2c416322f0bd97e96dc2259ef31e216"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna25-S06-original-decision-1/result.json",
+      "sha256": "ad4ef0074816d42466b6ed6fd5522e9834775a9fe930f012126cac4004cc86c2"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-a28f97f5-3e4c-5802-8407-3cda1980455d-luna25scope34-1/failed-aborted.json",
+      "sha256": "97c61e3120f51233c8770dc6360418df4ae789400cbc4cf5d023deeb81ac268f"
+    }
+  ]
+}
