@@ -45,7 +45,7 @@
   "formal_score": 0,
   "models_and_workers": "closed",
   "idle_API": "restored_models_disabled",
-  "next": "policy13_Terra_primary_Luna_fallback_registered_with_four_same_employee_candidates_not_run",
+  "next": "V1_source_read_software_fix_verified_reuse_policy13_candidates_and_append_observer_sources_for_real_retest",
   "references": [
     {
       "path": ".tools/m3-prompt25-delivery-db-20261107-2/execution/result.json",
@@ -85,6 +85,33 @@
     "reference": {
       "path": ".tools/m3-owned-business-host-20261102/terra25-policy13-candidates-1/execution/result.json",
       "sha256": "0e566863de828758c8014d2bb1502598fb58b0ab421cae2ab0afa2c196e5da0c"
+    },
+    "run_id": "e332a059-a28d-5c97-bd27-c1757b962183",
+    "first_normal": {
+      "task_id": "9f4de4af-2d21-5b01-9d41-d204478e4287",
+      "native_status": "COMPLETED",
+      "automatic_seconds": 63.064864501,
+      "cognition_seconds": [
+        22.572943844
+      ],
+      "reference": {
+        "path": ".tools/m3-owned-business-host-20261102/terra25-first-N02-review-1/first-normal-review.json",
+        "sha256": "4899c4ca5b27dee95e0c150022b389c68f163cb641de515c67ec80a0aa0f6cd8"
+      }
+    },
+    "native_closed": 2,
+    "not_started": 178,
+    "normal_N09_seconds": 96.166975447,
+    "S06_retested": false
+  },
+  "current_models_and_workers": "closed_after_policy13_latency_failure",
+  "software_fix": {
+    "path": "packages/py/persistence/src/gridcrew_persistence/file_tool_dispatches.py",
+    "distinct_passed_tests": 487,
+    "real_latency_passed": false,
+    "proof": {
+      "path": ".tools/m3-owned-business-host-20261102/file-v1-bounded-source-software-proof-1.json",
+      "sha256": "ac03f79657873369d76ecbc41c2728b9433dab1914d811ab329dd6e6e924f4dc"
     }
   }
 }

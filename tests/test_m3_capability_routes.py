@@ -1,6 +1,5 @@
 """Actual production binding routing and File publication; native/SQL/blob are doubles."""
 
-from types import SimpleNamespace
 from typing import cast
 from unittest.mock import AsyncMock, Mock
 
@@ -64,14 +63,9 @@ async def test_new_file_bindings_require_and_use_their_own_explicit_v2_ports(
     request = f.request.parent if isinstance(f.request, TaskAgentNestedToolRequest) else f.request
     selected = FILE_SKILL_BINDING_V2 if skill else FILE_TOOL_BINDING_V2
     binding = next(b for b in file_inspection_v2_bindings() if b.binding_id == selected)
-    checked = SimpleNamespace(subject=object(), capability=request.step.capability)
     checks = Mock(
-        check=AsyncMock(return_value=checked),
-        _registry=Mock(
-            get_version=AsyncMock(
-                return_value=SimpleNamespace(definition=SimpleNamespace(binding=binding))
-            )
-        ),
+        select_binding=AsyncMock(return_value=binding),
+        check=AsyncMock(),
     )
     receipt = object()
     new_gateway = Mock(execute_and_publish=AsyncMock(return_value=receipt))
@@ -106,3 +100,5 @@ async def test_new_file_bindings_require_and_use_their_own_explicit_v2_ports(
         new_skill.execute.assert_not_awaited()
     old_gateway.execute_and_publish.assert_not_awaited()
     old_skill.execute.assert_not_awaited()
+    checks.select_binding.assert_awaited_once_with(request)
+    checks.check.assert_not_awaited()
