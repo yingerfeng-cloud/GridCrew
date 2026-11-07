@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-11-06",
-  "status": "OpenAI_Luna12_Terra_fallback_four_full_suites_ready_first_business_Task_pending",
+  "status": "all_OpenAI_Luna12_live_first_normal_Task_refused_failed_stopped_179_unstarted",
   "source_sha256": "e9019ad72e76f4335dbb150efbc1e6c3639db306167529c380b5f9a33e6cf433",
   "base_commit": "75722db8",
   "user_authorization": "User explicitly requested another Ark model or all OpenAI after Ark account overdue; selected all OpenAI, existing process OPENAI_API_KEY reuse already authorized.",
@@ -1939,5 +1939,66 @@
       "Initial helper byte-to-text write TypeError; corrected and original replies read through protected reader",
       "Private script import path omitted; corrected with explicit PYTHONPATH before any affected write"
     ]
+  },
+  "Luna12_actual_first_Task_20261107": {
+    "status": "actual_first_business_Task_failed_preserved_no_expansion",
+    "run_id": "6b7bf49e-4c51-5edf-87bd-c9732f1451b7",
+    "task_id": "df8cac63-0541-5c6f-93e9-e2d16c957f5e",
+    "case_id": "file_verify-N02",
+    "round": 1,
+    "native_status": "FAILED",
+    "actual_model": "gpt-6-luna",
+    "actual_disposition": "refuse",
+    "requires_approval": false,
+    "execution_steps": 0,
+    "schema_errors": [],
+    "server_decision": "checked_candidate",
+    "input_tokens": 4866,
+    "output_tokens": 534,
+    "actual_business_attempts": 1,
+    "remaining_unstarted": 179,
+    "formal_scores": 0,
+    "controller_exit": 0,
+    "API_health_HTTP": 200,
+    "paid_workers_stopped": true,
+    "independent_startup_receipts": [
+      "gpt-6-luna",
+      "gpt-6.1-terra"
+    ],
+    "same_call_failover_proven": false,
+    "startup_errors_before_models_preserved": [
+      "API_handoff_before_normal_login",
+      "old_scope_reference_in_startup_wrapper",
+      "old_environment_target_order"
+    ],
+    "current_wrapper": "v33",
+    "original_candidate_and_assets_reused_after_startup_errors": true,
+    "evidence": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna24-first-N02-failed-history-1/result.json",
+        "sha256": "713db8ef6f38d2b68f00fb1a50e297ced1d7768603c3ba9d925539418c05740c"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna24-first-N02-original-decision-1/result.json",
+        "sha256": "9530b2afa7253f9fe24f1f1e0c97782145beafeaaa83f90dfa17bf129282fb93"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna24-target-env-preflight-1.json",
+        "sha256": "21f5bf3ca6a04640b9c24716c63d94bfd131469d8aec305b06a099045b29af23"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/cohort-runtime-118/agent-runtime/bootstrap-openai.global.luna6.v1.result.json",
+        "sha256": "9e410d6fec818e013570777f233d054b7ee534229db800ce574f8e43ef9c4079"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/cohort-runtime-118/agent-runtime/bootstrap-openai.global.terra61.v1.result.json",
+        "sha256": "f05e240e17c57d424ec270e44ead5cae6899f61043af76052cbf31ff87fc4444"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-6b7bf49e-4c51-5edf-87bd-c9732f1451b7-luna24scope33-1/failed-canary-stopped.json",
+        "sha256": "b57168ce52171179342bb769d51c837e1dbe5b4bccb7016368d79158e29b674a"
+      }
+    ],
+    "next": "versioned clarification: delivering own verification result is not specialized delivery review; do not invent model plans"
   }
 }
