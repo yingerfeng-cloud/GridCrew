@@ -333,10 +333,13 @@ async def test_0089_actual_upgrade_bodies_roundtrip_preserve_oid_owner_acl_and_t
     assert m.down_revision == "0088_m3_file_v3_result_graph"
     current = import_module("migrations.versions.0097_m3_approval_prompt_suite")
     latest = import_module("migrations.versions.0099_m3_exact_args_suite")
+    role_scope = import_module("migrations.versions.0101_m3_role_scope_suite")
     current_head = import_module("migrations.versions.0102_m3_delivery_duty_suite")
     assert M3_HEAD == current_head.revision
-    assert current_head.down_revision == "0100_m3_commit_query_plans"
-    assert current_head.PREVIOUS is latest
+    assert current_head.down_revision == role_scope.revision
+    assert current_head.PREVIOUS is role_scope
+    assert role_scope.down_revision == "0100_m3_commit_query_plans"
+    assert role_scope.PREVIOUS is latest
     assert latest.down_revision == "0098_m3_openai_pair"
     assert latest.PREVIOUS is current
     assert len(latest.revision) <= 32

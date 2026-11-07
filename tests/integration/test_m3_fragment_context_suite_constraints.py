@@ -45,7 +45,7 @@ LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
 async def _use_0089_guard(
     connection: AsyncConnection, name: str = "gridcrew_suite_version_guard"
 ) -> None:
-    """Peel exact 0094/0093/0092 Suite then 0091 inside this rollback transaction."""
+    """Peel each exact Suite successor, then 0091, inside this rollback transaction."""
     current = import_module("migrations.versions.0091_m3_prior_fault_inputs")
     business = import_module("migrations.versions.0089_m3_business_request_manifest")
     ordered = import_module("migrations.versions.0092_m3_ordered_context_suite")
@@ -55,10 +55,13 @@ async def _use_0089_guard(
     approval = import_module("migrations.versions.0097_m3_approval_prompt_suite")
     integrity = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
     latest = import_module("migrations.versions.0099_m3_exact_args_suite")
+    role_scope = import_module("migrations.versions.0101_m3_role_scope_suite")
     current_head = import_module("migrations.versions.0102_m3_delivery_duty_suite")
     assert M3_HEAD == current_head.revision
-    assert current_head.down_revision == "0100_m3_commit_query_plans"
-    assert current_head.PREVIOUS is latest
+    assert current_head.down_revision == role_scope.revision
+    assert current_head.PREVIOUS is role_scope
+    assert role_scope.down_revision == "0100_m3_commit_query_plans"
+    assert role_scope.PREVIOUS is latest
     assert latest.down_revision == "0098_m3_openai_pair"
     assert name in current.FUNCTIONS
     assert current.original_body(name) == business.updated_body(name)
@@ -69,6 +72,11 @@ async def _use_0089_guard(
         assert actual == current_head.updated_body()
         await connection.exec_driver_sql(
             HELPER.replacement_sql(name, actual, current_head.original_body())
+        )
+        actual = await connection.scalar(query, identity)
+        assert actual == role_scope.updated_body()
+        await connection.exec_driver_sql(
+            HELPER.replacement_sql(name, actual, role_scope.original_body())
         )
         actual = await connection.scalar(query, identity)
         assert actual == latest.updated_body()
