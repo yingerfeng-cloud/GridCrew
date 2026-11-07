@@ -24,7 +24,8 @@ from tests.integration.test_m3_runtime_policy_api import policy_context as polic
 
 pytestmark = pytest.mark.integration
 MIGRATION = import_module("migrations.versions.0094_m3_privacy_witness_suite")
-CURRENT = import_module("migrations.versions.0102_m3_delivery_duty_suite")
+CURRENT = import_module("migrations.versions.0103_m3_citation_duty_suite")
+DELIVERY = import_module("migrations.versions.0102_m3_delivery_duty_suite")
 ROLE_SCOPE = import_module("migrations.versions.0101_m3_role_scope_suite")
 EXACT_ARGS = import_module("migrations.versions.0099_m3_exact_args_suite")
 APPROVAL = import_module("migrations.versions.0097_m3_approval_prompt_suite")
@@ -241,10 +242,10 @@ async def test_whole_source_roundtrip_keeps_history_all_function_metadata_and_co
     async with v3_suite_scope(policy_context, MIGRATION.OLD_CODE) as (c, p):
         await _insert_suite(c, p)
         current_head_original = await _catalog(c)
-        successors = (CURRENT, ROLE_SCOPE, EXACT_ARGS, APPROVAL, NATIVE, INTEGRITY)
+        successors = (CURRENT, DELIVERY, ROLE_SCOPE, EXACT_ARGS, APPROVAL, NATIVE, INTEGRITY)
         for successor, predecessor in zip(
             successors,
-            (ROLE_SCOPE, EXACT_ARGS, APPROVAL, NATIVE, INTEGRITY, MIGRATION),
+            (DELIVERY, ROLE_SCOPE, EXACT_ARGS, APPROVAL, NATIVE, INTEGRITY, MIGRATION),
             strict=True,
         ):
             assert successor.PREVIOUS is predecessor

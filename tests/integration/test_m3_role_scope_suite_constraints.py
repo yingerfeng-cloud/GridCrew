@@ -80,6 +80,12 @@ async def test_guard_roundtrip_keeps_old_history_oids_permissions_and_constraint
     current = import_module("migrations.versions.0102_m3_delivery_duty_suite")
     async with v3_suite_scope(policy_context, M.OLD_CODE) as (c, p):
         await _insert_suite(c, p)
+        head = import_module("migrations.versions.0103_m3_citation_duty_suite")
+        original_head = await _catalog(c)
+        await c.exec_driver_sql(head.DOWNGRADE_GUARD)
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(head.FUNCTION, head.updated_body(), head.original_body())
+        )
         before, stored = await _catalog(c), await _stored_suite(c, p)
         await c.exec_driver_sql(current.DOWNGRADE_GUARD)
         await c.exec_driver_sql(current.unchanged_guards_sql())
@@ -105,3 +111,7 @@ async def test_guard_roundtrip_keeps_old_history_oids_permissions_and_constraint
             )
         )
         assert await _catalog(c) == before
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(head.FUNCTION, head.original_body(), head.updated_body())
+        )
+        assert await _catalog(c) == original_head

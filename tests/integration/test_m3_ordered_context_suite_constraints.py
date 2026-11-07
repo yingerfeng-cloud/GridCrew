@@ -131,10 +131,12 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
     integrity = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
     latest = import_module("migrations.versions.0099_m3_exact_args_suite")
     role_scope = import_module("migrations.versions.0101_m3_role_scope_suite")
-    current_head = import_module("migrations.versions.0102_m3_delivery_duty_suite")
+    delivery = import_module("migrations.versions.0102_m3_delivery_duty_suite")
+    current_head = import_module("migrations.versions.0103_m3_citation_duty_suite")
     assert M3_HEAD == current_head.revision
-    assert current_head.down_revision == role_scope.revision
-    assert current_head.PREVIOUS is role_scope
+    assert current_head.down_revision == delivery.revision
+    assert current_head.PREVIOUS is delivery
+    assert delivery.PREVIOUS is role_scope
     assert role_scope.down_revision == "0100_m3_commit_query_plans"
     assert role_scope.PREVIOUS is latest
     assert latest.down_revision == "0098_m3_openai_pair"
@@ -147,6 +149,11 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     current_head.FUNCTION, current_head.updated_body(), current_head.original_body()
+                )
+            )
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    delivery.FUNCTION, delivery.updated_body(), delivery.original_body()
                 )
             )
             await c.exec_driver_sql(
@@ -249,6 +256,11 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     role_scope.FUNCTION, role_scope.original_body(), role_scope.updated_body()
+                )
+            )
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    delivery.FUNCTION, delivery.original_body(), delivery.updated_body()
                 )
             )
             await c.exec_driver_sql(

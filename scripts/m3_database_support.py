@@ -76,6 +76,7 @@ DATABASE_MODULES = tuple(
         "privacy_witness_suite_constraints",
         "role_scope_suite_constraints",
         "delivery_duty_suite_constraints",
+        "citation_duty_suite_constraints",
         "privacy_index",
         "task_delivery_constraints",
         "preview_registration_migrations",

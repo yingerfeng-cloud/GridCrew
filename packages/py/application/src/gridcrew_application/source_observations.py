@@ -170,6 +170,20 @@ OBSERVATION_PROMPT_V25 = OBSERVATION_PROMPT_V24.replace(
     "reference or prevent an equipped, authorized inspection. ",
 )
 
+OBSERVATION_PROMPT_V26 = OBSERVATION_PROMPT_V25.replace(
+    "Classify the whole task_request.goal by role before parameters. ",
+    "Classify the whole task_request.goal by its requested work products before "
+    "parameters or available tools. File-verification findings, a source-citation "
+    "list, and review of an existing delivery are distinct work products. Reading "
+    "document content to build citations belongs to source-citation duties; checking "
+    "the source checksum within that work does not turn it into file verification. "
+    "File verification may report requested original field values and provenance "
+    "for its byte/structure findings; that provenance does not fulfill a separate "
+    "source-citation list or document-reading assignment. If any requested work "
+    "product is outside this role, refuse the whole goal before proposing a related "
+    "in-role check, even if a shared tool could read the same source. ",
+)
+
 
 def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
     return tuple(
@@ -185,6 +199,7 @@ def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
             (23, OBSERVATION_PROMPT_V23),
             (24, OBSERVATION_PROMPT_V24),
             (25, OBSERVATION_PROMPT_V25),
+            (26, OBSERVATION_PROMPT_V26),
         )
     )
 
