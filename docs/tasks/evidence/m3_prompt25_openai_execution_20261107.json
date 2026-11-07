@@ -45,7 +45,7 @@
   "formal_score": 0,
   "models_and_workers": "closed",
   "idle_API": "restored_models_disabled",
-  "next": "existing_Terra_primary_Luna_fallback_with_Prompt25_not_run",
+  "next": "policy13_Terra_primary_Luna_fallback_registered_with_four_same_employee_candidates_not_run",
   "references": [
     {
       "path": ".tools/m3-prompt25-delivery-db-20261107-2/execution/result.json",
@@ -71,5 +71,20 @@
       "path": ".tools/m3-owned-business-host-20261102/actual-control-a28f97f5-3e4c-5802-8407-3cda1980455d-luna25scope34-1/failed-aborted.json",
       "sha256": "97c61e3120f51233c8770dc6360418df4ae789400cbc4cf5d023deeb81ac268f"
     }
-  ]
+  ],
+  "policy13": {
+    "checksum": "8a18ef3cb3aade913053313c709faf75f4d385246179d7739b919da3cd104837",
+    "version": 13,
+    "primary": "openai.global.terra61.v1",
+    "fallback": "openai.global.luna6.v1",
+    "business_mutations": 9,
+    "model_requests": 0,
+    "eligible_after_replacement": 32,
+    "artifacts": 80,
+    "datasets": 4,
+    "reference": {
+      "path": ".tools/m3-owned-business-host-20261102/terra25-policy13-candidates-1/execution/result.json",
+      "sha256": "0e566863de828758c8014d2bb1502598fb58b0ab421cae2ab0afa2c196e5da0c"
+    }
+  }
 }
