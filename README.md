@@ -1,6 +1,6 @@
 # GridCrew
 
-GridCrew 是面向电力行业的数字员工协作、装配、运行与治理平台。M0/M1 已独立验收，M2 于 2026-10-09 正式收口。M3 正式依赖采用、合成验收外发与费用上限已获明确批准，正式锁/frozen 安装及专用模型配置已落实；账号 Key 和 S0 冻结仍待完成。实际验证与停点见[M3 采用记录](docs/tasks/GridCrew_M3_S0_正式依赖采用与模型配置记录.md)，本地 Key 注入见[配置手册](docs/runbooks/M3_MODEL_CONFIGURATION.md)。
+GridCrew 是面向电力行业的数字员工协作、装配、运行与治理平台。M0／M1 已独立验收，M2 于 2026-10-09 正式收口。M3 当前在 S5，尚未验收；模型已统一使用 OpenAI，复用受控环境变量 OPENAI_API_KEY。当前结果与剩余工作见[M3 验收推进状态](docs/tasks/GridCrew_M3_验收推进状态_20261104.md)。
 
 ## 一键开始
 

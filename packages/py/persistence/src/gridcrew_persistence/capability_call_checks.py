@@ -38,7 +38,7 @@ from gridcrew_domain.assembly import (
     DependencyDescriptor,
     payload_checksum,
 )
-from gridcrew_domain.registry import DeploymentBinding
+from gridcrew_domain.registry import DeploymentBinding, RegistryVersion
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -87,6 +87,42 @@ class SqlCapabilityCallChecks:
 
     async def select_binding(self, request: TaskAgentStepRequest) -> DeploymentBinding:
         """Select an internal executor; the selected entry still checks before any effect."""
+        return (await self._selected_version(request))[1].definition.binding
+
+    async def execution_timeout(self, request: TaskAgentStepRequest) -> int:
+        """Read the pinned governance deadline; this grants no execution authority."""
+        subject, selected = await self._selected_version(request)
+        pending, seen = [selected], set()
+        timeouts: list[int] = []
+        while pending:
+            version = pending.pop()
+            if version.reference in seen:
+                continue
+            seen.add(version.reference)
+            if len(seen) > 128 or version.reference.kind not in {
+                AssetKind.SKILL,
+                AssetKind.TOOL,
+                AssetKind.CONNECTOR,
+            }:
+                raise InvalidMutation("Skill deadline requires its bounded executable closure")
+            timeouts.append(
+                RegistryGovernance.model_validate_json(
+                    version.definition.details_json
+                ).timeout_seconds
+            )
+            for dependency in version.definition.dependencies:
+                ref = dependency.reference
+                child = await self._registry.get_version(
+                    subject, ref.kind, ref.object_id, ref.version
+                )
+                if child.descriptor() != dependency:
+                    raise InvalidMutation("Skill deadline dependency differs from its exact pin")
+                pending.append(child)
+        return min(timeouts)
+
+    async def _selected_version(
+        self, request: TaskAgentStepRequest
+    ) -> tuple[AuthorizationSubject, RegistryVersion]:
         request = TaskAgentStepRequest.model_validate(request.model_dump())
         async with self._sessions() as session:
             context = await self._registrations._authorize(session, request)
@@ -105,7 +141,7 @@ class SqlCapabilityCallChecks:
         )
         if version.descriptor().reference != asset_reference_from_contract(ref):
             raise InvalidMutation("Executor selection requires its exact pinned capability")
-        return version.definition.binding
+        return subject, version
 
     async def check(
         self,

@@ -14,11 +14,12 @@ from gridcrew_application.task_file_tools import FileToolRequest
 from gridcrew_application.task_file_tools_v3 import FileToolObservationV3
 from gridcrew_contracts.capability_results import CapabilityResultDocument
 from gridcrew_contracts.file_inspection_v3 import FileInspectionOutputV3
-from gridcrew_contracts.task_agent import TaskAgentReceipt
+from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest, TaskAgentReceipt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
+from gridcrew_persistence.capability_call_checks import CheckedCapabilityCall
+from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs, _Read
 from gridcrew_persistence.capability_publication import (
     CapabilityResultOrigin,
     SqlCapabilityResultPublication,
@@ -30,6 +31,7 @@ from gridcrew_persistence.file_tool_dispatches_v3 import (
     _identity,
     _request,
 )
+from gridcrew_persistence.task_agent_steps import TaskAgentStepSourceRead
 
 
 class SqlFileToolResultsV3(SqlCapabilityResultPublication):
@@ -106,10 +108,12 @@ class SqlFileToolResultsV3(SqlCapabilityResultPublication):
 
     async def reuse(self, request: FileToolRequest) -> TaskAgentReceipt | None:
         request = _request(request)
-        await self._dispatches._check(request)
         parent, operation_id, _ = _identity(request)
         c = parent.decision.inputs.context
         async with self._sessions() as session:
+            # Absence returns no result or execution authority. A present result
+            # still requires complete current source and output checks below.
+            await self._dispatches._checks._registrations._authorize(session, parent)
             previous = await session.scalar(
                 select(ToolCallResult)
                 .where(
@@ -122,15 +126,51 @@ class SqlFileToolResultsV3(SqlCapabilityResultPublication):
             )
         if previous is None:
             return None
-        doc = CapabilityResultDocument.model_validate(previous.body)
-        receipt = TaskAgentReceipt(
-            execution_id=previous.id,
-            step_key=parent.step.step_key,
-            capability=doc.capability,
-            output=doc.output,
-            evidence_id=previous.evidence_id,
-            evidence_checksum=previous.checksum,
-            tool_operations=1,
-        )
-        await self._outputs.read_result(request, receipt)
-        return receipt
+        outputs, dispatches = self._outputs, self._dispatches
+        checks = dispatches._checks
+
+        def require_binding() -> None:
+            if (
+                self._outputs is not outputs
+                or self._dispatches is not dispatches
+                or dispatches._checks is not checks
+            ):
+                raise InvalidMutation("File V3 result readers changed during reuse")
+
+        async def read(
+            source: TaskAgentStepSourceRead | None = None, states: list[_Read] | None = None
+        ) -> tuple[TaskAgentReceipt, CheckedCapabilityCall]:
+            checked = (
+                await dispatches._check(request)
+                if source is None
+                else await dispatches._check(request, _source=source, _states=states)
+            )
+            doc = CapabilityResultDocument.model_validate(previous.body)
+            receipt = TaskAgentReceipt(
+                execution_id=previous.id,
+                step_key=parent.step.step_key,
+                capability=doc.capability,
+                output=doc.output,
+                evidence_id=previous.evidence_id,
+                evidence_checksum=previous.checksum,
+                tool_operations=1,
+            )
+            await outputs.read_result(request, receipt, _source=source, _states=states)
+            return receipt, checked
+
+        async with outputs._validation_scope(parent, checks, require_binding) as scope:
+            if scope is None:
+                return (await read())[0]
+            receipt, checked = await read(scope.read, scope.states)
+
+            async def refresh() -> None:
+                await dispatches._check_binding(checked)
+                async with self._sessions() as session:
+                    if isinstance(request, TaskAgentNestedToolRequest):
+                        await checks._nested.current(session, request, _source=scope.read)
+                    current = await dispatches._refresh(session, request, checked)
+                if current != checked:
+                    raise InvalidMutation("File V3 result source changed during reuse")
+
+            await scope.finish(refresh)
+            return receipt

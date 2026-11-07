@@ -353,8 +353,9 @@ class _SqlPlatformSkillResults(SqlCapabilityResultPublication):
         return native
 
     async def execution_timeout(self, request: TaskAgentStepRequest) -> int:
-        checked, _ = await self._check(_request(request))
-        return checked.governance_timeout_seconds
+        # Selecting the outer timer returns no result or execution permit.
+        # prepare and every later effect still validate the complete source.
+        return await self._checks.execution_timeout(_request(request))
 
     async def prepare(self, request: TaskAgentStepRequest) -> TaskAgentNestedToolRequest:
         request = _request(request)

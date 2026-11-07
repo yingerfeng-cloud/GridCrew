@@ -4,6 +4,7 @@ The Gateway still needs actual parameter/dependency, target, action and receipt 
 This module does not invoke a handler, create a send/result, or advance a Task.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import cast
@@ -34,6 +35,7 @@ from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.model_execution import _binding
 from gridcrew_persistence.models import ActivityOperation, Task
 from gridcrew_persistence.nested_tool_calls import SqlNestedToolCalls
+from gridcrew_persistence.task_agent_steps import _BracketedStepRead
 from gridcrew_persistence.tool_operation_budget import used_tool_operations
 
 
@@ -64,11 +66,39 @@ class SqlCapabilityAttempts:
         request = TaskAgentNestedToolRequest.model_validate(request.model_dump())
         if self._nested is None:
             raise InvalidMutation("Nested Tool source verification is unavailable")
-        return await self._admit(request.parent, request)
+        reader, nested = self._registrations._source, self._nested
+        if request.parent.approval is not None or nested._registrations._source is not reader:
+            return await self._admit(request.parent, request)
+
+        def require_binding() -> None:
+            if (
+                self._registrations._source is not reader
+                or self._nested is not nested
+                or nested._registrations._source is not reader
+            ):
+                raise InvalidMutation("Nested admission source reader changed")
+
+        async def authorize(exact: TaskAgentStepRequest) -> None:
+            require_binding()
+            async with self._sessions() as session:
+                await self._registrations._authorize(session, exact)
+            require_binding()
+
+        async with reader.bracketed_read(request.parent, authorize) as source:
+            # _admit finishes this read before adding or changing any attempt fact.
+            return await self._admit(
+                request.parent, request, _scope=source, _require_binding=require_binding
+            )
 
     async def _admit(
-        self, request: TaskAgentStepRequest, nested: TaskAgentNestedToolRequest | None
+        self,
+        request: TaskAgentStepRequest,
+        nested: TaskAgentNestedToolRequest | None,
+        *,
+        _scope: _BracketedStepRead | None = None,
+        _require_binding: Callable[[], None] | None = None,
     ) -> CapabilityAttemptAdmission:
+        source_read = self._registrations._source.read if _scope is None else _scope.read
         c = request.decision.inputs.context
         ref = request.step.capability if nested is None else nested.tool
         operation_id = (
@@ -92,7 +122,9 @@ class SqlCapabilityAttempts:
             checked_nested = None
             if nested is not None:
                 assert self._nested is not None
-                checked_nested = await self._nested.current(session, nested)
+                checked_nested = await self._nested.current(
+                    session, nested, _source=None if _scope is None else _scope.read
+                )
             operation = await session.scalar(
                 select(ActivityOperation)
                 .where(
@@ -173,7 +205,7 @@ class SqlCapabilityAttempts:
                     root.native_request_hash,
                 ) != expected_parent:
                     raise IdempotencyConflict("Tool registration parent binding differs")
-            await self._registrations._source.read(request)
+            await source_read(request)
             task = await session.scalar(
                 select(Task).where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
             )
@@ -277,14 +309,36 @@ class SqlCapabilityAttempts:
                 used = await used_tool_operations(session, c.scope.tenant_id, c.owner_id)
                 if not 0 <= used < 4:
                     raise InvalidMutation("Task has no remaining tool admission budget")
-            await self._registrations._source.read(request)
+            await source_read(request)
             if await self._native.native_attempt(binding, request) != native:
                 raise InvalidMutation("Native capability attempt changed during admission")
             if nested is not None:
                 assert self._nested is not None
-                if await self._nested.current(session, nested) != checked_nested:
+                if (
+                    await self._nested.current(
+                        session, nested, _source=None if _scope is None else _scope.read
+                    )
+                    != checked_nested
+                ):
                     raise InvalidMutation("Nested parent changed during Tool admission")
             context = await self._registrations._authorize(session, request)
+            if _scope is not None:
+
+                async def refresh() -> None:
+                    nonlocal context
+                    assert self._nested is not None and nested is not None
+                    if await self._native.native_attempt(binding, request) != native:
+                        raise InvalidMutation("Native capability attempt changed during admission")
+                    if (
+                        await self._nested.current(session, nested, _source=_scope.read)
+                        != checked_nested
+                    ):
+                        raise InvalidMutation("Nested parent changed during complete source proof")
+                    context = await self._registrations._authorize(session, request)
+                    assert _require_binding is not None
+                    _require_binding()
+
+                await _scope.finish(refresh)
             if previous is not None:
                 return CapabilityAttemptAdmission(identity, previous.id, previous.number, True)
             number = len(rows) + 1

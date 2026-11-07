@@ -45,7 +45,7 @@
   "formal_score": 0,
   "models_and_workers": "closed",
   "idle_API": "restored_models_disabled",
-  "next": "diagnose_actual_V3_chain_keep_policy13_and_original_candidates_assets_thresholds",
+  "next": "append_original_Suite_observer_versions_and_reuse_existing_assets_for_real_runs",
   "references": [
     {
       "path": ".tools/m3-prompt25-delivery-db-20261107-2/execution/result.json",
@@ -104,7 +104,7 @@
     "normal_N09_seconds": 96.166975447,
     "S06_retested": false
   },
-  "current_models_and_workers": "closed_API135_1_healthy_models_disabled",
+  "current_models_and_workers": "closed_owned_API135_1_stopped_for_source_change_foundation_retained",
   "software_fix": {
     "path": "packages/py/persistence/src/gridcrew_persistence/file_tool_dispatches.py",
     "distinct_passed_tests": 487,
@@ -123,5 +123,33 @@
     "completed": 1,
     "not_started": 179,
     "continue_sent": false
+  },
+  "actual_v3_fix": {
+    "status": "725_software_regressions_passed_real_latency_unproven",
+    "source_sha256": "ecfc19b0e7a7f8ce61e38da14ed4ae4fa606175b5c33a2a2b8ae5407a0acdd29",
+    "full_rebuilds_before": 42,
+    "full_rebuilds_after": 34,
+    "model_requests_in_profiling": 0,
+    "actual_binding": "gridcrew.m3.file.verify.skill.v3",
+    "new_roles_candidates_Datasets_Goals": 0,
+    "changed_thresholds": false,
+    "proof": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-v3-stage-profile-fixed-1.json",
+    "focused_regression": {
+      "passed": 67,
+      "file": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-v3-execution-reads-2.xml"
+    },
+    "preserved_initial_results": {
+      "focused": "4 new assertion failures for attempt-as-permit mismatch, 25 local-port permission setup errors; corrected invocation and boundary assertions then 67 passed",
+      "broader": "4 collection errors from missing root import path; corrected invocation then 725 passed"
+    },
+    "real_latency_passed": false,
+    "regression": {
+      "modules": 37,
+      "passed": 725,
+      "failed": 0,
+      "skipped": 0,
+      "file": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-v3-regression-2.xml"
+    },
+    "strict_types": "four_changed_production_modules_passed_with_project_source_paths"
   }
 }
