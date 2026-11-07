@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "date": "2026-11-06",
-  "status": "all_OpenAI_Prompt24_round2_latency_failed_dispatch_stopped_35_closed_not_scored",
-  "source_sha256": "1037cb80fa989c579d4efcd833b8455f90bcca1efd2fb2c034427b4e39b90d40",
-  "base_commit": "e44b3e8",
+  "status": "OpenAI_Luna12_Terra_fallback_four_full_suites_ready_first_business_Task_pending",
+  "source_sha256": "e9019ad72e76f4335dbb150efbc1e6c3639db306167529c380b5f9a33e6cf433",
+  "base_commit": "75722db8",
   "user_authorization": "User explicitly requested another Ark model or all OpenAI after Ark account overdue; selected all OpenAI, existing process OPENAI_API_KEY reuse already authorized.",
   "routing": {
-    "primary": "gpt-6.1-terra",
-    "fallback": "gpt-6-luna",
+    "primary": "gpt-6-luna",
+    "fallback": "gpt-6.1-terra",
     "excluded_live_providers": [
       "ark",
       "bailian"
@@ -17,7 +17,8 @@
     "calls_currently_enabled": false,
     "controlled_acceptance_window_running": false,
     "ordinary_env_calls_enabled": false,
-    "new_Task_dispatch_enabled": false
+    "new_Task_dispatch_enabled": false,
+    "policy_version": 12
   },
   "limits": {
     "currency": "CNY",
@@ -1888,5 +1889,55 @@
         "stop request cannot target another Run"
       ]
     }
+  },
+  "Luna12_adoption_20261107": {
+    "status": "actual_four_candidates_and_720_assignments_prepared_not_started",
+    "source_sha256": "e9019ad72e76f4335dbb150efbc1e6c3639db306167529c380b5f9a33e6cf433",
+    "policy_checksum": "55ccfe5bbd670fac911007a3eb883630d7cbc90d228c4097be535e5b08e561a3",
+    "primary": "gpt-6-luna",
+    "fallback": "gpt-6.1-terra",
+    "candidate_ids": {
+      "file_verify": "918b998c-907c-4767-b426-b4f066ba58f3",
+      "source_cite": "a38827b7-c225-4204-bf65-db2c57903431",
+      "delivery_review": "7b2c5e49-6ae9-4d1d-b48b-43a3f02aba85",
+      "file_verify_second_version": "005e46d4-16b4-4f33-914c-fd87d514c4ba"
+    },
+    "new_config_business_model_requests": 0,
+    "scope": "same employees, original limited association rules, four isolated workspaces",
+    "old_luna_failure_retained": true,
+    "speed_improvement_claimed": false,
+    "original_limits_unchanged": true,
+    "formal_scores": 0,
+    "evidence": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna24-policy12-candidates-1/execution/result.json",
+        "sha256": "590fe3580daa45fc9085ace5bc9f23777efa4b4970966efb5701745280255abb"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna24-existing-read-associations-1/execution-1/result.json",
+        "sha256": "5cda9aa9bbcc73e2b2e40664af8d2ee2197786e776c96e1c9ef9a514d5fda4c5"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna24-replaced-qualification-1/result.json",
+        "sha256": "02e11e81c2f7f5216d0aa8a5761664e0ac19e00f30e73e76202a7a12e9e3a34b"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna24-assets-1/execution/result.json",
+        "sha256": "79f9b8867d2234928e382bb21bb883106fc7d3187c16c8d6a0685fba62538ef7"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna24-prior-1/captures/execution-1/summary.json",
+        "sha256": "930f950a2147478c563bd8da7e7653f0f5298fe3b9345e6c97ab96a709a47017"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna24-goals-suites-1/execution/result.json",
+        "sha256": "14375350d9bbca26cfeabf9c55a96857e31599fc1ded3990bbec3717875a7b37"
+      }
+    ],
+    "official_model_documentation": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+    "preparation_failures_preserved": [
+      "Initial helper byte-to-text write TypeError; corrected and original replies read through protected reader",
+      "Private script import path omitted; corrected with explicit PYTHONPATH before any affected write"
+    ]
   }
 }
