@@ -130,7 +130,7 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
     approval = import_module("migrations.versions.0097_m3_approval_prompt_suite")
     integrity = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
     latest = import_module("migrations.versions.0099_m3_exact_args_suite")
-    current_head = import_module("migrations.versions.0101_m3_role_scope_suite")
+    current_head = import_module("migrations.versions.0102_m3_delivery_duty_suite")
     assert M3_HEAD == current_head.revision
     assert current_head.down_revision == "0100_m3_commit_query_plans"
     assert current_head.PREVIOUS is latest

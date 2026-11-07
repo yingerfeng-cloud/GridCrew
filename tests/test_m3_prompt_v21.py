@@ -51,7 +51,7 @@ def test_full_bound_initial_and_repair_inputs_pass_independent_verifier(
     assert result.messages_checksum
 
 
-@pytest.mark.parametrize("version", [21, 23, 24])
+@pytest.mark.parametrize("version", [21, 23, 24, 25])
 @pytest.mark.parametrize("damage", ["name", "instructions", "variables"])
 def test_mutated_v21_definition_keeps_egress_closed(version: int, damage: str) -> None:
     fixture, approved = bound_fixture(version=version)

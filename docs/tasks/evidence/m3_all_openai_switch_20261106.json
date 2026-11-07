@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "date": "2026-11-06",
-  "status": "all_OpenAI_Luna12_live_first_normal_Task_refused_failed_stopped_179_unstarted",
+  "status": "Prompt25_delivery_completion_software_verified_database_and_real_canary_pending",
   "source_sha256": "e9019ad72e76f4335dbb150efbc1e6c3639db306167529c380b5f9a33e6cf433",
   "base_commit": "75722db8",
   "user_authorization": "User explicitly requested another Ark model or all OpenAI after Ark account overdue; selected all OpenAI, existing process OPENAI_API_KEY reuse already authorized.",
@@ -2000,5 +2000,41 @@
       }
     ],
     "next": "versioned clarification: delivering own verification result is not specialized delivery review; do not invent model plans"
+  },
+  "delivery25_software_fix_20261107": {
+    "prompt_version": 25,
+    "definition_checksum": "0949e197fc7cae5f8c7a11abb03929b42875e489182d0c85752624e48fa89c17",
+    "new_scoring_code_checksum": "e69bf30ff5ef104aff33eb8d5342362ca65cc8355fa60e805978e03a1b24f891",
+    "migration": "0102_m3_delivery_duty_suite",
+    "old_prompt_bytes_preserved": [
+      21,
+      22,
+      23,
+      24
+    ],
+    "Goals_or_oracles_changed": false,
+    "policy_or_limits_changed": false,
+    "prompt_history_tests": 1088,
+    "migration_software_tests": 207,
+    "migration_recheck_tests_included_not_added": 8,
+    "strict_type_checked_source_files": 5,
+    "database_executed": false,
+    "original_database_migrated": false,
+    "new_prompt_live_requests": 0,
+    "formal_scores": 0,
+    "reports": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt25-related-1.xml",
+        "sha256": "e4917c274d70f50c9771ee24902786815cd01ad79966da288fecfa82ce5ac7fd"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt25-migration-software-1.xml",
+        "sha256": "d3e2f0d819ddb62ccae427d2763a19107c196663482effdd119c791777de936d"
+      }
+    ],
+    "preparation_failures_preserved": [
+      "Initial type-check invocation lacked workspace source roots; corrected invocation passed",
+      "One SQL error-message line exceeded style length; shortened and targeted tests passed"
+    ]
   }
 }

@@ -77,23 +77,31 @@ async def test_new_history_blocks_downgrade_before_function_changes(
 async def test_guard_roundtrip_keeps_old_history_oids_permissions_and_constraints(
     policy_context: Context,
 ) -> None:
+    current = import_module("migrations.versions.0102_m3_delivery_duty_suite")
     async with v3_suite_scope(policy_context, M.OLD_CODE) as (c, p):
         await _insert_suite(c, p)
         before, stored = await _catalog(c), await _stored_suite(c, p)
-        await c.exec_driver_sql(M.DOWNGRADE_GUARD)
-        await c.exec_driver_sql(M.unchanged_guards_sql())
+        await c.exec_driver_sql(current.DOWNGRADE_GUARD)
+        await c.exec_driver_sql(current.unchanged_guards_sql())
         await c.exec_driver_sql(
-            HELPER.replacement_sql(M.FUNCTION, M.updated_body(), M.original_body())
+            HELPER.replacement_sql(
+                current.FUNCTION, current.updated_body(), current.original_body()
+            )
         )
         after = await _catalog(c)
         assert [r[:-1] for r in after[0]] == [r[:-1] for r in before[0]]
         assert after[1:] == before[1:]
-        assert [r for r in after[0] if r.proname != M.FUNCTION] == [
-            r for r in before[0] if r.proname != M.FUNCTION
+        assert [r for r in after[0] if r.proname != current.FUNCTION] == [
+            r for r in before[0] if r.proname != current.FUNCTION
         ]
-        assert next(r.prosrc for r in after[0] if r.proname == M.FUNCTION) == M.original_body()
+        assert (
+            next(r.prosrc for r in after[0] if r.proname == current.FUNCTION)
+            == current.original_body()
+        )
         assert await _stored_suite(c, p) == stored
         await c.exec_driver_sql(
-            HELPER.replacement_sql(M.FUNCTION, M.original_body(), M.updated_body())
+            HELPER.replacement_sql(
+                current.FUNCTION, current.original_body(), current.updated_body()
+            )
         )
         assert await _catalog(c) == before

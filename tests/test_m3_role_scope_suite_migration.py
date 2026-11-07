@@ -3,7 +3,6 @@
 from importlib import import_module
 
 import pytest
-from gridcrew_application.evaluation_rules import evaluation_rules
 
 from scripts.m3_database_support import migration_head
 
@@ -12,9 +11,9 @@ HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
 
 
 def test_only_two_new_source_allowances_change_the_complete_prior_guard() -> None:
-    assert migration_head() == "0101_m3_role_scope_suite"
+    assert migration_head() == "0102_m3_delivery_duty_suite"
     assert M.down_revision == "0100_m3_commit_query_plans" and len(M.revision) <= 32
-    assert M.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
+    assert M.NEW_CODE == "a4e132134a7e9c7ee8a2b5021422ef42496ba1a66529f5ef39234ac0eaf1b5e8"
     before, after = M.original_body(), M.updated_body()
     assert before == M.PREVIOUS.updated_body()
     assert after.count(M.NEW_CODE) == 2

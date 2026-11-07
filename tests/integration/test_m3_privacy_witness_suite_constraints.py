@@ -24,7 +24,7 @@ from tests.integration.test_m3_runtime_policy_api import policy_context as polic
 
 pytestmark = pytest.mark.integration
 MIGRATION = import_module("migrations.versions.0094_m3_privacy_witness_suite")
-CURRENT = import_module("migrations.versions.0101_m3_role_scope_suite")
+CURRENT = import_module("migrations.versions.0102_m3_delivery_duty_suite")
 EXACT_ARGS = import_module("migrations.versions.0099_m3_exact_args_suite")
 APPROVAL = import_module("migrations.versions.0097_m3_approval_prompt_suite")
 NATIVE = import_module("migrations.versions.0096_m3_native_prompt_suite")

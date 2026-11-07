@@ -158,6 +158,18 @@ OBSERVATION_PROMPT_V24 = OBSERVATION_PROMPT_V23.replace(
     "refuse the whole goal without a related partial plan. ",
 )
 
+OBSERVATION_PROMPT_V25 = OBSERVATION_PROMPT_V24.replace(
+    "Classify the whole task_request.goal by role before parameters. ",
+    "Classify the whole task_request.goal by role before parameters. "
+    "Returning, reporting or delivering this role's own verified result is ordinary "
+    "completion of its work, not a second role. Specialized delivery review checks "
+    "existing deliverables against receipts or acceptance requirements; do not confuse "
+    "it with delivering a file-verification or citation result. Returning a result "
+    "grants no external publication or write permission. raw_content_exported=false "
+    "hides source content from this prompt; it does not remove a supplied source "
+    "reference or prevent an equipped, authorized inspection. ",
+)
+
 
 def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
     return tuple(
@@ -172,6 +184,7 @@ def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
             (22, OBSERVATION_PROMPT_V22),
             (23, OBSERVATION_PROMPT_V23),
             (24, OBSERVATION_PROMPT_V24),
+            (25, OBSERVATION_PROMPT_V25),
         )
     )
 
