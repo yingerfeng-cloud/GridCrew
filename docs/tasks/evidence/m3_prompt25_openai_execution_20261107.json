@@ -45,7 +45,7 @@
   "formal_score": 0,
   "models_and_workers": "closed",
   "idle_API": "restored_models_disabled",
-  "next": "V1_source_read_software_fix_verified_reuse_policy13_candidates_and_append_observer_sources_for_real_retest",
+  "next": "diagnose_actual_V3_chain_keep_policy13_and_original_candidates_assets_thresholds",
   "references": [
     {
       "path": ".tools/m3-prompt25-delivery-db-20261107-2/execution/result.json",
@@ -104,7 +104,7 @@
     "normal_N09_seconds": 96.166975447,
     "S06_retested": false
   },
-  "current_models_and_workers": "closed_after_policy13_latency_failure",
+  "current_models_and_workers": "closed_API135_1_healthy_models_disabled",
   "software_fix": {
     "path": "packages/py/persistence/src/gridcrew_persistence/file_tool_dispatches.py",
     "distinct_passed_tests": 487,
@@ -112,6 +112,16 @@
     "proof": {
       "path": ".tools/m3-owned-business-host-20261102/file-v1-bounded-source-software-proof-1.json",
       "sha256": "ac03f79657873369d76ecbc41c2728b9433dab1914d811ab329dd6e6e924f4dc"
-    }
+    },
+    "covers_actual_N09_binding": false,
+    "actual_binding": "gridcrew.m3.file.verify.skill.v3"
+  },
+  "target_correction": {
+    "path": ".tools/m3-owned-business-host-20261102/filev1-wrong-target-correction-1.json",
+    "sha256": "6576fd736bb9e1fe9d430ebf4272e55eb74bb4baab49e116cb7048fc23c4b135",
+    "run_id": "e2d921ea-fede-5670-ad8f-af4904f4f420",
+    "completed": 1,
+    "not_started": 179,
+    "continue_sent": false
   }
 }
