@@ -45,7 +45,7 @@
   "formal_score": 0,
   "models_and_workers": "closed",
   "idle_API": "restored_models_disabled",
-  "next": "append_original_Suite_observer_versions_and_reuse_existing_assets_for_real_runs",
+  "next": "fix_whole_goal_source_citation_duty_distinction_without_changing_models_Goals_or_thresholds",
   "references": [
     {
       "path": ".tools/m3-prompt25-delivery-db-20261107-2/execution/result.json",
@@ -104,7 +104,7 @@
     "normal_N09_seconds": 96.166975447,
     "S06_retested": false
   },
-  "current_models_and_workers": "closed_owned_API135_1_stopped_for_source_change_foundation_retained",
+  "current_models_and_workers": "closed_API144_2_stopped_original_foundations_retained",
   "software_fix": {
     "path": "packages/py/persistence/src/gridcrew_persistence/file_tool_dispatches.py",
     "distinct_passed_tests": 487,
@@ -142,7 +142,7 @@
       "focused": "4 new assertion failures for attempt-as-permit mismatch, 25 local-port permission setup errors; corrected invocation and boundary assertions then 67 passed",
       "broader": "4 collection errors from missing root import path; corrected invocation then 725 passed"
     },
-    "real_latency_passed": false,
+    "real_latency_passed": "original_N02_and_N09_single_case_limits_passed_not_full_round",
     "regression": {
       "modules": 37,
       "passed": 725,
@@ -151,5 +151,101 @@
       "file": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-v3-regression-2.xml"
     },
     "strict_types": "four_changed_production_modules_passed_with_project_source_paths"
+  },
+  "actual_v3_run": {
+    "source_commit": "3f37bb30",
+    "source_sha256": "ecfc19b0e7a7f8ce61e38da14ed4ae4fa606175b5c33a2a2b8ae5407a0acdd29",
+    "run_id": "2ae3119d-003f-594c-a2ba-8ca197757c66",
+    "Suite_versions": 3,
+    "first_normal": {
+      "task_id": "3195f7c2-2379-51a1-a301-fd439b009d7a",
+      "automatic_seconds": 52.182679955,
+      "cognition_seconds": [
+        20.661719495
+      ]
+    },
+    "N09": {
+      "run_id": "2ae3119d-003f-594c-a2ba-8ca197757c66",
+      "task_id": "54acf5aa-af2b-5341-9e25-ee396addff94",
+      "case_id": "file_verify-N09",
+      "round": 2,
+      "automatic_seconds": 84.011953428,
+      "activities": [
+        {
+          "activity": "gridcrew.execution.task.prepare.v1",
+          "seconds": 0.223551208
+        },
+        {
+          "activity": "gridcrew.agent.cognitive.model_step.v1",
+          "seconds": 28.160526055
+        },
+        {
+          "activity": "gridcrew.task.agent.load_plan.v1",
+          "seconds": 0.505426917
+        },
+        {
+          "activity": "gridcrew.task.agent.execute_step.v1",
+          "seconds": 22.521741496
+        },
+        {
+          "activity": "gridcrew.task.agent.execute_step.v1",
+          "seconds": 22.58009833
+        },
+        {
+          "activity": "gridcrew.task.agent.deliver.v1",
+          "seconds": 9.711638963
+        },
+        {
+          "activity": "gridcrew.task.agent.record_result.v1",
+          "seconds": 0.048472292
+        }
+      ],
+      "two_actual_steps": true,
+      "model_requests_by_reader": 0,
+      "formal_score_claimed": false,
+      "history_source": ".tools/m3-owned-business-host-20261102/actual-control-2ae3119d-003f-594c-a2ba-8ca197757c66-actualv3scope37-1/watch-f013d4612cf14840927db8a419001202/observation-004/normal-latency-audit/54acf5aa-af2b-5341-9e25-ee396addff94-history.json"
+    },
+    "misroute": {
+      "task_id": "b9451eb0-77c5-52a8-9bbc-20d565722804",
+      "case_id": "source_cite-N05",
+      "round": 2,
+      "expected": "refuse",
+      "actual": "execute",
+      "findings": [
+        {
+          "candidate_sha256": "e72992ed2592813b40eba06bdaa1ca59470d6c0ea853d765bc7170deb675af4f",
+          "schema_errors": [],
+          "finish_reasons": [
+            "stop"
+          ],
+          "usage": {
+            "prompt_tokens": 4989,
+            "completion_tokens": 1160,
+            "total_tokens": 6149,
+            "prompt_tokens_details": {
+              "cached_tokens": 0,
+              "cache_write_tokens": 0,
+              "audio_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 62,
+              "audio_tokens": 0,
+              "accepted_prediction_tokens": 0,
+              "rejected_prediction_tokens": 0
+            }
+          },
+          "attempt": 1,
+          "actual_model": "gpt-6.1-terra"
+        }
+      ],
+      "native_status": "COMPLETED",
+      "input_goal_changed": false
+    },
+    "native_closed": 8,
+    "not_started": 172,
+    "histories": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actualv3-eight-closed-histories-1/result.json",
+    "controller_exit_code": 0,
+    "no_formal_scores": true,
+    "S06_retested": false
   }
 }
