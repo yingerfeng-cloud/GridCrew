@@ -178,7 +178,16 @@ def _schema_map(node: Any, visit: Callable[[dict[str, Any]], dict[str, Any] | No
     changed = visit(node)
     if changed is not None:
         return changed
-    result = copy.deepcopy(node)
+    # Copy each schema subtree through its recursive visit, rather than copying
+    # the complete subtree here and then replacing every visited child again.
+    # Literal values still receive a deep copy and retain their original order.
+    result: dict[str, Any] = {}
+    for key, value in node.items():
+        nested = (isinstance(value, dict) and (key in _SCHEMA_MAPS or key in _SCHEMA_SINGLES)) or (
+            key in _SCHEMA_LISTS and isinstance(value, list)
+        )
+        result[key] = None if nested else copy.deepcopy(value)
+    # Preserve visitor order too: factoring uses it to break equal-cost ties.
     for key in _SCHEMA_MAPS:
         if isinstance(node.get(key), dict):
             result[key] = {name: _schema_map(child, visit) for name, child in node[key].items()}
@@ -261,6 +270,21 @@ def kind_constrained_schema() -> dict[str, Any]:
 
 
 def factor_native(schema: dict[str, Any]) -> dict[str, Any]:
+    original = raw(schema)
+    if len(original) > 65536:
+        return _factor_native(schema)
+    # Cache only this pure transformation, keyed by complete ordered JSON bytes.
+    # Fresh objects prevent callers from changing another request's schema; all
+    # identity, scope and contract checks still run before using the result.
+    return cast(dict[str, Any], json.loads(_factor_native_bytes(original)))
+
+
+@lru_cache(maxsize=32)
+def _factor_native_bytes(original: bytes) -> bytes:
+    return raw(_factor_native(json.loads(original)))
+
+
+def _factor_native(schema: dict[str, Any]) -> dict[str, Any]:
     value = copy.deepcopy(schema)
     aliases = {name: chr(65 + i) for i, name in enumerate(value["$defs"])}
 
