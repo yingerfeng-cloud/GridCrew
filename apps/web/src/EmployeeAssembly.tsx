@@ -146,6 +146,7 @@ function AssetSelect({
     permission_policies: "policy:read",
   };
   const canRead = actions.includes(readAction[field]);
+  const [requested, setRequested] = useState(false);
   const choices = useQuery({
     queryKey: [
       "assembly-choices",
@@ -155,7 +156,7 @@ function AssetSelect({
       field,
     ],
     queryFn: () => loadAssemblyChoices(field, employee),
-    enabled: canRead,
+    enabled: canRead && requested,
   });
   const value = content[field];
   const values = Array.isArray(value) ? value : value ? [value] : [];
@@ -201,6 +202,9 @@ function AssetSelect({
         }
         options={options}
         onChange={choose}
+        onOpenChange={(open) => {
+          if (open && canRead) setRequested(true);
+        }}
         loading={canRead && choices.isLoading}
         disabled={disabled || !canRead || choices.isError}
         placeholder="选择实际已保存的版本"

@@ -24,6 +24,8 @@ from gridcrew_application import (
 )
 from gridcrew_application.artifacts import StoredObjectMetadata
 from gridcrew_application.model_call_identity import model_operation_id
+from gridcrew_application.model_invocation import ModelObservationConflict
+from gridcrew_application.model_retry_hints import model_retry_not_before
 from gridcrew_application.platform import MutationMetadata
 from gridcrew_application.policy import Action, AuthorizationService
 from gridcrew_contracts.gateways import (
@@ -34,8 +36,10 @@ from gridcrew_contracts.gateways import (
 )
 from gridcrew_contracts.model_observations import (
     ModelObservationDocument,
+    ModelObservationDocumentV2,
     ModelSendSnapshot,
     ModelWireContext,
+    TransportObservationDocument,
 )
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
@@ -339,7 +343,7 @@ class SqlModelTransportObservations:
             )
         checksum = hashlib.sha256(body).hexdigest()
         key = self._key(context.send, checksum)
-        doc = ModelObservationDocument(
+        doc: TransportObservationDocument = ModelObservationDocument(
             tenant_id=context.send.tenant_id,
             call_id=context.send.call_id,
             attempt=context.send.attempt,
@@ -355,6 +359,10 @@ class SqlModelTransportObservations:
             object_key=key,
             receipt_checksum=receipt_checksum(receipt),
         )
+        if context.retry_hint is not None:
+            doc = ModelObservationDocumentV2(
+                **doc.model_dump(exclude={"profile"}), retry_hint=context.retry_hint
+            )
         details = doc.model_dump(mode="json")
         digest = payload_checksum(details)
         identity = uuid5(NAMESPACE, digest)
@@ -403,7 +411,7 @@ class SqlModelTransportObservations:
                         checksum=digest,
                         verification_status="verified",
                         verification_details=details,
-                        schema_version=1,
+                        schema_version=2 if isinstance(doc, ModelObservationDocumentV2) else 1,
                         actor_id=grant.context.principal_id,
                         correlation_id=grant.context.correlation_id,
                         trace_id=grant.context.trace_id,
@@ -449,8 +457,18 @@ class SqlModelTransportObservations:
         self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
     ) -> bool:
         """Re-read original send/bytes; caller-supplied error fields are never proof."""
+        not_before = await self.rejection_not_before(session, request, receipt)
+        return not_before is not None and not_before <= datetime.now(UTC)
+
+    async def rejection_not_before(
+        self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
+    ) -> datetime | None:
+        """Return a verified wait fact; do not claim, send or hold a timer in SQL."""
         verified = await self.read_observation(session, request, receipt)
-        return self._unaccepted_receipt(receipt, verified)
+        if not self._unaccepted_receipt(receipt, verified):
+            return None
+        verified = await self.read_consistent_observation(session, request, receipt)
+        return model_retry_not_before(verified.context)
 
     def _unaccepted_receipt(
         self, receipt: ModelCallReceipt, verified: VerifiedModelObservation
@@ -469,6 +487,9 @@ class SqlModelTransportObservations:
         original = await self.read_observation(session, request, receipt)
         if not self._unaccepted_receipt(receipt, original):
             raise InvalidMutation("Failover requires a verified unaccepted original request")
+        not_before = model_retry_not_before(original.context)
+        if not_before is None or not_before > datetime.now(UTC):
+            raise InvalidMutation("Failover requires the original provider wait to have elapsed")
         await self.verify_consistent_receipts(session, request, receipt)
 
     async def verify_consistent_receipts(
@@ -512,11 +533,16 @@ class SqlModelTransportObservations:
                 or row.checksum != payload_checksum(other.model_dump(mode="json"))
                 or receipt_checksum(other) != receipt_checksum(receipt)
             ):
-                raise InvalidMutation("Conflicting stored response blocks failover")
+                raise ModelObservationConflict("Conflicting stored response blocks failover")
             if other != receipt:
                 verified = await self.read_observation(session, request, other)
-                if verified.body != original.body:
-                    raise InvalidMutation("Conflicting original response bytes block failover")
+                if (
+                    verified.body != original.body
+                    or verified.context.retry_hint != original.context.retry_hint
+                ):
+                    raise ModelObservationConflict(
+                        "Conflicting original response or wait facts block failover"
+                    )
             found = found or other == receipt
         if not found:
             raise InvalidMutation("Failover receipt has not been committed")
@@ -553,7 +579,7 @@ class SqlModelTransportObservations:
             or row.source_kind != KIND
             or row.source != SOURCE
             or row.verification_status != "verified"
-            or row.schema_version != 1
+            or row.schema_version not in (1, 2)
         ):
             raise ResourceNotFound("Verified server transport observation is unavailable")
         doc = observation_document(row)
@@ -573,6 +599,7 @@ class SqlModelTransportObservations:
             received_at=doc.received_at,
             transport_error=doc.transport_error,
             provider_request_id=receipt.provider_request_id,
+            retry_hint=doc.retry_hint if isinstance(doc, ModelObservationDocumentV2) else None,
         )
         expected = self._normalize(context, body)
         if receipt_checksum(expected) != receipt_checksum(receipt):

@@ -7,7 +7,11 @@ from typing import Literal, Protocol
 from uuid import UUID
 
 from gridcrew_application import InvalidMutation
-from gridcrew_application.model_invocation import PreparedModelInvocation
+from gridcrew_application.model_invocation import (
+    ModelFallbackDeferred,
+    ModelObservationConflict,
+    PreparedModelInvocation,
+)
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
 from gridcrew_contracts.cognition import ModelInvocationReference
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
@@ -186,9 +190,17 @@ class SqlModelInvocationStore:
                     and policy is not None
                     and first.requested_target == policy.primary_target
                     and policy.fallback_target in grant.allowed_model_targets
-                    and await self._observations.is_unaccepted(session, request, first)
                 ):
-                    return _Ready(policy.fallback_target, first_id)
+                    try:
+                        not_before = await self._observations.rejection_not_before(
+                            session, request, first
+                        )
+                    except ModelObservationConflict:
+                        return fact("unknown", "model.contradictory_receipts", first_id)
+                    if not_before is not None:
+                        if not_before > datetime.now(UTC):
+                            raise ModelFallbackDeferred(not_before)
+                        return _Ready(policy.fallback_target, first_id)
                 state = (
                     "candidate"
                     if first.error.reason_code == "model.semantic_validation_required"

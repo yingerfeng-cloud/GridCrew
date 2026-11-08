@@ -1,6 +1,7 @@
 """One invocation through persisted call facts; retries never blindly create another send."""
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Protocol
 
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceReference
@@ -14,6 +15,20 @@ from gridcrew_application.platform import InvalidMutation
 
 class ModelRepairDeferred(Exception):
     """Trusted pre-claim native proof permits only the existing bounded Activity retry."""
+
+
+class ModelObservationConflict(InvalidMutation):
+    """Two committed observations disagree about the same physical response."""
+
+
+class ModelFallbackDeferred(Exception):
+    """Verified provider wait, before any fallback claim; the native Activity owns its timer."""
+
+    def __init__(self, not_before: datetime) -> None:
+        if not_before.tzinfo is None or not_before.utcoffset() is None:
+            raise ValueError("fallback deferral requires an aware verified time")
+        self.not_before = not_before
+        super().__init__("The original model response requires a bounded wait before fallback")
 
 
 @dataclass(frozen=True, slots=True)

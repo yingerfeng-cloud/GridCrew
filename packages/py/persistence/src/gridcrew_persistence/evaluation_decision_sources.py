@@ -49,7 +49,11 @@ from gridcrew_contracts.evaluation_native import (
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.model_input_estimates import EstimatedModelInputEnvelopeDocument
-from gridcrew_contracts.model_observations import ModelSendSnapshot, ModelWireContext
+from gridcrew_contracts.model_observations import (
+    ModelObservationDocumentV2,
+    ModelSendSnapshot,
+    ModelWireContext,
+)
 from gridcrew_contracts.model_repairs import (
     REPAIR_KIND,
     REPAIR_SOURCE,
@@ -397,6 +401,9 @@ class SqlEvaluationDecisionSources:
             received_at=observed.received_at,
             transport_error=observed.transport_error,
             provider_request_id=receipt.provider_request_id,
+            retry_hint=observed.retry_hint
+            if isinstance(observed, ModelObservationDocumentV2)
+            else None,
         )
         if (
             self._decoder.extract(context, response) != candidate

@@ -10,13 +10,18 @@ from time import monotonic
 from typing import Literal, cast
 
 import httpx
+from gridcrew_application.model_retry_hints import canonical_retry_after
 from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
 from gridcrew_contracts.model_input_estimates import (
     EstimatedModelInputBinding,
     PreparedEstimatedModelExchange,
 )
-from gridcrew_contracts.model_observations import ModelSendSnapshot, ModelWireContext
+from gridcrew_contracts.model_observations import (
+    ModelResponseRetryHint,
+    ModelSendSnapshot,
+    ModelWireContext,
+)
 from gridcrew_contracts.model_sending import (
     CapturedModelExchange,
     ModelInputBinding,
@@ -364,6 +369,23 @@ class HttpModelTransport:
                             not 1 <= len(request_id) <= 256 or not request_id.isprintable()
                         ):
                             request_id = None
+                        retry_hint = None
+                        if (
+                            prepared.target.provider_profile == "openai_global_chat_v1"
+                            and response.status_code == 429
+                        ):
+                            hints = response.headers.get_list("retry-after")
+                            if not hints:
+                                retry_hint = ModelResponseRetryHint(status="absent")
+                            elif len(hints) == 1 and 1 <= len(hints[0]) <= 128:
+                                value = canonical_retry_after(hints[0])
+                                retry_hint = (
+                                    ModelResponseRetryHint(status="present", value=value)
+                                    if value is not None
+                                    else ModelResponseRetryHint(status="invalid")
+                                )
+                            else:
+                                retry_hint = ModelResponseRetryHint(status="invalid")
                         return CapturedModelExchange(
                             ModelWireContext(
                                 request=request,
@@ -372,6 +394,7 @@ class HttpModelTransport:
                                 http_status=response.status_code,
                                 received_at=received,
                                 provider_request_id=request_id,
+                                retry_hint=retry_hint,
                             ),
                             bytes(raw),
                         )

@@ -1,5 +1,6 @@
 """Conservative provider rejection classification, without billing or retry authority."""
 
+from gridcrew_application.model_retry_hints import model_retry_not_before
 from gridcrew_contracts.json_values import JsonShapeError, decode_json
 from gridcrew_contracts.model_observations import ModelWireContext
 
@@ -23,7 +24,7 @@ def is_unaccepted_model_request(context: ModelWireContext, body: bytes) -> bool:
     No inference is made from error messages, general 429/5xx status, or a timeout.
     """
     if (
-        context.send.target.provider_profile != "bailian_cn_chat_v1"
+        context.send.target.provider_profile not in {"bailian_cn_chat_v1", "openai_global_chat_v1"}
         or context.http_status != 429
         or context.received_at is None
         or context.received_at >= context.request.deadline
@@ -41,4 +42,17 @@ def is_unaccepted_model_request(context: ModelWireContext, body: bytes) -> bool:
     if not isinstance(error, dict):
         return False
     code = error.get("code")
+    if context.send.target.provider_profile == "openai_global_chat_v1":
+        # The current official API explicitly identifies this temporary ramp-rate
+        # rejection. Generic 429, quota, unknown codes and missing header proof stay closed.
+        return (
+            not set(error) - {"code", "type", "message", "param"}
+            and code == "slow_down"
+            and error.get("type") == "rate_limit_error"
+            and isinstance(error.get("message"), str)
+            and bool(error["message"])
+            and error.get("param") is None
+            and context.retry_hint is not None
+            and model_retry_not_before(context) is not None
+        )
     return isinstance(code, str) and code in _BAILIAN_RATE_CODES

@@ -1,8 +1,9 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { EmployeeAssembly } from "../src/EmployeeAssembly";
+import { policyObject, policyVersion } from "./fixtures/runtime-policies";
 
 const tenant = "10000000-0000-4000-8000-000000000001";
 const organization = "20000000-0000-4000-8000-000000000001";
@@ -83,6 +84,7 @@ function fixture(
   patch: (init: RequestInit) => Response | Promise<Response>,
   saved: unknown = draft,
   record = employee,
+  assetResponse?: (url: string) => Response | undefined,
 ) {
   const fetch = vi.fn(async (url: string, init?: RequestInit) => {
     const json = (value: unknown, status = 200) =>
@@ -116,6 +118,8 @@ function fixture(
         items: [{ version: 1, name: "合成核验岗位", responsibilities: ["读取合成文本"] }],
       });
     if (url.includes("/employee-assembly-drafts/")) return json(saved);
+    const asset = assetResponse?.(url);
+    if (asset) return asset;
     throw new Error(`Unexpected fixture request ${url}`);
   });
   vi.stubGlobal("fetch", fetch);
@@ -169,6 +173,102 @@ describe("Employee assembly UI software boundaries (not real browser/API accepta
       ),
     ).toBe(false);
     expect(screen.getByRole("combobox", { name: "任务流程" })).toBeDisabled();
+  });
+
+  it("loads only the opened asset catalog and preserves the chosen model when saving", async () => {
+    const model = {
+      ...policyObject("model_policy"),
+      tenant_id: tenant,
+      organization_id: organization,
+    };
+    const version = policyVersion(model);
+    const label = `${version.snapshot.definition.name} · v${version.snapshot.version}`;
+    const reference = {
+      kind: model.kind,
+      object_id: model.id,
+      version: version.snapshot.version,
+      checksum: version.checksum,
+      schema_version: 1,
+      scope: version.snapshot.scope,
+    };
+    const json = (value: unknown) =>
+      new Response(JSON.stringify(value), {
+        headers: { "Content-Type": "application/json" },
+      });
+    const fetch = fixture(
+      (init) =>
+        json({
+          ...draft,
+          current_revision: 2,
+          snapshot: { ...draft.snapshot, revision: 2, content: body(init).content },
+        }),
+      draft,
+      employee,
+      (url) => {
+        if (url.includes("/model-policies?")) return json({ items: [model], next_cursor: null });
+        if (url.endsWith(`/model-policies/${model.id}/versions`)) return json({ items: [version] });
+        if (url.endsWith(`/model-policies/${model.id}/versions/2`)) return json(version);
+        if (url.includes("/permission-policies?"))
+          return json({
+            items: [{ id: "software-read", tenant_id: tenant, business_key: "software.read" }],
+            next_cursor: null,
+          });
+        if (url.endsWith("/permission-policies/software-read/versions"))
+          return json({
+            items: [
+              {
+                policy_id: "software-read",
+                version: 1,
+                checksum: "f".repeat(64),
+                schema_version: 1,
+              },
+            ],
+          });
+        return undefined;
+      },
+    );
+    mount([
+      "employee_assembly:read",
+      "employee_assembly:manage",
+      "digital_employee:read",
+      "model_policy:read",
+      "prompt_template:read",
+      "autonomy_policy:read",
+      "memory_policy:read",
+      "data_scope_policy:read",
+      "policy:read",
+    ]);
+    await openEditor();
+    fireEvent.click(screen.getByText("运行治理"));
+    const modelControl = screen.getByRole("combobox", { name: "模型与费用策略" });
+    const catalogs = () =>
+      fetch.mock.calls.filter(([url]) =>
+        /\/(model-policies|prompt-templates|autonomy-policies|memory-policies|data-scope-policies|permission-policies)\?/.test(
+          url,
+        ),
+      );
+    expect(catalogs()).toHaveLength(0);
+    fireEvent.mouseDown(modelControl);
+    fireEvent.click(await screen.findByText(label));
+    await waitFor(() => expect(modelControl.closest(".ant-select")).toHaveTextContent(label));
+    expect(catalogs().map(([url]) => new URL(url).pathname)).toEqual(["/api/v1/model-policies"]);
+    fireEvent.change(screen.getByLabelText("本次修改或构建说明"), {
+      target: { value: "采用已选模型版本" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "保存草稿" }));
+    await screen.findByText("草稿修订 2 已保存");
+    const writes = fetch.mock.calls.filter(([, init]) => init?.method === "PATCH");
+    expect(writes).toHaveLength(1);
+    expect(body(writes[0]?.[1]).content).toEqual({
+      ...draft.snapshot.content,
+      model_policy: reference,
+    });
+    fireEvent.mouseDown(screen.getByRole("combobox", { name: "权限策略" }));
+    await screen.findByText("software.read · v1");
+    expect(catalogs().map(([url]) => new URL(url).pathname)).toEqual([
+      "/api/v1/model-policies",
+      "/api/v1/permission-policies",
+    ]);
   });
 
   it("allows viewing a disabled employee's saved drafts but disables new or modified drafts", async () => {

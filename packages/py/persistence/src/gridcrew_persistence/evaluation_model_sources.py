@@ -47,7 +47,11 @@ from gridcrew_contracts.gateways import (
     ModelCallRequest,
     TokenUsage,
 )
-from gridcrew_contracts.model_observations import ModelSendSnapshot, ModelWireContext
+from gridcrew_contracts.model_observations import (
+    ModelObservationDocumentV2,
+    ModelSendSnapshot,
+    ModelWireContext,
+)
 from gridcrew_contracts.runtime_policies import PromptTemplateDefinition, RuntimePolicySnapshot
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select
@@ -428,6 +432,7 @@ class SqlEvaluationModelSources:
             received_at=doc.received_at,
             transport_error=doc.transport_error,
             provider_request_id=receipt.provider_request_id,
+            retry_hint=doc.retry_hint if isinstance(doc, ModelObservationDocumentV2) else None,
         )
         if receipt_checksum(self._normalize(context, body)) != receipt_checksum(receipt):
             raise InvalidMutation("Historical receipt differs from the original response bytes")

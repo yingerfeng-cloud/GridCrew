@@ -1,13 +1,13 @@
 """SDK Activity host; no Workflow lifecycle, provider SDK, model text or blind retry."""
 
 import asyncio
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
 from gridcrew_application.cognitive_returns import CognitiveReturnJournal
 from gridcrew_application.model_call_identity import model_call_key, model_request_hash
 from gridcrew_application.model_cost_collection import ClosedTaskCostCollector
-from gridcrew_application.model_invocation import ModelRepairDeferred
+from gridcrew_application.model_invocation import ModelFallbackDeferred, ModelRepairDeferred
 from gridcrew_application.model_preparation import ModelCallPreparer
 from gridcrew_application.platform import PlatformApplicationError
 from gridcrew_contracts.cognition import CognitiveStepResult
@@ -108,6 +108,17 @@ class CognitiveActivities:
                 "The unclaimed structural repair requires the remaining native attempt",
                 type="GridCrewCognitiveRepairDeferred",
                 non_retryable=info.attempt != 1,
+            ) from None
+        except ModelFallbackDeferred as error:
+            # Only the existing native Activity retry owns this bounded timer.
+            # No fallback claim or second POST exists before this wait.
+            raise ApplicationError(
+                "The unclaimed fallback requires the original provider wait",
+                type="GridCrewCognitiveFallbackDeferred",
+                non_retryable=info.attempt != 1,
+                next_retry_delay=max(
+                    timedelta(milliseconds=1), error.not_before - datetime.now(UTC)
+                ),
             ) from None
         except (ValueError, TimeoutError):
             raise ApplicationError(

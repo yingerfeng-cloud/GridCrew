@@ -11,7 +11,12 @@ from uuid import NAMESPACE_URL, uuid5
 from gridcrew_application import InvalidMutation, ResourceNotFound
 from gridcrew_application.artifacts import EvidenceRecord, StoredObjectMetadata
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
-from gridcrew_contracts.model_observations import ModelObservationDocument, ModelSendSnapshot
+from gridcrew_contracts.model_observations import (
+    ModelObservationDocument,
+    ModelObservationDocumentV2,
+    ModelSendSnapshot,
+    TransportObservationDocument,
+)
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_persistence.models import Evidence
@@ -43,16 +48,18 @@ def request_id_checksum(value: str | None) -> str | None:
         raise InvalidMutation("Invalid transport request identity") from None
 
 
-def observation_document(row: Evidence | EvidenceRecord | None) -> ModelObservationDocument:
+def observation_document(row: Evidence | EvidenceRecord | None) -> TransportObservationDocument:
     if (
         row is None
         or row.source_kind != KIND
         or row.source != SOURCE
         or row.verification_status != "verified"
-        or row.schema_version != 1
+        or row.schema_version not in (1, 2)
     ):
         raise ResourceNotFound("Verified server transport observation is unavailable")
     try:
+        if row.schema_version == 2:
+            return ModelObservationDocumentV2.model_validate(row.verification_details)
         return ModelObservationDocument.model_validate(row.verification_details)
     except ValueError:
         raise InvalidMutation("Stored transport observation is invalid") from None
@@ -60,7 +67,7 @@ def observation_document(row: Evidence | EvidenceRecord | None) -> ModelObservat
 
 def verify_observation_document(
     row: Evidence | EvidenceRecord,
-    doc: ModelObservationDocument,
+    doc: TransportObservationDocument,
     request: ModelCallRequest,
     send: ModelSendSnapshot,
     receipt: ModelCallReceipt,
@@ -69,7 +76,8 @@ def verify_observation_document(
 ) -> None:
     c = request.context
     if (
-        row.tenant_id != c.scope.tenant_id
+        row.schema_version != (2 if isinstance(doc, ModelObservationDocumentV2) else 1)
+        or row.tenant_id != c.scope.tenant_id
         or (row.organization_id, row.workspace_id)
         != (c.scope.organization_id, c.scope.workspace_id)
         or row.checksum != payload_checksum(doc.model_dump(mode="json"))
