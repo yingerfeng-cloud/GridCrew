@@ -623,18 +623,20 @@ class AgentDecisionChecker:
                         raise AgentDecisionError("agent.output_schema_incompatible")
                     deferred.add(ref.parameter)
             fields = contract.input_type.model_fields
-            if (
-                set(arguments) - fields.keys()
-                or set(arguments) & missing[key]
-                or any(
-                    f.is_required()
-                    and name not in arguments
-                    and name not in deferred
-                    and name not in missing[key]
-                    for name, f in fields.items()
-                )
-            ):
+            if set(arguments) - fields.keys() or set(arguments) & missing[key]:
                 raise AgentDecisionError("agent.parameters_incomplete_or_extra")
+            if any(
+                f.is_required()
+                and name not in arguments
+                and name not in deferred
+                and name not in missing[key]
+                for name, f in fields.items()
+            ):
+                # Missing required capability fields are a Schema-shape failure,
+                # just like missing required fields in the outer decision. This
+                # remains invalid and may use the existing single bounded repair.
+                # Unknown fields and conflicting sources above stay non-repairable.
+                raise AgentDecisionError("agent.structure.schema_validation")
             referenced_payloads: set[PayloadReference] = set()
             try:
                 for name, argument_value in arguments.items():

@@ -1,5 +1,11 @@
 # M3 真实 History 严格回放执行记录
 
+## 2026-11-08 编码22当前源码：56份严格Replay通过
+
+固定提交aa20b960／源码a3510092…使用原生产Workflow、DATA_CONVERTER、显式原namespace及锁定SDK1.30.0，严格回放56份真实原生History，56通过、0失败。选择为下方原29份受控归档，加上Run `ca41b2d6-89bb-57c3-a75a-5fa23fe22894`已正常收尾的27份最终根Task History；逐份核对SHA、租户／Task／Workflow／Run、事件数及真实终态，保留S06错误补参及正常取消，不改变原失败。
+
+本轮只读本地保存原件，未声称回放时重新在线采集；0模型／工具、0 Activity注册、0业务Worker、0控制命令。原3条SDK沙箱Pydantic Core导入警告保留。此次在新批次真实Task派发前完成，不混入其性能测量；不代表其他恢复／权限／主备／审批写入、完整S6或S7通过。[本轮证据](evidence/m3_gov22_current_strict_replay_20261108.json)链接确切manifest与实际结果。
+
 ## 2026-11-08 当前源码接续：29份严格Replay通过
 
 当前提交f376d842／来源e88ee96b…使用锁定Temporal SDK 1.30.0离线严格回放29份原始History，29通过、0失败：原27份经原SHA复核的受控归档，加上本轮Run `c8193b63-9f8a-5df5-bc27-78e277cb67df`已完成N02、N03的两份完整History。当前两份原件来自本轮独立原生延迟核对，输入租户、Task、Workflow／Run、事件数及completed终态再次复核；旧27份没有重新声称在线读取成功。
