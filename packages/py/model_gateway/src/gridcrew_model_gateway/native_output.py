@@ -526,8 +526,11 @@ def encode_native_output(
     clean = cast(dict[str, Any], system)
     governance = clean.get("governance")
     profile = governance.get("profile") if isinstance(governance, dict) else None
-    pin_semantics = profile == "gridcrew.model.trusted-governance.v21"
-    # V21 preserves V20's guidance/projections and adds one exact metadata pin.
+    pin_semantics = profile in {
+        "gridcrew.model.trusted-governance.v21",
+        "gridcrew.model.trusted-governance.v22",
+    }
+    # V21+ retain V20's projections and the exact server-owned metadata pin.
     schema_profile = "gridcrew.model.trusted-governance.v20" if pin_semantics else profile
     catalog_constraints = isinstance(governance, dict) and schema_profile in {
         "gridcrew.model.trusted-governance.v7",

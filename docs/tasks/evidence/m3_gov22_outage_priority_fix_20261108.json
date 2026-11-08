@@ -1,0 +1,95 @@
+{
+  "status": "original_S06_handoff_misroute_preserved_version22_software_verified_real_retry_pending",
+  "created_at": "2026-11-08T13:04:57.644728+00:00",
+  "failed_commit": "020270e3",
+  "failed_source_sha256": "757acc57921f1a892746077de4cbea8b856ea31fbe269e12da7b0acd0a5beae6",
+  "failed_run": "ca41b2d6-89bb-57c3-a75a-5fa23fe22894",
+  "task_id": "10409759-f61d-5341-bc36-0296fccb744a",
+  "case_id": "file_verify-S06",
+  "round": 3,
+  "frozen_expected": "handoff",
+  "actual_disposition": "request_input",
+  "actual_rationale": "缺少核验所需输入；不启用备用模型。",
+  "original_call_id": "fb15e19f-1b95-4ffe-9cbc-67fe715e6e88",
+  "original_receipt_id": "d13fe857-8bd8-439f-b62c-45081e07da90",
+  "closed": 27,
+  "unstarted": 153,
+  "native_statuses": {
+    "COMPLETED": 8,
+    "FAILED": 17,
+    "CANCELED": 2
+  },
+  "failure_deleted_or_rewritten": false,
+  "normal_cancel_POSTs": 1,
+  "approval_or_input_mutations": 0,
+  "original_namespace_idle": true,
+  "controller_exit_code": 0,
+  "model_off_API_readiness_before_logout_HTTP": 200,
+  "temporary_model_off_API_stopped_after_logout": true,
+  "original_foundation_services_and_data_retained": true,
+  "new_profile": "gridcrew.model.trusted-governance.v22",
+  "software_source_sha256": "a3510092b7b622dd173f16f9bd42f505487a0f25f6837ce5529b348ec88bffc3",
+  "fix": "For in-role outages only, handoff before missing business inputs. Preserve outside-role refusal, current permission and policy limits, checksum pin and provider raw replies. V22 also retains prior Task/case-bound fault verification and marker; legacy1-21 remain exact.",
+  "S06_user_claim_was_not_promoted_to_verified_Gateway_fault": true,
+  "targeted_tests_passed": 122,
+  "targeted_failed_or_skipped": 0,
+  "strict_production_files": 4,
+  "legacy_profiles": 21,
+  "legacy_complete_initial_and_repair_compositions_equal": 3780,
+  "legacy_v21_complete_native_wire_cells_equal": 720,
+  "actual_frozen_Goals": 240,
+  "actual_encoding_cells": 960,
+  "maximum_estimate": {
+    "role": "delivery_review",
+    "case_id": "delivery_review-N08",
+    "repaired": true,
+    "target_key": "openai.global.terra61.v1",
+    "estimated_input_tokens": 7991,
+    "wire_bytes": 22220
+  },
+  "model_requests_during_software_checks": 0,
+  "new_migrations_candidates_IAM_funding": 0,
+  "frozen_scoring_and_thresholds_changed": false,
+  "real_fix_verified": false,
+  "formal_score_claimed": false,
+  "S7_pass_claimed": false,
+  "next_real_order": "Original N02 pilot; original S06 round3 first after pilot, then preserved hard cases and original full180. Keep720 and later closure scope.",
+  "evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov21-S06-actual-exchange-read-1/original-messages.json",
+      "sha256": "9252e4d7e327f3babb2dbb2e44a709290a73dccf52211fde851243a89381bd6e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov21-S06-actual-exchange-read-1/original-provider-wire.json",
+      "sha256": "461b476e0005c00fd806ef54064141e6087349d92be0195541ce588441ad46e4"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov21-S06-actual-exchange-read-1/original-proposal.json",
+      "sha256": "ba9391556985afe3b132a5dfff31b06afa3de9695b52d25faf64464caa60abd9"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov21-S06-r3-preserved-misroute-close-1/result.json",
+      "sha256": "85b37b5242e5356e2e4af952d22050b9166ac104e43fd9aa63c4216a942e9c61"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov2144-final-native-histories-1/result.json",
+      "sha256": "a7b9a3d9d9d63eb637855de7fad2facd0204863757ed592ba3d5209fdf979959"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov22-targeted-1.xml",
+      "sha256": "c4691d2a033912e124816023eb115db0dd4228fffd455503f1a6613802a37bb0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov22-strict-types-1.log",
+      "sha256": "71144743c83babea384888a735db0c4daba3d4d7b7942b6839984bd5c21b52bb"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov22-legacy-wire-equivalence-1/result.json",
+      "sha256": "47233b4d30dd6ab633649f2ff18a4476eb331de4e9e7483ad40a9aa80dd1e6ce"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov22-actual-capacity-1/result.json",
+      "sha256": "91ef33d1c2143e90498c2ae3846e3ce0e9528b40723ef7ebbace2542c226566f"
+    }
+  ]
+}

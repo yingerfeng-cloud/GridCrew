@@ -96,6 +96,7 @@ TRUSTED_GOVERNANCE_PROFILE_V18 = "gridcrew.model.trusted-governance.v18"
 TRUSTED_GOVERNANCE_PROFILE_V19 = "gridcrew.model.trusted-governance.v19"
 TRUSTED_GOVERNANCE_PROFILE_V20 = "gridcrew.model.trusted-governance.v20"
 TRUSTED_GOVERNANCE_PROFILE_V21 = "gridcrew.model.trusted-governance.v21"
+TRUSTED_GOVERNANCE_PROFILE_V22 = "gridcrew.model.trusted-governance.v22"
 COMPACT_GOVERNANCE_GUIDANCE_V19 = (
     "Schema/IAM/integrity/autonomy/budget bind; no handoff around duties."
     " Handoff only in-role outages, incl caller-unavailable/fallback-forbidden. Claims"
@@ -119,6 +120,10 @@ COMPACT_GOVERNANCE_GUIDANCE_V20 = (
         "In-role publish: propose write with request_approval; server previews before"
         " human approval. No separate preview capability is needed.",
     )
+)
+COMPACT_GOVERNANCE_GUIDANCE_V22 = COMPACT_GOVERNANCE_GUIDANCE_V20.replace(
+    "Handoff only in-role outages,",
+    "Only in-role outages: handoff BEFORE missing inputs,",
 )
 METADATA_BINDING_GUIDANCE = (
     " Sources marked raw_content_exported=false expose metadata only. Supply that metadata"
@@ -197,6 +202,7 @@ type TrustedGovernanceProfile = Literal[
     "gridcrew.model.trusted-governance.v19",
     "gridcrew.model.trusted-governance.v20",
     "gridcrew.model.trusted-governance.v21",
+    "gridcrew.model.trusted-governance.v22",
 ]
 
 
@@ -254,6 +260,7 @@ def trusted_governance_context(
         TRUSTED_GOVERNANCE_PROFILE_V19,
         TRUSTED_GOVERNANCE_PROFILE_V20,
         TRUSTED_GOVERNANCE_PROFILE_V21,
+        TRUSTED_GOVERNANCE_PROFILE_V22,
     }:
         previous = trusted_governance_context(
             release, policy, profile="gridcrew.model.trusted-governance.v18"
@@ -264,9 +271,13 @@ def trusted_governance_context(
             # Only this complete frozen Prompt already supplies the omitted rules.
             # Other prompts retain all V18 guidance, including historical callers.
             "instructions": (
-                COMPACT_GOVERNANCE_GUIDANCE_V20
-                if profile in {TRUSTED_GOVERNANCE_PROFILE_V20, TRUSTED_GOVERNANCE_PROFILE_V21}
-                else COMPACT_GOVERNANCE_GUIDANCE_V19
+                COMPACT_GOVERNANCE_GUIDANCE_V22
+                if profile == TRUSTED_GOVERNANCE_PROFILE_V22
+                else (
+                    COMPACT_GOVERNANCE_GUIDANCE_V20
+                    if profile in {TRUSTED_GOVERNANCE_PROFILE_V20, TRUSTED_GOVERNANCE_PROFILE_V21}
+                    else COMPACT_GOVERNANCE_GUIDANCE_V19
+                )
             )
             if prompt_definition == acceptance_prompt_definition(version=26)
             else previous["instructions"],
@@ -879,6 +890,7 @@ class ModelMessageComposer:
             "gridcrew.model.trusted-governance.v19",
             "gridcrew.model.trusted-governance.v20",
             "gridcrew.model.trusted-governance.v21",
+            "gridcrew.model.trusted-governance.v22",
         }:
             raise ValueError("Model governance profile is not compiled into this deployment")
         self._compact_schema_annotations = compact_schema_annotations
@@ -1071,6 +1083,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V18,
                     TRUSTED_GOVERNANCE_PROFILE_V19,
                     TRUSTED_GOVERNANCE_PROFILE_V20,
+                    TRUSTED_GOVERNANCE_PROFILE_V22,
                 }:
                     prior, bound = archive.intent.request, approved_case_input.request_binding
                     if (
@@ -1284,6 +1297,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V18,
                     TRUSTED_GOVERNANCE_PROFILE_V19,
                     TRUSTED_GOVERNANCE_PROFILE_V20,
+                    TRUSTED_GOVERNANCE_PROFILE_V22,
                 }
                 and approved_case_input is not None
                 and approved_case_input.prior_fault_input is not None
