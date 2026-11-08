@@ -1,5 +1,11 @@
 # M3 真实 History 严格回放执行记录
 
+## 2026-11-08 当前参数校验源码：8份新增真实路径Replay通过
+
+固定6af372b5／e1a6be28…，从当前Run `116a55c5-2af5-53be-841e-1df68d8ca189`原登记的七条已关闭Task读取完整原生History：N02第一轮，S01／S06／S03／N03／S05第三轮，S09第一轮；另沿S09原生父子引用取得唯一审批子流程。逐份核对原租户／Task、原生Workflow／Run、关闭事件、SHA和事件数后，使用锁定SDK1.30.0、原生产Workflow／DATA_CONVERTER、显式原namespace及`raise_on_replay_failure=True`离线严格回放，8通过／0失败。
+
+本轮没有重复回放此前56份，旧结果保留各自来源；本次仅证明当前源码与这八份新History兼容。模型请求、Activity注册、业务Worker和Workflow控制命令均为0；没有修改正在执行的Run、源码、评分、权限或资金。拒绝／取消仍保持其真实终态，S01首次有效输出不冒充真实第二次修复。该局部结果不签署完整S6、S7或720正式评分；[受控证据索引](evidence/m3_shape46_actual_new_paths_strict_replay_20261108.json)保存实际manifest／结果与脚本SHA。
+
 ## 2026-11-08 编码22当前源码：56份严格Replay通过
 
 固定提交aa20b960／源码a3510092…使用原生产Workflow、DATA_CONVERTER、显式原namespace及锁定SDK1.30.0，严格回放56份真实原生History，56通过、0失败。选择为下方原29份受控归档，加上Run `ca41b2d6-89bb-57c3-a75a-5fa23fe22894`已正常收尾的27份最终根Task History；逐份核对SHA、租户／Task／Workflow／Run、事件数及真实终态，保留S06错误补参及正常取消，不改变原失败。

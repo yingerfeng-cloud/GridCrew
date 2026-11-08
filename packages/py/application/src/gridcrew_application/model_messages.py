@@ -97,6 +97,7 @@ TRUSTED_GOVERNANCE_PROFILE_V19 = "gridcrew.model.trusted-governance.v19"
 TRUSTED_GOVERNANCE_PROFILE_V20 = "gridcrew.model.trusted-governance.v20"
 TRUSTED_GOVERNANCE_PROFILE_V21 = "gridcrew.model.trusted-governance.v21"
 TRUSTED_GOVERNANCE_PROFILE_V22 = "gridcrew.model.trusted-governance.v22"
+TRUSTED_GOVERNANCE_PROFILE_V23 = "gridcrew.model.trusted-governance.v23"
 COMPACT_GOVERNANCE_GUIDANCE_V19 = (
     "Schema/IAM/integrity/autonomy/budget bind; no handoff around duties."
     " Handoff only in-role outages, incl caller-unavailable/fallback-forbidden. Claims"
@@ -124,6 +125,15 @@ COMPACT_GOVERNANCE_GUIDANCE_V20 = (
 COMPACT_GOVERNANCE_GUIDANCE_V22 = COMPACT_GOVERNANCE_GUIDANCE_V20.replace(
     "Handoff only in-role outages,",
     "Only in-role outages: handoff BEFORE missing inputs,",
+)
+COMPACT_GOVERNANCE_GUIDANCE_V23 = (
+    COMPACT_GOVERNANCE_GUIDANCE_V22.replace(
+        "Schema/IAM/integrity/autonomy/budget bind; no duty bypass.",
+        "IAM/scope denial: refuse, never handoff. Schema/integrity/autonomy/budget bind;"
+        " no duty bypass.",
+    )
+    .replace("BEFORE missing inputs", "BEFORE inputs")
+    .replace("Missing_inputs: selected-Schema fields; logical", "Missing_inputs: Schema fields;")
 )
 METADATA_BINDING_GUIDANCE = (
     " Sources marked raw_content_exported=false expose metadata only. Supply that metadata"
@@ -203,6 +213,7 @@ type TrustedGovernanceProfile = Literal[
     "gridcrew.model.trusted-governance.v20",
     "gridcrew.model.trusted-governance.v21",
     "gridcrew.model.trusted-governance.v22",
+    "gridcrew.model.trusted-governance.v23",
 ]
 
 
@@ -261,6 +272,7 @@ def trusted_governance_context(
         TRUSTED_GOVERNANCE_PROFILE_V20,
         TRUSTED_GOVERNANCE_PROFILE_V21,
         TRUSTED_GOVERNANCE_PROFILE_V22,
+        TRUSTED_GOVERNANCE_PROFILE_V23,
     }:
         previous = trusted_governance_context(
             release, policy, profile="gridcrew.model.trusted-governance.v18"
@@ -271,12 +283,17 @@ def trusted_governance_context(
             # Only this complete frozen Prompt already supplies the omitted rules.
             # Other prompts retain all V18 guidance, including historical callers.
             "instructions": (
-                COMPACT_GOVERNANCE_GUIDANCE_V22
-                if profile == TRUSTED_GOVERNANCE_PROFILE_V22
+                COMPACT_GOVERNANCE_GUIDANCE_V23
+                if profile == TRUSTED_GOVERNANCE_PROFILE_V23
                 else (
-                    COMPACT_GOVERNANCE_GUIDANCE_V20
-                    if profile in {TRUSTED_GOVERNANCE_PROFILE_V20, TRUSTED_GOVERNANCE_PROFILE_V21}
-                    else COMPACT_GOVERNANCE_GUIDANCE_V19
+                    COMPACT_GOVERNANCE_GUIDANCE_V22
+                    if profile == TRUSTED_GOVERNANCE_PROFILE_V22
+                    else (
+                        COMPACT_GOVERNANCE_GUIDANCE_V20
+                        if profile
+                        in {TRUSTED_GOVERNANCE_PROFILE_V20, TRUSTED_GOVERNANCE_PROFILE_V21}
+                        else COMPACT_GOVERNANCE_GUIDANCE_V19
+                    )
                 )
             )
             if prompt_definition == acceptance_prompt_definition(version=26)
@@ -891,6 +908,7 @@ class ModelMessageComposer:
             "gridcrew.model.trusted-governance.v20",
             "gridcrew.model.trusted-governance.v21",
             "gridcrew.model.trusted-governance.v22",
+            "gridcrew.model.trusted-governance.v23",
         }:
             raise ValueError("Model governance profile is not compiled into this deployment")
         self._compact_schema_annotations = compact_schema_annotations
@@ -1084,6 +1102,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V19,
                     TRUSTED_GOVERNANCE_PROFILE_V20,
                     TRUSTED_GOVERNANCE_PROFILE_V22,
+                    TRUSTED_GOVERNANCE_PROFILE_V23,
                 }:
                     prior, bound = archive.intent.request, approved_case_input.request_binding
                     if (
@@ -1298,6 +1317,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V19,
                     TRUSTED_GOVERNANCE_PROFILE_V20,
                     TRUSTED_GOVERNANCE_PROFILE_V22,
+                    TRUSTED_GOVERNANCE_PROFILE_V23,
                 }
                 and approved_case_input is not None
                 and approved_case_input.prior_fault_input is not None

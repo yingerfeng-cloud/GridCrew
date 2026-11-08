@@ -1,0 +1,90 @@
+{
+  "status": "three_original_browser_employee_identities_uniquely_correlated_no_asset_mutations",
+  "source_commit": "6af372b5",
+  "source_sha256": "e1a6be281a3c1924d7ae8e2da3d690e83ad9278360bc5d7ff7482d2277b7ded0",
+  "original_successful_browser_window": {
+    "start": "2026-11-03T21:14:21.136739+00:00",
+    "end": "2026-11-03T21:15:23.525175+00:00"
+  },
+  "rows": [
+    {
+      "role": "source_cite",
+      "employee_id": "5c3e8c5f-434b-467b-8954-113f6a5c699e",
+      "business_key": "m3-browser-5481a705-7c90-4b72-a934-c734a7872a6b",
+      "created_at": "2026-11-03T21:14:24.011653+00:00",
+      "draft_id": "4ba49042-7973-4685-acfd-691d9e22d0c6",
+      "current_draft_revision": 2,
+      "original_candidate_id": "1f78218a-e6ce-4b3a-bd1a-460b1ee11b0a",
+      "original_candidate_checksum": "5993e17a550e921a8bfe4a6ea88cffb7ba3dc2158bcad7520909587ab19a20cd",
+      "original_candidate_current_status": "revoked",
+      "original_profile_references_match": true,
+      "identity_correlation": "unique_role_employee_in_original_successful_test_window_plus_immutable_profile_refs",
+      "acceptance_pass_claimed": false
+    },
+    {
+      "role": "file_verify",
+      "employee_id": "ba0c49ab-5b7c-4bc7-bd65-83f779d6e012",
+      "business_key": "m3-browser-759d44e5-9eaf-4437-90ff-8eeae3122907",
+      "created_at": "2026-11-03T21:14:40.405278+00:00",
+      "draft_id": "762ac429-84e0-4119-a7d2-1bf0935e20e5",
+      "current_draft_revision": 3,
+      "original_candidate_id": "1b533414-883c-49af-9f3b-810e6ad30a27",
+      "original_candidate_checksum": "443a41dda87fe656ca32cbebcbbbcd12b382c280de887e0cf4a73e2627623e03",
+      "original_candidate_current_status": "revoked",
+      "original_profile_references_match": true,
+      "identity_correlation": "unique_role_employee_in_original_successful_test_window_plus_immutable_profile_refs",
+      "acceptance_pass_claimed": false
+    },
+    {
+      "role": "delivery_review",
+      "employee_id": "dac4b9b7-6b91-46fe-a0eb-a69fc829a3b6",
+      "business_key": "m3-browser-97256253-ebbb-4897-ab2c-d9fe608f140b",
+      "created_at": "2026-11-03T21:15:03.333745+00:00",
+      "draft_id": "a08613ff-0c74-44c7-9fac-6eca6272d9fd",
+      "current_draft_revision": 2,
+      "original_candidate_id": "dfd4f689-a0c4-4922-94df-15812a2347c1",
+      "original_candidate_checksum": "7380cfc47aad3987bb8bc15f0ca5bce778f072716d5620d8dca8c1cc0f95703f",
+      "original_candidate_current_status": "revoked",
+      "original_profile_references_match": true,
+      "identity_correlation": "unique_role_employee_in_original_successful_test_window_plus_immutable_profile_refs",
+      "acceptance_pass_claimed": false
+    }
+  ],
+  "normal_API_actor_and_tenant_verified": true,
+  "creation_times_from_exact_normal_API_visible_rows_tenant_Position_org_bounded_readonly_SQL": true,
+  "full_browser_chain_claimed": false,
+  "model_requests": 0,
+  "business_mutations": 0,
+  "IAM_or_funding_changes": 0,
+  "earlier_read_script_failures_preserved": [
+    "browser-assembly-identity-read-20261108-1/result.json",
+    "browser-assembly-identity-read-20261108-2/result.json"
+  ],
+  "next": "Use original source_cite employee draft for browser continuation and a fresh immutable candidate; keep old revoked candidate/history. Integrate with last unregistered180 cohort only after first three live windows end; do not mix different employees as a browser chain.",
+  "evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/browser-assembly-identity-read-20261108-3/result.json",
+      "sha256": "0e10f4d7cdc5a5543ab6d719c45aac72bbddd41625e401000d682e6014dd0c0f"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/browser-assembly-identity-read-20261108-3/authorized-row-timestamps.json",
+      "sha256": "45b1eb69f0a8a20c0fc2e2cf498baf44cbef644920df3cbf04dd6b95f54980a0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/browser-assembly-identity-read-20261108-3/employee-list.json",
+      "sha256": "578c9cad59bb4332f67db1a689b075ea254e343095fc7e5f4a0c817263c6f6fc"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/approval22-real-browser-assembly-4/profile.json",
+      "sha256": "dd4a3b7a0356cb8dba121707fa00ae9afd4181341095dde4115ce6fe02b4e539"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/approval22-real-browser-assembly-4/browser.log",
+      "sha256": "e86263f91fb9ff37df523317e3692347707974b5ca27d4837c117ba567fb0f1d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/approval22-real-browser-assembly-4/result.json",
+      "sha256": "39db5fafb8907d27e6794da1d0277b52572a97d1e0aed06ceb55257e3e1b60f9"
+    }
+  ]
+}

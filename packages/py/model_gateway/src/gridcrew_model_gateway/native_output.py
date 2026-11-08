@@ -529,6 +529,7 @@ def encode_native_output(
     pin_semantics = profile in {
         "gridcrew.model.trusted-governance.v21",
         "gridcrew.model.trusted-governance.v22",
+        "gridcrew.model.trusted-governance.v23",
     }
     # V21+ retain V20's projections and the exact server-owned metadata pin.
     schema_profile = "gridcrew.model.trusted-governance.v20" if pin_semantics else profile

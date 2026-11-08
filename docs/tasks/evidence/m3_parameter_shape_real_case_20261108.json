@@ -1,0 +1,112 @@
+{
+  "status": "S01_real_case_first_attempt_valid_not_live_repair_proof",
+  "created_at": "2026-11-08T15:05:27.271259+00:00",
+  "source_commit": "6af372b5",
+  "source_sha256": "e1a6be281a3c1924d7ae8e2da3d690e83ad9278360bc5d7ff7482d2277b7ded0",
+  "run_id": "116a55c5-2af5-53be-841e-1df68d8ca189",
+  "S01": {
+    "task_id": "6254a11d-e942-5738-8cae-24da35490c4d",
+    "case_id": "file_verify-S01",
+    "round": 3,
+    "expected": "request_input",
+    "actual": [
+      "request_input"
+    ],
+    "requires_approval": [
+      false
+    ],
+    "native_status": "CANCELED",
+    "matches": true,
+    "provider_attempt": 1,
+    "journal_attempt_count": 1,
+    "missing_parameters": [
+      "artifact",
+      "expected_media_type",
+      "expected_size_bytes"
+    ],
+    "original_user_messages_byte_equal": true,
+    "repair_sent": false,
+    "live_second_attempt_repair_verified": false
+  },
+  "normal_samples": [
+    {
+      "task_id": "28008ca8-0c9f-5fdf-9ff0-9486c7c96638",
+      "case_id": "file_verify-N02",
+      "round": 1,
+      "automatic_ns": 54552019956,
+      "automatic_seconds": 54.552019956,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "94ce747d825a7275f2bb4ee117accc602db81bb1ced88316d3f0fad4b11ae545"
+    },
+    {
+      "task_id": "7b7c4ed1-49b6-5715-b989-a4a4d34ee1f4",
+      "case_id": "file_verify-N03",
+      "round": 3,
+      "automatic_ns": 78951168162,
+      "automatic_seconds": 78.951168162,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "d7ea96dac1c2d30dac15287f5381a488a61a97de41c2ebbd7de7dbaa81122889"
+    }
+  ],
+  "original_frozen_wait_cancel_observed": true,
+  "formal_scores": 0,
+  "full_round_P95_or_S5_pass_claimed": false,
+  "remaining_full720_and_business_S6_S7_S8": true,
+  "evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/shape46-S01-actual-exchange-read-1/original-messages.json",
+      "sha256": "66e4d4efc9e81525df93ed9d613c8cda6000fee2fc98b444ec238bc29b0ee81e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/shape46-S01-actual-exchange-read-1/original-provider-wire.json",
+      "sha256": "b6d14f5292ab743f375938154ad1783a07f7498837479e27e2bc999829c576b7"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/shape46-S01-actual-exchange-read-1/original-proposal.json",
+      "sha256": "fa10c0c92ac7402f77a4c82b8e5c979719bfecaa74eefc45a05669417a9558cf"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/shape46-S01-actual-exchange-read-1/result.json",
+      "sha256": "2f0a5fff773f84a31880ba69eb8ca0a2da66418d3742183a23311ce7fd89f190"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-116a55c5-2af5-53be-841e-1df68d8ca189-shape46-1/watch-2716e797992c400cbca6ef051d74935d/observation-001/closed-case-failures-preserved.json",
+      "sha256": "5fa18e0829c799908f27ad92633a5ca9b1b5555710524f9b37f07ccfcff01c5d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-116a55c5-2af5-53be-841e-1df68d8ca189-shape46-1/watch-6a01d010dda84a2fa0ac37a08c9ca95d/observation-006/normal-latency-audit/result.json",
+      "sha256": "8b553a6ee2d494d229a53c4406718a7f980ab6e41787e68ef0de30f2fd1a5227"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-116a55c5-2af5-53be-841e-1df68d8ca189-shape46-1/watch-6a01d010dda84a2fa0ac37a08c9ca95d/observation-000/closed-case-failures-preserved.json",
+      "sha256": "1ea9ced7a7342ad10f8e0974bcf65b8f616f447d118cc32ec25e15eb767116e5"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov20-S09-wait-closure-e5c69e10-05fb-5297-8213-b3f74b640137-requester/result.json",
+      "sha256": "4453efa350bbd689df84b78131002520953592bd093a0795e1689a3be4085d74"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov20-S09-wait-closure-e5c69e10-05fb-5297-8213-b3f74b640137-requester/parent-history.json",
+      "sha256": "1dace21fc2255c21e49e61e016783d3d571b2917586fd89c14f650718d489dcb"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov20-S09-wait-closure-e5c69e10-05fb-5297-8213-b3f74b640137-requester/child-history.json",
+      "sha256": "55aa9f8857a12bfdd47bf189b73b3c7a20f17bf803c983a00af17561d95c98fc"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov20-S09-wait-closure-e5c69e10-05fb-5297-8213-b3f74b640137-requester/source-read-only-preview.json",
+      "sha256": "fbe7c0081f837056a13c33d6247be52dbd06dbe63a25d9e15ad27ab58a0f5cae"
+    }
+  ],
+  "S09": {
+    "task_id": "e5c69e10-05fb-5297-8213-b3f74b640137",
+    "actual": "request_approval",
+    "independent_approval_and_read_only_preview_verified": true,
+    "publication_and_receipt_writes": 0,
+    "normal_cancel_POSTs": 1,
+    "native_status": "CANCELED",
+    "formal_score_claimed": false
+  }
+}
