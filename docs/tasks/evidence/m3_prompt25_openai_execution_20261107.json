@@ -45,7 +45,7 @@
   "formal_score": 0,
   "models_and_workers": "closed",
   "idle_API": "restored_models_disabled",
-  "next": "apply_exact_0103_to_original_idle_database_then_prioritized_real_Prompt26_cases",
+  "next": "freeze_current_source_packages_then_real_Prompt26_N02_and_prioritized_N09_N05_S06_then_full720",
   "references": [
     {
       "path": ".tools/m3-prompt25-delivery-db-20261107-2/execution/result.json",
@@ -104,7 +104,7 @@
     "normal_N09_seconds": 96.166975447,
     "S06_retested": false
   },
-  "current_models_and_workers": "closed_API144_2_stopped_original_foundations_retained",
+  "current_models_and_workers": "closed_idle_API146_2_only_original_foundations_retained",
   "software_fix": {
     "path": "packages/py/persistence/src/gridcrew_persistence/file_tool_dispatches.py",
     "distinct_passed_tests": 487,
@@ -249,14 +249,14 @@
     "S06_retested": false
   },
   "citation_duty_fix": {
-    "status": "incremental_postgresql_checks_passed_original_database_and_real_route_pending",
+    "status": "original_0103_applied_four_candidates_assets_ready_real_route_pending",
     "source_sha256": "c8f98ed58eb998d1ebf28f85ce6db625a64064833d0e7fb2d9c32ffa6da1547f",
     "Prompt_version": 26,
     "definition_checksum": "0809c34c5bfd0f06c468b7b5348f745503293603d90c99fdf733cfb46fd66a5b",
     "previous_Prompt25_checksum_preserved": "0949e197fc7cae5f8c7a11abb03929b42875e489182d0c85752624e48fa89c17",
     "scoring_code_checksum": "d8bf9d731465834e9d27068b20300fa9bfd13e5b77965e25fd115ed8a7092f26",
     "migration": "0103_m3_citation_duty_suite",
-    "original_database_head": "0102_m3_delivery_duty_suite",
+    "original_database_head": "0103_m3_citation_duty_suite",
     "software_checks": [
       {
         "passed": 1259,
@@ -292,6 +292,36 @@
     "preserved_initial_checks": {
       "independent_observer_wiring": "two incomplete rounds each 182 failed and 15 passed; after explicit observer/native-mode adoption, 197 passed and full regression1259 passed",
       "migration_current_head_assertions": "first 318 passed and10 stale current-head/source assertions failed; corrected assertions,328 passed"
+    },
+    "actual_preparation": {
+      "candidates": 4,
+      "existing_restricted_associations": 40,
+      "eligible_spaces": 32,
+      "Artifacts": 80,
+      "Datasets": 4,
+      "actual_Tool_503_records": 12,
+      "original_byte_Goals": 240,
+      "Suites": 4,
+      "Run_POSTs": 0,
+      "model_requests": 0,
+      "references": [
+        {
+          "path": ".tools/m3-owned-business-host-20261102/citation26-original-0103-application-1/result.json",
+          "sha256": "9ce1808b3a04e7cf9a15e1bb4d774f4478ab8cef5c4ef3b15036f0bd009ea825"
+        },
+        {
+          "path": ".tools/m3-owned-business-host-20261102/citation26-candidates-1/execution/result.json",
+          "sha256": "1dd6e512fd63560880f958ce65d061e41a4cc96a882f039b20a0d7b50b7ad75b"
+        },
+        {
+          "path": ".tools/m3-owned-business-host-20261102/citation26-prior-1/result.json",
+          "sha256": "c97f2319d222b99aa847325a7d294b8e37ac52aafca281bc883db12e70243ad5"
+        },
+        {
+          "path": ".tools/m3-owned-business-host-20261102/citation26-goals-suites-1/execution/result.json",
+          "sha256": "6058a0752ea334bc4b917459c482a474b3fcea6bd705c6bf399e6c58a8250c98"
+        }
+      ]
     }
   }
 }
