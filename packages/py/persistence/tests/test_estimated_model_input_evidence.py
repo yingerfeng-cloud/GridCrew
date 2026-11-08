@@ -133,6 +133,25 @@ async def test_estimated_original_is_private_reused_and_verified_in_original_sen
     assert f.send_checks == 2
 
 
+async def test_estimated_message_read_uses_one_fresh_download_and_rejects_later_tampering(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = Fixture(monkeypatch)
+    p = select_estimated(f)
+    binding = await f.inputs.record_input(p.prepared, f.claim)
+    arguments = (cast(AsyncSession, f), p.prepared.request, f.claim, p.prepared.target, binding)
+    before = f.blobs.reads
+    assert await f.inputs.read_messages(*arguments) == p.prepared.messages_json
+    assert f.blobs.reads == before + 1
+    doc = EstimatedModelInputEnvelopeDocument.model_validate(
+        f.evidence[binding.evidence_id].verification_details
+    )
+    raw = f.blobs.data[doc.object_key]
+    f.blobs.data[doc.object_key] = raw[:-1] + bytes([raw[-1] ^ 1])
+    with pytest.raises(InvalidMutation):
+        await f.inputs.read_messages(*arguments)
+
+
 async def test_legacy_original_remains_readable_when_estimated_mode_is_selected(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

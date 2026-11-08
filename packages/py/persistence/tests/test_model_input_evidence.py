@@ -56,6 +56,59 @@ async def test_input_bytes_are_private_retrievable_and_bound_in_same_send_transa
     assert f.binding.input_payload_checksum == binding.payload_checksum and f.send_checks == 2
 
 
+async def test_message_read_returns_the_once_verified_bytes_without_a_second_download(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = Fixture(monkeypatch)
+    binding = await f.capture()
+    reads: list[str] = []
+    original = f.blobs.get_bytes_bounded
+
+    def read(key: str, max_bytes: int) -> bytes:
+        reads.append(key)
+        return original(key, max_bytes)
+
+    monkeypatch.setattr(f.blobs, "get_bytes_bounded", read)
+    before = len(f.evidence), len(f.audit), f.blobs.writes
+    for expected_reads in (1, 2):
+        messages = await f.inputs.read_messages(
+            cast(AsyncSession, f),
+            f.prepared.request,
+            f.claim,
+            f.prepared.target,
+            binding,
+        )
+        assert messages == f.prepared.messages_json
+        assert len(reads) == expected_reads
+    assert (len(f.evidence), len(f.audit), f.blobs.writes) == before
+
+
+@pytest.mark.parametrize("change", ["bytes", "collector_permission", "target"])
+async def test_message_read_has_no_cross_call_content_or_authority_cache(
+    monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    f = Fixture(monkeypatch)
+    binding = await f.capture()
+    arguments = (cast(AsyncSession, f), f.prepared.request, f.claim, f.prepared.target, binding)
+    assert await f.inputs.read_messages(*arguments) == f.prepared.messages_json
+    if change == "bytes":
+        doc = ModelInputEnvelopeDocument.model_validate(
+            f.evidence[binding.evidence_id].verification_details
+        )
+        raw = f.blobs.data[doc.object_key]
+        f.blobs.data[doc.object_key] = raw[:-1] + bytes([raw[-1] ^ 1])
+    elif change == "collector_permission":
+        f.grants = ()
+    else:
+        arguments = (
+            *arguments[:3],
+            f.prepared.target.model_copy(update={"model": "changed"}),
+            binding,
+        )
+    with pytest.raises((InvalidMutation, AuthorizationDenied)):
+        await f.inputs.read_messages(*arguments)
+
+
 @pytest.mark.parametrize("mode", ["messages", "credential", "target", "count"])
 async def test_private_caller_cannot_capture_a_different_prepared_input(
     monkeypatch: pytest.MonkeyPatch,

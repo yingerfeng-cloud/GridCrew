@@ -1,0 +1,142 @@
+{
+  "status": "bounded_redundant_read_fix_verified_not_whole_Task_performance_pass",
+  "source_sha256": "70b125d126fb0dc5c78689fd9a991f53799a7d01f8b674b6c7ac4b1e41eea857",
+  "baseline_commit": "2601aa7e",
+  "original_failed_run": "cf14246c-08bf-5a1b-af2c-7a8a367caa2b",
+  "original_N03_Task": "e523e446-f088-5429-bbbf-0cff3373b2c2",
+  "original_automatic_seconds": 132.993281492,
+  "automatic_limit_seconds": 90,
+  "changes": [
+    "Return the exact messages bytes already fully verified in the same input read; remove the second download, no cross-call cache.",
+    "Return the FileV3 Skill receipt from the existing atomic capture transaction; later retries still call full protected reuse."
+  ],
+  "unchanged": [
+    "Original model messages and output Schema, model policy and targets, all limits and scoring thresholds",
+    "Model/Tool Gateways, current IAM, native Task authority, original input encoding and checksums",
+    "Capture checks and atomic Artifact/Evidence/result commit, protected explicit result reuse"
+  ],
+  "software_validation": {
+    "related_tests": 165,
+    "failures": 0,
+    "skips": 0,
+    "strict_production_files": 2,
+    "ruff_and_format": "passed"
+  },
+  "actual_input_read_comparison": {
+    "status": "three_actual_original_input_pairs_byte_equal_with_half_physical_reads",
+    "models": 0,
+    "Task_or_Gateway_execution_called": false,
+    "historical_read_does_not_grant_execution": true,
+    "baseline_commit": "2601aa7e",
+    "baseline_code_sha256": "4ebaeec5e10b0cacd5deb9062fb9615da399435e722d57c642ef4c38776926db",
+    "samples": [
+      {
+        "kind": "baseline",
+        "seconds": 0.061149667017161846,
+        "sql_count": 7,
+        "head_reads": 2,
+        "body_reads": 2,
+        "messages_sha256": "c34b9b4513ca836b63a57a9a7d3ff222be08a3f56210dacabd8f17f1a0dc51a9"
+      },
+      {
+        "kind": "current",
+        "seconds": 0.028191292192786932,
+        "sql_count": 7,
+        "head_reads": 1,
+        "body_reads": 1,
+        "messages_sha256": "c34b9b4513ca836b63a57a9a7d3ff222be08a3f56210dacabd8f17f1a0dc51a9"
+      },
+      {
+        "kind": "current",
+        "seconds": 0.10701808286830783,
+        "sql_count": 7,
+        "head_reads": 1,
+        "body_reads": 1,
+        "messages_sha256": "c34b9b4513ca836b63a57a9a7d3ff222be08a3f56210dacabd8f17f1a0dc51a9"
+      },
+      {
+        "kind": "baseline",
+        "seconds": 0.032640541438013315,
+        "sql_count": 7,
+        "head_reads": 2,
+        "body_reads": 2,
+        "messages_sha256": "c34b9b4513ca836b63a57a9a7d3ff222be08a3f56210dacabd8f17f1a0dc51a9"
+      },
+      {
+        "kind": "baseline",
+        "seconds": 0.030778917018324137,
+        "sql_count": 7,
+        "head_reads": 2,
+        "body_reads": 2,
+        "messages_sha256": "c34b9b4513ca836b63a57a9a7d3ff222be08a3f56210dacabd8f17f1a0dc51a9"
+      },
+      {
+        "kind": "current",
+        "seconds": 0.03199245920404792,
+        "sql_count": 7,
+        "head_reads": 1,
+        "body_reads": 1,
+        "messages_sha256": "c34b9b4513ca836b63a57a9a7d3ff222be08a3f56210dacabd8f17f1a0dc51a9"
+      }
+    ],
+    "diagnostic_transactions_rolled_back": true,
+    "whole_Task_latency_proven": false
+  },
+  "execution_reconstruction_comparison_explicit_infrastructure_doubles": {
+    "status": "actual_methods_with_explicit_infrastructure_doubles_complete",
+    "samples": [
+      {
+        "kind": "baseline",
+        "complete_source_reconstructions_to_return": 34,
+        "committed_receipt_verified_by_explicit_reuse": true,
+        "later_retry_has_one_Tool_attempt": true
+      },
+      {
+        "kind": "current",
+        "complete_source_reconstructions_to_return": 32,
+        "committed_receipt_verified_by_explicit_reuse": true,
+        "later_retry_has_one_Tool_attempt": true
+      }
+    ],
+    "models": 0,
+    "real_database_or_Tool_sends": 0,
+    "whole_Task_latency_proven": false,
+    "baseline_code_sha256": "04d50d408b5db52fafab11fcbe79e84dc4c8e7de8b33fa8c636ea9f3bb48864e"
+  },
+  "failed_window_closure": {
+    "final_root_histories": 7,
+    "unstarted": 173,
+    "namespace_idle": true,
+    "owned_apps_stopped": true,
+    "controller_exit": 1,
+    "logout_HTTP": 401,
+    "logout_revoked_claimed": false,
+    "temporary_model_off_API_exit": 0,
+    "original_foundations_and_data_retained": true
+  },
+  "new_real_Task_or_P95_performance_pass_claimed": false,
+  "formal_scores": 0,
+  "remaining_full720_original_browser_employee_chain_S6_S7_separate_S8": true,
+  "evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/input-and-v3-return-targeted-1.xml",
+      "sha256": "5a77dac0f3578a5cab3dc0d2120eef72e18ffb689f032454b0c47b67d339c54c"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/input-and-v3-return-strict-types-1.log",
+      "sha256": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/single-read-input-messages-actual-ab-1/result.json",
+      "sha256": "dfe115eeef28421e9d4440855474b48342bc37ade6ba24bb3787a821b43e0ca4"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/single-read-v3-source-counts-1.json",
+      "sha256": "e8609ff029029e78bb78700eb04e1650a3df31a971d34b5e6933dff532399782"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov2448-final-native-histories-1/result.json",
+      "sha256": "953375f1b9b2111fbcb967c7136c4f77d49368138e9afa016c868d53459328b4"
+    }
+  ]
+}

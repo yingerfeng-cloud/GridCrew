@@ -2,7 +2,6 @@
 
 import asyncio
 
-from gridcrew_application import InvalidMutation
 from gridcrew_contracts.task_agent import TaskAgentReceipt, TaskAgentStepRequest
 from gridcrew_persistence.file_skill_results_v3 import SqlFileSkillResultsV3
 from gridcrew_persistence.file_tool_results_v3 import SqlFileToolResultsV3
@@ -26,8 +25,7 @@ class TaskFileSkillExecutorV3:
                 return previous
             nested = await self._skills.prepare(request)
             child = await self._gateway.execute_and_publish(nested, self._tools)
-            await self._skills.capture(request, child)
-            result = await self._skills.reuse(request)
-            if result is None:
-                raise InvalidMutation("V3 File Skill result is missing after publication")
-            return result
+            # capture returns only after the checked result, Evidence and link
+            # commit together. Reuse remains the entry path for a later retry;
+            # rebuilding that complete proof immediately after commit adds no fact.
+            return await self._skills.capture(request, child)

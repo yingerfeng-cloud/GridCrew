@@ -51,8 +51,11 @@ async def test_whole_v3_path_avoids_reconstructing_absent_results_or_timer_input
     assert full == []
     result = await TaskFileSkillExecutorV3(skills, f.gateway, f.publisher).execute(request)
     assert result == await skills.reuse(request)
-    # Baseline was 42 complete reconstructions before the explicit extra reuse.
-    assert len(full) <= 36
+    # The committed capture receipt is returned directly. An explicit later reuse
+    # still reconstructs and verifies its source rather than using a result cache.
+    assert len(full) <= 34
+    assert len(f.f.f.rows[ToolCallAttempt]) == 1
+    assert await TaskFileSkillExecutorV3(skills, f.gateway, f.publisher).execute(request) == result
     assert len(f.f.f.rows[ToolCallAttempt]) == 1
 
 
@@ -172,7 +175,10 @@ async def test_last_complete_v3_read_cannot_leave_stale_admission_or_result_auth
     monkeypatch.setattr(source, "read_execution", read)
     previous = len(f.f.f.rows.get(ToolCallAttempt, []))
     expected_errors = (
-        (AuthorizationDenied, IdempotencyConflict, InvalidMutation, ModelExecutionProofRejected)
+        AuthorizationDenied,
+        IdempotencyConflict,
+        InvalidMutation,
+        ModelExecutionProofRejected,
     )
     if phase == "admission" and change in {"selected", "registry", "scan", "checksum"}:
         # Admission records a native attempt, never a parameter/file-read permit.

@@ -193,6 +193,19 @@ class SqlModelInputReader:
         target: ModelTargetDescriptor,
         binding: ModelInputEvidenceBinding,
     ) -> ModelInputEnvelope:
+        document, _messages = await self._load_verified_messages(
+            session, request, claim, target, binding
+        )
+        return document
+
+    async def _load_verified_messages(
+        self,
+        session: AsyncSession,
+        request: ModelCallRequest,
+        claim: ModelAttemptClaim,
+        target: ModelTargetDescriptor,
+        binding: ModelInputEvidenceBinding,
+    ) -> tuple[ModelInputEnvelope, bytes]:
         if isinstance(binding, EstimatedModelInputBinding):
             self._require_estimated()
         context, task, _versions = await model_collector_context(
@@ -279,7 +292,7 @@ class SqlModelInputReader:
             raise InvalidMutation(
                 "Captured model input does not match its exact encoding"
             ) from None
-        return doc
+        return doc, messages
 
     async def verify_input(
         self,
@@ -299,11 +312,10 @@ class SqlModelInputReader:
         target: ModelTargetDescriptor,
         binding: ModelInputEvidenceBinding,
     ) -> bytes:
-        doc = await self._load(session, request, claim, target, binding)
-        raw = await self._bytes(doc.object_key, doc.body_bytes, doc.body_checksum)
-        bundle = decode_json(raw, max_bytes=262144)
-        assert isinstance(bundle, dict) and isinstance(bundle["messages_b64"], str)
-        return base64.b64decode(bundle["messages_b64"], validate=True)
+        _document, messages = await self._load_verified_messages(
+            session, request, claim, target, binding
+        )
+        return messages
 
 
 class SqlModelInputEnvelopes(SqlModelInputReader):
