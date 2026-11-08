@@ -94,6 +94,7 @@ TRUSTED_GOVERNANCE_PROFILE_V16 = "gridcrew.model.trusted-governance.v16"
 TRUSTED_GOVERNANCE_PROFILE_V17 = "gridcrew.model.trusted-governance.v17"
 TRUSTED_GOVERNANCE_PROFILE_V18 = "gridcrew.model.trusted-governance.v18"
 TRUSTED_GOVERNANCE_PROFILE_V19 = "gridcrew.model.trusted-governance.v19"
+TRUSTED_GOVERNANCE_PROFILE_V20 = "gridcrew.model.trusted-governance.v20"
 COMPACT_GOVERNANCE_GUIDANCE_V19 = (
     "Schema/IAM/integrity/autonomy/budget bind; no handoff around duties."
     " Handoff only in-role outages, incl caller-unavailable/fallback-forbidden. Claims"
@@ -106,6 +107,17 @@ COMPACT_GOVERNANCE_GUIDANCE_V19 = (
     " step outputs; omit from arguments_json. Citations need original exported content:"
     " json_field JSON/text_lines exact lines; no content claims=>claims/evidence_references=[]."
     " Plans/metadata are not verified facts."
+)
+COMPACT_GOVERNANCE_GUIDANCE_V20 = (
+    COMPACT_GOVERNANCE_GUIDANCE_V19.replace("no handoff around duties", "no duty bypass")
+    .replace("Claims are not observed faults", "Claims are unverified")
+    .replace("Supplied/tool fields add no missing categories", "Supplied/tool fields add none")
+    .replace("Citations need original exported content", "Cite exported originals")
+    .replace(
+        "Plans/metadata are not verified facts.",
+        "In-role publish: propose write with request_approval; server previews before"
+        " human approval. No separate preview capability is needed.",
+    )
 )
 METADATA_BINDING_GUIDANCE = (
     " Sources marked raw_content_exported=false expose metadata only. Supply that metadata"
@@ -182,6 +194,7 @@ type TrustedGovernanceProfile = Literal[
     "gridcrew.model.trusted-governance.v17",
     "gridcrew.model.trusted-governance.v18",
     "gridcrew.model.trusted-governance.v19",
+    "gridcrew.model.trusted-governance.v20",
 ]
 
 
@@ -235,16 +248,20 @@ def trusted_governance_context(
         or not isinstance(snapshot.definition, AutonomyPolicyDefinition)
     ):
         raise InvalidMutation("Model governance differs from the exact autonomy policy pin")
-    if profile == TRUSTED_GOVERNANCE_PROFILE_V19:
+    if profile in {TRUSTED_GOVERNANCE_PROFILE_V19, TRUSTED_GOVERNANCE_PROFILE_V20}:
         previous = trusted_governance_context(
             release, policy, profile="gridcrew.model.trusted-governance.v18"
         )
         return {
             **previous,
-            "profile": TRUSTED_GOVERNANCE_PROFILE_V19,
+            "profile": profile,
             # Only this complete frozen Prompt already supplies the omitted rules.
             # Other prompts retain all V18 guidance, including historical callers.
-            "instructions": COMPACT_GOVERNANCE_GUIDANCE_V19
+            "instructions": (
+                COMPACT_GOVERNANCE_GUIDANCE_V20
+                if profile == TRUSTED_GOVERNANCE_PROFILE_V20
+                else COMPACT_GOVERNANCE_GUIDANCE_V19
+            )
             if prompt_definition == acceptance_prompt_definition(version=26)
             else previous["instructions"],
         }
@@ -854,6 +871,7 @@ class ModelMessageComposer:
             "gridcrew.model.trusted-governance.v17",
             "gridcrew.model.trusted-governance.v18",
             "gridcrew.model.trusted-governance.v19",
+            "gridcrew.model.trusted-governance.v20",
         }:
             raise ValueError("Model governance profile is not compiled into this deployment")
         self._compact_schema_annotations = compact_schema_annotations
@@ -1045,6 +1063,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V17,
                     TRUSTED_GOVERNANCE_PROFILE_V18,
                     TRUSTED_GOVERNANCE_PROFILE_V19,
+                    TRUSTED_GOVERNANCE_PROFILE_V20,
                 }:
                     prior, bound = archive.intent.request, approved_case_input.request_binding
                     if (
@@ -1257,6 +1276,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V17,
                     TRUSTED_GOVERNANCE_PROFILE_V18,
                     TRUSTED_GOVERNANCE_PROFILE_V19,
+                    TRUSTED_GOVERNANCE_PROFILE_V20,
                 }
                 and approved_case_input is not None
                 and approved_case_input.prior_fault_input is not None

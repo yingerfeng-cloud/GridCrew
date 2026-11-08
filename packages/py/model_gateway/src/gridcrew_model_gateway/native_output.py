@@ -515,6 +515,7 @@ def encode_native_output(
         "gridcrew.model.trusted-governance.v17",
         "gridcrew.model.trusted-governance.v18",
         "gridcrew.model.trusted-governance.v19",
+        "gridcrew.model.trusted-governance.v20",
     }
     compact_metadata = isinstance(governance, dict) and governance.get("profile") in {
         "gridcrew.model.trusted-governance.v9",
@@ -528,6 +529,7 @@ def encode_native_output(
         "gridcrew.model.trusted-governance.v17",
         "gridcrew.model.trusted-governance.v18",
         "gridcrew.model.trusted-governance.v19",
+        "gridcrew.model.trusted-governance.v20",
     }
     ark_strict = (
         target.target_key == "ark.cn.lite.260915"
@@ -544,6 +546,7 @@ def encode_native_output(
             "gridcrew.model.trusted-governance.v17",
             "gridcrew.model.trusted-governance.v18",
             "gridcrew.model.trusted-governance.v19",
+            "gridcrew.model.trusted-governance.v20",
         }
     )
     bailian_strict = (
@@ -558,6 +561,7 @@ def encode_native_output(
             "gridcrew.model.trusted-governance.v17",
             "gridcrew.model.trusted-governance.v18",
             "gridcrew.model.trusted-governance.v19",
+            "gridcrew.model.trusted-governance.v20",
         }
     )
     # Validate the exact compiled output and request identity for either route.
@@ -574,6 +578,7 @@ def encode_native_output(
                 "gridcrew.model.trusted-governance.v17",
                 "gridcrew.model.trusted-governance.v18",
                 "gridcrew.model.trusted-governance.v19",
+                "gridcrew.model.trusted-governance.v20",
             }:
                 schema = constrain_source_inputs(
                     schema,
@@ -585,11 +590,13 @@ def encode_native_output(
                         "gridcrew.model.trusted-governance.v17",
                         "gridcrew.model.trusted-governance.v18",
                         "gridcrew.model.trusted-governance.v19",
+                        "gridcrew.model.trusted-governance.v20",
                     },
                     metadata_aware=governance["profile"]
                     in {
                         "gridcrew.model.trusted-governance.v18",
                         "gridcrew.model.trusted-governance.v19",
+                        "gridcrew.model.trusted-governance.v20",
                     },
                 )
             native["json_schema"]["schema"] = factor_native(schema)

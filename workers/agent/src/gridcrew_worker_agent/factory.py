@@ -295,7 +295,7 @@ def _compose_cognitive_activities(
             tuple(CompiledModelOutput(output.contract, output.schema_bytes) for output in outputs),
             agent_capabilities=deployed_agent_contracts(),
             compact_schema_annotations=True,
-            governance_profile="gridcrew.model.trusted-governance.v19",
+            governance_profile="gridcrew.model.trusted-governance.v20",
         )
         if reference_inputs
         else None
