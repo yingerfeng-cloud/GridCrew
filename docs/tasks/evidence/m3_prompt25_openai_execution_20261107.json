@@ -45,7 +45,7 @@
   "formal_score": 0,
   "models_and_workers": "closed",
   "idle_API": "restored_models_disabled",
-  "next": "run_isolated_0103_database_gate_then_actual_citation_duty_regression_with_problem_cases_prioritized",
+  "next": "apply_exact_0103_to_original_idle_database_then_prioritized_real_Prompt26_cases",
   "references": [
     {
       "path": ".tools/m3-prompt25-delivery-db-20261107-2/execution/result.json",
@@ -249,8 +249,8 @@
     "S06_retested": false
   },
   "citation_duty_fix": {
-    "status": "software_verified_database_and_real_route_not_run",
-    "source_sha256": "1fc2f9712bcc2c1dabc6991b30cdc6b0d21efa3b6eaf440e721a01a351487287",
+    "status": "incremental_postgresql_checks_passed_original_database_and_real_route_pending",
+    "source_sha256": "c8f98ed58eb998d1ebf28f85ce6db625a64064833d0e7fb2d9c32ffa6da1547f",
     "Prompt_version": 26,
     "definition_checksum": "0809c34c5bfd0f06c468b7b5348f745503293603d90c99fdf733cfb46fd66a5b",
     "previous_Prompt25_checksum_preserved": "0949e197fc7cae5f8c7a11abb03929b42875e489182d0c85752624e48fa89c17",
@@ -274,7 +274,20 @@
     "Goal_oracle_thresholds_changed": false,
     "models_or_limits_changed": false,
     "real_model_calls": 0,
-    "database_execution": false,
+    "database_execution": {
+      "kind": "original_1013_passes_plus_single_test_only_correction",
+      "unique_cases": 1014,
+      "empty_and_M2_upgrade_passed": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "fresh_full_source_run": false,
+      "first_full_failed": true,
+      "first_failure": "Role4 historical roundtrip omitted exact0103 predecessor",
+      "reference": "/Users/joiefu/Project/GridCrew/.tools/m3-prompt26-citation-db-20261107-1/test-only-correction-1/execution/result.json",
+      "source_equivalence_proof": "/Users/joiefu/Project/GridCrew/.tools/m3-prompt26-citation-db-20261107-1/test-only-correction-1/only-one-test-change-proved.json",
+      "owned_resources_cleaned": true,
+      "preexisting_resources_unchanged": true
+    },
     "real_route_pass_claimed": false,
     "preserved_initial_checks": {
       "independent_observer_wiring": "two incomplete rounds each 182 failed and 15 passed; after explicit observer/native-mode adoption, 197 passed and full regression1259 passed",

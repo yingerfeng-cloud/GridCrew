@@ -163,7 +163,14 @@ async def test_role4_upgrade_roundtrip_preserves_function_metadata_and_all_trigg
         exact_args = import_module("migrations.versions.0099_m3_exact_args_suite")
         role_scope = import_module("migrations.versions.0101_m3_role_scope_suite")
         delivery = import_module("migrations.versions.0102_m3_delivery_duty_suite")
+        citation = import_module("migrations.versions.0103_m3_citation_duty_suite")
+        assert citation.PREVIOUS is delivery
         integrity = import_module("migrations.versions.0095_m3_integrity_prompt_suite")
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(
+                citation.FUNCTION, citation.updated_body(), citation.original_body()
+            )
+        )
         await c.exec_driver_sql(
             HELPER.replacement_sql(
                 delivery.FUNCTION, delivery.updated_body(), delivery.original_body()
@@ -247,6 +254,11 @@ async def test_role4_upgrade_roundtrip_preserves_function_metadata_and_all_trigg
         await c.exec_driver_sql(
             HELPER.replacement_sql(
                 delivery.FUNCTION, delivery.original_body(), delivery.updated_body()
+            )
+        )
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(
+                citation.FUNCTION, citation.original_body(), citation.updated_body()
             )
         )
         assert (await c.execute(catalog)).all() == current_head_original
