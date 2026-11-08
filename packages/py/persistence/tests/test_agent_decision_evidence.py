@@ -19,10 +19,11 @@ from gridcrew_application.agent_decisions import AgentDecisionChecker
 from gridcrew_contracts.agent_evidence import (
     AgentDecisionEvidenceDocument,
 )
-from gridcrew_contracts.gateways import ModelCallReceipt
+from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.model_observations import ModelObservationDocument
 from gridcrew_contracts.model_sending import ModelInputEnvelopeDocument
+from gridcrew_domain.assembly import payload_checksum
 from gridcrew_model_gateway.transport_receipt import ModelCandidateDecoder
 from gridcrew_persistence.agent_decision_evidence import (
     KIND,
@@ -30,10 +31,111 @@ from gridcrew_persistence.agent_decision_evidence import (
     SqlAgentDecisionEvidence,
 )
 from gridcrew_persistence.model_budget_admission import SqlTaskModelBudgetAdmission
+from gridcrew_persistence.model_call_models import ModelCallStoredReceipt
+from gridcrew_persistence.model_observations import VerifiedModelObservation
 from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_agent_evidence_store import AgentEvidenceFixture
+
+
+async def test_consistent_observation_preserves_decision_bytes_with_one_transport_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = AgentEvidenceFixture(monkeypatch)
+    receipt_id = await f.capture_receipt()
+    reads: list[str] = []
+    original_get = f.blobs.get_bytes_bounded
+
+    def get(key: str, max_bytes: int) -> bytes:
+        if "/model-observations/" in key:
+            reads.append(key)
+        return original_get(key, max_bytes)
+
+    monkeypatch.setattr(f.blobs, "get_bytes_bounded", get)
+    combined = f.proof.read_consistent_observation
+
+    async def original_double_read(
+        session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
+    ) -> VerifiedModelObservation:
+        original = await f.proof.read_observation(session, request, receipt)
+        await combined(session, request, receipt)
+        return original
+
+    with monkeypatch.context() as previous:
+        previous.setattr(f.proof, "read_consistent_observation", original_double_read)
+        original = await f.producer.record(f.prepared.request, f.call.id, receipt_id)
+    assert len(reads) == 2
+    decision = f.evidence[original.evidence.evidence_id]
+    doc = AgentDecisionEvidenceDocument.model_validate(decision.verification_details)
+    body = f.blobs.data[doc.object_key]
+    evidence_count, writes = len(f.evidence), f.blobs.writes
+    reads.clear()
+
+    repeated = await f.producer.record(
+        f.prepared.request, f.call.id, receipt_id, expected=original.evidence
+    )
+    assert repeated == original and len(reads) == 1
+    assert f.blobs.data[doc.object_key] == body
+    assert len(f.evidence) == evidence_count and f.blobs.writes == writes
+
+
+@pytest.mark.parametrize("fault", ["missing", "too_many", "checksum", "conflicting_response"])
+async def test_combined_observation_still_requires_unambiguous_committed_receipts(
+    monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    f = AgentEvidenceFixture(monkeypatch)
+    await f.capture_receipt()
+    row = f.receipts[-1]
+    receipt = ModelCallReceipt.model_validate(row.body)
+    if fault == "missing":
+        f.receipts.clear()
+    else:
+        other = (
+            receipt.model_copy(update={"provider_request_id": "different-software-response"})
+            if fault == "conflicting_response"
+            else receipt
+        )
+        for _ in range(2 if fault == "too_many" else 1):
+            f.receipts.append(
+                ModelCallStoredReceipt(
+                    id=uuid4(),
+                    tenant_id=row.tenant_id,
+                    call_id=row.call_id,
+                    attempt_number=row.attempt_number,
+                    body=other.model_dump(mode="json"),
+                    checksum="f" * 64
+                    if fault == "checksum"
+                    else payload_checksum(other.model_dump(mode="json")),
+                    created_at=row.created_at,
+                )
+            )
+    count, writes = len(f.evidence), f.blobs.writes
+    with pytest.raises(InvalidMutation):
+        await f.proof.read_consistent_observation(
+            cast(AsyncSession, f), f.prepared.request, receipt
+        )
+    assert len(f.evidence) == count and f.blobs.writes == writes
+
+
+async def test_combined_observation_has_no_cross_read_transport_cache(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = AgentEvidenceFixture(monkeypatch)
+    await f.capture_receipt()
+    receipt = ModelCallReceipt.model_validate(f.receipts[-1].body)
+    observed = await f.proof.read_consistent_observation(
+        cast(AsyncSession, f), f.prepared.request, receipt
+    )
+    assert observed.body == f.body
+    evidence = f.evidence[receipt.evidence_ids[0]]
+    doc = ModelObservationDocument.model_validate(evidence.verification_details)
+    data = f.blobs.data[doc.object_key]
+    f.blobs.data[doc.object_key] = data[:-1] + bytes([data[-1] ^ 1])
+    with pytest.raises(InvalidMutation):
+        await f.proof.read_consistent_observation(
+            cast(AsyncSession, f), f.prepared.request, receipt
+        )
 
 
 async def test_borrowed_decision_reader_retains_native_proof_and_requires_original_reference(

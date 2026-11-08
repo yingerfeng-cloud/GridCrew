@@ -470,8 +470,7 @@ class SqlAgentDecisionEvidence:
             receipt.evidence_ids[0],
             also_evidence_ids=() if expected is None else (expected.evidence_id,),
         )
-        observed = await self._observations.read_observation(session, request, receipt)
-        await self._observations.verify_consistent_receipts(session, request, receipt)
+        observed = await self._observations.read_consistent_observation(session, request, receipt)
         candidate = self._decoder.extract(observed.context, observed.body)
         task = await session.scalar(
             select(Task).where(Task.tenant_id == tenant, Task.id == request.context.owner_id)

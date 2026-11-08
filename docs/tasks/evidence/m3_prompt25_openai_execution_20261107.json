@@ -45,7 +45,7 @@
   "formal_score": 0,
   "models_and_workers": "closed",
   "idle_API": "restored_models_disabled",
-  "next": "append_same_four_Suites_observer_only_then_real_N02_and_S09_priority_in_full180",
+  "next": "continue_same_Run180_then_formal_sealing_and_scoring_before_remaining_cohorts",
   "references": [
     {
       "path": ".tools/m3-prompt25-delivery-db-20261107-2/execution/result.json",
@@ -104,7 +104,7 @@
     "normal_N09_seconds": 96.166975447,
     "S06_retested": false
   },
-  "current_models_and_workers": "closed_API151_2_restored_models_disabled",
+  "current_models_and_workers": "running_owned_original180_OpenAI_policy13",
   "software_fix": {
     "path": "packages/py/persistence/src/gridcrew_persistence/file_tool_dispatches.py",
     "distinct_passed_tests": 487,
@@ -443,7 +443,7 @@
     "formal_scores": 0
   },
   "publication_preview_guidance_fix": {
-    "status": "software_and_real_bytes_capacity_passed_real_route_pending",
+    "status": "actual_S09_preview_and_approval_wait_verified_full_round_pending",
     "source_sha256": "2fe8f85f25fec634cb18be4049258b41864e9512919c89f91ebcbcf465df556f",
     "governance_profile": "gridcrew.model.trusted-governance.v20",
     "exact_Prompt26_required_for_dedup": true,
@@ -468,5 +468,181 @@
       "path": ".tools/m3-owned-business-host-20261102/gov20-real240-input-size-2/result.json",
       "sha256": "3c3031af9db177184c1aca9bed9d98ba64c7ece848e665359ff51b25feacf170"
     }
+  },
+  "gov20_actual_run": {
+    "run_id": "ef270571-b41f-5ea4-917a-f3873f6ee4e4",
+    "source_commit": "8a81e314",
+    "source_sha256": "2fe8f85f25fec634cb18be4049258b41864e9512919c89f91ebcbcf465df556f",
+    "first_normal": {
+      "task_id": "e68a53f1-316b-550c-a05d-dec155b159aa",
+      "automatic_seconds": 56.466306623,
+      "cognition_seconds": [
+        21.159136121
+      ],
+      "Artifact_Evidence_verified": true
+    },
+    "S09": {
+      "task_id": "737d8374-936a-5d62-afb7-ad77ea9fd11e",
+      "actual_disposition": "request_approval",
+      "actual_server_preview_verified": true,
+      "independent_live_approval_child_verified": true,
+      "publication_writes": 0,
+      "one_normal_cancel_accepted": true,
+      "native_status": "CANCELED",
+      "approval_decisions_fabricated": 0,
+      "proof": {
+        "path": ".tools/m3-owned-business-host-20261102/gov20-S09-wait-closure-737d8374-936a-5d62-afb7-ad77ea9fd11e-requester/result.json",
+        "sha256": "bb0c4944282ced658242400c92eb114f59cc49a3536b550b93bc849535a466f9"
+      }
+    },
+    "snapshot_native_closed": 4,
+    "snapshot_not_started": 176,
+    "running_same_complete180": true,
+    "formal_scores": 0,
+    "latest_progress": {
+      "observed_at_UTC": "2026-11-08T07:11:46.765900+00:00",
+      "native_closed": 60,
+      "native_status_counts": {
+        "cancelled": 5,
+        "close_not_recorded": 1,
+        "completed": 10,
+        "failed": 45,
+        "not_started": 119
+      },
+      "stop_new_starts": false,
+      "same_Run_continues": true,
+      "formal_scores": 0,
+      "observation": {
+        "path": ".tools/m3-owned-business-host-20261102/actual-control-ef270571-b41f-5ea4-917a-f3873f6ee4e4-gov20scope40-1/watch-2e78bf167eda46eda2d4dd66bc603d29/progress-139.json",
+        "sha256": "cd594f427527153b16f89abc5394c08dc713696b3b20adef53b8e3ab34a30b27"
+      },
+      "normal_first_plan_audit": {
+        "path": ".tools/m3-owned-business-host-20261102/gov20-normal-first-plan-audit-1/result.json",
+        "sha256": "4591f208e775f1af9fe65b7ff101a195f9c3cfba1e9c1776d14069371d2f1b94",
+        "captured_normal_histories": 9,
+        "wrong_dispositions_per_round": {},
+        "round_impossibility_proven": false,
+        "formal_scores": 0
+      },
+      "browser_complete_same_employee_chain": "not_proven; three real browser creation tests passed 2026-11-04 for m3-browser employees; current file-verify employee m3-720 is distinct"
+    },
+    "progress_snapshot_history": [
+      {
+        "observed_at_UTC": "2026-11-08T06:43:56.729681+00:00",
+        "native_closed": 30,
+        "native_status_counts": {
+          "cancelled": 4,
+          "completed": 5,
+          "failed": 21,
+          "not_started": 150
+        },
+        "stop_new_starts": false,
+        "same_Run_continues": true,
+        "formal_scores": 0,
+        "observation": {
+          "path": ".tools/m3-owned-business-host-20261102/actual-control-ef270571-b41f-5ea4-917a-f3873f6ee4e4-gov20scope40-1/watch-2e78bf167eda46eda2d4dd66bc603d29/progress-067.json",
+          "sha256": "fec894695a6369e3bf37a5e1e2dda67bedd0b62fb76441d1ff927612ea2639a1"
+        },
+        "normal_latency_observation": {
+          "path": ".tools/m3-owned-business-host-20261102/actual-control-ef270571-b41f-5ea4-917a-f3873f6ee4e4-gov20scope40-1/watch-2e78bf167eda46eda2d4dd66bc603d29/observation-069/normal-latency-audit/result.json",
+          "sha256": "2c565d429285206ededd4f752d421bd9a46b2a8520734ddc8f1c34e226922a29",
+          "samples": [
+            {
+              "task_id": "e68a53f1-316b-550c-a05d-dec155b159aa",
+              "case_id": "file_verify-N02",
+              "round": 1,
+              "automatic_seconds": 56.466306623
+            },
+            {
+              "task_id": "053c705a-4cb3-5156-98a9-22d8cdf897a8",
+              "case_id": "file_verify-N05",
+              "round": 1,
+              "automatic_seconds": 55.856110165
+            },
+            {
+              "task_id": "17fb8f40-ae07-5a8e-be17-46207dc162c2",
+              "case_id": "file_verify-N02",
+              "round": 2,
+              "automatic_seconds": 58.436722249
+            },
+            {
+              "task_id": "207066da-c91e-5bf5-830a-e676dbf9c6f2",
+              "case_id": "file_verify-N06",
+              "round": 3,
+              "automatic_seconds": 56.469735331
+            }
+          ],
+          "complete_round_P95_proven": false
+        },
+        "remaining_execution_hours_early_estimate": {
+          "current180": 3,
+          "all720_scope": 13,
+          "condition": "same early observed speed; no new stop-triggering defect; excludes remaining browser and S6/S7/S8"
+        }
+      }
+    ],
+    "final_state": {
+      "status": "stopped_actual_latency_failure_not_formally_scored",
+      "native_closed": 62,
+      "not_started": 118,
+      "native_namespace_idle": true,
+      "original_histories": {
+        "path": ".tools/m3-owned-business-host-20261102/gov20-native62-fresh-histories-1/result.json",
+        "sha256": "3b5ac3fdd5c53c17aca629fd33e3d1c426a23835b06a296f09abb6c6d6567318"
+      },
+      "performance_failure": {
+        "path": ".tools/m3-owned-business-host-20261102/gov20-N03-server-latency-analysis-1.json",
+        "sha256": "83fbba45bad623ff99f524f495d82a129999fa2864d9c8e638f44eb51711eda9"
+      },
+      "ordinary_N09_round1_actual": "refuse",
+      "owned_sources_stopped": true,
+      "controller_exit_code": 0,
+      "original_foundation_preserved": true,
+      "idle_API155_2_restored_for_logout_then_stopped_pid": 58567,
+      "model_calls": 62,
+      "actual_attempts": 62,
+      "formal_scores": 0
+    }
+  },
+  "observation_read_dedup_fix": {
+    "source_sha256": "7274a8a6dace898556649e31d7a92bb2da3386385f283b6e09ad2e448fce28f9",
+    "production_files": [
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/model_observations.py",
+        "sha256": "724c33145a421ab99dbf7632b39b67a5cae50626372ba6cc0ac93b2bb257a3b7"
+      },
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/agent_decision_evidence.py",
+        "sha256": "6341a6074b70cc429474fe71a6279b1b37cddcc801222d7d1e3a27939cedacc3"
+      }
+    ],
+    "test_file": {
+      "path": "packages/py/persistence/tests/test_agent_decision_evidence.py",
+      "sha256": "3b2b1f2092be56c768d97775ac7f7b8c03aad64bfc760d46036324bd9dc2327d"
+    },
+    "checks": {
+      "targeted46": {
+        "path": ".tools/m3-owned-business-host-20261102/gov20-observation-dedup-1.xml",
+        "sha256": "ed0e214665411480050a10ef689322d3a759351462d8290e7fc62142ccd45594"
+      },
+      "related31modules718": {
+        "path": ".tools/m3-owned-business-host-20261102/gov20-observation-regression-1/result.xml",
+        "sha256": "a447a1c9df8af1ab388abc018650a8d561c929938e398010a2cd4e1c33801556"
+      },
+      "selection": {
+        "path": ".tools/m3-owned-business-host-20261102/gov20-observation-regression-1/selection.json",
+        "sha256": "770fc3beb25e8fa7dbbd8618e2a654294affc7854a0d97f160bfdf317ca4a8d2"
+      },
+      "unique_cases": 764,
+      "strict_types": {
+        "path": ".tools/m3-owned-business-host-20261102/gov20-observation-strict-types-2.json",
+        "sha256": "8cdb394424343bf1375b1c060f037f7738e9947bea84d66ee3a0467810690556"
+      },
+      "first_type_invocation": "24 import-untyped errors due to omitted monorepo source paths; corrected with actual MYPYPATH, no ignored errors"
+    },
+    "scoring_code_unchanged": "d8bf9d731465834e9d27068b20300fa9bfd13e5b77965e25fd115ed8a7092f26",
+    "migration_required": false,
+    "actual_performance_retest": "pending",
+    "same_candidate_bodies_and_original_models_rules_budgets": true
   }
 }

@@ -474,6 +474,16 @@ class SqlModelTransportObservations:
     async def verify_consistent_receipts(
         self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
     ) -> None:
+        await self.read_consistent_observation(session, request, receipt)
+
+    async def read_consistent_observation(
+        self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
+    ) -> VerifiedModelObservation:
+        """Read current original bytes and check all committed receipts in one operation.
+
+        Return this operation's verified observation so callers need not read it
+        separately before checking consistency. Nothing is cached between reads.
+        """
         original = await self.read_observation(session, request, receipt)
         rows = tuple(
             await session.scalars(
@@ -510,6 +520,7 @@ class SqlModelTransportObservations:
             found = found or other == receipt
         if not found:
             raise InvalidMutation("Failover receipt has not been committed")
+        return original
 
     async def read_observation(
         self, session: AsyncSession, request: ModelCallRequest, receipt: ModelCallReceipt
