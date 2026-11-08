@@ -525,7 +525,11 @@ def encode_native_output(
         raise ValueError("native_output_mode_invalid")
     clean = cast(dict[str, Any], system)
     governance = clean.get("governance")
-    catalog_constraints = isinstance(governance, dict) and governance.get("profile") in {
+    profile = governance.get("profile") if isinstance(governance, dict) else None
+    pin_semantics = profile == "gridcrew.model.trusted-governance.v21"
+    # V21 preserves V20's guidance/projections and adds one exact metadata pin.
+    schema_profile = "gridcrew.model.trusted-governance.v20" if pin_semantics else profile
+    catalog_constraints = isinstance(governance, dict) and schema_profile in {
         "gridcrew.model.trusted-governance.v7",
         "gridcrew.model.trusted-governance.v8",
         "gridcrew.model.trusted-governance.v9",
@@ -541,7 +545,7 @@ def encode_native_output(
         "gridcrew.model.trusted-governance.v19",
         "gridcrew.model.trusted-governance.v20",
     }
-    compact_metadata = isinstance(governance, dict) and governance.get("profile") in {
+    compact_metadata = isinstance(governance, dict) and schema_profile in {
         "gridcrew.model.trusted-governance.v9",
         "gridcrew.model.trusted-governance.v10",
         "gridcrew.model.trusted-governance.v11",
@@ -558,7 +562,7 @@ def encode_native_output(
     ark_strict = (
         target.target_key == "ark.cn.lite.260915"
         and isinstance(governance, dict)
-        and governance.get("profile")
+        and schema_profile
         in {
             "gridcrew.model.trusted-governance.v10",
             "gridcrew.model.trusted-governance.v11",
@@ -576,7 +580,7 @@ def encode_native_output(
     bailian_strict = (
         target.target_key == "bailian.cn.qwen38flash.v1"
         and isinstance(governance, dict)
-        and governance.get("profile")
+        and schema_profile
         in {
             "gridcrew.model.trusted-governance.v13",
             "gridcrew.model.trusted-governance.v14",
@@ -595,8 +599,10 @@ def encode_native_output(
 
         try:
             project_context(clean)
-            schema = constrain_catalog(native["json_schema"]["schema"], clean)
-            if isinstance(governance, dict) and governance.get("profile") in {
+            schema = constrain_catalog(
+                native["json_schema"]["schema"], clean, pin_semantics=pin_semantics
+            )
+            if isinstance(governance, dict) and schema_profile in {
                 "gridcrew.model.trusted-governance.v15",
                 "gridcrew.model.trusted-governance.v16",
                 "gridcrew.model.trusted-governance.v17",
@@ -608,7 +614,7 @@ def encode_native_output(
                     schema,
                     request,
                     messages,
-                    constrain_citations=governance["profile"]
+                    constrain_citations=schema_profile
                     in {
                         "gridcrew.model.trusted-governance.v16",
                         "gridcrew.model.trusted-governance.v17",
@@ -616,7 +622,7 @@ def encode_native_output(
                         "gridcrew.model.trusted-governance.v19",
                         "gridcrew.model.trusted-governance.v20",
                     },
-                    metadata_aware=governance["profile"]
+                    metadata_aware=schema_profile
                     in {
                         "gridcrew.model.trusted-governance.v18",
                         "gridcrew.model.trusted-governance.v19",
@@ -635,6 +641,10 @@ def encode_native_output(
     ):
         projected = project_context(clean)
         if catalog_constraints:
+            if pin_semantics:
+                # The exact original checksum is already present in the strict
+                # output schema. Do not send a second, independently copied value.
+                del projected["semantic_catalog_checksum"]
             # These exact constants are already present in the strict response
             # schema. Keep the role text, capabilities and every business value.
             del projected["position_reference"]

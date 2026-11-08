@@ -13,6 +13,7 @@ from typing import Any, cast
 from gridcrew_contracts.assembly import AssetVersionContract
 from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.json_values import decode_json
+from gridcrew_domain.assembly import payload_checksum
 
 
 def _definition(schema: dict[str, Any], reference: dict[str, Any]) -> dict[str, Any]:
@@ -63,7 +64,9 @@ def _input_fields(node: Any, system: dict[str, Any], depth: int = 0) -> tuple[st
     return tuple(properties)
 
 
-def constrain_catalog(schema: dict[str, Any], system: dict[str, Any]) -> dict[str, Any]:
+def constrain_catalog(
+    schema: dict[str, Any], system: dict[str, Any], *, pin_semantics: bool = False
+) -> dict[str, Any]:
     """Keep every original field; narrow references and missing-input choices only."""
     value = copy.deepcopy(schema)
     defaults = system.get("reference_defaults", {})
@@ -98,6 +101,17 @@ def constrain_catalog(schema: dict[str, Any], system: dict[str, Any]) -> dict[st
         if type(number) is not int or number < 1:
             raise ValueError("native_catalog_identity_generation_invalid")
         identity_schema["properties"][field] = {"type": "integer", "enum": [number]}
+    if pin_semantics:
+        catalog, checksum = system.get("semantic_catalog"), system.get("semantic_catalog_checksum")
+        if (
+            not isinstance(catalog, dict)
+            or catalog.get("profile") != "gridcrew.platform.acceptance-semantics.v1"
+            or not isinstance(checksum, str)
+            or checksum != payload_checksum(catalog)
+        ):
+            raise ValueError("native_catalog_semantics_checksum_invalid")
+        semantics = _definition(value, value["properties"]["semantics"])
+        semantics["properties"]["catalog_checksum"] = {"type": "string", "enum": [checksum]}
     missing = _definition(value, value["properties"]["missing_inputs"]["items"])
     fields: set[str] = set()
     for capability in capabilities:

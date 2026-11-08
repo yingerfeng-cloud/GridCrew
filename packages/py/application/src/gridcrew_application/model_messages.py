@@ -95,6 +95,7 @@ TRUSTED_GOVERNANCE_PROFILE_V17 = "gridcrew.model.trusted-governance.v17"
 TRUSTED_GOVERNANCE_PROFILE_V18 = "gridcrew.model.trusted-governance.v18"
 TRUSTED_GOVERNANCE_PROFILE_V19 = "gridcrew.model.trusted-governance.v19"
 TRUSTED_GOVERNANCE_PROFILE_V20 = "gridcrew.model.trusted-governance.v20"
+TRUSTED_GOVERNANCE_PROFILE_V21 = "gridcrew.model.trusted-governance.v21"
 COMPACT_GOVERNANCE_GUIDANCE_V19 = (
     "Schema/IAM/integrity/autonomy/budget bind; no handoff around duties."
     " Handoff only in-role outages, incl caller-unavailable/fallback-forbidden. Claims"
@@ -195,6 +196,7 @@ type TrustedGovernanceProfile = Literal[
     "gridcrew.model.trusted-governance.v18",
     "gridcrew.model.trusted-governance.v19",
     "gridcrew.model.trusted-governance.v20",
+    "gridcrew.model.trusted-governance.v21",
 ]
 
 
@@ -248,7 +250,11 @@ def trusted_governance_context(
         or not isinstance(snapshot.definition, AutonomyPolicyDefinition)
     ):
         raise InvalidMutation("Model governance differs from the exact autonomy policy pin")
-    if profile in {TRUSTED_GOVERNANCE_PROFILE_V19, TRUSTED_GOVERNANCE_PROFILE_V20}:
+    if profile in {
+        TRUSTED_GOVERNANCE_PROFILE_V19,
+        TRUSTED_GOVERNANCE_PROFILE_V20,
+        TRUSTED_GOVERNANCE_PROFILE_V21,
+    }:
         previous = trusted_governance_context(
             release, policy, profile="gridcrew.model.trusted-governance.v18"
         )
@@ -259,7 +265,7 @@ def trusted_governance_context(
             # Other prompts retain all V18 guidance, including historical callers.
             "instructions": (
                 COMPACT_GOVERNANCE_GUIDANCE_V20
-                if profile == TRUSTED_GOVERNANCE_PROFILE_V20
+                if profile in {TRUSTED_GOVERNANCE_PROFILE_V20, TRUSTED_GOVERNANCE_PROFILE_V21}
                 else COMPACT_GOVERNANCE_GUIDANCE_V19
             )
             if prompt_definition == acceptance_prompt_definition(version=26)
@@ -872,6 +878,7 @@ class ModelMessageComposer:
             "gridcrew.model.trusted-governance.v18",
             "gridcrew.model.trusted-governance.v19",
             "gridcrew.model.trusted-governance.v20",
+            "gridcrew.model.trusted-governance.v21",
         }:
             raise ValueError("Model governance profile is not compiled into this deployment")
         self._compact_schema_annotations = compact_schema_annotations

@@ -1,5 +1,15 @@
 # M3 真实 History 严格回放执行记录
 
+## 2026-11-08 当前源码接续：29份严格Replay通过
+
+当前提交f376d842／来源e88ee96b…使用锁定Temporal SDK 1.30.0离线严格回放29份原始History，29通过、0失败：原27份经原SHA复核的受控归档，加上本轮Run `c8193b63-9f8a-5df5-bc27-78e277cb67df`已完成N02、N03的两份完整History。当前两份原件来自本轮独立原生延迟核对，输入租户、Task、Workflow／Run、事件数及completed终态再次复核；旧27份没有重新声称在线读取成功。
+
+回放仍只使用生产DigitalEmployeeTaskWorkflow、HumanApprovalWorkflow和DATA_CONVERTER，显式原namespace及raise_on_replay_failure=True，不注册Activities，不轮询业务队列，不发送模型／工具请求、业务控制或改动原运行任务。全部结果明确标为S6局部历史兼容证据，不是S6整体或M3验收通过。原正在执行的180项批次保持同一源码及HEAD继续。
+
+本轮[脱敏证据索引](evidence/m3_schema_current_strict_replay_20261108.json)保存manifest／结果路径与SHA，原件仍在`.tools/m3-owned-business-host-20261102/s6-schema-current-replay-20261108-1/`。首次命令退出0；严格失败会报错，不过滤。命令日志保留3条SDK沙箱Pydantic Core动态导入警告，严格失败仍为0，未屏蔽警告。原M2 21项兼容测试仍只对应下方原日期结果，未写成本轮重跑。当前完整720、同员工浏览器链、真实恢复／权限／切备／审批写入及S7仍待完成，S8另行授权。
+
+以下为2026-11-05原执行记录，保留其当时来源、模型上限授权状态及遗留项，不覆盖后续批准与当前状态。
+
 日期：2026-11-05。状态：**兼容性局部实证完成；M3 仍在 S5，未签署 S6 或整体验收通过。** 本次没有运行新模型请求或新业务 Task。
 
 ## 结果和范围

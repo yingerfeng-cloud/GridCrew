@@ -1,0 +1,44 @@
+{
+  "status": "29_strict_replays_passed_partial_S6_not_M3_acceptance",
+  "target_source_commit": "f376d842",
+  "target_source_sha256": "e88ee96b89591f34ce5355b86332cc74b7e8a943c21bf6a976b9d119f1c2f05f",
+  "SDK_version": "1.30.0",
+  "histories": 29,
+  "previous_preserved_histories": 27,
+  "current_source_terminal_histories": 2,
+  "workflow_types": {
+    "DigitalEmployeeTaskWorkflow": 26,
+    "HumanApprovalWorkflow": 3
+  },
+  "native_statuses": {
+    "COMPLETED": 6,
+    "FAILED": 17,
+    "CANCELED": 6
+  },
+  "passed": 29,
+  "failed": 0,
+  "models": 0,
+  "activities_registered": 0,
+  "business_workers_started": 0,
+  "workflow_controls": 0,
+  "online_recapture_performed": false,
+  "strict_replay_failure_raises": true,
+  "raw_histories_committed": false,
+  "manifest": {
+    "path": ".tools/m3-owned-business-host-20261102/s6-schema-current-replay-20261108-1/manifest.json",
+    "sha256": "393c5ea9a901f1d5abeaa1bfc7b7197c24ae4a4428126b376fb58e0d6a2cf58d"
+  },
+  "result": {
+    "path": ".tools/m3-owned-business-host-20261102/s6-schema-current-replay-20261108-1/strict-replay-1/result.json",
+    "sha256": "2f99eb789313eed34c08f9ed84acafd012e361d29f9296e719eb684954a1359c"
+  },
+  "S6_complete": false,
+  "full_M3_acceptance": false,
+  "remaining": [
+    "full720",
+    "same_employee_browser_chain",
+    "remaining_real_recovery_safety_failover_approval_write_and_disaster_recovery",
+    "S7_new_clone_empty_volumes_unified_verification",
+    "separately_authorized_independent_S8"
+  ]
+}
