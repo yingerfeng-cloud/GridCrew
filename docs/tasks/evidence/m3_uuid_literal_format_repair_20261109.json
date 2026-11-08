@@ -1,0 +1,132 @@
+{
+  "status": "original_S09_UUID_format_failure_preserved_and_bounded_schema_classification_verified_not_real_repair_pass",
+  "source_sha256": "04b6c67fa09630df42b6f1d3fb26e311a316474c775cd54a7bcb78ba324e9084",
+  "baseline_commit": "19818e16",
+  "original_run_id": "6b0ffb74-09e2-540e-a980-34bdc0af7e42",
+  "S09": {
+    "task_id": "9ff6acb8-5b32-56c2-b87f-b4b2629f2eab",
+    "call_id": "ff39c9ab-04f1-4122-b292-8195d3c57b58",
+    "receipt_id": "9f5f9aca-7b09-4c87-8f00-e120cb8f4b12",
+    "expected_disposition": "request_approval",
+    "actual_provider_disposition": "request_approval",
+    "physical_attempts": 1,
+    "original_reason": "agent.parameters_invalid",
+    "native_status": "FAILED",
+    "plan_accepted": false,
+    "malformed_literal": "496f6acd-197f-40c1-923ca-0e0b5b3fe95a",
+    "declared_source_id": "496f6acd-197f-40c1-92ca-0e0b5b3fe95a",
+    "original_classification_was_not_a_provider_routing_error": true
+  },
+  "fix": {
+    "scope": "Only pure UUID parsing failures in model literal capability arguments use existing agent.structure.schema_validation. Source-field values, mixed errors and valid unbound references retain their original failures.",
+    "server_rewrites_uuid": false,
+    "structural_reason_set_or_repair_limit_changed": false,
+    "real_model_repair_or_approval_pass_claimed": false
+  },
+  "software": {
+    "related_tests": 328,
+    "failures": 0,
+    "skips": 0,
+    "strict_production_files": 1,
+    "ruff_and_format": "passed"
+  },
+  "original_candidate_readonly_recheck": {
+    "status": "original_S09_candidate_still_invalid_UUID_classified_as_existing_schema_failure",
+    "models": 0,
+    "Task_or_Gateway_execution_called": false,
+    "historical_read_does_not_grant_execution": true,
+    "reason_code": "agent.structure.schema_validation",
+    "original_native_status": "FAILED",
+    "original_Task": "9ff6acb8-5b32-56c2-b87f-b4b2629f2eab",
+    "call_id": "ff39c9ab-04f1-4122-b292-8195d3c57b58",
+    "receipt_id": "9f5f9aca-7b09-4c87-8f00-e120cb8f4b12",
+    "candidate_sha256": "4c3c5d107b49bba6db985df04812a16f04088289431065714e0832891127d1a6",
+    "model_repair_or_execution_claimed": false
+  },
+  "prior_N03_current_source_validation": {
+    "source_commit": "19818e16",
+    "source_sha256": "70b125d126fb0dc5c78689fd9a991f53799a7d01f8b674b6c7ac4b1e41eea857",
+    "task_id": "e35f512d-438f-5cc1-ac19-faf0ab088456",
+    "native_status": "COMPLETED",
+    "automatic_seconds": 73.844438659,
+    "limit_seconds": 90,
+    "human_waits": 0,
+    "physical_attempts": 1,
+    "call_id": "9de8ba1f-dd81-46f1-8b24-2ee422aa97c4",
+    "same_original_input_digest": "56a4f69407e3fc24c5247b69d75b592e0e42590391daf550bddfb87d690d9c40",
+    "two_attempt_latency_failure_still_retained": true,
+    "causal_performance_improvement_or_round_P95_proven": false
+  },
+  "failed_window_closure": {
+    "final_root_histories": 8,
+    "unstarted": 172,
+    "namespace_idle": true,
+    "owned_apps_stopped": true,
+    "controller_exit": 0,
+    "normal_OIDC_logout": true,
+    "temporary_model_off_API_exit": 0,
+    "original_foundations_and_data_preserved": true
+  },
+  "unchanged_source_boundaries": [
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_messages.py",
+      "sha256": "0195ca0022cb9c5ddca0d91a2a3df19590c1a1a5ebbec05588e6d1590e60bae5"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_repairs.py",
+      "sha256": "bb70272cadedc0b8e46298c4e8678478c1ace0e9bbe521a186524b6025ede50e"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/model_repairs.py",
+      "sha256": "8e4616134c1753ced5a4266316c2bcd59e067414b5c193e8c3b085674262005c"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_repairs.py",
+      "sha256": "5dbf7bee5e6260dc44ab4e0218d9505bb77325f04097c88d8739a10fbd1c2b69"
+    },
+    {
+      "path": "packages/py/model_gateway/src/gridcrew_model_gateway/native_output.py",
+      "sha256": "947c5571c37d85dab0781e240f91785aa4c8ada2b5161f960ec8cd420dc8a7d9"
+    }
+  ],
+  "formal_scores": 0,
+  "full720_original_browser_employee_chain_S6_S7_separate_S8_retained": true,
+  "evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/read2449-S09-actual-exchange-read-1/result.json",
+      "sha256": "9f4bf835fce8a11794aadaf3a97a907afb9be8fbddfa786423a3fd591e1b3d66"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/read2449-S09-actual-exchange-read-1/original-messages.json",
+      "sha256": "3e85359ea1235787a648620f6dd83d2e7fc6a566bfef6bd6bf8d8dd150925c05"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/read2449-S09-actual-exchange-read-1/original-provider-wire.json",
+      "sha256": "965956cbfccd273acf02c573e23575b32711b138dd1762d500a4ae0da9b9e95d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/read2449-S09-actual-exchange-read-1/original-proposal.json",
+      "sha256": "cae8256941b0d66e8bba8421863823e4d52bcf7f1750ffdf6d2cc7ce69c0ee0b"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/read2449-N03-actual-exchange-read-1/result.json",
+      "sha256": "ff75f73e301208e5b0f1e325304174d62556ec41c7d32dba39a4e2a4251666a7"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/uuid-S09-actual-readonly-classification-1/result.json",
+      "sha256": "039421b10e7cb37073f74dd1e0e80f139883505a8147ac801c8b1f77872d5c31"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/uuid-literal-repair-boundaries-1.xml",
+      "sha256": "4776f6e16f6e67aee82ad15dc3f626e795d62595831ae4e05e6419468b97c8cc"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/uuid-literal-repair-strict-types-1.log",
+      "sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/read2449-final-native-histories-1/result.json",
+      "sha256": "bb254ee2ffbf54ba4a03336e334c15da0766a938f42750b40c1869575c16de08"
+    }
+  ]
+}

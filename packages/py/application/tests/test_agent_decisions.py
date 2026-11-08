@@ -1,6 +1,7 @@
 """Decision proposals with explicit authority/source doubles, never actual Agent execution."""
 
 import copy
+import hashlib
 import json
 from dataclasses import replace
 from types import SimpleNamespace
@@ -380,6 +381,41 @@ async def test_source_field_is_authorized_and_checked_against_target_type() -> N
     assert isinstance(value, FileInspectionInput) and value.expected_size_bytes == 1
     step["input_references"][0]["value"]["path"] = ["goal"]
     with pytest.raises(AgentDecisionError, match="parameters_invalid"):
+        await f.check()
+
+
+async def test_source_uuid_syntax_does_not_gain_model_literal_repair() -> None:
+    f = DecisionFixture()
+    step = f.decision["plan"][0]
+    arguments = json.loads(step["arguments_json"])
+    bad = arguments.pop("artifact")
+    bad["artifact_id"] = "496f6acd-197f-40c1-923ca-0e0b5b3fe95a"
+    raw = json.dumps({"malformed_reference": bad}).encode()
+    checksum = hashlib.sha256(raw).hexdigest()
+    f.m.sources = (
+        replace(f.m.sources[0], content=raw, size_bytes=len(raw), checksum=checksum),
+        *f.m.sources[1:],
+    )
+    f.m.references = (
+        f.m.references[0].model_copy(update={"checksum": checksum}),
+        *f.m.references[1:],
+    )
+    f.rebind()
+    f.decision["identity"] = decision_identity(f.m.request).model_dump(mode="json")
+    step.update(
+        arguments_json=json.dumps(arguments),
+        input_references=[
+            {
+                "parameter": "artifact",
+                "value": {
+                    "kind": "source_field",
+                    "source": f.m.references[0].model_dump(mode="json"),
+                    "path": ["malformed_reference"],
+                },
+            }
+        ],
+    )
+    with pytest.raises(AgentDecisionError, match=r"agent\.parameters_invalid"):
         await f.check()
 
 

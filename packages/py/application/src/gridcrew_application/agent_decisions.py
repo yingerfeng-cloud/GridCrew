@@ -640,9 +640,24 @@ class AgentDecisionChecker:
             referenced_payloads: set[PayloadReference] = set()
             try:
                 for name, argument_value in arguments.items():
-                    typed_value = TypeAdapter(fields[name].rebuild_annotation()).validate_json(
-                        _encode(argument_value), strict=True
-                    )
+                    try:
+                        typed_value = TypeAdapter(fields[name].rebuild_annotation()).validate_json(
+                            _encode(argument_value), strict=True
+                        )
+                    except ValidationError as error:
+                        # UUID syntax in a model literal is a Schema-format
+                        # failure. Never repair a value read from a source, and
+                        # never turn a valid but unauthorized reference into a
+                        # format failure. The model must supply the corrected
+                        # literal through the existing one-repair boundary.
+                        errors = error.errors()
+                        if (
+                            name not in {ref.parameter for ref in step.input_references}
+                            and errors
+                            and all(item["type"] == "uuid_parsing" for item in errors)
+                        ):
+                            raise AgentDecisionError("agent.structure.schema_validation") from None
+                        raise
                     referenced_payloads |= _payload_references(typed_value)
                 if not deferred and not missing[key]:
                     contract.input_type.model_validate_json(_encode(arguments), strict=True)
