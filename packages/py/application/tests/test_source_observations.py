@@ -167,7 +167,7 @@ def test_requirements_reject_substituted_source_or_original_bytes(fault: str) ->
         required_source_observations(approved, f.m.request)
 
 
-@pytest.mark.parametrize("version", [15, 16, 17])
+@pytest.mark.parametrize("version", [15, 16, 17, 26])
 async def test_complete_copyable_fact_input_is_accepted_but_file_metadata_plan_is_not(
     version: int,
 ) -> None:
@@ -186,7 +186,7 @@ async def test_complete_copyable_fact_input_is_accepted_but_file_metadata_plan_i
     assert "agent.request_observations_uncovered" not in STRUCTURAL_REASONS
 
 
-@pytest.mark.parametrize("version", [15, 16, 17])
+@pytest.mark.parametrize("version", [15, 16, 17, 26])
 async def test_new_profile_cannot_silently_drop_the_required_authority(version: int) -> None:
     f, _ = prepared(facts=True, version=version)
     assert observation_release(f.m.release)
