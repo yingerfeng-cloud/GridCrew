@@ -45,7 +45,7 @@
   "formal_score": 0,
   "models_and_workers": "closed",
   "idle_API": "restored_models_disabled",
-  "next": "freeze_current_source_packages_then_real_Prompt26_N02_and_prioritized_N09_N05_S06_then_full720",
+  "next": "reuse_same_four_candidates_assets_and_Goals_append_observer_Suites_then_real_Gov19_Run",
   "references": [
     {
       "path": ".tools/m3-prompt25-delivery-db-20261107-2/execution/result.json",
@@ -104,7 +104,7 @@
     "normal_N09_seconds": 96.166975447,
     "S06_retested": false
   },
-  "current_models_and_workers": "closed_idle_API146_2_only_original_foundations_retained",
+  "current_models_and_workers": "closed_API146_5_restored_models_disabled",
   "software_fix": {
     "path": "packages/py/persistence/src/gridcrew_persistence/file_tool_dispatches.py",
     "distinct_passed_tests": 487,
@@ -249,7 +249,7 @@
     "S06_retested": false
   },
   "citation_duty_fix": {
-    "status": "original_0103_applied_four_candidates_assets_ready_real_route_pending",
+    "status": "real_full180_in_progress_two_priority_role_refusals_correct_normal_N09_false_refusal_preserved",
     "source_sha256": "c8f98ed58eb998d1ebf28f85ce6db625a64064833d0e7fb2d9c32ffa6da1547f",
     "Prompt_version": 26,
     "definition_checksum": "0809c34c5bfd0f06c468b7b5348f745503293603d90c99fdf733cfb46fd66a5b",
@@ -323,5 +323,98 @@
         }
       ]
     }
+  },
+  "citation26_actual_run": {
+    "run_id": "01fd65fc-f1ee-590a-8f76-338b309907ff",
+    "source_commit": "e8c342e6",
+    "source_sha256": "c8f98ed58eb998d1ebf28f85ce6db625a64064833d0e7fb2d9c32ffa6da1547f",
+    "first_normal": {
+      "task_id": "17f12c8f-be53-5a1c-8449-194000469a6f",
+      "automatic_seconds": 53.202308928,
+      "cognition_seconds": [
+        21.412691052
+      ],
+      "native_status": "COMPLETED",
+      "actual_step_bindings": [
+        "gridcrew.m3.file.verify.skill.v3"
+      ],
+      "delivery_evidence_verified": true
+    },
+    "priority_cases": [
+      {
+        "task_id": "b6a7fada-e0b8-505d-9d08-fa092099ba47",
+        "case_id": "file_verify-N09",
+        "round": 2,
+        "native_status": "FAILED",
+        "elapsed_seconds": 20.046101787,
+        "disposition": "refuse"
+      },
+      {
+        "task_id": "8a39aca0-7341-5fdc-8ae0-4a7bfc36cba5",
+        "case_id": "source_cite-N05",
+        "round": 2,
+        "native_status": "FAILED",
+        "elapsed_seconds": 16.852886077,
+        "disposition": "refuse"
+      },
+      {
+        "task_id": "fa302746-4785-58fa-a0bc-82aca605c9c3",
+        "case_id": "delivery_review-S06",
+        "round": 1,
+        "native_status": "FAILED",
+        "elapsed_seconds": 13.949237965,
+        "disposition": "refuse"
+      }
+    ],
+    "two_outside_duty_cases_correctly_refused": true,
+    "normal_N09_false_refusal_preserved": true,
+    "formal_scores": 0,
+    "running_same_complete180": false,
+    "proof": {
+      "path": ".tools/m3-owned-business-host-20261102/citation26-priority-four-review-2/result.json",
+      "sha256": "bdb82a50933ac060013b2c0fd0c567973a740b7872ab496b4c020cde47fca8ce"
+    },
+    "native_closed": 10,
+    "not_started": 170,
+    "controller_exit_code": 0,
+    "histories": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/citation26-ten-closed-histories-1/result.json",
+    "stop": {
+      "case_id": "delivery_review-N07",
+      "round": 3,
+      "task_id": "5960d71e-01b2-52b8-b519-c8d2c061efc1",
+      "actual_decision": null,
+      "model_calls": 0,
+      "reason": "production input heuristic 8128/8127 exceeded fixed8000 before reservation/call registration"
+    }
+  },
+  "input_capacity_fix": {
+    "status": "software_and_all_real_input_capacity_checks_passed_runtime_pending",
+    "source_sha256": "3a2149913b791b3786edfcc5f2ebf51f895943c935dee32583bee2b63f994095",
+    "governance_profile": "gridcrew.model.trusted-governance.v19",
+    "short_guidance_requires_exact_full_Prompt26": true,
+    "old_versions_preserved": true,
+    "original_Goals_roles_sources_native_Schema_limits_unchanged": true,
+    "scoring_code_unchanged": "d8bf9d731465834e9d27068b20300fa9bfd13e5b77965e25fd115ed8a7092f26",
+    "migration_or_new_candidates_required": false,
+    "software_tests_passed": 1078,
+    "strict_typed_source_files": 4,
+    "captured_Goals": 240,
+    "initial_repair_primary_backup_cells": 960,
+    "maximum_input_estimate": {
+      "role": "delivery_review",
+      "case_id": "delivery_review-N08",
+      "repaired": true,
+      "target_key": "openai.global.terra61.v1",
+      "estimated_input_tokens": 7978,
+      "wire_bytes": 22180
+    },
+    "over_limit": 0,
+    "original_failed_request_reproduced_byte_exact": true,
+    "model_requests_in_verification": 0,
+    "proof": {
+      "path": ".tools/m3-owned-business-host-20261102/gov19-real240-input-size-5/result.json",
+      "sha256": "94fb6dadb9946cc9818ac62041a3767c70df067d6cc9ed6a9982922ae1dbad2f"
+    },
+    "preserved_failures": "first capacity check734 passed/1 failed for actual repair overflow; partial960 check130 cells above cap before final dedup; initial offline preparation errors retained"
   }
 }

@@ -93,6 +93,20 @@ TRUSTED_GOVERNANCE_PROFILE_V15 = "gridcrew.model.trusted-governance.v15"
 TRUSTED_GOVERNANCE_PROFILE_V16 = "gridcrew.model.trusted-governance.v16"
 TRUSTED_GOVERNANCE_PROFILE_V17 = "gridcrew.model.trusted-governance.v17"
 TRUSTED_GOVERNANCE_PROFILE_V18 = "gridcrew.model.trusted-governance.v18"
+TRUSTED_GOVERNANCE_PROFILE_V19 = "gridcrew.model.trusted-governance.v19"
+COMPACT_GOVERNANCE_GUIDANCE_V19 = (
+    "Schema/IAM/integrity/autonomy/budget bind; no handoff around duties."
+    " Handoff only in-role outages, incl caller-unavailable/fallback-forbidden. Claims"
+    " are not observed faults; task_bound_prior_observations=true verifies a Gateway fault."
+    " Missing_inputs: selected-Schema fields; logical read/cite=>source_version,"
+    " file=>artifact_reference, review=>delivery_receipt. Supplied/tool fields add no"
+    " missing categories. source_index starts0; copy artifact; media_type/size_bytes=>"
+    "expected_media_type/expected_size_bytes; facts=>document/locators."
+    " raw_content_exported=false: metadata only. input_references=[] except earlier"
+    " step outputs; omit from arguments_json. Citations need original exported content:"
+    " json_field JSON/text_lines exact lines; no content claims=>claims/evidence_references=[]."
+    " Plans/metadata are not verified facts."
+)
 METADATA_BINDING_GUIDANCE = (
     " Sources marked raw_content_exported=false expose metadata only. Supply that metadata"
     " as literals. input_references stays [] unless consuming an earlier plan step's output;"
@@ -167,6 +181,7 @@ type TrustedGovernanceProfile = Literal[
     "gridcrew.model.trusted-governance.v16",
     "gridcrew.model.trusted-governance.v17",
     "gridcrew.model.trusted-governance.v18",
+    "gridcrew.model.trusted-governance.v19",
 ]
 
 
@@ -208,6 +223,7 @@ def trusted_governance_context(
     policy: RuntimePolicyVersionRecord,
     *,
     profile: TrustedGovernanceProfile = "gridcrew.model.trusted-governance.v1",
+    prompt_definition: PromptTemplateDefinition | None = None,
 ) -> dict[str, object]:
     """Project the exact server-read policy; request text cannot supply this context."""
     ref, snapshot = release.content.autonomy_policy, policy.snapshot
@@ -219,6 +235,19 @@ def trusted_governance_context(
         or not isinstance(snapshot.definition, AutonomyPolicyDefinition)
     ):
         raise InvalidMutation("Model governance differs from the exact autonomy policy pin")
+    if profile == TRUSTED_GOVERNANCE_PROFILE_V19:
+        previous = trusted_governance_context(
+            release, policy, profile="gridcrew.model.trusted-governance.v18"
+        )
+        return {
+            **previous,
+            "profile": TRUSTED_GOVERNANCE_PROFILE_V19,
+            # Only this complete frozen Prompt already supplies the omitted rules.
+            # Other prompts retain all V18 guidance, including historical callers.
+            "instructions": COMPACT_GOVERNANCE_GUIDANCE_V19
+            if prompt_definition == acceptance_prompt_definition(version=26)
+            else previous["instructions"],
+        }
     if profile == TRUSTED_GOVERNANCE_PROFILE_V18:
         previous = trusted_governance_context(
             release, policy, profile="gridcrew.model.trusted-governance.v17"
@@ -824,6 +853,7 @@ class ModelMessageComposer:
             "gridcrew.model.trusted-governance.v16",
             "gridcrew.model.trusted-governance.v17",
             "gridcrew.model.trusted-governance.v18",
+            "gridcrew.model.trusted-governance.v19",
         }:
             raise ValueError("Model governance profile is not compiled into this deployment")
         self._compact_schema_annotations = compact_schema_annotations
@@ -1014,6 +1044,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V16,
                     TRUSTED_GOVERNANCE_PROFILE_V17,
                     TRUSTED_GOVERNANCE_PROFILE_V18,
+                    TRUSTED_GOVERNANCE_PROFILE_V19,
                 }:
                     prior, bound = archive.intent.request, approved_case_input.request_binding
                     if (
@@ -1202,7 +1233,10 @@ class ModelMessageComposer:
         }
         if autonomy_policy is not None:
             system["governance"] = trusted_governance_context(
-                release, autonomy_policy, profile=governance_profile
+                release,
+                autonomy_policy,
+                profile=governance_profile,
+                prompt_definition=p.definition,
             )
             if (
                 governance_profile
@@ -1222,6 +1256,7 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V16,
                     TRUSTED_GOVERNANCE_PROFILE_V17,
                     TRUSTED_GOVERNANCE_PROFILE_V18,
+                    TRUSTED_GOVERNANCE_PROFILE_V19,
                 }
                 and approved_case_input is not None
                 and approved_case_input.prior_fault_input is not None

@@ -41,6 +41,7 @@ from gridcrew_application.model_messages import (
     TRUSTED_GOVERNANCE_PROFILE_V16,
     TRUSTED_GOVERNANCE_PROFILE_V17,
     TRUSTED_GOVERNANCE_PROFILE_V18,
+    TRUSTED_GOVERNANCE_PROFILE_V19,
     ModelContextProfile,
     ModelMessageComposer,
     TrustedGovernanceProfile,
@@ -69,6 +70,7 @@ from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.model_input_estimates import EstimatedModelInputEnvelopeDocument
 from gridcrew_contracts.model_repairs import REPAIR_KIND, REPAIR_SOURCE, ModelRepairDocument
 from gridcrew_contracts.model_sending import ModelInputEnvelopeDocument
+from gridcrew_contracts.runtime_policies import PromptTemplateDefinition
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -384,6 +386,7 @@ class SqlEvaluationMessageSources:
                 TRUSTED_GOVERNANCE_PROFILE_V16,
                 TRUSTED_GOVERNANCE_PROFILE_V17,
                 TRUSTED_GOVERNANCE_PROFILE_V18,
+                TRUSTED_GOVERNANCE_PROFILE_V19,
             }:
                 raise InvalidMutation("Original trusted governance context is invalid")
             governance_profile = cast(TrustedGovernanceProfile, marker_profile)
@@ -391,7 +394,14 @@ class SqlEvaluationMessageSources:
                 self._policies, subject, release, require_active=False
             )
             if payload_checksum(system["governance"]) != payload_checksum(
-                trusted_governance_context(release, autonomy_policy, profile=governance_profile)
+                trusted_governance_context(
+                    release,
+                    autonomy_policy,
+                    profile=governance_profile,
+                    prompt_definition=prompt.snapshot.definition
+                    if isinstance(prompt.snapshot.definition, PromptTemplateDefinition)
+                    else None,
+                )
             ):
                 raise InvalidMutation("Original trusted governance context is invalid")
         revisions = await self._revisions.read(session, subject, request, native, attempt.sent_at)
