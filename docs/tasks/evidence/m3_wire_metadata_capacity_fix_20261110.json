@@ -1,0 +1,119 @@
+{
+  "recorded_at": "2026-11-09T23:50:54.403972+00:00",
+  "status": "default_worker_wire_metadata_fix_verified_offline_not_real_model_pass",
+  "stage": "S5",
+  "formal_score_rows": 0,
+  "required_case_runs": 720,
+  "source_sha256": "afa0b512aa08fbcf0bd2104420a9252bda4bce2961627475b47619ac090b405c",
+  "parent_HEAD": "711d9acc4fcb5a1bebce455bb47520bbf05bfa7c",
+  "implementation": "Only explicitly owned governance V25 uses reversible provider-wire metadata factoring. Reference dictionaries use declared table columns. Equal source metadata moves to source_defaults; per-source values override. An expected document checksum is inherited only when every source had the identical actual artifact checksum. Explicit conflicts and JSON types are retained. Shorter complete message bytes are required; otherwise original representation remains.",
+  "preserved": [
+    "Frozen Prompt27 instructions and same ModelPolicy15 Terra-none/Luna-none targets",
+    "All original Goal/source bytes, source order, locators, references, capability Schemas, governance policy and strict response schema",
+    "Original visible UTF8 estimator formula, 8000 input /4096 output /2 actual requests /60000 Task tokens",
+    "90 second latency, same scoring code and thresholds, 500/100/30/1 CNY, original ledger and unknown holds",
+    "All earlier governance provider bytes; original failed Run and histories"
+  ],
+  "capacity_before": {
+    "captured_Goals": 240,
+    "cells": 960,
+    "over_limit": 36,
+    "maximum": 8157,
+    "evidence": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt27-all240-wire-hash-baseline-20261110-1/result.json",
+      "sha256": "f4be98b648caaa16a10eeaa5f622fda3f4304a0c0723b7a78bfc592f37c1a033"
+    }
+  },
+  "capacity_after": {
+    "captured_Goals": 240,
+    "cells": 960,
+    "over_limit": 0,
+    "maximum": 7977,
+    "old_960_provider_hashes_unchanged": true,
+    "new_960_complete_inverse_values_equal": true,
+    "evidence": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt27-gov25-all240-capacity-20261110-2/result.json",
+      "sha256": "c061631abedceecf5607371647b492956cf383b420932750b50e5f2b6b899418"
+    }
+  },
+  "validation": {
+    "software": {
+      "passed": 697,
+      "failed": 0,
+      "skipped": 0,
+      "junit": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/gov25-related-20261110-3.xml",
+        "sha256": "14b6952ef3a440a489dca94f576e5ffbbf49195b33cf63c13c2d77a8eb41b905"
+      }
+    },
+    "strict_types": {
+      "source_files": 2000,
+      "errors": 0
+    },
+    "ruff": "passed",
+    "format": {
+      "files": 2519,
+      "passed": true
+    },
+    "preserved_failures": [
+      "First targeted run:376 passed, one factory test still expected previous default V24; assertion updated to V25 with all authority/usage/funding assertions preserved.",
+      "Initial strict type run:one unannotated empty test dictionary; explicit test data annotation fixed.",
+      "Original 10 closed real Tasks and the pre-send N08 failure remain unchanged."
+    ]
+  },
+  "Suite_rules": {
+    "only_changed_key": "observer_code",
+    "changed_packages": [
+      "gridcrew_application",
+      "gridcrew_model_gateway"
+    ],
+    "dependencies_unchanged": true,
+    "scoring_code_checksum": "85c98f20a7ab8b94187e0ab0109d21a4c0620cd93617f41dfc265a87794d1522",
+    "new_migration_required": false,
+    "original_schema": "0105_m3_bound_input_suite"
+  },
+  "product_and_test_files": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/packages/py/model_gateway/src/gridcrew_model_gateway/native_wire_metadata.py",
+      "sha256": "deab35afe1793debbeb240bdc81ab41641b6459f3b0e6746e772456a1d4373c3"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/packages/py/model_gateway/src/gridcrew_model_gateway/native_output.py",
+      "sha256": "bfaa7377ac9e2e07db3d049b888eb25f735c2ef0c4f69b9fdeefb16d2d7e2499"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/packages/py/model_gateway/src/gridcrew_model_gateway/input_estimates.py",
+      "sha256": "e78c229182aa78b7ae10f0ad7eeefffd90d36a94148804eb138c528377ff9366"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/packages/py/application/src/gridcrew_application/model_messages.py",
+      "sha256": "3f4b46eb128baa0310e4da7dd74c0360453578b816fe6126cc1a0260b3485d47"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/workers/agent/src/gridcrew_worker_agent/factory.py",
+      "sha256": "5250df44852a4299a068bbeccab87a93ec073101877562c6868b445095d4cde0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/tests/test_m3_governance_v25_wire_metadata.py",
+      "sha256": "854b41d50d246df624b01d61de5fcd964d28c5243dd702258d4967863c231551"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/tests/test_m3_native_catalog_output.py",
+      "sha256": "1fa66c6d4677e30d0d1d90eff07ad438e579150b4bd16ec5c1d788b616ecf6a7"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/tests/test_m3_reference_cognitive_factory.py",
+      "sha256": "e92ca35b8927edeb02f065933d098fd012d45bb8f86223414c9e5ba9ed3f4499"
+    }
+  ],
+  "runtime": {
+    "all_business_API_Worker_model_processes_closed": true,
+    "model_off_API283_1_PID31092_stopped_normally": true,
+    "API_exec64353_exit": 0,
+    "seven_original_foundations_data_retained": true,
+    "model_requests_by_validation": 0,
+    "business_assets_IAM_funding_changes": 0
+  },
+  "next": "Refresh only source runtime packages and four existing Suite observer versions, reuse original three employees/four candidates/Datasets/240 Goals/12 real priors, then new complete180 Run N02 before original full720.",
+  "remaining": "Full720, browser publish/formal Task/artifact/evidence/version governance, real same-Call failover/approved isolated write, remaining S6 and fresh-clone/empty-volume fullS7/24 matrix; S8 separately authorized."
+}

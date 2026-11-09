@@ -176,8 +176,11 @@ def test_v7_domestic_backup_retains_complete_original_context() -> None:
     assert fallback["response_format"] == {"type": "json_object"}
 
 
+@pytest.mark.parametrize(
+    "dependency", ["native_catalog.py", "native_context.py", "native_wire_metadata.py"]
+)
 def test_estimator_identity_covers_the_actual_catalog_encoder_dependency(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, dependency: str
 ) -> None:
     from gridcrew_model_gateway import input_estimates
 
@@ -189,7 +192,7 @@ def test_estimator_identity_covers_the_actual_catalog_encoder_dependency(
 
         def resource(name: str) -> Any:
             raw = base.joinpath(name).read_bytes()
-            if package == "gridcrew_model_gateway" and name == "native_catalog.py":
+            if package == "gridcrew_model_gateway" and name == dependency:
                 raw += b"\n# changed encoder dependency\n"
             return SimpleNamespace(read_bytes=lambda: raw)
 

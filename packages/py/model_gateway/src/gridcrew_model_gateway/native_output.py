@@ -531,6 +531,7 @@ def encode_native_output(
         "gridcrew.model.trusted-governance.v22",
         "gridcrew.model.trusted-governance.v23",
         "gridcrew.model.trusted-governance.v24",
+        "gridcrew.model.trusted-governance.v25",
     }
     # V21+ retain V20's projections and the exact server-owned metadata pin.
     schema_profile = "gridcrew.model.trusted-governance.v20" if pin_semantics else profile
@@ -712,6 +713,10 @@ def encode_native_output(
         output[0]["content"] = raw(projected).decode()
         if ark_strict:
             native["json_schema"]["schema"] = ark_response_schema(native["json_schema"]["schema"])
+        if profile == "gridcrew.model.trusted-governance.v25":
+            from gridcrew_model_gateway.native_wire_metadata import compact_wire_metadata
+
+            output = compact_wire_metadata(output)
         return output, native
     if compact_metadata:
         from gridcrew_model_gateway.native_context import capability_table, compact_context
@@ -719,4 +724,8 @@ def encode_native_output(
         capability_table(clean)
         clean = compact_context(clean)
     output[0]["content"] = raw(clean).decode()
+    if profile == "gridcrew.model.trusted-governance.v25":
+        from gridcrew_model_gateway.native_wire_metadata import compact_wire_metadata
+
+        output = compact_wire_metadata(output)
     return output, {"type": "json_object"}
