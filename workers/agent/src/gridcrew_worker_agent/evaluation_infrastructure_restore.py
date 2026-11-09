@@ -90,7 +90,7 @@ def _time(value: Any) -> datetime:
 
 @dataclass(frozen=True, slots=True)
 class InfrastructureRestoreContext:
-    """Server-selected original deployment, fixed while the seven parents live."""
+    """Server-selected original deployment, fixed while all declared parents live."""
 
     resources_raw: bytes
     source_sha256: str
@@ -182,13 +182,18 @@ def prepare_infrastructure_restore(
     opening: OwnedParentOpening,
     context: InfrastructureRestoreContext,
 ) -> InfrastructureRestoreOpening:
-    """Call before the seven application parents exit, never reconstitute from JSON."""
+    """Call before all declared application parents exit, never restore from JSON."""
     plan = compile_run_privacy_plan(record.snapshot)
     roster, _routes = verify_owned_opening(opening, plan)
+    roles = Counter(r["role"] for r in roster)
+    tools = roles.get("tool", 0)
     _need(
-        Counter(r["role"] for r in roster)
-        == Counter({"api": 1, "agent": 1, "tool": 1, "artifact": 1, "dispatcher": 1, "source": 2}),
-        "Original seven application parents required",
+        1 <= tools <= 4
+        and roles
+        == Counter(
+            {"api": 1, "agent": 1, "tool": tools, "artifact": 1, "dispatcher": 1, "source": 2}
+        ),
+        "Original complete application parents and one to four Tool Workers required",
     )
     _need(type(context) is InfrastructureRestoreContext, "Frozen server deployment required")
     resources = _json(context.resources_raw)
@@ -246,7 +251,7 @@ def arm_after_business_closure(
     opening: InfrastructureRestoreOpening,
     native_business_closure: object,
 ) -> InfrastructureRestoreArmed:
-    """Host calls after online reads/seven application EOFs and before native stops.
+    """Host calls after online reads/all declared application EOFs, before native stops.
 
     This local arm does not execute anything. The same opaque opening and actual
     180-read closure are mandatory; its clock cannot be supplied by the caller.
@@ -254,7 +259,7 @@ def arm_after_business_closure(
     closure = validate_native_business_closure(record, native_business_closure)
     _need(
         type(opening) is InfrastructureRestoreOpening and opening in _OPENINGS,
-        "Actual original seven-parent opening required before restoration",
+        "Actual original complete parent opening required before restoration",
     )
     state = _OPENINGS[opening]
     _need(

@@ -284,8 +284,8 @@ def restoration_files(f: Any) -> dict[str, bytes]:
     return files
 
 
-@pytest.fixture
-async def restoration(monkeypatch: pytest.MonkeyPatch) -> Any:
+@pytest.fixture(params=(1, 4))
+async def restoration(monkeypatch: pytest.MonkeyPatch, request: pytest.FixtureRequest) -> Any:
     # Collection can precede this fixture by hours during the complete gate.
     # Keep synthetic stop/restore times relative to this execution's actual arm.
     monkeypatch.setattr(__name__ + ".SOFTWARE_TIME", datetime.now(UTC))
@@ -299,7 +299,15 @@ async def restoration(monkeypatch: pytest.MonkeyPatch) -> Any:
 
     monkeypatch.setattr(parent, "_live", memory_live)
     for number, role in enumerate(
-        ("api", "agent", "tool", "artifact", "dispatcher", "source", "source")
+        (
+            "api",
+            "agent",
+            *("tool" for _ in range(request.param)),
+            "artifact",
+            "dispatcher",
+            "source",
+            "source",
+        )
     ):
         producer, startup = uuid4(), uuid4()
         cap = parent.OwnedProcessParent(parent._ISSUER)
@@ -407,6 +415,8 @@ def test_same_run_opening_and_full_originals_issue_only_opaque_restore_cap(
     f = restoration
     before = copy.deepcopy(f.files)
     header = json.loads(f.files["source-binding.json"])
+    assert len(f.roster) in {7, 10}
+    assert header["roster_checksum"] == payload_checksum(list(f.roster))
     assert header["temporal_task_queues"] == list(f.context.temporal_task_queues)
     assert header["docker_binary"] == f.context.docker_binary
     assert header["docker_socket"] == f.context.docker_socket
@@ -426,6 +436,29 @@ def test_same_run_opening_and_full_originals_issue_only_opaque_restore_cap(
     for cap in (f.opening, f.armed, restored):
         with pytest.raises(TypeError):
             pickle.dumps(cap)
+
+
+@pytest.mark.parametrize(
+    "bad", ["no_tool", "five_tools", "missing_api", "extra_agent", "extra_source"]
+)
+def test_restore_never_omits_core_roles_or_allows_unbounded_replicas(
+    restoration: Any, monkeypatch: pytest.MonkeyPatch, bad: str
+) -> None:
+    f = restoration
+    roster = list(copy.deepcopy(f.roster))
+    if bad == "no_tool":
+        roster = [row for row in roster if row["role"] != "tool"]
+    elif bad == "missing_api":
+        roster = [row for row in roster if row["role"] != "api"]
+    elif bad == "five_tools":
+        roster = [row for row in roster if row["role"] != "tool"]
+        roster.extend({"role": "tool"} for _ in range(5))
+    else:
+        roster.append({"role": "agent" if bad == "extra_agent" else "source"})
+    # Explicit native-port counterexample; no process/restore capability is issued.
+    monkeypatch.setattr(m, "verify_owned_opening", lambda *args: (tuple(roster), ()))
+    with pytest.raises(InvalidMutation, match="complete application parents"):
+        m.prepare_infrastructure_restore(f.source.record, f.parent_opening, f.context)
 
 
 @pytest.mark.parametrize("bad", [False, {}, None])

@@ -92,5 +92,51 @@
     "Same original browser employee publish/onboard/formal Task/artifact/evidence/version governance",
     "Remaining S6 and complete fresh-clone empty-volume S7 M0-M3 gate",
     "S8 separately authorized"
-  ]
+  ],
+  "follow_up_restore_parent_counter": {
+    "source_before": "3fb7e918b158e0f8744edcaac87f9fa9bac975f0a83f064cd06e9580fb53b5af",
+    "source_after": "c7d974ab0859e6c312cf198a53c3d28a6c8d7a8ba6db56c42964f56b54fa9d9c",
+    "actual_start_failure": {
+      "run_id": "d9b8f4ba-c6a4-5280-8227-beb642948f07",
+      "Run_POST_status": 202,
+      "registered_assignments": 180,
+      "business_Tasks_dispatched": 0,
+      "original": {
+        "path": ".tools/m3-owned-business-host-20261102/actual-control-d9b8f4ba-c6a4-5280-8227-beb642948f07-parallel56-tool4b/failure-9f1257e0f93e408f9ecbb8a77f2ced0e.json",
+        "sha256": "3f230e53ee530392e4908d6f2b0728739493f94a3b253f6dff10ef75a214d0b6"
+      },
+      "reason": "Actual restore verifier still required exactly one Tool Worker among seven application processes.",
+      "all_ten_actual_bootstrap_and_source_windows_opened": true,
+      "startup_model_probes_not_counted_as_business_Task_or_claimed_zero": true,
+      "host_failure_cleanup_completed": true,
+      "normal_controller_leave_exit": 0,
+      "original_four_foundation_services_not_restarted": true
+    },
+    "fix": "Restore opening permits one to four Tool parents; every other original application-role count remains exact, all seven foundation resource identities remain mandatory, and the full roster checksum is retained in the same opaque restore capability.",
+    "validation": [
+      {
+        "path": ".tools/m3-owned-business-host-20261102/tool-replica-all-related-tests-20261110-1.xml",
+        "sha256": "10bcfea85fd8333b1e70a0db9bd4cdf8e5ef3b9707281c14eb7500652a111d6d"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/parallel57-checkpoint-and-priority-20261110-1.xml",
+        "sha256": "7438c072da22506d24903b0102bb0a31bd05abda20bf5e00c9e5c02adbdc79ba"
+      }
+    ],
+    "related_checks": 174,
+    "startup_checks": 33,
+    "strict_type_source_files": 1991,
+    "type_errors": 0,
+    "required_skip_or_unexpected": 0,
+    "restoration_tests_use_actual_parent_and_restore_verifiers": "Only native _live and infrastructure bytes are explicit software ports; both 7 and 10 application rosters traverse full prepare/arm/restore checks.",
+    "negative_tests": [
+      "No Tool or five Tools",
+      "Missing API",
+      "Extra Agent or extra source",
+      "Unknown replicas or repeated source capability/producer/epoch/directory",
+      "Any missing replica exporter close or live roster member"
+    ],
+    "real_canary_on_followup_source": "not yet started",
+    "formal_scores": "0/720"
+  }
 }
