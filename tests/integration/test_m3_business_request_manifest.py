@@ -337,7 +337,9 @@ async def test_0089_actual_upgrade_bodies_roundtrip_preserve_oid_owner_acl_and_t
     delivery = import_module("migrations.versions.0102_m3_delivery_duty_suite")
     current_head = import_module("migrations.versions.0103_m3_citation_duty_suite")
     model_head = import_module("migrations.versions.0104_m3_terra_none")
-    assert M3_HEAD == model_head.revision
+    newest = import_module("migrations.versions.0105_m3_bound_input_suite")
+    assert M3_HEAD == newest.revision and newest.down_revision == model_head.revision
+    assert newest.PREVIOUS is current_head
     assert model_head.down_revision == current_head.revision
     assert current_head.down_revision == delivery.revision
     assert current_head.PREVIOUS is delivery

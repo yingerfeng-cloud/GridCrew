@@ -37,13 +37,17 @@ HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
 
 @asynccontextmanager
 async def v3_suite_scope(
-    ctx: Context, code: str, damage: str | None = None
+    ctx: Context, code: str, damage: str | None = None, *, current_guard: bool = False
 ) -> AsyncIterator[tuple[AsyncConnection, dict[str, Any]]]:
     # Original deferred source/environment fixtures stay incomplete. Only immediate
     # public statement guards are tested; no trigger/FK/constraint is disabled.
     async with _suite_statement_scope(
         ctx, usage_based=True, code=code, damage=damage, historical_guard=False
     ) as (c, params):
+        if not current_guard:
+            from tests.integration.test_m3_fragment_context_suite_constraints import _use_0103_guard
+
+            await _use_0103_guard(c)
         identity = uuid4()
         body = dataset_body(ctx, identity, schema=2, version=1)
         body["request_manifest"] = synthetic_request_manifest(version=3).model_dump(mode="json")
@@ -134,7 +138,9 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
     delivery = import_module("migrations.versions.0102_m3_delivery_duty_suite")
     current_head = import_module("migrations.versions.0103_m3_citation_duty_suite")
     model_head = import_module("migrations.versions.0104_m3_terra_none")
-    assert M3_HEAD == model_head.revision
+    newest = import_module("migrations.versions.0105_m3_bound_input_suite")
+    assert M3_HEAD == newest.revision and newest.down_revision == model_head.revision
+    assert newest.PREVIOUS is current_head
     assert model_head.down_revision == current_head.revision
     assert current_head.down_revision == delivery.revision
     assert current_head.PREVIOUS is delivery
@@ -148,6 +154,11 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
     try:
         async with engine.connect() as c:
             current_head_original = await function_catalog(c)
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    newest.FUNCTION, newest.updated_body(), newest.original_body()
+                )
+            )
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     current_head.FUNCTION, current_head.updated_body(), current_head.original_body()
@@ -268,6 +279,11 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     current_head.FUNCTION, current_head.original_body(), current_head.updated_body()
+                )
+            )
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    newest.FUNCTION, newest.original_body(), newest.updated_body()
                 )
             )
             assert await function_catalog(c) == current_head_original

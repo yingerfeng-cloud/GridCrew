@@ -42,6 +42,25 @@ EARLIEST_USAGE_CODE = "d02c0020fcd332394c2ddde873889b7368faf0eb7989698c6a5e2d7c5
 LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
 
 
+async def _use_0103_guard(
+    connection: AsyncConnection, name: str = "gridcrew_suite_version_guard"
+) -> None:
+    """Select the exact previous Suite body inside an owned rollback transaction."""
+    latest = import_module("migrations.versions.0105_m3_bound_input_suite")
+    previous = import_module("migrations.versions.0103_m3_citation_duty_suite")
+    assert M3_HEAD == latest.revision and latest.down_revision == "0104_m3_terra_none"
+    assert latest.PREVIOUS is previous
+    if name == latest.FUNCTION:
+        query = text("SELECT prosrc FROM pg_proc WHERE oid=CAST(:function AS regprocedure)")
+        identity = {"function": f"public.{name}()"}
+        actual = await connection.scalar(query, identity)
+        assert actual == latest.updated_body()
+        await connection.exec_driver_sql(
+            HELPER.replacement_sql(name, actual, latest.original_body())
+        )
+        assert await connection.scalar(query, identity) == previous.updated_body()
+
+
 async def _use_0089_guard(
     connection: AsyncConnection, name: str = "gridcrew_suite_version_guard"
 ) -> None:
@@ -59,7 +78,9 @@ async def _use_0089_guard(
     delivery = import_module("migrations.versions.0102_m3_delivery_duty_suite")
     current_head = import_module("migrations.versions.0103_m3_citation_duty_suite")
     model_head = import_module("migrations.versions.0104_m3_terra_none")
-    assert M3_HEAD == model_head.revision
+    newest = import_module("migrations.versions.0105_m3_bound_input_suite")
+    assert M3_HEAD == newest.revision and newest.down_revision == model_head.revision
+    assert newest.PREVIOUS is current_head
     assert model_head.down_revision == current_head.revision
     assert current_head.down_revision == delivery.revision
     assert current_head.PREVIOUS is delivery
@@ -68,6 +89,7 @@ async def _use_0089_guard(
     assert role_scope.PREVIOUS is latest
     assert latest.down_revision == "0098_m3_openai_pair"
     assert name in current.FUNCTIONS
+    await _use_0103_guard(connection, name)
     assert current.original_body(name) == business.updated_body(name)
     query = text("SELECT prosrc FROM pg_proc WHERE oid=CAST(:function AS regprocedure)")
     identity = {"function": f"public.{name}()"}

@@ -184,6 +184,15 @@ OBSERVATION_PROMPT_V26 = OBSERVATION_PROMPT_V25.replace(
     "in-role check, even if a shared tool could read the same source. ",
 )
 
+OBSERVATION_PROMPT_V27 = OBSERVATION_PROMPT_V26 + (
+    " For request_input, include a nonempty plan even when every argument is missing. "
+    "Every missing_inputs.step_key must name a step in that plan; selected_skill must "
+    "be a Skill in the plan. Bind each missing parameter to that step's real top-level "
+    "input field and copy its capability.input_schema_checksum, not reference.checksum. "
+    "Use arguments_json='{}' when no arguments are available; omit missing parameters "
+    "from arguments_json and input_references. A pending plan grants no execution."
+)
+
 
 def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
     return tuple(
@@ -200,6 +209,7 @@ def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
             (24, OBSERVATION_PROMPT_V24),
             (25, OBSERVATION_PROMPT_V25),
             (26, OBSERVATION_PROMPT_V26),
+            (27, OBSERVATION_PROMPT_V27),
         )
     )
 
