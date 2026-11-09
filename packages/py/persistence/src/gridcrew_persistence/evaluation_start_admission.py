@@ -187,14 +187,14 @@ def _target_configuration(target_key: str) -> dict[str, str]:
             "region": "global",
             "thinking": "none" if target_key == "openai.global.luna6.v1" else "low",
         }
-    if target_key == "openai.global.terra61.v1":
+    if target_key in {"openai.global.terra61.v1", "openai.global.terra61.none.v1"}:
         return {
             "provider_profile": "openai_global_chat_v1",
             "model": "gpt-6.1-terra",
             "base_url": "https://api.openai.com/v1",
             "credential_ref": "env:OPENAI_API_KEY",
             "region": "global",
-            "thinking": "low",
+            "thinking": "none" if target_key == "openai.global.terra61.none.v1" else "low",
         }
     if target_key == "ark.cn.lite.260915":
         return {

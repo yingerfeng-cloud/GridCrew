@@ -47,10 +47,19 @@ def calibration_target(plan: CalibrationPlan, probe: CalibrationProbe) -> ModelT
     target = tasks[0].target
     if target.provider_profile == "openai_global_chat_v1" and (target.region, target.thinking) != (
         "global",
-        "none" if target.target_key == "openai.global.luna6.v1" else "low",
+        "none"
+        if target.target_key in {"openai.global.luna6.v1", "openai.global.terra61.none.v1"}
+        else "low",
     ):
         raise ValueError("calibration.approved_exact_target_required")
     expected = {
+        "openai.global.terra61.none.v1": (
+            "openai_global_chat_v1",
+            "gpt-6.1-terra",
+            "https://api.openai.com/v1",
+            "env:OPENAI_API_KEY",
+            "openai-terra61-none-usd-budget-20261110-v1",
+        ),
         "openai.global.luna6.v1": (
             "openai_global_chat_v1",
             "gpt-6-luna",

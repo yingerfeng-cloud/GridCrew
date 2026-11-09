@@ -19,6 +19,9 @@ OPENAI_REFERENCE_PRICE_SNAPSHOT: Final = (
 OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT: Final = (
     "ac89efc9a32af79a075556cf56c34608a0706396636853706ba463cf7d7c1063"
 )
+OPENAI_TERRA_NONE_REFERENCE_PRICE_SNAPSHOT: Final = (
+    "5671217ff7d765cbba2fa49542502e7e0ea6eb9fb588676803174ce6f9b6ea8b"
+)
 
 
 class ModelBudgetConversion(FrozenContract):
@@ -28,7 +31,7 @@ class ModelBudgetConversion(FrozenContract):
     source_input_per_million: Literal["1.00", "0.10", "2.00"] = "1.00"
     source_output_per_million: Literal["5.00", "0.50", "10.00"] = "5.00"
     budget_cny_per_usd: Literal["8.00"] = "8.00"
-    checked_on: Literal["2026-10-29", "2026-11-06"] = "2026-10-29"
+    checked_on: Literal["2026-10-29", "2026-11-06", "2026-11-09"] = "2026-10-29"
     basis: Literal["fixed_test_budget_assumption_not_official_fx_or_cny_price"] = (
         "fixed_test_budget_assumption_not_official_fx_or_cny_price"
     )
@@ -38,6 +41,8 @@ class ModelBudgetConversion(FrozenContract):
 
 
 def reference_snapshot_for_target(target: ModelTargetDescriptor) -> str:
+    if target.target_key == "openai.global.terra61.none.v1":
+        return OPENAI_TERRA_NONE_REFERENCE_PRICE_SNAPSHOT
     if target.target_key in {"openai.global.luna6.v1", "openai.global.sol61.v1"}:
         return OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT
     if target.target_key == "openai.global.terra61.v1":
@@ -60,10 +65,11 @@ class ModelReferencePriceDocument(FrozenContract):
         "a1586008f95674e243e7cf8ff6981fd6dbe18167d73f6755c7aa58db1927f26c",
         "e05fc690e7c3ab028871086d839b5b84e22161cc3c4d6ac410587c8209b468a6",
         "ac89efc9a32af79a075556cf56c34608a0706396636853706ba463cf7d7c1063",
+        "5671217ff7d765cbba2fa49542502e7e0ea6eb9fb588676803174ce6f9b6ea8b",
     ] = REFERENCE_PRICE_SNAPSHOT
-    snapshot_checked_on: Literal["2026-10-12", "2026-10-25", "2026-10-29", "2026-11-06"] = (
-        "2026-10-12"
-    )
+    snapshot_checked_on: Literal[
+        "2026-10-12", "2026-10-25", "2026-10-29", "2026-11-06", "2026-11-09"
+    ] = "2026-10-12"
     status: Literal["public_reference_only"] = "public_reference_only"
     bound_at: AwareDatetime
     expires_at: AwareDatetime
@@ -93,11 +99,13 @@ class ModelReferencePriceDocument(FrozenContract):
         expected_date = {
             "bailian.cn.qwen38flash.v1": "2026-10-25",
             "openai.global.terra61.v1": "2026-10-29",
+            "openai.global.terra61.none.v1": "2026-11-09",
             "openai.global.luna6.v1": "2026-11-06",
             "openai.global.sol61.v1": "2026-11-06",
         }.get(self.target.target_key, "2026-10-12")
         conversions = {
             "openai.global.terra61.v1": ("1.00", "5.00", "8", "40"),
+            "openai.global.terra61.none.v1": ("1.00", "5.00", "8", "40"),
             "openai.global.luna6.v1": ("0.10", "0.50", "0.8", "4"),
             "openai.global.sol61.v1": ("2.00", "10.00", "16", "80"),
         }

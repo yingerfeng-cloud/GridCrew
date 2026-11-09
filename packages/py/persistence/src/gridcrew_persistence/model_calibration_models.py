@@ -47,7 +47,7 @@ class ModelCalibrationTask(Base):
         CheckConstraint(
             "target_key IN ('bailian.cn.flash.20260715',"
             "'bailian.cn.qwen38flash.v1','ark.cn.lite.260915','openai.global.terra61.v1',"
-            "'openai.global.luna6.v1','openai.global.sol61.v1')",
+            "'openai.global.luna6.v1','openai.global.sol61.v1','openai.global.terra61.none.v1')",
             name="ck_calibration_target",
         ),
     )

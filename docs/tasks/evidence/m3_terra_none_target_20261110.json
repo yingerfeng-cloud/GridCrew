@@ -1,0 +1,144 @@
+{
+  "status": "S5_Terra_none_software_and_real_PostgreSQL_verified_not_model_quality",
+  "recorded_at": "2026-11-09T21:01:17.211878+00:00",
+  "source_sha256": "ed1c63e4cdaddcc0470d0f47c2144fbf7e53df42825e1754d459b9e8467a1b84",
+  "parent_commit": "afc1ad17cc6c190f4e7477cd79b3a6e56efb6b70",
+  "formal_case_scores": 0,
+  "required_case_runs": 720,
+  "reason": "Terra low exhausted 4096 reasoning tokens on file_verify-S05; Luna none omitted source observations on first N02. Original failures retained.",
+  "old_history_reinterpreted": false,
+  "target": {
+    "key": "openai.global.terra61.none.v1",
+    "model": "gpt-6.1-terra",
+    "reasoning_effort": "none",
+    "fallback": "openai.global.luna6.v1",
+    "credential_ref": "env:OPENAI_API_KEY",
+    "base_url": "https://api.openai.com/v1",
+    "region": "global",
+    "new_credentials": 0
+  },
+  "official_sources": [
+    "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+    "https://developers.openai.com/api/docs/guides/latest-model"
+  ],
+  "software_reports": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/terra-none-focused-tests-20261110-1.xml",
+      "sha256": "e20d4da7ee0a6212fcf17251d811fb5eaf026874fee9f6d150f85ab27255f8a0",
+      "cases": 124,
+      "non_pass": 0
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/terra-none-runtime-compatibility-tests-20261110-1.xml",
+      "sha256": "1acae31bb80627411d126e406a62aa61e141fea829c9e28bb5a671f796c1ab00",
+      "cases": 267,
+      "non_pass": 1
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/terra-none-owned-otlp-recheck-20261110-1.xml",
+      "sha256": "0385db5e94ededddfdc6505fe32932413437ef39d7167a23862273ff4e779748",
+      "cases": 1,
+      "non_pass": 0
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/terra-none-final-mode-tests-20261110-1.xml",
+      "sha256": "56e31117e2c5463a1e6b5a50f9b9c2fbcf9618a3b26f8995c861f87948ef8736",
+      "cases": 14,
+      "non_pass": 0
+    }
+  ],
+  "compatibility_exception": "One local OTLP listener bind was denied by the sandbox; exact elevated recheck passed. The rerun is not an extra unique case.",
+  "mypy": {
+    "full_sources": 1957,
+    "errors": 0,
+    "final_changed_integration_test_errors": 0
+  },
+  "ruff_and_format": "passed",
+  "pinned_frontend_typecheck": "passed; Node 24.18.0, pnpm 11.17.0, installed compiler; no dependency installation",
+  "generated_contract_reproducibility": "passed",
+  "database": {
+    "migration": "0104_m3_terra_none",
+    "modules": 57,
+    "main_passed": 1017,
+    "empty_M2_upgrade_passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_resources_cleaned": true,
+    "original_resources_preserved": true,
+    "proofs": [
+      {
+        "path": ".tools/m3-terra-none-postgresql-20261110-3/plan.json",
+        "sha256": "e31b955945ebb970f3411fdd036e6f20d9936d11a423ab16917d4570bae10112"
+      },
+      {
+        "path": ".tools/m3-terra-none-postgresql-20261110-3/execution/result.json",
+        "sha256": "799d161c6a63c8bed4e8fe9a1ddaf0a250d6d82a6257636cec04efdf2cc7d31a"
+      },
+      {
+        "path": ".tools/m3-terra-none-postgresql-20261110-3/execution/m3-database-integration.json",
+        "sha256": "dd3a48e14f8ac5cbcc517ca4f06ed1aca9249d81687299e9cd582c7b58627e30"
+      },
+      {
+        "path": ".tools/m3-terra-none-postgresql-20261110-3/execution/empty-and-m2-upgrade.json",
+        "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a"
+      }
+    ],
+    "earlier_failures_retained": [
+      {
+        "run": "085c58989011",
+        "main_passed": 974,
+        "failed": 43,
+        "causes": [
+          "41 stale migration-head assertions",
+          "2 new test authorization construction errors"
+        ],
+        "cleanup": {
+          "path": ".tools/m3-owned-business-host-20261102/terra-none-first-database-failure-cleanup-20261110-1/result.json",
+          "sha256": "e8e8a0883e4e48f3c54f96a1ead9bef81cc57304bb740f446bda25ba56620369"
+        }
+      },
+      {
+        "run": "17409b149b9a",
+        "main_passed": 1015,
+        "failed": 2,
+        "cause": "Test replaced only the entry authority, leaving ledger admission bound to the original plan; fixed by constructing a complete explicit independent test store. Production authorization unchanged.",
+        "cleanup": {
+          "path": ".tools/m3-owned-business-host-20261102/terra-none-second-database-failure-cleanup-20261110-1/result.json",
+          "sha256": "a134ba3ee09291caff914180ba75ddeeef107064b29807cd9239fdbf45e1abab"
+        }
+      }
+    ]
+  },
+  "limits_unchanged": {
+    "CNY_total_daily_round_Task": [
+      500,
+      100,
+      30,
+      1
+    ],
+    "input_output_Task_tokens": [
+      8000,
+      4096,
+      60000
+    ],
+    "max_actual_requests_per_Task": 2,
+    "normal_latency_seconds": 90
+  },
+  "runtime_at_recording": {
+    "API": false,
+    "Workers": false,
+    "model_requests_this_change": 0,
+    "original_schema_migrated": false,
+    "new_policy_registered": false
+  },
+  "next": [
+    "Adopt tested source and apply schema-only 0104 to original idle DB",
+    "New immutable same-employee Policy15 candidates, unchanged Prompt26/Workflow4 and case inputs",
+    "Real N02 then S05/S06; extend only when passing",
+    "Complete 720 formal scores, same-employee browser publish/formal Task chain, remaining S6/S7, separately authorized S8"
+  ],
+  "new_funds_or_accounts": 0,
+  "approval_pending": false,
+  "M3_accepted": false
+}

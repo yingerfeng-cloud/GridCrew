@@ -106,6 +106,7 @@ def _encode_text_chat_payload(
     r, t = request, target
     openai_models = {
         "openai.global.terra61.v1": "gpt-6.1-terra",
+        "openai.global.terra61.none.v1": "gpt-6.1-terra",
         "openai.global.luna6.v1": "gpt-6-luna",
         "openai.global.sol61.v1": "gpt-6.1-sol",
     }
@@ -114,7 +115,9 @@ def _encode_text_chat_payload(
         (
             "global",
             "chat_completions",
-            "none" if t.target_key == "openai.global.luna6.v1" else "low",
+            "none"
+            if t.target_key in {"openai.global.luna6.v1", "openai.global.terra61.none.v1"}
+            else "low",
             "text",
         )
         if openai

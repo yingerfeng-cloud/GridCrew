@@ -20,10 +20,13 @@ OPENAI_CREDENTIAL_REF = "env:OPENAI_API_KEY"
 OPENAI_BASE_URL: Final = "https://api.openai.com/v1"
 OPENAI_TARGET_KEY: Final = "openai.global.terra61.v1"
 OPENAI_PRICE_VERSION: Final = "openai-terra61-usd-budget-20261029-v1"
+OPENAI_TERRA_NONE_TARGET_KEY: Final = "openai.global.terra61.none.v1"
+OPENAI_TERRA_NONE_PRICE_VERSION: Final = "openai-terra61-none-usd-budget-20261110-v1"
 OPENAI_MODELS: Final = {
     OPENAI_TARGET_KEY: "gpt-6.1-terra",
     "openai.global.luna6.v1": "gpt-6-luna",
     "openai.global.sol61.v1": "gpt-6.1-sol",
+    OPENAI_TERRA_NONE_TARGET_KEY: "gpt-6.1-terra",
 }
 OPENAI_PRICES: Final = {
     "gpt-6.1-terra": OPENAI_PRICE_VERSION,
@@ -69,6 +72,8 @@ class ModelGatewaySettings(BaseSettings):
     openai_base_url: Literal["https://api.openai.com/v1"] = OPENAI_BASE_URL
     openai_model: Literal["gpt-6.1-terra", "gpt-6-luna", "gpt-6.1-sol"] = "gpt-6.1-terra"
     openai_fallback_model: Literal["gpt-6.1-terra", "gpt-6-luna", "gpt-6.1-sol"] = "gpt-6.1-terra"
+    # A new target identity preserves the original Terra-low descriptors and history.
+    openai_terra_reasoning_effort: Literal["low", "none"] = "low"
     # Opt-in to the observed OS-owned HTTP loopback proxy. Never discover or trust ambient proxies.
     openai_proxy_url: Literal["http://127.0.0.1:15236"] | None = None
     openai_api_key: SecretStr | None = Field(
@@ -79,6 +84,7 @@ class ModelGatewaySettings(BaseSettings):
             "openai-terra61-usd-budget-20261029-v1",
             "openai-luna6-usd-budget-20261106-v1",
             "openai-sol61-usd-budget-20261106-v1",
+            "openai-terra61-none-usd-budget-20261110-v1",
         ]
         | None
     ) = None
@@ -87,6 +93,7 @@ class ModelGatewaySettings(BaseSettings):
             "openai-terra61-usd-budget-20261029-v1",
             "openai-luna6-usd-budget-20261106-v1",
             "openai-sol61-usd-budget-20261106-v1",
+            "openai-terra61-none-usd-budget-20261110-v1",
         ]
         | None
     ) = None
@@ -144,10 +151,24 @@ class ModelGatewaySettings(BaseSettings):
     def enforce_authorized_configuration(self) -> Self:
         if not self.task_budget <= self.round_budget <= self.daily_budget <= self.total_budget:
             raise ValueError("budget caps must be ordered task <= round <= daily <= total")
-        if (
-            self.openai_price_version is not None
-            and self.openai_price_version != OPENAI_PRICES[self.openai_model]
+        terra_none = self.openai_terra_reasoning_effort == "none"
+        if terra_none and not (
+            self.primary_provider == "openai"
+            and (
+                self.openai_model == "gpt-6.1-terra"
+                or (
+                    self.fallback_provider == "openai"
+                    and self.openai_fallback_model == "gpt-6.1-terra"
+                )
+            )
         ):
+            raise ValueError("Terra reasoning mode requires a selected OpenAI Terra target")
+        primary_price = (
+            OPENAI_TERRA_NONE_PRICE_VERSION
+            if terra_none and self.openai_model == "gpt-6.1-terra"
+            else OPENAI_PRICES[self.openai_model]
+        )
+        if self.openai_price_version is not None and self.openai_price_version != primary_price:
             raise ValueError("OpenAI model and fixed reference price must match")
         if self.fallback_provider == "openai":
             if self.primary_provider != "openai" or (
@@ -162,7 +183,12 @@ class ModelGatewaySettings(BaseSettings):
                 raise ValueError("all-OpenAI routing requires two different OpenAI models")
             if (
                 self.openai_fallback_price_version is not None
-                and self.openai_fallback_price_version != OPENAI_PRICES[self.openai_fallback_model]
+                and self.openai_fallback_price_version
+                != (
+                    OPENAI_TERRA_NONE_PRICE_VERSION
+                    if terra_none and self.openai_fallback_model == "gpt-6.1-terra"
+                    else OPENAI_PRICES[self.openai_fallback_model]
+                )
             ):
                 raise ValueError("OpenAI fallback model and fixed reference price must match")
         if self.calls_enabled and self.configuration_gaps:

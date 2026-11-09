@@ -58,7 +58,9 @@ async def _use_0089_guard(
     role_scope = import_module("migrations.versions.0101_m3_role_scope_suite")
     delivery = import_module("migrations.versions.0102_m3_delivery_duty_suite")
     current_head = import_module("migrations.versions.0103_m3_citation_duty_suite")
-    assert M3_HEAD == current_head.revision
+    model_head = import_module("migrations.versions.0104_m3_terra_none")
+    assert M3_HEAD == model_head.revision
+    assert model_head.down_revision == current_head.revision
     assert current_head.down_revision == delivery.revision
     assert current_head.PREVIOUS is delivery
     assert delivery.PREVIOUS is role_scope

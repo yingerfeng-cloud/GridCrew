@@ -640,7 +640,12 @@ def encode_native_output(
     output = copy.deepcopy(messages)
     if (
         target.target_key
-        in {"openai.global.terra61.v1", "openai.global.luna6.v1", "openai.global.sol61.v1"}
+        in {
+            "openai.global.terra61.v1",
+            "openai.global.terra61.none.v1",
+            "openai.global.luna6.v1",
+            "openai.global.sol61.v1",
+        }
         or ark_strict
         or bailian_strict
     ):

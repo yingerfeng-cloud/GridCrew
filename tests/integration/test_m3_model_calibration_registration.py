@@ -64,6 +64,7 @@ async def fixture(
     new_primary: bool = False,
     all_openai: bool = False,
     openai_fallback: str = "openai.global.sol61.v1",
+    calibration_plan_override: CalibrationPlan | None = None,
 ) -> AsyncIterator[tuple[AsyncEngine, SqlCalibrationStore, CalibrationPlan, Authorization]]:
     url = owned_url()
     await asyncio.to_thread(migrate, url, revision)
@@ -75,6 +76,8 @@ async def fixture(
             from tests.test_m3_openai_pair import calibration_plan
 
             initial = calibration_plan(openai_fallback)
+        if calibration_plan_override is not None:
+            initial = calibration_plan_override
         p = CalibrationPlan.model_validate(
             initial.model_copy(
                 update={

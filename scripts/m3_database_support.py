@@ -43,6 +43,7 @@ DATABASE_MODULES = tuple(
         "model_budget_admission",
         "model_calibration",
         "model_calibration_registration",
+        "terra_none",
         "budget_task_binding",
         "evaluation_datasets",
         "evaluation_suites",

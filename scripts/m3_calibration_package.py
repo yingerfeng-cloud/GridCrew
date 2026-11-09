@@ -26,6 +26,7 @@ from gridcrew_contracts.model_calibration import (
 from gridcrew_contracts.model_reference_prices import (
     OPENAI_PAIR_REFERENCE_PRICE_SNAPSHOT,
     OPENAI_REFERENCE_PRICE_SNAPSHOT,
+    OPENAI_TERRA_NONE_REFERENCE_PRICE_SNAPSHOT,
     QWEN38_REFERENCE_PRICE_SNAPSHOT,
 )
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
@@ -44,6 +45,22 @@ REFERENCE = ROOT / "docs/architecture/M3_MODEL_PRICE_REFERENCE.json"
 def reference_selection(
     primary_target: str, fallback_target: str | None = None
 ) -> tuple[Path, str]:
+    if "openai.global.terra61.none.v1" in (primary_target, fallback_target):
+        if primary_target not in {
+            "openai.global.terra61.none.v1",
+            "openai.global.luna6.v1",
+        } or fallback_target not in {
+            None,
+            "openai.global.terra61.none.v1",
+            "openai.global.luna6.v1",
+        }:
+            raise CalibrationPackageStopped("approved_primary_target_required")
+        return (
+            ROOT
+            / "packages/py/model_gateway/src/gridcrew_model_gateway/data"
+            / "m3_model_price_reference_20261110.json",
+            OPENAI_TERRA_NONE_REFERENCE_PRICE_SNAPSHOT,
+        )
     if primary_target == "openai.global.terra61.v1" and fallback_target in {
         "openai.global.luna6.v1",
         "openai.global.sol61.v1",
@@ -181,7 +198,9 @@ def metadata(
             primary_target,
             fallback_target
             or (
-                "openai.global.terra61.v1"
+                "openai.global.luna6.v1"
+                if primary_target == "openai.global.terra61.none.v1"
+                else "openai.global.terra61.v1"
                 if primary_target == "openai.global.luna6.v1"
                 else "openai.global.luna6.v1"
                 if primary_target == "openai.global.sol61.v1"

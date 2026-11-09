@@ -32,6 +32,7 @@ ModelPriceVersion = Literal[
     "bailian-cn-qwen38flash-reference-20261025-v1",
     "ark-cn-lite-standard-reference-20261012-v1",
     "openai-terra61-usd-budget-20261029-v1",
+    "openai-terra61-none-usd-budget-20261110-v1",
     "openai-luna6-usd-budget-20261106-v1",
     "openai-sol61-usd-budget-20261106-v1",
 ]
@@ -45,6 +46,8 @@ APPROVED_MODEL_TARGET_PAIRS: tuple[tuple[TargetKey, TargetKey], ...] = (
     ("openai.global.sol61.v1", "openai.global.luna6.v1"),
     ("openai.global.luna6.v1", "openai.global.terra61.v1"),
     ("openai.global.terra61.v1", "openai.global.luna6.v1"),
+    ("openai.global.terra61.none.v1", "openai.global.luna6.v1"),
+    ("openai.global.luna6.v1", "openai.global.terra61.none.v1"),
 )
 
 
@@ -118,6 +121,7 @@ class ModelPolicyDefinition(PolicyDefinition):
             "bailian.cn.qwen38flash.v1": "bailian-cn-qwen38flash-reference-20261025-v1",
             "ark.cn.lite.260915": "ark-cn-lite-standard-reference-20261012-v1",
             "openai.global.terra61.v1": "openai-terra61-usd-budget-20261029-v1",
+            "openai.global.terra61.none.v1": "openai-terra61-none-usd-budget-20261110-v1",
             "openai.global.luna6.v1": "openai-luna6-usd-budget-20261106-v1",
             "openai.global.sol61.v1": "openai-sol61-usd-budget-20261106-v1",
         }
@@ -134,6 +138,7 @@ class ModelPolicyDefinition(PolicyDefinition):
                 "bailian.cn.qwen38flash.v1",
                 "ark.cn.lite.260915",
                 "openai.global.terra61.v1",
+                "openai.global.terra61.none.v1",
                 "openai.global.luna6.v1",
                 "openai.global.sol61.v1",
             }
@@ -142,8 +147,8 @@ class ModelPolicyDefinition(PolicyDefinition):
             raise ValueError("new primary requires the approved observed usage policy")
         if (
             self.primary_target in {"openai.global.luna6.v1", "openai.global.sol61.v1"}
-            and self.max_model_calls > 2
-        ):
+            or "openai.global.terra61.none.v1" in (self.primary_target, self.fallback_target)
+        ) and self.max_model_calls > 2:
             raise ValueError("all-OpenAI candidate requires at most two actual calls")
         if (
             "openai.global.terra61.v1" in (self.primary_target, self.fallback_target)

@@ -13,6 +13,7 @@ from gridcrew_config.model_gateway import (
     BAILIAN_MODELS,
     OPENAI_CREDENTIAL_REF,
     OPENAI_MODELS,
+    OPENAI_TERRA_NONE_TARGET_KEY,
     ModelGatewaySettings,
 )
 
@@ -46,9 +47,7 @@ class ModelTargetInventory:
     @property
     def primary_target_key(self) -> str:
         if self._settings.primary_provider == "openai":
-            return next(
-                key for key, model in OPENAI_MODELS.items() if model == self._settings.openai_model
-            )
+            return self._openai_key(self._settings.openai_model)
         matches = [
             key for key, model in BAILIAN_MODELS.items() if model == self._settings.bailian_model
         ]
@@ -59,13 +58,17 @@ class ModelTargetInventory:
     @property
     def target_keys(self) -> tuple[str, str]:
         if self._settings.fallback_provider == "openai":
-            fallback = next(
-                key
-                for key, model in OPENAI_MODELS.items()
-                if model == self._settings.openai_fallback_model
-            )
+            fallback = self._openai_key(self._settings.openai_fallback_model)
             return self.primary_target_key, fallback
         return self.primary_target_key, "ark.cn.lite.260915"
+
+    def _openai_key(self, selected_model: str) -> str:
+        if (
+            selected_model == "gpt-6.1-terra"
+            and self._settings.openai_terra_reasoning_effort == "none"
+        ):
+            return OPENAI_TERRA_NONE_TARGET_KEY
+        return next(key for key, model in OPENAI_MODELS.items() if model == selected_model)
 
     def resolve_credential(
         self, tenant_id: UUID, target_key: str, credential_binding_id: UUID
@@ -108,7 +111,9 @@ class ModelTargetInventory:
                 "credential_ref": OPENAI_CREDENTIAL_REF,
                 "credential_binding_id": self.binding_id,
                 "region": "global",
-                "thinking": "none" if target_key == "openai.global.luna6.v1" else "low",
+                "thinking": "none"
+                if target_key in {"openai.global.luna6.v1", OPENAI_TERRA_NONE_TARGET_KEY}
+                else "low",
             }
         if target_key in BAILIAN_MODELS:
             if s.bailian_model != BAILIAN_MODELS[target_key] or s.bailian_api_key is None:
