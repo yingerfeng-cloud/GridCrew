@@ -61,6 +61,7 @@ def packaged_deployment_catalog(package: Traversable) -> DeploymentCatalog:
     source_files = (
         "task.py",
         "task_agent.py",
+        "task_agent_reads.py",
         "task_agent_execution.py",
         "model_execution.py",
         "approval.py",
