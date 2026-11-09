@@ -1,7 +1,9 @@
 """M3 delivery composition with exact model reads and explicit collector purposes."""
 
 from gridcrew_config import Settings
-from gridcrew_model_gateway.http_transport import encode_chat_payload
+from gridcrew_model_gateway.read_derivations import (
+    encode_chat_payload_for_read as encode_chat_payload,
+)
 from gridcrew_model_gateway.rejection import is_unaccepted_model_request
 from gridcrew_model_gateway.transport_receipt import (
     ModelCandidateDecoder,

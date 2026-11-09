@@ -12,6 +12,7 @@ from gridcrew_application.task_document_tools import DocumentToolDispatchPending
 from gridcrew_application.task_file_tools import FileToolDispatchPending
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.task_agent import TaskAgentReceipt, TaskAgentStepRequest
+from gridcrew_model_gateway.read_derivation_scope import activity_read_derivations
 from gridcrew_observability import get_logger
 from gridcrew_temporal_workflows.constants import TASK_TOOL_TASK_QUEUE
 from gridcrew_temporal_workflows.task_agent import EXECUTE_STEP
@@ -147,7 +148,8 @@ class TaskCapabilityActivities:
 
         pulse = asyncio.create_task(heartbeat())
         try:
-            return await self._executor.execute(request)
+            with activity_read_derivations():
+                return await self._executor.execute(request)
         except asyncio.CancelledError:
             raise
         except (

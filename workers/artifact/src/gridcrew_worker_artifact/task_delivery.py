@@ -9,6 +9,7 @@ from gridcrew_application.platform import PlatformApplicationError
 from gridcrew_contracts import InspectTaskArtifactResult
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.task_agent import TaskAgentDeliveryRequest
+from gridcrew_model_gateway.read_derivation_scope import activity_read_derivations
 from gridcrew_persistence.task_agent_delivery_publication import SqlTaskAgentDeliveryPublisher
 from gridcrew_temporal_workflows.constants import TASK_ARTIFACT_TASK_QUEUE
 from gridcrew_temporal_workflows.task_agent import DELIVER
@@ -55,7 +56,8 @@ class TaskAgentDeliveryActivities:
 
         pulse = asyncio.create_task(heartbeat())
         try:
-            return await self._publisher.deliver(request)
+            with activity_read_derivations():
+                return await self._publisher.deliver(request)
         except asyncio.CancelledError:
             raise
         except AuthorizationDenied:
