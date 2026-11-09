@@ -1192,6 +1192,18 @@ class DigitalEmployeeTaskWorkflow:
             task_queue=state.step_task_queue,
         )
 
+    @workflow.query(name=task_agent.STEP_ADMISSION_QUERY_V2)
+    def agent_step_admission_v2(self, activity_id: str) -> TaskAgentStepAdmission:
+        state = self._agent_query
+        entry = state.step_admissions.get(activity_id)
+        if self._phase != "executing_agent_capability" or entry is None:
+            raise ApplicationError(
+                "Task has no exact pending Agent capability step",
+                type="GridCrewInvalidTaskFact",
+                non_retryable=True,
+            )
+        return entry.model_copy(update={"cancel_requested": self._closing})
+
     @workflow.query(name=task_agent.DELIVERY_ADMISSION_QUERY)
     def agent_delivery_admission(self) -> TaskAgentDeliveryAdmission:
         state = self._agent_query

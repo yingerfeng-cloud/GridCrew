@@ -2,7 +2,7 @@
 
 import hashlib
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from uuid import UUID
 
@@ -11,11 +11,13 @@ from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.execution import InspectTaskArtifactResult
 from gridcrew_contracts.gateways import ModelCallInputs
 from gridcrew_contracts.task_agent import (
+    READ_EXECUTION_PROFILE,
     TaskAgentBootstrap,
     TaskAgentDecisionRequest,
     TaskAgentDeliveryRequest,
     TaskAgentPlan,
     TaskAgentReceipt,
+    TaskAgentStepAdmission,
     TaskAgentStepRequest,
     TaskCapabilityQueue,
     task_delivery_request_checksum,
@@ -42,16 +44,25 @@ from gridcrew_temporal_workflows.model_execution import (
     COGNITIVE_ACTIVITY_NAME,
     COGNITIVE_TASK_QUEUE,
 )
+from gridcrew_temporal_workflows.task_agent_reads import (
+    CAPABILITY_QUEUE_PATCH as CAPABILITY_QUEUE_PATCH,
+)
+from gridcrew_temporal_workflows.task_agent_reads import (
+    EXECUTE_STEP as EXECUTE_STEP,
+)
+from gridcrew_temporal_workflows.task_agent_reads import (
+    execute_steps,
+)
 
 LOAD_PLAN = "gridcrew.task.agent.load_plan.v1"
-EXECUTE_STEP = "gridcrew.task.agent.execute_step.v1"
 DELIVER = "gridcrew.task.agent.deliver.v1"
 RECORD_RESULT = "gridcrew.task.agent.record_result.v1"
 COMPENSATE = "gridcrew.task.agent.compensate.v1"
 COMPENSATION_PENDING = "gridcrew.task.agent.compensation_pending.v1"
 PLAN_ADMISSION_QUERY = "task_agent_plan_admission_v1"
 STEP_ADMISSION_QUERY = "task_agent_step_admission_v1"
-CAPABILITY_QUEUE_PATCH = "m3-capability-isolated-tool-queue-v1"
+STEP_ADMISSION_QUERY_V2 = "task_agent_step_admission_v2"
+PARALLEL_READ_PATCH = "m3-task-agent-parallel-read-capabilities-v1"
 DELIVERY_ADMISSION_QUERY = "task_agent_delivery_admission_v1"
 DELIVERY_QUEUE_PATCH = "m3-task-delivery-artifact-queue-proof-v1"
 OPEN_INPUT = "gridcrew.task.agent.open_input.v1"
@@ -94,6 +105,7 @@ class TaskAgentQueryState:
     step_deadline: datetime | None = None
     step_generation: int | None = None
     step_task_queue: TaskCapabilityQueue = TASK_CONTROL_TASK_QUEUE
+    step_admissions: dict[str, TaskAgentStepAdmission] = field(default_factory=dict)
     delivery_request_checksum: str | None = None
     delivery_activity_id: str | None = None
     delivery_deadline: datetime | None = None
@@ -228,6 +240,9 @@ async def run_task_agent(
                 task_id=task_id,
                 inputs=inputs,
                 cognition=cognition,
+                read_execution_profile=READ_EXECUTION_PROFILE
+                if workflow.patched(PARALLEL_READ_PATCH)
+                else None,
             )
             phase("loading_agent_plan")
             state.plan_request_checksum = task_plan_request_checksum(decision)
@@ -306,55 +321,70 @@ async def run_task_agent(
                 "Task plan exceeds its pinned capabilities or execution budget",
                 "GridCrewAgentLimit",
             )
-        remaining = {s.step_key: s for s in plan.steps}
-        receipts: dict[str, TaskAgentReceipt] = {}
-        while remaining:
-            ready = sorted(k for k, s in remaining.items() if set(s.depends_on) <= receipts.keys())
-            if not ready:
-                raise _reject("Task plan has no executable dependency order")
-            step = remaining.pop(ready[0])
-            if plan.preview_requirements and any(
-                r.step_key == step.step_key for r in plan.preview_requirements
-            ):
-                state.publication_effect_possible = True
+        receipts: dict[str, TaskAgentReceipt]
+        if decision.read_execution_profile is not None:
             phase("executing_agent_capability")
-            step_request = TaskAgentStepRequest(
-                decision=decision,
-                step=step,
-                dependencies=tuple(receipts[k] for k in sorted(step.depends_on)),
-                approval=approval,
+            receipts = await execute_steps(
+                decision,
+                plan,
+                approval,
+                deadline,
+                state,
+                allow_parallel=approval is None and not bootstrap.require_approval,
+                options=_step_options,
             )
-            state.step_request_checksum = task_step_request_checksum(step_request)
-            state.step_activity_id = (
-                f"m3-capability-{inputs.context.input_revision}-{step.step_key}"
-            )
-            state.step_deadline, state.step_generation = deadline, inputs.context.run_generation
-            state.step_task_queue = (
-                TASK_TOOL_TASK_QUEUE
-                if workflow.patched(CAPABILITY_QUEUE_PATCH)
-                else TASK_CONTROL_TASK_QUEUE
-            )
-            try:
-                receipt = await workflow.execute_activity(
-                    EXECUTE_STEP,
-                    step_request,
-                    result_type=TaskAgentReceipt,
-                    task_queue=state.step_task_queue,
-                    activity_id=state.step_activity_id,
-                    **_step_options(deadline),
-                    cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+        else:
+            remaining = {s.step_key: s for s in plan.steps}
+            receipts = {}
+            while remaining:
+                ready = sorted(
+                    k for k, s in remaining.items() if set(s.depends_on) <= receipts.keys()
                 )
-            finally:
-                state.step_request_checksum, state.step_activity_id = None, None
-                state.step_deadline, state.step_generation = None, None
-            receipt = TaskAgentReceipt.model_validate(receipt.model_dump())
-            if (receipt.step_key, receipt.capability, receipt.tool_operations) != (
-                step.step_key,
-                step.capability,
-                step.tool_operations,
-            ):
-                raise _reject("Capability receipt differs from its exact planned step")
-            receipts[step.step_key] = receipt
+                if not ready:
+                    raise _reject("Task plan has no executable dependency order")
+                step = remaining.pop(ready[0])
+                if plan.preview_requirements and any(
+                    r.step_key == step.step_key for r in plan.preview_requirements
+                ):
+                    state.publication_effect_possible = True
+                phase("executing_agent_capability")
+                step_request = TaskAgentStepRequest(
+                    decision=decision,
+                    step=step,
+                    dependencies=tuple(receipts[k] for k in sorted(step.depends_on)),
+                    approval=approval,
+                )
+                state.step_request_checksum = task_step_request_checksum(step_request)
+                state.step_activity_id = (
+                    f"m3-capability-{inputs.context.input_revision}-{step.step_key}"
+                )
+                state.step_deadline, state.step_generation = deadline, inputs.context.run_generation
+                state.step_task_queue = (
+                    TASK_TOOL_TASK_QUEUE
+                    if workflow.patched(CAPABILITY_QUEUE_PATCH)
+                    else TASK_CONTROL_TASK_QUEUE
+                )
+                try:
+                    receipt = await workflow.execute_activity(
+                        EXECUTE_STEP,
+                        step_request,
+                        result_type=TaskAgentReceipt,
+                        task_queue=state.step_task_queue,
+                        activity_id=state.step_activity_id,
+                        **_step_options(deadline),
+                        cancellation_type=workflow.ActivityCancellationType.WAIT_CANCELLATION_COMPLETED,
+                    )
+                finally:
+                    state.step_request_checksum, state.step_activity_id = None, None
+                    state.step_deadline, state.step_generation = None, None
+                receipt = TaskAgentReceipt.model_validate(receipt.model_dump())
+                if (receipt.step_key, receipt.capability, receipt.tool_operations) != (
+                    step.step_key,
+                    step.capability,
+                    step.tool_operations,
+                ):
+                    raise _reject("Capability receipt differs from its exact planned step")
+                receipts[step.step_key] = receipt
         phase("delivering_agent_result")
         delivery = TaskAgentDeliveryRequest(
             decision=decision,

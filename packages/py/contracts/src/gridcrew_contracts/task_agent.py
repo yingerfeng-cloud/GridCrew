@@ -23,6 +23,9 @@ from gridcrew_contracts.model_execution import ModelExecutionBinding, NativeRefe
 from gridcrew_contracts.task_agent_approval_execution import TaskAgentApprovalExecution
 from gridcrew_contracts.task_agent_assignments import TaskAgentHumanAssignment
 
+type TaskAgentReadExecutionProfile = Literal["gridcrew.task.parallel-reads.v1"]
+READ_EXECUTION_PROFILE: TaskAgentReadExecutionProfile = "gridcrew.task.parallel-reads.v1"
+
 
 class TaskAgentBootstrap(FrozenContract):
     schema_version: Literal[1] = 1
@@ -67,6 +70,9 @@ class TaskAgentDecisionRequest(FrozenContract):
     task_id: UUID
     inputs: ModelCallInputs
     cognition: CognitiveStepResult
+    read_execution_profile: TaskAgentReadExecutionProfile | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def exact_candidate(self) -> Self:
@@ -165,6 +171,10 @@ class TaskAgentPlan(FrozenContract):
     )
     preview_requirements: tuple[TaskAgentPreviewRequirement, ...] | None = Field(
         default=None, min_length=1, max_length=4, exclude_if=lambda value: value is None
+    )
+
+    read_execution_profile: TaskAgentReadExecutionProfile | None = Field(
+        default=None, exclude_if=lambda value: value is None
     )
 
     @model_validator(mode="after")

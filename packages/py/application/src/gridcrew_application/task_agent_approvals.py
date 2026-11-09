@@ -59,7 +59,10 @@ async def prepare_task_agent_approval_subject(
     assert candidate is not None
     c = request.decision.inputs.context
     if (
-        plan != task_agent_plan(candidate, checked)
+        plan
+        != task_agent_plan(
+            candidate, checked, read_execution_profile=request.decision.read_execution_profile
+        )
         or payload_checksum(plan.model_dump(mode="json")) != request.plan_checksum
         or plan.disposition not in {"execute", "request_approval"}
         or not (

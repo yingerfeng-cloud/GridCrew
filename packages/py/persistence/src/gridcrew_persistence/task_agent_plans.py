@@ -109,7 +109,9 @@ class SqlTaskAgentPlanReader:
         ).record(funded, candidate.call_id, candidate.receipt_id, expected=candidate)
         if checked.evidence != candidate or checked.checked is None:
             raise InvalidMutation("Task decision is no longer a checked candidate")
-        plan = task_agent_plan(candidate, checked.checked)
+        plan = task_agent_plan(
+            candidate, checked.checked, read_execution_profile=request.read_execution_profile
+        )
         async with self._sessions() as session, session.begin():
             task = None
             if native_activity_id is not None:

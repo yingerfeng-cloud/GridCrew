@@ -561,7 +561,11 @@ class SqlTaskAgentApprovalSubjects:
         checked = await self._check_decision(
             session, subject, frame.parent, original, body, wire_candidate, source_proof
         )
-        plan = task_agent_plan(candidate, checked)
+        plan = task_agent_plan(
+            candidate,
+            checked,
+            read_execution_profile=document.request.decision.read_execution_profile,
+        )
         manifest = TaskAgentInputManifest.model_validate(task.input_manifest)
         proposal, parameters = await prepare_task_agent_approval_subject(
             document.request,

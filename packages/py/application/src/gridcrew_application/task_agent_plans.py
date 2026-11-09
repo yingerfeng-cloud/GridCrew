@@ -6,6 +6,7 @@ from gridcrew_contracts.task_agent import (
     TaskAgentInputRequirement,
     TaskAgentPlan,
     TaskAgentPreviewRequirement,
+    TaskAgentReadExecutionProfile,
     TaskAgentStep,
 )
 from gridcrew_contracts.task_agent_input_values import TaskAgentInputRequestSchema
@@ -16,7 +17,10 @@ from gridcrew_application.agent_decisions import AgentDecisionError, CheckedAgen
 
 
 def task_agent_plan(
-    evidence: AgentDecisionEvidenceReference, checked: CheckedAgentDecision
+    evidence: AgentDecisionEvidenceReference,
+    checked: CheckedAgentDecision,
+    *,
+    read_execution_profile: TaskAgentReadExecutionProfile | None = None,
 ) -> TaskAgentPlan:
     """Only a current checked source may supply field/schema identities.
 
@@ -64,6 +68,12 @@ def task_agent_plan(
         decision=evidence,
         disposition=proposal.disposition,
         requires_approval=checked.requires_approval,
+        read_execution_profile=read_execution_profile
+        if proposal.disposition == "execute"
+        and not checked.requires_approval
+        and checked.steps
+        and all(s.contract.effect == "read" and not s.missing_parameters for s in checked.steps)
+        else None,
         steps=tuple(
             TaskAgentStep(
                 step_key=s.proposal.step_key,

@@ -68,6 +68,7 @@ from gridcrew_temporal_workflows.task_agent import (
     RESUME_ADMISSION_QUERY,
     RESUME_INPUT,
     STEP_ADMISSION_QUERY,
+    STEP_ADMISSION_QUERY_V2,
 )
 
 
@@ -320,6 +321,11 @@ class _TemporalTaskAgentVerifier:
             if generation != binding.run_generation:
                 raise ModelExecutionProofRejected(prefix + ".generation_mismatch")
             handle = self._client.get_workflow_handle(binding.workflow_id, run_id=binding.run_id)
+            parallel_protocol = (
+                step
+                and isinstance(request, TaskAgentStepRequest)
+                and request.decision.read_execution_profile is not None
+            )
             async with asyncio.timeout(5):
                 state = await handle.query(
                     APPROVAL_OPEN_ADMISSION_QUERY
@@ -334,6 +340,8 @@ class _TemporalTaskAgentVerifier:
                     if opening
                     else DELIVERY_ADMISSION_QUERY
                     if delivery
+                    else STEP_ADMISSION_QUERY_V2
+                    if parallel_protocol
                     else STEP_ADMISSION_QUERY
                     if step
                     else PLAN_ADMISSION_QUERY,
@@ -348,6 +356,7 @@ class _TemporalTaskAgentVerifier:
                     else TaskAgentStepAdmission
                     if step
                     else TaskAgentPlanAdmission,
+                    args=[info.activity_id] if parallel_protocol else [],
                     reject_condition=QueryRejectCondition.NOT_OPEN,
                     rpc_timeout=timedelta(seconds=2),
                 )
