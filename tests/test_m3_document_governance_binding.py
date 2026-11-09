@@ -8,6 +8,8 @@ The public environment View omits its protected target; its observed non-secret
 
 import asyncio
 import json
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -248,11 +250,18 @@ async def test_revised_document_graph_requires_its_concrete_connector_action(
     assert result.parameters == case.parameters
     assert result.capability.version == 3 and result.environment.version == 3
     assert result.timeout_seconds == 10 and result.governance_timeout_seconds == 60
+
     # The actual Skill timeout accessor uses governance; the Tool cap remains 10.
-    skills = cast(
-        SqlDocumentFactSkillResults, SimpleNamespace(_check=AsyncMock(return_value=(result, None)))
-    )
+    @asynccontextmanager
+    async def deadline_session() -> AsyncIterator[Any]:
+        yield case.session
+
+    monkeypatch.setattr(case.checks, "_sessions", deadline_session)
+    skills = cast(SqlDocumentFactSkillResults, SimpleNamespace(_checks=case.checks))
+    authorizations_before = case.checks._registrations._authorize.await_count
     assert await _SqlPlatformSkillResults.execution_timeout(skills, case.request) == 60
+    assert case.checks._registrations._authorize.await_count == authorizations_before + 1
+    case.checks._registrations._authorize.assert_awaited_with(case.session, case.request)
     permissions.assert_awaited_once()
     assert permissions.await_args is not None
     groups, selected_targets = permissions.await_args.args[3:5]
