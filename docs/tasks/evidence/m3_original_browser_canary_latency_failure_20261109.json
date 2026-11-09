@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-11-09T02:25:41.038884+00:00",
+  "stage": "S5_not_accepted",
+  "commit": "28c8f4a6",
+  "source_sha256": "dc3ab0e53552f67056aca7be33552276ccb0f3b5bb41bbbed0d9b72cf6360b51",
+  "original_employee_id": "5c3e8c5f-434b-467b-8954-113f6a5c699e",
+  "candidate_release_id": "29070b4e-2d81-43b9-af47-d98ba91a8bdf",
+  "run_id": "20010187-2bc4-5068-9525-377480f3309d",
+  "native_completed_Task": "7c80d313-443f-56f5-a1ea-c50f6c1de285",
+  "case_id": "source_cite-N02",
+  "native_completed_count": 1,
+  "remaining_not_started": 179,
+  "formal_scored_case_runs": 0,
+  "required_case_runs": 720,
+  "first_case_result": "native_COMPLETED_but_latency_failed",
+  "automatic_seconds": 154.656172127,
+  "automatic_limit_seconds": 90,
+  "model_exchange_seconds": 20.3151,
+  "four_capability_activities_seconds": 104.0336,
+  "delivery_activity_seconds": 17.5926,
+  "source_capacity_preflight_tables": 141,
+  "failed_Run_apps_stopped": true,
+  "original_foundation_containers_stopped": false,
+  "targeted_fixture_repairs_passed": 7,
+  "launcher_protection_passed": 19,
+  "normal_source_guards_passed": 7,
+  "full_Python_software": "running_not_passed",
+  "full_S7": false,
+  "whole_tree_mypy": "not_passed_monorepo_module_mapping_and_untyped_imports_unresolved",
+  "next": "Optimize measured repeated pure model-input encoding within one Activity, while retaining every current native/IAM/source/raw-byte check; validate wire equivalence and lifetime/invalidations before adopting. No unproved semantic cache or latency-threshold change. Full720 and remaining gates unchanged.",
+  "private_source_references": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/software-fixture-adoption-20261109-1.json",
+      "sha256": "eda4841877499c70dd986194a520a79cba33686dd057e6a82323e8b2ce9d0186"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/adopted-software-regression-fixes-20261109-1.xml",
+      "sha256": "04cd533701ae974838a9a539927a2b16f641d5a534ab08bfaabb4d168802007c"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-launcher51-protection-tests-20261109-2.xml",
+      "sha256": "f2cdbce63614b426e1526052ece538791bdff0f00bcaabbbefaf49f9b04a96ae"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-normal51-guard-tests-20261109-2.xml",
+      "sha256": "5066d886917156f445cf5b8a55e296c3ba2941ad58acabad9442c6dfcfce40f4"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-current-runs-preparation-20261109-2/result.json",
+      "sha256": "c64e9cfcc32d04222cc760b01d4f2df4e7506eac468d785c0d3cb73c44c6d91e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-20010187-2bc4-5068-9525-377480f3309d-browser51-browser2/registration/POST.json",
+      "sha256": "8660750c0005c6dbfa0c33ce58cf3dd6fb318e2aa2b12abf01f979e81cfa6a30"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-20010187-2bc4-5068-9525-377480f3309d-browser51-browser2/registration/receipt.json",
+      "sha256": "9f4c213bc43a4976badfb8b9ff851b003092e3a3ad58b16cc19add60338fa173"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-20010187-2bc4-5068-9525-377480f3309d-browser51-browser2/registration/snapshot.json",
+      "sha256": "4a82ad219aa9f5ba88b20b4c0ee166aebf4fd92bdcd4faaa15cb514a0302f76c"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-20010187-2bc4-5068-9525-377480f3309d-browser51-browser2/snapshot-capacity-preflight.json",
+      "sha256": "70b1226901c6898b9e11df0e09918793ce66ea8a4ca1e9f1b21b3d923be7b9e5"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-20010187-2bc4-5068-9525-377480f3309d-browser51-browser2/dispatch-released.json",
+      "sha256": "4fb084de26978221eb261825aeb64c54a19e90cba5aba66e45e17e96e313996c"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-20010187-2bc4-5068-9525-377480f3309d-browser51-browser2/dispatch-paused-1.json",
+      "sha256": "281b6f5a8572f2873544ff2126980dfab48582384cc479368ecec1e113045abc"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-20010187-2bc4-5068-9525-377480f3309d-browser51-browser2/failed-aborted.json",
+      "sha256": "4d06bdd7106591c136e3a3471268e8d3d04db450a9a11931310ff9863d6a0eb5"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-20010187-2bc4-5068-9525-377480f3309d-browser51-browser2/watch-0db0757a8aae4402b4a06a472c359aa4/observation-006/normal-latency-audit/result.json",
+      "sha256": "6a2c420aa57fcf6ff49930aa337a1476497d9b0c668a9603150334899122fb7d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-20010187-2bc4-5068-9525-377480f3309d-browser51-browser2/watch-0db0757a8aae4402b4a06a472c359aa4/observation-006/normal-latency-audit/7c80d313-443f-56f5-a1ea-c50f6c1de285-history.json",
+      "sha256": "b230e24d8be88447922f64327da106754f1fc856eb1bf8c4bb55a2ba21ffc787"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/canary-native-OTLP-timings-20261109-1.json",
+      "sha256": "0ae057ad819ffe0eaf4ce05d535ffe8108f8fa16b87961f3806c9851f4c83556"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/retry-hint-full-software-20261109-3/process.json",
+      "sha256": "1928c5e4f59f0c0ad6532de060c6bc5f784a4dc17f4bf447a700150961d01a4d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-f5bbde0f-6c59-5635-bc65-6dd362aa2ba5-profile52-cpu1/registration/receipt.json",
+      "sha256": "19066e5c1e52f1ccecae13290046982d1c67e8f6593fbb7d698e37dba819f411"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-f5bbde0f-6c59-5635-bc65-6dd362aa2ba5-profile52-cpu1/dispatch-paused-1.json",
+      "sha256": "0afa66aa5c488cb4737ff679a8bd2358f7bea3d0250cba9737067e52980ac71a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-f5bbde0f-6c59-5635-bc65-6dd362aa2ba5-profile52-cpu1/failed-aborted.json",
+      "sha256": "e216df238466370354dd37fde7b0567ca6ba9fb265eb39209eff9c8b253c79a5"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-f5bbde0f-6c59-5635-bc65-6dd362aa2ba5-profile52-cpu1/watch-330c8e1822d3444f8c617fd189f1f466/observation-004/normal-latency-audit/result.json",
+      "sha256": "a31c1e5328412a8307bfa4a497d5297e6e11720a3aa4d101c988336e3e5f1bf4"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/profile52-tool-function-analysis-20261109-1.json",
+      "sha256": "e5b7f6a60e4599c32c2f8e2929d89ff19ef690c56ab4b1b718945720f9da3a2e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/profile52-tool-cpu-before-20261109-1.json",
+      "sha256": "99e8695acf008335a2b2c8dbe7bbd8eeb8ee99f18a0bfe8b4e2179c5939a4d37"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/profile52-tool-cpu-after-20261109-1.json",
+      "sha256": "c38ca4f3d14b28c79617e81cb4357f0ac7e55f031715eafefc3af0655efeabf7"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-v52-profile-20261109/owned-f5bbde0f-6c59-5635-bc65-6dd362aa2ba5/tool/tool-native-worker-profile.json",
+      "sha256": "0f3b21457051b2ef6695dfa91f3778df888d2eec1de7da8d332c5d8975922887"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-v52-profile-20261109/owned-f5bbde0f-6c59-5635-bc65-6dd362aa2ba5/tool/tool-native-worker.prof",
+      "sha256": "e5c7c64d6396ae7392eb29d1018dc214915456f991bff7a84dd777178e9f959e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/API-200-3-restored-readiness-20261109-1.json",
+      "sha256": "244322f27d6a8b3803a29dc687a49d62f2b8b3987d1532d3f1eb2fd87d8d300d"
+    }
+  ],
+  "diagnostic": {
+    "purpose": "CPU_profile_not_acceptance",
+    "run_id": "f5bbde0f-6c59-5635-bc65-6dd362aa2ba5",
+    "task_id": "d099a96a-496b-597d-8838-3f87e9444ccd",
+    "native_status": "COMPLETED",
+    "automatic_seconds_with_profiler": 202.854781455,
+    "profiling_overhead_present_not_uninstrumented_latency": true,
+    "tool_worker_process_CPU_seconds": 103.650588,
+    "worker_CPU_includes_startup_idle_shutdown": true,
+    "non_async_chat_payload_encoder_calls": 870,
+    "encoder_cumulative_seconds_with_profiler": 15.98978,
+    "parallelism_not_adopted": true,
+    "performance_fix_not_adopted": true,
+    "remaining_not_started": 179,
+    "controller_exit_code": 0,
+    "API_ready_http": 200,
+    "models_and_Workers_after_cleanup": "off",
+    "formal_score": false
+  },
+  "diagnostic_finished_at": "2026-11-09T02:55:39.564666+00:00"
+}
