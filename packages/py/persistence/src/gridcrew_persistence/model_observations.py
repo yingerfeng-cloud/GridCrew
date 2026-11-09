@@ -80,6 +80,7 @@ from gridcrew_persistence.model_observation_documents import (
 from gridcrew_persistence.model_observation_documents import (
     request_id_checksum as request_id_checksum,
 )
+from gridcrew_persistence.model_read_locks import shared_model_read_lock
 from gridcrew_persistence.models import Evidence, Task
 
 Normalizer = Callable[[ModelWireContext, bytes], ModelCallReceipt]
@@ -180,7 +181,9 @@ async def bound_send(
 ) -> tuple[ModelCall, ModelSendSnapshot]:
     tenant = request.context.scope.tenant_id
     query = select(ModelCall).where(ModelCall.tenant_id == tenant, ModelCall.id == call_id)
-    call = await session.scalar(query.with_for_update() if lock_call else query)
+    call = await session.scalar(
+        query.with_for_update(read=shared_model_read_lock(session)) if lock_call else query
+    )
     if (
         call is None
         or _request(call) != request

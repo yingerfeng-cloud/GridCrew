@@ -24,6 +24,7 @@ from gridcrew_persistence.model_call_models import (
 )
 from gridcrew_persistence.model_calls import _request
 from gridcrew_persistence.model_observations import SqlModelTransportObservations
+from gridcrew_persistence.model_read_locks import shared_model_read_lock
 from gridcrew_persistence.model_task_usage_ports import (
     ModelTaskUsageExceeded,
     ModelTaskUsageUnavailable,
@@ -49,7 +50,7 @@ class SqlModelTaskUsageLimits:
         task = await session.scalar(
             select(Task)
             .where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
-            .with_for_update()
+            .with_for_update(read=shared_model_read_lock(session))
         )
         if task is None or (
             task.tenant_id,

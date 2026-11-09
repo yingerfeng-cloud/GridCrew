@@ -78,6 +78,7 @@ from gridcrew_persistence.model_observations import (
     bound_send,
     model_collector_context,
 )
+from gridcrew_persistence.model_read_locks import model_read_locks
 from gridcrew_persistence.model_task_usage_ports import ModelTaskUsageProof
 from gridcrew_persistence.models import (
     ActivityOperation,
@@ -183,6 +184,7 @@ class SqlAgentDecisionEvidence:
                         "agent_decision_evidence.py",
                         "model_repairs.py",
                         "model_observations.py",
+                        "model_read_locks.py",
                         "model_observation_documents.py",
                         "model_input_evidence.py",
                         "evaluation_request_inputs.py",
@@ -385,15 +387,19 @@ class SqlAgentDecisionEvidence:
             raise InvalidMutation("Task requires its exact original checked decision")
         if self._bound_session is not None:
             self._require_bound_session(self._bound_session)
-            result = await self._record_in_session(
-                self._bound_session, request, call_id, receipt_id, expected=expected
-            )
+            with model_read_locks(
+                self._bound_session, enabled=self._read_only and expected is not None
+            ):
+                result = await self._record_in_session(
+                    self._bound_session, request, call_id, receipt_id, expected=expected
+                )
             self._require_bound_session(self._bound_session)
             return result
         async with self._sessions() as session, session.begin():
-            return await self._record_in_session(
-                session, request, call_id, receipt_id, expected=expected
-            )
+            with model_read_locks(session, enabled=self._read_only and expected is not None):
+                return await self._record_in_session(
+                    session, request, call_id, receipt_id, expected=expected
+                )
 
     async def verify_invalid(
         self,
