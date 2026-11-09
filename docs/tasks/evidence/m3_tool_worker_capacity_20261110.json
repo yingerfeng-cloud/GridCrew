@@ -1,0 +1,96 @@
+{
+  "status": "bounded_capacity_software_and_native_read_diagnostic_only_not_M3_acceptance",
+  "source_before": "bba1fb8f86f3d1c0d8a215b2ac5f5fb349dffa6d3bff51a399c264959a9f04f8",
+  "source_after": "3fb7e918b158e0f8744edcaac87f9fa9bac975f0a83f064cd06e9580fb53b5af",
+  "latest_real_failure": {
+    "run_id": "3d238260-8764-5bab-9e1f-10ba89ffb157",
+    "task_id": "960bb135-4199-5bee-8f77-2f5f17300c28",
+    "native_status": "COMPLETED",
+    "automatic_seconds": 110.156218537,
+    "limit_seconds": 90,
+    "not_started": 179,
+    "formal_scores": 0,
+    "timing_source": {
+      "path": ".tools/m3-owned-business-host-20261102/refund1-N02-native-timing-20261109-1.json",
+      "sha256": "4ea90cb23dfa84dbb556fcb68929efcf733aa9f6e60041fe9fe2add7a724a4c3"
+    }
+  },
+  "capacity_change": {
+    "same_Temporal_queue": true,
+    "original_Tool_entry": true,
+    "tool_processes_max": 4,
+    "activities_per_process": 1,
+    "all_declared_native_processes": 10,
+    "every_replica_requires_independent_PID_epoch_role_health_receiver_and_final_EOF": true,
+    "no_IAM_model_policy_or_budget_change": true
+  },
+  "diagnostic": {
+    "baseline": {
+      "path": ".tools/m3-owned-business-host-20261102/refund1-four-read-profile-native-root-prepare-adopted-20261110-1/result.json",
+      "sha256": "1563d8a4ca0c08d95b0aba11f79d99cb226824dc1ecfb8148f0c1cdf1b1b4c0a"
+    },
+    "four_process_same_native_root": {
+      "path": ".tools/m3-owned-business-host-20261102/refund1-native-four-process-capacity-20261110-1/result.json",
+      "sha256": "fc8b3a7ab2ba0704ef192fd954f61b36fcf56a0a10abcba74245553ed9cfe09c"
+    },
+    "baseline_total_wall_seconds": 18.17461658269167,
+    "four_process_root_wall_seconds": 9.947850791271776,
+    "all_four_original_parameter_checksums_equal": true,
+    "diagnostic_only_substitutions": [
+      "closed historical native execution binding",
+      "cognition result",
+      "delivery result",
+      "result projection"
+    ],
+    "real_ports": [
+      "current original SQL",
+      "current original IAM",
+      "original Registry",
+      "original blob bytes",
+      "native pending Activity verification in isolated test server"
+    ],
+    "models": 0,
+    "business_Tasks": 0,
+    "SQL_writes": 0,
+    "Tool_HTTP": 0,
+    "not_an_end_to_end_latency_pass": true
+  },
+  "validation": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/tool-replica-related-tests-20261110-3.xml",
+      "sha256": "3cc677c85d8258b611c1ae2a8b3014d6724a20069ca3f3e66bb2cd479afc5713",
+      "tests": "124",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/parallel56-checkpoint-and-priority-20261110-3.xml",
+      "sha256": "920df21587433b691effa5f99a891d7972e8adb1ab2053bb00464ce840666746",
+      "tests": "33",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0"
+    }
+  ],
+  "strict_types": {
+    "source_files": 1991,
+    "errors": 0
+  },
+  "ruff_check": "passed",
+  "ruff_format_files": 2510,
+  "preserved_failures": [
+    "Initial test used incorrect native HTTP event spelling (3 failures); corrected to actual observer event names.",
+    "First related-suite invocation named a nonexistent test file and executed zero tests.",
+    "Sandbox denied /bin/ps in one native process test; same 124 checks passed with explicit native process access.",
+    "Initial private Settings fixture omitted two required dummy S3 fields; corrected without reading credentials."
+  ],
+  "remaining": [
+    "Real new-source N02 within unchanged 90-second gate before any continuation",
+    "Full 720 formal case-run scoring",
+    "Actual same-call primary-to-fallback and human-approved isolated write",
+    "Same original browser employee publish/onboard/formal Task/artifact/evidence/version governance",
+    "Remaining S6 and complete fresh-clone empty-volume S7 M0-M3 gate",
+    "S8 separately authorized"
+  ]
+}

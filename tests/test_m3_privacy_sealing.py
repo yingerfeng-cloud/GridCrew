@@ -86,7 +86,11 @@ class MemoryNative:
 
 
 async def collector(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, infrastructure_inputs: Any = None
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    infrastructure_inputs: Any = None,
+    *,
+    tool_workers: int = 1,
 ) -> Any:
     f = await prepare()
     plan = compile_run_privacy_plan(f.record.snapshot)
@@ -94,9 +98,9 @@ async def collector(
     roster, sources = [], []
     monkeypatch.setattr(m, "OwnedParentOpening", MemoryOpening)
     monkeypatch.setattr(m, "OwnedProcessParent", MemoryParent)
-    for number, slot in enumerate(sorted(m.SLOTS)):
+    for number, slot in enumerate(sorted(m.owned_source_slots(tool_workers))):
         producer, epoch = uuid4(), uuid4()
-        role = "source" if slot in {"documents", "publication"} else slot
+        role = m.owned_source_role(slot)
         seal = copy.deepcopy(template)
         seal["identity"]["pid"] = 100 + number
         seal["parent_waitpid"]["pid"] = 100 + number
@@ -122,7 +126,7 @@ async def collector(
         directory = tmp_path / slot
         directory.mkdir(mode=0o700)
         rows: list[Any] = []
-        if slot in {"agent", "tool", "artifact", "documents", "publication"}:
+        if role in {"agent", "tool", "artifact", "source"}:
             window = NativeHTTPWindow(
                 cast(
                     Any,
@@ -230,7 +234,7 @@ async def collector(
             env=SimpleNamespace(value="test"), temporal_namespace="software-native-port"
         ),
     )
-    return SimpleNamespace(f=f, c=c, s3=s3, native=MemoryNative(), sources=sources)
+    return SimpleNamespace(f=f, c=c, s3=s3, native=MemoryNative(), sources=sources, roster=roster)
 
 
 async def collected(x: Any) -> Any:

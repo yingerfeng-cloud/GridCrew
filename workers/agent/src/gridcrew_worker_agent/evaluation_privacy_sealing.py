@@ -56,7 +56,29 @@ from gridcrew_worker_agent.evaluation_privacy_parent import (
 )
 
 SLOTS = frozenset({"api", "agent", "tool", "artifact", "dispatcher", "documents", "publication"})
-TELEMETRY_SLOTS = frozenset({"api", "agent", "tool", "artifact", "dispatcher"})
+TOOL_REPLICA_SLOTS = ("tool-2", "tool-3", "tool-4")
+TELEMETRY_SLOTS = frozenset({"api", "agent", "tool", "artifact", "dispatcher", *TOOL_REPLICA_SLOTS})
+
+
+def owned_source_slots(tool_workers: int = 1) -> frozenset[str]:
+    """Every native process is a source, including up to four same-queue Tools.
+
+    Replicas change local capacity, never the Temporal/Gateway execution path.
+    Their independent PID, epoch, health, telemetry and final EOF remain required.
+    """
+    if type(tool_workers) is not int or not 1 <= tool_workers <= 4:
+        raise InvalidMutation("One to four original Tool Worker processes required")
+    return SLOTS | frozenset(TOOL_REPLICA_SLOTS[: tool_workers - 1])
+
+
+def owned_source_role(slot: str) -> str:
+    if slot in TOOL_REPLICA_SLOTS:
+        return "tool"
+    if slot not in SLOTS:
+        raise InvalidMutation("Unknown owned application source slot")
+    return "source" if slot in {"documents", "publication"} else slot
+
+
 type NativeTuple = tuple[str, Mapping[str, Any], bytes]
 type EncoderTuple = tuple[UUID, UUID, str, Mapping[str, Any], bytes]
 type FrozenTuple = tuple[UUID, UUID, str, bytes, bytes]
@@ -205,7 +227,7 @@ class InfrastructureSourceOpening:
 
 @dataclass(frozen=True, slots=True)
 class CollectedBusinessSources:
-    """Issued only after every online read and all seven application EOFs."""
+    """Issued only after every online read and every declared application EOF."""
 
     binding_json: bytes
     originals: tuple[FrozenTuple, ...]
@@ -298,13 +320,20 @@ class OwnedSealedRunCollector:
         observe_infrastructure: Callable[[], Mapping[str, Any]],
     ) -> None:
         self.plan = EvaluationPrivacyPlan.model_validate(plan.model_dump())
+        slots = frozenset(s.slot for s in sources)
         if (
             self.plan.window_id is None
             or self.plan.witness_verifier_checksum is None
-            or {s.slot for s in sources} != SLOTS
-            or len(sources) != 7
+            or len(sources) != len(slots)
+            or slots != owned_source_slots(1 + len(slots - SLOTS))
+            or len({id(s.parent) for s in sources}) != len(sources)
+            or len({s.producer_instance_id for s in sources}) != len(sources)
+            or len({s.epoch_id for s in sources}) != len(sources)
+            or len({s.directory.absolute() for s in sources}) != len(sources)
         ):
-            raise InvalidMutation("Actual v2 seven-application source set required")
+            raise InvalidMutation(
+                "Actual complete application and bounded Tool replica sources required"
+            )
         if type(opening) is not OwnedParentOpening or any(
             type(s.parent) is not OwnedProcessParent for s in sources
         ):
@@ -367,13 +396,13 @@ class OwnedSealedRunCollector:
         expected = {(s.producer_instance_id, s.epoch_id) for s in self.sources}
         if {(UUID(r["producer_instance_id"]), UUID(r["epoch_id"])) for r in roster} != expected:
             raise InvalidMutation(
-                "Original seven source capabilities differ from live parent roster"
+                "Original complete source capabilities differ from live parent roster"
             )
         for source in self.sources:
             row = next(
                 r for r in roster if r["producer_instance_id"] == str(source.producer_instance_id)
             )
-            expected_role = "source" if source.slot in {"documents", "publication"} else source.slot
+            expected_role = owned_source_role(source.slot)
             if row["role"] != expected_role:
                 raise InvalidMutation("Actual source slot substituted another process role")
             directory = source.directory
