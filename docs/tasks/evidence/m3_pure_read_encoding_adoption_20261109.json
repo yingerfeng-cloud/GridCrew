@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-11-09T03:48:44.003872+00:00",
+  "stage": "S5_not_accepted",
+  "commit": "e05d8178796f7511ab28998908042e2d4e22dad2",
+  "source_sha256": "0d909b310e30445e618821945fb271220e869da4c6c089e49971d7a25d96b170",
+  "formal_scored_case_runs": 0,
+  "required_case_runs": 720,
+  "last_real_acceptance_Task": {
+    "task_id": "7c80d313-443f-56f5-a1ea-c50f6c1de285",
+    "native_status": "COMPLETED",
+    "automatic_seconds": 154.656172127,
+    "limit_seconds": 90,
+    "status": "latency_failed_preserved",
+    "real_run_not_repeated_this_continuation": true
+  },
+  "baseline_Python_software": {
+    "source_sha256": "dc3ab0e53552f67056aca7be33552276ccb0f3b5bb41bbbed0d9b72cf6360b51",
+    "passed": 15232,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "exit_code": 0,
+    "full_S7": false,
+    "applies_before_performance_patch": true
+  },
+  "adopted_performance_patch": {
+    "files": [
+      "packages/py/model_gateway/src/gridcrew_model_gateway/read_derivation_scope.py",
+      "packages/py/model_gateway/src/gridcrew_model_gateway/read_derivations.py",
+      "workers/tool/src/gridcrew_worker_tool/startup.py",
+      "workers/tool/src/gridcrew_worker_tool/reference_startup.py",
+      "workers/tool/src/gridcrew_worker_tool/capability_activities.py",
+      "workers/artifact/src/gridcrew_worker_artifact/startup.py",
+      "workers/artifact/src/gridcrew_worker_artifact/reference_startup.py",
+      "workers/artifact/src/gridcrew_worker_artifact/task_delivery.py",
+      "tests/test_m3_read_derivation_scope.py",
+      "tests/test_m3_read_wire_derivations.py"
+    ],
+    "passed": 481,
+    "failed": 0,
+    "skipped": 0,
+    "strict_types_source_files": 8,
+    "scope": "one capability or final-delivery Activity only; pure exact-input byte derivations",
+    "limits": {
+      "entries": 16,
+      "retained_bytes": 2097152,
+      "per_entry_bytes": 262144
+    },
+    "authority_or_fact_cache": false,
+    "new_package_dependencies": false,
+    "original_wire_codecs_and_estimator_identity_unchanged": true,
+    "real_Task_latency_verified": false,
+    "benchmark_median_seconds_100_iterations": {
+      "baseline": 1.1076376670971513,
+      "scoped": 0.06601458415389061
+    },
+    "benchmark_not_real_Task_latency": true
+  },
+  "initial_validation_selection_error": {
+    "exit_code": 4,
+    "tests_ran": 0,
+    "cause": "three guessed test paths did not exist; corrected to actual existing worker tests before rerun",
+    "original_preserved": true
+  },
+  "models_this_continuation": 0,
+  "new_business_Tasks_this_continuation": 0,
+  "full_S7": false,
+  "whole_tree_static_gate": "not_passed_prior_module_mapping_and_untyped_imports_unresolved",
+  "remaining": [
+    "real_Task_performance_verification",
+    "full_720_formal_archive_and_scoring",
+    "same_browser_employee_release_onboarding_formal_Task_and_evidence",
+    "version_compare_gray_stop_rollback_and_inflight_pins",
+    "real_same_Call_primary_fallback_and_positive_independent_write_approval",
+    "remaining_S6_recovery_and_S7_fresh_clone_empty_volumes_unified_gate",
+    "separately_authorized_S8"
+  ],
+  "next": "Fix is adopted but true Task performance is unproved. Prepare current-source plans from unchanged original assets; run one bounded original-input canary only after exact-byte runtime/source qualification. Keep 90-second gate and failed histories; do not repeat completed baseline software gate or old controllers.",
+  "private_source_references": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/retry-hint-full-software-20261109-3/result.json",
+      "sha256": "bba17b2d66f8a17bbd5bc159efe61336b9681d54ed0f1c0e65f9a2f43c674cf5"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/retry-hint-full-software-20261109-3/gate/summary.json",
+      "sha256": "bd660d69c423f98e4cd7797b7e532e6427a5e48fe0175ce3a12180fcae95110c"
+    },
+    {
+      "path": ".tools/m3-pure-read-encoding-20261109/adopted-1/adoption-result-1.json",
+      "sha256": "d71575b770594c6c1465b245e1cb7bafa69a478506968d40efff96afe0150650"
+    },
+    {
+      "path": ".tools/m3-pure-read-encoding-20261109/adopted-1/software-2.xml",
+      "sha256": "f7dd61d224f6ddfba138d3cb872a12ab74389286344f2d553615e3fc99983789"
+    },
+    {
+      "path": ".tools/m3-pure-read-encoding-20261109/adopted-1/software-2.log",
+      "sha256": "6948df9f756d9ae44a129b1a2cd070b393c65e67b958f66505fd8a0f7548fb74"
+    },
+    {
+      "path": ".tools/m3-pure-read-encoding-20261109/adopted-1/mypy-1.log",
+      "sha256": "157a09cfcdfdfb5977479c5a1c08345149263a3e990a2ec976ef28aaeec9cae6"
+    },
+    {
+      "path": ".tools/m3-pure-read-encoding-20261109/adopted-1/ruff-check.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-pure-read-encoding-20261109/adopted-1/ruff-format.log",
+      "sha256": "1d3ee9249eca9e040ff2d6ddcad0b665b5ee67ff2ac0edcd42e4a316238ab015"
+    },
+    {
+      "path": ".tools/m3-pure-read-encoding-20261109/adopted-1/benchmark-result-1.json",
+      "sha256": "7859e2c723131d262e39394a4acaa77426a976918e41a5e5786558a5a49469e4"
+    },
+    {
+      "path": ".tools/m3-pure-read-encoding-20261109/adopted-1/software.log",
+      "sha256": "64abf131c5c69ff920c53527e10a69f39154eee43bdfa1f8977ac49fc1719ab0"
+    }
+  ]
+}
