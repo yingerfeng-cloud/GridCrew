@@ -208,5 +208,60 @@
   ],
   "approval_pending": false,
   "completion_date_established": false,
-  "no_stage_pass_inferred_from_registration": true
+  "no_stage_pass_inferred_from_registration": true,
+  "subsequent_policy14_actual_canary": {
+    "recorded_at": "2026-11-09T19:24:38.467383+00:00",
+    "Run": "c48d4ea7-f2be-5379-8020-e8a54b0b43f5",
+    "tested_commit": "27f625b6",
+    "source_sha256": "c7d974ab0859e6c312cf198a53c3d28a6c8d7a8ba6db56c42964f56b54fa9d9c",
+    "task_id": "700f89a4-cbf0-5225-a73a-cc9e4321513f",
+    "Call": "0354ab93-1b30-461e-904a-22d86ed16661",
+    "case_id": "source_cite-N02",
+    "round": 1,
+    "native_status": "FAILED",
+    "actual_attempts": 1,
+    "actual_model": "gpt-6-luna",
+    "reasoning_effort": "none",
+    "actual_usage": {
+      "input_tokens": 5314,
+      "output_tokens": 1057,
+      "cached_input_tokens": 0,
+      "reasoning_output_tokens": 0
+    },
+    "decision_result": "invalid",
+    "reason_code": "agent.request_observations_uncovered",
+    "model_response_truncated_in_this_call": false,
+    "accepted_plan": false,
+    "Skill_or_Tool_execution_steps": 0,
+    "started_Tasks": 1,
+    "unstarted_assignments": 179,
+    "continuation_sent": false,
+    "all_started_terminal_native_histories": {
+      "path": ".tools/m3-owned-business-host-20261102/luna14-first-failed-terminal-history-20261110-1/result.json",
+      "sha256": "3f20daa479f04f37938f11a99643d7ea051437820fa4bfc721dd06d9a3f3f3da"
+    },
+    "actual_model_receipts": {
+      "path": ".tools/m3-owned-business-host-20261102/luna14-N02-model-metadata-20261110-1/result.json",
+      "sha256": "b0138652f2548fe3f3363eb946c34df3a3914d5b7d471b1a50d779c56ae77bc3"
+    },
+    "exact_pause_acknowledged": true,
+    "owned_apps_closed": true,
+    "original_namespace_idle": true,
+    "controller_exec_session": 87916,
+    "controller_normal_logout_exit": 0,
+    "model_off_API_restored": {
+      "PID": 12904,
+      "ready_HTTP": 200,
+      "workers": 0,
+      "models_enabled": false
+    },
+    "new_private_startup_and_priority_checks": {
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0
+    },
+    "formal_scores": 0,
+    "no_new_quality_pass_inferred": true
+  },
+  "current_stop": "Policy14 first N02 rejected for incomplete source observation coverage; all business apps closed, no continuation."
 }
