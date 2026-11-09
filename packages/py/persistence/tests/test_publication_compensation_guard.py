@@ -10,7 +10,8 @@ from gridcrew_contracts.task_publication_dispatches import PUBLICATION_SEND_OPER
 from gridcrew_persistence.task_agent_controls import require_no_unhandled_publication
 from gridcrew_persistence.task_publication_dispatches import BoundPublicationWriteAuthority
 from sqlalchemy.ext.asyncio import AsyncSession
-from test_task_publication_results import result_fixture
+
+from packages.py.persistence.tests.test_task_publication_results import result_fixture
 
 
 async def test_read_only_authorization_does_not_claim_an_external_write(

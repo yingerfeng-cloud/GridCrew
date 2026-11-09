@@ -50,7 +50,7 @@ def test_unchanged_native_schema_is_reused_but_full_mutated_values_are_not(
     estimate = original.estimate_chat_input(*args)
     expected = original.encode_estimated_chat_payload(*args, estimate, enabled=True)
     calls = 0
-    encoder = read.encode_estimated_chat_payload
+    encoder = original.encode_estimated_chat_payload
 
     def counted(*args: Any, **kwargs: Any) -> bytes:
         nonlocal calls

@@ -457,7 +457,9 @@ async def test_combined_report_preserves_each_family_and_no_pass_field() -> None
 
 
 def test_complete_window_accepts_more_than_the_old_small_run_record_limit() -> None:
-    records = tuple(("software-source", {}, b"") for _ in range(65537))
+    records: tuple[tuple[str, dict[str, Any], bytes], ...] = tuple(
+        ("software-source", {}, b"") for _ in range(65537)
+    )
     assert len(m._originals(records)) == len(records)
 
 
@@ -466,7 +468,9 @@ def test_complete_window_still_rejects_excess_records_or_raw_bytes(
     monkeypatch: pytest.MonkeyPatch, bound: str
 ) -> None:
     monkeypatch.setattr(m, bound, 2)
-    records = (("software-source", {}, b"raw"),) * (3 if bound == "MAX_RECORDS" else 1)
+    records: tuple[tuple[str, dict[str, Any], bytes], ...] = (("software-source", {}, b"raw"),) * (
+        3 if bound == "MAX_RECORDS" else 1
+    )
     with pytest.raises(ValueError, match="profile"):
         m._originals(records)
 

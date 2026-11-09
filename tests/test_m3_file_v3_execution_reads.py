@@ -8,6 +8,7 @@ import pytest
 from gridcrew_application import AuthorizationDenied, IdempotencyConflict, InvalidMutation
 from gridcrew_contracts.file_inspection_v3 import FILE_SKILL_BINDING_V3
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
+from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest
 from gridcrew_persistence.capability_attempt_models import ToolCallAttempt
 from gridcrew_persistence.file_skill_results_v3 import SqlFileSkillResultsV3
 from gridcrew_persistence.file_tool_dispatch_models import FileToolDispatchRecord
@@ -35,6 +36,7 @@ async def test_whole_v3_path_avoids_reconstructing_absent_results_or_timer_input
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     f = await file_result_fixture_v3(monkeypatch)
+    assert isinstance(f.request, TaskAgentNestedToolRequest)
     source, full = f.f.f.writer._source, []
     original = source.read_execution
 
@@ -64,6 +66,7 @@ async def test_missing_v3_result_checks_scope_without_loading_private_source(
     monkeypatch: pytest.MonkeyPatch, denied: bool
 ) -> None:
     f = await file_result_fixture_v3(monkeypatch)
+    assert isinstance(f.request, TaskAgentNestedToolRequest)
 
     async def forbidden(*args: Any, **kwargs: Any) -> Any:
         raise AssertionError("An absent result cannot need private source bytes")
@@ -82,6 +85,7 @@ async def test_nested_v3_admission_seals_complete_proof_before_first_write(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     f = await file_result_fixture_v3(monkeypatch)
+    assert isinstance(f.request, TaskAgentNestedToolRequest)
     parent = f.f.f.request
     await f.f.f.writer.register(parent)
     await f.attempts.admit(parent)
@@ -134,6 +138,7 @@ async def test_last_complete_v3_read_cannot_leave_stale_admission_or_result_auth
     monkeypatch: pytest.MonkeyPatch, phase: str, change: str
 ) -> None:
     f = await file_result_fixture_v3(monkeypatch)
+    assert isinstance(f.request, TaskAgentNestedToolRequest)
     parent = f.f.f.request
     await f.f.f.writer.register(parent)
     await f.attempts.admit(parent)
@@ -161,8 +166,9 @@ async def test_last_complete_v3_read_cannot_leave_stale_admission_or_result_auth
             elif change == "registry":
                 f.f.f.f.d.status = "disabled"
             elif change == "reader":
-                f.f.f.writer._source = object()
+                monkeypatch.setattr(f.f.f.writer, "_source", object())
             else:
+                assert isinstance(f.request, TaskAgentNestedToolRequest)
                 pin = f.request.parent.decision.inputs.input_references[1]
                 version = f.store.versions[pin.artifact_id, pin.artifact_version]
                 f.store.versions[pin.artifact_id, pin.artifact_version] = (

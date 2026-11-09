@@ -14,7 +14,8 @@ from gridcrew_contracts.model_test_costs import TEST_COST_KIND
 from gridcrew_contracts.model_usage import USAGE_KIND
 from gridcrew_persistence.model_cost_collection import SqlClosedTaskTestCosts
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from test_model_test_costs import Rows, setup
+
+from packages.py.persistence.tests.test_model_test_costs import Rows, setup
 
 
 async def collector(

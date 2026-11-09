@@ -47,6 +47,7 @@ def test_all_original_cases_keep_whole_goals_and_role_fields_without_oracle_answ
         "outside_responsibility",
         "hard_gate",
     }.intersection(user["task_request"])
+    assert approved.case_id is not None
     assert not observe_input_boundary(
         m.request,
         raw,

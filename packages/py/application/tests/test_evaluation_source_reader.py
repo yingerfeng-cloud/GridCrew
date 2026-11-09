@@ -24,7 +24,8 @@ from gridcrew_contracts.document_connector import DocumentReadInput
 from gridcrew_contracts.evaluation import SyntheticFixture
 from gridcrew_contracts.evaluation_datasets import EvaluationFixtureBinding
 from gridcrew_contracts.source_registrations import SourceRegistrationView
-from test_source_registrations import Fixture
+
+from packages.py.application.tests.test_source_registrations import Fixture
 
 
 def fixture() -> tuple[

@@ -68,7 +68,7 @@ async def test_explicit_v2_uses_remaining_native_time_without_extending_any_dead
     )
     with pytest.raises(ModelExecutionProofRejected, match="insufficient_native_send_window"):
         await fixture.proof.send_window(fixture.binding, fixture.request)
-    client = cast(Client, fixture.proof._client)
+    client = fixture.proof._client
     verifier = RemainingTemporalModelExecutionVerifier(client)
     window = await verifier.send_window(fixture.binding, fixture.request)
     assert window.profile == "gridcrew.model.native-send-window.v2"
@@ -95,7 +95,7 @@ async def test_v2_still_rejects_consumed_or_foreign_native_time(
         )
     else:
         fixture.info.started_time = now + timedelta(seconds=1)
-    verifier = RemainingTemporalModelExecutionVerifier(cast(Client, fixture.proof._client))
+    verifier = RemainingTemporalModelExecutionVerifier(fixture.proof._client)
     with pytest.raises(ModelExecutionProofRejected):
         await verifier.send_window(fixture.binding, fixture.request)
 

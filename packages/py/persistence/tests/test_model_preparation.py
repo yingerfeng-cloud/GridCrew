@@ -34,8 +34,8 @@ from gridcrew_persistence.model_targets import SqlModelTargetProof
 from gridcrew_persistence.models import ActivityOperation, EmployeeRelease, Task
 from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from test_sql_model_targets import Fixture as TargetFixture
 
+from packages.py.persistence.tests.test_sql_model_targets import Fixture as TargetFixture
 from tests.fixtures.m3_model_messages import MessageFixture
 from tests.fixtures.m3_trusted_governance import pin_autonomy
 

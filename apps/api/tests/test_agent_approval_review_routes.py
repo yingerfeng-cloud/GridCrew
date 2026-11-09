@@ -4,8 +4,8 @@ import pytest
 from fastapi.testclient import TestClient
 from gridcrew_api import create_app
 from gridcrew_api.app import _platform_subject
-from test_app import FakeRuntime, settings
 
+from apps.api.tests.test_app import FakeRuntime, settings
 from tests.fixtures.m3_approval_review import ApprovalReviewFixture
 
 

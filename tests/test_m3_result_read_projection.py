@@ -53,7 +53,6 @@ async def test_reuse_matches_complete_path_with_two_full_source_reads(
 ) -> None:
     f, request, skills, tools, _, executor = await setup(monkeypatch, service)
     await executor.execute(request)
-    publisher, exact = (skills, request) if kind == "skill" else (tools, f.request)
     original_scope = f.outputs._validation_scope
 
     @asynccontextmanager
@@ -61,7 +60,7 @@ async def test_reuse_matches_complete_path_with_two_full_source_reads(
         yield None
 
     monkeypatch.setattr(f.outputs, "_validation_scope", complete)
-    expected = await publisher.reuse(exact)
+    expected = await skills.reuse(request) if kind == "skill" else await tools.reuse(f.request)
     monkeypatch.setattr(f.outputs, "_validation_scope", original_scope)
     reader = f.f.f.writer._source
     original = reader.read_execution
@@ -73,7 +72,9 @@ async def test_reuse_matches_complete_path_with_two_full_source_reads(
 
     monkeypatch.setattr(reader, "read_execution", full)
     before = {model: len(rows) for model, rows in f.f.f.rows.items()}
-    assert await publisher.reuse(exact) == expected
+    assert (
+        await skills.reuse(request) if kind == "skill" else await tools.reuse(f.request)
+    ) == expected
     assert entries == [request, request]
     assert {model: len(rows) for model, rows in f.f.f.rows.items()} == before
     assert len(service.journal) == 1
@@ -104,7 +105,7 @@ async def test_reuse_rejects_changes_during_io_and_after_final_source(
 ) -> None:
     f, request, skills, tools, _, executor = await setup(monkeypatch, service)
     await executor.execute(request)
-    publisher, exact = (skills, request) if kind == "skill" else (tools, f.request)
+    publisher = skills if kind == "skill" else tools
     reader = f.f.f.writer._source
     target = f.outputs if phase == "output" else reader
     method = "_output_metadata" if phase == "output" else "read_execution"
@@ -123,7 +124,7 @@ async def test_reuse_rejects_changes_during_io_and_after_final_source(
     with pytest.raises(
         (AuthorizationDenied, InvalidMutation, IdempotencyConflict, ModelExecutionProofRejected)
     ):
-        await publisher.reuse(exact)
+        (await skills.reuse(request) if kind == "skill" else await tools.reuse(f.request))
     assert calls >= (1 if phase == "output" else 2)
     assert len(service.journal) == 1
 

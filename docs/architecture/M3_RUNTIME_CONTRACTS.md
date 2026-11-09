@@ -100,14 +100,3 @@ MemoryPolicy最小范围为本Task/明确会话，任务内读也再鉴权；跨
 同日用户批准保持锁的[兼容调查](../tasks/GridCrew_M3_S0-D02_兼容候选调查记录.md)：1.2.2/SDK0.3.15与全部71原版本解析91包成功，仅作为未采纳回执；旧SDK落入官方高危授权公告版本范围，未证明GridCrew可达，不直接准入。最新稳定元数据SDK0.4.5已修复该公告但仍要求websockets<17，与原17.1精确复核exit1。没有替换正式候选/改锁/安装；单项WebSocket隔离调整验证待批准，D02和S0仍未通过。
 
 随后用户明确批准[单项隔离验证](../tasks/GridCrew_M3_S0-D02_单项依赖隔离验证记录.md)：临时约束仅调整为websockets16.1.1，保留LangGraph1.2.12/SDK0.4.5及其余70原版本。Python3.13.14的macOS/Linux ARM64均解析91包、完整哈希一致；新增Checkpoint4.2.0等20包。91包临时安装、无模型有界图/uvicorn合成回环传输（两种循环）及98软件测试通过；完整许可证门禁exit1拒绝orjson/ormsgpack两个表达式，准入待审。不等于企业Activity/Temporal或Linux运行验收。此前“未解算/未安装”保留对应历史时点，正式锁、Gateway和执行权威边界不变，D02准入与S0正式冻结仍须另行完成。
-
-## 9. 2026-11-09 只读 DAG 调度增量
-
-本节承接已批准的最小验收修复范围。真实 `source_cite-N07` 三个无依赖的只读步骤串行耗时约66秒，整条任务110.550秒，原90秒门槛失败；原失败保留。新增调度仍完全位于同一 Temporal Task，不改变模型、工具网关、权限、审批、重试、资金或生命周期权威。
-
-- 新执行通过 Temporal patch `m3-task-agent-parallel-read-capabilities-v1` 选择内部 `gridcrew.task.parallel-reads.v1` 协议。旧历史缺省字段保持省略，继续原串行分支和 `task_agent_step_admission_v1`，不得重写旧载荷或校验值。
-- 服务端从当前已核验的部署契约计算计划提示：仅完整、无审批的 execute 计划且全部步骤的 effect 为 read 时提供提示，模型不能自行声明。调度器只同时启动依赖已完成的步骤，最多4个；全局要求审批、实际审批执行和写入保持串行。提示不构成执行许可。
-- 新协议每个具体 Activity 均有独立的请求校验值、代际、期限、构建和队列证明。`task_agent_step_admission_v2(activity_id)` 仅返回该 Task 当前待执行集合中的精确成员；服务器仍核对实际 pending Activity、attempt、取消状态及每次当前权限、原件和来源。不得借用其他步骤的证明。
-- 分支失败或取消时取消其余分支，并按 WAIT_CANCELLATION_COMPLETED 等待关闭，再清除执行证明；不能让迟到结果进入交付。依赖回执保持精确，交付仍按原串行拓扑顺序排列。
-
-软件和原生 SDK 探针只证明协议与调度行为。真实 N07 性能、完整三轮／720项评分、剩余恢复与独立验收仍需各自证据；不据此宣告M3完成。

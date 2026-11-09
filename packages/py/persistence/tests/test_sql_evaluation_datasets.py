@@ -23,8 +23,9 @@ from gridcrew_persistence.evaluation_dataset_models import (
 from gridcrew_persistence.evaluation_datasets import SqlEvaluationDatasetStore
 from gridcrew_persistence.models import OutboxEvent
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from test_sql_source_registrations import Session
-from test_sql_source_registrations import fixture as source_fixture
+
+from packages.py.persistence.tests.test_sql_source_registrations import Session
+from packages.py.persistence.tests.test_sql_source_registrations import fixture as source_fixture
 
 
 def fixture() -> tuple[

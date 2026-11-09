@@ -57,12 +57,12 @@ from temporalio import activity
 from temporalio.client import Client, WorkflowExecutionStatus
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
-from test_task_publication_preview_native import BUILD
-from test_task_publication_write_native import PublicationTaskActions
 
 from tests.fixtures.m3_evaluation_history import read_native_task_source
 from tests.fixtures.m3_publication_execution import PublicationExecutionFixture
 from tests.integration.test_m3_publication_protocol import OwnedService
+from workers.agent.tests.test_task_publication_preview_native import BUILD
+from workers.agent.tests.test_task_publication_write_native import PublicationTaskActions
 
 ROOT = Path(__file__).resolve().parents[3]
 

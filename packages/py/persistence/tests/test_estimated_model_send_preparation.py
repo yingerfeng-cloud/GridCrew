@@ -20,7 +20,8 @@ from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_model_gateway.input_estimates import VisibleChatInputEstimator, estimate_chat_input
 from gridcrew_persistence.model_send_preparation import SqlEstimatedModelSendPreparer
 from pydantic import SecretStr
-from test_model_send_preparation import Harness
+
+from packages.py.persistence.tests.test_model_send_preparation import Harness
 
 
 @pytest.mark.parametrize("usage_based", [False, True])

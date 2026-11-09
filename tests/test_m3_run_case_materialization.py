@@ -31,7 +31,7 @@ class SealedPort:
 
 
 async def setup(tmp_path: Path) -> Any:
-    x = await JudgmentFixture.create(tmp_path)
+    x: Any = await JudgmentFixture.create(tmp_path)
     x.memo = CaseSourceMaterialization(x.f.actual_authorization)
     x.record = await x.f.query_service._read(x.f.subject, x.f.identity)
     x.counts = Counter()
@@ -43,7 +43,9 @@ async def setup(tmp_path: Path) -> Any:
             x.counts[native.task_id] += 1
             return Value(body={"revision": x.versions[native.task_id]})
 
-        return await x.memo.root(x.reader, "contents", x.f.subject, native, original)
+        value = await x.memo.root(x.reader, "contents", x.f.subject, native, original)
+        assert isinstance(value, Value)
+        return value
 
     x.read = read
     return x
@@ -112,9 +114,12 @@ async def test_parent_and_content_roots_share_only_verified_initial_and_fresh_gr
         async def original() -> Value:
             first = await x.read(native)
             assert first == await x.read(native)
+            assert isinstance(first, Value)
             return first
 
-        return await x.memo.root(parent, "journal", x.f.subject, native, original)
+        value = await x.memo.root(parent, "journal", x.f.subject, native, original)
+        assert isinstance(value, Value)
+        return value
 
     async with x.memo.cohort(
         x.f.subject, x.record, lambda: x.memo._permissions(x.f.subject), sealed=SealedPort()

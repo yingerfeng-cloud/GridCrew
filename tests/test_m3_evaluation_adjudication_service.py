@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from gridcrew_application import AuthorizationDenied, AuthorizationSubject, InvalidMutation
@@ -14,6 +14,7 @@ from gridcrew_application.evaluation_adjudications import aggregate_case_judgmen
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_application.policy import AuthorizationSnapshot
+from gridcrew_contracts.evaluation_history_member_sources import EvaluationCaseHistoryMemberSources
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
 from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
 from gridcrew_contracts.evaluation_privacy_sources import (
@@ -30,6 +31,7 @@ from tests.fixtures.m3_evaluation_adjudications import JudgmentFixture
 
 async def test_large_complete_privacy_inventory_is_rechecked_without_repeating_its_body(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """One-entry internal digest check, not a registered or accepted partial Run."""
     x = await JudgmentFixture.create(tmp_path)
@@ -50,7 +52,7 @@ async def test_large_complete_privacy_inventory_is_rechecked_without_repeating_i
     )
 
     def document(values: tuple[PrivacySourceFaceInventory, ...]) -> EvaluationCasePrivacySources:
-        body = dict(
+        body: dict[str, Any] = dict(
             run_id=record.snapshot.run_id,
             run_checksum=record.receipt.checksum,
             plan_checksum="b" * 64,
@@ -74,13 +76,18 @@ async def test_large_complete_privacy_inventory_is_rechecked_without_repeating_i
     async def source(*args: Any) -> Any:
         value = await original(*args)
         # Explicit software member port only; no real History proof is claimed.
-        return replace(value, history_members=SimpleNamespace(model_dump=lambda **_: {}))
+        return replace(
+            value,
+            history_members=cast(
+                EvaluationCaseHistoryMemberSources, SimpleNamespace(model_dump=lambda **_: {})
+            ),
+        )
 
     async def privacy(*_: Any) -> Any:
         return inventory, None
 
-    x.service._case_sources = source  # type: ignore[method-assign]
-    x.service._privacy_case = privacy  # type: ignore[method-assign]
+    monkeypatch.setattr(x.service, "_case_sources", source)
+    monkeypatch.setattr(x.service, "_privacy_case", privacy)
     before = await x.service._source_cohort(x.f.subject, record)
     assert await x.service._source_cohort(x.f.subject, record) == before
     changed = (*members[:-1], members[-1].model_copy(update={"source_checksum": "c" * 64}))

@@ -25,22 +25,38 @@ def test_guidance_survives_both_native_encoders_and_independent_input_recheck(
 ) -> None:
     fixture, approved = bound_fixture(role, version=22, case_id=f"{role}-{case}")
     m = fixture.m
-    arguments = dict(
+    raw = m.composer.compose(
+        m.request,
+        m.release,
+        m.prompt,
+        m.sources,
         approved_case_input=approved,
         autonomy_policy=fixture.policy,
         governance_profile="gridcrew.model.trusted-governance.v12",
     )
-    raw = m.composer.compose(m.request, m.release, m.prompt, m.sources, **arguments)
     inputs = ModelCallInputs.model_validate(
         m.request.model_dump(exclude={"call_key", "request_hash", "budget_reservation_id"})
     )
-    assert m.composer.compose(inputs, m.release, m.prompt, m.sources, **arguments) == raw
+    assert (
+        m.composer.compose(
+            inputs,
+            m.release,
+            m.prompt,
+            m.sources,
+            approved_case_input=approved,
+            autonomy_policy=fixture.policy,
+            governance_profile="gridcrew.model.trusted-governance.v12",
+        )
+        == raw
+    )
     old = m.composer.compose(
         m.request,
         m.release,
         m.prompt,
         m.sources,
-        **{**arguments, "governance_profile": "gridcrew.model.trusted-governance.v11"},
+        approved_case_input=approved,
+        autonomy_policy=fixture.policy,
+        governance_profile="gridcrew.model.trusted-governance.v11",
     )
     current_rows, old_rows = json.loads(raw), json.loads(old)
     current_system = json.loads(current_rows[0]["content"])
@@ -54,6 +70,7 @@ def test_guidance_survives_both_native_encoders_and_independent_input_recheck(
         "instructions": previous["instructions"] + PARAMETER_SOURCE_GUIDANCE,
     }
     raw = repair(raw) if repaired else raw
+    assert approved.case_id is not None
     boundary = observe_input_boundary(
         m.request,
         raw,

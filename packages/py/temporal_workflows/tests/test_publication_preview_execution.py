@@ -15,8 +15,8 @@ from gridcrew_temporal_workflows.task_agent import (
 )
 from temporalio.api.enums.v1 import PendingActivityState
 from temporalio.client import Client, WorkflowExecutionStatus
-from test_task_agent_execution import Fixture
 
+from packages.py.temporal_workflows.tests.test_task_agent_execution import Fixture
 from tests.fixtures.m3_publication_previews import PreviewFixture
 
 

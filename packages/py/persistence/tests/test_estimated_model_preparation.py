@@ -30,7 +30,8 @@ from gridcrew_persistence.model_preparation import SqlEstimatedModelCallPreparer
 from gridcrew_persistence.model_targets import SqlModelTargetProof
 from pydantic import SecretStr, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
-from test_model_preparation import Harness
+
+from packages.py.persistence.tests.test_model_preparation import Harness
 
 
 @pytest.mark.parametrize("enabled", [False, None, 1, "true"])

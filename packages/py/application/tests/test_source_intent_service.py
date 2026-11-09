@@ -25,7 +25,8 @@ from gridcrew_application.source_registrations import (
     SourceObservationReader,
 )
 from gridcrew_contracts.source_intents import CreateSourceIntent, SourceIntentView
-from test_source_registrations import Fixture
+
+from packages.py.application.tests.test_source_registrations import Fixture
 
 
 class Store:

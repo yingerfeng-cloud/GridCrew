@@ -34,8 +34,13 @@ def test_seaweed_explicit_grpc_address_is_bound_to_the_same_native_http_endpoint
     prefix: str,
 ) -> None:
     port = {"filer": 8888, "master": 9333, "s3": 8333}[prefix]
+    original = context("seaweedfs")
+    address = f"192.0.2.7:{port}"
     native = replace(
-        context("seaweedfs"), **{"seaweed_" + prefix + "_address": f"192.0.2.7:{port}"}
+        original,
+        seaweed_filer_address=address if prefix == "filer" else original.seaweed_filer_address,
+        seaweed_master_address=address if prefix == "master" else original.seaweed_master_address,
+        seaweed_s3_address=address if prefix == "s3" else original.seaweed_s3_address,
     )
     body = f"- client .{prefix}@192.0.2.7:{port}.{port + 10000}"
     text = sw("master_grpc_server.go", 613, body)

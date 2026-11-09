@@ -4,12 +4,15 @@ import hashlib
 import json
 from dataclasses import replace
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 from uuid import UUID, uuid4
 
 import pytest
+from gridcrew_application import InvalidMutation
 from gridcrew_application import evaluation_privacy_operations_replay as replay
 from gridcrew_application.evaluation_privacy_sealed_sources import SealedNativeEvent
+from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
+from gridcrew_contracts.model_authorizations import ModelAuthorizationEnvelope
 from pydantic import BaseModel, ValidationError
 
 from tests.test_m3_privacy_witness_chain import witness_fixture
@@ -30,7 +33,7 @@ async def test_complete_sdk_association_does_not_rescan_every_request_for_every_
         archives=references,
         manifest=SimpleNamespace(opening=references[0], closing=references[1]),
     )
-    events = []
+    events: list[SealedNativeEvent] = []
 
     def event(kind: str, payload: dict[str, Any], raw: bytes = b"") -> None:
         events.append(
@@ -52,7 +55,7 @@ async def test_complete_sdk_association_does_not_rescan_every_request_for_every_
         )
     parents = [uuid4() for _ in range(64)]
     for parent in parents:
-        fields = dict(
+        fields: dict[str, Any] = dict(
             operation_id=str(parent),
             task_id=str(binding.task_id),
             actor_id=str(x.f.subject.principal_id),
@@ -88,11 +91,14 @@ async def test_complete_sdk_association_does_not_rescan_every_request_for_every_
         events,
         snapshot,
         x.artifacts,
-        SoftwareContents(),  # Explicit empty software contents; not a complete live case.
+        cast(
+            EvaluationCaseContentSources, SoftwareContents()
+        ),  # Explicit empty software contents; not a complete live case.
         all_task_ids=frozenset({binding.task_id}),
         environment="test",
     )
     assert len(accesses.operations) == len(parents)
+    assert accesses.native_operation_ids is not None
     assert accesses.native_operation_ids[: len(parents)] == tuple(parents)
     for number, access in enumerate(accesses.operations):
         assert access.object_key_checksums == (
@@ -115,20 +121,20 @@ async def test_complete_sdk_association_does_not_rescan_every_request_for_every_
         events,
         snapshot,
         x.artifacts,
-        SoftwareContents(),
+        cast(EvaluationCaseContentSources, SoftwareContents()),
         all_task_ids=frozenset({binding.task_id}),
         environment="test",
         ledger=ledger,
     )
     assert second == (objects, accesses)
-    with pytest.raises(replay.InvalidMutation, match="original source window"):
+    with pytest.raises(InvalidMutation, match="original source window"):
         await replay.compile_operation_windows(
             x.f.subject,
             binding,
             list(events),
             snapshot,
             x.artifacts,
-            SoftwareContents(),
+            cast(EvaluationCaseContentSources, SoftwareContents()),
             all_task_ids=frozenset({binding.task_id}),
             environment="test",
             ledger=ledger,
@@ -162,7 +168,7 @@ async def test_reused_operation_ledger_still_requires_current_private_evidence_r
         events,
         snapshot,
         x.artifacts,
-        contents,
+        cast(EvaluationCaseContentSources, contents),
         all_task_ids=tasks,
         environment="test",
         ledger=ledger,
@@ -175,7 +181,7 @@ async def test_reused_operation_ledger_still_requires_current_private_evidence_r
             events,
             snapshot,
             x.artifacts,
-            contents,
+            cast(EvaluationCaseContentSources, contents),
             all_task_ids=tasks,
             environment="test",
             ledger=ledger,
@@ -218,7 +224,7 @@ async def test_frozen_original_authorization_retains_json_condition_arrays(
     assert envelope is not None
     document = envelope.model_dump(mode="json")
     with pytest.raises(ValidationError):
-        replay.ModelAuthorizationEnvelope.model_validate(replay._freeze(document))
+        ModelAuthorizationEnvelope.model_validate(replay._freeze(document))
     assert replay._envelope(replay._freeze(document)) == envelope
     raw = envelope.model_dump_json().encode()
     event = SealedNativeEvent(

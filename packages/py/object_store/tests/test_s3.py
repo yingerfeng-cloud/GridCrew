@@ -27,6 +27,13 @@ class FakeS3Client:
         self.objects: dict[str, bytes] = {}
         self.metadata: dict[str, dict[str, object]] = {}
 
+    def list_objects_v2(self, **kwargs: Any) -> dict[str, Any]:
+        prefix = kwargs.get("Prefix", "")
+        return {
+            "Contents": [{"Key": key} for key in self.objects if key.startswith(prefix)],
+            "IsTruncated": False,
+        }
+
     def head_bucket(self, **kwargs: Any) -> dict[str, Any]:
         return {}
 

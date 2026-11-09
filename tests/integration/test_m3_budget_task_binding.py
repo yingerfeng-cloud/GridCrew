@@ -5,7 +5,7 @@ Docker verification is deferred by the user. These cases have not run in this ba
 
 import asyncio
 from decimal import Decimal
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from gridcrew_application import ActorContext, AuthenticationMethod
@@ -25,7 +25,7 @@ from gridcrew_persistence.model_budget_models import (
 from gridcrew_persistence.models import ActivityOperation, Task
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.ext.asyncio import async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.integration.test_m3_model_budget import (
     Admission,
@@ -134,7 +134,9 @@ async def test_task_round_binding_uses_real_fk_and_cannot_be_reassigned_or_delet
     # The seeded M2 release is only a structural SQL parent; it is not model execution eligible.
 
 
-async def allocation_fixture(ctx: Context, *, shared: bool):
+async def allocation_fixture(
+    ctx: Context, *, shared: bool
+) -> tuple[async_sessionmaker[AsyncSession], list[Task], list[ActivityOperation]]:
     """Real allocation parents, with a synthetic ledger admission and no model sender."""
     sessions = async_sessionmaker(ctx.engine, expire_on_commit=False)
     tasks, operations = [], []
@@ -231,7 +233,7 @@ async def test_slow_input_preparation_does_not_lock_other_task_or_ledger(context
         trace_id="a" * 32,
     )
 
-    def ledger(ids):
+    def ledger(ids: tuple[UUID, ...]) -> SqlModelBudgetLedger:
         return SqlModelBudgetLedger(
             sessions,
             Admission(
@@ -301,7 +303,7 @@ async def test_concurrent_bucket_creation_reuses_one_bounded_account_per_bucket(
         ModelPolicyDefinition(name="SQL allocation fixture"),
     )
 
-    async def allocate(index):
+    async def allocate(index: int) -> tuple[UUID, ...]:
         index = 0 if same_task else index % 2
         async with sessions() as session, session.begin():
             await session.execute(text("SET LOCAL lock_timeout = '3s'"))

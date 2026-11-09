@@ -18,8 +18,9 @@ from gridcrew_persistence.models import AuditEvent, OutboxEvent
 from gridcrew_persistence.source_intent_models import ConnectorSourceIntent
 from gridcrew_persistence.source_intents import SqlSourceIntentStore, bound_operation_key
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from test_sql_source_registrations import Session
-from test_sql_source_registrations import fixture as source_fixture
+
+from packages.py.persistence.tests.test_sql_source_registrations import Session
+from packages.py.persistence.tests.test_sql_source_registrations import fixture as source_fixture
 
 
 class IntentSession(Session):

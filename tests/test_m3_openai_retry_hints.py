@@ -15,6 +15,7 @@ from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
 from gridcrew_application import InvalidMutation
 from gridcrew_application.model_invocation import ModelFallbackDeferred
 from gridcrew_application.model_retry_hints import model_retry_not_before
+from gridcrew_config.model_gateway import OPENAI_PRICE_VERSION
 from gridcrew_contracts.gateways import ModelCallReceipt
 from gridcrew_contracts.model_observations import (
     ModelObservationDocument,
@@ -208,6 +209,7 @@ def test_versioned_documents_decode_without_rewriting_legacy_evidence() -> None:
         receipt_checksum="c" * 64,
     )
     old = ModelObservationDocument(**values)
+    assert actual.retry_hint is not None
     new = ModelObservationDocumentV2(**values, retry_hint=actual.retry_hint)
     for doc, version in ((old, 1), (new, 2)):
         row = cast(
@@ -247,7 +249,7 @@ class OpenAIFailoverFixture(FailoverFixture):
                 input_verification="observed_usage_reference_v2",
                 primary_target=primary.target_key,
                 fallback_target=backup.target_key,
-                primary_price_version=primary.price_version,
+                primary_price_version=OPENAI_PRICE_VERSION,
                 fallback_price_version=LUNA_PRICE,
                 max_model_calls=2,
             ),

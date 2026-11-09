@@ -226,7 +226,7 @@ async def test_real_execution_adapter_composes_before_export_and_target_proofs(
     monkeypatch: pytest.MonkeyPatch,
     denied: bool,
 ) -> None:
-    from test_model_call_authority import Fixture as AuthorityFixture
+    from packages.py.persistence.tests.test_model_call_authority import Fixture as AuthorityFixture
 
     f = AuthorityFixture()
     scope = f.request.context.scope

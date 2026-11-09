@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-11-09T05:53:38.147855+00:00",
+  "stage": "S5_not_accepted",
+  "code_commit": "d82532290913c2198d017321afb0b9316aec9e1d",
+  "source_sha256": "3016db2df95f3cba735da9c84b4f4c696d56a1360a36a25aab6a8461f728b213",
+  "formal_scored_case_runs": 0,
+  "required_case_runs": 720,
+  "real_failure_preserved": {
+    "run_id": "352170b9-5c7e-5987-badc-7a2c6c2fa04c",
+    "task_id": "6d666b86-7e5a-5f45-860c-3e72cf6b64e8",
+    "case_id": "source_cite-N07",
+    "round": 1,
+    "native_status": "COMPLETED",
+    "automatic_seconds": 110.549936079,
+    "limit_seconds": 90,
+    "three_independent_capability_steps_seconds": [
+      22.066954663,
+      22.081258538,
+      21.988572913
+    ],
+    "model_activity_seconds": 30.481452958,
+    "delivery_activity_seconds": 12.862669047,
+    "native_closed": 11,
+    "not_started": 169,
+    "dispatcher_paused_owned_apps_stopped": true,
+    "controller_terminal_exit": 0,
+    "original_foundation_containers_stopped": false
+  },
+  "adopted_change": {
+    "scheduler": "same authoritative Temporal Task DAG",
+    "new_internal_request_profile": "gridcrew.task.parallel-reads.v1",
+    "new_exact_pending_query": "task_agent_step_admission_v2(activity_id)",
+    "max_independent_reads": 4,
+    "read_eligibility": "current checked server deployment contracts, complete execute-only no-approval read steps",
+    "approval_write_and_global_intervention_remain_serial": true,
+    "per_physical_activity_native_proof_and_fresh_authorization_unchanged": true,
+    "failure_or_cancel_waits_for_siblings_before_cleanup": true,
+    "legacy_profile_absence_and_v1_serial_branch_preserved": true,
+    "original_topological_delivery_order_preserved": true,
+    "new_dependencies_or_migrations_or_limits": 0,
+    "new_real_N07_performance_verified": false
+  },
+  "software_validation": {
+    "pre_final_candidate_broad_passed": 4296,
+    "broad_scope": "contracts/application/persistence/temporal/API/Tool/Artifact software;2 integration cases deselected by declared software selection",
+    "broad_not_exact_final_candidate_after_hint_and_import_correction": true,
+    "final_candidate_existing_native_Task_kernel_passed": 28,
+    "final_candidate_focused_passed": 260,
+    "final_candidate_native_concurrency_probes_passed": 7,
+    "final_candidate_strict_types_files": 11,
+    "root_exact_adoption_bytes_verified": 11,
+    "root_ruff_and_format": "passed",
+    "root_strict_saved_history_Replay_passed": 259,
+    "Replay_failed": 0,
+    "Replay_new_model_or_Activity_commands": 0
+  },
+  "preserved_failed_preparation": {
+    "native_probe_missing_heartbeat": "first run interrupted after4 passed; later7 passed after test heartbeat and timeout correction",
+    "initial_candidate_approval_hint": "27/28 existing kernel cases passed; hint validation caused decode failure in controlled-intervention case; corrected runtime eligibility and decoder compatibility, then28/28 passed",
+    "intermediate_import_export_edit": "syntax caught during isolated collection before any product adoption; fixed precise import section and compile checks",
+    "first_adoption_preflight": "quoted non-ASCII git path prefix check rejected before writes; corrected to NUL-delimited exact paths"
+  },
+  "current_root_Python_software": {
+    "status": "running_not_passed",
+    "exec_session": 39229,
+    "output": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/parallel-read-full-software-20261109-1",
+    "independently_collected_cases": 15266,
+    "full_S7": false
+  },
+  "whole_tree_types_prior_source": {
+    "status": "failed_tests_only",
+    "errors": 334,
+    "files": 94,
+    "checked_source_files": 1982,
+    "reported_non_test_errors": 0,
+    "not_silently_excluded": true
+  },
+  "current_API": {
+    "exec_session": 35706,
+    "pid": 94067,
+    "HTTP_ready": 200,
+    "calls_enabled": false,
+    "workers_started": 0
+  },
+  "remaining": [
+    "real_current_source_N02_then_original_N07_performance",
+    "complete720_formal_archives_and_scoring",
+    "same_browser_employee_publish_onboarding_formal_Task_evidence",
+    "actual_same_Call_primary_fallback_and_positive_independent_write_approval",
+    "version_governance_and_remainingS6",
+    "full_S7_including_unified_entry_types_freshclone_emptyvolumes",
+    "separately_authorized_S8"
+  ],
+  "private_source_references": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-352170b9-5c7e-5987-badc-7a2c6c2fa04c-browser51-pureenc2/watch-7aee9fff5bfb41f8a0c473a570c1231c/observation-022/result.json",
+      "sha256": "14d55c54f03d0df47ad22b4ac9b191425625566ab91715e4f4c2f31e5a949696"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-352170b9-5c7e-5987-badc-7a2c6c2fa04c-browser51-pureenc2/watch-7aee9fff5bfb41f8a0c473a570c1231c/observation-022/normal-latency-audit/result.json",
+      "sha256": "25d6c135799397b2064abddac81da43da9be2856336768c1ca15c266d8bf65a9"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/pure-encoding-N07-latency-failure-stage-timings-20261109-1.json",
+      "sha256": "be5b5af73a6ee0e5c53b939a01edb2815d229998cf7a9a8babc5dc02b2d54df5"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/pure-encoding-N07-actual-plan-dependencies-20261109-1.json",
+      "sha256": "14bcb50344d706bd84ab5ef96ddf54df4f09c07df427c16d48c60c9d01b088be"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-352170b9-5c7e-5987-badc-7a2c6c2fa04c-browser51-pureenc2/dispatch-paused-1.json",
+      "sha256": "0b001d187b7722d60f2bc6d417a8277fbb7e1af7095d18cc2466c6e331f8e5ce"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-352170b9-5c7e-5987-badc-7a2c6c2fa04c-browser51-pureenc2/failed-aborted.json",
+      "sha256": "51fbd90b3879e65ac33b6add56cee7dc2ebf20cb986f1e8ec95605f759ec34ef"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/API-209-2-restored-readiness-20261109-1.json",
+      "sha256": "1147d9e6b510c36dfb86967a55face5a9f18ef9d5b23e06540d9b7aa5c762762"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/root-adoption-1.json",
+      "sha256": "67a07d8511b546cf13ce6ccd1968cdd6a00ac0d2ab91d60a000bca4508ac093b"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/software1-result.json",
+      "sha256": "3940dc9b435a78eab08cd7b9007091572feea862910171e3cb3d812fc6871ac4"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/software1.xml",
+      "sha256": "cfd62d437f925bde3a7d94a79ff0357a93514ab179ba707ec6c0790c4dba1709"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/kernel1-result.json",
+      "sha256": "39747381184816af57880d851ae72c633e7c9c1e4af772da3b8a54520290629e"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/native-probes-1-interrupt.json",
+      "sha256": "620ebc6e93e36a479696a08ef109c164adf2a4009e9bc9fd8598f83dd88bd49a"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/native-probes-1.xml",
+      "sha256": "f2453f4f86839d43c2ab9d906a48dcbb6ba85a625c167e9916617d81e55b4134"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/kernel2-result.json",
+      "sha256": "ba1958bd78b4b0993a570451763ccf74cd78e221cac31bdffc9d6803140a9de5"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/kernel2.xml",
+      "sha256": "08a91c06211db636b1981529448aa060d8c1e3315b147099bc9e22b06ff477e8"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/focused2-result.json",
+      "sha256": "4ad43f558ada750b4864c8dc023875e6040486a83de28bbd17f2ed0e02f0661a"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/focused2.xml",
+      "sha256": "a4874b07dcd054933cabc39de9fd077983512b3c9212dc9af84d782cd4a0345b"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/probes4-result.json",
+      "sha256": "5c70d54ebb62ce0e19dc7966d5458f87dcca89997141e8b7bd9722c7f27c0321"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/probes4.xml",
+      "sha256": "ef95d6fbf0d085c680444cad371f2f728e676bb672cb0fb3ab71cdd3c4b7f5c0"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/types7-result.json",
+      "sha256": "0b662fcd67887b2111c38591b07533598a3365197c6e89b71f75b45a71fe4f1d"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/root-ruff1.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/root-format1.log",
+      "sha256": "75b7030be9d7de96bf4e76e79b1f03f14af8899d169fd8d79564d59167d1ab80"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/s6-parallel-read-profile-replay-20261109-1/strict-replay-1/result.json",
+      "sha256": "5d865204351b61ecedba417d30fb914e6795cb92c4b0ef1c9521ee1164c88e45"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/s6-parallel-read-profile-replay-20261109-1/manifest.json",
+      "sha256": "42efc3c8af6dc0e1e156c13d1eff6e78a6f09a8138be6e08a2ccf6da6435b6db"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/s7-full-types-current-source-20261109-1/result.json",
+      "sha256": "b7b5b3e13bb6ed9c59d0fab3405b15c27e6a19592af888cc01f1f6737112718a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/API-210-1-readiness-20261109-1.json",
+      "sha256": "a834bfef5e751b825a899fcc2b0de752c0689632cba72b6058c2d84467aa30a6"
+    }
+  ]
+}

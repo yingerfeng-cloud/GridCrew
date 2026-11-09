@@ -8,8 +8,8 @@ from fastapi.testclient import TestClient
 from gridcrew_api import create_app
 from gridcrew_api.app import _platform_subject
 from gridcrew_application.policy import Action
-from test_app import FakeRuntime, settings
 
+from apps.api.tests.test_app import FakeRuntime, settings
 from tests.fixtures.m3_publication_recovery import recovery_fixture
 
 

@@ -4,9 +4,14 @@ import json
 from typing import Any
 
 import pytest
-from gridcrew_application.model_messages import CompiledModelOutput, ModelMessageComposer
+from gridcrew_application.model_messages import (
+    CompiledModelOutput,
+    ModelMessageComposer,
+    TrustedGovernanceProfile,
+)
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_model_gateway.http_transport import _encode_text_chat_payload
+from pydantic import TypeAdapter
 
 from tests.test_m3_governance_v19_input_capacity import TARGETS
 from tests.test_m3_prompt_v12_history_compatibility import bound_fixture, repair
@@ -33,7 +38,9 @@ def test_scope_denial_guidance_changes_no_request_policy_schema_or_target(
             m.sources,
             approved_case_input=approved,
             autonomy_policy=fixture.policy,
-            governance_profile=f"gridcrew.model.trusted-governance.v{version}",
+            governance_profile=TypeAdapter(TrustedGovernanceProfile).validate_python(
+                f"gridcrew.model.trusted-governance.v{version}"
+            ),
         )
         for version in (22, 23)
     }

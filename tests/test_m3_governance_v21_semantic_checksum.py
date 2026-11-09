@@ -6,13 +6,18 @@ from typing import Any
 
 import pytest
 from gridcrew_application.agent_decisions import AgentDecisionError
-from gridcrew_application.model_messages import CompiledModelOutput, ModelMessageComposer
+from gridcrew_application.model_messages import (
+    CompiledModelOutput,
+    ModelMessageComposer,
+    TrustedGovernanceProfile,
+)
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_model_gateway.http_transport import (
     ModelTransportInputError,
     _encode_text_chat_payload,
 )
+from pydantic import TypeAdapter
 
 from tests.fixtures.m3_agent_decisions import DecisionFixture
 from tests.test_m3_governance_v19_input_capacity import TARGETS
@@ -35,7 +40,9 @@ def compose(role: str, version: int = 21) -> tuple[Any, bytes]:
         m.sources,
         approved_case_input=approved,
         autonomy_policy=f.policy,
-        governance_profile=f"gridcrew.model.trusted-governance.v{version}",
+        governance_profile=TypeAdapter(TrustedGovernanceProfile).validate_python(
+            f"gridcrew.model.trusted-governance.v{version}"
+        ),
     )
 
 
@@ -63,7 +70,9 @@ def test_exact_metadata_pin_preserves_business_messages_and_input_capacity(
             m.sources,
             approved_case_input=approved,
             autonomy_policy=f.policy,
-            governance_profile=f"gridcrew.model.trusted-governance.v{version}",
+            governance_profile=TypeAdapter(TrustedGovernanceProfile).validate_python(
+                f"gridcrew.model.trusted-governance.v{version}"
+            ),
         )
     before, after = [json.loads(messages[v]) for v in (20, 21)]
     assert before[1:] == after[1:]
@@ -129,7 +138,7 @@ async def test_original_bad_metadata_is_still_rejected_without_response_rewritin
 async def test_v21_has_independent_readonly_history_reconstruction(
     monkeypatch: pytest.MonkeyPatch, repaired: bool
 ) -> None:
-    def configured(*, version: int):
+    def configured(*, version: int) -> Any:
         f, approved = history_fixture(version=version)
         m = f.m
         old = m.composer

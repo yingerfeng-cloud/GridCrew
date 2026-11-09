@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 from gridcrew_observability import privacy_temporal as m
+from temporalio import activity
 from temporalio.worker import ExecuteActivityInput
 
 
@@ -42,7 +43,7 @@ def setup(monkeypatch: Any) -> tuple[Any, list[Any], list[Any], Any]:
     channel = SimpleNamespace(
         emit=lambda kind, payload, raw: events.append((kind, copy.deepcopy(payload), raw))
     )
-    monkeypatch.setattr(m.activity, "info", native)
+    monkeypatch.setattr(activity, "info", native)
     owner = m.ActivityAuthorizationInterceptor(channel, observer_factory, enabled=True)
     request = ExecuteActivityInput(
         fn=lambda: None,
@@ -55,7 +56,9 @@ def setup(monkeypatch: Any) -> tuple[Any, list[Any], list[Any], Any]:
 
 def test_default_disabled_before_channel_observer_or_SDK_access() -> None:
     with pytest.raises(ValueError, match="disabled"):
-        m.ActivityAuthorizationInterceptor(None, None)
+        m.ActivityAuthorizationInterceptor(
+            None, lambda: pytest.fail("observer must not be constructed")
+        )
 
 
 async def test_actual_native_identity_and_original_denied_decision_without_input_or_task_token(
@@ -183,9 +186,7 @@ async def test_native_identity_unavailable_remains_unassigned_without_falling_ba
     monkeypatch: Any,
 ) -> None:
     owner, events, _, request = setup(monkeypatch)
-    monkeypatch.setattr(
-        m.activity, "info", lambda: (_ for _ in ()).throw(RuntimeError("not native"))
-    )
+    monkeypatch.setattr(activity, "info", lambda: (_ for _ in ()).throw(RuntimeError("not native")))
 
     async def run(_: Any) -> int:
         return 42

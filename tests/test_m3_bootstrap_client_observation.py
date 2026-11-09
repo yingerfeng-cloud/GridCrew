@@ -1,14 +1,15 @@
 """Explicit memory journal; not a real SDK, native source, or model proof."""
 
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 from gridcrew_application import InvalidMutation
 from gridcrew_worker_agent.evaluation_privacy_clients import NativeBootstrapClients
 
 
-def journal():
-    rows = []
+def journal() -> tuple[SimpleNamespace, list[tuple[str, str, dict[str, Any]]]]:
+    rows: list[tuple[str, str, dict[str, Any]]] = []
     sink = SimpleNamespace(phase="bootstrap")
     sink.emit = lambda kind, row: rows.append((sink.phase, kind, dict(row)))
     sink.emit_family = lambda family, kind, row: rows.append((sink.phase, kind, dict(row)))
@@ -35,7 +36,7 @@ def test_original_connections_are_retained_exactly_across_the_real_phase_boundar
 
 @pytest.mark.parametrize("defect", ["missing", "duplicate", "too_many", "phase", "control", "pid"])
 def test_partial_foreign_or_newly_supplied_observations_cannot_be_promoted(
-    defect, monkeypatch
+    defect: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     sink, rows = journal()
     observer = NativeBootstrapClients(sink)

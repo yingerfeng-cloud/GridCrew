@@ -101,7 +101,7 @@ def test_schema_traversal_copies_literal_once_without_interpreting_its_keywords(
             copies += 1
         return deepcopy(value, *args, **kwargs)
 
-    monkeypatch.setattr(native.copy, "deepcopy", count)
+    monkeypatch.setattr(copy, "deepcopy", count)
     result = native._schema_map(source, lambda _: None)
     assert native.raw(result) == native.raw(original)
     assert copies == 1

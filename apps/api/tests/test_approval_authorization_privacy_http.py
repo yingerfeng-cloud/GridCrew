@@ -25,8 +25,8 @@ from gridcrew_domain import ActorType
 from gridcrew_persistence.models import Approval, ApprovalDecision, ApprovalRound
 from gridcrew_persistence.task_commands import SqlTaskCommandStore
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from test_app import FakeRuntime, settings
 
+from apps.api.tests.test_app import FakeRuntime, settings
 from tests.fixtures.m3_approval_authorizations import approval_authorization_fixture
 from tests.test_m3_approval_authorization_boundaries import assert_no_private_iam
 

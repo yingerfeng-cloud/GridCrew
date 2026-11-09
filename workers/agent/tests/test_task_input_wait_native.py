@@ -153,6 +153,13 @@ class WaitPorts:
     async def plan(self, request: TaskAgentDecisionRequest) -> TaskAgentPlan:
         activity.heartbeat()
         if request.inputs.context.input_revision == 1:
+            # The native Workflow selects the read protocol; keep the fixture's
+            # expected source exact for every other field before binding it.
+            assert request.model_copy(
+                update={"read_execution_profile": None}
+            ) == self.f.decision.model_copy(update={"read_execution_profile": None})
+            self.f.decision = request
+            self.f.open_request = self.f.open_request.model_copy(update={"decision": request})
             return self.f.plan
         assert request.cognition.decision is not None
         return self.f.plan.model_copy(

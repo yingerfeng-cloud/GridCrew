@@ -9,6 +9,7 @@ from gridcrew_application import AuthorizationDenied
 from gridcrew_contracts.platform_skills import CITATION_SKILL_BINDING
 from gridcrew_contracts.task_agent import TaskAgentNestedToolRequest
 from gridcrew_persistence.citation_skill_results import SqlCitationSkillResults
+from gridcrew_persistence.document_tool_results import SqlDocumentToolResults
 from gridcrew_tool_gateway.platform_tools import platform_bindings
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -24,6 +25,7 @@ async def lookup(monkeypatch: pytest.MonkeyPatch, kind: str) -> tuple[Any, Any, 
         prepare_parent=False,
     )
     request = f.request
+    publisher: SqlCitationSkillResults | SqlDocumentToolResults
     if kind == "skill":
         assert isinstance(request, TaskAgentNestedToolRequest)
         request = request.parent
@@ -41,7 +43,7 @@ async def lookup(monkeypatch: pytest.MonkeyPatch, kind: str) -> tuple[Any, Any, 
         checks = publisher._checks
     else:
         publisher = document
-        checks = publisher._dispatches._checks
+        checks = document._dispatches._checks
     sql = AsyncMock()
     sql.__aenter__.return_value = sql
     sql.scalar.return_value = None
@@ -100,5 +102,6 @@ async def test_present_result_requires_complete_current_proof_before_body_or_out
         await publisher.reuse(request)
 
     full.assert_awaited_once()
+    assert full.await_args is not None
     assert full.await_args.args == (request,)
     output.assert_not_awaited()

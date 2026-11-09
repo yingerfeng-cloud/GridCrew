@@ -39,6 +39,9 @@ class Client:
         self.gets = 0
         self.streams: list[Stream] = []
 
+    def list_objects_v2(self, **kwargs: Any) -> dict[str, Any]:
+        raise AssertionError("reader must not enumerate bucket")
+
     def head_bucket(self, **kwargs: Any) -> dict[str, Any]:
         raise AssertionError("reader must not inspect bucket")
 

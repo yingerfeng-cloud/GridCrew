@@ -49,6 +49,7 @@ def test_exact_v22_initial_and_repair_messages_have_independent_native_output_ve
     raw = repair(raw) if repaired else raw
     system = json.loads(json.loads(raw)[0]["content"])
     assert system["_gridcrew_output_mode"] == "protocol_native_v1"
+    assert approved.case_id is not None
     result = observe_input_boundary(
         m.request,
         raw,

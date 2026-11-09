@@ -33,7 +33,8 @@ from gridcrew_contracts.evaluation_datasets import (
 )
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
-from test_source_registrations import Fixture
+
+from packages.py.application.tests.test_source_registrations import Fixture
 
 
 class Store:

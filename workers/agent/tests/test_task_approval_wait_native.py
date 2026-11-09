@@ -68,10 +68,10 @@ from temporalio import activity
 from temporalio.client import Client, WorkflowFailureError, WorkflowHistory
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
-from test_agent_approval_round_native import RoundActivities
 
 from tests.fixtures.m3_approval_cancellation import CancellationFixture
 from tests.fixtures.m3_approval_round import ApprovalRoundFixture, RoundAuthorization
+from workers.agent.tests.test_agent_approval_round_native import RoundActivities
 
 
 class TaskApprovalActions(RoundActivities):

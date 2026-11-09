@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-11-09T04:30:28.388584+00:00",
+  "stage": "S5_not_accepted",
+  "code_commit": "e05d8178",
+  "runtime_root_commit_fixed": "852437ee",
+  "source_sha256": "0d909b310e30445e618821945fb271220e869da4c6c089e49971d7a25d96b170",
+  "formal_scored_case_runs": 0,
+  "required_case_runs": 720,
+  "real_single_canaries": [
+    {
+      "task_id": "2e7f0b67-2e11-5e71-a750-d45493070c41",
+      "case_id": "source_cite-N02",
+      "round": 1,
+      "automatic_ns": 82794221621,
+      "automatic_seconds": 82.794221621,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "382324a1f390f8e7e748cbe197170b5e2e5a892e95244c642362d8434a768abd"
+    },
+    {
+      "task_id": "ad0fbf32-48c9-57c3-b8f7-961e843cbda4",
+      "case_id": "source_cite-N02",
+      "round": 1,
+      "automatic_ns": 84505166372,
+      "automatic_seconds": 84.505166372,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "38cebb34fbc15733361d8d300860a8efd800ed895014bf45524d2729f967fa71"
+    }
+  ],
+  "full_round_P95_or_score_pass": false,
+  "original_latency_failure_seconds": 154.656172127,
+  "timing_comparability": "The82.794s Task has2 capability Activities; the154.656s failed Task had4. Do not attribute the entire difference to the encoding patch or claim4-step performance is proved.",
+  "private_launcher_wiring_failure": {
+    "run_id": "45e7ea54-cb71-5c92-a4b6-d04414f5bfe4",
+    "cause": "generated closed-cost writer used browser51lifecycle prefix; pinned dispatcher looked for cap6lifecycle prefix",
+    "known_completed_Task_count": 1,
+    "other_Tasks_not_started": 179,
+    "original_partial_success_preserved": true,
+    "operator_pause_then_owned_apps_abort": true,
+    "controller_terminal_exit": 0,
+    "original_foundation_containers_stopped": false,
+    "copied_or_fabricated_completion_marker": false
+  },
+  "wiring_fix": {
+    "changed": "preserve original cap6lifecycle writer namespace in new private launcher preparer; pinned dispatcher gate unchanged",
+    "software_passed": 9,
+    "software_failed": 0,
+    "software_skipped": 0,
+    "actual_regenerated_writers_checked": 4,
+    "original_unknown_partial_foreign_Run_and_model_send_guards_retained": true,
+    "real_Run_advanced_beyond_first_Task": true,
+    "no_new_Suite_or_domain_or_dependency_changes_for_wiring_fix": true
+  },
+  "current_execution": {
+    "observed_at": "2026-11-09T04:30:28.388584+00:00",
+    "root_commit_fixed": "852437ee",
+    "root_source_sha256": "0d909b310e30445e618821945fb271220e869da4c6c089e49971d7a25d96b170",
+    "live_controller_exec_session": 11016,
+    "tty": true,
+    "run_id": "352170b9-5c7e-5987-badc-7a2c6c2fa04c",
+    "start_dispatch_continue_sent_once": true,
+    "current_watch": "watch-7aee9fff5bfb41f8a0c473a570c1231c",
+    "current_observation": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-352170b9-5c7e-5987-badc-7a2c6c2fa04c-browser51-pureenc2/watch-7aee9fff5bfb41f8a0c473a570c1231c/observation-009/result.json",
+    "native_counts_at_observation": {
+      "close_not_recorded": 1,
+      "completed": 1,
+      "failed": 5,
+      "not_started": 173
+    },
+    "native_closed_at_observation": 6,
+    "checkpoint_watermark_read_later": 6,
+    "observations_are_one_atomic_snapshot": false,
+    "formal_scored": 0,
+    "required_case_runs": 720,
+    "original154_656_failure_retained": true,
+    "root_source_and_all_original_rules_unchanged": true
+  },
+  "Scope": "Original four complete180 cohorts, model policy13, original unique funding and500/100/30/1 CNY limits, all cases and thresholds preserved. Only source cohort got a fresh plan/runtime after known closed failed-window cleanup; other3 never-started plans/runtimes reused. No complete720/S6/S7/S8 claim.",
+  "private_source_references": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/pure-encoding-real-canaries-and-wiring-progress-20261109-1.json",
+      "sha256": "72c66b76a75154131e98542e4b404b620d960a8c296bb29a31065182e4078ee3"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/pure-encoding-current-suite-observers-20261109-1/result.json",
+      "sha256": "128bce85e6c893ea2c5381598a914220925a43a174ab5498ac4bd67986be5087"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-current-inputs-20261109-3.json",
+      "sha256": "82b57f37fb11740bd1e44b6bbd0689f8a8b0d06860f27331318f2ea0a17d9b9f"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-45e7ea54-cb71-5c92-a4b6-d04414f5bfe4-browser51-pureenc1/watch-bcb1bec2258e49ca8b462bc0229d4db9/observation-003/normal-latency-audit/result.json",
+      "sha256": "d3e5fdd9f84fb3c1e6e887ba633b1ac95636675ea59dbf31828d74aaa5ca467c"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-45e7ea54-cb71-5c92-a4b6-d04414f5bfe4-browser51-pureenc1/continue-intent.json",
+      "sha256": "13e7198aaa3433dc8ce3a895eef0fd2691396f295a4126f4c596d01e531a7c50"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/pure-encoding-first-canary-native-stage-timings-20261109-1.json",
+      "sha256": "daf35fe983a6d43a2aec1682ba9a63d0ec16dcbc4951e154864648fcdba6cf50"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/live_closed_costs_browser51_source_cite_pureenc1.py",
+      "sha256": "2c6e58ea9a3d3067e976a6ae1215f62a4314750dcf918662dad6b821ac831642"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-v51-20261109/closed_checkpoint_gate.py",
+      "sha256": "904558a8a9f76e66cf9c0b0bb37226fc6a7bbf222212ba6e59cb8ea88822a324"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-45e7ea54-cb71-5c92-a4b6-d04414f5bfe4-browser51-pureenc1/operator-stop.json",
+      "sha256": "039dda8e9fff1d944abc8cc49f1483181d9704340aee31f85fd743d25ccdcb4a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-45e7ea54-cb71-5c92-a4b6-d04414f5bfe4-browser51-pureenc1/dispatch-paused-1.json",
+      "sha256": "82cce356ae5325a7cfc0741012b2460fcaecd456c3c53d91288f439172eddc12"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-45e7ea54-cb71-5c92-a4b6-d04414f5bfe4-browser51-pureenc1/failed-aborted.json",
+      "sha256": "6d4e3dd74f2baae877df6730596be3c846f87725fbb9b1fabaa2556c18ffcd3f"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/API-205-2-restored-readiness-20261109-1.json",
+      "sha256": "88a62798155147a7fef5f74e712e5be7b6ef8323d8855903cd0425c30df4a2d6"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prepare_pure_encoding_launch51_v2.py",
+      "sha256": "d0f2285664a93c9ae52f7cffeee4f870c880fd197093316f859a517da5aad2ff"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/pure-encoding-checkpoint-wiring-20261109-1/test_checkpoint_wiring.py",
+      "sha256": "82348ffc26ce44e5a778b1d8bad87cfd4f14b200cb14231ed6620018681bcc05"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/pure-encoding-checkpoint-wiring-20261109-1/pytest-1.xml",
+      "sha256": "01fb8f3ccd127c5008b08bc9f52aa7999467de6a9eae9c504f216435fc416ae7"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/browser51-four-bindings-pureenc2.json",
+      "sha256": "fe96b24bab5455fa0dce9c2c45a324b9e84012c5d6c9ef42370b438e995b393e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-352170b9-5c7e-5987-badc-7a2c6c2fa04c-browser51-pureenc2/watch-8e961d4690924bd8a3b3415b92331980/observation-003/normal-latency-audit/result.json",
+      "sha256": "2e2642fe79814c3523e3057ceb89560dbcff303cb5b2c0c10b6b0f58bca3d252"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-352170b9-5c7e-5987-badc-7a2c6c2fa04c-browser51-pureenc2/continue-intent.json",
+      "sha256": "f07d390499364a4b8589a854cf5d5fc2b7851b163b9f1a390efb3f5146cf8367"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-352170b9-5c7e-5987-badc-7a2c6c2fa04c-browser51-pureenc2/watch-7aee9fff5bfb41f8a0c473a570c1231c/observation-000/closed-boundary-audit/result.json",
+      "sha256": "2e958d04085bce0c04293ccc13829c9b83ae0375a963e04fdcdd410b224ff41a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-352170b9-5c7e-5987-badc-7a2c6c2fa04c-browser51-pureenc2/watch-7aee9fff5bfb41f8a0c473a570c1231c/observation-009/result.json",
+      "sha256": "bd8da92a3eb0d6ce4d95720239f13a2512586af35a93eb071d2d7b3c2ce3e2e9"
+    }
+  ]
+}

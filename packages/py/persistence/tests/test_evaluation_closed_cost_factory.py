@@ -18,7 +18,8 @@ from gridcrew_persistence.model_test_costs import SqlModelTestCosts
 from gridcrew_persistence.model_usage import SqlModelUsageEstimates
 from gridcrew_worker_agent import evaluation_closed_costs as factory
 from sqlalchemy.ext.asyncio import AsyncEngine
-from test_model_test_costs import Rows, setup
+
+from packages.py.persistence.tests.test_model_test_costs import Rows, setup
 
 
 def minimal_settings(profile: str = "m3") -> Settings:

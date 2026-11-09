@@ -41,10 +41,10 @@ from temporalio.client import Client, WorkflowFailureError
 from temporalio.exceptions import ApplicationError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
-from test_task_input_wait_native import BUILD, WaitPorts
 
 from tests.fixtures.m3_agent_handoff import HandoffFixture
 from tests.fixtures.m3_evaluation_history import read_native_task_source
+from workers.agent.tests.test_task_input_wait_native import BUILD, WaitPorts
 
 
 class HandoffPorts(WaitPorts):

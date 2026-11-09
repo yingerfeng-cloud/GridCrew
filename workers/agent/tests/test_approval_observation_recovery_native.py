@@ -39,14 +39,14 @@ from temporalio.client import Client, WorkflowFailureError
 from temporalio.service import RPCError, RPCStatusCode
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
-from test_agent_approval_round_native import (
+
+from tests.fixtures.m3_approval_round import ApprovalRoundFixture
+from workers.agent.tests.test_agent_approval_round_native import (
     BUILD,
     ApprovalRoundParentProbe,
     RecordingRoundProof,
     RoundActivities,
 )
-
-from tests.fixtures.m3_approval_round import ApprovalRoundFixture
 
 Mode = Literal[
     "begin",

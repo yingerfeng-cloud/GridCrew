@@ -1,7 +1,11 @@
 """Only fake FD pipes and identity ports. Never real ps, dup2, sockets or child processes."""
 
 import copy
+import os
 import queue
+import secrets
+import subprocess
+import sys
 import threading
 from types import SimpleNamespace
 from typing import Any
@@ -22,7 +26,7 @@ class FakeFDs:
         self.before_write: Any = None
         self.after_marker: dict[int, bytes] = {}
         self.lock = threading.Lock()
-        self.redirects = []
+        self.redirects: list[tuple[int, int]] = []
 
     def _fd(self, value: Any) -> int:
         self.next_fd += 1
@@ -57,7 +61,9 @@ class FakeFDs:
             self._release(self.map.pop(fd))
 
     def read(self, fd: int, bound: int) -> bytes:
-        return self.map[fd][1].queue.get(timeout=2)
+        value = self.map[fd][1].queue.get(timeout=2)
+        assert isinstance(value, bytes)
+        return value
 
     def write(self, fd: int, raw: bytes) -> int:
         if self.before_write is not None:
@@ -84,7 +90,7 @@ class FakeFDs:
         pass
 
 
-def fixture() -> tuple[Any, FakeFDs, list[Any]]:
+def fixture() -> tuple[m.ProcessOutputCapture, FakeFDs, list[Any]]:
     events: list[Any] = []
     fds = FakeFDs()
     binding = m.StartupBinding("agent", "/bound/source", "1" * 64, "2" * 64)
@@ -98,13 +104,17 @@ def fixture() -> tuple[Any, FakeFDs, list[Any]]:
     return capture, fds, events
 
 
-def opening(capture: Any, timeout: float = 0.5) -> dict[str, Any]:
+def opening(capture: m.ProcessOutputCapture, timeout: float = 0.5) -> dict[str, Any]:
     return capture.open_window(str(uuid4()), "3" * 64, "4" * 64, timeout=timeout)
 
 
 def test_disabled_before_identity_sink_or_any_FD_operation() -> None:
     with pytest.raises(ValueError, match="disabled"):
-        m.ProcessOutputCapture(None, None, identity_probe=lambda: pytest.fail("probe"))
+        m.ProcessOutputCapture(
+            m.StartupBinding("agent", "/bound/source", "1" * 64, "2" * 64),
+            lambda *_: pytest.fail("sink"),
+            identity_probe=lambda: pytest.fail("probe"),
+        )
 
 
 def test_physical_barrier_excludes_bootstrap_bytes_and_preserves_exact_body() -> None:
@@ -191,7 +201,7 @@ def test_same_read_chunk_marker_tail_is_scoped_body_without_marker_or_bootstrap(
 def test_reused_owner_nonce_is_rejected_not_relabelled(monkeypatch: Any) -> None:
     capture, _, _ = fixture()
     capture.start()
-    monkeypatch.setattr(m.secrets, "token_bytes", lambda _: b"a" * 32)
+    monkeypatch.setattr(secrets, "token_bytes", lambda _: b"a" * 32)
     try:
         with pytest.raises(ValueError, match="one-time"):
             opening(capture)
@@ -240,6 +250,7 @@ def test_live_stream_checkpoint_or_residual_child_writer_cannot_close() -> None:
     assert all(s["eof_at"] is None for s in result["streams"].values())
     fds.release_eof()
     for stream in capture.streams.values():
+        assert stream.thread is not None
         stream.thread.join(0.5)
     assert "drain_timeout_or_residual_writer" in capture.gaps
 
@@ -275,10 +286,10 @@ def test_failed_closing_sink_cannot_return_consistent() -> None:
 
 
 def test_probe_is_fixed_SELF_ps_only_and_preserves_native_bytes(monkeypatch: Any) -> None:
-    monkeypatch.setattr(m.os, "getpid", lambda: 777)
-    monkeypatch.setattr(m.os, "getppid", lambda: 111)
-    monkeypatch.setattr(m.os, "getuid", lambda: 501)
-    monkeypatch.setattr(m.sys, "orig_argv", ["python", "canonical_runner.py"])
+    monkeypatch.setattr(os, "getpid", lambda: 777)
+    monkeypatch.setattr(os, "getppid", lambda: 111)
+    monkeypatch.setattr(os, "getuid", lambda: 501)
+    monkeypatch.setattr(sys, "orig_argv", ["python", "canonical_runner.py"])
     raw = b"501 111 Sun Nov  1 10:00:00 2026 python canonical_runner.py\n"
 
     def run(argv: Any, **kwargs: Any) -> Any:
@@ -298,7 +309,7 @@ def test_probe_is_fixed_SELF_ps_only_and_preserves_native_bytes(monkeypatch: Any
         assert kwargs["env"] == {"LANG": "C", "LC_ALL": "C"}
         return SimpleNamespace(returncode=0, stdout=raw, stderr=b"")
 
-    monkeypatch.setattr(m.subprocess, "run", run)
+    monkeypatch.setattr(subprocess, "run", run)
     result = m.probe_self()
     assert bytes.fromhex(result["ps_stdout_hex"]) == raw and result["pid"] == 777
 
@@ -307,7 +318,7 @@ def test_probe_is_fixed_SELF_ps_only_and_preserves_native_bytes(monkeypatch: Any
 def test_native_exit_requires_actual_parent_and_original_waitpid_association(
     monkeypatch: Any, status: int
 ) -> None:
-    monkeypatch.setattr(m.os, "getpid", lambda: 111)
+    monkeypatch.setattr(os, "getpid", lambda: 111)
     result = m.parent_waitpid_observation({"pid": 777, "ppid": 111}, 777, status, "9" * 64)
     assert bool(result["gaps"]) == (status != 0)
     assert not result["scope_completeness_claimed"]

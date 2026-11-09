@@ -19,7 +19,7 @@ class Value(FrozenContract):
 
 
 async def setup(monkeypatch: pytest.MonkeyPatch) -> Any:
-    x = await EvaluationContentFixture.create(monkeypatch, document=False)
+    x: Any = await EvaluationContentFixture.create(monkeypatch, document=False)
     x.subject, x.native = x.f.base.collector, x.f.native
     # This old software IAM port generated a fresh policy UUID per lookup.
     # Keep policy identity stable while preserving its actual revocation actions.
@@ -111,6 +111,7 @@ async def test_cached_values_do_not_alias_mutable_consumer_fields(
         first.body["verified"] = 9
         cached = await x.materialization.read(leaf, "leaf", x.subject, x.native, original)
         assert cached.body == {"verified": 1}
+        assert isinstance(cached, Value)
         return cached
 
     assert (await x.materialization.root(x, "root", x.subject, x.native, graph)).body == {
@@ -140,7 +141,9 @@ async def test_current_permission_loss_rejects_before_cached_value(
         nonlocal revoked
         await x.materialization.read(x.nodes[-1], "leaf", x.subject, x.native, original)
         revoked = True
-        return await x.materialization.read(x.nodes[-1], "leaf", x.subject, x.native, original)
+        value = await x.materialization.read(x.nodes[-1], "leaf", x.subject, x.native, original)
+        assert isinstance(value, Value)
+        return value
 
     with pytest.raises(AuthorizationDenied):
         await x.materialization.root(x, "root", x.subject, x.native, graph)
@@ -228,7 +231,9 @@ async def test_recursive_source_cannot_reenter_its_pending_graph_node(
     x = await setup(monkeypatch)
 
     async def recursive() -> Value:
-        return await x.materialization.root(x, "root", x.subject, x.native, recursive)
+        value = await x.materialization.root(x, "root", x.subject, x.native, recursive)
+        assert isinstance(value, Value)
+        return value
 
     with pytest.raises(InvalidMutation, match="Recursive case source"):
         await x.materialization.root(x, "root", x.subject, x.native, recursive)

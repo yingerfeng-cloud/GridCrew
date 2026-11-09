@@ -37,7 +37,8 @@ from gridcrew_persistence.models import (
     WorkflowExecutionRun,
 )
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from test_model_reference_usage import prepared
+
+from packages.py.persistence.tests.test_model_reference_usage import prepared
 
 
 class Rows(list[Any]):

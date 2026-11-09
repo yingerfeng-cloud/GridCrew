@@ -103,9 +103,9 @@ def _v2_case_reference(request: ModelCallRequest, messages: bytes) -> PayloadRef
 
 
 class HistoricalEvidenceReader(Protocol):
-    async def get_evidence(
+    def get_evidence(
         self, subject: AuthorizationSubject, evidence_id: UUID
-    ) -> EvidenceRecord: ...
+    ) -> Awaitable[EvidenceRecord]: ...
 
 
 async def historical_input(

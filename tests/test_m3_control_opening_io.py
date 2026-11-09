@@ -34,6 +34,20 @@ class MemoryS3:
     def __init__(self) -> None:
         self.objects: dict[str, bytes] = {}
 
+    def head_bucket(self, **q: Any) -> dict[str, Any]:
+        return {}
+
+    def create_bucket(self, **q: Any) -> dict[str, Any]:
+        return {}
+
+    def list_objects_v2(self, **q: Any) -> dict[str, Any]:
+        return {
+            "Contents": [
+                {"Key": key} for key in self.objects if key.startswith(q.get("Prefix", ""))
+            ],
+            "IsTruncated": False,
+        }
+
     def put_object(self, **q: Any) -> dict[str, Any]:
         self.objects[q["Key"]] = q["Body"]
         return {"ResponseMetadata": {"HTTPStatusCode": 200}}
@@ -68,11 +82,12 @@ async def memory() -> Any:
     store = object.__new__(S3ObjectStore)
     store.bucket = "synthetic-owned-bucket"
     client = MemoryS3()
-    store._client = client  # type: ignore[assignment]
+    store._client = client
     archives = SimpleNamespace(_artifacts=SimpleNamespace(_object_store=store))
     capture = NativeOpeningObjectCapture(plan, archives, "synthetic-native-namespace")
     prefix = f"development/tenants/{plan.scope.tenant_id}/"
-    keys = []
+    keys: list[str] = []
+    assert plan.witness_verifier_checksum is not None
     with capture:
         for kind in ("process_roster", "route_inventory"):
             doc = NativeOpeningDocument(
@@ -173,7 +188,7 @@ def test_infrastructure_context_uses_verified_control_io_without_learning_log_va
 def test_paged_opening_requires_full_reassembly_and_original_binding(
     memory: Any, defect: str | None
 ) -> None:
-    contents = []
+    contents: list[bytes] = []
     for kind in ("process_roster", "route_inventory"):
         doc = NativeOpeningDocument(
             plan=memory.plan,
@@ -183,7 +198,8 @@ def test_paged_opening_requires_full_reassembly_and_original_binding(
         )
         raw = _canonical(doc.model_dump(mode="json"))
         digest = hashlib.sha256(raw).hexdigest()
-        pages, references = [], []
+        pages: list[bytes] = []
+        references: list[dict[str, Any]] = []
         for part, offset in enumerate(range(0, len(raw), 49152)):
             piece = raw[offset : offset + 49152]
             page = dict(

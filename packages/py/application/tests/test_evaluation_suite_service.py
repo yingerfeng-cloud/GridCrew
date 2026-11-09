@@ -26,10 +26,10 @@ from gridcrew_contracts.evaluation_suites import (
 from gridcrew_contracts.runtime_policies import AutonomyPolicyDefinition, ModelPolicyDefinition
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
-from test_evaluation_dataset_service import Sources
-from test_evaluation_dataset_service import fixture as dataset_fixture
-from test_source_registrations import Fixture
 
+from packages.py.application.tests.test_evaluation_dataset_service import Sources
+from packages.py.application.tests.test_evaluation_dataset_service import fixture as dataset_fixture
+from packages.py.application.tests.test_source_registrations import Fixture
 from tests.fixtures.m3_evaluation_observers import changed_pin
 
 

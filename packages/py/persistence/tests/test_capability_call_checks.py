@@ -84,7 +84,10 @@ async def test_current_metadata_uses_one_pinned_registry_graph(
     registry = f.f.f.d.registry
     registry.read_graph.reset_mock()
     async with f.f as session:
-        assert await f.checks._current(session, request, checked.parameters) == checked
+        assert (
+            await f.checks._current(cast(AsyncSession, session), request, checked.parameters)
+            == checked
+        )
     registry.read_graph.assert_awaited_once()
     assert registry.read_graph.await_args.kwargs["roots"] == (
         asset_reference_from_contract(request.step.capability),

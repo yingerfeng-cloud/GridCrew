@@ -9,6 +9,7 @@ from gridcrew_application.model_messages import (
 )
 from gridcrew_application.runtime_policies import RuntimePolicyVersionRecord
 from gridcrew_application.source_observations import observation_prompt, observation_release
+from gridcrew_contracts.runtime_policies import PromptTemplateDefinition
 from gridcrew_domain.assembly import payload_checksum
 
 from tests.test_m3_prompt_v12_history_compatibility import bound_fixture, repair
@@ -57,6 +58,7 @@ def test_mutated_v21_definition_keeps_egress_closed(version: int, damage: str) -
     fixture, approved = bound_fixture(version=version)
     m = fixture.m
     definition = m.prompt.snapshot.definition
+    assert isinstance(definition, PromptTemplateDefinition)
     changed = definition.model_copy(
         update={
             "name": "Unreviewed definition" if damage == "name" else definition.name,

@@ -24,8 +24,8 @@ from gridcrew_temporal_workflows.worker_profiles import (
 from sqlalchemy.ext.asyncio import AsyncSession
 from temporalio.api.taskqueue.v1 import PollerInfo
 from temporalio.api.workflowservice.v1 import DescribeTaskQueueResponse
-from test_evaluation_start_routes import assert_no_assignments, client_for, post
 
+from apps.api.tests.test_evaluation_start_routes import assert_no_assignments, client_for, post
 from tests.fixtures.m3_evaluation_start import EvaluationStartFixture
 
 

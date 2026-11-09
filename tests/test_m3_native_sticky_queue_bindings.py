@@ -1,7 +1,9 @@
 """Synthetic source metadata only; these tests do not qualify a real runtime window."""
 
 import json
+from collections.abc import Mapping
 from dataclasses import replace
+from typing import Any
 from uuid import uuid4
 
 import pytest
@@ -44,7 +46,7 @@ def test_infrastructure_derives_client_identity_only_from_same_native_roster(
         client["process_" + defect] = -1
     elif defect == "roster_missing":
         roster = []
-    records = [
+    records: list[tuple[str, Mapping[str, Any], bytes]] = [
         ("sealed_runtime_opening", {"processes": roster}, b""),
         ("runtime_native_client", client, b""),
     ]

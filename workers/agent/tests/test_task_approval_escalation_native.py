@@ -58,11 +58,11 @@ from temporalio import activity
 from temporalio.client import Client, WorkflowFailureError, WorkflowHandle
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
-from test_agent_approval_round_native import BUILD
-from test_task_approval_replan_native import TaskReviewActions
 
 from tests.fixtures.m3_approval_escalation import EscalationFixture
 from tests.fixtures.m3_escalation_workflow import ShortHumanWindowTask
+from workers.agent.tests.test_agent_approval_round_native import BUILD
+from workers.agent.tests.test_task_approval_replan_native import TaskReviewActions
 
 
 @dataclass(frozen=True)

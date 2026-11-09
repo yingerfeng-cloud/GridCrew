@@ -23,8 +23,8 @@ from gridcrew_persistence.model_reference_quotes import KIND, SqlModelReferenceQ
 from gridcrew_persistence.model_targets import SqlModelTargetProof
 from gridcrew_persistence.models import Evidence, Task
 from sqlalchemy.ext.asyncio import AsyncSession
-from test_sql_model_targets import Fixture as TargetFixture
 
+from packages.py.persistence.tests.test_sql_model_targets import Fixture as TargetFixture
 from tests.fixtures.m3_model_sending import prepared_exchange
 from tests.fixtures.m3_model_usage import UsageFixture
 

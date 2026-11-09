@@ -16,6 +16,9 @@ import pytest
 from gridcrew_api import evaluation_reads as api_reads
 from gridcrew_api import runtime as api_runtime
 from gridcrew_application import InvalidMutation
+from gridcrew_application.evaluation_journal_reconciliation import (
+    EvaluationJournalReconciliationService,
+)
 from gridcrew_application.evaluation_privacy_runtime_openings import ProtectedRuntimeOpenings
 from gridcrew_application.evaluation_privacy_sealed_sources import (
     SealedPrivacySupplementReader,
@@ -23,6 +26,10 @@ from gridcrew_application.evaluation_privacy_sealed_sources import (
 )
 from gridcrew_config import Settings
 from gridcrew_persistence.evaluation_case_materialization import CaseSourceMaterialization
+from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
+from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
+from gridcrew_persistence.evaluation_journal_requests import SqlEvaluationJournalRequests
+from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
 from gridcrew_persistence.evaluation_privacy_index import SqlPrivacyWindowIndex
 from gridcrew_persistence.evaluation_privacy_runtime_openings import SqlRuntimeOpeningIndex
 from gridcrew_worker_agent import evaluation_adjudications as worker_sources
@@ -134,9 +141,14 @@ async def test_default_api_and_worker_construct_same_protected_sources_without_i
     )
     require_graph(api._adjudications)
     require_graph(worker)
+    assert isinstance(worker._journals, EvaluationJournalReconciliationService)
+    assert isinstance(worker._journals._requests, SqlEvaluationJournalRequests)
     assert worker._journals._requests._contents is worker._contents
     for service in (api._adjudications, worker):
+        assert isinstance(service._journals, EvaluationJournalReconciliationService)
+        assert isinstance(service._journals._requests, SqlEvaluationJournalRequests)
         for contents in (service._contents, service._journals._requests._contents):
+            assert isinstance(contents, SqlEvaluationContentSources)
             materialization = contents._materialization
             assert (
                 isinstance(materialization, CaseSourceMaterialization)
@@ -145,7 +157,9 @@ async def test_default_api_and_worker_construct_same_protected_sources_without_i
             )
             inventory = contents._inventory
             decisions = inventory._decisions
+            assert isinstance(decisions, SqlEvaluationDecisionSources)
             models = decisions._models
+            assert isinstance(models, SqlEvaluationModelSources)
             assert inventory._materialization is materialization
             assert decisions._materialization is materialization
             assert models._materialization is materialization

@@ -19,8 +19,8 @@ from gridcrew_contracts.evaluation_datasets import (
 from gridcrew_contracts.evaluation_requests import EvaluationRequestManifest, request_manifest_cases
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
-from test_evaluation_dataset_service import fixture
 
+from packages.py.application.tests.test_evaluation_dataset_service import fixture
 from tests.fixtures.m3_evaluation_runs import EvaluationRunFixture
 
 

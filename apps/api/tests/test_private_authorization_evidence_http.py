@@ -25,8 +25,8 @@ from gridcrew_contracts.publication_authorizations import (
     PublicationAuthorizationPhase,
 )
 from gridcrew_contracts.tool_authorizations import DocumentToolAuthorizationDocument
-from test_app import FakeRuntime, settings
 
+from apps.api.tests.test_app import FakeRuntime, settings
 from tests.fixtures.artifact_download_race import DownloadRace
 from tests.fixtures.m3_calibration import plan
 

@@ -45,10 +45,10 @@ from temporalio import activity
 from temporalio.client import Client, WorkflowFailureError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
-from test_task_approval_replan_native import TaskReviewActions
-from test_task_approval_wait_native import strict_replay
 
 from tests.fixtures.m3_handoff_approval import HandoffApprovalFixture
+from workers.agent.tests.test_task_approval_replan_native import TaskReviewActions
+from workers.agent.tests.test_task_approval_wait_native import strict_replay
 
 
 class HandoffApprovalActions(TaskReviewActions):

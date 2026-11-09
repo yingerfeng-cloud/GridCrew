@@ -15,7 +15,8 @@ from gridcrew_persistence.model_preparation_profiles import (
     SqlVersionedModelCallPreparer,
     SqlVersionedModelSendPreparer,
 )
-from test_model_preparation import Harness
+
+from packages.py.persistence.tests.test_model_preparation import Harness
 
 
 def versioned(f: Harness, enabled: Any = True) -> SqlVersionedModelCallPreparer:

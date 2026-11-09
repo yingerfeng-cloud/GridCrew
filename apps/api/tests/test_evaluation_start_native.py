@@ -22,8 +22,8 @@ from temporalio.api.enums.v1 import TaskQueueType
 from temporalio.client import Client
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import UnsandboxedWorkflowRunner, Worker
-from test_m3_worker_readiness_native import PollerOnlyWorkflow, no_effect
 
+from apps.api.tests.test_m3_worker_readiness_native import PollerOnlyWorkflow, no_effect
 from tests.fixtures.m3_evaluation_start import EvaluationStartFixture
 
 

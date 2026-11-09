@@ -45,8 +45,8 @@ from gridcrew_persistence.models import (
 from gridcrew_persistence.source_read_models import ConnectorSourceRead, ConnectorSourceRegistration
 from gridcrew_persistence.task_agent_preparation import SqlTaskAgentPreparer
 from sqlalchemy.ext.asyncio import AsyncSession
-from test_evaluation_request_inputs import RequestFixture, approved
 
+from packages.py.persistence.tests.test_evaluation_request_inputs import RequestFixture, approved
 from tests.fixtures.m3_task_input_revisions import InputRevisionFixture
 
 
@@ -528,8 +528,9 @@ async def test_current_composition_attaches_after_exports_and_verified_reader(
     from gridcrew_application.model_messages import ModelMessageComposer
     from gridcrew_persistence import model_preparation, model_send_preparation
     from gridcrew_persistence.task_input_revisions import ModelInputRevisionReader
-    from test_model_preparation import Harness as PreparationHarness
-    from test_model_send_preparation import Harness as SendingHarness
+
+    from packages.py.persistence.tests.test_model_preparation import Harness as PreparationHarness
+    from packages.py.persistence.tests.test_model_send_preparation import Harness as SendingHarness
 
     f: Any = PreparationHarness() if stage == "prepare" else SendingHarness()
     messages = f.m if stage == "prepare" else f.messages

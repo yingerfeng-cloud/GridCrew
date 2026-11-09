@@ -3,7 +3,7 @@
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from typing import Any
+from typing import Any, cast
 from uuid import uuid4
 
 import pytest
@@ -23,6 +23,7 @@ from gridcrew_persistence.models import (
     Task,
     TemporalDispatchRecord,
 )
+from starlette.types import ASGIApp
 from temporalio.api.taskqueue.v1 import PollerInfo
 from temporalio.api.workflowservice.v1 import DescribeTaskQueueResponse
 
@@ -332,7 +333,7 @@ def test_real_create_run_location_preserves_complete_202_body_in_owned_capture(
         enabled=True,
     )
     capture.open_window(receipt.json()["run_id"], "3" * 64, "4" * 64)
-    with TestClient(capture) as client:
+    with TestClient(cast(ASGIApp, capture)) as client:
         recovered = post(client, path, f)
     closed = capture.close_window()
     assert recovered.status_code == 202 and recovered.content == receipt.content

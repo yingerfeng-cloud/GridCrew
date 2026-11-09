@@ -14,7 +14,8 @@ from gridcrew_contracts.model_usage import USAGE_KIND, ModelUsageEstimateDocumen
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.model_charges import charge_document
 from gridcrew_persistence.model_usage import SqlModelUsageEstimates
-from test_model_reference_quotes import Fixture
+
+from packages.py.persistence.tests.test_model_reference_quotes import Fixture
 
 
 async def prepared(monkeypatch: pytest.MonkeyPatch, *, legacy: bool = False) -> Fixture:

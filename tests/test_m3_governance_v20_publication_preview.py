@@ -1,6 +1,7 @@
 """Expose the existing server preview stage without adding a model capability."""
 
 import json
+from typing import Any
 
 import pytest
 from gridcrew_application.model_messages import (
@@ -11,6 +12,7 @@ from gridcrew_application.model_messages import (
     trusted_governance_context,
 )
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
+from gridcrew_contracts.runtime_policies import PromptTemplateDefinition
 from gridcrew_model_gateway.http_transport import _encode_text_chat_payload
 
 from tests.test_m3_governance_v19_input_capacity import TARGETS, visible_size
@@ -71,6 +73,7 @@ def test_requested_publication_keeps_exact_inputs_schemas_and_limits(
 
 def test_other_prompts_retain_complete_predecessor_guidance() -> None:
     f, _ = bound_fixture(version=25)
+    assert isinstance(f.m.prompt.snapshot.definition, PromptTemplateDefinition)
     before = trusted_governance_context(
         f.m.release, f.policy, profile="gridcrew.model.trusted-governance.v18"
     )
@@ -88,7 +91,7 @@ def test_other_prompts_retain_complete_predecessor_guidance() -> None:
 async def test_v20_original_and_repair_history_are_independently_rebuilt(
     monkeypatch: pytest.MonkeyPatch, repaired: bool
 ) -> None:
-    def configured(*, version: int):
+    def configured(*, version: int) -> Any:
         f, approved = history_fixture(version=version)
         m = f.m
         old = m.composer

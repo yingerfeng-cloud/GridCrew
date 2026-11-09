@@ -8,7 +8,8 @@ import pytest
 from fastapi.testclient import TestClient
 from gridcrew_api import create_app
 from gridcrew_contracts import ErrorEnvelope
-from test_app import AUTH_HEADERS, FakeRuntime, settings
+
+from apps.api.tests.test_app import AUTH_HEADERS, FakeRuntime, settings
 
 
 @pytest.mark.parametrize(

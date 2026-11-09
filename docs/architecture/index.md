@@ -1,3 +1,5 @@
+- [M3 独立只读步骤的有界并发执行契约](M3_PARALLEL_READ_EXECUTION_CONTRACT.md) - 同一 Temporal Task 内最多4个独立已授权只读步骤；旧协议、审批／写入和S0冻结原文保留，真实N07性能待验证。
+
 - [M3 验收最小规则 ADR-014](adr/ADR-014-m3-usage-based-acceptance.md) - Accepted；2026-10-24 用户明确批准真实 usage、原预算内测试核算及最小方案整体验收，实际进度见执行记录。
 
 - [M3 完整历史成员与来源计划接线](../tasks/GridCrew_M3_S5_完整历史成员与来源计划接线执行记录.md) - 原执行内核内的来源计划／观察及当前读取；不新增执行权威，完整隐私未通过。

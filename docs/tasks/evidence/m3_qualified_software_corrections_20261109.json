@@ -1,0 +1,151 @@
+{
+  "profile": "gridcrew.m3.qualified-software-correction.v1",
+  "checked_at": "2026-11-09T07:17:06.751423+00:00",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "parent_commit": "d82532290913c2198d017321afb0b9316aec9e1d",
+  "current_source_sha256": "53878b30d7def9ed6b2a3cf970a3e2219586b53ca9762fd16303de2a104464e2",
+  "stage": "S5",
+  "M3_accepted": false,
+  "formal_scored": 0,
+  "required_case_runs": 720,
+  "changes": {
+    "Python_files": 85,
+    "test_module_imports_qualified": 54,
+    "strict_mypy_config": "all19workspace roots and explicit repository namespace; original strict options and exclusions unchanged",
+    "production_AST_delta": "HistoricalEvidenceReader.get_evidence returns Awaitable[EvidenceRecord] to match the actual ArtifactService public port; coroutine readers remain valid. No Workflow/Model/Tool/decision/budget runtime logic changed in this adoption.",
+    "native_input_fixture": "Bind exact expected native request after checking all original fields; reflect read_execution_profile selected by actual Workflow. Original native proof, updates/cancel/restart/resume and Replay checks remain.",
+    "frozen_runtime_document": "Restored exact original15847bytes SHA0eb97e02; moved our new read-protocol implementation section to docs/architecture/M3_PARALLEL_READ_EXECUTION_CONTRACT.md",
+    "dependencies_or_locks_changed": 0
+  },
+  "validation": {
+    "isolated_affected_software": {
+      "passed": 2363,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "independent_collection": 2363,
+      "integration_e2e_deselected": 101,
+      "not_full_S7": true
+    },
+    "root_native_input_and_original_freeze_tests": {
+      "passed": 65,
+      "failed": 0,
+      "skipped": 0
+    },
+    "root_strict_types": {
+      "command": "python -m mypy .",
+      "checked": 1985,
+      "errors": 0,
+      "fresh_no_incremental_also_passed": true,
+      "original_stale_incremental_cache_25_errors_preserved": true
+    },
+    "root_design_freeze": {
+      "original_sources": 20,
+      "passed": true,
+      "frozen_manifest_not_modified": true
+    },
+    "root_strict_replay": {
+      "passed": 259,
+      "failed": 0,
+      "models": 0,
+      "activities_registered": 0,
+      "workers_started": 0,
+      "workflow_commands": 0,
+      "original3pydantic_import_warnings_retained": true
+    },
+    "Ruff_and_format": {
+      "changed_files": 85,
+      "passed": true
+    }
+  },
+  "superseded_full_software": {
+    "exec_session": 10252,
+    "terminal_exit": 1,
+    "passed": 8174,
+    "failed": 8,
+    "intentionally_interrupted_before_qualified_successor_adoption": true,
+    "all_eight_failures_diagnosed_and_originals_preserved": true,
+    "remaining_cases_not_executed": true,
+    "full_gate_passed": false
+  },
+  "other_preserved_failures": [
+    "isolated selection first collection lacked exact Alembic configuration;0executed, repaired original config then second collection and2363tests passed",
+    "old API stop first absolute-path assertion refused without signal; same PID/cwd verified then SIGTERM, terminal143"
+  ],
+  "runtime": {
+    "old_model_off_API_session": 35706,
+    "old_API_PID": 94067,
+    "old_API_terminal_exit": 143,
+    "current_API_not_started_yet": true,
+    "models_sent_this_adoption": 0,
+    "Workers_started_this_adoption": 0,
+    "original7foundation_services_and_data_retained": true
+  },
+  "remaining": "Current-source runtime/readbacks then original N02 and source-N07 <=90s; all180/720, true fallback same Call, human-approved write, browser publication/formal Task, remaining S6 and full fresh-clone/empty-volume S7; S8 remains separate. No scope/threshold/budget changes.",
+  "files": [
+    {
+      "path": ".tools/m3-readonly-dag-20261109/typing-candidate-v1-manifest-1.json",
+      "sha256": "dd6e8d4fe320fad9163d17c9ada9cfd73205e354b8303c07d5272e009c2f6af4"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/typing-candidate-v1-selected-tests-2/collection.json",
+      "sha256": "5de26c3875fdd9cdc53e4d43fb07c9aaf8b90b8e030b19967fb969290dc7b501"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/typing-candidate-v1-selected-tests-2/python-results.json",
+      "sha256": "2c8b767d07a32d2a8020c1de1444307ffe51da9ff2f845e4396d368aaec42134"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/typing-candidate-v1-selected-tests-2/result.json",
+      "sha256": "99558217ac414b40faaf79abfd1d31f728d8dccbf88ee2e7e24c43bb4a23cbd4"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/typing-candidate-v1-selected-tests-2/junit.xml",
+      "sha256": "b5923bc857f6e92c5ff6a6e4da14ae70dbc86893478fe66ec495ed51a0f60c13"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/root-qualified-adoption-native-freeze-1.xml",
+      "sha256": "7e5b46e393b50b9959e7ab71e0f78935ef43058a08a864ed36c30fbed9754dd0"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/root-qualified-CI-types-and-freeze-3.log",
+      "sha256": "bdbfb761b4d7a85c1c9f1303e687343350b4e589544a543ff927e48eeb1ece4a"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/root-qualified-fresh-types-2.log",
+      "sha256": "ecd21ba64ef8f907c94a6fa1153998cc97af810d3f70f85299051783698c56a2"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/root-mypy-cache-rebuild-1.json",
+      "sha256": "5a5d58a86005c0909fd01c85ec110b2cba0a74378d24f6c5bf6886c4c87e5870"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/root-qualified-adoption-static-1.log",
+      "sha256": "4c876d5f3524eb4a65c88877da4f2950e561c8a392de7d7e92136e13a31282ed"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/parallel-read-full-software-20261109-2/result.json",
+      "sha256": "4588d0055a4da07295201eec5cf82e4e9a121851d54c9d557734b26435f5b9d0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/parallel-read-full-software-20261109-2/known-failure-adoption-stop.json",
+      "sha256": "31b0657bac88bd6e911957f03695d1b04304c338b99b0f3491a24a742026338b"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/typing-candidate-v1-selected-tests-1/setup-failure.json",
+      "sha256": "2f8da602745755365214d7a8a7faefd02b9b8e889fc050d6e682b37c902bd878"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/s6-qualified-source-replay-20261109-2/strict-replay-1/result.json",
+      "sha256": "4688e0470714f7ffefe6df7534631ea8c175978418d3d93c7851e80aa5988431"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/s6-qualified-source-replay-20261109-2/manifest.json",
+      "sha256": "93a2bb60361b912f4cd9fe298d4e02963b5b17ab8f17cb8b5b5aad254ca28dfe"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/API-210-1-stop-for-qualified-source-adoption-20261109-1.json",
+      "sha256": "54eade606bd40b95c31bc683a0179ad77e959d7e45e7aa08fa4aa20bfd436e61"
+    }
+  ]
+}

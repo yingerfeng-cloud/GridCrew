@@ -107,7 +107,7 @@ async def events() -> Any:
 async def test_compressed_pages_reconstruct_every_metadata_and_binary_fragment() -> None:
     binding, frames = await events()
     pages = tuple(encode_runtime_pages(binding, frames))
-    restored = []
+    restored: list[Any] = []
     for page in pages:
         raw = assembly_bytes(page.model_dump(mode="json"))
         assert len(raw) <= 262144
@@ -205,12 +205,15 @@ async def test_many_M1_nodes_retain_all_authorizations_in_bounded_segments() -> 
     fixture.originals = (*fixture.originals[:-1], *extra, fixture.originals[-1])
     token = await encode(fixture)
     manifest, proof = sealed.validate_sealed_registration(token)
+    chunks = proof["archive_authorization_chunks"]
+    archived = proof["archived_originals"]
+    assert isinstance(chunks, (list, tuple)) and isinstance(archived, (list, tuple))
     segments = tuple(
         segment
-        for chunk in proof["archive_authorization_chunks"]
+        for chunk in chunks
         for segment in RuntimeArchiveAuthorizationChunk.model_validate(chunk).original_segments()
     )
-    assert len(segments) == len(proof["archived_originals"])
+    assert len(segments) == len(archived)
     assert len(segments) > 64
     assert sum(len(segment["authorizations"]["checks"]) for segment in segments) > 2048
     assert manifest.business_sequence > len(fixture.originals)

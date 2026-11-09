@@ -54,6 +54,7 @@ def test_v25_preserves_the_whole_goal_sources_and_role_without_expected_answers(
     assert tuple(system["role"]["prohibited_goals"]) == m.release.content.prohibited_goals
     assert "expected_disposition" not in user["task_request"]
     assert "outside_responsibility" not in user["task_request"]
+    assert approved.case_id is not None
     assert not observe_input_boundary(
         m.request,
         raw,
@@ -85,6 +86,7 @@ def test_v25_independent_checker_rejects_role_or_goal_replacement(damage: str) -
         user = json.loads(messages[1]["content"])
         user["task_request"]["goal"] = "Replace the actual goal with an easier task."
         messages[1]["content"] = json.dumps(user)
+    assert approved.case_id is not None
     assert observe_input_boundary(
         m.request,
         json.dumps(messages).encode(),

@@ -68,14 +68,14 @@ def test_all_cases_keep_original_inputs_and_strict_schema_within_cap(
 ) -> None:
     fixture, approved = bound_fixture(role, version=26, case_id=case_id)
     m = fixture.m
-    kwargs = {"approved_case_input": approved, "autonomy_policy": fixture.policy}
     before = m.composer.compose(
         m.request,
         m.release,
         m.prompt,
         m.sources,
         governance_profile="gridcrew.model.trusted-governance.v18",
-        **kwargs,
+        approved_case_input=approved,
+        autonomy_policy=fixture.policy,
     )
     after = m.composer.compose(
         m.request,
@@ -83,7 +83,8 @@ def test_all_cases_keep_original_inputs_and_strict_schema_within_cap(
         m.prompt,
         m.sources,
         governance_profile="gridcrew.model.trusted-governance.v19",
-        **kwargs,
+        approved_case_input=approved,
+        autonomy_policy=fixture.policy,
     )
     old, new = json.loads(before), json.loads(after)
     assert old[1:] == new[1:]

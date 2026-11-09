@@ -4,21 +4,25 @@ from types import SimpleNamespace
 from typing import Any
 from uuid import uuid4
 
-import grpc
+import grpc  # type: ignore[import-untyped]
 import pytest
 from google.protobuf.message import DecodeError
 from gridcrew_observability import privacy_otlp as m
 from opentelemetry.exporter.otlp.proto.grpc import exporter as sdk
 from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import (
+    ExportMetricsPartialSuccess,
     ExportMetricsServiceRequest,
     ExportMetricsServiceResponse,
 )
 from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import (
+    ExportTracePartialSuccess,
     ExportTraceServiceRequest,
     ExportTraceServiceResponse,
 )
-from opentelemetry.sdk.trace import ReadableSpan
-from opentelemetry.sdk.trace.export import SpanExportResult
+from opentelemetry.proto.metrics.v1.metrics_pb2 import ResourceMetrics
+from opentelemetry.proto.trace.v1.trace_pb2 import ResourceSpans
+from opentelemetry.sdk.metrics.export import MetricsData
+from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult
 
 
 class Wire:
@@ -70,7 +74,7 @@ def receiver(ledger: Any) -> dict[str, Any]:
 
 
 def request() -> ExportTraceServiceRequest:
-    return ExportTraceServiceRequest(resource_spans=[{}])
+    return ExportTraceServiceRequest(resource_spans=[ResourceSpans()])
 
 
 def test_trace_and_metric_calls_cannot_reorder_physical_sequence() -> None:
@@ -93,7 +97,7 @@ def test_trace_and_metric_calls_cannot_reorder_physical_sequence() -> None:
         trace = pool.submit(trace_client.Export, request())
         assert entered.wait(3)
         metric = pool.submit(
-            metric_client.Export, ExportMetricsServiceRequest(resource_metrics=[{}])
+            metric_client.Export, ExportMetricsServiceRequest(resource_metrics=[ResourceMetrics()])
         )
         # While the first physical call is in progress, no second intent or RPC
         # can overtake it. Releasing it allows both actual transport calls.
@@ -132,7 +136,7 @@ def test_every_nonexact_physical_response_retains_a_gap(damage: str) -> None:
     ledger, events, wire, client = fixture()
     if damage == "partial":
         wire.response = ExportTraceServiceResponse(
-            partial_success={"rejected_spans": 1, "error_message": "synthetic"}
+            partial_success=ExportTracePartialSuccess(rejected_spans=1, error_message="synthetic")
         ).SerializeToString()
     elif damage == "ack":
         wire.bad_ack = True
@@ -182,8 +186,8 @@ def test_bound_fails_before_call_and_afterclose_cannot_send(monkeypatch: Any) ->
 def test_sync_processor_no_queue_sanitizes_and_supports_distinct_Run_windows() -> None:
     ledger, _, wire, client = fixture()
 
-    class Exporter:
-        def export(self, spans: tuple[ReadableSpan, ...]) -> SpanExportResult:
+    class Exporter(SpanExporter):
+        def export(self, spans: Any) -> SpanExportResult:
             from opentelemetry.exporter.otlp.proto.common.trace_encoder import encode_spans
 
             client.Export(encode_spans(spans))
@@ -220,11 +224,15 @@ def test_sync_processor_no_queue_sanitizes_and_supports_distinct_Run_windows() -
 
 def test_open_span_or_failed_flush_prevents_transport_consistency() -> None:
     ledger, _, _, _ = fixture()
-    exporter = SimpleNamespace(
-        export=lambda _: SpanExportResult.SUCCESS,
-        force_flush=lambda _: False,
-        shutdown=lambda: None,
-    )
+
+    class Exporter(SpanExporter):
+        def export(self, spans: Any) -> SpanExportResult:
+            return SpanExportResult.SUCCESS
+
+        def force_flush(self, timeout_millis: int = 30000) -> bool:
+            return False
+
+    exporter = Exporter()
     processor = m.SynchronousAuditSpanProcessor(exporter, ledger)
     processor.active.add(1)
     assert not processor.force_flush()
@@ -233,7 +241,7 @@ def test_open_span_or_failed_flush_prevents_transport_consistency() -> None:
     assert "trace_processor_not_drained" in result["gaps"]
 
 
-class Retry(grpc.RpcError):
+class Retry(grpc.RpcError):  # type: ignore[misc]
     def code(self) -> grpc.StatusCode:
         return grpc.StatusCode.UNAVAILABLE
 
@@ -249,7 +257,6 @@ def test_locked_SDK_retry_and_channel_reinitialization_are_each_audited(
     monkeypatch: Any, kind: str
 ) -> None:
     ledger, _, _, _ = fixture()
-    channels = []
 
     class Channel:
         def __init__(self, wire: Wire) -> None:
@@ -260,6 +267,8 @@ def test_locked_SDK_retry_and_channel_reinitialization_are_each_audited(
 
         def close(self) -> None:
             pass
+
+    channels: list[Channel] = []
 
     def channel(*args: Any, **kwargs: Any) -> Channel:
         assert ("grpc.enable_retries", 0) in kwargs["options"]
@@ -275,11 +284,18 @@ def test_locked_SDK_retry_and_channel_reinitialization_are_each_audited(
     cls = m.AuditedOTLPSpanExporter if kind == "traces" else m.AuditedOTLPMetricExporter
     exporter = cls(ledger, endpoint="http://127.0.0.1:12345", token="a" * 64)
     monkeypatch.setattr(exporter._shutdown_in_progress, "wait", lambda _: False)
-    query = request() if kind == "traces" else ExportMetricsServiceRequest(resource_metrics=[{}])
+    query = (
+        request()
+        if kind == "traces"
+        else ExportMetricsServiceRequest(resource_metrics=[ResourceMetrics()])
+    )
     monkeypatch.setattr(exporter, "_translate_data", lambda _: query)
     monkeypatch.setattr(exporter, "_count_data", lambda _: 1)
     try:
-        assert exporter._export(()) is exporter._result.SUCCESS
+        if isinstance(exporter, m.AuditedOTLPSpanExporter):
+            assert exporter._export(()) is exporter._result.SUCCESS
+        else:
+            assert exporter._export(MetricsData(())) is exporter._result.SUCCESS
         assert len(channels) == len(ledger.attempts) == 2
         assert [r["outcome"] for r in ledger.attempts] == ["rpc_error", "response"]
         assert ledger.attempts[1]["receiver_ack_matches"]
@@ -291,10 +307,10 @@ def test_locked_SDK_retry_and_channel_reinitialization_are_each_audited(
 def test_metric_partial_response_is_not_a_success_claim() -> None:
     ledger, _, wire, _ = fixture()
     wire.response = ExportMetricsServiceResponse(
-        partial_success={"rejected_data_points": 2}
+        partial_success=ExportMetricsPartialSuccess(rejected_data_points=2)
     ).SerializeToString()
     client = m.AuditedExportClient(wire, ledger, "metrics")
-    client.Export(ExportMetricsServiceRequest(resource_metrics=[{}]))
+    client.Export(ExportMetricsServiceRequest(resource_metrics=[ResourceMetrics()]))
     assert "partial_success" in ledger.gaps
 
 

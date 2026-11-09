@@ -45,11 +45,11 @@ from temporalio import activity
 from temporalio.client import Client, WorkflowExecutionStatus, WorkflowFailureError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
-from test_task_publication_result_native import ResultActions
 
 from tests.fixtures.m3_publication_composition import default_publication_composition
 from tests.fixtures.m3_publication_execution import PublicationExecutionFixture
 from tests.integration.test_m3_publication_protocol import OwnedService
+from workers.agent.tests.test_task_publication_result_native import ResultActions
 
 ROOT = Path(__file__).resolve().parents[3]
 

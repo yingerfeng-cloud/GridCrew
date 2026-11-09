@@ -635,7 +635,8 @@ async def test_real_export_adapter_composes_before_target_and_sending_day(
     from dataclasses import replace
 
     from gridcrew_persistence.models import ActivityOperation
-    from test_model_call_authority import Fixture as AuthorityFixture
+
+    from packages.py.persistence.tests.test_model_call_authority import Fixture as AuthorityFixture
 
     f, authority = Fixture(), AuthorityFixture()
     scope = f.request.context.scope

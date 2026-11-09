@@ -32,14 +32,14 @@ with workflow.unsafe.imports_passed_through():
     from temporalio.common import RetryPolicy
     from temporalio.testing import WorkflowEnvironment
     from temporalio.worker import Replayer, Worker
-    from test_cognition_native import (
+
+    from tests.fixtures.m3_cognition_journal import SoftwareCognitionJournal
+    from tests.fixtures.m3_model_repairs import RepairFixture
+    from workers.agent.tests.test_cognition_native import (
         BUILD,
         QUEUE,
         NativeRepairModels,
     )
-
-    from tests.fixtures.m3_cognition_journal import SoftwareCognitionJournal
-    from tests.fixtures.m3_model_repairs import RepairFixture
 
 
 @workflow.defn(name="GridCrewSoftwareCognitiveRepairWindowWorkflow")

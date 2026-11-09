@@ -17,10 +17,12 @@ from types import SimpleNamespace
 from typing import Any
 from uuid import uuid4
 
-import grpc
+import grpc  # type: ignore[import-untyped]
 import pytest
 from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import ExportMetricsServiceRequest
 from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
+from opentelemetry.proto.metrics.v1.metrics_pb2 import ResourceMetrics
+from opentelemetry.proto.trace.v1.trace_pb2 import ResourceSpans
 
 ROOT = Path(__file__).parents[1]
 
@@ -45,7 +47,8 @@ class Abort(Exception):
 
 class Context:
     def __init__(self, pairs: list[tuple[str, str]]) -> None:
-        self.pairs, self.trailing = pairs, None
+        self.pairs = pairs
+        self.trailing: list[tuple[str, str]] | None = None
         self.before_ack: Any = None
 
     def invocation_metadata(self) -> Any:
@@ -135,7 +138,9 @@ def auth(windows: Any) -> Context:
 
 
 def control(windows: Any, action: str, window: Any) -> dict[str, Any]:
-    return json.loads(windows.control(action, json.dumps(window).encode(), auth(windows)))
+    result = json.loads(windows.control(action, json.dumps(window).encode(), auth(windows)))
+    assert isinstance(result, dict)
+    return result
 
 
 def data_context(windows: Any, window: Any, raw: bytes) -> Context:
@@ -156,7 +161,7 @@ def data_context(windows: Any, window: Any, raw: bytes) -> Context:
 
 
 def trace_bytes() -> bytes:
-    return ExportTraceServiceRequest(resource_spans=[{}]).SerializeToString()
+    return ExportTraceServiceRequest(resource_spans=[ResourceSpans()]).SerializeToString()
 
 
 def test_exact_trace_and_metric_bytes_each_fsync_once_before_ack_and_live_close(
@@ -167,7 +172,10 @@ def test_exact_trace_and_metric_bytes_each_fsync_once_before_ack_and_live_close(
     assert control(windows, "Open", window) == window
     payloads = [
         ("traces", trace_bytes()),
-        ("metrics", ExportMetricsServiceRequest(resource_metrics=[{}]).SerializeToString()),
+        (
+            "metrics",
+            ExportMetricsServiceRequest(resource_metrics=[ResourceMetrics()]).SerializeToString(),
+        ),
     ]
     for kind, raw in payloads:
         context = data_context(windows, window, raw)
@@ -175,6 +183,7 @@ def test_exact_trace_and_metric_bytes_each_fsync_once_before_ack_and_live_close(
             None if memory.synced[-1].endswith(".pb") else pytest.fail("ack before fsync")
         )
         windows.receive(kind, raw, context)
+        assert context.trailing is not None
         assert dict(context.trailing)[m.PREFIX + "receiver"] == receiver.instance
         assert dict(context.trailing)[m.PREFIX + "sha256"] == hashlib.sha256(raw).hexdigest()
     closing = control(windows, "Close", window)
@@ -356,7 +365,9 @@ def test_control_client_uses_only_owned_channel_and_roundtrips_actual_saved_orig
     def unary(path: str) -> Any:
         def call(raw: bytes, metadata: Any, timeout: int) -> bytes:
             calls.append((path, metadata, timeout))
-            return windows.control(path.rsplit("/", 1)[-1], raw, Context(list(metadata)))
+            result = windows.control(path.rsplit("/", 1)[-1], raw, Context(list(metadata)))
+            assert isinstance(result, bytes)
+            return result
 
         return call
 

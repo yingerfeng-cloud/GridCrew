@@ -63,10 +63,10 @@ from temporalio import activity
 from temporalio.client import Client, WorkflowFailureError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Replayer, Worker
-from test_task_publication_preview_native import PreviewTaskActions
 
 from tests.fixtures.m3_publication_writes import PublicationWriteFixture
 from tests.integration.test_m3_publication_protocol import OwnedService
+from workers.agent.tests.test_task_publication_preview_native import PreviewTaskActions
 
 ROOT = Path(__file__).resolve().parents[3]
 

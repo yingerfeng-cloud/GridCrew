@@ -54,12 +54,12 @@ from temporalio import activity
 from temporalio.client import Client, WorkflowFailureError
 from temporalio.testing import WorkflowEnvironment
 from temporalio.worker import Worker
-from test_agent_approval_round_native import BUILD
-from test_task_approval_wait_native import TaskApprovalActions, strict_replay
 
 from tests.fixtures.m3_approval_replan import ReviewFixture
 from tests.fixtures.m3_approval_round import RoundAuthorization
 from tests.fixtures.m3_evaluation_history import read_native_task_source
+from workers.agent.tests.test_agent_approval_round_native import BUILD
+from workers.agent.tests.test_task_approval_wait_native import TaskApprovalActions, strict_replay
 
 
 class TaskReviewActions(TaskApprovalActions):

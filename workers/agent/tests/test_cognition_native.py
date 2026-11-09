@@ -361,7 +361,7 @@ async def test_native_structured_repair_retry_and_replay_keep_original_lineage(
     fail_after_repair: bool,
     tmp_path: Path,
 ) -> None:
-    from test_cognition_repair_window_native import RepairWindowWorkflow
+    from workers.agent.tests.test_cognition_repair_window_native import RepairWindowWorkflow
 
     f = RepairFixture(monkeypatch)
     try:

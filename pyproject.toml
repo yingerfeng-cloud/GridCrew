@@ -118,6 +118,29 @@ indent-style = "space"
 
 [tool.mypy]
 python_version = "3.13"
+# Resolve every workspace source and test module using its repository namespace.
+explicit_package_bases = true
+mypy_path = [
+  "$MYPY_CONFIG_FILE_DIR/packages/py/agent_runtime/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/application/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/config/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/contracts/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/domain/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/model_gateway/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/object_store/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/observability/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/persistence/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/temporal_workflows/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/testing/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/tool_gateway/src",
+  "$MYPY_CONFIG_FILE_DIR/workers/agent/src",
+  "$MYPY_CONFIG_FILE_DIR/workers/artifact/src",
+  "$MYPY_CONFIG_FILE_DIR/workers/dispatcher/src",
+  "$MYPY_CONFIG_FILE_DIR/workers/event_publisher/src",
+  "$MYPY_CONFIG_FILE_DIR/workers/tool/src",
+  "$MYPY_CONFIG_FILE_DIR/apps/api/src",
+  "$MYPY_CONFIG_FILE_DIR",
+]
 strict = true
 warn_unreachable = true
 exclude = [

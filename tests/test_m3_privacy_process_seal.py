@@ -1,6 +1,7 @@
 """Byte verifier software tests; no real process/FD/native provenance claims."""
 
 import copy
+from typing import Any
 
 import pytest
 from gridcrew_observability import privacy_process_seal as m
@@ -8,7 +9,7 @@ from gridcrew_observability import privacy_process_seal as m
 from tests import test_m3_privacy_process_producer as f
 
 
-def original():
+def original() -> list[Any]:
     capture, fds, events = f.fixture()
     capture.start()
     fds.feed(1, b"bootstrap-DO-NOT-ARCHIVE")
@@ -20,7 +21,7 @@ def original():
     return events
 
 
-def test_replays_originals_and_returns_only_run_bytes():
+def test_replays_originals_and_returns_only_run_bytes() -> None:
     result = m.replay_process_eof(original())
     assert result.stdout == b"Run-scoped\x00\xff output"
     assert result.stderr == b"actual-error-channel\n"
@@ -31,7 +32,7 @@ def test_replays_originals_and_returns_only_run_bytes():
 
 
 @pytest.mark.parametrize("kind", ["stream_eof", "barrier_intent", "barrier_ack", "run_closing"])
-def test_missing_actual_source_is_rejected(kind):
+def test_missing_actual_source_is_rejected(kind: str) -> None:
     events = original()
     events.pop(next(i for i, row in enumerate(events) if row[0] == kind))
     with pytest.raises(ValueError):
@@ -39,7 +40,7 @@ def test_missing_actual_source_is_rejected(kind):
 
 
 @pytest.mark.parametrize("kind", ["output_chunk", "run_body_chunk"])
-def test_equal_length_corrupted_original_bytes_are_rejected(kind):
+def test_equal_length_corrupted_original_bytes_are_rejected(kind: str) -> None:
     events = original()
     i = next(i for i, row in enumerate(events) if row[0] == kind and row[2])
     name, row, raw = events[i]
@@ -48,7 +49,7 @@ def test_equal_length_corrupted_original_bytes_are_rejected(kind):
         m.replay_process_eof(events)
 
 
-def test_eof_count_or_different_epoch_cannot_be_relabelled():
+def test_eof_count_or_different_epoch_cannot_be_relabelled() -> None:
     events = copy.deepcopy(original())
     i = next(i for i, row in enumerate(events) if row[0] == "stream_eof")
     events[i][1]["offset"] += 1
