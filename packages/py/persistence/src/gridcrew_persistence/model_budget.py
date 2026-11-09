@@ -94,6 +94,10 @@ class TestCostVerification(Protocol):
     async def assert_available(self, session: AsyncSession, tenant: UUID) -> None: ...
 
 
+class UnsentReleaseVerification(Protocol):
+    async def verify(self, session: AsyncSession, operation: ActivityOperation) -> BudgetGrant: ...
+
+
 class SqlModelBudgetLedger:
     def __init__(
         self,
@@ -102,14 +106,16 @@ class SqlModelBudgetLedger:
         *,
         observation: ModelBudgetObservation | None = None,
         test_costs: TestCostVerification | None = None,
+        unsent_releases: UnsentReleaseVerification | None = None,
     ) -> None:
         self._sessions, self._admission = sessions, admission
         self._observation = observation
         self._test_costs = test_costs
+        self._unsent_releases = unsent_releases
 
-    async def _operation(
+    async def _locked_operation(
         self, session: AsyncSession, tenant: UUID, operation_id: UUID, request_hash: str
-    ) -> tuple[ActivityOperation, BudgetGrant]:
+    ) -> ActivityOperation:
         await session.execute(
             text("SELECT pg_advisory_xact_lock(hashtextextended(:key, 0))"),
             {"key": f"model-budget:{tenant}:{operation_id}"},
@@ -129,6 +135,12 @@ class SqlModelBudgetLedger:
             (CALIBRATION_OPERATION, "task"),
         } or operation.request_hash != request_hash:
             raise IdempotencyConflict("Model operation identity or hash differs")
+        return operation
+
+    async def _operation(
+        self, session: AsyncSession, tenant: UUID, operation_id: UUID, request_hash: str
+    ) -> tuple[ActivityOperation, BudgetGrant]:
+        operation = await self._locked_operation(session, tenant, operation_id, request_hash)
         grant = await self._admission.verify_operation(session, operation)
         if (
             grant.context.tenant_id != tenant
@@ -292,7 +304,20 @@ class SqlModelBudgetLedger:
         self, tenant: UUID, operation_id: UUID, request_hash: str
     ) -> ReservationFact:
         async with self._sessions() as session, session.begin():
-            _, grant = await self._operation(session, tenant, operation_id, request_hash)
+            if self._unsent_releases is None:
+                _, grant = await self._operation(session, tenant, operation_id, request_hash)
+            else:
+                operation = await self._locked_operation(
+                    session, tenant, operation_id, request_hash
+                )
+                grant = await self._unsent_releases.verify(session, operation)
+                if (
+                    grant.context.tenant_id != tenant
+                    or len(grant.account_ids) != 4
+                    or len(set(grant.account_ids)) != 4
+                ):
+                    raise InvalidMutation("Unsent release has an invalid original account graph")
+                await _scope(session, operation, grant)
             row = await _reservation(session, tenant, operation_id)
             if row.state == "released":
                 return _fact(row)

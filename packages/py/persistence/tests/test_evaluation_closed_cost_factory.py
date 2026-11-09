@@ -156,6 +156,9 @@ async def test_missing_original_sources_keep_hold(
             del f.u.evidence[identity]
     else:
         f.u.reservation.sent_at = None
+        # A pending send with a missing marker remains unknown, not a known
+        # never-sent held reservation eligible for the closed-Task refund path.
+        f.u.reservation.state = "pending"
     result = await port.collect(f.u.collector, f.u.task.id)
     assert result.closure_recorded is (missing != "closure")
     assert result.calculated == 0 and result.retained == (0 if missing == "closure" else 1)

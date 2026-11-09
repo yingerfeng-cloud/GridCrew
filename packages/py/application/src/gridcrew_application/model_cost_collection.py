@@ -17,6 +17,7 @@ class ClosedTaskTestCosts:
     calculated: int = 0
     retained: int = 0
     legacy: int = 0
+    released: int = 0
 
 
 class ClosedTaskCostCollector(Protocol):

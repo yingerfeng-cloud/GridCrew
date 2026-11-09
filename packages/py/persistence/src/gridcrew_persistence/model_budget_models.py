@@ -169,9 +169,7 @@ class ModelBudgetReservationAccount(Base):
 class ModelBudgetSettlement(Base):
     __tablename__ = "model_budget_settlements"
     __table_args__ = (
-        Index(
-            "ix_model_budget_settlement_reservation_kind", "tenant_id", "reservation_id", "kind"
-        ),
+        Index("ix_model_budget_settlement_reservation_kind", "tenant_id", "reservation_id", "kind"),
         ForeignKeyConstraint(
             ["tenant_id", "reservation_id"],
             ["model_budget_reservations.tenant_id", "model_budget_reservations.id"],

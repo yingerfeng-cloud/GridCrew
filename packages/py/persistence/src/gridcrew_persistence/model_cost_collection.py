@@ -50,9 +50,11 @@ class SqlClosedTaskTestCosts:
         ledger: SqlModelBudgetLedger,
         *,
         enabled: bool = False,
+        release_unsent: bool = False,
     ) -> None:
         self._sessions, self._authorization, self._tasks = sessions, authorization, tasks
         self._ledger, self._enabled = ledger, enabled
+        self._release_unsent = release_unsent
 
     async def _require(self, subject: AuthorizationSubject, identity: UUID) -> TaskRecord:
         task = await self._tasks.get_task(subject, identity)
@@ -116,7 +118,7 @@ class SqlClosedTaskTestCosts:
             )
             if len(rows) > 6 or len({call.id for call, _, _ in rows}) != len(rows):
                 raise InvalidMutation("Closed Task model call set exceeds its fixed bound")
-            operations, retained, legacy = [], 0, 0
+            operations, releases, retained, legacy = [], [], 0, 0
             for call, operation, reservation in rows:
                 request = _request(call)
                 c = request.context
@@ -197,7 +199,13 @@ class SqlClosedTaskTestCosts:
                     raise InvalidMutation(
                         "Closed Task cost sources differ from their original scope"
                     )
-                if not isinstance(prepared, EstimatedModelPreparationDocument):
+                if (
+                    self._release_unsent is True
+                    and reservation.sent_at is None
+                    and reservation.state in {"held", "released"}
+                ):
+                    releases.append((call.operation_id, call.request_hash))
+                elif not isinstance(prepared, EstimatedModelPreparationDocument):
                     legacy += 1
                 elif reservation.sent_at is None:
                     retained += 1
@@ -205,6 +213,12 @@ class SqlClosedTaskTestCosts:
                     operations.append((call.operation_id, call.request_hash))
         # Release the read/closure lock before the original ledger's advisory lock.
         calculated = 0
+        released = 0
+        for identity, digest in releases:
+            if await self._require(subject, task_id) != task:
+                raise InvalidMutation("Task changed while releasing its unsent funds")
+            await self._ledger.release_unsent(tenant, identity, digest)
+            released += 1
         for identity, digest in operations:
             if await self._require(subject, task_id) != task:
                 raise InvalidMutation("Task changed while collecting its test cost")
@@ -216,4 +230,4 @@ class SqlClosedTaskTestCosts:
                 calculated += 1
         if await self._require(subject, task_id) != task:
             raise InvalidMutation("Task changed while collecting its test cost")
-        return ClosedTaskTestCosts(True, calculated, retained, legacy)
+        return ClosedTaskTestCosts(True, calculated, retained, legacy, released)

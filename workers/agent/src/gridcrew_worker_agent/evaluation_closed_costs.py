@@ -21,6 +21,7 @@ from gridcrew_persistence.model_cost_collection import SqlClosedTaskTestCosts
 from gridcrew_persistence.model_observations import ObservationBlobs, SqlModelTransportObservations
 from gridcrew_persistence.model_reference_quotes import SqlModelReferenceQuotes
 from gridcrew_persistence.model_test_costs import SqlModelTestCosts
+from gridcrew_persistence.model_unsent_release import SqlClosedTaskUnsentReleases
 from gridcrew_persistence.model_usage import SqlModelUsageEstimates
 from gridcrew_persistence.models import ActivityOperation, Evidence
 from gridcrew_persistence.tasks import SqlTaskStore
@@ -77,8 +78,15 @@ def evaluation_closed_task_costs(
         observations, estimated_inputs_enabled=True, references=references
     )
     test_costs = SqlModelTestCosts(usage, enabled=True)
-    ledger = SqlModelBudgetLedger(sessions, DenyBudgetAdmission(), test_costs=test_costs)
     tasks = TaskService(
         authorization, SqlTaskStore.from_engine(engine), environment=settings.env.value
     )
-    return SqlClosedTaskTestCosts(sessions, authorization, tasks, ledger, enabled=True)
+    ledger = SqlModelBudgetLedger(
+        sessions,
+        DenyBudgetAdmission(),
+        test_costs=test_costs,
+        unsent_releases=SqlClosedTaskUnsentReleases(authorization, tasks, collector),
+    )
+    return SqlClosedTaskTestCosts(
+        sessions, authorization, tasks, ledger, enabled=True, release_unsent=True
+    )
