@@ -167,6 +167,14 @@ async def test_role4_upgrade_roundtrip_preserves_function_metadata_and_all_trigg
         assert citation.PREVIOUS is delivery
         bound_input = import_module("migrations.versions.0105_m3_bound_input_suite")
         assert bound_input.PREVIOUS is citation
+        native_arguments = import_module("migrations.versions.0107_m3_native_argument_suite")
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(
+                native_arguments.FUNCTION,
+                native_arguments.updated_body(),
+                native_arguments.original_body(),
+            )
+        )
         await c.exec_driver_sql(
             HELPER.replacement_sql(
                 bound_input.FUNCTION, bound_input.updated_body(), bound_input.original_body()
@@ -271,6 +279,13 @@ async def test_role4_upgrade_roundtrip_preserves_function_metadata_and_all_trigg
         await c.exec_driver_sql(
             HELPER.replacement_sql(
                 bound_input.FUNCTION, bound_input.original_body(), bound_input.updated_body()
+            )
+        )
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(
+                native_arguments.FUNCTION,
+                native_arguments.original_body(),
+                native_arguments.updated_body(),
             )
         )
         assert (await c.execute(catalog)).all() == current_head_original

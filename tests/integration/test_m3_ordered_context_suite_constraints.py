@@ -140,7 +140,10 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
     model_head = import_module("migrations.versions.0104_m3_terra_none")
     newest = import_module("migrations.versions.0105_m3_bound_input_suite")
     diagnostic = import_module("migrations.versions.0106_m3_calibration_test_costs")
-    assert M3_HEAD == diagnostic.revision and diagnostic.down_revision == newest.revision
+    native_arguments = import_module("migrations.versions.0107_m3_native_argument_suite")
+    assert M3_HEAD == native_arguments.revision
+    assert native_arguments.down_revision == diagnostic.revision
+    assert diagnostic.down_revision == newest.revision
     assert newest.down_revision == model_head.revision
     assert newest.PREVIOUS is current_head
     assert model_head.down_revision == current_head.revision
@@ -156,6 +159,13 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
     try:
         async with engine.connect() as c:
             current_head_original = await function_catalog(c)
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    native_arguments.FUNCTION,
+                    native_arguments.updated_body(),
+                    native_arguments.original_body(),
+                )
+            )
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     newest.FUNCTION, newest.updated_body(), newest.original_body()
@@ -286,6 +296,13 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     newest.FUNCTION, newest.original_body(), newest.updated_body()
+                )
+            )
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    native_arguments.FUNCTION,
+                    native_arguments.original_body(),
+                    native_arguments.updated_body(),
                 )
             )
             assert await function_catalog(c) == current_head_original

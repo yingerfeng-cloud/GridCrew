@@ -42,6 +42,18 @@ EARLIEST_USAGE_CODE = "d02c0020fcd332394c2ddde873889b7368faf0eb7989698c6a5e2d7c5
 LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
 
 
+async def _use_0105_guard(
+    connection: AsyncConnection, name: str = "gridcrew_suite_version_guard"
+) -> None:
+    """Peel the exact V3 source adoption inside this owned rollback transaction."""
+    native = import_module("migrations.versions.0107_m3_native_argument_suite")
+    assert M3_HEAD == native.revision
+    if name == native.FUNCTION:
+        await connection.exec_driver_sql(
+            HELPER.replacement_sql(name, native.updated_body(), native.original_body())
+        )
+
+
 async def _use_0103_guard(
     connection: AsyncConnection, name: str = "gridcrew_suite_version_guard"
 ) -> None:
@@ -49,10 +61,11 @@ async def _use_0103_guard(
     latest = import_module("migrations.versions.0105_m3_bound_input_suite")
     previous = import_module("migrations.versions.0103_m3_citation_duty_suite")
     diagnostic = import_module("migrations.versions.0106_m3_calibration_test_costs")
-    assert M3_HEAD == diagnostic.revision and diagnostic.down_revision == latest.revision
+    assert diagnostic.down_revision == latest.revision
     assert latest.down_revision == "0104_m3_terra_none"
     assert latest.PREVIOUS is previous
     if name == latest.FUNCTION:
+        await _use_0105_guard(connection, name)
         query = text("SELECT prosrc FROM pg_proc WHERE oid=CAST(:function AS regprocedure)")
         identity = {"function": f"public.{name}()"}
         actual = await connection.scalar(query, identity)
@@ -82,7 +95,10 @@ async def _use_0089_guard(
     model_head = import_module("migrations.versions.0104_m3_terra_none")
     newest = import_module("migrations.versions.0105_m3_bound_input_suite")
     diagnostic = import_module("migrations.versions.0106_m3_calibration_test_costs")
-    assert M3_HEAD == diagnostic.revision and diagnostic.down_revision == newest.revision
+    native_arguments = import_module("migrations.versions.0107_m3_native_argument_suite")
+    assert M3_HEAD == native_arguments.revision
+    assert native_arguments.down_revision == diagnostic.revision
+    assert diagnostic.down_revision == newest.revision
     assert newest.down_revision == model_head.revision
     assert newest.PREVIOUS is current_head
     assert model_head.down_revision == current_head.revision

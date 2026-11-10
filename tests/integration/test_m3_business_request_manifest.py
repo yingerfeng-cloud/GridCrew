@@ -339,7 +339,10 @@ async def test_0089_actual_upgrade_bodies_roundtrip_preserve_oid_owner_acl_and_t
     model_head = import_module("migrations.versions.0104_m3_terra_none")
     newest = import_module("migrations.versions.0105_m3_bound_input_suite")
     diagnostic = import_module("migrations.versions.0106_m3_calibration_test_costs")
-    assert M3_HEAD == diagnostic.revision and diagnostic.down_revision == newest.revision
+    native_arguments = import_module("migrations.versions.0107_m3_native_argument_suite")
+    assert M3_HEAD == native_arguments.revision
+    assert native_arguments.down_revision == diagnostic.revision
+    assert diagnostic.down_revision == newest.revision
     assert newest.down_revision == model_head.revision
     assert newest.PREVIOUS is current_head
     assert model_head.down_revision == current_head.revision

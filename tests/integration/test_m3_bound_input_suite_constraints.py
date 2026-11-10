@@ -1,14 +1,21 @@
 """Real PostgreSQL source adoption, unchanged gates, and immutable Suite history."""
 
 import json
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from importlib import import_module
+from typing import Any
 
 import pytest
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncConnection
 
-from tests.integration.test_m3_fragment_context_suite_constraints import _insert_suite
-from tests.integration.test_m3_ordered_context_suite_constraints import v3_suite_scope
+from tests.integration.test_m3_fragment_context_suite_constraints import (
+    _insert_suite,
+    _use_0105_guard,
+)
+from tests.integration.test_m3_ordered_context_suite_constraints import v3_suite_scope as head_scope
 from tests.integration.test_m3_privacy_witness_suite_constraints import _catalog, _stored_suite
 from tests.integration.test_m3_registry_api import Context
 from tests.integration.test_m3_registry_api import context as context
@@ -17,6 +24,16 @@ from tests.integration.test_m3_runtime_policy_api import policy_context as polic
 pytestmark = pytest.mark.integration
 M = import_module("migrations.versions.0105_m3_bound_input_suite")
 HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
+
+
+@asynccontextmanager
+async def v3_suite_scope(
+    ctx: Context, code: str, damage: str | None = None, *, current_guard: bool
+) -> AsyncIterator[tuple[AsyncConnection, dict[str, Any]]]:
+    assert current_guard is True
+    async with head_scope(ctx, code, damage, current_guard=True) as (c, p):
+        await _use_0105_guard(c)
+        yield c, p
 
 
 @pytest.mark.parametrize("code", [M.OLD_CODE, M.NEW_CODE])
