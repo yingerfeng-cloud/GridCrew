@@ -323,7 +323,9 @@ class Context:
         pass
 
 
-@pytest.mark.parametrize("mode", ["success", "unknown", "capture_failed", "result_timeout"])
+@pytest.mark.parametrize(
+    "mode", ["success", "unknown", "capture_failed", "result_timeout", "calculation_failed"]
+)
 async def test_target_driver_keeps_original_results_stops_unknown_and_does_not_retry(
     runtime_pack: package.ReferenceRuntimePackage,
     monkeypatch: Any,
@@ -381,8 +383,21 @@ async def test_target_driver_keeps_original_results_stops_unknown_and_does_not_r
         handle.result.side_effect = TimeoutError
     client = SimpleNamespace(namespace="software", get_workflow_handle=Mock(return_value=handle))
     runtime = SimpleNamespace(
-        plan=p, worker=lambda _: Context(), launch=AsyncMock(return_value=expected)
+        plan=p,
+        worker=lambda _: Context(),
+        launch=AsyncMock(return_value=expected),
+        store=SimpleNamespace(
+            ledger=SimpleNamespace(
+                record_test_cost=AsyncMock(
+                    return_value=SimpleNamespace(id=uuid4(), state="settled")
+                )
+            )
+        ),
     )
+    if mode == "calculation_failed":
+        runtime.store.ledger.record_test_cost.side_effect = InvalidMutation(
+            "calculation source missing"
+        )
     capture = AsyncMock(return_value=uuid4())
     if mode == "capture_failed":
         capture.side_effect = InvalidMutation("synthetic source mismatch")
@@ -404,6 +419,9 @@ async def test_target_driver_keeps_original_results_stops_unknown_and_does_not_r
         if mode != "capture_failed":
             capture.assert_not_awaited()
     runtime.launch.assert_awaited_once()
+    assert runtime.store.ledger.record_test_cost.await_count == (
+        0 if mode in {"unknown", "result_timeout"} else 1
+    )
     handle.result.assert_awaited_once()
     assert handle.cancel.await_count == (1 if mode == "result_timeout" else 0)
     if mode != "result_timeout":

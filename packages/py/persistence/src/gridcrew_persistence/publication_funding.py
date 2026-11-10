@@ -270,6 +270,7 @@ class SqlPublicationFundingReader:
             .correlate(r)
             .scalar_subquery()
         )
+        calibration_operations = await known_calibration_holds(session, tenant)
         invalid_basis = primary != 1
         if test_costs_enabled is True:
             billed = (
@@ -299,13 +300,13 @@ class SqlPublicationFundingReader:
                 and_(calculations == 1, billed > calculated),
                 and_(
                     calculations != 0,
+                    ~ActivityOperation.operation_id.in_(calibration_operations),
                     func.coalesce(ActivityOperation.external_receipt["profile"].as_string(), "")
                     != "gridcrew.model.preparation.v2",
                 ),
             )
         else:
             invalid_basis = or_(invalid_basis, calculations != 0)
-        calibration_operations = await known_calibration_holds(session, tenant)
         valid_purpose = or_(
             and_(
                 ActivityOperation.operation_type == "model_call",

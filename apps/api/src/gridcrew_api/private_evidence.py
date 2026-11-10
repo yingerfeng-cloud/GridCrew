@@ -4,6 +4,7 @@ from gridcrew_application.artifacts import EvidenceRecord
 from gridcrew_contracts.agent_evidence import AgentDecisionEvidenceDocument
 from gridcrew_contracts.approval_authorizations import ApprovalDecisionAuthorizationDocument
 from gridcrew_contracts.assembly import FrozenContract
+from gridcrew_contracts.calibration_test_costs import CalibrationTestCostDocument
 from gridcrew_contracts.file_tool_authorizations import FileToolAuthorizationDocument
 from gridcrew_contracts.model_authorizations import ModelAuthorizationDocument
 from gridcrew_contracts.model_calibration import CalibrationInputDocument, CalibrationOutputDocument
@@ -27,6 +28,7 @@ from gridcrew_contracts.tool_authorizations import DocumentToolAuthorizationDocu
 _DOCUMENTS: dict[str, type[FrozenContract]] = {
     "model_calibration_input_v1": CalibrationInputDocument,
     "model_calibration_output_v1": CalibrationOutputDocument,
+    "model_calibration_test_cost_v1": CalibrationTestCostDocument,
     "model_transport_observation_v1": ModelObservationDocument,
     "model_input_envelope_v1": ModelInputEnvelopeDocument,
     "model_input_envelope_v2": EstimatedModelInputEnvelopeDocument,

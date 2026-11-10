@@ -1,0 +1,107 @@
+{
+  "recorded_at": "2026-11-10T02:30:23.038229+00:00",
+  "status": "final_software_and_isolated_database_passed_original_application_pending",
+  "base_HEAD": "0c2f56c7",
+  "source_sha256": "204b61121e1ebf4ac32de44c439f8f48bea53a40f16b21e83ac19bedb50bfa8d",
+  "stage": "S5",
+  "M3_accepted": false,
+  "formal_score": "0/720",
+  "implementation": {
+    "original_ledger_and_caps_preserved": [
+      "500",
+      "100",
+      "30",
+      "1"
+    ],
+    "new_protected_kind": "model_calibration_test_cost_v1",
+    "basis": "complete_original_input_output_single_first_send_real_reported_usage_times_pinned_public_reference",
+    "send_fence": "original immutable framing_unverified stop, enforced by original begin_send; not a Task lifecycle or inferred native closure",
+    "new_migration": "0106_m3_calibration_test_costs",
+    "old_calibration_and_metering_status_preserved": "unverified",
+    "official_bill_status": "unknown",
+    "no_dependencies_IAM_funds_or_model_policy_added": true
+  },
+  "software": {
+    "related": {
+      "passed": 208,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/calibration-cost-related-20261110-3.xml",
+        "sha256": "84d243a0476c95a4ee5a1aa360c928b4674ef08037d72a3ecdc09a2a31d16a63"
+      }
+    },
+    "latest_migration_checks": {
+      "passed": 8,
+      "evidence": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/calibration-cost-migration-unit-20261110-5.xml",
+        "sha256": "1c78d38f34ed09aa6ab46cf27b99ad636fa8316f1db231574663bb79a615a0e7"
+      }
+    },
+    "strict_typecheck_source_count": 919,
+    "ruff": "passed",
+    "formatted_files": 2523,
+    "funding_reader_tests": {
+      "passed": 62,
+      "failed": 0,
+      "skipped": 0,
+      "evidence": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/calibration-funding-read-unit-20261110-7.xml",
+        "sha256": "f5b02cb2f3ba557e037a6f01998ba9f137cef9b19d47e1c0f566716708c81ae2"
+      }
+    }
+  },
+  "real_original_source_rollback": {
+    "evidence": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/calibration-cost-original-source-rollback-20261110-3/result.json",
+      "sha256": "d15e6c4d215b7337cb8f53777ab2cbca1d1ee45238d21ceea3e78e3fc4fe8ba8"
+    },
+    "reviewed": 287,
+    "complete_sources_and_stop_fence": 282,
+    "test_amount_cny": "0.08369170",
+    "retained": {
+      "original_unsent": 2,
+      "unknown_or_invalid_send": 3
+    },
+    "available_recovery_if_later_applied_cny": "281.91630830",
+    "applied": false
+  },
+  "real_original_ledger_rollback": {
+    "evidence": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/calibration-cost-original-ledger-rollback-20261110-2/result.json",
+      "sha256": "1def7790e526ba06badc65edb4fc2738430cac30a6535b0761d257bb7da59e3c"
+    },
+    "four_accounts_verified": true,
+    "idempotency_verified": true,
+    "all_SQL_constraints_immediate": true,
+    "original_budget_sources_and_guard_unchanged": true,
+    "final_source_and_original_funding_read_valid": true
+  },
+  "isolated_database": {
+    "first_two_empty_migration_failures": "preserved; exact test resources cleaned; original resources unchanged",
+    "third_actual_results": {
+      "passed": 916,
+      "failed": 118,
+      "causes": "6Task primary-key query errors and112shared tests fixed to old migration Head; corrected source now in fourth gate",
+      "resources_cleaned": true
+    },
+    "fourth_plan": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/calibration-cost-isolated-postgres-20261110-4/plan.json",
+    "fourth_exec_session": 3032,
+    "fourth_status": "1033passed/1failed; final publication funding reader mismatch fixed; exact test resources cleaned",
+    "fifth": {
+      "passed": 1035,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "resources_cleaned": true,
+      "evidence": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/calibration-cost-isolated-postgres-20261110-5/execution/result.json",
+        "sha256": "02bdda7cc1bc6170e40e142e18d336b08ecb70405a3c060bca0fba004d6c9cbb"
+      }
+    }
+  },
+  "persistent_budget_writes": 0,
+  "persistent_original_schema_writes": 0,
+  "model_requests": 0,
+  "next": "Commit verified source, apply0106 and only282 known original ledger calculations; preserve5original held entries; then resume original720 with same assets."
+}

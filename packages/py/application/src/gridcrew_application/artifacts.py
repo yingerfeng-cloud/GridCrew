@@ -613,6 +613,7 @@ class ArtifactService:
         if normalized_source_kind in {
             "model_calibration_input_v1",
             "model_calibration_output_v1",
+            "model_calibration_test_cost_v1",
             "model_input_envelope_v1",
             "model_input_envelope_v2",
             "model_public_reference_price_v1",

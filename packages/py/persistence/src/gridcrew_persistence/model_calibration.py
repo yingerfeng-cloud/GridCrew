@@ -37,7 +37,12 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.dispatch import _append_execution_event
-from gridcrew_persistence.model_budget import BudgetGrant, SqlModelBudgetLedger, _event
+from gridcrew_persistence.model_budget import (
+    BudgetGrant,
+    SqlModelBudgetLedger,
+    TestCostVerification,
+    _event,
+)
 from gridcrew_persistence.model_budget_accounts import PROFILE, verify_sending_day
 from gridcrew_persistence.model_budget_models import (
     ModelBudgetAccount,
@@ -88,11 +93,13 @@ class SqlCalibrationStore:
         blobs: ObservationBlobs,
         encoder: CalibrationEncoder,
         decoder: CalibrationDecoder,
+        *,
+        test_costs: TestCostVerification | None = None,
     ) -> None:
         self.sessions, self.authority, self.native, self.blobs = sessions, authority, native, blobs
         self.encoder, self.decoder = encoder, decoder
         self.admission = SqlCalibrationBudgetAdmission(authority)
-        self.ledger = SqlModelBudgetLedger(sessions, self.admission)
+        self.ledger = SqlModelBudgetLedger(sessions, self.admission, test_costs=test_costs)
 
     async def _lock(self, session: AsyncSession, plan: CalibrationPlan) -> None:
         await session.execute(

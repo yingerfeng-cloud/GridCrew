@@ -48,7 +48,9 @@ async def _use_0103_guard(
     """Select the exact previous Suite body inside an owned rollback transaction."""
     latest = import_module("migrations.versions.0105_m3_bound_input_suite")
     previous = import_module("migrations.versions.0103_m3_citation_duty_suite")
-    assert M3_HEAD == latest.revision and latest.down_revision == "0104_m3_terra_none"
+    diagnostic = import_module("migrations.versions.0106_m3_calibration_test_costs")
+    assert M3_HEAD == diagnostic.revision and diagnostic.down_revision == latest.revision
+    assert latest.down_revision == "0104_m3_terra_none"
     assert latest.PREVIOUS is previous
     if name == latest.FUNCTION:
         query = text("SELECT prosrc FROM pg_proc WHERE oid=CAST(:function AS regprocedure)")
@@ -79,7 +81,9 @@ async def _use_0089_guard(
     current_head = import_module("migrations.versions.0103_m3_citation_duty_suite")
     model_head = import_module("migrations.versions.0104_m3_terra_none")
     newest = import_module("migrations.versions.0105_m3_bound_input_suite")
-    assert M3_HEAD == newest.revision and newest.down_revision == model_head.revision
+    diagnostic = import_module("migrations.versions.0106_m3_calibration_test_costs")
+    assert M3_HEAD == diagnostic.revision and diagnostic.down_revision == newest.revision
+    assert newest.down_revision == model_head.revision
     assert newest.PREVIOUS is current_head
     assert model_head.down_revision == current_head.revision
     assert current_head.down_revision == delivery.revision

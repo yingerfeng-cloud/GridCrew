@@ -36,6 +36,7 @@ from gridcrew_contracts.model_calibration import (
     calibration_workflow_id,
 )
 from gridcrew_contracts.model_targets import ModelTargetDescriptor
+from gridcrew_persistence.model_calibration import budget_operation_id
 from gridcrew_temporal_workflows import DATA_CONVERTER
 from gridcrew_temporal_workflows.runtime_logging import safe_temporal_runtime
 from gridcrew_temporal_workflows.worker_health import has_recent_native_poller, probe_owned_pollers
@@ -253,6 +254,20 @@ async def drive_target(
                 or result.results[0].observations[0].probe.number != 1
             ):
                 raise CalibrationPackageStopped("one_known_first_reply_required_no_automatic_retry")
+            calculation = await runtime.store.ledger.record_test_cost(
+                plan.tenant_id, budget_operation_id(plan, plan.tasks[0].task_id), plan.checksum
+            )
+            private_record(
+                pack,
+                name + ".test-cost.json",
+                {
+                    "reservation_id": str(calculation.id),
+                    "state": calculation.state,
+                    "basis": "observed_totals_times_pinned_public_reference",
+                    "metering_status": "unverified",
+                    "actual_cost_status": "unknown",
+                },
+            )
             identity = await prepared_reference_account_access(configured, runtime, enabled=True)
             private_record(
                 pack,
@@ -264,7 +279,8 @@ async def drive_target(
                     "history_sha256": hashlib.sha256(raw.encode()).hexdigest(),
                     "metering_status": "unverified",
                     "actual_cost_status": "unknown",
-                    "hold_released": False,
+                    "hold_released": calculation.state == "settled",
+                    "test_calculation_recorded": True,
                 },
             )
         except BaseException:
@@ -362,6 +378,7 @@ async def run_agent(
                     reference_path=bootstrap_reference(pack, plan.tasks[0].target.target_key)[0],
                     environment="development",
                     switch=CalibrationSwitch(True, plan.run_id, plan.checksum),
+                    test_costs_enabled=True,
                 )
                 await drive_target(pack, configured, runtime, client)
                 finished.add(client.identity)

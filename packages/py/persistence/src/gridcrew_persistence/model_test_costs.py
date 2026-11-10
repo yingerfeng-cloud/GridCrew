@@ -78,6 +78,27 @@ def test_cost_document(evidence: Evidence) -> ModelTestCostDocument:
     return doc
 
 
+async def assert_no_billing_discrepancy(session: AsyncSession, tenant: UUID) -> None:
+    test, actual = aliased(ModelBudgetSettlement), aliased(ModelBudgetSettlement)
+    discrepancy = (
+        select(actual.reservation_id)
+        .join(
+            test,
+            (test.tenant_id == actual.tenant_id)
+            & (test.reservation_id == actual.reservation_id)
+            & (test.kind == "test_calculation"),
+        )
+        .where(
+            actual.tenant_id == tenant,
+            actual.kind.in_(("primary", "additional")),
+        )
+        .group_by(actual.tenant_id, actual.reservation_id, test.amount)
+        .having(func.sum(actual.amount) > test.amount)
+    )
+    if await session.scalar(select(discrepancy.exists())):
+        raise InvalidMutation("Actual billing discrepancy stops further test reservations")
+
+
 class SqlModelTestCosts:
     def __init__(self, usage: SqlModelUsageEstimates, *, enabled: bool = False) -> None:
         self._usage, self._enabled = usage, enabled
@@ -85,24 +106,7 @@ class SqlModelTestCosts:
     async def assert_available(self, session: AsyncSession, tenant: UUID) -> None:
         if self._enabled is not True:
             raise InvalidMutation("Test cost calculation is disabled")
-        test, actual = aliased(ModelBudgetSettlement), aliased(ModelBudgetSettlement)
-        discrepancy = (
-            select(actual.reservation_id)
-            .join(
-                test,
-                (test.tenant_id == actual.tenant_id)
-                & (test.reservation_id == actual.reservation_id)
-                & (test.kind == "test_calculation"),
-            )
-            .where(
-                actual.tenant_id == tenant,
-                actual.kind.in_(("primary", "additional")),
-            )
-            .group_by(actual.tenant_id, actual.reservation_id, test.amount)
-            .having(func.sum(actual.amount) > test.amount)
-        )
-        if await session.scalar(select(discrepancy.exists())):
-            raise InvalidMutation("Actual billing discrepancy stops further test reservations")
+        await assert_no_billing_discrepancy(session, tenant)
 
     async def verify(
         self, session: AsyncSession, reservation: ModelBudgetReservation

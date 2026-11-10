@@ -533,6 +533,152 @@ async def test_registration_projection_input_send_and_first_receipt_keep_unknown
             ) == Decimal("2")
 
 
+@pytest.mark.parametrize(
+    "mode", ["known", "unknown", "missing_usage", "model_mismatch", "bad_raw", "revoked_collector"]
+)
+async def test_known_fenced_calibration_uses_original_ledger_without_rewriting_sources(
+    mode: str,
+) -> None:
+    """Real SQL amounts/idempotency/rejection; native/blob/IAM/provider ports are synthetic."""
+    from gridcrew_contracts.model_calibration import calibration_workflow_id
+    from gridcrew_model_gateway.reference_prices import FrozenPublicModelPrices
+    from gridcrew_persistence.calibration_test_costs import SqlCalibrationTestCosts
+
+    from tests.test_m3_calibration_receipts import Blobs
+
+    async with fixture() as (engine, store, p, auth):
+        await store.register_plan(p)
+        request = CalibrationTaskRequest(plan=p, task=p.tasks[0])
+        parent = calibration_workflow_id(p.tenant_id, p.run_id)
+        native = CalibrationNativeContext(
+            "synthetic-db", f"{parent}-{p.tasks[0].task_id.hex}", str(uuid4()), parent
+        )
+
+        class Native:
+            async def verify(self, request: object, probe: object) -> CalibrationNativeContext:
+                return native
+
+        blobs = Blobs()
+        store.native = Native()
+        store.blobs = blobs
+        await store.project(CalibrationProjection(request=request, state="started"))
+        test_probe = probe(p)
+        payload = encode_calibration_payload(p, test_probe)
+        input_id = await store.stage_input(request, test_probe, payload)
+        sent = await store.begin_send(request, test_probe, payload, input_id)
+        assert sent is not None
+        body: dict[str, object] = {
+            "id": "synthetic-calculation",
+            "object": "chat.completion",
+            "model": "wrong-model" if mode == "model_mismatch" else p.tasks[0].target.model,
+            "choices": [
+                {
+                    "index": 0,
+                    "finish_reason": "stop",
+                    "message": {"role": "assistant", "content": "ok"},
+                }
+            ],
+        }
+        if mode != "missing_usage":
+            body["usage"] = {"prompt_tokens": 31, "completion_tokens": 5, "total_tokens": 36}
+        wire = (
+            CalibrationWire(datetime.now(UTC), b"", transport_error="timeout")
+            if mode == "unknown"
+            else CalibrationWire(
+                datetime.now(UTC), json.dumps(body).encode(), 200, "synthetic-calculation"
+            )
+        )
+        observation = await store.record(request, sent, wire)
+        if mode == "bad_raw":
+            key = next(k for k in blobs.values if "/output/" in k)
+            blobs.values[key] = b"changed"
+        if mode == "revoked_collector":
+            auth.denied.add(p.collector_principal_id)
+        calculator = SqlCalibrationTestCosts(
+            store.authority,
+            blobs,
+            encode_calibration_payload,
+            observe_calibration,
+            FrozenPublicModelPrices(),
+            enabled=True,
+        )
+        ledger = SqlModelBudgetLedger(store.sessions, store.admission, test_costs=calculator)
+        operation = budget_operation_id(p, p.tasks[0].task_id)
+
+        async def originals() -> dict[str, object]:
+            async with engine.connect() as conn:
+                return {
+                    table: (
+                        await conn.execute(
+                            text("SELECT row_to_json(t) FROM " + table + " t ORDER BY 1::text")  # noqa: S608 -- fixed local table tuple
+                        )
+                    )
+                    .scalars()
+                    .all()
+                    for table in (
+                        "model_calibration_runs",
+                        "model_calibration_sends",
+                        "model_calibration_receipts",
+                        "model_calibration_stops",
+                    )
+                }
+
+        before = await originals()
+        if mode != "known":
+            with pytest.raises((InvalidMutation, AuthorizationDenied)):
+                await ledger.record_test_cost(p.tenant_id, operation, p.checksum)
+            assert await originals() == before
+            async with engine.connect() as conn:
+                assert await conn.scalar(text("SELECT count(*) FROM model_budget_settlements")) == 0
+                assert await conn.scalar(
+                    text("SELECT held_amount FROM model_budget_accounts WHERE kind='total'")
+                ) == Decimal("2")
+            return
+        # Revoking the requester does not prevent capturing an already paid known reply.
+        auth.denied.add(p.requester_principal_id)
+        result = await ledger.record_test_cost(p.tenant_id, operation, p.checksum)
+        assert result.state == "settled"
+        assert await ledger.record_test_cost(p.tenant_id, operation, p.checksum) == result
+        assert await store.record(request, sent, wire) == observation
+        assert await originals() == before
+        async with engine.connect() as conn:
+            rows = (
+                await conn.execute(
+                    text(
+                        "SELECT kind,held_amount,settled_amount "
+                        "FROM model_budget_accounts ORDER BY kind"
+                    )
+                )
+            ).all()
+            amount = Decimal(
+                "0.00001020"
+            )  # 31 * 0.20/M + 5 * 0.80/M, frozen original Flash prices.
+            assert [
+                (r.kind, r.held_amount, r.settled_amount) for r in rows if r.kind != "task"
+            ] == [
+                ("daily", Decimal("1"), amount),
+                ("round", Decimal("1"), amount),
+                ("total", Decimal("1"), amount),
+            ]
+            assert (
+                await conn.scalar(
+                    text(
+                        "SELECT count(*) FROM model_budget_settlements "
+                        "WHERE kind='test_calculation'"
+                    )
+                )
+                == 1
+            )
+            assert await conn.scalar(text("SELECT count(*) FROM model_calibration_sends")) == 1
+        with pytest.raises(InvalidMutation, match="already_stopped"):
+            second = probe(p, number=2)
+            await store.stage_input(request, second, encode_calibration_payload(p, second))
+        facts = await SqlPublicationFundingReader.from_engine(engine, test_costs_enabled=True).read(
+            p.tenant_id
+        )
+        assert facts is not None and facts.invalid_reservations == 0
+
+
 async def test_calibration_executions_remain_owned_by_their_separate_native_reader() -> None:
     """Actual SQL selection; these native contexts are explicit doubles, not executions."""
     from gridcrew_persistence import SqlTaskCommandStore, SqlTemporalDispatchStore

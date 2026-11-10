@@ -28,6 +28,8 @@ from gridcrew_model_gateway.calibration import (
     encode_calibration_payload,
     observe_calibration,
 )
+from gridcrew_model_gateway.reference_prices import FrozenPublicModelPrices
+from gridcrew_persistence.calibration_test_costs import SqlCalibrationTestCosts
 from gridcrew_persistence.model_calibration import SqlCalibrationStore
 from gridcrew_persistence.model_calibration_admission import CalibrationAuthority
 from gridcrew_persistence.model_observations import ObservationBlobs
@@ -201,6 +203,7 @@ def calibration_runtime(
     reference_path: Path,
     environment: str,
     switch: CalibrationSwitch | None = None,
+    test_costs_enabled: bool = False,
 ) -> CalibrationRuntime:
     # A normal Worker/profile cannot accidentally opt in. No environment/file/key read here.
     switch = switch or CalibrationSwitch()
@@ -232,6 +235,16 @@ def calibration_runtime(
         blobs,
         encode_calibration_payload,
         observe_calibration,
+        test_costs=SqlCalibrationTestCosts(
+            authority,
+            blobs,
+            encode_calibration_payload,
+            observe_calibration,
+            FrozenPublicModelPrices(),
+            enabled=True,
+        )
+        if test_costs_enabled is True
+        else None,
     )
     proxy_url = inventory.openai_proxy_url
     transport = (

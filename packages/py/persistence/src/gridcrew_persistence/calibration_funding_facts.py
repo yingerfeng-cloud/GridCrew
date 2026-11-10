@@ -5,18 +5,28 @@ from uuid import UUID
 
 from gridcrew_application import InvalidMutation
 from gridcrew_application.publication_funding import PublicationFundingUnavailable
+from gridcrew_contracts.calibration_test_costs import (
+    CALIBRATION_TEST_COST_KIND,
+    CALIBRATION_TEST_COST_SOURCE,
+    CalibrationTestCostDocument,
+)
 from gridcrew_contracts.model_budget_enrollment import FUNDING_PROFILE
 from gridcrew_contracts.model_calibration import (
     CALIBRATION_OPERATION,
     CalibrationPlan,
     calibration_identity,
 )
+from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import and_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from gridcrew_persistence.model_budget_models import ModelBudgetReservation, ModelBudgetTaskBinding
+from gridcrew_persistence.model_budget_models import (
+    ModelBudgetReservation,
+    ModelBudgetSettlement,
+    ModelBudgetTaskBinding,
+)
 from gridcrew_persistence.model_calibration_models import ModelCalibrationRun, ModelCalibrationTask
-from gridcrew_persistence.models import ActivityOperation, Task
+from gridcrew_persistence.models import ActivityOperation, Evidence, Task
 
 
 def original_calibration_hold(
@@ -27,6 +37,8 @@ def original_calibration_hold(
     binding: ModelCalibrationTask | None,
     original: ModelCalibrationRun | None,
     budget: ModelBudgetTaskBinding | None,
+    *,
+    allow_test_calculated: bool = False,
 ) -> bool:
     """Only the persisted original purpose qualifies; expiry is not a release receipt."""
     if task is None or binding is None or original is None or budget is None:
@@ -58,7 +70,10 @@ def original_calibration_hold(
         and operation.task_id == task.id
         and reservation.request_hash == operation.request_hash == plan.checksum
         and reservation.amount == Decimal(plan.task_hold_cny) == Decimal("1")
-        and reservation.state in {"held", "pending", "released"}
+        and (
+            reservation.state in {"held", "pending", "released"}
+            or (allow_test_calculated is True and reservation.state == "settled")
+        )
         and (
             task.organization_id,
             task.workspace_id,
@@ -171,10 +186,64 @@ async def known_calibration_holds(session: AsyncSession, tenant: UUID) -> frozen
     ).all()
     if len(rows) > 4096:
         raise PublicationFundingUnavailable("Calibration funding graph exceeds its bounded read")
+    calculated: dict[UUID, CalibrationTestCostDocument] = {}
+    if any(r.state == "settled" for r, *_ in rows):
+        proofs = (
+            await session.execute(
+                select(ModelBudgetSettlement, Evidence)
+                .join(
+                    Evidence,
+                    and_(
+                        Evidence.tenant_id == ModelBudgetSettlement.tenant_id,
+                        Evidence.id == ModelBudgetSettlement.evidence_id,
+                    ),
+                )
+                .where(
+                    ModelBudgetSettlement.tenant_id == tenant,
+                    ModelBudgetSettlement.kind == "test_calculation",
+                    Evidence.source_kind == CALIBRATION_TEST_COST_KIND,
+                )
+                .limit(4097)
+            )
+        ).all()
+        if len(proofs) > 4096:
+            raise PublicationFundingUnavailable(
+                "Calibration calculation sources exceed bounded read"
+            )
+        for settlement, evidence in proofs:
+            try:
+                doc = CalibrationTestCostDocument.model_validate(evidence.verification_details)
+            except ValueError:
+                continue
+            if (
+                evidence.id == doc.evidence_id()
+                and evidence.source == CALIBRATION_TEST_COST_SOURCE
+                and evidence.verification_status == "verified"
+                and evidence.schema_version == 1
+                and evidence.checksum
+                == settlement.proof_hash
+                == payload_checksum(evidence.verification_details)
+                and settlement.reservation_id == doc.reservation_id
+                and settlement.amount == doc.calculated_amount_cny
+                and doc.scope.tenant_id == tenant
+            ):
+                calculated[doc.reservation_id] = doc
     return frozenset(
         operation.operation_id
         for reservation, operation, task, binding, original, budget in rows
         if original_calibration_hold(
-            tenant, reservation, operation, task, binding, original, budget
+            tenant,
+            reservation,
+            operation,
+            task,
+            binding,
+            original,
+            budget,
+            allow_test_calculated=(
+                reservation.id in calculated
+                and calculated[reservation.id].operation_id == operation.operation_id
+                and calculated[reservation.id].task_id == operation.task_id
+                and calculated[reservation.id].plan_checksum == reservation.request_hash
+            ),
         )
     )
