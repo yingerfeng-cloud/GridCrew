@@ -33,3 +33,10 @@ tests/fixtures/m3_schedule_stop_native/fixture-index.json
 tests/fixtures/m3_schedule_stop_native/native-results.json
 tests/fixtures/m3_schedule_stop_native/native-stopped-occurrence.json
 uv.lock
+# Recorded synthetic requests and captured evidence retain their original bytes.
+packages/py/application/src/gridcrew_application/evaluation_resources/synthetic_requests_v1.json
+packages/py/application/src/gridcrew_application/evaluation_resources/synthetic_requests_v2.json
+packages/py/application/src/gridcrew_application/evaluation_resources/synthetic_requests_v3.json
+tests/fixtures/m3_approval_source_case.json
+tests/fixtures/m3_document_governance/captured_case.json
+tests/fixtures/m3_prompt26_input_limit_20261108.json

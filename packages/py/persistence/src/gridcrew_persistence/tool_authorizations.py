@@ -29,8 +29,9 @@ from gridcrew_application.historical_tool_authorization import (
     original_document_tool_authorization_violations,
 )
 from gridcrew_application.policy import Action
+from gridcrew_application.registry_resolution import ResolvedDependency
 from gridcrew_application.task_document_tools import DocumentToolDispatch
-from gridcrew_contracts.assembly import AssetVersionContract
+from gridcrew_contracts.assembly import AssetVersionContract, DependencyContract
 from gridcrew_contracts.connector_environments import StoredConnectorEnvironmentSnapshot
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.model_authorizations import ModelAuthorizationEnvelope
@@ -51,7 +52,7 @@ from gridcrew_contracts.tool_authorizations import (
     tool_authorization_key,
 )
 from gridcrew_domain import ActorType
-from gridcrew_domain.assembly import AssetKind, payload_checksum
+from gridcrew_domain.assembly import AssetKind, DependencyDescriptor, payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -315,6 +316,30 @@ class SqlDocumentToolSendAuthorizations:
         workspace = await checks._platform.get_workspace(subject, task.workspace_id)
         environment = await checks._environments.get_version(subject, doc.environment, writing=True)
         nodes = {node.descriptor.reference: node for node in snapshot.dependency_manifest.nodes}
+
+        def descriptor(value: DependencyContract) -> DependencyDescriptor:
+            return DependencyDescriptor(
+                asset_reference_from_contract(value.reference),
+                value.binding_id,
+                value.implementation_digest,
+                value.input_schema_checksum,
+                value.output_schema_checksum,
+            )
+
+        # Reuse the bounded graph reader, not a previous source or IAM snapshot.
+        # It checks the actual owners/scopes and live grants around version I/O.
+        graph = await checks._registry.read_graph(
+            subject,
+            roots=(asset_reference_from_contract(parent.step.capability),),
+            manifest={
+                asset_reference_from_contract(ref): ResolvedDependency(
+                    descriptor(node.descriptor),
+                    tuple(descriptor(child) for child in node.dependencies),
+                )
+                for ref, node in nodes.items()
+                if ref.kind in {"skill", "tool", "connector"}
+            },
+        )
         pending = [parent.step.capability]
         seen: set[AssetVersionContract] = set()
         resources = []
@@ -329,10 +354,7 @@ class SqlDocumentToolSendAuthorizations:
             ):
                 raise InvalidMutation("Tool authorization dependency closure is invalid")
             seen.add(ref)
-            obj = await checks._registry.get_object(subject, AssetKind(ref.kind), ref.object_id)
-            version = await checks._registry.get_version(
-                subject, AssetKind(ref.kind), ref.object_id, ref.version
-            )
+            obj, version = graph[asset_reference_from_contract(ref)]
             if version.reference != asset_reference_from_contract(
                 ref
             ) or version.descriptor().to_payload() != nodes[ref].descriptor.model_dump(mode="json"):

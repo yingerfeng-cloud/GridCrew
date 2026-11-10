@@ -11,7 +11,7 @@ HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
 
 
 def test_only_two_new_source_allowances_change_the_complete_prior_guard() -> None:
-    assert migration_head() == "0105_m3_bound_input_suite"
+    assert migration_head() == "0106_m3_calibration_test_costs"
     assert M.down_revision == "0098_m3_openai_pair" and len(M.revision) <= 32
     assert M.NEW_CODE == "813bf466b97977440c60d39d1be5336f8182cd57bea264311d454904b1d44717"
     before, after = M.original_body(), M.updated_body()

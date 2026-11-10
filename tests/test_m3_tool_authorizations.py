@@ -219,6 +219,71 @@ async def test_sources_and_collector_explicitly_refresh_sql_identity_map(
     assert refreshed == [Task, EmployeeRelease, Task]
 
 
+@pytest.mark.parametrize("nested", [False, True])
+async def test_sources_read_the_selected_graph_without_recursive_public_lookups(
+    monkeypatch: pytest.MonkeyPatch, nested: bool
+) -> None:
+    from typing import cast
+
+    from gridcrew_application.registry import RegistryService, RegistryStore
+    from gridcrew_application.registry_resolution import DeploymentCatalog
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    from packages.py.application.tests.test_registry_graph_reads import CountingStore
+
+    f = await tool_authorization_fixture(monkeypatch, nested=nested, authorize=False)
+    writer = f.authority._authorizations
+    assert writer is not None
+    base = f.f.f.f
+    store = CountingStore(tuple(base.d.records.values()), base.original_actor.principal_id)
+    registry = RegistryService(
+        base.authorization, cast(RegistryStore, store), DeploymentCatalog(())
+    )
+    monkeypatch.setattr(f.f.checks, "_registry", registry)
+
+    async def unexpected(*args: Any, **kwargs: Any) -> Any:
+        raise AssertionError("a source capture must not recursively reload each dependency")
+
+    monkeypatch.setattr(registry, "get_object", unexpected)
+    monkeypatch.setattr(registry, "get_version", unexpected)
+    sources = await writer.sources(cast(AsyncSession, f.f.f), f.dispatch, f.f.checks)
+    kinds = {resource.reference.kind for resource in sources.resources}
+    assert {"tool", "connector", "connector_environment"} <= kinds
+    assert ("skill" in kinds) is nested
+    assert store.calls["get_versions"] == 1 and store.calls["get_objects"] == 2
+    assert not f.f.f.rows.get(Evidence)
+
+
+async def test_source_graph_revocation_during_version_io_blocks_send_admission(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from typing import cast
+
+    from gridcrew_application.registry import RegistryService, RegistryStore
+    from gridcrew_application.registry_resolution import DeploymentCatalog
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    from packages.py.application.tests.test_registry_graph_reads import CountingStore
+
+    f = await tool_authorization_fixture(monkeypatch, nested=True, authorize=False)
+    writer = f.authority._authorizations
+    assert writer is not None
+    base = f.f.f.f
+    store = CountingStore(tuple(base.d.records.values()), base.original_actor.principal_id)
+    registry = RegistryService(
+        base.authorization, cast(RegistryStore, store), DeploymentCatalog(())
+    )
+    monkeypatch.setattr(f.f.checks, "_registry", registry)
+
+    def revoked() -> None:
+        base.original_grants = ()
+
+    store.during_versions = revoked
+    with pytest.raises(AuthorizationDenied):
+        await writer.sources(cast(AsyncSession, f.f.f), f.dispatch, f.f.checks)
+    assert not f.f.f.rows.get(Evidence)
+
+
 @pytest.mark.parametrize("failure", ["unavailable", "oversized", "missing"])
 async def test_tool_capture_retains_checks_and_rejects_unusable_envelopes(
     monkeypatch: pytest.MonkeyPatch, failure: str
