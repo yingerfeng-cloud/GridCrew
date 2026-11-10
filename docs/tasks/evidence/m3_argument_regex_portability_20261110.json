@@ -1,6 +1,6 @@
 {
   "profile": "gridcrew.m3.argument-regex-portability-candidate.v1",
-  "status": "software_verified_provider_probe_pending",
+  "status": "both_real_probes_failed_new_generation_pattern_withdrawn",
   "source_sha256": "fc5262a0e534edb0abf286d0079b59af9807130d0404aa056354df9921199b3b",
   "formal_scores": "0/720",
   "failed_run": "d1fb39e7-627a-515b-b1de-c91b8aa3340e",
@@ -45,7 +45,7 @@
     "capacity": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt27-gov27-all240-capacity-20261110-1/result.json",
     "regex_parity": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/v27-ecma-python-regex-parity-20261110-1.json"
   },
-  "next": "one real N02 compatibility test; no broad dispatch until native execute/noapproval completion; withdraw this pattern path if same failure recurs",
+  "next": "complete separately registered software/integration work; solve argument representation and latency before another paid batch",
   "remaining": [
     "complete720",
     "same_browser_business_chain",
@@ -54,5 +54,36 @@
     "unified_new_clone_empty_volume_S7",
     "M3_01_to_23_mapping",
     "separately_authorized_independent_S8"
-  ]
+  ],
+  "second_probe": {
+    "run_id": "9ddac0ab-6b5a-5321-a2b6-1ee3fea07ca0",
+    "call_id": "93e07624-d7d8-4935-b2f4-acf278d4a485",
+    "HTTP": 200,
+    "finish_reason": "length",
+    "output_tokens": 675,
+    "original_response_sha256": "409777bc3fd93caa76bf237e0eda6b15161d51f38f81a977e9207962805cdfec",
+    "business_tasks_started": 1,
+    "remaining_not_started": 179,
+    "histories_preserved": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/portable-argument-canary-terminal-histories-20261110-1/result.json",
+    "transport_receipt": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/v27-actual-canary-transport-proof-20261110-1/result.json",
+    "diagnostic_field_correction": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/v27-transport-diagnostic-pattern-field-correction-20261110-1.json",
+    "controller_exit_code": 0,
+    "owned_apps_closed": true
+  },
+  "withdrawal": {
+    "default_governance": 25,
+    "source_sha256": "325afb42aaae8fb6f65bc9223b098b58d86c0e4ad4ff8640e7d7d7cb5f78f9d5",
+    "old_versions_retained": true,
+    "no_further_pattern_probe_scheduled": true,
+    "validated_related_cases": 79,
+    "software_root_collection": 15729,
+    "four_shard_case_counts": [
+      3933,
+      3932,
+      3932,
+      3932
+    ],
+    "complete_software_run": "pending",
+    "full_M3": false
+  }
 }

@@ -22,7 +22,7 @@ if __package__ in {None, ""}:
 
 from scripts.m3_software_results import verify_pytest_result  # noqa: E402
 
-SELECTION = ("-m", "not integration and not e2e")
+SELECTION: tuple[str, ...] = ("-m", "not integration and not e2e")
 MAX_DIAGNOSTIC_BYTES = 32 * 1024
 MAX_FAILURE_FILES = 256
 

@@ -36,3 +36,5 @@ python scripts/verify_worker_recovery.py
 `verify-m2 --resume-owned-attempt <仓库外私有原回执目录>` 仅接续统一入口的特定前置构建超时：仍重新快照、新克隆、frozen安装及完整检查；核对原失败命令/日志、迁移/Compose/锁文件不变、严格7服务健康及完整资源归属，并实际只读确认全部业务表、Workflow与Schedule为空。复用原配置，不重新初始化身份；最终资源基线沿用原创建前快照。任一检查失败即停止，不切换项目、不接受部分业务运行、不以原失败当通过。没有此显式参数时保持新建专属空源行为。
 
 工程门禁前单独运行锁定SDK的官方时间跳跃测试服务准备：在本次新克隆内下载兼容二进制，实际启动/RPC/关闭并记录SHA；120秒准备期限、不自动重试、不借开发机服务缓存、不替代生产Temporal或跳过测试。下载失败属于明确的依赖前置失败，不能记作业务用例通过。
+
+M3 完整 Python 软件选择可使用 `python scripts/m3_s7_python_shards.py --output <全新私有目录> --shards 4`。它覆盖 pytest 注册的 apps、workers、packages/py 和 tests；四进程按模块分配，保留各自独立收集和原始逐例报告，任一失败／跳过／缺项均不产生全量成功报告。`scripts/m3_s7_python_gate.py` 的原同进程入口仍可用。该命令不代表真实模型、浏览器、空卷 M0—M3 统一 S7 或独立 S8 通过。
