@@ -177,7 +177,8 @@ def test_v7_domestic_backup_retains_complete_original_context() -> None:
 
 
 @pytest.mark.parametrize(
-    "dependency", ["native_catalog.py", "native_context.py", "native_wire_metadata.py"]
+    "dependency",
+    ["native_catalog.py", "native_context.py", "native_wire_metadata.py", "native_arguments.py"],
 )
 def test_estimator_identity_covers_the_actual_catalog_encoder_dependency(
     monkeypatch: pytest.MonkeyPatch, dependency: str

@@ -32,6 +32,7 @@ def model_input_estimator_checksum() -> str:
         ("gridcrew_model_gateway", "native_catalog.py"),
         ("gridcrew_model_gateway", "native_context.py"),
         ("gridcrew_model_gateway", "native_wire_metadata.py"),
+        ("gridcrew_model_gateway", "native_arguments.py"),
     ):
         digest.update((package + "/" + name).encode() + b"\0")
         digest.update(hashlib.sha256(files(package).joinpath(name).read_bytes()).digest())
