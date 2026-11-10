@@ -2,7 +2,6 @@
 
 import asyncio
 
-from gridcrew_application import InvalidMutation
 from gridcrew_contracts.task_agent import TaskAgentReceipt, TaskAgentStepRequest
 from gridcrew_persistence.document_fact_skill_results import SqlDocumentFactSkillResults
 from gridcrew_persistence.document_tool_results import SqlDocumentToolResults
@@ -26,8 +25,7 @@ class TaskDocumentFactSkillExecutor:
                 return previous
             nested = await self._skills.prepare(request)
             child = await self._gateway.execute_and_publish(nested, self._tools)
-            await self._skills.capture(request, child)
-            result = await self._skills.reuse(request)
-            if result is None:
-                raise InvalidMutation("Document fact Skill result is missing after publication")
-            return result
+            # capture returns after current native/source checks, verified output
+            # bytes and the atomic result/Evidence/link commit. A later retry
+            # still enters reuse and reconstructs the full current proof.
+            return await self._skills.capture(request, child)

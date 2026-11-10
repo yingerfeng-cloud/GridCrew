@@ -1,0 +1,58 @@
+{
+  "status": "skill_committed_receipt_fix_verified_awaiting_real_latency_recheck",
+  "date": "2026-11-10",
+  "source_sha256": "c6671ba1f0a3d4526b4f4d38841be3652156b7d15dcb79b99b9ecfb4e8d6d894",
+  "old_run": {
+    "run_id": "549bf89c-e640-5947-9105-38383872b88c",
+    "started_terminal": 5,
+    "not_started": 175,
+    "N02_native_seconds": 72.281897798,
+    "N07_native_seconds": 94.200886169,
+    "normal_limit_seconds": 90,
+    "P95_failed": true,
+    "formal_scores": 0,
+    "all_owned_business_apps_closed": true,
+    "original_foundations_preserved": true,
+    "controller_exit_after_leave_aborted": 1
+  },
+  "read_only_diagnostic": {
+    "historical_test_ports": true,
+    "acceptance_evidence": false,
+    "SQL_or_object_writes": 0,
+    "models": 0,
+    "skill_reuse_seconds": [
+      2.4849325409159064,
+      2.1192574589513242,
+      2.1117637087590992
+    ],
+    "no_whole_task_speedup_claimed": true
+  },
+  "change": "Four Skill executors return the receipt from the existing checked atomic capture transaction; V3 already follows this pattern. Later retries still fully reconstruct current native, source, IAM and concrete child proof. Tool post-capture checks for late observations are retained.",
+  "verification": {
+    "focused_HTTP_Skill_Gateway_tests": 155,
+    "failed": 0,
+    "skipped": 0,
+    "Ruff": "passed",
+    "format_files": 28,
+    "strict_type_source_files": 28
+  },
+  "unchanged": [
+    "models",
+    "Prompt27",
+    "ModelPolicy15",
+    "all four candidates and Datasets",
+    "240 Goals and12real fault priors",
+    "Suite3 scoring and observer rules",
+    "budget limits and single ledger",
+    "all acceptance thresholds"
+  ],
+  "remaining": [
+    "720 formal scored assignments",
+    "same browser assembly/publication/onboarding/formal Task/artifact/evidence/version flow",
+    "real same Call failover and approved write",
+    "remaining S6",
+    "fresh clone empty-volume S7 full M0-M3 and24mapping",
+    "independent S8 authorization"
+  ],
+  "budget_gap": "resolved; do not reapply0106 or repeat282 settlements"
+}
