@@ -29,6 +29,7 @@ from gridcrew_persistence.evaluation_case_materialization import CaseSourceMater
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_decision_sources import SqlEvaluationDecisionSources
 from gridcrew_persistence.evaluation_journal_requests import SqlEvaluationJournalRequests
+from gridcrew_persistence.evaluation_message_sources import SqlEvaluationMessageSources
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
 from gridcrew_persistence.evaluation_privacy_index import SqlPrivacyWindowIndex
 from gridcrew_persistence.evaluation_privacy_runtime_openings import SqlRuntimeOpeningIndex
@@ -158,6 +159,19 @@ async def test_default_api_and_worker_construct_same_protected_sources_without_i
             inventory = contents._inventory
             decisions = inventory._decisions
             assert isinstance(decisions, SqlEvaluationDecisionSources)
+            messages = decisions._message_sources
+            assert isinstance(messages, SqlEvaluationMessageSources)
+            for composer in (messages._composer, messages._reference_composer):
+                if composer is None:
+                    continue
+                checker = decisions._checker
+                for validator in (
+                    checker.validator,
+                    checker.semantic_validator,
+                    checker.native_argument_validator,
+                ):
+                    assert composer.supports_contract(validator.contract)
+                    assert composer._schemas[validator.contract].encode() == validator.schema_bytes
             models = decisions._models
             assert isinstance(models, SqlEvaluationModelSources)
             assert inventory._materialization is materialization

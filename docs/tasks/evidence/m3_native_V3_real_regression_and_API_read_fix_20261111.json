@@ -1,0 +1,65 @@
+{
+  "status": "real_V3_normal_and_three_step_regression_passed_API_read_registration_corrected_software_passed",
+  "source_sha256": "2ed82889cf18419a2007d3df209b28ffbbf9985471ab1b93c513128bb200f8bf",
+  "stopped_Run_id": "2ba103a7-d124-5af5-82e5-de4acf4cb26b",
+  "real_tasks": [
+    {
+      "case": "source_cite-N02",
+      "round": 1,
+      "seconds": 62.724300792,
+      "model_requests": 1,
+      "repairs": 0,
+      "logical_steps": 2,
+      "native_status": "COMPLETED"
+    },
+    {
+      "case": "source_cite-N07",
+      "round": 3,
+      "seconds": 79.122384301,
+      "model_requests": 1,
+      "repairs": 0,
+      "logical_steps": 3,
+      "native_status": "COMPLETED"
+    }
+  ],
+  "partial_Run": {
+    "started_and_terminal": 19,
+    "not_started": 161,
+    "histories_preserved": 19,
+    "native_namespace_idle": true,
+    "formal_scores": 0,
+    "ten_business_apps_closed": true,
+    "controller_exit": 0,
+    "models_off": true
+  },
+  "why_stopped": "API evaluation read factories omitted V3 though Worker factories supported it. API result GET revalidates original source; this would prevent current-result freshness and publication. Stop new Tasks before spending on remaining161.",
+  "fix": "Register exact V3 validator/schema in both API composers, retain exact V1/V2; actual API/Worker graph tests assert every installed contract in every source branch.",
+  "regression_test": {
+    "before_fix_failed": 1,
+    "after_fix_related_passed": 96,
+    "failed": 0,
+    "strict_type_files": 2,
+    "private_logs": [
+      "native-v3-API-reader-regression-red-20261111-1.xml",
+      "native-v3-API-reader-regression-green-20261111-1.xml"
+    ]
+  },
+  "source_rule_difference": {
+    "status": "only_API_composition_privacy_source_digest_changed",
+    "source_sha256": "2ed82889cf18419a2007d3df209b28ffbbf9985471ab1b93c513128bb200f8bf",
+    "changed": [
+      "privacy_witness_verifier_checksum"
+    ],
+    "old_privacy": "fbba30c78e8d094678f721af72caf4436c4a06957277a642b863a4dc0b464e9d",
+    "new_privacy": "ad740f8e88f4340a9ed8b6d9b95307ac1629c90910d38232fcc2ff39a396cc7f",
+    "scoring_code_checksum": "f35fb9c12179f473249b285bd1955889d5aa4d91797a005e398251f656b12474",
+    "all10core_packages_identical": true,
+    "all_numeric_rules_identical": true,
+    "model_encoder_and_all960_provider_bodies_unchanged_by_source_equivalence": true,
+    "schema_0107_unchanged_no_new_migration": true,
+    "models": 0
+  },
+  "new_migration_needed": false,
+  "remaining": "Read actual N02/N07 originals using the new API factory; then refresh originalfourSuite8to9 and exact runtimes, first N02 then full720. Browser/release/fallback/write/S6/unifiedS7/24items incomplete; S8 laterauthorization.",
+  "M3": "S5_not_accepted"
+}

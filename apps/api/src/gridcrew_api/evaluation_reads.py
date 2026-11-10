@@ -176,7 +176,11 @@ def _evaluation_result_reader(
             ModelMessageComposer(
                 tuple(
                     CompiledModelOutput(v.contract, v.schema_bytes)
-                    for v in (checker.validator, checker.semantic_validator)
+                    for v in (
+                        checker.validator,
+                        checker.semantic_validator,
+                        checker.native_argument_validator,
+                    )
                 ),
                 agent_capabilities=deployed_agent_contracts(),
             ),
@@ -186,7 +190,11 @@ def _evaluation_result_reader(
             reference_composer=ModelMessageComposer(
                 tuple(
                     CompiledModelOutput(v.contract, v.schema_bytes)
-                    for v in (checker.validator, checker.semantic_validator)
+                    for v in (
+                        checker.validator,
+                        checker.semantic_validator,
+                        checker.native_argument_validator,
+                    )
                 ),
                 agent_capabilities=deployed_agent_contracts(),
                 compact_schema_annotations=True,
