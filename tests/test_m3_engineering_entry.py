@@ -2,12 +2,29 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
 
 from scripts import verify_m3_engineering as entry
 from scripts.m2_verification_runner import SourceStack
+
+
+def test_owned_stack_output_uses_physical_paths_even_when_temp_root_is_an_alias(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    physical = tmp_path / "physical"
+    physical.mkdir(mode=0o700)
+    (physical / "source.env").write_text("fixture-only\n")
+    alias = tmp_path / "alias"
+    alias.symlink_to(physical, target_is_directory=True)
+    stack = cast(SourceStack, SimpleNamespace(directory=alias, env_file=alias / "source.env"))
+    monkeypatch.setattr(entry, "SourceStack", lambda: stack)
+    actual = entry.new_stack()
+    assert actual.directory == physical.resolve()
+    assert actual.env_file == physical.resolve() / "source.env"
+    assert not any(p.is_symlink() for p in (actual.directory, *actual.directory.parents))
 
 
 class QualityStack:

@@ -58,6 +58,16 @@ def require_inventory(root: Path) -> None:
         raise RuntimeError("M3 engineering browser inventory needs explicit fixture routing")
 
 
+def new_stack() -> SourceStack:
+    """Resolve macOS /var aliases before strict owned-output path validation."""
+    stack = SourceStack()
+    stack.directory = stack.directory.resolve(strict=True)
+    stack.env_file = stack.env_file.resolve(strict=True)
+    if stack.env_file.parent != stack.directory:
+        raise RuntimeError("M3 engineering configuration is outside its owned directory")
+    return stack
+
+
 def installed_metadata(directory: Path) -> dict[str, Any]:
     if directory.is_symlink() or not directory.is_dir() or directory.stat().st_mode & 0o077:
         raise RuntimeError("M3 engineering requires private verification media")
@@ -141,7 +151,7 @@ def installed_gate(directory: Path) -> dict[str, Any]:
     metadata = installed_metadata(directory)
     environment = pinned_environment(ROOT)
     before = docker_resource_inventory()
-    stack = SourceStack()
+    stack = new_stack()
     write_private_json(directory / "resources-before.json", before)
     write_private_json(
         directory / "owned-source.json",
