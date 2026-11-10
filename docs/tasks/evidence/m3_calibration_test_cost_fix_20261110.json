@@ -1,6 +1,6 @@
 {
-  "recorded_at": "2026-11-10T02:30:23.038229+00:00",
-  "status": "final_software_and_isolated_database_passed_original_application_pending",
+  "recorded_at": "2026-11-10T02:37:59.817406+00:00",
+  "status": "adopted_and282_known_original_calibrations_test_calculated_not_M3_accepted",
   "base_HEAD": "0c2f56c7",
   "source_sha256": "204b61121e1ebf4ac32de44c439f8f48bea53a40f16b21e83ac19bedb50bfa8d",
   "stage": "S5",
@@ -64,7 +64,7 @@
       "unknown_or_invalid_send": 3
     },
     "available_recovery_if_later_applied_cny": "281.91630830",
-    "applied": false
+    "applied": true
   },
   "real_original_ledger_rollback": {
     "evidence": {
@@ -100,8 +100,23 @@
       }
     }
   },
-  "persistent_budget_writes": 0,
-  "persistent_original_schema_writes": 0,
+  "persistent_budget_writes": "282 original-ledger test calculations; no funds or limit changes",
+  "persistent_original_schema_writes": "0106 applied through normal original migrator",
   "model_requests": 0,
-  "next": "Commit verified source, apply0106 and only282 known original ledger calculations; preserve5original held entries; then resume original720 with same assets."
+  "next": "Original calibration hold blocker resolved. Refresh four Suite observer sources only, reuse same3employees/4candidates/240Goals/12priors, then first complete180 and original720. Full browser/S6/S7/S8 remain.",
+  "product_commit": "485f1224bc00e4d33af55f3f51333c96e1fb4de7",
+  "actual_application": {
+    "evidence": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/calibration-cost-original-application-20261110-1/result.json",
+      "sha256": "cf3929e410ceda4697ca320675d827cee7a6a222041bb60613558cf78a38e428"
+    },
+    "known_calibrations": 282,
+    "test_amount_cny": "0.08369170",
+    "recovered_available_cny": "281.91630830",
+    "total_available_after_cny": "282.31637760",
+    "five_original_unresolved_retained": true,
+    "old_calibration_sources_unchanged": true,
+    "caps_unchanged": true,
+    "model_requests": 0
+  }
 }
