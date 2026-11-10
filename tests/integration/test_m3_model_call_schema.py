@@ -8,6 +8,10 @@ from typing import Any
 from uuid import uuid4
 
 import pytest
+from alembic.config import Config
+from alembic.operations import Operations
+from alembic.runtime.environment import EnvironmentContext
+from alembic.script import ScriptDirectory
 from sqlalchemy import inspect, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.engine.interfaces import ReflectedForeignKeyConstraint
@@ -15,7 +19,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from tests.integration.test_m2_task_delivery import _seed_task_source
-from tests.integration.test_m3_registry_migrations import M3_HEAD, migrate, owned_url
+from tests.integration.test_m3_registry_migrations import M3_HEAD, ROOT, migrate, owned_url
 
 pytestmark = pytest.mark.integration
 
@@ -253,16 +257,23 @@ async def test_commit_plan_migration_round_trip_preserves_function_identity_and_
         "WHERE oid='public.gridcrew_model_input_binding_graph()'::regprocedure"
     )
     indexes = ("ix_model_budget_links_account", "ix_model_budget_settlement_reservation_kind")
+
+    def apply(connection: Connection, down: bool) -> None:
+        config = Config(ROOT / "migrations/alembic.ini")
+        with EnvironmentContext(config, ScriptDirectory.from_config(config)) as environment:
+            environment.configure(connection=connection)
+            with Operations.context(environment.get_context()):
+                (migration.downgrade if down else migration.upgrade)()
+
     try:
         async with engine.connect() as connection:
             original = (await connection.execute(query)).one()
             assert original.prosrc == migration.updated_body()
             for name in indexes:
                 assert await connection.scalar(text("SELECT to_regclass(:name)"), {"name": name})
-            from tests.integration.test_m3_model_calibration_registration import _downgrade
-
-        await asyncio.to_thread(_downgrade, url, migration.down_revision)
-        async with engine.connect() as connection:
+            # Later immutable Role5 history correctly blocks a whole-database
+            # downgrade. Test this exact historical DDL in a rollback instead.
+            await connection.run_sync(apply, True)
             old = (await connection.execute(query)).one()
             assert old[:-1] == original[:-1] and old.prosrc == migration.original_body()
             for name in indexes:
@@ -270,8 +281,12 @@ async def test_commit_plan_migration_round_trip_preserves_function_identity_and_
                     await connection.scalar(text("SELECT to_regclass(:name)"), {"name": name})
                     is None
                 )
-        await asyncio.to_thread(migrate, url, M3_HEAD)
-        async with engine.connect() as connection:
+            await connection.run_sync(apply, False)
+            assert (await connection.execute(query)).one() == original
+            assert (
+                await connection.scalar(text("SELECT version_num FROM alembic_version")) == M3_HEAD
+            )
+            await connection.rollback()
             assert (await connection.execute(query)).one() == original
     finally:
         await engine.dispose()

@@ -8,6 +8,7 @@ from typing import Protocol
 
 from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
 from gridcrew_contracts.employee_assembly import assembly_bytes
+from gridcrew_contracts.file_inspection_v3 import FILE_SKILL_BINDING_V3
 from gridcrew_contracts.position_blueprints import (
     ImportPlatformPositionTemplateRequest,
     PlatformPositionSource,
@@ -42,8 +43,33 @@ class PlatformTemplateNotReady(PlatformApplicationError):
 
 
 def platform_position_templates(*, version: int = 1) -> tuple[PlatformPositionTemplate, ...]:
-    if type(version) is not int or version not in (1, 2, 3, 4):
+    if type(version) is not int or version not in (1, 2, 3, 4, 5):
         raise ValueError("Platform position version is not compiled into this deployment")
+    if version == 5:
+        duties = {
+            "source_cite": "引用解释资料及版本差异;不核验文件或复核交付。",
+            "file_verify": "核验历史文件字节/结构,不复核业务差异。",
+            "delivery_review": "复核已交付成果版本差异及证据链,不替代其他岗位。",
+        }
+        result = []
+        for previous in platform_position_templates(version=4):
+            body = previous.model_dump(mode="json", exclude={"checksum"})
+            body["version"] = 5
+            body["responsibilities"][1] = duties[previous.key]
+            for requirement in body["capability_requirements"]:
+                if requirement["kind"] == "skill" and requirement["binding_id"] == FILE_V2:
+                    requirement["binding_id"] = FILE_SKILL_BINDING_V3
+            if previous.key == "file_verify":
+                body["capability_requirements"].insert(
+                    -1,
+                    {"kind": "skill", "binding_id": CITE, "purpose": "normal", "required": False},
+                )
+            result.append(
+                PlatformPositionTemplate.model_validate(
+                    {**body, "checksum": hashlib.sha256(assembly_bytes(body)).hexdigest()}
+                )
+            )
+        return tuple(result)
     if version == 4:
         duties = {
             "source_cite": "提供有来源的资料解释,不替代文件核验或交付复核。",
@@ -186,6 +212,7 @@ def supported_platform_position_templates() -> tuple[PlatformPositionTemplate, .
         *platform_position_templates(version=2),
         *platform_position_templates(version=3),
         *platform_position_templates(version=4),
+        *platform_position_templates(version=5),
     )
 
 

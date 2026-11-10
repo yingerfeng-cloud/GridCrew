@@ -209,19 +209,23 @@ class TaskPreparationFixture:
         self.policy_disabled = False
         self.bad_source = False
         self.bad_scope = False
-        self.preparer = SqlTaskAgentPreparer(
-            cast(async_sessionmaker[AsyncSession], self),
-            cast(AuthorizationService, self),
-            cast(ExecutionFactService, self),
-            cast(RuntimePolicyService, self),
-            cast(ArtifactService, self),
-        )
+        self.reset_preparer()
 
         async def event(_: object, **kwargs: Any) -> None:
             self.events.append(kwargs)
 
         monkeypatch.setattr(
             "gridcrew_persistence.task_agent_preparation._append_execution_event", event
+        )
+
+    def reset_preparer(self) -> None:
+        """Rebuild the process service while retaining all original persisted facts."""
+        self.preparer = SqlTaskAgentPreparer(
+            cast(async_sessionmaker[AsyncSession], self),
+            cast(AuthorizationService, self),
+            cast(ExecutionFactService, self),
+            cast(RuntimePolicyService, self),
+            cast(ArtifactService, self),
         )
 
     def __call__(self) -> Self:

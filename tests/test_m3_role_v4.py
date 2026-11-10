@@ -58,9 +58,9 @@ def test_v4_is_exact_three_role_increment_without_capability_or_authority_expans
         assert new.checksum != old.checksum
 
 
-def test_all_twelve_historical_and_current_roles_keep_unique_exact_match_signatures() -> None:
+def test_all_supported_roles_keep_unique_exact_match_signatures() -> None:
     supported = supported_platform_position_templates()
-    assert len(supported) == 12
+    assert len(supported) == 15
     signatures = []
     for source in supported:
         signature = source.responsibilities, source.prohibited_goals, source.escalation_rules
@@ -74,7 +74,7 @@ def test_all_twelve_historical_and_current_roles_keep_unique_exact_match_signatu
             )
             is None
         )
-    assert len(set(signatures)) == 12
+    assert len(set(signatures)) == 15
 
 
 def test_catalog4_has_all_three_distinct_current_intents_and_no_wide_legacy_file_duty() -> None:
@@ -156,4 +156,4 @@ def test_v4_keeps_typed_prompt_requirement_and_does_not_change_prompt_definition
 def test_existing_historical_source_field_admits4_without_a_new_field() -> None:
     annotation = HistoricalDecisionSource.model_fields["position_source_version"].annotation
     literal = next(value for value in get_args(annotation) if get_args(value))
-    assert get_args(literal) == (2, 3, 4)
+    assert get_args(literal) == (2, 3, 4, 5)

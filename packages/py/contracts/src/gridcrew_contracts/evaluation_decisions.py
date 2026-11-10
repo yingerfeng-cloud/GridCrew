@@ -31,7 +31,7 @@ class HistoricalDecisionSource(FrozenContract):
     selected_skill: AssetVersionContract | None
     # Different checker versions stay distinct; rechecking cannot rewrite the old result.
     agrees_with_recorded: Annotated[bool, Field(strict=True)]
-    position_source_version: Literal[2, 3, 4] | None = Field(
+    position_source_version: Literal[2, 3, 4, 5] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     semantics: AcceptanceDecisionSemantics | None = Field(

@@ -157,6 +157,10 @@ async def test_role4_upgrade_roundtrip_preserves_function_metadata_and_all_trigg
             "'public.gridcrew_suite_version_guard()'::regprocedure) ORDER BY oid"
         )
         current_head_original = (await c.execute(catalog)).all()
+        role5 = import_module("migrations.versions.0108_m3_file_v3_roles")
+        before5, after5 = role5.original_bodies(), role5.updated_bodies()
+        for name in reversed(before5):
+            await c.exec_driver_sql(HELPER.replacement_sql(name, after5[name], before5[name]))
         privacy = import_module("migrations.versions.0094_m3_privacy_witness_suite")
         native = import_module("migrations.versions.0096_m3_native_prompt_suite")
         approval = import_module("migrations.versions.0097_m3_approval_prompt_suite")
@@ -288,6 +292,8 @@ async def test_role4_upgrade_roundtrip_preserves_function_metadata_and_all_trigg
                 native_arguments.updated_body(),
             )
         )
+        for name in before5:
+            await c.exec_driver_sql(HELPER.replacement_sql(name, before5[name], after5[name]))
         assert (await c.execute(catalog)).all() == current_head_original
         assert (await c.execute(trigger_query)).all() == triggers
         await c.rollback()

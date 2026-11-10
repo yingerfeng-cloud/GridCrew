@@ -14,6 +14,7 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from tests.integration.test_m3_assembly_draft_api import drafts as drafts
+from tests.integration.test_m3_fragment_context_suite_constraints import _use_0107_guard
 from tests.integration.test_m3_position_blueprints import blueprints as blueprints
 from tests.integration.test_m3_registry_api import Context
 from tests.integration.test_m3_registry_api import context as context
@@ -165,6 +166,7 @@ async def test_whole_body_replacement_keeps_function_owner_oid_acl_and_trigger()
                 "tgfoid='public.gridcrew_validate_position_blueprint()'::regprocedure ORDER BY oid"
             )
             current_head_original = (await c.execute(catalog)).one()
+            await _use_0107_guard(c, "gridcrew_validate_position_blueprint")
             role4 = import_module("migrations.versions.0093_m3_role_boundaries_v4")
             await c.exec_driver_sql(
                 HELPER.replacement_sql(

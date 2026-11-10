@@ -12484,7 +12484,8 @@
               1,
               2,
               3,
-              4
+              4,
+              5
             ],
             "title": "Version",
             "type": "integer"
@@ -12556,7 +12557,8 @@
               1,
               2,
               3,
-              4
+              4,
+              5
             ],
             "title": "Version",
             "type": "integer"

@@ -141,7 +141,8 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
     newest = import_module("migrations.versions.0105_m3_bound_input_suite")
     diagnostic = import_module("migrations.versions.0106_m3_calibration_test_costs")
     native_arguments = import_module("migrations.versions.0107_m3_native_argument_suite")
-    assert M3_HEAD == native_arguments.revision
+    role5 = import_module("migrations.versions.0108_m3_file_v3_roles")
+    assert M3_HEAD == role5.revision and role5.down_revision == native_arguments.revision
     assert native_arguments.down_revision == diagnostic.revision
     assert diagnostic.down_revision == newest.revision
     assert newest.down_revision == model_head.revision
@@ -159,6 +160,9 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
     try:
         async with engine.connect() as c:
             current_head_original = await function_catalog(c)
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(role5.FUNCTION, role5.updated_body(), role5.original_body())
+            )
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     native_arguments.FUNCTION,
@@ -304,6 +308,9 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
                     native_arguments.original_body(),
                     native_arguments.updated_body(),
                 )
+            )
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(role5.FUNCTION, role5.original_body(), role5.updated_body())
             )
             assert await function_catalog(c) == current_head_original
             await c.rollback()

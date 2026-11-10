@@ -451,8 +451,16 @@ class SqlEvaluationDecisionSources:
             release.content.escalation_rules,
         )
         source = HistoricalDecisionSource(
-            position_source_version=(4 if role.version == 4 else 3 if role.version == 3 else 2)
-            if role is not None and role.version in {2, 3, 4}
+            position_source_version=(
+                5
+                if role.version == 5
+                else 4
+                if role.version == 4
+                else 3
+                if role.version == 3
+                else 2
+            )
+            if role is not None and role.version in {2, 3, 4, 5}
             else None,
             reference=_reference(evidence.id, doc),
             attempt=send.attempt,

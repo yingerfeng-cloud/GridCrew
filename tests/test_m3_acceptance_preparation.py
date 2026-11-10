@@ -20,7 +20,6 @@ async def test_new_task_preparation_pins_the_installed_v2_contract(
 async def test_original_v1_preparation_is_reused_after_v2_becomes_default(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    f = TaskPreparationFixture(monkeypatch)
     # Compile the first preparation with the original installed v1 compiler;
     # no original operation, result or receipt is hand-seeded or rewritten.
     with monkeypatch.context() as old:
@@ -28,9 +27,15 @@ async def test_original_v1_preparation_is_reused_after_v2_becomes_default(
             "gridcrew_persistence.task_agent_preparation.acceptance_decision_validator",
             agent_decision_validator,
         )
+        old.setattr(
+            "gridcrew_persistence.task_agent_preparation.acceptance_contracts",
+            lambda: frozenset({agent_decision_validator().contract}),
+        )
+        f = TaskPreparationFixture(monkeypatch)
         original = await f.prepare()
     assert original.agent is not None
     assert original.agent.inputs.output_contract == agent_decision_validator().contract
+    f.reset_preparer()
     restored = await f.prepare()
     assert restored == original and len(f.operations) == 1
     assert (
