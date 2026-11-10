@@ -222,5 +222,21 @@
     "Real same-Call failover and approved isolated write",
     "Remaining S6, full fresh-clone/empty-volume M0-M3 S7 and 24-item mapping; S8 remains separately authorized"
   ],
-  "pending_user_approval": null
+  "pending_user_approval": null,
+  "test_baseline_alignment": {
+    "source_sha256": "fe401539914a2c38fc8d3f11b9617cf1e95814e173f0224eff023b041610966a",
+    "passed": 69,
+    "failed": 0,
+    "files": [
+      "tests/test_m3_privacy_witness_suite_migration.py",
+      "tests/test_m3_role_v4_migration.py",
+      "tests/test_m3_ordered_context_suite_migration.py",
+      "tests/test_m3_prior_fault_input_migration.py",
+      "tests/fixtures/m3_failed_history_semantics.json"
+    ],
+    "change": "Four remaining current-Head expectations updated to 0106. Only the explicitly synthetic stack template source location is aligned from 295 to the actual AST raise at line 310; all other fixture fields, production verifier and captured histories remain unchanged.",
+    "existing_four_Suite_v4_rules_still_exact": true,
+    "Run_POSTs": 0,
+    "models": 0
+  }
 }
