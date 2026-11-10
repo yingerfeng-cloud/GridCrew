@@ -33,6 +33,10 @@ ExecutionContext 包含 owner_type/task或技术运行引用、tenant/organizati
 
 ## 3. ModelGateway 与调用回执
 
+2026-11-11 参数编码修复：新增显式 `gridcrew.agent.acceptance-decision.v3`，V1／V2 的格式和校验保留。V3 线缆以 `args=[{k:参数名,j:值}]` 表达参数，JSON 对象递归表示为 `{m:[{k,j}]}`，数组和标量保持 JSON 类型；`@t/@o/@w/@i/@v` 仅缩写租户／组织／空间／对象 ID／Schema 版本字段。参数中的同名业务键按原值保留。提供方使用闭合对象、数组和递归 JSON Schema，无嵌套 JSON 字符串正则。
+
+服务端按精确输出合约派发，拒绝重复成员、混用字段、缺失参数数组、未知包装与非有限值。解码后仍逐项执行原参数 16,384 字节、深度／节点限制及岗位、能力、当前权限、来源和审批校验；原始响应摘要始终取原字节。新增成员包装的物理限制为 65,536 字节／80 层／32,768 节点，解码后恢复原整体 16 层／4,096 节点限制，不填入业务参数或改变执行权威。新 M3 Task 由正式工厂选择 V3，已准备的 Task 保留原合约。软件验证不代替真实提供方与 Task 验收。
+
 ModelRequest：call_key/request_hash、ExecutionContext、policy_version、operation（understand/route/plan/explain/repair）、分区上下文引用与外发标签、output_schema、deadline、Token上限/预算reservation。实际 model/provider/base URL 仅由受控 policy/profile 解析。
 
 ModelReceipt：call/attempt、provider/request_id、requested_target/actual_model、schema/semantic_validation、response_ref/SHA、usage（input/output/cached/reasoning分别为已知或unknown）、price_version/currency、estimated/actual/pending金额、sent_at/received_at、error_category、reconciled/cancelled_late、Evidence 引用。提供方字段缺失必须明确为空，不能推断完成/零费用。

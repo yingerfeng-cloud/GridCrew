@@ -247,6 +247,7 @@ class EvaluationMessageFixture(EvaluationDecisionFixture):
         outputs = (
             f.producer_fixture.d.checker.validator,
             f.producer_fixture.d.checker.semantic_validator,
+            f.producer_fixture.d.checker.native_argument_validator,
         )
         f.messages = SqlEvaluationMessageSources(
             cast(async_sessionmaker[AsyncSession], f),

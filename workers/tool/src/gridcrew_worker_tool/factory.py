@@ -3,6 +3,7 @@
 from importlib.resources import files
 
 from gridcrew_application import ArtifactService, AuthorizationService, ExecutionFactService
+from gridcrew_application.acceptance_decisions import native_argument_decision_validator
 from gridcrew_application.registry import RegistryService
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_application.task_input_values import CheckedTaskAgentInputValues
@@ -121,6 +122,9 @@ def task_control_activities(
         native_resume=TemporalTaskAgentResumeVerifier(client) if client is not None else None,
         native_restore=TemporalTaskAgentRestoreVerifier(client) if client is not None else None,
         revisions=SqlTaskInputRevisionReader(authorization, values, None),
+        output_contract=native_argument_decision_validator().contract
+        if settings.runtime_profile == "m3"
+        else None,
     )
     agent = SqlTaskAgentControlStore(
         sessions,

@@ -44,8 +44,10 @@ from gridcrew_domain.registry import DeploymentBinding
 from pydantic import TypeAdapter, ValidationError
 
 from gridcrew_application.acceptance_decisions import (
+    NativeArgumentDecisionValidator,
     acceptance_decision_validator,
     acceptance_semantic_catalog_checksum,
+    native_argument_decision_validator,
 )
 from gridcrew_application.artifacts import ArtifactDownload, ArtifactService
 from gridcrew_application.assembly import asset_reference_from_contract
@@ -84,6 +86,23 @@ def decision_identity(request: ModelCallInputs | ModelCallRequest) -> AgentDecis
 
 def agent_decision_validator() -> StructuredOutputValidator[AgentDecision]:
     return StructuredOutputValidator(AgentDecision, schema_key="gridcrew.agent.decision.v1")
+
+
+def installed_decision_validator(
+    reference: OutputContractReference,
+) -> (
+    StructuredOutputValidator[AgentDecision]
+    | StructuredOutputValidator[AcceptanceAgentDecisionV2]
+    | NativeArgumentDecisionValidator
+):
+    for validator in (
+        agent_decision_validator(),
+        acceptance_decision_validator(),
+        native_argument_decision_validator(),
+    ):
+        if reference == validator.contract:
+            return validator
+    raise AgentDecisionError("agent.context_mismatch")
 
 
 @dataclass(frozen=True, slots=True)
@@ -268,17 +287,21 @@ class AgentDecisionChecker:
             raise ValueError("agent capability differs from the server deployment catalog")
         self.validator = agent_decision_validator()
         self.semantic_validator = acceptance_decision_validator()
+        self.native_argument_validator = native_argument_decision_validator()
 
     def validator_for(
         self, reference: OutputContractReference
     ) -> (
         StructuredOutputValidator[AgentDecision]
         | StructuredOutputValidator[AcceptanceAgentDecisionV2]
+        | NativeArgumentDecisionValidator
     ):
         if reference == self.validator.contract:
             return self.validator
         if reference == self.semantic_validator.contract:
             return self.semantic_validator
+        if reference == self.native_argument_validator.contract:
+            return self.native_argument_validator
         raise AgentDecisionError("agent.context_mismatch")
 
     def with_native(self, native: NativeModelExecutionVerifier) -> AgentDecisionChecker:

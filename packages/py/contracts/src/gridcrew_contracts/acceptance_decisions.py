@@ -40,3 +40,9 @@ class AcceptanceAgentDecisionV2(AgentDecision):
         if (self.disposition == "execute") != (self.semantics.logical_skill_key is not None):
             raise ValueError("Only execution selects a logical acceptance Skill")
         return self
+
+
+class AcceptanceAgentDecisionV3(AcceptanceAgentDecisionV2):
+    """Logical V3 decision; its explicit wire codec carries native JSON arguments."""
+
+    schema_version: Annotated[int, Field(strict=True, ge=3, le=3)] = 3

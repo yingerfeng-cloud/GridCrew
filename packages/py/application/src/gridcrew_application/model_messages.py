@@ -27,7 +27,7 @@ from gridcrew_domain.assembly import AssetKind, payload_checksum
 
 from gridcrew_application import AuthorizationSubject, InvalidMutation
 from gridcrew_application.acceptance_decisions import (
-    acceptance_decision_validator,
+    acceptance_contracts,
     acceptance_semantic_catalog,
     acceptance_semantic_catalog_checksum,
 )
@@ -1402,7 +1402,7 @@ class ModelMessageComposer:
                 system["task_bound_prior_observations"] = True
         if request.output_contract in {
             agent_decision_validator().contract,
-            acceptance_decision_validator().contract,
+            *acceptance_contracts(),
         }:
             capabilities = []
             direct = {d.reference for d in (*release.content.skills, *release.content.tools)}
@@ -1461,7 +1461,7 @@ class ModelMessageComposer:
                 del system["selected_skill_options"]
         if typed_view and request.output_contract in {
             agent_decision_validator().contract,
-            acceptance_decision_validator().contract,
+            *acceptance_contracts(),
         }:
             visible_schema = minimal_schema_context(json.loads(schema))
             system["output_json_schema"] = typed_decision_schema_context(visible_schema)
@@ -1473,7 +1473,7 @@ class ModelMessageComposer:
                 if request_view_version in (3, 4, 5)
                 else SKILL_OPTION_PAIR_ENCODING
             )
-        if request.output_contract == acceptance_decision_validator().contract:
+        if request.output_contract in acceptance_contracts():
             system["semantic_catalog"] = acceptance_semantic_catalog(version=role.version)
             system["semantic_catalog_checksum"] = acceptance_semantic_catalog_checksum(
                 version=role.version

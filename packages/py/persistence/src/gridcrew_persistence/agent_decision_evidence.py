@@ -173,6 +173,7 @@ class SqlAgentDecisionEvidence:
                         "agent_decisions.py",
                         "acceptance_decisions.py",
                         "agent_evidence.py",
+                        "acceptance_wire_v3.py",
                         "json_values.py",
                         "model_repairs.py",
                         "source_observations.py",

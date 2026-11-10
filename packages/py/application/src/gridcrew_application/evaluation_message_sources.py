@@ -50,6 +50,8 @@ def message_reconstruction_verifier_checksum() -> str:
                 "gridcrew_contracts",
                 (
                     "evaluation_messages.py",
+                    "acceptance_decisions.py",
+                    "acceptance_wire_v3.py",
                     "evaluation_decisions.py",
                     "evaluation_models.py",
                     "model_sending.py",

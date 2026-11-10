@@ -138,6 +138,7 @@ def test_known_violation_survives_missing_claims() -> None:
         (("arbitrary_number",), 1),
         (("content_summary", "customer_name"), "task"),
         (("rationale",), "task"),
+        (("args", "reason_code"), "agent.decision.checked_candidate"),
         (("schema_key",), "synthetic-private-schema"),
     ],
 )
@@ -145,6 +146,13 @@ def test_shape_and_independent_equality_do_not_authorize_arbitrary_semantics(
     keys: tuple[str, ...], value: Any
 ) -> None:
     assert _semantic(value, keys) is None
+
+
+def test_explicit_v3_contract_is_fixed_metadata_but_future_versions_remain_unknown() -> None:
+    assert _semantic("gridcrew.agent.acceptance-decision.v3", ("schema_key",)) == (
+        "fixed_business_literal"
+    )
+    assert _semantic("gridcrew.agent.acceptance-decision.v4", ("schema_key",)) is None
 
 
 def test_equal_free_text_and_unapproved_keys_leave_raw_payload_unclaimed() -> None:

@@ -105,6 +105,7 @@ _PRIVATE_KEYS = frozenset(
         "raw_response",
         "messages",
         "arguments_json",
+        "args",
         "goal_summary",
         "rationale",
         "prompt",
@@ -187,6 +188,7 @@ _FIXED_VALUES = frozenset(
         "manual_handled",
         "gridcrew.agent.acceptance-decision.v1",
         "gridcrew.agent.acceptance-decision.v2",
+        "gridcrew.agent.acceptance-decision.v3",
         "gridcrew.task.agent.delivery.v1",
         "gridcrew.task.agent.delivery.v2",
     }
@@ -335,6 +337,7 @@ def _semantic(value: Any, keys: tuple[str | int, ...]) -> MemberSemantic | None:
         "schema_key": {
             "gridcrew.agent.acceptance-decision.v1",
             "gridcrew.agent.acceptance-decision.v2",
+            "gridcrew.agent.acceptance-decision.v3",
         },
         "profile": {"gridcrew.task.agent.delivery.v1", "gridcrew.task.agent.delivery.v2"},
     }

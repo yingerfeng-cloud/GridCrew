@@ -26,6 +26,8 @@ def model_input_estimator_checksum() -> str:
     digest = hashlib.sha256(MODEL_INPUT_ESTIMATOR_PROFILE.encode() + b"\0")
     for package, name in (
         ("gridcrew_contracts", "model_input_estimates.py"),
+        ("gridcrew_contracts", "acceptance_decisions.py"),
+        ("gridcrew_contracts", "acceptance_wire_v3.py"),
         ("gridcrew_model_gateway", "input_estimates.py"),
         ("gridcrew_model_gateway", "http_transport.py"),
         ("gridcrew_model_gateway", "native_output.py"),

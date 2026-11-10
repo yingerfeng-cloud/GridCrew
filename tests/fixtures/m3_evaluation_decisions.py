@@ -81,7 +81,11 @@ class EvaluationDecisionFixture(EvaluationModelFixture):
                 ),
             )
             # Real v2 codec/capture/decisions; Task-usage authority is an explicit test port.
-            outputs = (producer.d.checker.validator, producer.d.checker.semantic_validator)
+            outputs = (
+                producer.d.checker.validator,
+                producer.d.checker.semantic_validator,
+                producer.d.checker.native_argument_validator,
+            )
             composer = ModelMessageComposer(
                 tuple(CompiledModelOutput(v.contract, v.schema_bytes) for v in outputs),
                 agent_capabilities=tuple(producer.d.checker._contracts.values()),

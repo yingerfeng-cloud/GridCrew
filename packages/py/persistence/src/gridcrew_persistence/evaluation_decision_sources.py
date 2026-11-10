@@ -219,6 +219,7 @@ class SqlEvaluationDecisionSources:
                                 "source_observations.py",
                                 "acceptance_decisions.py",
                                 "agent_evidence.py",
+                                "acceptance_wire_v3.py",
                                 "model_repairs.py",
                                 "json_values.py",
                                 "evaluation_decisions.py",

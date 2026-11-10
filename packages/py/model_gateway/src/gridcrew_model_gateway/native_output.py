@@ -15,7 +15,11 @@ from collections.abc import Callable
 from functools import lru_cache
 from typing import Any, cast
 
-from gridcrew_contracts.acceptance_decisions import AcceptanceAgentDecisionV2
+from gridcrew_contracts.acceptance_decisions import (
+    AcceptanceAgentDecisionV2,
+    AcceptanceAgentDecisionV3,
+)
+from gridcrew_contracts.acceptance_wire_v3 import NOTE, argument_schema, wire_schema
 from gridcrew_contracts.agent_decisions import AgentDecisionIdentity
 from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.json_values import decode_json
@@ -246,8 +250,10 @@ def native_schema(node: dict[str, Any]) -> dict[str, Any]:
     return cast(dict[str, Any], walk(node))
 
 
-def kind_constrained_schema() -> dict[str, Any]:
-    schema = AcceptanceAgentDecisionV2.model_json_schema()
+def kind_constrained_schema(*, native_arguments: bool = False) -> dict[str, Any]:
+    schema = (
+        AcceptanceAgentDecisionV3 if native_arguments else AcceptanceAgentDecisionV2
+    ).model_json_schema()
     definitions = schema["$defs"]
     base = definitions["AssetVersionContract"]
     for name, kinds in (
@@ -349,13 +355,30 @@ def contract_checksum() -> str:
     return hashlib.sha256(original).hexdigest()
 
 
+def native_argument_contract_checksum() -> str:
+    return hashlib.sha256(
+        json.dumps(
+            wire_schema(),
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode()
+    ).hexdigest()
+
+
 def response_format(request: ModelCallRequest, system: dict[str, Any]) -> dict[str, Any]:
     reference = request.output_contract
-    if (reference.schema_key, reference.schema_version, reference.checksum) != (
-        "gridcrew.agent.acceptance-decision.v2",
-        2,
-        contract_checksum(),
-    ):
+    native_arguments = (reference.schema_key, reference.schema_version, reference.checksum) == (
+        "gridcrew.agent.acceptance-decision.v3",
+        3,
+        native_argument_contract_checksum(),
+    )
+    if not native_arguments and (
+        reference.schema_key,
+        reference.schema_version,
+        reference.checksum,
+    ) != ("gridcrew.agent.acceptance-decision.v2", 2, contract_checksum()):
         raise ValueError("native_output_contract_mismatch")
     c = request.context
     expected = AgentDecisionIdentity(
@@ -375,13 +398,21 @@ def response_format(request: ModelCallRequest, system: dict[str, Any]) -> dict[s
     )
     if AgentDecisionIdentity.model_validate(system.get("decision_identity")) != expected:
         raise ValueError("native_output_identity_mismatch")
-    schema = json.loads(schema_bytes())
+    schema = (
+        factor_native(native_schema(kind_constrained_schema(native_arguments=True)))
+        if native_arguments
+        else json.loads(schema_bytes())
+    )
     identity = schema["$defs"][schema["properties"]["identity"]["$ref"].removeprefix("#/$defs/")]
     for field in ("context_checksum", "release_checksum", "input_digest"):
         identity["properties"][field] = {"type": "string", "enum": [getattr(expected, field)]}
     return {
         "type": "json_schema",
-        "json_schema": {"name": "gc_decision", "strict": True, "schema": schema},
+        "json_schema": {
+            "name": "gc_decision_v3" if native_arguments else "gc_decision",
+            "strict": True,
+            "schema": schema,
+        },
     }
 
 
@@ -524,6 +555,7 @@ def encode_native_output(
     if system.pop(NATIVE_OUTPUT_MARKER) != NATIVE_OUTPUT_MODE:
         raise ValueError("native_output_mode_invalid")
     clean = cast(dict[str, Any], system)
+    native_arguments = request.output_contract.schema_key == "gridcrew.agent.acceptance-decision.v3"
     governance = clean.get("governance")
     profile = governance.get("profile") if isinstance(governance, dict) else None
     pin_semantics = profile in {
@@ -715,15 +747,31 @@ def encode_native_output(
         output[0]["content"] = raw(projected).decode()
         if ark_strict:
             native["json_schema"]["schema"] = ark_response_schema(native["json_schema"]["schema"])
-        if profile in {
-            "gridcrew.model.trusted-governance.v26",
-            "gridcrew.model.trusted-governance.v27",
-        } and target.target_key in {
-            "openai.global.terra61.v1",
-            "openai.global.terra61.none.v1",
-            "openai.global.luna6.v1",
-            "openai.global.sol61.v1",
-        }:
+        if native_arguments:
+            from gridcrew_model_gateway.native_arguments import compact_single_use_definitions
+
+            # Catalog/source/scope restrictions above use canonical names. Only
+            # now project the explicitly negotiated V3 physical representation.
+            native["json_schema"]["schema"] = compact_single_use_definitions(
+                factor_native(argument_schema(native["json_schema"]["schema"]))
+            )
+            projected["wire_args"] = NOTE
+            output[0]["content"] = raw(projected).decode()
+        if (
+            not native_arguments
+            and profile
+            in {
+                "gridcrew.model.trusted-governance.v26",
+                "gridcrew.model.trusted-governance.v27",
+            }
+            and target.target_key
+            in {
+                "openai.global.terra61.v1",
+                "openai.global.terra61.none.v1",
+                "openai.global.luna6.v1",
+                "openai.global.sol61.v1",
+            }
+        ):
             from gridcrew_model_gateway.native_arguments import constrain_argument_lexemes
 
             native["json_schema"]["schema"] = constrain_argument_lexemes(
@@ -739,6 +787,11 @@ def encode_native_output(
 
             output = compact_wire_metadata(output)
         return output, native
+    if native_arguments:
+        # Historical JSON-object providers retain the complete compiled schema
+        # in their message context. V3 still requires its exact physical codec
+        # and the same server validation; do not silently request V2 strings.
+        clean["wire_args"] = NOTE
     if compact_metadata:
         from gridcrew_model_gateway.native_context import capability_table, compact_context
 

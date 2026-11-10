@@ -22,7 +22,10 @@ from gridcrew_application import (
     ResourceNotFound,
     ResourceScope,
 )
-from gridcrew_application.acceptance_decisions import acceptance_decision_validator
+from gridcrew_application.acceptance_decisions import (
+    acceptance_contracts,
+    acceptance_decision_validator,
+)
 from gridcrew_application.agent_decisions import agent_decision_validator
 from gridcrew_application.artifacts import ArtifactService
 from gridcrew_application.execution import BUILTIN_TASK_WORKFLOW, ExecutionFactService
@@ -35,7 +38,11 @@ from gridcrew_application.policy import Action
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_application.task_input_revisions import TaskModelInputRevisions
 from gridcrew_contracts import PrepareTaskActivityResult, TaskWorkflowInput
-from gridcrew_contracts.assembly import AssetVersionContract, PayloadReference
+from gridcrew_contracts.assembly import (
+    AssetVersionContract,
+    OutputContractReference,
+    PayloadReference,
+)
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
 from gridcrew_contracts.execution import TaskRiskLevel
 from gridcrew_contracts.gateways import GatewayExecutionContext, ModelCallInputs
@@ -151,11 +158,15 @@ class SqlTaskAgentPreparer:
         native_resume: NativeTaskAgentResumeVerifier | None = None,
         native_restore: NativeTaskAgentRestoreVerifier | None = None,
         revisions: SqlTaskInputRevisionReader | None = None,
+        output_contract: OutputContractReference | None = None,
     ) -> None:
         self._sessions, self._authorization, self._execution = sessions, authorization, execution
         self._policies, self._artifacts = policies, artifacts
         self._native_resume, self._revisions = native_resume, revisions
         self._native_restore = native_restore
+        self._output_contract = output_contract or acceptance_decision_validator().contract
+        if self._output_contract not in acceptance_contracts():
+            raise ValueError("Task preparation output contract is not installed")
 
     async def _revision_sources(
         self,
@@ -817,11 +828,11 @@ class SqlTaskAgentPreparer:
             output_contract = (
                 previous.bootstrap.inputs.output_contract
                 if previous is not None
-                else acceptance_decision_validator().contract
+                else self._output_contract
             )
             if output_contract not in {
                 agent_decision_validator().contract,
-                acceptance_decision_validator().contract,
+                *acceptance_contracts(),
             }:
                 raise IdempotencyConflict("Original Task output contract is not installed")
             pin = AssetVersionContract(

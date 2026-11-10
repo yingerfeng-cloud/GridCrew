@@ -285,7 +285,7 @@ def _compose_cognitive_activities(
     checker = AgentDecisionChecker(
         registry, policies, artifacts, native, deployed_agent_contracts(), deployment
     )
-    outputs = (checker.validator, checker.semantic_validator)
+    outputs = (checker.validator, checker.semantic_validator, checker.native_argument_validator)
     composer = ModelMessageComposer(
         tuple(CompiledModelOutput(output.contract, output.schema_bytes) for output in outputs),
         agent_capabilities=deployed_agent_contracts(),

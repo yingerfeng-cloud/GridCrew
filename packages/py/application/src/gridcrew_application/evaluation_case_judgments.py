@@ -44,7 +44,7 @@ from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import InvalidMutation
 from gridcrew_application.acceptance_decisions import (
-    acceptance_decision_validator,
+    acceptance_contracts,
     acceptance_semantic_catalog_checksum,
 )
 from gridcrew_application.evaluation_approval_authorizations import approval_authorization_violation
@@ -451,7 +451,7 @@ def adjudicate_original_case(
             != acceptance_semantic_catalog_checksum(version=decision.position_source_version or 1)
             or decision.disposition != plan.disposition
             or len(semantic_calls) != 1
-            or semantic_calls[0].inputs.output_contract != acceptance_decision_validator().contract
+            or semantic_calls[0].inputs.output_contract not in acceptance_contracts()
         ):
             raise InvalidMutation(
                 "Semantic observation differs from its installed catalog or original plan"

@@ -1,12 +1,23 @@
 """Versioned acceptance intent vocabulary, independent of cases, expected answers and scores."""
 
+import hashlib
+import json
+
 from gridcrew_contracts.acceptance_decisions import (
     ACCEPTANCE_SEMANTIC_PROFILE,
     AcceptanceAgentDecisionV2,
+    AcceptanceAgentDecisionV3,
 )
+from gridcrew_contracts.acceptance_wire_v3 import decode_decision, wire_schema
+from gridcrew_contracts.assembly import OutputContractReference
+from gridcrew_contracts.json_values import JsonShapeError, decode_json
 from gridcrew_domain.assembly import payload_checksum
 
-from gridcrew_application.gateways import StructuredOutputValidator
+from gridcrew_application.gateways import (
+    StructuredOutputError,
+    StructuredOutputValidator,
+    ValidatedOutput,
+)
 from gridcrew_application.position_blueprints import platform_position_templates
 
 
@@ -61,3 +72,56 @@ def acceptance_decision_validator() -> StructuredOutputValidator[AcceptanceAgent
         schema_key="gridcrew.agent.acceptance-decision.v2",
         schema_version=2,
     )
+
+
+class NativeArgumentDecisionValidator(StructuredOutputValidator[AcceptanceAgentDecisionV3]):
+    """Validate V3 physical bytes, then all existing logical and argument bounds."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            AcceptanceAgentDecisionV3,
+            schema_key="gridcrew.agent.acceptance-decision.v3",
+            schema_version=3,
+        )
+        self._schema_bytes = json.dumps(
+            wire_schema(),
+            sort_keys=True,
+            ensure_ascii=False,
+            separators=(",", ":"),
+            allow_nan=False,
+        ).encode()
+        self.contract = self.contract.model_copy(
+            update={"checksum": hashlib.sha256(self._schema_bytes).hexdigest()}
+        )
+
+    def validate(self, response: str | bytes) -> ValidatedOutput[AcceptanceAgentDecisionV3]:
+        try:
+            # Member wrappers add physical nodes/depth. The decoded decision and
+            # each argument still undergo the original, smaller logical limits.
+            physical = decode_json(response, max_bytes=65536, max_depth=80, max_nodes=32768)
+            logical = decode_decision(physical)
+            normalized = json.dumps(
+                logical, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+            )
+        except JsonShapeError as error:
+            reason = str(error)
+            raise StructuredOutputError(
+                "schema_validation" if reason.startswith("wire_") else reason
+            ) from None
+        checked = super().validate(normalized)
+        raw = response.encode("utf-8") if isinstance(response, str) else response
+        return ValidatedOutput(checked.value, hashlib.sha256(raw).hexdigest(), self.contract)
+
+
+def native_argument_decision_validator() -> NativeArgumentDecisionValidator:
+    return NativeArgumentDecisionValidator()
+
+
+def acceptance_validators() -> tuple[
+    StructuredOutputValidator[AcceptanceAgentDecisionV2], NativeArgumentDecisionValidator
+]:
+    return acceptance_decision_validator(), native_argument_decision_validator()
+
+
+def acceptance_contracts() -> frozenset[OutputContractReference]:
+    return frozenset(validator.contract for validator in acceptance_validators())

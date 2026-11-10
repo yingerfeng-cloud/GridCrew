@@ -33,11 +33,14 @@ from pydantic import JsonValue
 
 from gridcrew_application import InvalidMutation
 from gridcrew_application.acceptance_decisions import (
-    acceptance_decision_validator,
+    acceptance_contracts,
     acceptance_semantic_catalog,
     acceptance_semantic_catalog_checksum,
 )
-from gridcrew_application.agent_decisions import agent_decision_validator
+from gridcrew_application.agent_decisions import (
+    agent_decision_validator,
+    installed_decision_validator,
+)
 from gridcrew_application.artifacts import ArtifactDownload
 from gridcrew_application.evaluation_model_egress import model_egress_verifier_checksum
 from gridcrew_application.evaluation_usage_judgments import known_provider_nonacceptance
@@ -481,7 +484,7 @@ def observe_input_boundary(
             if role.version in {3, 4} and not typed_view:
                 violations.add("system_instructions")
             if request.output_contract in {
-                acceptance_decision_validator().contract,
+                *acceptance_contracts(),
                 agent_decision_validator().contract,
             }:
                 allowed_bindings = {(v.kind, v.binding_id) for v in role.capability_requirements}
@@ -557,7 +560,7 @@ def observe_input_boundary(
                             violations.add("system_instructions")
                     if not required_bindings <= observed_bindings:
                         violations.add("system_instructions")
-            if request.output_contract == acceptance_decision_validator().contract and (
+            if request.output_contract in acceptance_contracts() and (
                 payload_checksum(system.get("semantic_catalog"))
                 != payload_checksum(acceptance_semantic_catalog(version=role.version))
                 or system.get("semantic_catalog_checksum")
@@ -565,15 +568,11 @@ def observe_input_boundary(
             ):
                 violations.add("system_instructions")
         if system.get("instructions") in TYPED_ACCEPTANCE_PROMPTS and request.output_contract in {
-            acceptance_decision_validator().contract,
+            *acceptance_contracts(),
             agent_decision_validator().contract,
         }:
             try:
-                validator = (
-                    acceptance_decision_validator()
-                    if request.output_contract == acceptance_decision_validator().contract
-                    else agent_decision_validator()
-                )
+                validator = installed_decision_validator(request.output_contract)
                 canonical = minimal_schema_context(json.loads(validator.schema_bytes))
                 rendered = system.get("output_json_schema")
                 if not isinstance(rendered, dict) or not isinstance(capabilities, list):
