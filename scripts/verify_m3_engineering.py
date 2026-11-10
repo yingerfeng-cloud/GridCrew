@@ -139,7 +139,7 @@ def quality(stack: SourceStack, environment: dict[str, str]) -> dict[str, Any]:
 
 def installed_gate(directory: Path) -> dict[str, Any]:
     metadata = installed_metadata(directory)
-    environment = controlled_environment(pinned_environment(ROOT))
+    environment = pinned_environment(ROOT)
     before = docker_resource_inventory()
     stack = SourceStack()
     write_private_json(directory / "resources-before.json", before)
@@ -204,7 +204,7 @@ def installed_gate(directory: Path) -> dict[str, Any]:
 
 
 def verify(source: Path = ROOT) -> Path:
-    environment = controlled_environment(pinned_environment(source))
+    environment = pinned_environment(source)
     require_inventory(source)
     head = committed_head(source)
     files = source_inventory(source)
@@ -272,6 +272,12 @@ def main() -> int:
     parser.add_argument("--installed-stage", type=Path, help=argparse.SUPPRESS)
     args = parser.parse_args()
     safe = controlled_environment(os.environ)
+    for key in ("COREPACK_HOME", "UV_CACHE_DIR"):
+        if key in os.environ:
+            path = Path(os.environ[key])
+            if not path.is_absolute() or not path.is_dir():
+                parser.error(f"{key} must reference an existing absolute tool cache")
+            safe[key] = str(path)
     os.environ.clear()
     os.environ.update(safe)
     try:
