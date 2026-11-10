@@ -20,7 +20,7 @@ import tempfile
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 from urllib.parse import urlparse
 from uuid import uuid4
 
@@ -113,6 +113,13 @@ def _docker(arguments: list[str]) -> str:
 def _containers(project: str) -> dict[str, dict[str, Any]]:
     if not PROJECT_PATTERN.fullmatch(project):
         raise BackupError("project is outside the owned M2 disaster-recovery scope")
+    return containers_for_verified_project(project)
+
+
+def containers_for_verified_project(project: str) -> dict[str, dict[str, Any]]:
+    """Inspect only after the caller has verified its milestone resource proof."""
+    if re.fullmatch(r"[a-z0-9][a-z0-9-]{0,100}", project) is None:
+        raise BackupError("exact verified project name is required")
     ids = _docker(["ps", "-aq", "--filter", f"label=com.docker.compose.project={project}"]).split()
     if not ids:
         raise BackupError("owned project has no containers")
@@ -152,6 +159,16 @@ def _port(container: dict[str, Any], port: str) -> int:
 
 def _guard(environment: Environment, *, temporal_running: bool = False) -> dict[str, Any]:
     containers = _containers(environment.project)
+    return persistent_service_guard(environment, containers, temporal_running=temporal_running)
+
+
+def persistent_service_guard(
+    environment: Environment,
+    containers: dict[str, dict[str, Any]],
+    *,
+    temporal_running: bool = False,
+) -> dict[str, Any]:
+    """Unchanged endpoint, stopped-writer, health and isolation rules for a verified inventory."""
     for item in containers.values():
         if set(item["networks"]) != {f"{environment.project}-net"}:
             raise BackupError("service is not confined to its owned isolated network")
@@ -489,20 +506,31 @@ def _private_json(path: Path, value: dict[str, Any]) -> None:
     path.chmod(0o600)
 
 
+class BackupServiceGuard(Protocol):
+    def __call__(
+        self, environment: Environment, *, temporal_running: bool = False
+    ) -> dict[str, Any]: ...
+
+
 async def create_backup(
-    *, output: Path, source: Environment, stop_owned_temporal: bool
+    *,
+    output: Path,
+    source: Environment,
+    stop_owned_temporal: bool,
+    guard: BackupServiceGuard | None = None,
 ) -> dict[str, Any]:
+    service_guard = guard or _guard
     if not stop_owned_temporal:
         raise BackupError("backup requires explicit stop-owned-temporal authorization")
     if await asyncio.to_thread(output.exists):
         raise BackupError("backup output exists; refusing to overwrite")
-    before = await asyncio.to_thread(_guard, source, temporal_running=True)
+    before = await asyncio.to_thread(service_guard, source, temporal_running=True)
     output.parent.mkdir(parents=True, exist_ok=True)
     incomplete = Path(tempfile.mkdtemp(prefix=f".{output.name}-incomplete-", dir=output.parent))
     native = await _native_cut(source, before["temporal"], incomplete)
     # Exact inspected, owned container only. Keep it stopped until explicit handoff.
     await asyncio.to_thread(_docker, ["stop", "--time", "60", before["temporal"]["id"]])
-    sealed = await asyncio.to_thread(_guard, source)
+    sealed = await asyncio.to_thread(service_guard, source)
     await _no_clients(source)
     started = datetime.now(UTC)
     snapshots = {name: await database_snapshot(value) for name, value in source.databases.items()}
@@ -535,7 +563,7 @@ async def create_backup(
         path.chmod(0o600)
     common._validate_artifact_objects(references, objects)
     await _no_clients(source)
-    after = await asyncio.to_thread(_guard, source)
+    after = await asyncio.to_thread(service_guard, source)
     if after != sealed:
         raise BackupError("service identity/state changed during the cut")
     for name, value in source.databases.items():
@@ -609,8 +637,15 @@ def load_manifest(backup: Path) -> dict[str, Any]:
 
 
 async def restore_backup(
-    *, backup: Path, source: Environment, target: Environment, confirmation: str, receipt: Path
+    *,
+    backup: Path,
+    source: Environment,
+    target: Environment,
+    confirmation: str,
+    receipt: Path,
+    guard: BackupServiceGuard | None = None,
 ) -> dict[str, Any]:
+    service_guard = guard or _guard
     if confirmation != CONFIRMATION:
         raise BackupError("restore requires explicit empty-isolated-target confirmation")
     if await asyncio.to_thread(receipt.exists):
@@ -620,8 +655,8 @@ async def restore_backup(
         raise BackupError("source identity or distinct target identity is invalid")
     if target.namespace != source.namespace or source.namespace != manifest["native"]["namespace"]:
         raise BackupError("restoration must preserve the original namespace")
-    sealed_source = await asyncio.to_thread(_guard, source)
-    target_services = await asyncio.to_thread(_guard, target)
+    sealed_source = await asyncio.to_thread(service_guard, source)
+    target_services = await asyncio.to_thread(service_guard, target)
     for name in SUPPORT | {"temporal", "keycloak"}:
         if name not in manifest["service_images"] or name not in target_services:
             raise BackupError("version-compatible persistent services are not configured")
@@ -689,15 +724,15 @@ async def restore_backup(
         raise BackupError("restored Artifact/Evidence linkage differs from the cut")
     await asyncio.to_thread(common._verify_restored_s3, target_client, target.bucket, objects)
     await asyncio.to_thread(common._verify_restored_s3, source_client, source.bucket, objects)
-    if await asyncio.to_thread(_guard, source) != sealed_source:
+    if await asyncio.to_thread(service_guard, source) != sealed_source:
         raise BackupError("source service identity/state changed during restore")
-    if await asyncio.to_thread(_guard, target) != target_services:
+    if await asyncio.to_thread(service_guard, target) != target_services:
         raise BackupError("target service identity/state changed during restore")
     membership_seconds = await wait_for_retired_membership(target.databases["temporal"])
     await _no_clients(target)
     if (
-        await asyncio.to_thread(_guard, source) != sealed_source
-        or await asyncio.to_thread(_guard, target) != target_services
+        await asyncio.to_thread(service_guard, source) != sealed_source
+        or await asyncio.to_thread(service_guard, target) != target_services
     ):
         raise BackupError("a Server/service changed during the native deployment barrier")
     result = {
