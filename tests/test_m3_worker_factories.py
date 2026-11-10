@@ -255,12 +255,15 @@ def test_prepared_dispatch_limits_reject_before_loading_runtime(
     load.assert_not_called()
 
 
-@pytest.mark.parametrize("changed", ["task.py", "task_agent.py", "model_execution.py"])
+@pytest.mark.parametrize(
+    "changed", ["task.py", "task_agent.py", "task_agent_reads.py", "model_execution.py"]
+)
 def test_changed_workflow_source_changes_the_deployment_pin(tmp_path: Path, changed: str) -> None:
     source = files("gridcrew_temporal_workflows")
     for name in (
         "task.py",
         "task_agent.py",
+        "task_agent_reads.py",
         "task_agent_execution.py",
         "model_execution.py",
         "approval.py",

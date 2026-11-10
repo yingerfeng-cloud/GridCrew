@@ -32,7 +32,11 @@ from gridcrew_contracts.assembly import AssetScopeContract, AssetVersionContract
 from gridcrew_domain import ActorType
 from gridcrew_persistence import models as m
 from gridcrew_persistence import selected_permissions
-from gridcrew_persistence.authorization import SqlAuthorizationReader, _organization_descendants
+from gridcrew_persistence.authorization import (
+    SqlAuthorizationReader,
+    _authorization_statement,
+    _organization_descendants,
+)
 from gridcrew_persistence.selected_permissions import (
     require_current_actions,
     require_selected_permission_sets,
@@ -71,9 +75,13 @@ class SqlPort:
             hook()
         return result
 
-    async def execute(self, statement: Any) -> Any:
+    async def execute(self, statement: Any, parameters: Any = None) -> Any:
         self.queries.append(statement)
-        return self.session.execute(statement)
+        result = self.session.execute(statement, parameters)
+        hook, self.after_read = self.after_read, None
+        if hook is not None:
+            hook()
+        return result
 
 
 @pytest.fixture
@@ -262,6 +270,7 @@ async def run(case: SimpleNamespace) -> Any:
 def snapshots(case: SimpleNamespace) -> int:
     return sum(
         getattr(q, "column_descriptions", [{}])[0].get("entity") is m.TenantMembership
+        or any(q is _authorization_statement(actor_type) for actor_type in ActorType)
         for q in case.iam_queries
     )
 
@@ -286,7 +295,7 @@ async def test_actual_sql_batch_replaces_n_times_iam_with_two_fresh_snapshots(
     case.iam_queries.clear()
     case.port.queries.clear()
     await run(case)
-    assert snapshots(case) == 2 and len(case.iam_queries) == 6
+    assert snapshots(case) == 2 and len(case.iam_queries) == 2
     assert len(case.port.queries) == 2
     for statement, ref in zip(case.port.queries, (case.first, case.second), strict=True):
         assert statement.compile().params == {
@@ -774,12 +783,12 @@ async def test_full_snapshot_matches_retained_old_reader_and_each_load_remains_f
     snapshot, old_count, new_count = await equal_snapshots(case, actor_type)
     assert snapshot is not None and snapshot.grants
     assert old_count == (5 if actor_type in {ActorType.SERVICE, ActorType.DIGITAL_EMPLOYEE} else 4)
-    assert new_count == 3
+    assert new_count == 1
     with Session(case.engine) as session:
         session.execute(delete(m.RolePolicyBinding))
         session.commit()
     empty, _, count = await equal_snapshots(case, actor_type)
-    assert empty is not None and empty.grants == () and count == 3
+    assert empty is not None and empty.grants == () and count == 1
     assert empty.context.membership_id == snapshot.context.membership_id
     assert empty.context.policy_versions == ()
 
@@ -932,7 +941,7 @@ async def test_scope_union_preserves_nested_organizations_multi_role_order_and_t
         session.commit()
     snapshot, old_count, new_count = await equal_snapshots(case, ActorType.SERVICE)
     assert snapshot is not None and len(snapshot.grants) == 3
-    assert old_count == 5 and new_count == 3
+    assert old_count == 5 and new_count == 1
     assert snapshot.context.organization_scope == frozenset({root, child})
     assert snapshot.context.workspace_scope == frozenset({workspace})
     assert len({g.reference for g in snapshot.grants}) == 1
