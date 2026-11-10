@@ -533,6 +533,7 @@ def encode_native_output(
         "gridcrew.model.trusted-governance.v24",
         "gridcrew.model.trusted-governance.v25",
         "gridcrew.model.trusted-governance.v26",
+        "gridcrew.model.trusted-governance.v27",
     }
     # V21+ retain V20's projections and the exact server-owned metadata pin.
     schema_profile = "gridcrew.model.trusted-governance.v20" if pin_semantics else profile
@@ -714,7 +715,10 @@ def encode_native_output(
         output[0]["content"] = raw(projected).decode()
         if ark_strict:
             native["json_schema"]["schema"] = ark_response_schema(native["json_schema"]["schema"])
-        if profile == "gridcrew.model.trusted-governance.v26" and target.target_key in {
+        if profile in {
+            "gridcrew.model.trusted-governance.v26",
+            "gridcrew.model.trusted-governance.v27",
+        } and target.target_key in {
             "openai.global.terra61.v1",
             "openai.global.terra61.none.v1",
             "openai.global.luna6.v1",
@@ -723,11 +727,13 @@ def encode_native_output(
             from gridcrew_model_gateway.native_arguments import constrain_argument_lexemes
 
             native["json_schema"]["schema"] = constrain_argument_lexemes(
-                native["json_schema"]["schema"]
+                native["json_schema"]["schema"],
+                portable=profile == "gridcrew.model.trusted-governance.v27",
             )
         if profile in {
             "gridcrew.model.trusted-governance.v25",
             "gridcrew.model.trusted-governance.v26",
+            "gridcrew.model.trusted-governance.v27",
         }:
             from gridcrew_model_gateway.native_wire_metadata import compact_wire_metadata
 
@@ -742,6 +748,7 @@ def encode_native_output(
     if profile in {
         "gridcrew.model.trusted-governance.v25",
         "gridcrew.model.trusted-governance.v26",
+        "gridcrew.model.trusted-governance.v27",
     }:
         from gridcrew_model_gateway.native_wire_metadata import compact_wire_metadata
 

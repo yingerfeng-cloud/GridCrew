@@ -18,6 +18,15 @@ JSON_ARGUMENT_LEXEMES = (
     r"|true|false|null|[{}\[\],: \t\r\n0-9+.eE-])*\}[ \t\r\n]*$"
 )
 
+# The V26 supplier stopped before entering this string, despite a 4096-token
+# allowance. Keep that exact historical pattern and try the equivalent JSON
+# Schema spelling: Unicode escapes for control ranges and literal brace sets.
+# This is a dialect-compatibility candidate, not proof the supplier accepts it.
+PORTABLE_JSON_ARGUMENT_LEXEMES = (
+    r'^[ \t\r\n]*[{](?:"(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"'
+    r"|true|false|null|[{}\[\],: \t\r\n0-9+.eE-])*[}][ \t\r\n]*$"
+)
+
 
 def compact_single_use_definitions(schema: dict[str, Any]) -> dict[str, Any]:
     """Inline single-use acyclic schemas without changing any used constraint.
@@ -118,7 +127,7 @@ def compact_single_use_definitions(schema: dict[str, Any]) -> dict[str, Any]:
     return value
 
 
-def constrain_argument_lexemes(schema: dict[str, Any]) -> dict[str, Any]:
+def constrain_argument_lexemes(schema: dict[str, Any], *, portable: bool = False) -> dict[str, Any]:
     """Constrain generation only; keep the canonical output contract unchanged."""
     from gridcrew_model_gateway.native_catalog import _definition
 
@@ -128,6 +137,6 @@ def constrain_argument_lexemes(schema: dict[str, Any]) -> dict[str, Any]:
     field = copy.deepcopy(_definition(value, original) if "$ref" in original else original)
     if field.get("type") != "string" or "pattern" in field:
         raise ValueError("argument_schema_string_contract_changed")
-    field["pattern"] = JSON_ARGUMENT_LEXEMES
+    field["pattern"] = PORTABLE_JSON_ARGUMENT_LEXEMES if portable else JSON_ARGUMENT_LEXEMES
     step["properties"]["arguments_json"] = field
     return compact_single_use_definitions(value)
