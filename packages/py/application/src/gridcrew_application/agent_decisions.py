@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from copy import copy
 from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Literal
@@ -305,15 +306,24 @@ class AgentDecisionChecker:
         raise AgentDecisionError("agent.context_mismatch")
 
     def with_native(self, native: NativeModelExecutionVerifier) -> AgentDecisionChecker:
-        """New per-Activity checker; never mutate a shared runtime's execution verifier."""
-        return AgentDecisionChecker(
-            self._registry,
-            self._policies,
-            self._artifacts,
-            native,
-            tuple(self._contracts.values()),
-            self._deployment,
-        )
+        """Isolate native proof while retaining this runtime's compiled contracts.
+
+        Validators and the packaged catalog contain no authorization or source-read
+        results. Every check still reads current sources and invokes the new verifier.
+        """
+        capabilities = tuple(self._contracts.values())
+        entries = {(item.binding.kind, item.binding.binding_id): item for item in capabilities}
+        if len(entries) != len(capabilities):
+            raise ValueError("ambiguous typed agent capability catalog")
+        if any(
+            self._deployment.lookup(item.binding.kind, item.binding.binding_id) != item.binding
+            for item in capabilities
+        ):
+            raise ValueError("agent capability differs from the server deployment catalog")
+        result = copy(self)
+        result._contracts = MappingProxyType(entries)
+        result._native = native
+        return result
 
     @property
     def capabilities_checksum(self) -> str:

@@ -1,11 +1,13 @@
 """Decision proposals with explicit authority/source doubles, never actual Agent execution."""
 
+import asyncio
 import copy
 import hashlib
 import json
 from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
@@ -28,6 +30,38 @@ from gridcrew_domain.assembly import payload_checksum
 from gridcrew_domain.registry import canonical_object
 
 from tests.fixtures.m3_agent_decisions import DecisionFixture
+
+
+@pytest.mark.parametrize("semantic_v2", [False, True])
+async def test_native_bindings_remain_isolated_and_never_reuse_a_checked_source(
+    semantic_v2: bool,
+) -> None:
+    f = DecisionFixture(semantic_v2=semantic_v2)
+    allowed = SimpleNamespace(verify=AsyncMock())
+    denied = SimpleNamespace(
+        verify=AsyncMock(side_effect=ModelExecutionProofRejected("other-native-cancelled"))
+    )
+    first, second = f.checker.with_native(allowed), f.checker.with_native(denied)
+
+    async def check(checker: AgentDecisionChecker) -> object:
+        return await checker.check(
+            subject=f.subject,
+            binding=f.binding,
+            request=f.m.request,
+            release=f.m.release,
+            response=json.dumps(f.decision, ensure_ascii=False).encode(),
+        )
+
+    results = await asyncio.gather(check(first), check(second), return_exceptions=True)
+    assert not isinstance(results[0], BaseException)
+    assert isinstance(results[1], ModelExecutionProofRejected)
+    assert allowed.verify.await_count == 2 and denied.verify.await_count == 1
+    assert f.native_calls == 0
+    # The same bytes and compiled schemas must not hide a newly blocked source.
+    f.scan_status = "blocked"
+    with pytest.raises(AgentDecisionError, match=r"agent\.source_version_unavailable"):
+        await check(first)
+    assert allowed.verify.await_count == 3
 
 
 @pytest.mark.parametrize("scan_status", ["clean", "not_scanned"])
