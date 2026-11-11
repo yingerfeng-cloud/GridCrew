@@ -37,10 +37,21 @@ test("completes the real M1 browser artifact and authorization workflow", async 
   );
 
   await login(page, "local-admin", adminCredential ?? "");
-  await expect(page.getByRole("heading", { name: "Local Admin" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "当前登录与租户" }).getByText("Local Admin", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "工作区导航" })
+    .getByRole("link", { name: "组织与运行" })
+    .click();
   await expect(page.getByText("Local Test Operations")).toBeVisible();
   await expect(page.getByText("Local Test Artifact Workspace")).toBeVisible();
   await expect(page.getByText("服务端授权快照")).toBeVisible();
+
+  await page
+    .getByRole("navigation", { name: "工作区导航" })
+    .getByRole("link", { name: "成果与证据" })
+    .click();
 
   const unique = Date.now();
   await page.getByRole("combobox", { name: "成果所属空间" }).click();
@@ -98,7 +109,11 @@ test("completes the real M1 browser artifact and authorization workflow", async 
   expect(denied.payload.error.code).toBe("GC-AUTHZ-DENIED");
 
   await memberPage.reload();
-  await expect(memberPage.getByRole("heading", { name: "Local Member" })).toBeVisible();
+  await expect(
+    memberPage
+      .getByRole("region", { name: "当前登录与租户" })
+      .getByText("Local Member", { exact: true }),
+  ).toBeVisible();
   await logout(memberPage);
   await memberPage.goto("/account");
   await expect(memberPage.getByRole("button", { name: "使用组织身份登录" })).toBeVisible();

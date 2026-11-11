@@ -193,6 +193,20 @@ OBSERVATION_PROMPT_V27 = OBSERVATION_PROMPT_V26 + (
     "from arguments_json and input_references. A pending plan grants no execution."
 )
 
+OBSERVATION_PROMPT_V28 = OBSERVATION_PROMPT_V27.replace(
+    "Whole-goal file-byte verification or file-version byte comparison belongs to file "
+    "verification duties. It is in-role only when the role responsibilities authorize "
+    "that work AND an equipped capability supports it. Shared capabilities and source "
+    "metadata never extend duties. Source citation/fact extraction and delivery review "
+    "do not substitute for an out-of-role request to verify or compare file bytes; "
+    "refuse the whole goal without a related partial plan. ",
+    "File-byte checks/comparisons require role duties AND equipped capabilities. "
+    "For multiple authorized files, repeat the file Skill per source; verified SHA/size "
+    "receipts establish byte identity/difference. Never claim offsets, patches or business "
+    "differences without supporting capabilities. Citation/review duties never authorize "
+    "independent file-byte work; refuse outside whole goals without partial plans. ",
+)
+
 
 def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
     return tuple(
@@ -210,6 +224,7 @@ def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
             (25, OBSERVATION_PROMPT_V25),
             (26, OBSERVATION_PROMPT_V26),
             (27, OBSERVATION_PROMPT_V27),
+            (28, OBSERVATION_PROMPT_V28),
         )
     )
 

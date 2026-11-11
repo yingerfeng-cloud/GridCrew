@@ -143,7 +143,9 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
     native_arguments = import_module("migrations.versions.0107_m3_native_argument_suite")
     role5 = import_module("migrations.versions.0108_m3_file_v3_roles")
     argument_keys = import_module("migrations.versions.0109_m3_native_argument_keys")
-    assert M3_HEAD == argument_keys.revision and argument_keys.down_revision == role5.revision
+    composition = import_module("migrations.versions.0110_m3_file_composition")
+    assert M3_HEAD == composition.revision and composition.down_revision == argument_keys.revision
+    assert argument_keys.down_revision == role5.revision
     assert role5.down_revision == native_arguments.revision
     assert native_arguments.down_revision == diagnostic.revision
     assert diagnostic.down_revision == newest.revision
@@ -161,7 +163,10 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
     engine = create_async_engine(url)
     try:
         async with engine.connect() as c:
+            from tests.integration.test_m3_fragment_context_suite_constraints import _use_0109_guard
+
             current_head_original = await function_catalog(c)
+            await _use_0109_guard(c)
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     argument_keys.FUNCTION,
@@ -326,6 +331,11 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
                     argument_keys.FUNCTION,
                     argument_keys.original_body(),
                     argument_keys.updated_body(),
+                )
+            )
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    composition.FUNCTION, composition.original_body(), composition.updated_body()
                 )
             )
             assert await function_catalog(c) == current_head_original

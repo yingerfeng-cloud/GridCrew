@@ -42,12 +42,24 @@ EARLIEST_USAGE_CODE = "d02c0020fcd332394c2ddde873889b7368faf0eb7989698c6a5e2d7c5
 LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
 
 
+async def _use_0109_guard(
+    connection: AsyncConnection, name: str = "gridcrew_suite_version_guard"
+) -> None:
+    """Peel the exact composed-file successor in this owned rollback transaction."""
+    latest = import_module("migrations.versions.0110_m3_file_composition")
+    assert M3_HEAD == latest.revision
+    if name == latest.FUNCTION:
+        await connection.exec_driver_sql(
+            HELPER.replacement_sql(name, latest.updated_body(), latest.original_body())
+        )
+
+
 async def _use_0107_guard(
     connection: AsyncConnection, name: str = "gridcrew_suite_version_guard"
 ) -> None:
     """Peel exact catalog-key and Role5 successors in this owned rollback transaction."""
+    await _use_0109_guard(connection, name)
     latest = import_module("migrations.versions.0109_m3_native_argument_keys")
-    assert M3_HEAD == latest.revision
     if name == latest.FUNCTION:
         await connection.exec_driver_sql(
             HELPER.replacement_sql(name, latest.updated_body(), latest.original_body())
@@ -113,7 +125,7 @@ async def _use_0089_guard(
     newest = import_module("migrations.versions.0105_m3_bound_input_suite")
     diagnostic = import_module("migrations.versions.0106_m3_calibration_test_costs")
     native_arguments = import_module("migrations.versions.0107_m3_native_argument_suite")
-    assert M3_HEAD == "0109_m3_native_argument_keys"
+    assert M3_HEAD == "0110_m3_file_composition"
     assert native_arguments.down_revision == diagnostic.revision
     assert diagnostic.down_revision == newest.revision
     assert newest.down_revision == model_head.revision

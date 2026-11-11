@@ -23,6 +23,10 @@ async function login(page: Page, username: string, credential: string) {
     await page.getByRole("button", { name: "Sign In" }).click();
   }
   await expect(page).toHaveURL(/127\.0\.0\.1:5173\/account/);
+  await page
+    .getByRole("navigation", { name: "工作区导航" })
+    .getByRole("link", { name: "任务与审批" })
+    .click();
 }
 
 test("real two-user input revision and re-approval survive refresh and re-login", async ({
@@ -40,7 +44,11 @@ test("real two-user input revision and re-approval survive refresh and re-login"
   );
 
   await login(page, "local-admin", adminCredential ?? "");
-  await expect(page.getByRole("heading", { name: "M2 S3 approver" })).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "当前登录与租户" })
+      .getByText("M2 S3 approver", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText(`任务 ${taskId} · 第 1 轮`)).toBeVisible();
   if (supplement) {
     await page.getByRole("combobox", { name: "审批决定" }).click();
@@ -60,7 +68,11 @@ test("real two-user input revision and re-approval survive refresh and re-login"
     try {
       const ownerPage = await ownerContext.newPage();
       await login(ownerPage, "local-member", memberCredential ?? "");
-      await expect(ownerPage.getByRole("heading", { name: "M2 owner" })).toBeVisible();
+      await expect(
+        ownerPage
+          .getByRole("region", { name: "当前登录与租户" })
+          .getByText("M2 owner", { exact: true }),
+      ).toBeVisible();
       await expect(ownerPage.getByText("我的待审批 · 0")).toBeVisible();
       await ownerPage.getByRole("combobox", { name: "选择任务" }).click();
       await ownerPage
@@ -100,7 +112,11 @@ test("real two-user input revision and re-approval survive refresh and re-login"
     try {
       const ownerPage = await ownerContext.newPage();
       await login(ownerPage, "local-member", memberCredential ?? "");
-      await expect(ownerPage.getByRole("heading", { name: "M2 owner" })).toBeVisible();
+      await expect(
+        ownerPage
+          .getByRole("region", { name: "当前登录与租户" })
+          .getByText("M2 owner", { exact: true }),
+      ).toBeVisible();
       await expect(ownerPage.getByText("我的待审批 · 0")).toBeVisible();
       await expect(ownerPage.getByRole("combobox", { name: "选择任务" })).toBeVisible();
     } finally {
@@ -110,7 +126,11 @@ test("real two-user input revision and re-approval survive refresh and re-login"
   await expect(page.getByText("approved", { exact: true })).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole("heading", { name: "M2 S3 approver" })).toBeVisible();
+  await expect(
+    page
+      .getByRole("region", { name: "当前登录与租户" })
+      .getByText("M2 S3 approver", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByText("审批历史")).toBeVisible();
   await expect(page.getByText(`任务 ${taskId} · 第 ${supplement ? 2 : 1} 轮`)).toBeVisible();
   await expect(page.getByText("approved", { exact: true })).toBeVisible();

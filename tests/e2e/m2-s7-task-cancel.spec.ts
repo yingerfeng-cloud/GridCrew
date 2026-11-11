@@ -29,7 +29,13 @@ test("real owner requests cancellation and re-login reads the original cancelled
       await page.getByRole("button", { name: "Sign In" }).click();
     }
     await expect(page).toHaveURL(/127\.0\.0\.1:5173\/account/);
-    await expect(page.getByRole("heading", { name: "M2 owner" })).toBeVisible();
+    await page
+      .getByRole("navigation", { name: "工作区导航" })
+      .getByRole("link", { name: "任务与审批" })
+      .click();
+    await expect(
+      page.getByRole("region", { name: "当前登录与租户" }).getByText("M2 owner", { exact: true }),
+    ).toBeVisible();
   }
   async function select() {
     const section = page.getByRole("region", { name: "正式任务执行" });

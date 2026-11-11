@@ -31,26 +31,35 @@ test("real browser creates a fixed-release file task and reloads pending truth",
   await page.getByLabel("Password", { exact: true }).fill(credential ?? "");
   await page.getByRole("button", { name: "Sign In" }).click();
   await expect(page).toHaveURL(/127\.0\.0\.1:5173\/account/);
+  await page
+    .getByRole("navigation", { name: "工作区导航" })
+    .getByRole("link", { name: "任务与审批" })
+    .click();
   const section = page.getByRole("region", { name: "正式任务执行" });
   await expect(section.getByRole("heading", { name: "正式任务执行" })).toBeVisible();
+  const create = section.locator(".ant-card").filter({
+    has: page.locator(".ant-card-head-title").filter({ hasText: /^发起文件核验任务$/ }),
+  });
 
-  await section.getByRole("textbox", { name: "任务标识" }).fill(businessKey ?? "");
-  await section.getByRole("combobox", { name: "任务空间" }).click();
+  await create.getByRole("textbox", { name: "任务标识", exact: true }).fill(businessKey ?? "");
+  await create.getByRole("combobox", { name: "任务空间", exact: true }).click();
   await page.getByText("Operations", { exact: true }).last().click();
-  await section.getByRole("combobox", { name: "员工运行快照" }).click();
+  await create.getByRole("combobox", { name: "员工运行快照", exact: true }).click();
   await page.getByText(`${employeeId} · v1`, { exact: true }).last().click();
-  await section.getByRole("combobox", { name: "任务输入成果" }).click();
+  await create.getByRole("combobox", { name: "任务输入成果", exact: true }).click();
   await page
     .getByText(new RegExp(`Input file · input-${artifactId}`))
     .last()
     .click();
-  await section.getByRole("combobox", { name: "任务输入版本" }).click();
+  await create.getByRole("combobox", { name: "任务输入版本", exact: true }).click();
   await page
     .getByText(`版本 1 · ${checksum?.slice(0, 12)}`, { exact: true })
     .last()
     .click();
-  await section.getByRole("textbox", { name: "任务目标" }).fill("核验隔离环境中的真实文件字节");
-  await section.getByRole("textbox", { name: "发起原因" }).fill("M2 S7 浏览器真实验收");
+  await create
+    .getByRole("textbox", { name: "任务目标", exact: true })
+    .fill("核验隔离环境中的真实文件字节");
+  await create.getByRole("textbox", { name: "发起原因", exact: true }).fill("M2 S7 浏览器真实验收");
 
   const requestPromise = page.waitForRequest(
     (request) => new URL(request.url()).pathname === "/api/v1/tasks" && request.method() === "POST",
@@ -60,7 +69,7 @@ test("real browser creates a fixed-release file task and reloads pending truth",
       new URL(response.url()).pathname === "/api/v1/tasks" &&
       response.request().method() === "POST",
   );
-  await section.getByRole("button", { name: "提交任务请求" }).click();
+  await create.getByRole("button", { name: "提交任务请求", exact: true }).click();
   const request = await requestPromise;
   const body = request.postDataJSON();
   expect(body).toMatchObject({

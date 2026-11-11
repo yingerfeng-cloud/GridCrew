@@ -250,7 +250,18 @@ def receive(directory: Path) -> None:
     stopped = threading.Event()
     for signum in (signal.SIGINT, signal.SIGTERM):
         signal.signal(signum, lambda *args: stopped.set())
+
+    def stop_when_owner_pipe_closes() -> None:
+        # Keep the original private pipe open for the receiver's lifetime. Kernel
+        # EOF also covers a publisher killed before its context's finally block.
+        # No PID polling or business execution is delegated to this child.
+        try:
+            sys.stdin.buffer.read(1)
+        finally:
+            stopped.set()
+
     server.start()
+    threading.Thread(target=stop_when_owner_pipe_closes, name="m3-otlp-owner", daemon=True).start()
     print(
         json.dumps(
             {"pid": os.getpid(), "parent_pid": os.getppid(), "instance": instance, "port": port}
@@ -355,8 +366,7 @@ def local_otlp(
                 ).encode()
                 + b"\n"
             )
-            child.stdin.close()
-            child.stdin = None
+            child.stdin.flush()
             with selectors.DefaultSelector() as ready:
                 ready.register(child.stdout, selectors.EVENT_READ)
                 if not ready.select(timeout=5):
@@ -389,6 +399,9 @@ def local_otlp(
                 yield session
         finally:
             if child is not None:
+                if child.stdin is not None:
+                    child.stdin.close()
+                    child.stdin = None
                 if child.poll() is None:
                     child.terminate()
                     try:

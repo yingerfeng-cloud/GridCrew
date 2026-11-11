@@ -23,6 +23,10 @@ test("real browser reads the closed Run, downloads bytes and matches Evidence", 
   await page.getByLabel("Password", { exact: true }).fill(credential ?? "");
   await page.getByRole("button", { name: "Sign In" }).click();
   await expect(page).toHaveURL(/127\.0\.0\.1:5173\/account/);
+  await page
+    .getByRole("navigation", { name: "工作区导航" })
+    .getByRole("link", { name: "任务与审批" })
+    .click();
   const section = page.getByRole("region", { name: "正式任务执行" });
   await section.getByRole("combobox", { name: "查看正式任务" }).click();
   await page

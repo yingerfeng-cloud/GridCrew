@@ -93,11 +93,7 @@ def _environment(role: str, namespace: str, port: int) -> dict[str, str]:
         "GRIDCREW_ENV": "test",
         "GRIDCREW_ENV_FILE": str(ROOT / ".not-present-s6-worker-env"),
         "GRIDCREW_SERVICE_NAME": f"gridcrew-worker-{role}",
-        "GRIDCREW_DATABASE_URL": (
-            os.environ["GRIDCREW_TEST_APP_DATABASE_URL"]
-            if role != "agent"
-            else "postgresql+asyncpg://unused/unused"
-        ),
+        "GRIDCREW_DATABASE_URL": os.environ["GRIDCREW_TEST_APP_DATABASE_URL"],
         "GRIDCREW_TEMPORAL_ADDRESS": os.environ["GRIDCREW_TEST_TEMPORAL_ADDRESS"],
         "GRIDCREW_TEMPORAL_NAMESPACE": namespace,
         "GRIDCREW_S3_ENDPOINT": os.environ["GRIDCREW_TEST_S3_ENDPOINT"],

@@ -22,6 +22,10 @@ async function login(page: Page, username: string, credential: string) {
     await page.getByRole("button", { name: "Sign In" }).click();
   }
   await expect(page).toHaveURL(/127\.0\.0\.1:5173\/account/);
+  await page
+    .getByRole("navigation", { name: "工作区导航" })
+    .getByRole("link", { name: "任务与审批" })
+    .click();
 }
 
 test("real Schedule control survives refresh and is hidden from a non-manager", async ({

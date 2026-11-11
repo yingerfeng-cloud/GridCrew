@@ -3,6 +3,9 @@
 import hashlib
 import json
 import os
+import selectors
+import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -72,6 +75,67 @@ async def test_unconfigured_metrics_query_is_unavailable_without_reading_another
         await runtime.query_observability_metrics()
     assert error.value.status_code == 503
     open_remote.assert_not_called()
+
+
+@pytest.mark.parametrize("owner_end", ["exit", "kill"])
+def test_receiver_drains_when_its_only_owner_pipe_writer_exits(
+    tmp_path: Path, owner_end: str
+) -> None:
+    """Real pipe/process EOF, including SIGKILL; no PID polling or model services."""
+    tmp_path.chmod(0o700)
+    reader, writer = os.pipe()
+    open_fds = [reader, writer]
+    owner = receiver = None
+    try:
+        # The separate owner holds the sole remaining writer after this test
+        # closes its copy. Killing it must close the receiver even though the
+        # receiver runs in a different process group and gets no owner signal.
+        owner = subprocess.Popen(
+            [sys.executable, "-c", "import os; os.read(0, 1)"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            pass_fds=(writer,),
+        )
+        receiver = subprocess.Popen(  # noqa: S603 - fixed module and pytest-owned directory
+            [sys.executable, "-m", "scripts.m3_local_otlp", "--receive", str(tmp_path)],
+            cwd=module.ROOT,
+            stdin=reader,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            start_new_session=True,
+        )
+        os.write(writer, json.dumps({"token": "a" * 64}).encode() + b"\n")
+        for descriptor in open_fds:
+            os.close(descriptor)
+        open_fds.clear()
+        assert owner is not None and receiver is not None and receiver.stdout is not None
+        with selectors.DefaultSelector() as ready:
+            ready.register(receiver.stdout, selectors.EVENT_READ)
+            assert ready.select(timeout=5), "Receiver did not start"
+            handshake = json.loads(os.read(receiver.stdout.fileno(), 4097))
+        assert handshake["pid"] == receiver.pid and receiver.poll() is None
+        if owner_end == "kill":
+            owner.kill()
+        else:
+            assert owner.stdin is not None
+            owner.stdin.write(b"x")
+            owner.stdin.flush()
+        owner.wait(timeout=5)
+        assert receiver.wait(timeout=10) == 0
+        manifest = module.read_receiver_manifest(tmp_path / "receiver.json")
+        assert manifest["pid"] == receiver.pid
+        assert manifest["receiver_closed"] and manifest["receiver_drained"]
+        assert not manifest["scope_completeness_claimed"]
+        assert manifest["batches"] == [] and manifest["failed_requests"] == 0
+    finally:
+        for descriptor in open_fds:
+            os.close(descriptor)
+        for child in (owner, receiver):
+            if child is not None:
+                if child.poll() is None:
+                    child.kill()
+                child.communicate(timeout=5)
 
 
 @pytest.mark.parametrize("role", ["agent", "dispatcher"])

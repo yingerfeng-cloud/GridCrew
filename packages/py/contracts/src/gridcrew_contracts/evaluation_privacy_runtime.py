@@ -11,7 +11,10 @@ from pydantic import AwareDatetime, Field, JsonValue, model_validator
 
 from gridcrew_contracts.assembly import AssetScopeContract, Checksum, FrozenContract, non_nil_uuid
 from gridcrew_contracts.evaluation_journal_closings import JournalArchiveReference
-from gridcrew_contracts.evaluation_privacy_sources import PrivacySourceFaceInventory
+from gridcrew_contracts.evaluation_privacy_sources import (
+    PRIVACY_SOURCE_MAX_MEMBERS,
+    PrivacySourceFaceInventory,
+)
 
 RUNTIME_FACES = ("process_roster", "process_outputs", "telemetry", "read_exports")
 
@@ -19,7 +22,7 @@ NATIVE_METADATA_CHUNK_BYTES = 49152
 NATIVE_METADATA_MAX_BYTES = 64 * 1024 * 1024
 # Complete 180-Task windows exceed the old 65536-record small-sample ceiling.
 # Keep an explicit bound, including fragments rather than just logical records.
-NATIVE_WINDOW_MAX_EVENTS = 1048576
+NATIVE_WINDOW_MAX_EVENTS = PRIVACY_SOURCE_MAX_MEMBERS
 
 
 class RuntimeNativeMetadataFrame(FrozenContract):

@@ -12,10 +12,10 @@ import json
 import logging
 import math
 from collections import defaultdict
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Any
+from typing import Any, cast
 
 from google.protobuf.message import DecodeError
 from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import (
@@ -394,7 +394,45 @@ _WINDOW_KEYS = (
 _OTLP_STAGES = {"opening", "request", "physical_response", "response", "rpc_error", "closing"}
 
 
+def _indexable_native_key(key: object) -> bool:
+    if type(key) is tuple:
+        return all(type(value) in (str, int, bool, type(None)) for value in key)
+    return type(key) in (str, int, bool, type(None))
+
+
+def _native_lookup[T](
+    rows: Sequence[T],
+    key_of: Callable[[T], object],
+    key: object,
+    cache: dict[tuple[str, int], tuple[object, dict[object, list[Any]] | None]],
+    kind: str,
+) -> list[T]:
+    """Index one immutable replay input without dropping duplicate or malformed rows."""
+    slot = kind, id(rows)
+    saved = cache.get(slot)
+    if saved is None or saved[0] is not rows:
+        buckets: dict[object, list[Any]] = {}
+        index: dict[object, list[Any]] | None = buckets
+        try:
+            for row in rows:
+                row_key = key_of(row)
+                if not _indexable_native_key(row_key):
+                    index = None
+                    break
+                buckets.setdefault(row_key, []).append(row)
+        except (AttributeError, TypeError, IndexError):
+            index = None
+        saved = rows, index
+        cache[slot] = saved
+    current = saved[1]
+    if current is None or not _indexable_native_key(key):
+        return [row for row in rows if key_of(row) == key]
+    return cast(list[T], list(current.get(key, ())))
+
+
 def _otlp(records: Sequence[NativeRecord], report: _Report) -> None:
+    # Scope indexes to this complete original replay, never another read or IAM context.
+    lookup_cache: dict[tuple[str, int], tuple[object, dict[object, list[Any]] | None]] = {}
     groups: dict[tuple[Any, ...], list[NativeRecord]] = defaultdict(list)
     receiver_documents = []
     receiver_requests = []
@@ -515,12 +553,16 @@ def _otlp(records: Sequence[NativeRecord], report: _Report) -> None:
             if row.get("request_bytes") != len(raw) or row.get("request_sha256") != _sha(raw):
                 report.gaps.add("otlp_physical_request_bytes_differ")
             request_total += len(raw)
-            matching = [
-                (m, r)
-                for m, r in receiver_requests
-                if m.get("receiver_instance", m.get("instance")) == identity["receiver_instance"]
-                and m.get("sequence") == sequence
-            ]
+            matching = _native_lookup(
+                receiver_requests,
+                lambda entry: (
+                    entry[0].get("receiver_instance", entry[0].get("instance")),
+                    entry[0].get("sequence"),
+                ),
+                (identity["receiver_instance"], sequence),
+                lookup_cache,
+                "receiver_requests",
+            )
             if len(matching) != 1:
                 report.gaps.add("otlp_independent_receiver_bytes_unavailable")
             else:
@@ -535,7 +577,13 @@ def _otlp(records: Sequence[NativeRecord], report: _Report) -> None:
                     report.gaps.add("otlp_sender_receiver_originals_differ")
             if receiver is not None:
                 batches: Any = receiver.get("batches", receiver.get("requests", ()))
-                basis = [batch for batch in batches if batch.get("sequence") == sequence]
+                basis = _native_lookup(
+                    batches,
+                    lambda batch: batch.get("sequence"),
+                    sequence,
+                    lookup_cache,
+                    "receiver_inventory",
+                )
                 if len(basis) != 1 or (
                     basis[0].get("kind"),
                     basis[0].get("bytes", basis[0].get("request_bytes")),
@@ -550,9 +598,25 @@ def _otlp(records: Sequence[NativeRecord], report: _Report) -> None:
             if request is not None:
                 (_trace if kind == "traces" else _metrics)(request, report)
             physical = [
-                (m, r) for _, m, r in by_stage["physical_response"] if m.get("sequence") == sequence
+                (m, r)
+                for _, m, r in _native_lookup(
+                    by_stage["physical_response"],
+                    lambda entry: entry[1].get("sequence"),
+                    sequence,
+                    lookup_cache,
+                    "physical_response",
+                )
             ]
-            result = [m for _, m, _ in by_stage["response"] if m.get("sequence") == sequence]
+            result = [
+                m
+                for _, m, _ in _native_lookup(
+                    by_stage["response"],
+                    lambda entry: entry[1].get("sequence"),
+                    sequence,
+                    lookup_cache,
+                    "response",
+                )
+            ]
             if len(physical) != 1 or len(result) != 1:
                 report.gaps.add("otlp_original_physical_response_missing")
                 continue

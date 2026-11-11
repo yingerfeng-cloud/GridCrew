@@ -59,10 +59,20 @@ test("uses restored identity, authorization, evidence, and artifact bytes", asyn
   const restoredChecksums = references.map((reference) => reference.sha256);
 
   await login(page, "local-admin", adminCredential ?? "");
-  await expect(page.getByRole("heading", { name: "Local Admin" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "当前登录与租户" }).getByText("Local Admin", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "工作区导航" })
+    .getByRole("link", { name: "组织与运行" })
+    .click();
   await expect(page.getByText("Local Test Operations")).toBeVisible();
   await expect(page.getByText("Local Test Artifact Workspace")).toBeVisible();
   await expect(page.getByText("服务端授权快照")).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "工作区导航" })
+    .getByRole("link", { name: "成果与证据" })
+    .click();
 
   const artifact = await page.evaluate(async (checksums): Promise<RestoredArtifact | null> => {
     const artifacts = (await fetch("http://127.0.0.1:8000/api/v1/artifacts?limit=100", {

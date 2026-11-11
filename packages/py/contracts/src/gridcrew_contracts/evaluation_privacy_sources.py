@@ -183,14 +183,28 @@ class PrivacySourceMember(FrozenContract):
     source_checksum: Checksum | None
 
 
+# A complete 180-Task native window already admits this many physical records.
+# Keep the derived member inventory finite without truncating that accepted source.
+# The independent 128 MiB complete-inventory byte bound remains enforced above.
+PRIVACY_SOURCE_MAX_MEMBERS = 1048576
+
+
 class PrivacySourceFaceInventory(FrozenContract):
     face: PrivacySourceFace
     # None means the actual complete expected set cannot yet be derived.
-    expected: tuple[PrivacySourceMember, ...] | None = Field(max_length=65536)
-    observed: tuple[PrivacySourceMember, ...] = Field(default=(), max_length=65536)
-    missing_member_ids: tuple[Checksum, ...] = Field(default=(), max_length=65536)
-    unexpected_member_ids: tuple[Checksum, ...] = Field(default=(), max_length=65536)
-    differing_member_ids: tuple[Checksum, ...] = Field(default=(), max_length=65536)
+    expected: tuple[PrivacySourceMember, ...] | None = Field(max_length=PRIVACY_SOURCE_MAX_MEMBERS)
+    observed: tuple[PrivacySourceMember, ...] = Field(
+        default=(), max_length=PRIVACY_SOURCE_MAX_MEMBERS
+    )
+    missing_member_ids: tuple[Checksum, ...] = Field(
+        default=(), max_length=PRIVACY_SOURCE_MAX_MEMBERS
+    )
+    unexpected_member_ids: tuple[Checksum, ...] = Field(
+        default=(), max_length=PRIVACY_SOURCE_MAX_MEMBERS
+    )
+    differing_member_ids: tuple[Checksum, ...] = Field(
+        default=(), max_length=PRIVACY_SOURCE_MAX_MEMBERS
+    )
     unavailable_codes: tuple[LogicalKey, ...] = Field(default=(), max_length=32)
     # A zero set requires independently captured complete inventory basis.
     zero_basis_checksums: tuple[Checksum, ...] = Field(default=(), max_length=8)

@@ -158,6 +158,9 @@ async def test_two_function_roundtrip_preserves_history_oids_acls_triggers_and_c
 ) -> None:
     async with v3_suite_scope(policy_context, M.OLD_CODE, current_guard=True) as (c, p):
         await _insert_suite(c, p)
+        from tests.integration.test_m3_fragment_context_suite_constraints import _use_0109_guard
+
+        await _use_0109_guard(c)
         latest = import_module("migrations.versions.0109_m3_native_argument_keys")
         await c.exec_driver_sql(
             HELPER.replacement_sql(latest.FUNCTION, latest.updated_body(), latest.original_body())

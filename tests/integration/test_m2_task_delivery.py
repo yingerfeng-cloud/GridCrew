@@ -58,6 +58,7 @@ from gridcrew_persistence import (
     SqlTaskStore,
     SqlTemporalDispatchStore,
 )
+from gridcrew_persistence.evaluation_dispatch_scope import DispatchScope
 from gridcrew_temporal_workflows import (
     DATA_CONVERTER,
     TASK_ARTIFACT_TASK_QUEUE,
@@ -88,8 +89,13 @@ INPUT_BYTES = b"alpha beta\nnext line\n"
 
 
 class _LostStartAcknowledgement(SqlTemporalDispatchStore):
-    def __init__(self, session_factory: async_sessionmaker[AsyncSession]) -> None:
-        super().__init__(session_factory)
+    def __init__(
+        self,
+        session_factory: async_sessionmaker[AsyncSession],
+        *,
+        evaluation_scope: DispatchScope | None = None,
+    ) -> None:
+        super().__init__(session_factory, evaluation_scope=evaluation_scope)
         self.fail_once = True
         self.fail_dispatch_id: UUID | None = None
 

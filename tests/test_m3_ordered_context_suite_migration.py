@@ -18,11 +18,11 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_exact_historical0092_and_two_only_scorer_additions_preserve_0091_body() -> None:
-    assert migration_head(ROOT) == "0109_m3_native_argument_keys"
+    assert migration_head(ROOT) == "0110_m3_file_composition"
     assert MIGRATION.revision == "0092_m3_ordered_context_suite"
     assert len(MIGRATION.revision) <= 32 and MIGRATION.down_revision == PREVIOUS.revision
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE
-    current = import_module("migrations.versions.0109_m3_native_argument_keys")
+    current = import_module("migrations.versions.0110_m3_file_composition")
     assert current.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
     assert import_module("migrations.versions.0093_m3_role_boundaries_v4").SUITE.NEW_CODE == (
         MIGRATION.NEW_CODE

@@ -21,7 +21,9 @@ test("completes real OIDC login, tenant context, and logout", async ({ page }) =
   await page.getByRole("button", { name: "Sign In" }).click();
 
   await expect(page).toHaveURL(/127\.0\.0\.1:5173\/account/);
-  await expect(page.getByRole("heading", { name: "Local Admin" })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "当前登录与租户" }).getByText("Local Admin", { exact: true }),
+  ).toBeVisible();
   await expect(page.getByRole("combobox", { name: "当前租户" })).toBeVisible();
   await expect(page.getByText("GridCrew Local")).toBeVisible();
 
