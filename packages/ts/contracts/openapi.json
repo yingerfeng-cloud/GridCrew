@@ -13911,7 +13911,7 @@
               "pattern": "^[0-9a-f]{64}$",
               "type": "string"
             },
-            "maxItems": 65536,
+            "maxItems": 1048576,
             "title": "Differing Member Ids",
             "type": "array"
           },
@@ -13921,7 +13921,7 @@
                 "items": {
                   "$ref": "#/components/schemas/PrivacySourceMember"
                 },
-                "maxItems": 65536,
+                "maxItems": 1048576,
                 "type": "array"
               },
               {
@@ -13939,7 +13939,7 @@
               "pattern": "^[0-9a-f]{64}$",
               "type": "string"
             },
-            "maxItems": 65536,
+            "maxItems": 1048576,
             "title": "Missing Member Ids",
             "type": "array"
           },
@@ -13948,7 +13948,7 @@
             "items": {
               "$ref": "#/components/schemas/PrivacySourceMember"
             },
-            "maxItems": 65536,
+            "maxItems": 1048576,
             "title": "Observed",
             "type": "array"
           },
@@ -13983,7 +13983,7 @@
               "pattern": "^[0-9a-f]{64}$",
               "type": "string"
             },
-            "maxItems": 65536,
+            "maxItems": 1048576,
             "title": "Unexpected Member Ids",
             "type": "array"
           },
