@@ -284,7 +284,11 @@ class SqlCalibrationTestCosts:
             )
             != (probe, source_in.id, source_out.id, "framing_unverified", entry.target.model)
             or (
-                not sent.sent_at <= observation.observed_at <= stop.created_at
+                not sent.sent_at <= observation.observed_at
+                # The wire observation uses the host clock; persisted creation
+                # times use PostgreSQL's transaction clock. Establish receipt /
+                # stop ordering within that one clock, without a drift allowance.
+                or source_out.created_at > stop.created_at
                 or not observation.completion_id
                 or not observation.provider_request_id
             )

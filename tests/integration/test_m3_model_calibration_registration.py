@@ -534,7 +534,17 @@ async def test_registration_projection_input_send_and_first_receipt_keep_unknown
 
 
 @pytest.mark.parametrize(
-    "mode", ["known", "unknown", "missing_usage", "model_mismatch", "bad_raw", "revoked_collector"]
+    "mode",
+    [
+        "known",
+        "host_clock_ahead",
+        "stop_before_receipt",
+        "unknown",
+        "missing_usage",
+        "model_mismatch",
+        "bad_raw",
+        "revoked_collector",
+    ],
 )
 async def test_known_fenced_calibration_uses_original_ledger_without_rewriting_sources(
     mode: str,
@@ -567,6 +577,18 @@ async def test_known_fenced_calibration_uses_original_ledger_without_rewriting_s
         input_id = await store.stage_input(request, test_probe, payload)
         sent = await store.begin_send(request, test_probe, payload, input_id)
         assert sent is not None
+        if mode == "stop_before_receipt":
+            from gridcrew_persistence.model_calibration_models import ModelCalibrationStop
+
+            async with store.sessions() as session, session.begin():
+                session.add(
+                    ModelCalibrationStop(
+                        tenant_id=p.tenant_id,
+                        run_id=p.run_id,
+                        reason="framing_unverified",
+                        created_at=sent.sent_at - timedelta(seconds=1),
+                    )
+                )
         body: dict[str, object] = {
             "id": "synthetic-calculation",
             "object": "chat.completion",
@@ -581,11 +603,16 @@ async def test_known_fenced_calibration_uses_original_ledger_without_rewriting_s
         }
         if mode != "missing_usage":
             body["usage"] = {"prompt_tokens": 31, "completion_tokens": 5, "total_tokens": 36}
+        observed_at = datetime.now(UTC)
+        if mode == "host_clock_ahead":
+            # A valid host timestamp need not precede the database clock. Keep
+            # the source bytes/time intact and require native receipt ordering.
+            observed_at += timedelta(seconds=1)
         wire = (
             CalibrationWire(datetime.now(UTC), b"", transport_error="timeout")
             if mode == "unknown"
             else CalibrationWire(
-                datetime.now(UTC), json.dumps(body).encode(), 200, "synthetic-calculation"
+                observed_at, json.dumps(body).encode(), 200, "synthetic-calculation"
             )
         )
         observation = await store.record(request, sent, wire)
@@ -624,7 +651,7 @@ async def test_known_fenced_calibration_uses_original_ledger_without_rewriting_s
                 }
 
         before = await originals()
-        if mode != "known":
+        if mode not in {"known", "host_clock_ahead"}:
             with pytest.raises((InvalidMutation, AuthorizationDenied)):
                 await ledger.record_test_cost(p.tenant_id, operation, p.checksum)
             assert await originals() == before

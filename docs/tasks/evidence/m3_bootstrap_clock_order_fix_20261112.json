@@ -1,0 +1,81 @@
+{
+  "date": "2026-11-12",
+  "status": "actual_startup_clock_order_failure_repaired_SQL_regressions_passed_no_formal_score",
+  "source_sha256": "af7fb0515ff9c3a554c2fc3dee44c8a542e8538e4648e279ce0f8f50cad947db",
+  "actual_failed_Run_not_registered": "e80ff607-5a2c-5771-b35c-e3a562bc5399",
+  "actual_bootstrap_run_id": "5299ffe9-6e09-5e5f-9022-5cfd3cffe33a",
+  "actual_OpenAI_sends_this_attempt": 1,
+  "actual_response_usage": {
+    "input_tokens": 26,
+    "output_tokens": 11
+  },
+  "first_failure": "controller input EOF before any Run registration or model request; originals retained",
+  "second_failure": "bootstrap known-receipt check compared host observed_at against DB transaction created_at",
+  "verified_unchanged_source_fields": {
+    "input_probe": true,
+    "input_target": true,
+    "input_body_checksum": true,
+    "messages_checksum": true,
+    "messages_bytes": true,
+    "input_model": true,
+    "output_observation": true,
+    "output_expected_target": true,
+    "output_sent_at": true,
+    "output_workflow_id": true,
+    "output_run_id": true,
+    "first_output_evidence": true,
+    "output_model": true,
+    "output_data_time": true,
+    "output_set": true,
+    "observation_probe": true,
+    "observation_input": true,
+    "observation_output": true,
+    "observation_stop": true,
+    "observation_model": true
+  },
+  "original_timestamps": {
+    "sent": "2026-11-11T18:21:32.216736+00:00",
+    "observed": "2026-11-11T18:21:35.396996+00:00",
+    "stop": "2026-11-11T18:21:35.379728+00:00"
+  },
+  "fix": "Compare protected output Evidence.created_at to stop.created_at in PostgreSQL clock; retain send <= observation and all source/raw/model/usage/permission checks. No tolerance, no historical edit or resend.",
+  "SQL_tests": {
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "includes": [
+      "valid host clock ahead",
+      "stop before output evidence rejected",
+      "missing usage",
+      "unknown transport",
+      "wrong model",
+      "corrupted raw",
+      "revoked collector",
+      "known original"
+    ]
+  },
+  "unit_tests_passed": 9,
+  "ruff": "passed",
+  "mypy": "2 source files passed",
+  "resources": {
+    "temporary_cleaned": true,
+    "preexisting_unchanged": true,
+    "original_database_touched_by_regressions": false
+  },
+  "controller_exit": 0,
+  "models_and_workers": "stopped; no automatic retry",
+  "formal_scores": 0,
+  "required_case_runs": 720,
+  "sources": {
+    "actual_metadata": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/bootstrap-original-source-difference-20261112-1.json",
+      "sha256": "230d0f14ac70c6334c29c48ff40b9fe9cbc007a0d7f188f117f3a3d344dc3478"
+    },
+    "SQL": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/bootstrap-clock-order-SQL-20261112-1/execution/result.json",
+      "sha256": "8ff4c0d88c74be8e40818fb2eb73b9390ee5d48d3ba064760adf3e64257d54f3"
+    }
+  },
+  "remaining": "Prepare source-consistent runtimes and full720 launch; browser formal lifecycle, S6, S7 and independent S8 remain."
+}
