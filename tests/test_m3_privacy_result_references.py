@@ -21,6 +21,7 @@ from gridcrew_contracts.evaluation_adjudications import (
 from gridcrew_contracts.evaluation_costs import EvaluationCaseCostSources
 from gridcrew_contracts.evaluation_privacy_runtime import HostPrivacySources
 from gridcrew_contracts.evaluation_privacy_sources import (
+    PRIVACY_SOURCE_MAX_MEMBERS,
     EvaluationCasePrivacySources,
     PrivacySourceFaceInventory,
     PrivacySourceMember,
@@ -79,9 +80,9 @@ def case_values(
     return result
 
 
-async def large_verified_fixture() -> tuple[
-    PrivacyCaseBinding, EvaluationCasePrivacySources, VerifiedPrivacyCase
-]:
+async def large_verified_fixture(
+    member_count: int = 32768,
+) -> tuple[PrivacyCaseBinding, EvaluationCasePrivacySources, VerifiedPrivacyCase]:
     x, binding, inventory, claims, producer, service, document = await witness_fixture()
     members = tuple(
         sorted(
@@ -90,7 +91,7 @@ async def large_verified_fixture() -> tuple[
                     member_id=hashlib.sha256(f"member:{i}".encode()).hexdigest(),
                     source_checksum=hashlib.sha256(f"record:{i}".encode()).hexdigest(),
                 )
-                for i in range(32768)
+                for i in range(member_count)
             ),
             key=lambda member: member.member_id,
         )
@@ -119,6 +120,49 @@ async def large_verified_fixture() -> tuple[
     producer.sources = replace(producer.sources, host=host)
     verified = await service.verify(x.f.subject, binding, inventory, claims)
     return binding, inventory, verified
+
+
+async def test_real_window_member_count_survives_verified_reference_roundtrip() -> None:
+    from gridcrew_contracts.evaluation_privacy_references import EvaluationCasePrivacyReference
+
+    _, inventory, verified = await large_verified_fixture(112086)
+    reference = reference_verified_privacy(inventory, verified)
+    telemetry = next(face for face in reference.faces if face.face == "telemetry")
+    assert telemetry.expected_count == telemetry.observed_count == 112086
+    assert reference.status == verified.witness.status == "passed"
+    assert reference.inventory_checksum == privacy_source_checksum(
+        inventory.model_dump(mode="json")
+    )
+    assert (
+        EvaluationCasePrivacyReference.model_validate_json(reference.model_dump_json()) == reference
+    )
+
+
+@pytest.mark.parametrize("count", [65536, 65537, 112086, PRIVACY_SOURCE_MAX_MEMBERS])
+def test_reference_count_matches_full_inventory_capacity(count: int) -> None:
+    from gridcrew_contracts.evaluation_privacy_references import PrivacyFaceReference
+
+    reference = PrivacyFaceReference(
+        face="telemetry",
+        inventory_checksum="a" * 64,
+        expected_count=count,
+        observed_count=count,
+        missing_count=0,
+        unexpected_count=0,
+        differing_count=0,
+        unavailable_codes=(),
+        zero_basis_checksums=(),
+        status="inventory_observed",
+    )
+    assert PrivacyFaceReference.model_validate_json(reference.model_dump_json()) == reference
+    with pytest.raises(ValidationError):
+        PrivacyFaceReference.model_validate(
+            {
+                **reference.model_dump(),
+                "expected_count": PRIVACY_SOURCE_MAX_MEMBERS + 1,
+                "observed_count": PRIVACY_SOURCE_MAX_MEMBERS + 1,
+            }
+        )
 
 
 async def test_maximal_telemetry_keeps_full_originals_but_fits_real_cohort_bound(

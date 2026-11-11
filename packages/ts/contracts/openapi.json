@@ -13793,7 +13793,7 @@
         "additionalProperties": false,
         "properties": {
           "differing_count": {
-            "maximum": 65536.0,
+            "maximum": 1048576.0,
             "minimum": 0.0,
             "title": "Differing Count",
             "type": "integer"
@@ -13801,7 +13801,7 @@
           "expected_count": {
             "anyOf": [
               {
-                "maximum": 65536.0,
+                "maximum": 1048576.0,
                 "minimum": 0.0,
                 "type": "integer"
               },
@@ -13820,13 +13820,13 @@
             "type": "string"
           },
           "missing_count": {
-            "maximum": 65536.0,
+            "maximum": 1048576.0,
             "minimum": 0.0,
             "title": "Missing Count",
             "type": "integer"
           },
           "observed_count": {
-            "maximum": 65536.0,
+            "maximum": 1048576.0,
             "minimum": 0.0,
             "title": "Observed Count",
             "type": "integer"
@@ -13850,7 +13850,7 @@
             "type": "array"
           },
           "unexpected_count": {
-            "maximum": 65536.0,
+            "maximum": 1048576.0,
             "minimum": 0.0,
             "title": "Unexpected Count",
             "type": "integer"

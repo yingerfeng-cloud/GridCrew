@@ -5,10 +5,15 @@ from typing import Annotated, Literal, Self
 from pydantic import AwareDatetime, Field, model_validator
 
 from gridcrew_contracts.assembly import Checksum, FrozenContract, LogicalKey
-from gridcrew_contracts.evaluation_privacy_sources import SOURCE_FACES, PrivacySourceFace
+from gridcrew_contracts.evaluation_privacy_sources import (
+    PRIVACY_SOURCE_MAX_MEMBERS,
+    SOURCE_FACES,
+    PrivacySourceFace,
+)
 from gridcrew_contracts.evaluation_privacy_witness import PrivacyCaseBinding
 
-MemberCount = Annotated[int, Field(strict=True, ge=0, le=65536)]
+# A compact reference must represent every member admitted by its full inventory.
+MemberCount = Annotated[int, Field(strict=True, ge=0, le=PRIVACY_SOURCE_MAX_MEMBERS)]
 
 
 class PrivacyFaceReference(FrozenContract):
