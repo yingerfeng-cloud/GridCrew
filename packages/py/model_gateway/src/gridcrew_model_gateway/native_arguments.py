@@ -28,6 +28,35 @@ PORTABLE_JSON_ARGUMENT_LEXEMES = (
 )
 
 
+def constrain_native_argument_keys(
+    schema: dict[str, Any], system: dict[str, Any]
+) -> dict[str, Any]:
+    """Exclude keys absent from every bound capability, only at the argument root.
+
+    Nested object members retain the general Jm schema and their literal keys.
+    The server still checks each selected capability, its exact parameters and values.
+    """
+    from gridcrew_model_gateway.native_catalog import _definition, _input_fields
+
+    capabilities = system.get("capabilities")
+    if not isinstance(capabilities, list) or not 1 <= len(capabilities) <= 32:
+        raise ValueError("native_argument_keys_catalog_invalid")
+    fields: set[str] = set()
+    for capability in capabilities:
+        fields.update(_input_fields(capability["input_json_schema"], system))
+    value = copy.deepcopy(schema)
+    if "Ja" in value["$defs"]:
+        raise ValueError("native_argument_keys_definition_collision")
+    member = copy.deepcopy(value["$defs"]["Jm"])
+    member["properties"]["k"] = {"type": "string", "enum": sorted(fields)}
+    value["$defs"]["Ja"] = member
+    step = _definition(value, value["properties"]["plan"]["items"])
+    if step["properties"]["args"] != {"type": "array", "items": {"$ref": "#/$defs/Jm"}}:
+        raise ValueError("native_argument_keys_physical_schema_changed")
+    step["properties"]["args"]["items"] = {"$ref": "#/$defs/Ja"}
+    return value
+
+
 def compact_single_use_definitions(schema: dict[str, Any]) -> dict[str, Any]:
     """Inline single-use acyclic schemas without changing any used constraint.
 

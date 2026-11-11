@@ -120,3 +120,20 @@ def test_M3_cut_cannot_reuse_empty_or_legacy_only_media(missing: str) -> None:
     tables[missing]["rows"] = 0
     with pytest.raises(shared.BackupError, match="absent"):
         require_m3_cut(value)
+
+
+@pytest.mark.parametrize("limit", [True, 0, 4097, 4096])
+async def test_M2_default_cannot_silently_expand_native_archive_scope(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, limit: int
+) -> None:
+    docker = Mock(side_effect=AssertionError("must fail before resource inspection"))
+    monkeypatch.setattr(shared, "_docker", docker)
+    with pytest.raises(shared.BackupError, match="verified scope"):
+        await shared.create_backup(
+            output=tmp_path / "not-created",
+            source=environment(),
+            stop_owned_temporal=True,
+            native_run_limit=limit,
+        )
+    docker.assert_not_called()
+    assert not (tmp_path / "not-created").exists()

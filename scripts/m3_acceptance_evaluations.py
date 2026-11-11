@@ -12,7 +12,9 @@ from pathlib import Path
 from typing import Any, Literal
 
 from gridcrew_application.evaluation_case_judgments import case_judgment_verifier_checksum
+from gridcrew_application.evaluation_observers import packaged_observer_code
 from gridcrew_application.evaluation_results import validate_result_source
+from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_contracts.assembly import Checksum, FrozenContract
 from gridcrew_contracts.employee_assembly import AssemblyCandidateView
@@ -88,6 +90,7 @@ def read_media(directory: Path, reference: MediaReference) -> Any:
 
 def verify_evaluations(directory: Path, bundle: FourEvaluationMedia) -> dict[str, Any]:
     verifier = case_judgment_verifier_checksum(usage_based=True)
+    current_rules = evaluation_rules(packaged_observer_code(), usage_based=True)
     rows: list[dict[str, Any]] = []
     cases: set[str] | None = None
     tasks: set[str] = set()
@@ -103,6 +106,7 @@ def verify_evaluations(directory: Path, bundle: FourEvaluationMedia) -> dict[str
         position = "file_verify" if item.role == "file_verify_second_version" else item.role
         if (
             snapshot.position_key != position
+            or snapshot.rules != current_rules
             or receipt.run_id != snapshot.run_id
             or receipt.checksum != payload_checksum(snapshot.model_dump(mode="json"))
             or snapshot.candidate.object_id != candidate.release_id

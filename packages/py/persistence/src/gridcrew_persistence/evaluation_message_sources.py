@@ -20,7 +20,10 @@ from gridcrew_application.evaluation_message_sources import message_reconstructi
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_prior_fault_inputs import EvaluationPriorFaultInputs
 from gridcrew_application.model_call_identity import model_call_key, model_request_hash
-from gridcrew_application.model_context_v5 import expand_ordered_schema_context
+from gridcrew_application.model_context_v5 import (
+    expand_native_argument_context,
+    expand_ordered_schema_context,
+)
 from gridcrew_application.model_input_exports import ApprovedModelPayload
 from gridcrew_application.model_messages import (
     TRUSTED_GOVERNANCE_PROFILE,
@@ -337,6 +340,7 @@ class SqlEvaluationMessageSources:
                 "gridcrew.model.acceptance-context.v3",
                 "gridcrew.model.acceptance-context.v4",
                 "gridcrew.model.acceptance-context.v5",
+                "gridcrew.model.acceptance-context.v6",
             }
         if not isinstance(profile, str) or profile not in allowed:
             raise InvalidMutation("Original message context profile is unsupported")
@@ -349,9 +353,15 @@ class SqlEvaluationMessageSources:
                 expand_vocabulary_context(system)
             except (ValueError, TypeError, KeyError):
                 raise InvalidMutation("Original schema vocabulary context is invalid") from None
-        if profile == "gridcrew.model.acceptance-context.v5":
+        if profile in {
+            "gridcrew.model.acceptance-context.v5",
+            "gridcrew.model.acceptance-context.v6",
+        }:
             try:
-                expand_ordered_schema_context(system)
+                if profile == "gridcrew.model.acceptance-context.v6":
+                    expand_native_argument_context(system)
+                else:
+                    expand_ordered_schema_context(system)
             except (ValueError, TypeError, KeyError):
                 raise InvalidMutation("Original ordered schema context is invalid") from None
         if profile == "gridcrew.model.acceptance-context.v3":

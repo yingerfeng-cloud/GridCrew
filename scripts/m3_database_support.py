@@ -81,6 +81,7 @@ DATABASE_MODULES = tuple(
         "citation_duty_suite_constraints",
         "bound_input_suite_constraints",
         "native_argument_suite_constraints",
+        "native_argument_key_suite_constraints",
         "privacy_index",
         "task_delivery_constraints",
         "preview_registration_migrations",

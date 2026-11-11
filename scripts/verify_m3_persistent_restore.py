@@ -229,7 +229,11 @@ def run(guard: OriginalM3BackupGuard, output: Path) -> dict[str, Any]:
         shared._docker(["stop", "--time", "60", original["keycloak"]["id"]])
         manifest = asyncio.run(
             shared.create_backup(
-                output=output / "backup", source=source, stop_owned_temporal=True, guard=guard
+                output=output / "backup",
+                source=source,
+                stop_owned_temporal=True,
+                guard=guard,
+                native_run_limit=4096,
             )
         )
         require_m3_cut(manifest)

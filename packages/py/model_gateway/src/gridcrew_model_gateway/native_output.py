@@ -27,6 +27,7 @@ from gridcrew_contracts.model_targets import ModelTargetDescriptor
 
 NATIVE_OUTPUT_MARKER = "_gridcrew_output_mode"
 NATIVE_OUTPUT_MODE = "protocol_native_v1"
+NATIVE_ARGUMENT_KEYS_MODE = "protocol_native_v2"
 
 SYMBOLS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_"
 MAPS = {"properties", "patternProperties", "$defs", "definitions", "dependentSchemas"}
@@ -51,7 +52,10 @@ DECODE = (
 
 
 def project_context(original: dict[str, Any]) -> dict[str, Any]:
-    if original.get("profile") != "gridcrew.model.acceptance-context.v5":
+    if original.get("profile") not in {
+        "gridcrew.model.acceptance-context.v5",
+        "gridcrew.model.acceptance-context.v6",
+    }:
         raise ValueError("native_output_requires_exact_ordered_context")
     metadata = original.get("schema_node_encoding")
     pool = original.get("schema_fragments")
@@ -552,10 +556,16 @@ def encode_native_output(
         return None  # Legacy system instructions may be plain text.
     if not isinstance(system, dict) or NATIVE_OUTPUT_MARKER not in system:
         return None
-    if system.pop(NATIVE_OUTPUT_MARKER) != NATIVE_OUTPUT_MODE:
+    mode = system.pop(NATIVE_OUTPUT_MARKER)
+    if mode not in {NATIVE_OUTPUT_MODE, NATIVE_ARGUMENT_KEYS_MODE}:
         raise ValueError("native_output_mode_invalid")
     clean = cast(dict[str, Any], system)
     native_arguments = request.output_contract.schema_key == "gridcrew.agent.acceptance-decision.v3"
+    argument_keys = mode == NATIVE_ARGUMENT_KEYS_MODE
+    if (clean.get("profile") == "gridcrew.model.acceptance-context.v6") != argument_keys or (
+        argument_keys and not native_arguments
+    ):
+        raise ValueError("native_argument_keys_context_invalid")
     governance = clean.get("governance")
     profile = governance.get("profile") if isinstance(governance, dict) else None
     pin_semantics = profile in {
@@ -748,12 +758,18 @@ def encode_native_output(
         if ark_strict:
             native["json_schema"]["schema"] = ark_response_schema(native["json_schema"]["schema"])
         if native_arguments:
-            from gridcrew_model_gateway.native_arguments import compact_single_use_definitions
+            from gridcrew_model_gateway.native_arguments import (
+                compact_single_use_definitions,
+                constrain_native_argument_keys,
+            )
 
             # Catalog/source/scope restrictions above use canonical names. Only
             # now project the explicitly negotiated V3 physical representation.
+            arguments = argument_schema(native["json_schema"]["schema"])
+            if argument_keys:
+                arguments = constrain_native_argument_keys(arguments, clean)
             native["json_schema"]["schema"] = compact_single_use_definitions(
-                factor_native(argument_schema(native["json_schema"]["schema"]))
+                factor_native(arguments)
             )
             projected["wire_args"] = NOTE
             output[0]["content"] = raw(projected).decode()

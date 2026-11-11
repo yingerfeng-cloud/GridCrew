@@ -37,7 +37,7 @@ from gridcrew_application.agent_decisions import (
     decision_identity,
 )
 from gridcrew_application.artifacts import ArtifactDownload
-from gridcrew_application.model_context_v5 import ordered_schema_context
+from gridcrew_application.model_context_v5 import native_argument_context, ordered_schema_context
 from gridcrew_application.model_decision_schema_context import typed_decision_schema_context
 from gridcrew_application.model_input_exports import (
     ApprovedModelPayload,
@@ -769,6 +769,7 @@ ModelContextProfile = Literal[
     "gridcrew.model.acceptance-context.v3",
     "gridcrew.model.acceptance-context.v4",
     "gridcrew.model.acceptance-context.v5",
+    "gridcrew.model.acceptance-context.v6",
 ]
 
 
@@ -1026,6 +1027,7 @@ class ModelMessageComposer:
             "gridcrew.model.acceptance-context.v3",
             "gridcrew.model.acceptance-context.v4",
             "gridcrew.model.acceptance-context.v5",
+            "gridcrew.model.acceptance-context.v6",
         }:
             raise InvalidMutation("Model context profile is not compiled into this deployment")
         compact = (
@@ -1125,7 +1127,11 @@ class ModelMessageComposer:
         )
         if (
             context_profile
-            in {"gridcrew.model.acceptance-context.v4", "gridcrew.model.acceptance-context.v5"}
+            in {
+                "gridcrew.model.acceptance-context.v4",
+                "gridcrew.model.acceptance-context.v5",
+                "gridcrew.model.acceptance-context.v6",
+            }
             and not typed_view
         ):
             raise InvalidMutation("Schema vocabulary encoding requires the versioned typed prompt")
@@ -1529,10 +1535,17 @@ class ModelMessageComposer:
         # ceil(bytes/3) + 512 + 24/message. A successful v2 send cannot satisfy
         # this strict lower-bound test, so its original message bytes remain v2.
         # Historical reconstruction explicitly selects its archived profile.
-        if context_profile == "gridcrew.model.acceptance-context.v5" or (
-            context_profile is None and compact and typed_view
-        ):
+        if context_profile in {
+            "gridcrew.model.acceptance-context.v5",
+            "gridcrew.model.acceptance-context.v6",
+        } or (context_profile is None and compact and typed_view):
             system = ordered_schema_context(fragment_context(system))
+            if context_profile == "gridcrew.model.acceptance-context.v6" or (
+                context_profile is None
+                and request.output_contract.schema_key == "gridcrew.agent.acceptance-decision.v3"
+                and system.get("_gridcrew_output_mode") == "protocol_native_v1"
+            ):
+                system = native_argument_context(system)
             messages[0]["content"] = json.dumps(system, ensure_ascii=False, separators=(",", ":"))
             raw = json.dumps(messages, ensure_ascii=False, separators=(",", ":")).encode()
         elif context_profile == "gridcrew.model.acceptance-context.v4":
@@ -1556,7 +1569,10 @@ class ModelMessageComposer:
             acceptance_prompt_definition(version=26),
             acceptance_prompt_definition(version=27),
         ):
-            if system.get("profile") != "gridcrew.model.acceptance-context.v5":
+            if system.get("profile") not in {
+                "gridcrew.model.acceptance-context.v5",
+                "gridcrew.model.acceptance-context.v6",
+            }:
                 raise InvalidMutation("Native output requires its complete ordered context")
         try:
             decode_json(raw, max_bytes=65536)

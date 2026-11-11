@@ -438,7 +438,11 @@ def _postgres(*, value: str, tool: str, directory: Path, name: str) -> None:
 
 
 async def _native_cut(
-    environment: Environment, container: dict[str, Any], directory: Path
+    environment: Environment,
+    container: dict[str, Any],
+    directory: Path,
+    *,
+    maximum_runs: int = MAX_NATIVE_RUNS,
 ) -> dict[str, Any]:
     client = await Client.connect(
         f"127.0.0.1:{_port(container, '7233/tcp')}", namespace=environment.namespace
@@ -466,7 +470,7 @@ async def _native_cut(
     history_directory = directory / "native-history"
     history_directory.mkdir(mode=0o700)
     async for execution in client.list_workflows():
-        if len(runs) >= MAX_NATIVE_RUNS:
+        if len(runs) >= maximum_runs:
             raise BackupError("native execution inventory exceeds its safety bound")
         handle = client.get_workflow_handle(execution.id, run_id=execution.run_id)
         history = await handle.fetch_history()
@@ -518,8 +522,15 @@ async def create_backup(
     source: Environment,
     stop_owned_temporal: bool,
     guard: BackupServiceGuard | None = None,
+    native_run_limit: int = MAX_NATIVE_RUNS,
 ) -> dict[str, Any]:
     service_guard = guard or _guard
+    if (
+        type(native_run_limit) is not int
+        or not 1 <= native_run_limit <= 4096
+        or (native_run_limit != MAX_NATIVE_RUNS and guard is None)
+    ):
+        raise BackupError("extended native media bound requires an explicit verified scope")
     if not stop_owned_temporal:
         raise BackupError("backup requires explicit stop-owned-temporal authorization")
     if await asyncio.to_thread(output.exists):
@@ -527,7 +538,13 @@ async def create_backup(
     before = await asyncio.to_thread(service_guard, source, temporal_running=True)
     output.parent.mkdir(parents=True, exist_ok=True)
     incomplete = Path(tempfile.mkdtemp(prefix=f".{output.name}-incomplete-", dir=output.parent))
-    native = await _native_cut(source, before["temporal"], incomplete)
+    native = (
+        await _native_cut(source, before["temporal"], incomplete)
+        if native_run_limit == MAX_NATIVE_RUNS
+        else await _native_cut(
+            source, before["temporal"], incomplete, maximum_runs=native_run_limit
+        )
+    )
     # Exact inspected, owned container only. Keep it stopped until explicit handoff.
     await asyncio.to_thread(_docker, ["stop", "--time", "60", before["temporal"]["id"]])
     sealed = await asyncio.to_thread(service_guard, source)

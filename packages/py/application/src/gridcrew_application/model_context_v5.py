@@ -11,6 +11,7 @@ from gridcrew_contracts.json_values import decode_json
 from .model_schema_context import validate_fragment_context
 
 MODEL_CONTEXT_V5 = "gridcrew.model.acceptance-context.v5"
+MODEL_CONTEXT_V6 = "gridcrew.model.acceptance-context.v6"
 _PROFILE = "gridcrew.json-schema.ordered-nodes.v1"
 _SYMBOLS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_"
 _TYPES = ("null", "boolean", "object", "array", "number", "integer", "string")
@@ -41,6 +42,36 @@ _REF_EXPAND = (
     "Merge reference_defaults with each position_reference/capability.reference entry. "
     "Output full references."
 )
+
+
+def native_argument_context(system_v5: Mapping[str, Any]) -> dict[str, Any]:
+    """Opt new V3 requests into catalog argument keys; retain the V5 codec intact."""
+    value = _copy(dict(system_v5))
+    if (
+        value.get("profile") != MODEL_CONTEXT_V5
+        or value.get("_gridcrew_output_mode") != "protocol_native_v1"
+        or not isinstance(value.get("output_contract"), dict)
+        or value["output_contract"].get("schema_key") != "gridcrew.agent.acceptance-decision.v3"
+    ):
+        raise ValueError("Catalog argument keys require the explicit native V3 context")
+    value["profile"] = MODEL_CONTEXT_V6
+    value["_gridcrew_output_mode"] = "protocol_native_v2"
+    return value
+
+
+def expand_native_argument_context(system_v6: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate the new marker before using the unchanged ordered-schema decoder."""
+    value = _copy(dict(system_v6))
+    if (
+        value.get("profile") != MODEL_CONTEXT_V6
+        or value.get("_gridcrew_output_mode") != "protocol_native_v2"
+    ):
+        raise ValueError("Unknown native argument context")
+    value["profile"] = MODEL_CONTEXT_V5
+    value["_gridcrew_output_mode"] = "protocol_native_v1"
+    # This checks the exact compiled V3 contract too, without rewriting business values.
+    native_argument_context(value)
+    return expand_ordered_schema_context(value)
 
 
 def _bytes(value: object) -> bytes:

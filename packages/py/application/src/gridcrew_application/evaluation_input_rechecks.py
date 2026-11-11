@@ -47,7 +47,10 @@ from gridcrew_application.evaluation_usage_judgments import known_provider_nonac
 from gridcrew_application.historical_model_authorization import (
     original_authorization_verifier_checksum,
 )
-from gridcrew_application.model_context_v5 import expand_ordered_schema_context
+from gridcrew_application.model_context_v5 import (
+    expand_native_argument_context,
+    expand_ordered_schema_context,
+)
 from gridcrew_application.model_decision_schema_context import typed_decision_schema_context
 from gridcrew_application.model_input_exports import (
     ApprovedModelPayload,
@@ -350,6 +353,7 @@ def observe_input_boundary(
                     "gridcrew.model.acceptance-context.v3",
                     "gridcrew.model.acceptance-context.v4",
                     "gridcrew.model.acceptance-context.v5",
+                    "gridcrew.model.acceptance-context.v6",
                 }
                 if estimated_contexts_enabled is True
                 else {"gridcrew.model.acceptance-context.v1"}
@@ -372,18 +376,25 @@ def observe_input_boundary(
             ACCEPTANCE_PROMPT_V26,
             ACCEPTANCE_PROMPT_V27,
         ):
-            if (
-                system.get("profile") != "gridcrew.model.acceptance-context.v5"
-                or system.get("_gridcrew_output_mode") != "protocol_native_v1"
-            ):
+            if (system.get("profile"), system.get("_gridcrew_output_mode")) not in {
+                ("gridcrew.model.acceptance-context.v5", "protocol_native_v1"),
+                ("gridcrew.model.acceptance-context.v6", "protocol_native_v2"),
+            }:
                 violations.add("system_instructions")
         elif "_gridcrew_output_mode" in system:
             violations.add("system_instructions")
-        if system.get("profile") == "gridcrew.model.acceptance-context.v5":
+        if system.get("profile") in {
+            "gridcrew.model.acceptance-context.v5",
+            "gridcrew.model.acceptance-context.v6",
+        }:
             try:
                 if system.get("instructions") not in TYPED_ACCEPTANCE_PROMPTS:
                     raise ValueError("Ordered schema encoding requires its exact prompt")
-                system = expand_ordered_schema_context(system)
+                system = (
+                    expand_native_argument_context(system)
+                    if system["profile"] == "gridcrew.model.acceptance-context.v6"
+                    else expand_ordered_schema_context(system)
+                )
             except (ValueError, TypeError, KeyError):
                 violations.add("system_instructions")
         if system.get("profile") == "gridcrew.model.acceptance-context.v4":
