@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-11",
+  "M3_complete": false,
+  "phase": "S5",
+  "formal_scores": 0,
+  "required_formal_case_runs": 720,
+  "implementation_commit": "eee7d70020be155ba31329ae96a975f98437ae28",
+  "source_sha256": "6f758a95315b4944a8af2caf49386c5f488e80f4189f6af0fd321fdc02e24286",
+  "database_head": "0109_m3_native_argument_keys",
+  "change": "Reuse the runtime compiled output validators when binding an isolated native verifier. Revalidate packaged catalog. All original SQL/source-checker identity construction, source IO, current IAM and native checks remain. No checked decision or authorization is memoized.",
+  "verification": {
+    "targeted_passed": 242,
+    "targeted_failed_skipped": 0,
+    "new_concurrent_native_binding_and_fresh_revocation_cases": 2,
+    "mypy_files": 2035,
+    "mypy_errors": 0,
+    "ruff_check_and_format": "passed",
+    "pure_50_binding_before_seconds": 1.5835746703669429,
+    "pure_50_binding_after_seconds": 0.05984558165073395,
+    "pure_component_reduction_fraction": 0.9622085508371597,
+    "end_to_end_latency_pass_proven": false,
+    "prior_complete_python_selection": {
+      "passed": 15863,
+      "source_sha256": "dbd7db406295fe91de283b9155a09011825392e2c3cc274eb966afcb95ad9594",
+      "not_final_new_source_S7": true
+    }
+  },
+  "last_formal_Run": {
+    "id": "3966c242-973b-51ac-bec1-a88da0adad5e",
+    "terminal_tasks": 18,
+    "unstarted": 162,
+    "failed_gate": "source_cite-N03 round3 automatic91.645044792>90seconds",
+    "first_real_S01_rounds": 3,
+    "S01_request_input_then_normal_cancellation_proved": true,
+    "all_started_native_histories_preserved": true,
+    "formal_scoring_pass": false,
+    "owned_sources_and_apps_closed": true
+  },
+  "diagnostics": {
+    "fallback_and_capture_restart": {
+      "task": "1295df4d-defd-50d0-a9c8-561d7204357a",
+      "primary429": "injected without primary network, not an OpenAI response",
+      "backup": "real gpt-6-luna HTTP200",
+      "one_Call_two_attempts_after_restart": true,
+      "normal_case_completion_pass": false,
+      "final_native_status": "CANCELED after requested input",
+      "counts_toward_720": false
+    },
+    "performance_sandbox": {
+      "task": "48f2a2c2-43b9-5937-9223-9a00c430bd9c",
+      "status": "FAILED before send; original cause not recovered; no resend",
+      "actual_input_estimate": 7541,
+      "models_sent": 0
+    },
+    "approved_write_sandbox": {
+      "task": "f12f38c4-9032-5133-95b8-7be15cb0d787",
+      "status": "FAILED in input resume after normal input command",
+      "models_sent": 1,
+      "preview_approval_write_pass": false,
+      "counts_toward_720": false
+    }
+  },
+  "original_services_data_and_API_retained": true,
+  "models": "OFF",
+  "remaining": [
+    "New exact-source Suites and complete720",
+    "Actual browser publish/onboard/formal Task/artifact/evidence/version governance",
+    "Complete approved write/recovery and remaining S6",
+    "Original M3 backup/restore after a formal result exists",
+    "Fresh-clone empty-volume complete S7 and24-item matrix",
+    "Separately authorized S8"
+  ],
+  "pending_user_approval": false
+}
