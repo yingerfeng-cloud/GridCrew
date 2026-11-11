@@ -192,6 +192,7 @@ function RunDetail({
   const [offset, setOffset] = useState(0);
   const [caseOffset, setCaseOffset] = useState(0);
   const [resultId, setResultId] = useState<string>();
+  const [publicationResultId, setPublicationResultId] = useState<string>();
   const controller = useRef<AbortController | null>(null);
   const cache = [
     principal.selected_tenant_id,
@@ -242,6 +243,7 @@ function RunDetail({
     const clear = () => {
       controller.current?.abort();
       resetRead();
+      setPublicationResultId(undefined);
     };
     window.addEventListener("focus", clear);
     return () => {
@@ -258,6 +260,11 @@ function RunDetail({
     read.data?.receipt.document.result_id === resultId
       ? read.data
       : undefined;
+  const publicationId = publicationResultId ?? result?.receipt.document.result_id;
+  const publicationSelected =
+    canResult && visible?.items.some((v) => v.result_id === publicationId)
+      ? publicationId
+      : undefined;
   const observed = !collection.isError && !collection.isFetching ? collection.data : undefined;
   return (
     <Card title="所选评测运行">
@@ -269,6 +276,7 @@ function RunDetail({
         <Button
           onClick={() => {
             read.reset();
+            setPublicationResultId(undefined);
             void collection.refetch();
             void index.refetch();
             if (canProgress) void progress.refetch();
@@ -388,6 +396,16 @@ function RunDetail({
                 >
                   核验并查看结果
                 </Button>,
+                ...(canResult && actions.includes("employee_release:publish")
+                  ? [
+                      <Button
+                        key="publication"
+                        onClick={() => setPublicationResultId(item.result_id)}
+                      >
+                        选择此结果进行发布核验
+                      </Button>,
+                    ]
+                  : []),
               ]}
             >
               <List.Item.Meta title={item.created_at} description={`结果 ${item.result_id}`} />
@@ -399,6 +417,7 @@ function RunDetail({
             disabled={offset === 0 || index.isFetching}
             onClick={() => {
               read.reset();
+              setPublicationResultId(undefined);
               setOffset(Math.max(0, offset - 20));
             }}
           >
@@ -408,6 +427,7 @@ function RunDetail({
             disabled={!visible?.next_offset || index.isFetching}
             onClick={() => {
               read.reset();
+              setPublicationResultId(undefined);
               setOffset(visible?.next_offset ?? 0);
             }}
           >
@@ -420,9 +440,9 @@ function RunDetail({
           <Alert type="error" title="完整结果当前不可读" description={read.error.message} />
         ) : null}
         {result ? <ResultBody key={result.receipt.document.result_id} value={result} /> : null}
-        {result ? (
+        {publicationSelected ? (
           <EmployeePublication
-            selection={{ candidate, result: { run, resultId: result.receipt.document.result_id } }}
+            selection={{ candidate, result: { run, resultId: publicationSelected } }}
             principal={principal}
             actions={actions}
           />

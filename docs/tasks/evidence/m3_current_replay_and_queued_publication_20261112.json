@@ -1,0 +1,66 @@
+{
+  "observed_at": "2026-11-11T23:05:22.727713+00:00",
+  "stage": "S5",
+  "M3_accepted": false,
+  "formal_cases_scored": 0,
+  "total_required": 720,
+  "current_business_Run": "47620666-c5d5-58eb-a7dd-e15f6211b082",
+  "business_Tasks_replayed_for_model": 0,
+  "new_models_this_goal_turn": 0,
+  "source_sha256": "af7fb0515ff9c3a554c2fc3dee44c8a542e8538e4648e279ce0f8f50cad947db",
+  "scoring_checksum": "32022d48412d8b620a01ad8d6260e628b05fac1d8189088e0f43191ed74b45a9",
+  "observer_checksum": "33ba1b4f26949a21edb8560d1bc4280a1c7285fc3c3fa0e4a67a09c44ae27a74",
+  "strict_Replay": {
+    "actual_parent_Tasks": 180,
+    "approval_children": 3,
+    "passed_histories": 183,
+    "failed": 0,
+    "models": 0,
+    "activities_registered": 0,
+    "workflow_commands": 0
+  },
+  "frontend_change": "Explicit selection of exact current Run result locator can open existing asynchronous publication request. User must submit. Original server-side complete score/source/IAM/funding/publication controls unchanged; only real publication receipt shows success. Full result inspection remains separately available.",
+  "frontend_validation": {
+    "web_tests": 567,
+    "test_files": 53,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "final_targeted_tests": 25,
+    "lint_typecheck_format_build": "passed",
+    "real_browser_publication_completed": false
+  },
+  "score_current": {
+    "prior_native_Save_failure_retained": "31616a3e-1f3a-40dd-bbd5-5769b9bbfc93; SourceRejected after980s; exact inner cause not yet proven",
+    "current_native_run": "f7d7e8f1-a030-4150-bcf9-b97e78533ac5",
+    "same_original_chain": true,
+    "resumed_from_event": 19,
+    "status": "same original Save running; complete protected source work first; detailed original error logging enabled",
+    "source_cohort_guards": 15,
+    "scope_rejection_checks": 3,
+    "no_timeout_or_rule_relaxation": true
+  },
+  "remaining": "Finish original180 scoring; remaining three fixed180 cohorts; actual browser publication/onboarding/formalTask/Artifact/Evidence and version governance; remaining S6 and fresh-source empty-volume S7. S8 separate authorization.",
+  "references": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/clock-fixed-476-first180-replay-20261112-1/strict-replay-1/result.json",
+      "sha256": "569540028aae2c69d73e1712f9638f0aa870f7b273c4708065e2385e08a979fe"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/clock-fixed-shared-preparation-cohort-guards-20261112-1.xml",
+      "sha256": "459e9e845296df0cf34237e39b30561583d15070e0c7c8b1c21c75fb97e53c73"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frontend-indexed-publication-final-20261112-1/summary.json",
+      "sha256": "1d31f9c04a74b1fa2df261a755072511c896b324033a0691e808081e13a3ad2a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/clock-fixed-476-score-recovery-native-20261112-4/result.json",
+      "sha256": "b1ed0bba6fb6d9c9434aa9b707e48ce405dc171d8f80f5f9c8bf08dec5dd1d7c"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/clock-fixed-full180-score-47620666-c5d5-58eb-a7dd-e15f6211b082-recovery2/execution/native-reset-result.json",
+      "sha256": "b821503d3290cc6c1d543ea677264ab97ddea7ae4247f1f61ff521db47b4ed67"
+    }
+  ]
+}

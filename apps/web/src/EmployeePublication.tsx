@@ -110,7 +110,7 @@ function PublicationBody({ selection, principal }: Props) {
     <Card title="发布版本">
       <Space orientation="vertical" className="form-stack">
         <Typography.Paragraph>
-          提交后由服务端核对当前评测、版本回归和费用账目。发布完成后，还需激活到目标业务空间。
+          所选结果尚需由服务端核对当前完整评测、权限、来源、版本回归和费用账目。提交后可刷新查看核验进展；发布完成后，还需激活到目标业务空间。
         </Typography.Paragraph>
         <Space>
           <Button

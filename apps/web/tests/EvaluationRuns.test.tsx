@@ -38,15 +38,16 @@ function response(value: unknown, status = 200) {
     headers: { "Content-Type": "application/json" },
   });
 }
+function requestUrl(input: RequestInfo | URL) {
+  return typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+}
 function api(
   result = fixture.result,
   progress: Schemas["EvaluationCaseProgressPage"] = fixture.progress as Schemas["EvaluationCaseProgressPage"],
 ) {
   const fetch = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
     void init;
-    const path = new URL(
-      typeof input === "string" ? input : input instanceof URL ? input.href : input.url,
-    ).pathname;
+    const path = new URL(requestUrl(input)).pathname;
     if (path.endsWith("/cases")) return Promise.resolve(response(progress));
     if (path.endsWith("/collection")) return Promise.resolve(response(fixture.collection));
     if (path.endsWith("/evaluation-runs"))
@@ -244,4 +245,85 @@ it("performs no evaluation discovery without current tenant and evaluation permi
   mount(actions.filter((v) => v !== "evaluation:read"));
   expect(screen.queryByText("评测运行与历史结果")).not.toBeInTheDocument();
   expect(fetch).not.toHaveBeenCalled();
+});
+
+it("submits background publication checks from the selected original index without a synchronous full-result read", async () => {
+  const fetch = api();
+  const reads = fetch.getMockImplementation()!;
+  fetch.mockImplementation((input, init) =>
+    init?.method === "POST"
+      ? Promise.resolve(
+          response(
+            { error: { code: "GC-FORBIDDEN", message: "软件测试端口：当前发布权限已撤销" } },
+            403,
+          ),
+        )
+      : reads(input, init),
+  );
+  mount([...actions, "employee_release:publish"]);
+  await choose();
+  expect(screen.queryByRole("button", { name: "提交发布核验" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "选择此结果进行发布核验" }));
+  const submit = await screen.findByRole("button", { name: "提交发布核验" });
+  expect(screen.getByText(/所选结果尚需由服务端核对当前完整评测、权限、来源/)).toBeInTheDocument();
+  expect(screen.queryByText("已保存的评测结果")).not.toBeInTheDocument();
+  expect(screen.queryByText("员工版本已发布")).not.toBeInTheDocument();
+  expect(fetch.mock.calls.every(([, init]) => init?.method !== "POST")).toBe(true);
+  fireEvent.click(submit);
+  await screen.findByText("发布请求或回执当前不可确认");
+  const posts = fetch.mock.calls.filter(([, init]) => init?.method === "POST");
+  expect(posts).toHaveLength(1);
+  expect(requestUrl(posts[0]![0])).toContain(
+    `/employee-releases/${candidate.release_id}/publication-requests`,
+  );
+  expect(JSON.parse(posts[0]![1]!.body as string)).toMatchObject({
+    evaluation_run_id: run.run_id,
+    evaluation_result_id: fixture.result.receipt.document.result_id,
+    candidate_checksum: candidate.checksum,
+  });
+  expect(
+    fetch.mock.calls.some(([input]) =>
+      requestUrl(input).includes(`/results/${fixture.result.receipt.document.result_id}`),
+    ),
+  ).toBe(false);
+  expect(screen.queryByText("员工版本已发布")).not.toBeInTheDocument();
+});
+
+it.each(["employee_release:publish", "execution:read"])(
+  "removes an indexed publication selection when %s is revoked",
+  async (revoked) => {
+    const fetch = api();
+    const grants = [...actions, "employee_release:publish"];
+    const view = mount(grants);
+    await choose();
+    fireEvent.click(screen.getByRole("button", { name: "选择此结果进行发布核验" }));
+    await screen.findByRole("button", { name: "提交发布核验" });
+    view.rerender(
+      <QueryClientProvider client={view.client}>
+        <EvaluationRuns
+          principal={principal}
+          candidate={candidate}
+          actions={grants.filter((v) => v !== revoked)}
+        />
+      </QueryClientProvider>,
+    );
+    await waitFor(() =>
+      expect(screen.queryByRole("button", { name: "提交发布核验" })).not.toBeInTheDocument(),
+    );
+    expect(fetch.mock.calls.every(([, init]) => init?.method !== "POST")).toBe(true);
+  },
+);
+
+it("clears an indexed publication selection on refocus and retains no implicit publication permission", async () => {
+  const fetch = api();
+  mount([...actions, "employee_release:publish"]);
+  await choose();
+  fireEvent.click(screen.getByRole("button", { name: "选择此结果进行发布核验" }));
+  await screen.findByRole("button", { name: "提交发布核验" });
+  fireEvent(window, new Event("focus"));
+  await waitFor(() =>
+    expect(screen.queryByRole("button", { name: "提交发布核验" })).not.toBeInTheDocument(),
+  );
+  expect(screen.queryByText("员工版本已发布")).not.toBeInTheDocument();
+  expect(fetch.mock.calls.every(([, init]) => init?.method !== "POST")).toBe(true);
 });
