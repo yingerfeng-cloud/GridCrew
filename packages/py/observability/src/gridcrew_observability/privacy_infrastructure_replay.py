@@ -13,6 +13,7 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, cast
 
+from gridcrew_observability.privacy_artifact_staging import staging_history_keys
 from gridcrew_observability.privacy_control_object_io import KIND as CONTROL_IO_KIND
 from gridcrew_observability.privacy_control_object_io import control_object_keys
 from gridcrew_observability.privacy_infrastructure_logs import (
@@ -176,6 +177,29 @@ def _native_semantic_context(
         # Include deleted/transient objects from actual SDK calls, not only the
         # two inventories. Never infer a new path from the infrastructure log.
         keys = {key for p in pages for key in p.get("keys", ())}
+        before_raw, after_raw = (
+            files.get("artifact-staging-before.json"),
+            files.get("artifact-staging-after.json"),
+        )
+        if before_raw is not None or after_raw is not None:
+            _need(before_raw is not None and after_raw is not None and source_context is not None)
+            assert before_raw is not None and after_raw is not None and source_context is not None
+            before, after = _json(before_raw), _json(after_raw)
+            _need(before_raw == after_raw and before == after)
+            scope = source_context["binding"]["scope"]
+            prefixes = {p.get("prefix") for p in pages}
+            _need(len(prefixes) == 1)
+            prefix = prefixes.pop()
+            _need(type(prefix) is str)
+            assert isinstance(prefix, str)
+            keys.update(
+                staging_history_keys(
+                    before,
+                    tenant_id=scope["tenant_id"],
+                    organization_id=scope["organization_id"],
+                    prefix=prefix,
+                )
+            )
         if any(kind == CONTROL_IO_KIND for kind, _meta, _raw in records):
             openings = [meta for kind, meta, _raw in records if kind == "sealed_runtime_opening"]
             prefixes = {p.get("prefix") for p in pages}

@@ -378,6 +378,7 @@ async def test_encoder_retains_private_proof_purpose_and_only_suffix_is_business
         ("gridcrew_observability", "privacy_infrastructure_streams.py"),
         ("gridcrew_observability", "privacy_infrastructure_logs.py"),
         ("gridcrew_observability", "privacy_infrastructure_replay.py"),
+        ("gridcrew_observability", "privacy_artifact_staging.py"),
         ("gridcrew_worker_agent", "evaluation_infrastructure_restore.py"),
         ("gridcrew_worker_agent", "evaluation_privacy_sealing.py"),
         ("gridcrew_observability", "privacy_infrastructure_text.py"),
@@ -386,6 +387,7 @@ async def test_encoder_retains_private_proof_purpose_and_only_suffix_is_business
         ("gridcrew_observability", "privacy_infrastructure_configuration.py"),
         ("scripts", "m3_infrastructure_capture.py"),
         ("scripts", "m3_infrastructure_semantic_configuration.py"),
+        ("scripts", "m3_artifact_staging_history.py"),
     ],
 )
 def test_infrastructure_verifier_change_invalidates_the_frozen_witness_pin(

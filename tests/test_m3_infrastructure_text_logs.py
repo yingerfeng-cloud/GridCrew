@@ -159,17 +159,35 @@ def java(logger: str, body: str, thread: str = "Shutdown thread") -> str:
     return f"2026-11-02 01:02:03,123 INFO  [{logger}] ({thread}) {body}"
 
 
-def test_keycloak_public_shutdown_messages_and_bounded_numeric_duration() -> None:
+@pytest.mark.parametrize("thread", ["Shutdown thread", "main"])
+def test_keycloak_public_shutdown_messages_and_bounded_numeric_duration(thread: str) -> None:
     context = Context(image_reference=_PINS["keycloak"])
     for text in (
-        java("com.arjuna.ats.jbossatx", "ARJUNA032014: Stopping transaction recovery manager"),
-        java("io.quarkus", "Keycloak stopped in 0.019s"),
+        java(
+            "com.arjuna.ats.jbossatx", "ARJUNA032014: Stopping transaction recovery manager", thread
+        ),
+        java("io.quarkus", "Keycloak stopped in 0.019s", thread),
     ):
         assert inspect_text_line("keycloak", text, context)[1] == set()
         assert inspect_text_line("keycloak", text + " password=synthetic", context)[1]
         assert inspect_text_line(
-            "keycloak", text.replace("Shutdown thread", "arbitrary-body"), context
+            "keycloak", text.replace(f"({thread})", "(arbitrary-body)"), context
         )[1]
+
+
+def test_main_thread_is_not_a_generic_keycloak_header_allowance() -> None:
+    context = Context(image_reference=_PINS["keycloak"])
+    for logger, body in (
+        ("io.quarkus", "Keycloak stopped in 0.019s synthetic private body"),
+        ("io.quarkus", "ARJUNA032014: Stopping transaction recovery manager"),
+        ("com.arjuna.ats.jbossatx", "Keycloak stopped in 0.019s"),
+        (
+            "io.smallrye.health",
+            "SRHCK01001: Reporting health down status: "
+            '{"status":"DOWN","checks":[{"name":"Keycloak Initialized","status":"DOWN"}]}',
+        ),
+    ):
+        assert inspect_text_line("keycloak", java(logger, body, "main"), context)[1]
 
 
 def health(checks: object) -> str:

@@ -107,6 +107,29 @@ def test_only_two_public_sdk_shutdown_errors_and_two_worker_types_are_classified
     assert result is not None and result[1] == set()
 
 
+@pytest.mark.parametrize("reason", ["graceful_stop", "max_age"])
+@pytest.mark.parametrize("worker_type", ["ActivityWorker", "WorkflowWorker"])
+def test_public_grpc_goaway_requires_exact_reason_error_and_sdk_callsite(
+    reason: str, worker_type: str
+) -> None:
+    error = (
+        'closing transport due to: connection error: desc = "error reading from server: EOF", '
+        f'received prior goaway: code: NO_ERROR, debug data: "{reason}"'
+    )
+    value = failed(Error=error, WorkerType=worker_type)
+    result = inspect_sdk_record(value, NativeMemoryContext())
+    assert result is not None and not result[1]
+    for changed in (
+        {"Error": error + " synthetic private body"},
+        {"Error": error.replace(reason, "private body")},
+        {"Error": error.replace("NO_ERROR", "INTERNAL_ERROR")},
+        {"logging-call-at": POLL_CALLER.replace(":487", ":488")},
+        {"WorkerType": "UnknownWorker"},
+        {"extra": "synthetic private body"},
+    ):
+        assert_unclassified({**value, **changed}, NativeMemoryContext())
+
+
 @pytest.mark.parametrize(
     "key,value",
     [

@@ -30,6 +30,7 @@ class TemporalSDKContext(Protocol):
 
 PUBLIC_SOURCES = (
     "https://github.com/grpc/grpc-go/blob/v1.85.0-dev/internal/transport/http2_client.go",
+    "https://github.com/grpc/grpc-go/blob/v1.85.0-dev/internal/transport/http2_server.go#L1177",
     "https://github.com/temporalio/sdk-go/blob/v1.41.1/internal/internal_worker.go#L1482",
     "https://github.com/temporalio/sdk-go/blob/v1.41.1/internal/internal_worker.go#L2177-L2180",
     "https://github.com/temporalio/sdk-go/blob/v1.41.1/internal/internal_worker_base.go#L43-L47",
@@ -81,9 +82,12 @@ _SAFE_ERRORS = frozenset(
         "worker stopping",
         "worker is now shutdown",
         # grpc-go's connectionError without the higher-level RPC status wrapper.
-        # The debug data is the public server GracefulStop literal, never free text.
+        # Only the public server GracefulStop and MaxConnectionAge literals;
+        # no arbitrary GOAWAY debug data is approved.
         'closing transport due to: connection error: desc = "error reading from server: EOF", '
         'received prior goaway: code: NO_ERROR, debug data: "graceful_stop"',
+        'closing transport due to: connection error: desc = "error reading from server: EOF", '
+        'received prior goaway: code: NO_ERROR, debug data: "max_age"',
     }
 )
 _WORKER_TYPES = frozenset({"WorkflowWorker", "ActivityWorker"})

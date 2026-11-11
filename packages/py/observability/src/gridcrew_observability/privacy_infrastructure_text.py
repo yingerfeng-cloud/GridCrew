@@ -63,7 +63,7 @@ PUBLIC_SOURCES = (
 
 _JAVA = re.compile(
     r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d,\d{3}) INFO +"
-    r"\[([a-zA-Z.]+)\] \((Shutdown thread|executor-thread-[0-9]{1,7}|"
+    r"\[([a-zA-Z.]+)\] \((Shutdown thread|main|executor-thread-[0-9]{1,7}|"
     r"vert\.x-eventloop-thread-[0-9]{1,7})\) (.*)"
 )
 _PG = re.compile(
@@ -218,21 +218,23 @@ def _keycloak(text: str) -> tuple[str, set[str]]:
     if not match or not _date(match[1], "%Y-%m-%d %H:%M:%S,%f"):
         return "keycloak.text", {"keycloak_text_header_unreviewed"}
     logger, thread, body = match[2], match[3], match[4]
-    if logger == "io.smallrye.health" and body.startswith(
-        "SRHCK01001: Reporting health down status: "
+    if (
+        thread != "main"
+        and logger == "io.smallrye.health"
+        and body.startswith("SRHCK01001: Reporting health down status: ")
     ):
         if _health(body.removeprefix("SRHCK01001: Reporting health down status: ")):
             return "keycloak.health_down", set()
         return "keycloak.health_down", {"keycloak_health_down_fields_unreviewed"}
     if (
         logger == "com.arjuna.ats.jbossatx"
-        and thread == "Shutdown thread"
+        and thread in {"Shutdown thread", "main"}
         and body == "ARJUNA032014: Stopping transaction recovery manager"
     ):
         return "keycloak.recovery_shutdown", set()
     if (
         logger == "io.quarkus"
-        and thread == "Shutdown thread"
+        and thread in {"Shutdown thread", "main"}
         and re.fullmatch(r"Keycloak stopped in [0-9]{1,9}\.[0-9]{3}s", body)
     ):
         return "keycloak.application_shutdown", set()
@@ -413,7 +415,10 @@ def _cleanup_path(folder: str, trigger: str, context: TextLogContext) -> bool:
         isinstance(key, str)
         and (prefix + key).startswith(folder + "/")
         and folder.startswith(prefix)
-        and trigger == key.rsplit("/", 1)[-1]
+        # A directory deletion can enqueue its parent with that directory's
+        # name. Both that direct child and the original file remain bound to
+        # this same independently observed key; no log-derived name is added.
+        and trigger in {key.rsplit("/", 1)[-1], (prefix + key)[len(folder) + 1 :].split("/", 1)[0]}
         for key in _object_keys(context)
     )
 

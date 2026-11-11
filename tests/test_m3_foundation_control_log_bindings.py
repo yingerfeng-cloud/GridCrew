@@ -94,6 +94,14 @@ def test_s3_deletes_and_cleanup_use_exact_native_keys_and_their_ancestors() -> N
             assert inspect_text_line("seaweedfs", changed, native)[1]
     parent = cleanup.replace("/_staging/version", "/_staging")
     assert not inspect_text_line("seaweedfs", parent, native)[1]
+    deleted_child = parent.replace("triggered by contenthash", "triggered by version")
+    assert not inspect_text_line("seaweedfs", deleted_child, native)[1]
+    for foreign in (
+        deleted_child.replace("triggered by version", "triggered by unknown"),
+        deleted_child.replace("triggered by version", "triggered by _staging"),
+        cleanup.replace("triggered by contenthash", "triggered by version"),
+    ):
+        assert inspect_text_line("seaweedfs", foreign, native)[1]
     assert inspect_text_line(
         "seaweedfs",
         cleanup.replace("/tenant/_staging/version", "/tenantX/_staging/version"),
