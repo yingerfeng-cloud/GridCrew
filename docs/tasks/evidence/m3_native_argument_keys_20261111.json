@@ -1,0 +1,101 @@
+{
+  "status": "S5_fix_adopted_database_passed_complete_real_acceptance_pending",
+  "M3_complete": false,
+  "formal_score": "0/720",
+  "source_sha256": "dbd7db406295fe91de283b9155a09011825392e2c3cc274eb966afcb95ad9594",
+  "core_observer": "b248ba81b3db7ebde4553fc23c9a93b1498748b5aae8cc886c06b7de17af1771",
+  "scorer": "985f500b47f3fbd1c7a65e55d67cc40115ab5d3c05a001a7e0076d5406215b6e",
+  "failed_Run": {
+    "id": "c3a5519a-451d-517e-9206-a574180675b7",
+    "closed_roots": 93,
+    "histories": 94,
+    "unstarted": 87,
+    "first_S01_call_attempts": 1,
+    "cause": "real provider response used arguments_json as a capability argument; unchanged server refused it",
+    "preserved": true
+  },
+  "fix": {
+    "new_context": "gridcrew.model.acceptance-context.v6",
+    "provider_mode": "protocol_native_v2",
+    "top_level_keys": "union of declared capability input fields",
+    "nested_business_keys": "unchanged",
+    "Prompt": 27,
+    "new_candidates_Goals_sources_IAM_funding": 0
+  },
+  "checks": {
+    "targeted": 298,
+    "additional_targeted": 92,
+    "strict_typecheck_files": 2035,
+    "independent_PG_main": 1071,
+    "empty_and_M2_upgrade": 1,
+    "failed_skipped_unexpected": 0,
+    "all240_inputs": 240,
+    "encodings": 960,
+    "old_V3_wire_bodies_identical": 960,
+    "maximum_input_tokens": 7754,
+    "input_limit": 8000,
+    "complete_software": "still_running_not_passed_claim",
+    "M3_formal_evaluation": "pending"
+  },
+  "Suites": [
+    {
+      "role": "delivery_review",
+      "id": "82b9f7d0-01b6-406a-b859-153c5fd1fa8e",
+      "version": 2,
+      "checksum": "48b609456dc14ab76ac62ffd28eaccc90b27fa1e7810ab6c408e3ccc8a9e5a3f"
+    },
+    {
+      "role": "file_verify",
+      "id": "2c076592-8f70-4df9-bde1-d55cf741756f",
+      "version": 2,
+      "checksum": "9024468441c76f902a2be1af111bb110267cd83c6c69be7d609589ec63ad5dc5"
+    },
+    {
+      "role": "file_verify_second_version",
+      "id": "d3a71e36-d399-4fcc-a7e7-09041e4b7224",
+      "version": 2,
+      "checksum": "6125f21a1ade5d7efa9c2f2151e7b6fa589f90f8bda7fd8c6235bb7f4c6b4a56"
+    },
+    {
+      "role": "source_cite",
+      "id": "9857bb5e-f7a9-4af9-80bf-c3d1f5d0b94c",
+      "version": 2,
+      "checksum": "71a91ba107aa00bcb72f3fb888c1f5bd87a27ccd60dd01edd054333c83ea6dd5"
+    }
+  ],
+  "models_enabled": false,
+  "API": "127.0.0.1:36556 model-off",
+  "references": [
+    {
+      "path": ".tools/m3-native-keys-postgresql-20261111-2/execution/result.json",
+      "sha256": "e790d033dca8d229987776b7fb4cd55902daf0bdb1d36668a796174c314dc0e3"
+    },
+    {
+      "path": ".tools/m3-native-keys-postgresql-20261111-1/cleanup-after-preserved-failure/result.json",
+      "sha256": "dd610996a759e30cd64d3c7ded45e46c9b88afc87bb3cd47afbab3428d301ed6"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/native-argument-keys-adopted-all240-capacity-20261111-1/result.json",
+      "sha256": "ac79b2e348f8c444ae351a3d81076a78da3a34b65e4716b9e906a4f991187dc1"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/native-keys-original-0109-application-20261111-1/result.json",
+      "sha256": "2b4af54241cafc6069cad4b79772cdc179848e32bdd99e2b13c7e4e253c8e757"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/native-keys-suite-versions-20261111-2/execution/result.json",
+      "sha256": "edde368a02f1031e40e8cdc67091dc4f46777e061ff68afa06d5c1e2ed9f55e8"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/role5-failed93-terminal-histories-20261111-1/result.json",
+      "sha256": "a5cf48f1641d623dffcae94f42c45ec051958f1b8bb43407085f0261b7bc4daf"
+    }
+  ],
+  "remaining": [
+    "720 complete real cases and scoring",
+    "browser publication formal Task Artifact Evidence and versions",
+    "same-Call real fallback and approved isolated write recovery",
+    "remaining S6 and fresh-clone empty-volume S7",
+    "24-item mapping and separately authorized independent S8"
+  ]
+}
