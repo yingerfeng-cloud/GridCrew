@@ -151,8 +151,14 @@ async def test_agent_optional_cognition_owns_separate_two_slot_poller_and_health
         assert await kwargs["probe"]()
 
     monkeypatch.setattr(agent, "run_owned_workers", run)
-    cognition = cast(CognitiveActivities, SimpleNamespace(step=AsyncMock())) if enabled else None
+    close_transport = AsyncMock()
+    cognition = (
+        cast(CognitiveActivities, SimpleNamespace(step=AsyncMock(), aclose=close_transport))
+        if enabled
+        else None
+    )
     await agent.run_worker(_settings(), cognition)
+    assert close_transport.await_count == int(enabled)
     assert [entry["task_queue"] for entry in registrations] == [
         AGENT_TASK_QUEUE,
         TASK_WORKFLOW_TASK_QUEUE,

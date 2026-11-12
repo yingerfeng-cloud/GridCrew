@@ -212,7 +212,7 @@ async def test_different_catalog_revalidates_without_rewriting_original_decision
         await f.http.aclose()
 
 
-@pytest.mark.parametrize("failure", ["engine", "composition", "polling", "dispose"])
+@pytest.mark.parametrize("failure", ["engine", "composition", "polling", "transport", "dispose"])
 async def test_owned_composition_releases_resources_on_startup_and_shutdown_failure(
     monkeypatch: pytest.MonkeyPatch, failure: str
 ) -> None:
@@ -231,7 +231,14 @@ async def test_owned_composition_releases_resources_on_startup_and_shutdown_fail
         )
     else:
         monkeypatch.setattr(
-            main, "cognitive_activities", lambda *a, **kw: SimpleNamespace(step=AsyncMock())
+            main,
+            "cognitive_activities",
+            lambda *a, **kw: SimpleNamespace(
+                step=AsyncMock(),
+                aclose=AsyncMock(
+                    side_effect=RuntimeError("transport") if failure == "transport" else None
+                ),
+            ),
         )
         monkeypatch.setattr(main, "Worker", lambda *a, **k: Mock())
         if failure == "polling":
@@ -240,7 +247,8 @@ async def test_owned_composition_releases_resources_on_startup_and_shutdown_fail
             )
         else:
             monkeypatch.setattr(main, "run_owned_workers", AsyncMock())
-            engine.dispose.side_effect = RuntimeError("dispose")
+            if failure == "dispose":
+                engine.dispose.side_effect = RuntimeError("dispose")
     with pytest.raises(RuntimeError, match=failure):
         await main.run_worker(
             generated_settings(), bindings=cast(factory.CognitiveBindings, Mock())
@@ -270,7 +278,7 @@ async def test_owned_composition_health_requires_its_database_and_bounded_poller
 ) -> None:
     telemetry = Mock()
     engine = Mock(dispose=AsyncMock())
-    cognition = SimpleNamespace(step=AsyncMock())
+    cognition = SimpleNamespace(step=AsyncMock(), aclose=AsyncMock())
     client = Mock()
     monkeypatch.setattr(main, "configure_observability", lambda _: telemetry)
     monkeypatch.setattr(main, "create_database_engine", lambda _, **kw: engine)
@@ -333,4 +341,5 @@ async def test_owned_composition_health_requires_its_database_and_bounded_poller
             ],
         )
     engine.dispose.assert_awaited_once()
+    cognition.aclose.assert_awaited_once()
     telemetry.shutdown.assert_called_once()

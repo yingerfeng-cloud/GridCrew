@@ -1,6 +1,7 @@
 """SDK Activity host; no Workflow lifecycle, provider SDK, model text or blind retry."""
 
 import asyncio
+from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime, timedelta
 
 from gridcrew_agent_runtime.cognition import BoundedCognitiveRuntime
@@ -33,10 +34,17 @@ class CognitiveActivities:
         *,
         journal: CognitiveReturnJournal,
         closed_task_costs: ClosedTaskCostCollector | None = None,
+        close_transport: Callable[[], Awaitable[None]] | None = None,
     ) -> None:
         self._runtime, self._preparer = runtime, preparer
         self._journal = journal
         self.closed_task_costs = closed_task_costs
+        self._close_transport = close_transport
+
+    async def aclose(self) -> None:
+        closer, self._close_transport = self._close_transport, None
+        if closer is not None:
+            await closer()
 
     @activity.defn(name=COGNITIVE_ACTIVITY_NAME)
     async def step(self, request: ModelCallInputs | ModelCallRequest) -> CognitiveStepResult:

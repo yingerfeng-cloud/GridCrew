@@ -114,6 +114,7 @@ from gridcrew_worker_agent.model_admission_recovery import (
     RestartTolerantModelExecutionVerifier,
     RestartTolerantRemainingModelExecutionVerifier,
 )
+from gridcrew_worker_agent.model_connections import WorkerHttpModelTransport
 from gridcrew_worker_agent.model_telemetry import ObservedModelTransport
 
 
@@ -414,21 +415,23 @@ def _compose_cognitive_activities(
         usage_limits=usage_limits,
     )
     proxy_url = bindings.inventory.openai_proxy_url
-    if telemetry is not None:
-        transport = HttpModelTransport(
+    transport: HttpModelTransport
+    if proxy_url is not None:
+        transport = WorkerHttpModelTransport(
             estimated_inputs_enabled=reference_inputs,
             openai_proxy_url=proxy_url,
+            observer=observe_model_timeout if telemetry is not None else None,
+        )
+    elif telemetry is not None:
+        transport = HttpModelTransport(
+            estimated_inputs_enabled=reference_inputs,
             observer=observe_model_timeout,
         )
-    elif proxy_url is None:
+    else:
         transport = (
             HttpModelTransport(estimated_inputs_enabled=True)
             if reference_inputs
             else HttpModelTransport()
-        )
-    else:
-        transport = HttpModelTransport(
-            estimated_inputs_enabled=reference_inputs, openai_proxy_url=proxy_url
         )
     gateway = JournaledModelGateway(
         SqlModelInvocationStore(
@@ -463,4 +466,7 @@ def _compose_cognitive_activities(
         )
         if reference_inputs
         else None,
+        close_transport=(
+            transport.aclose if isinstance(transport, WorkerHttpModelTransport) else None
+        ),
     )

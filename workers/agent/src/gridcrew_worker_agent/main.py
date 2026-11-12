@@ -271,10 +271,14 @@ async def _run_worker(
         )
     finally:
         try:
-            if engine is not None:
-                await engine.dispose()
+            if cognition is not None:
+                await cognition.aclose()
         finally:
-            observability.shutdown()
+            try:
+                if engine is not None:
+                    await engine.dispose()
+            finally:
+                observability.shutdown()
 
 
 async def run_configured_worker(settings: Settings) -> None:
