@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { CandidateEvaluationPreview } from "../src/CandidateEvaluationPreview";
 import candidateFixture from "./fixtures/candidate-history.json";
 import { startVectors } from "./evaluationStartVectors";
+import { approvalDocumentBindings } from "../src/evaluationRuntimeBindings";
 import { installEvaluationBrowser } from "./fixtures/evaluationBrowser";
 
 type Schemas = components["schemas"];
@@ -251,6 +252,7 @@ it("does not label missing historical position cases as a complete plan", async 
 
 it("carries the checked independent humans and fixed suite through the actual parent into start", async () => {
   const f = startVectors();
+  f.run.runtime_bindings = approvalDocumentBindings();
   const suiteValue = {
     id: f.plan.suite_id,
     tenant_id: f.principal.selected_tenant_id,
@@ -298,6 +300,7 @@ it("carries the checked independent humans and fixed suite through the actual pa
           suite_version: f.plan.suite_version,
           suite_checksum: f.plan.suite_checksum,
           human_approval: f.checked.human_approval,
+          runtime_bindings: approvalDocumentBindings(),
         }),
       );
       return new Response(JSON.stringify(f.receipt), {

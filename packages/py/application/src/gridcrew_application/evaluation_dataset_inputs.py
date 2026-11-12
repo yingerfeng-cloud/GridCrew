@@ -1,7 +1,5 @@
 """Compile input-only requests from an exact immutable DatasetVersion, preserving v1."""
 
-from dataclasses import replace
-
 from gridcrew_contracts.evaluation import SyntheticCase
 from gridcrew_contracts.evaluation_datasets import EvaluationDatasetSnapshot
 from gridcrew_contracts.evaluation_prior_fault_inputs import EvaluationPriorFaultInput
@@ -87,12 +85,11 @@ def case_input_for_dataset(
         )
         for reference in case_fixture_references(case, runtime_bindings)
     )
-    return replace(
-        case_input_payload_v2(
-            case,
-            bound_request=bound,
-            prior_fault_input=prior_fault_input,
-            prior_fault_metadata=prior_fault_metadata,
-        ),
+    return case_input_payload_v2(
+        case,
+        bound_request=bound,
         source_bindings=sources,
+        runtime_bindings=runtime_bindings,
+        prior_fault_input=prior_fault_input,
+        prior_fault_metadata=prior_fault_metadata,
     )

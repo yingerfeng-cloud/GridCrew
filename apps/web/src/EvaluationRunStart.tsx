@@ -61,7 +61,7 @@ function EvaluationRunStartSession({
   const client = useQueryClient();
   const scope = evaluationRecoveryScope(principal, candidate);
   const scopeKey = evaluationRecoveryKey(scope);
-  const [bindApprovalDocument, setBindApprovalDocument] = useState(false);
+  const [bindApprovalDocument, setBindApprovalDocument] = useState(true);
   const [recovery, setRecovery] = useState<RecoveryState>(() => {
     try {
       let record = readEvaluationRecovery(scope);
@@ -167,7 +167,7 @@ function EvaluationRunStartSession({
     },
     onSuccess: () => {
       start.reset();
-      setBindApprovalDocument(false);
+      setBindApprovalDocument(true);
     },
   });
   const confirmed =
@@ -192,11 +192,11 @@ function EvaluationRunStartSession({
         disabled={Boolean(active || recovery.error || start.isPending || reset.isPending)}
         onChange={(event) => setBindApprovalDocument(event.target.checked)}
       >
-        审批案例绑定真实文档
+        审批案例绑定真实文档，并补齐复核成果
       </Checkbox>
       <Typography.Text type="secondary">
-        使用数据集中固定的合成文档，由服务端核对来源；仍须人工审阅，不代表批准发布。
-        未勾选时沿用原评测输入。原请求登记后保留此次选择。
+        使用数据集中固定的合成文档及成果，由服务端核对来源；审批仍须人工审阅，不代表批准发布。
+        未勾选时沿用原评测输入，部分案例可能因缺少资料而停止。原请求登记后保留此次选择。
       </Typography.Text>
       {active && !confirmed ? (
         <Alert

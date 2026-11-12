@@ -6985,9 +6985,11 @@ export interface components {
       checksum: string;
       /**
        * Profile Key
-       * @constant
+       * @enum {string}
        */
-      profile_key: "gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1";
+      profile_key:
+        | "gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1"
+        | "gridcrew.m3.synthetic.runtime-bindings.review-claims.v2";
     };
     /** EvaluationSourceRequest */
     EvaluationSourceRequest: {

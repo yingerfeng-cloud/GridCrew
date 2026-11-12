@@ -18,6 +18,7 @@ from gridcrew_contracts.evaluation_requests import (
     EvaluationRequestManifestVersion,
     EvaluationRequestSourceBinding,
 )
+from gridcrew_contracts.evaluation_runs import EvaluationRuntimeBindingPin
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
 from gridcrew_contracts.source_observations import OBSERVATION_REQUEST_ENCODING
 
@@ -33,6 +34,7 @@ from gridcrew_application.evaluation_request_inputs import (
     bind_case_request,
     compile_case_request_input,
 )
+from gridcrew_application.evaluation_runtime_bindings import case_fixture_references
 from gridcrew_application.model_call_identity import model_request_hash
 
 
@@ -86,6 +88,7 @@ class ApprovedModelPayload:
     request_binding: EvaluationRequestBinding | None = field(default=None, repr=False)
     request_manifest: EvaluationRequestManifestVersion | None = field(default=None, repr=False)
     source_bindings: tuple[EvaluationRequestSourceBinding, ...] = field(default=(), repr=False)
+    runtime_bindings: EvaluationRuntimeBindingPin | None = field(default=None, repr=False)
     revision_sources: AuthorizedEvaluationRevisionSources | None = field(default=None, repr=False)
     prior_fault_input: VerifiedPriorFaultInput | None = field(default=None, repr=False)
     prior_fault_metadata: EvaluationPriorFaultInput | None = field(default=None, repr=False)
@@ -120,6 +123,7 @@ def case_input_payload_v2(
     *,
     bound_request: BoundEvaluationRequest,
     source_bindings: tuple[EvaluationRequestSourceBinding, ...] = (),
+    runtime_bindings: EvaluationRuntimeBindingPin | None = None,
     prior_fault_input: VerifiedPriorFaultInput | None = None,
     prior_fault_metadata: EvaluationPriorFaultInput | None = None,
 ) -> ApprovedModelPayload:
@@ -150,10 +154,9 @@ def case_input_payload_v2(
         EvaluationRequestSourceBinding.model_validate(binding.model_dump(mode="json"))
         for binding in source_bindings
     )
-    if (
-        case.input_fixture_references
-        and source_bindings
-        and (tuple(binding.source for binding in source_bindings) != case.input_fixture_references)
+    expected_sources = case_fixture_references(case, runtime_bindings)
+    if (source_bindings or runtime_bindings is not None) and (
+        tuple(binding.source for binding in source_bindings) != expected_sources
     ):
         raise InvalidMutation(
             "Actual source binding order differs from the original input references"
@@ -168,6 +171,7 @@ def case_input_payload_v2(
         request_binding=bound_request.binding,
         request_manifest=bound_request.manifest,
         source_bindings=source_bindings,
+        runtime_bindings=runtime_bindings,
         prior_fault_input=prior_fault_input,
         prior_fault_metadata=expected_prior,
     )
@@ -237,6 +241,7 @@ def classify_model_input(
                 cases[0],
                 bound_request=bound,
                 source_bindings=approved_case_input.source_bindings,
+                runtime_bindings=approved_case_input.runtime_bindings,
                 prior_fault_input=approved_case_input.prior_fault_input,
                 prior_fault_metadata=approved_case_input.prior_fault_metadata,
             ):

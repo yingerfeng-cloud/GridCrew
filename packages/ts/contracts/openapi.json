@@ -8877,7 +8877,10 @@
             "type": "string"
           },
           "profile_key": {
-            "const": "gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1",
+            "enum": [
+              "gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1",
+              "gridcrew.m3.synthetic.runtime-bindings.review-claims.v2"
+            ],
             "title": "Profile Key",
             "type": "string"
           }

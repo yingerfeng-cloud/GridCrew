@@ -23,17 +23,29 @@ from gridcrew_contracts.task_agent_inputs import TaskAgentInputManifest
 EVALUATION_RUN_NAMESPACE = uuid5(NAMESPACE_URL, "gridcrew/evaluation-run/v1")
 S09_RUNTIME_BINDING_PROFILE = "gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1"
 S09_RUNTIME_BINDING_CHECKSUM = "117eef7ae610e2add69f7f750a3d34a276cee06098a0820cbe6f387b2c8e7254"
+REVIEW_CLAIM_RUNTIME_BINDING_PROFILE = "gridcrew.m3.synthetic.runtime-bindings.review-claims.v2"
+REVIEW_CLAIM_RUNTIME_BINDING_CHECKSUM = (
+    "cea394bff04f3a5d63dd09184ccdcb64f6dc845d8f1268560226f5fda4b3a4ab"
+)
 
 
 class EvaluationRuntimeBindingPin(FrozenContract):
     """Select one server-defined source profile; no caller-provided source mappings."""
 
-    profile_key: Literal["gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1"]
+    profile_key: Literal[
+        "gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1",
+        "gridcrew.m3.synthetic.runtime-bindings.review-claims.v2",
+    ]
     checksum: Checksum
 
     @model_validator(mode="after")
     def fixed_profile(self) -> Self:
-        if self.checksum != S09_RUNTIME_BINDING_CHECKSUM:
+        expected = (
+            S09_RUNTIME_BINDING_CHECKSUM
+            if self.profile_key == S09_RUNTIME_BINDING_PROFILE
+            else REVIEW_CLAIM_RUNTIME_BINDING_CHECKSUM
+        )
+        if self.checksum != expected:
             raise ValueError("evaluation runtime binding profile checksum differs")
         return self
 

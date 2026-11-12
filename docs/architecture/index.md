@@ -1,5 +1,7 @@
 - [M3 原生参数 V3 合约扩展](M3_NATIVE_ARGUMENT_CONTRACT_V3.md) - 保留原S0冻结字节，单独说明后续显式V3编码及原校验边界。
 
+- [M3 固定评测来源 profile](M3_EVALUATION_RUNTIME_SOURCE_PROFILES.md) - 显式补齐既有复核成果，保持原 Goal／Dataset／历史及逐源授权。
+
 - [M3 独立只读步骤的有界并发执行契约](M3_PARALLEL_READ_EXECUTION_CONTRACT.md) - 同一 Temporal Task 内最多4个独立已授权只读步骤；旧协议、审批／写入和S0冻结原文保留，真实N07性能待验证。
 
 - [M3 验收最小规则 ADR-014](adr/ADR-014-m3-usage-based-acceptance.md) - Accepted；2026-10-24 用户明确批准真实 usage、原预算内测试核算及最小方案整体验收，实际进度见执行记录。

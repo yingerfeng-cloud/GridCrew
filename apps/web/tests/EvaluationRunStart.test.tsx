@@ -5,7 +5,10 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { EvaluationRunStart } from "../src/EvaluationRunStart";
 import type { EvaluationStartAttempt } from "../src/evaluationStartApi";
 import { approvalDocumentBindings } from "../src/evaluationRuntimeBindings";
-import { startResponse as json, startVectors } from "./evaluationStartVectors";
+import {
+  startResponse as json,
+  startVectors as legacyStartVectors,
+} from "./evaluationStartVectors";
 import { installEvaluationBrowser } from "./fixtures/evaluationBrowser";
 
 const actions = [
@@ -24,6 +27,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
   restoreBrowser();
 });
+function startVectors() {
+  const f = legacyStartVectors();
+  f.run.runtime_bindings = approvalDocumentBindings();
+  return f;
+}
 function mount(checked = true, grants = actions) {
   const f = startVectors();
   const original = { current: null as EvaluationStartAttempt | null };
@@ -73,7 +81,9 @@ it("requires explicit scope actions and a checked human assignment", () => {
   const fetch = vi.fn<typeof globalThis.fetch>();
   vi.stubGlobal("fetch", fetch);
   mount(false);
-  expect(screen.getByRole("checkbox", { name: "审批案例绑定真实文档" })).not.toBeChecked();
+  expect(
+    screen.getByRole("checkbox", { name: "审批案例绑定真实文档，并补齐复核成果" }),
+  ).toBeChecked();
   expect(screen.getByRole("button", { name: "开始三轮评测" })).toBeDisabled();
   expect(fetch).not.toHaveBeenCalled();
   cleanup();
@@ -100,9 +110,9 @@ it("registers once and shows the actual read-back run without a passing score", 
   expect(mounted.onLockChange).toHaveBeenCalledWith(true);
   expect(screen.getByRole("button", { name: "查询已登记评测" })).toBeDisabled();
   expect(fetch).toHaveBeenCalledTimes(2);
-  expect(JSON.parse(fetch.mock.calls[0]![1]!.body as string)).not.toHaveProperty(
-    "runtime_bindings",
-  );
+  expect(JSON.parse(fetch.mock.calls[0]![1]!.body as string)).toMatchObject({
+    runtime_bindings: approvalDocumentBindings(),
+  });
   expect(screen.queryByText("评测通过")).not.toBeInTheDocument();
 });
 
@@ -117,14 +127,12 @@ it("only sends the fixed document choice on explicit start and shows no internal
     .mockResolvedValueOnce(json(f.run));
   vi.stubGlobal("fetch", fetch);
   mount();
-  const choice = screen.getByRole("checkbox", { name: "审批案例绑定真实文档" });
-  expect(choice).not.toBeChecked();
-  expect(screen.getByText(/仍须人工审阅，不代表批准发布/)).toBeInTheDocument();
+  const choice = screen.getByRole("checkbox", { name: "审批案例绑定真实文档，并补齐复核成果" });
+  expect(choice).toBeChecked();
+  expect(screen.getByText(/审批仍须人工审阅，不代表批准发布/)).toBeInTheDocument();
   expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   expect(screen.queryByText(approvalDocumentBindings().profile_key)).not.toBeInTheDocument();
   expect(screen.queryByText(approvalDocumentBindings().checksum)).not.toBeInTheDocument();
-  fireEvent.click(choice);
-  expect(choice).toBeChecked();
   expect(fetch).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "开始三轮评测" }));
   await screen.findByText("评测任务已登记，尚未评分");
@@ -149,12 +157,11 @@ it("keeps the saved document choice locked across unmount and retries the origin
     .mockResolvedValueOnce(json(f.run));
   vi.stubGlobal("fetch", fetch);
   const first = mount();
-  fireEvent.click(screen.getByRole("checkbox", { name: "审批案例绑定真实文档" }));
   fireEvent.click(screen.getByRole("button", { name: "开始三轮评测" }));
   await screen.findByText("评测创建结果尚未确认");
   first.view.unmount();
   restoreView(f);
-  const choice = screen.getByRole("checkbox", { name: "审批案例绑定真实文档" });
+  const choice = screen.getByRole("checkbox", { name: "审批案例绑定真实文档，并补齐复核成果" });
   expect(choice).toBeChecked();
   expect(choice).toBeDisabled();
   expect(fetch).toHaveBeenCalledTimes(1);
@@ -199,18 +206,21 @@ it("allows corrected selection after a definite server rejection", async () => {
       .mockResolvedValue(json({ error: { code: "GC-FORBIDDEN", message: "human revoked" } }, 403)),
   );
   const f = mount();
-  fireEvent.click(screen.getByRole("checkbox", { name: "审批案例绑定真实文档" }));
+  fireEvent.click(screen.getByRole("checkbox", { name: "审批案例绑定真实文档，并补齐复核成果" }));
   fireEvent.click(screen.getByRole("button", { name: "开始三轮评测" }));
   await screen.findByText("评测请求被拒绝");
   fireEvent.click(screen.getByRole("button", { name: "重新选择评测配置" }));
   await waitFor(() => expect(f.original.current).toBeNull());
   expect(f.onLockChange).toHaveBeenLastCalledWith(false);
   expect(screen.getByRole("button", { name: "开始三轮评测" })).toBeEnabled();
-  expect(screen.getByRole("checkbox", { name: "审批案例绑定真实文档" })).not.toBeChecked();
+  expect(
+    screen.getByRole("checkbox", { name: "审批案例绑定真实文档，并补齐复核成果" }),
+  ).toBeChecked();
 });
 
 it("restores after unmount and re-login without rechecking or automatically sending", async () => {
   const f = startVectors();
+  delete f.run.runtime_bindings;
   const fetch = vi
     .fn<typeof globalThis.fetch>()
     .mockRejectedValueOnce(new TypeError("software lost receipt"))
@@ -220,11 +230,15 @@ it("restores after unmount and re-login without rechecking or automatically send
     .mockResolvedValueOnce(json(f.run));
   vi.stubGlobal("fetch", fetch);
   const first = mount();
+  fireEvent.click(screen.getByRole("checkbox", { name: "审批案例绑定真实文档，并补齐复核成果" }));
   fireEvent.click(screen.getByRole("button", { name: "开始三轮评测" }));
   await screen.findByText("评测创建结果尚未确认");
   first.view.unmount();
   restoreView(f, { ...f.principal, csrf_token: "new-session-csrf" });
   await screen.findByText("已找到本机保存的原评测请求");
+  expect(
+    screen.getByRole("checkbox", { name: "审批案例绑定真实文档，并补齐复核成果" }),
+  ).not.toBeChecked();
   expect(fetch).toHaveBeenCalledTimes(1);
   fireEvent.click(screen.getByRole("button", { name: "重试原评测请求" }));
   await screen.findByText("评测任务已登记，尚未评分");
