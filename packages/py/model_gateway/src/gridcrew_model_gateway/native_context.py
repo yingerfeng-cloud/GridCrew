@@ -7,6 +7,8 @@ are never rewritten. Unsupported reference dialects retain their original bytes.
 from __future__ import annotations
 
 import copy
+import json
+from collections import Counter
 from typing import Any
 
 SYMBOLS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_"
@@ -30,6 +32,202 @@ DECODE = (
     "In schema positions only, required=true means all properties in order. "
     "Expand sole $s via schema_fragments before $ref; retain literal names/values."
 )
+
+REVIEW_DECODE = (
+    "Schema=[codes,values...]; codes index keys via 0-9A-Za-z-_. "
+    "type=types[i]; $ref=#/$defs/+refs[i]. "
+    "properties use property_names aliases; required=true:all,int[]:sorted-name indices. "
+    "Expand sole $s via schema_fragments then $ref; other names/values literal."
+)
+SHARED_FRAGMENT_ENCODING = {
+    "profile": "gridcrew.json-schema.shared-fragments.v1",
+    "reference_key": "$s",
+    "expand": (
+        "Replace objects containing only $s with their schema_fragments value recursively "
+        "before interpreting JSON Schema $ref."
+    ),
+}
+
+
+def review_required_indices(original: dict[str, Any], *, expand: bool = False) -> dict[str, Any]:
+    """Reversibly index required names and repeated schema property names.
+
+    This is a late wire projection. Canonical catalog/source/output constraints have
+    already been built from the complete original context. Older contexts keep v3.
+    """
+    result = copy.deepcopy(original)
+    metadata = result.get("schema_node_encoding", {})
+    expected = "v4" if expand else "v3"
+    if metadata.get("profile") != "gridcrew.json-schema.ordered-nodes." + expected:
+        return result
+    # project_context() removes the shared-fragment legend from native output;
+    # the ordered-node decoder already contains that instruction. Canonical
+    # contexts retain the known legend, and unknown dialects stay untouched.
+    if not expand and result.get("schema_encoding") not in (None, SHARED_FRAGMENT_ENCODING):
+        return result
+    refs = metadata["refs"]
+    if not expand and any(
+        not isinstance(ref, str) or not ref.startswith("#/$defs/") for ref in refs
+    ):
+        return result
+    keys = metadata["keys"]
+    aliases: dict[str, str] = metadata.get("property_names", {}) if expand else {}
+    if (
+        not isinstance(aliases, dict)
+        or any(not isinstance(k, str) or not isinstance(v, str) for k, v in aliases.items())
+        or len(set(aliases.values())) != len(aliases)
+        or set(aliases).intersection(aliases.values())
+    ):
+        raise ValueError("review_schema_property_aliases_invalid")
+    names_to_aliases: dict[str, str] = {}
+    property_counts: Counter[str] = Counter()
+    roots: list[tuple[Any, Any]] = []
+    if "output_json_schema" in result:
+        roots.append((result, "output_json_schema"))
+    capabilities = result["capabilities"]
+    if isinstance(capabilities, dict):
+        for row in capabilities["rows"]:
+            for name in ("input_json_schema", "output_json_schema"):
+                roots.append((row, capabilities["columns"].index(name)))
+    else:
+        for row in capabilities:
+            for name in ("input_json_schema", "output_json_schema"):
+                roots.append((row, name))
+    roots.extend((result["schema_fragments"], name) for name in result["schema_fragments"])
+    visited = 0
+
+    def literal_property_name(name: str) -> str:
+        return aliases.get(name, name)
+
+    def walk(node: Any, depth: int = 0, *, collect: bool = False) -> Any:
+        nonlocal visited
+        visited += 1
+        if visited > 8192 or depth > 32:
+            raise ValueError("review_schema_graph_bound")
+        if isinstance(node, bool):
+            return node
+        if (
+            not isinstance(node, list)
+            or not node
+            or not isinstance(node[0], str)
+            or len(node) != len(node[0]) + 1
+            or len(set(node[0])) != len(node[0])
+        ):
+            raise ValueError("review_schema_node_invalid")
+        fields = {}
+        for code, value in zip(node[0], node[1:], strict=True):
+            index = SYMBOLS.find(code)
+            if not 0 <= index < len(keys):
+                raise ValueError("review_schema_key_invalid")
+            fields[keys[index]] = value
+        properties = fields.get("properties")
+        names = (
+            sorted(literal_property_name(name) for name in properties)
+            if isinstance(properties, dict)
+            else None
+        )
+        if collect and isinstance(properties, dict):
+            property_counts.update(properties.keys())
+        values = []
+        for code, value in zip(node[0], node[1:], strict=True):
+            key = keys[SYMBOLS.index(code)]
+            if (
+                not collect
+                and key == "required"
+                and isinstance(value, list)
+                and value
+                and names is not None
+            ):
+                if expand and all(type(item) is int for item in value):
+                    if any(not 0 <= item < len(names) for item in value):
+                        raise ValueError("review_schema_required_index_invalid")
+                    value = [names[item] for item in value]
+                elif not expand and all(isinstance(item, str) and item in names for item in value):
+                    value = [names.index(item) for item in value]
+            elif key in MAPS and isinstance(value, dict):
+                replacements = (
+                    (aliases if expand else names_to_aliases)
+                    if key == "properties" and not collect
+                    else {}
+                )
+                value = {
+                    replacements.get(name, name): walk(child, depth + 1, collect=collect)
+                    for name, child in value.items()
+                }
+            elif key in ARRAYS and isinstance(value, list):
+                value = [walk(child, depth + 1, collect=collect) for child in value]
+            elif key in SINGLES and isinstance(value, (list, bool)):
+                value = (
+                    [walk(child, depth + 1, collect=collect) for child in value]
+                    if key == "items"
+                    and isinstance(value, list)
+                    and (not value or not isinstance(value[0], str))
+                    else walk(value, depth + 1, collect=collect)
+                )
+            values.append(value)
+        return [node[0], *values]
+
+    if not expand:
+        for parent, index in roots:
+            walk(parent[index], collect=True)
+        visited = 0
+        available = iter(symbol for symbol in SYMBOLS if symbol not in property_counts)
+        for name, count in sorted(property_counts.items()):
+            # Each alias costs its complete, literal spelling in the one table;
+            # single-use/short names remain literal. Avoid all literal keys.
+            if (len(json.dumps(name, ensure_ascii=False).encode()) - 3) * count <= (
+                len(json.dumps(name, ensure_ascii=False).encode()) + 5
+            ):
+                continue
+            alias = next(available, None)
+            if alias is None:
+                break
+            aliases[alias] = name
+            names_to_aliases[name] = alias
+    for parent, index in roots:
+        parent[index] = walk(parent[index])
+    if expand:
+        metadata.update(profile="gridcrew.json-schema.ordered-nodes.v3", decode=DECODE)
+        metadata["refs"] = ["#/$defs/" + ref for ref in refs]
+        metadata.pop("property_names", None)
+    else:
+        metadata.update(profile="gridcrew.json-schema.ordered-nodes.v4", decode=REVIEW_DECODE)
+        metadata["refs"] = [ref.removeprefix("#/$defs/") for ref in refs]
+        if aliases:
+            metadata["property_names"] = aliases
+    return result
+
+
+def compact_review_context(original: dict[str, Any]) -> dict[str, Any]:
+    """Project registry technical hashes after canonical constraints are fixed.
+
+    The model selects the original registry entry through V3 argument keys. The
+    server retains its full references, hashes and schemas for expansion/checks.
+    Artifact/source checksums and all business values remain in the wire body.
+    """
+    result = review_required_indices(original)
+    # These registry/protocol identities are pinned and checked in the canonical
+    # server request, not model-selected parameters. Keep every duty, limit,
+    # policy instruction, publication proposal and semantic catalog entry.
+    result.pop("profile", None)
+    for field in ("profile", "policy_checksum"):
+        result.get("governance", {}).pop(field, None)
+    for field in ("profile", "catalog_version"):
+        result.get("semantic_catalog", {}).pop(field, None)
+    capabilities = result["capabilities"]
+    if isinstance(capabilities, dict):
+        columns = capabilities["columns"]
+        reference_index = columns.index("reference")
+        checksum_index = columns.index("input_schema_checksum")
+        for row in capabilities["rows"]:
+            del row[reference_index]["checksum"]
+            del row[checksum_index]
+        del columns[checksum_index]
+    else:
+        for capability in capabilities:
+            del capability["reference"]["checksum"]
+            del capability["input_schema_checksum"]
+    return result
 
 
 def capability_table(context: dict[str, Any]) -> None:

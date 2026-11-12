@@ -1,0 +1,74 @@
+{
+  "date_local": "2026-11-13",
+  "status": "software_and_readonly_capacity_passed_not_live_Task_or_M3_acceptance",
+  "source_sha256": "f199fd768a896068396c365115bb856d9a9ab19e7b6fac976bc76ad9a5ff56df",
+  "HEAD_before_product_commit": "09307676c179f9db72baaa65e46ae107434a4294",
+  "problem": "The native context projection removes the shared-fragment legend; the review codec incorrectly required it and skipped required-name compaction. Full inputs also repeated schema property names and pinned technical metadata.",
+  "change": "Native projection supports the absent known legend. Review-only ordered nodes v4 reversibly index required fields and repeated property names and factor local $defs prefixes; final wire omits server-pinned technical registry/protocol metadata.",
+  "files": [
+    "packages/py/model_gateway/src/gridcrew_model_gateway/native_context.py",
+    "packages/py/model_gateway/src/gridcrew_model_gateway/native_output.py",
+    "tests/test_m3_delivery_review_wire_compaction.py"
+  ],
+  "preserved": [
+    "Canonical request context and server validation",
+    "Strict provider response Schema",
+    "User message frames and source checksums",
+    "Role duties, governance instructions and limits",
+    "Semantic catalog entries and publication proposal",
+    "Legacy-role physical wire",
+    "Original 8000/4096/2-call and monetary caps",
+    "Original failed Run and 179 unstarted assignments"
+  ],
+  "validation": {
+    "regression": {
+      "tests": 122,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "exit_code": 0,
+      "junit": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-review-wire-final-20261113-2/pytest.xml",
+        "sha256": "639935752b4fb423aae1c003d5a9db377d3c1a285a6caec0e9ac1d3a3c964d90",
+        "bytes": 20711
+      },
+      "terminal_session": 15607
+    },
+    "ruff": "pass",
+    "mypy_source_files": 2,
+    "mypy": "pass",
+    "production_projection_regression_observed_failing_before_fix": {
+      "terminal_session": 82565,
+      "exit_code": 1,
+      "profile_was_v3_instead_of_v4": true
+    },
+    "actual60_capacity": {
+      "result": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-actual60-wire-capacity-20261113-5/result.json",
+        "sha256": "deea2f56de8065c29481b8c4fbf4cb19d33cf85372f45a43c5285d5bf2c10897",
+        "bytes": 19672
+      },
+      "cases": 60,
+      "composition_failures": 0,
+      "over_limit": 0,
+      "maximum_estimate": 7993,
+      "models": 0,
+      "SQL_writes": 0,
+      "Task_starts_or_retries": 0,
+      "live_IAM_native_admission_or_send_reproduced": false
+    }
+  },
+  "prior_capacity_attempts_preserved": [
+    "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-actual60-wire-capacity-20261113-1/result.json",
+    "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-actual60-wire-capacity-20261113-2/result.json",
+    "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-actual60-wire-capacity-20261113-3/result.json",
+    "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-actual60-wire-capacity-20261113-4/result.json"
+  ],
+  "current_M3": {
+    "stage": "S5",
+    "formal_scores": 0,
+    "required_scores": 720,
+    "accepted": false
+  },
+  "next": "Reuse v18, permissions, Dataset, three prior fault originals and 60 Goal inputs; append current-source Suite/Run and run one real N02 before expansion."
+}

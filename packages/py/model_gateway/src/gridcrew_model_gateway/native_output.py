@@ -754,6 +754,13 @@ def encode_native_output(
                 del projected["reference_defaults"]
                 del projected["reference_expansion"]
             projected = compact_context(projected)
+            if argument_keys and any(
+                capability.get("binding_id") == "gridcrew.m3.delivery.review.skill.v1"
+                for capability in clean["capabilities"]
+            ):
+                from gridcrew_model_gateway.native_context import compact_review_context
+
+                projected = compact_review_context(projected)
         output[0]["content"] = raw(projected).decode()
         if ark_strict:
             native["json_schema"]["schema"] = ark_response_schema(native["json_schema"]["schema"])
