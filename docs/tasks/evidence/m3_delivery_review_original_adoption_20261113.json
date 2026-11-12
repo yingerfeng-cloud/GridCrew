@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-11-13",
+  "status": "original_0111_new_Role6_candidate_and_real_Dataset_registered_not_evaluated",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "product_commit": "2a4f30b5b29535fc79578564f5107c9ebe1864f4",
+  "executable_source_sha256": "0aa1b7b4885a4a4b00588453ff3c2ac96f3082c3e80c5c285fa37616766ba2ed",
+  "authorizations": "Existing approved minimal M3 execution and subsequent same-employee restricted candidate continuation; no new limits or policies.",
+  "original_database": {
+    "from": "0110_m3_file_composition",
+    "to": "0111_m3_delivery_review",
+    "changed_functions": [
+      "gridcrew_validate_position_blueprint",
+      "gridcrew_task_agent_delivery_graph"
+    ],
+    "business_counts_preserved": true,
+    "all_other_functions_unchanged": true,
+    "OIDs_owners_ACLs_triggers_constraints_preserved": true,
+    "Docker_resources_unchanged": true,
+    "full_same_source_62_module_gate_passed": false
+  },
+  "actual_business_registration": {
+    "mutations": 7,
+    "employee_id": "e0a2c9cb-044e-451c-b0e4-3f1c40a3203d",
+    "release_id": "58c3468a-6e8a-4c3a-8df7-f7921dfcce2d",
+    "release_version": 18,
+    "evaluation_workspace_id": "ec98dd19-c74b-4a12-a951-bacf3732d051",
+    "evaluation_principal_id": "5ccf483c-53c3-4949-a00e-f80067ea30b5",
+    "old_release_preserved": "64a4acef-3d3f-45f3-bb32-99bdf282d14b",
+    "review_skill_id": "29a8bf99-ad43-4c29-a4d4-219c16269773",
+    "source_role_version": 6,
+    "prompt_version": 27,
+    "model_policy_version": 15,
+    "workflow_version": 4,
+    "review_and_direct_document_read_assembled": true
+  },
+  "actual_restricted_associations": {
+    "created": 7,
+    "new_roles_policies_clients_keys": 0,
+    "broader_scopes": "original metadata read only",
+    "workspace_scope": "only the new candidate workspace",
+    "normal_OIDC_final_readback": true
+  },
+  "actual_dataset": {
+    "dataset_id": "ab3a9cba-e002-4af0-93c6-d2798b785502",
+    "version": 1,
+    "checksum": "fbd08d83d4b582a429b6e026eb99c0391f92fea7e6654729b2f646a2e5875b4a",
+    "fixture_count": 20,
+    "API_POSTs": 61,
+    "original_bytes_versions_and_data_times_verified": true,
+    "normal_OIDC_final_readback": true
+  },
+  "runtime": {
+    "API_owned_exec_session": 57633,
+    "API_bind": "127.0.0.1:36556",
+    "API_source": "current source, target catalog 54",
+    "models_calls": 0,
+    "workers_started": false,
+    "frontend_started": false,
+    "future_target55_manifests_prepared_not_started": true,
+    "funding_anchor_and_executor_unchanged": true
+  },
+  "failed_preflight_preserved": {
+    "private_directory": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/delivery-review-original-0111-20261113-1/preflight",
+    "reason": "Read-only probe incorrectly required three completed one-shot initialization jobs to be running; corrected to the four actual persistent services. No service start/stop or database migration occurred in that failed probe."
+  },
+  "proofs": {
+    "original_database_adoption": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/delivery-review-original-0111-20261113-1/apply/result.json",
+      "sha256": "220c11cc30a222999b879d7c3d83ef57c9c5e9791a8e1e241b338f3d45e2542a"
+    },
+    "candidate": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/delivery-review-role6-candidate-20261113-1/execution/result.json",
+      "sha256": "1f5b8ebfa33f11b8a1d4292fe215faabc6fd83027ec3ca113a6426fc0f4cc3b8"
+    },
+    "restricted_scope": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/delivery-review-role6-scope-20261113-1/execution-1/result.json",
+      "sha256": "e881a56d9b1dba94943fc7c4cebd84c140bd6cb396740082890505acba8aa303"
+    },
+    "dataset": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/delivery-review-role6-assets-20261113-1/execution/result.json",
+      "sha256": "1f57bc7a4ece9ba42c6b8fb1973741fc9b814d876e95b0391fe999319b30a00d"
+    },
+    "runtime_preparation": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/delivery-review-runtime-0111-20261113-1/runtime-preparation-result.json",
+      "sha256": "c5e8c112240068383b18be3f1124f947d10a4aaa125ad763b540d4aafbaa19aa"
+    },
+    "prior_preparation": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/delivery-review-role6-prior-20261113-1/result.json",
+      "sha256": "8e832688ed42d301fb1224d00554fb390cd0b12c055ca5b9e59590adf520f26e"
+    }
+  },
+  "remaining": {
+    "M3_stage": "S5",
+    "formal_case_runs_scored": 0,
+    "formal_case_runs_required": 720,
+    "new_source_real_model_Task_passed": false,
+    "prior_fault_capture_records_for_new_scope": 0,
+    "prior_fault_capture_records_required_before_full_suite": 3,
+    "new_suite_or_Run_registered": false,
+    "next": "Collect the three original Tool Gateway fault records in the new workspace, register all60 Goal inputs and current-source Suite, then validate N02 before expanding the180 Run. Complete browser publication/onboarding/formal Task, remaining S6/S7 and24 joint judgment; S8 separate."
+  }
+}
