@@ -99,7 +99,7 @@ def test_receiver_drains_when_its_only_owner_pipe_writer_exits(
         )
         receiver = subprocess.Popen(  # noqa: S603 - fixed module and pytest-owned directory
             [sys.executable, "-m", "scripts.m3_local_otlp", "--receive", str(tmp_path)],
-            cwd=module.ROOT,
+            cwd=Path(__file__).resolve().parents[1],
             stdin=reader,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

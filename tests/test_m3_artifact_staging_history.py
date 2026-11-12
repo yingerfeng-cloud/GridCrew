@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+from typing import Any
 from unittest.mock import AsyncMock
 from uuid import UUID
 
@@ -25,7 +26,7 @@ OP = "20000000-0000-4000-8000-000000000002"
 KEY = PREFIX + "_staging/" + OP + "/" + "a" * 64
 
 
-def history() -> dict:
+def history() -> dict[str, Any]:
     return {
         "profile": PROFILE,
         "query_sha256": QUERY_SHA256,
@@ -45,7 +46,7 @@ def history() -> dict:
     }
 
 
-def keys(value: dict) -> tuple[str, ...]:
+def keys(value: dict[str, Any]) -> tuple[str, ...]:
     return staging_history_keys(value, tenant_id=TENANT, organization_id=ORG, prefix=PREFIX)
 
 
@@ -110,7 +111,9 @@ def test_duplicate_source_rows_and_foreign_inventory_prefix_are_rejected() -> No
         staging_history_keys(history(), tenant_id=TENANT, organization_id=ORG, prefix="foreign/")
 
 
-def native_arguments() -> tuple[dict, dict, list, dict]:
+def native_arguments() -> tuple[
+    dict[str, Any], dict[str, bytes], list[tuple[str, dict[str, Any], bytes]], dict[str, Any]
+]:
     proof = {
         "network_id": "d" * 64,
         "containers": {"temporal": {"id": "t"}, "seaweedfs": {"id": "s"}},

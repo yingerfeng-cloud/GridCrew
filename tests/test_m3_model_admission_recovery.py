@@ -1,5 +1,6 @@
 """Worker-side read recovery; original Workflow/authority checks remain the oracle."""
 
+import asyncio
 from datetime import timedelta
 from typing import Any, cast
 from unittest.mock import AsyncMock
@@ -129,8 +130,6 @@ async def test_describe_is_repeated_after_query_and_stale_attempt_is_rejected(
 async def test_cancellation_during_read_backoff_prevents_the_next_query(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import gridcrew_worker_agent.model_admission_recovery as module
-
     f = recovery_fixture(monkeypatch)
     query = AsyncMock(side_effect=RPCError("private", RPCStatusCode.UNAVAILABLE, b""))
     monkeypatch.setattr(f, "query", query)
@@ -138,7 +137,7 @@ async def test_cancellation_during_read_backoff_prevents_the_next_query(
     async def cancelled_after_read(_delay: float) -> None:
         f.cancelled = True
 
-    monkeypatch.setattr(module.asyncio, "sleep", cancelled_after_read)
+    monkeypatch.setattr(asyncio, "sleep", cancelled_after_read)
     with pytest.raises(ModelExecutionProofRejected, match="native_context_mismatch"):
         await f.proof.verify(f.binding, f.request)
     assert query.await_count == 1 and f.events == []

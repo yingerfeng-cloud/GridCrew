@@ -140,8 +140,8 @@ async def test_two_independent_file_steps_produce_byte_difference_facts_without_
             return inspect_file_bytes_v3(request, raw)
 
     receipts = []
-    for step in checked.steps:
-        request = checked.materialize(step.proposal.step_key, {})
+    for checked_step in checked.steps:
+        request = checked.materialize(checked_step.proposal.step_key, {})
         assert type(request) is FileInspectionInputV3
         receipts.append(await verify_file_v3(request, OriginalBytes()))
     facts = [{f.locator: json.loads(f.value_json) for f in r.facts} for r in receipts]
