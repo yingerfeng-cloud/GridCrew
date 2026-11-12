@@ -140,7 +140,12 @@ def _bound_worker(value: Mapping[str, object], context: TemporalSDKContext) -> b
         return False
     if queue == _PER_NAMESPACE_QUEUE:
         return (
-            namespace in {_SYSTEM_NAMESPACE, context.temporal_namespace}
+            namespace
+            in {
+                _SYSTEM_NAMESPACE,
+                context.temporal_namespace,
+                *getattr(context, "native_server_namespaces", ()),
+            }
             and worker == "temporal-system@" + context.container_id[:12] + "@" + namespace
         )
     # These server workers explicitly override SDK defaults with HostInfo.Identity.

@@ -136,7 +136,15 @@ async def _run_worker(
             engine = create_database_engine(settings, observer=observe_sql_execution)
         owned_capture = installed_m1_capture()
         if owned_capture is not None:
-            owned_capture.runtime_client_identity(client.identity, client.namespace)
+            from gridcrew_worker_agent.evaluation_privacy_namespaces import (
+                native_namespace_directory,
+            )
+
+            owned_capture.runtime_client_identity(
+                client.identity,
+                client.namespace,
+                namespace_directory=await native_namespace_directory(client),
+            )
         database_probe = DatabaseProbe(engine)
         # Read-only exact historical assets are distinct from live sending bindings.
         # Absence stays unknown; never derive an old profile from the current counter.

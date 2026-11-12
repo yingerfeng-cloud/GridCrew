@@ -12,6 +12,7 @@ import json
 import re
 from collections.abc import Mapping, Sequence
 from typing import Any, Literal, cast
+from uuid import UUID
 
 from gridcrew_observability.privacy_artifact_staging import staging_history_keys
 from gridcrew_observability.privacy_control_object_io import KIND as CONTROL_IO_KIND
@@ -57,6 +58,29 @@ def _json(raw: bytes) -> Any:
     return json.loads(raw, object_pairs_hook=_pairs, parse_constant=_nonfinite)
 
 
+def _namespace_directory_names(value: Any) -> tuple[str, ...]:
+    """Independently decode the bounded native metadata wire format."""
+    _need(
+        type(value) is dict
+        and set(value) == {"profile", "entries"}
+        and value["profile"] == "gridcrew.runtime.namespace-directory.v1",
+    )
+    rows = value["entries"]
+    _need(type(rows) is list and 1 <= len(rows) <= 64)
+    names, identities = set(), set()
+    for row in rows:
+        _need(type(row) is dict and set(row) == {"name", "namespace_id"})
+        name, identity = row["name"], row["namespace_id"]
+        _need(type(name) is str and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,254}", name))
+        _need(type(identity) is str)
+        parsed = UUID(identity)
+        _need(parsed.int and str(parsed) == identity)
+        _need(name not in names and identity not in identities)
+        names.add(name)
+        identities.add(identity)
+    return tuple(sorted(names))
+
+
 def _native_semantic_context(
     proof: Any,
     files: Mapping[str, bytes],
@@ -77,13 +101,29 @@ def _native_semantic_context(
         }
         _need(1 <= len(clients) <= 32)
         identities = set()
+        directories = []
         for client in clients:
             _need(client["namespace"] == source_context["namespace"])
             _need((client["process_pid"], client["process_uid"]) in processes)
             identity = client["identity"]
             _need(type(identity) is str and re.fullmatch(r"[A-Za-z0-9._:@-]{1,512}", identity))
             identities.add(identity)
+            if "namespace_directory" in client:
+                # Only the actual Agent connect site captures the SDK directory.
+                owners = [
+                    item
+                    for item in openings[0]["processes"]
+                    if (item["identity"]["pid"], item["identity"]["uid"])
+                    == (client["process_pid"], client["process_uid"])
+                ]
+                _need(len(owners) == 1 and owners[0].get("role") == "agent")
+                directory = _namespace_directory_names(client["namespace_directory"])
+                _need(client["namespace"] in directory)
+                directories.append(directory)
         result["native_temporal_client_identities"] = tuple(sorted(identities))
+        if directories:
+            _need(len(directories) == 1)
+            result["native_server_namespaces"] = directories[0]
     temporal_addresses: list[str] = []
     for service in ("temporal", "seaweedfs"):
         native = endpoints[proof["containers"][service]["id"]]

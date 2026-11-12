@@ -43,6 +43,11 @@ PUBLIC_SOURCES = (
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/user_data_manager.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/backoff/retry.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/goro/group.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/persistence/sql/task_queues.go#L81",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/persistence/persistence_metric_clients.go#L1461",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/persistence/persistence_retryable_clients.go#L690-L694",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/db.go#L296-L303",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/pri_backlog_manager.go#L231",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/util/error_type.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/rpc/dial_tracer.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/matching_engine.go#L2724-L2734",
@@ -145,6 +150,44 @@ _STACK_FRAMES = {
     + "(*userDataManagerImpl).fetchUserData": "service/matching/user_data_manager.go:360",
     "go.temporal.io/server/common/goro.(*Group).Go.func1": "common/goro/group.go:34",
 }
+_TASK_QUEUE_CANCEL_STACK = tuple(
+    line
+    for function, site in (
+        ("common/log.(*zapLogger).Error", "common/log/zap_logger.go:158"),
+        (
+            "common/persistence.updateErrorMetric",
+            "common/persistence/persistence_metric_clients.go:1461",
+        ),
+        (
+            "common/persistence.(*metricEmitter).recordRequestMetrics",
+            "common/persistence/persistence_metric_clients.go:1423",
+        ),
+        (
+            "common/persistence.(*taskPersistenceClient).GetTaskQueue.func1",
+            "common/persistence/persistence_metric_clients.go:675",
+        ),
+        (
+            "common/persistence.(*taskPersistenceClient).GetTaskQueue",
+            "common/persistence/persistence_metric_clients.go:678",
+        ),
+        (
+            "common/persistence.(*taskRetryablePersistenceClient).GetTaskQueue.func1",
+            "common/persistence/persistence_retryable_clients.go:690",
+        ),
+        ("common/backoff.ThrottleRetryContext", "common/backoff/retry.go:68"),
+        (
+            "common/persistence.(*taskRetryablePersistenceClient).GetTaskQueue",
+            "common/persistence/persistence_retryable_clients.go:694",
+        ),
+        ("service/matching.(*taskQueueDB).verifyOwnershipLocked", "service/matching/db.go:303"),
+        ("service/matching.(*taskQueueDB).SyncState", "service/matching/db.go:296"),
+        (
+            "service/matching.(*priBacklogManagerImpl).periodicSync",
+            "service/matching/pri_backlog_manager.go:231",
+        ),
+    )
+    for line in ("go.temporal.io/server/" + function, "\t" + _BUILD_ROOT + site)
+)
 
 
 def _public_stack(value: object) -> bool:
@@ -165,13 +208,20 @@ def _native_queue(value: object, context: TemporalServerContext, namespace: obje
         not context.temporal_namespace
         or not isinstance(value, str)
         or not isinstance(namespace, str)
-        or namespace not in {"temporal-system", context.temporal_namespace}
+        or namespace
+        not in {
+            "temporal-system",
+            context.temporal_namespace,
+            *getattr(context, "native_server_namespaces", ()),
+        }
     ):
         return False
     queues = (
         _SYSTEM_QUEUES
         if namespace == "temporal-system"
         else frozenset(context.temporal_task_queues)
+        if namespace == context.temporal_namespace
+        else frozenset()
     ) | {"temporal-sys-per-ns-tq"}
     if value in queues:
         return True
@@ -323,6 +373,42 @@ def inspect_server_record(
     msg = value.get("msg")
     if not isinstance(msg, str):
         return None
+    if msg == "Operation failed with internal error.":
+        fields = frozenset({"error", "error-type", "operation", "stacktrace"})
+        gaps = _metadata(
+            value,
+            context,
+            fields=fields,
+            sites=("common/persistence/persistence_metric_clients.go:1461",),
+            required=fields,
+            level="error",
+        )
+        error = value.get("error")
+        match = (
+            re.fullmatch(
+                r"GetTaskQueue operation failed\. Failed to check if task queue "
+                r"([^\s]{1,512}) of type (?:Activity|Workflow) existed\. Error: context canceled",
+                error,
+            )
+            if isinstance(error, str)
+            else None
+        )
+        if (
+            match is None
+            or value.get("error-type") != "serviceerror.Unavailable"
+            or value.get("operation") != "GetTaskQueue"
+        ):
+            gaps.add("temporal_error_original_unclassified")
+        elif not _native_queue(match[1], context):
+            gaps.add("temporal_queue_identity_not_native_bound")
+        stack = value.get("stacktrace")
+        if (
+            not isinstance(stack, str)
+            or len(stack) > 16384
+            or tuple(stack.splitlines()) != _TASK_QUEUE_CANCEL_STACK
+        ):
+            gaps.add("temporal_stacktrace_original_unclassified")
+        return "temporal.persistence_task_queue_cancel", gaps
     if msg == "none":
         extra = frozenset({"number-changed", "number-deleted", "number-processed", "shard-update"})
         gaps = _metadata(value, context, fields=_METADATA | extra, sites=_LIFECYCLE_SITES)

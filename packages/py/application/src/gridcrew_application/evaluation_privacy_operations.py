@@ -16,6 +16,7 @@ from typing import Any, Literal, ParamSpec, Protocol, TypeVar, cast
 from uuid import UUID, uuid4
 
 from gridcrew_contracts.evaluation_privacy_sources import EvaluationPrivacyPlan
+from gridcrew_contracts.runtime_namespace_directory import RuntimeNamespaceDirectory
 from pydantic import TypeAdapter
 
 from gridcrew_application.authorization_capture import observe_authorizations
@@ -123,7 +124,13 @@ class OwnedM1OperationCapture:
             "phase": purpose() if purpose is not None else self._source_phase,
         }
 
-    def runtime_client_identity(self, identity: str, namespace: str) -> None:
+    def runtime_client_identity(
+        self,
+        identity: str,
+        namespace: str,
+        *,
+        namespace_directory: RuntimeNamespaceDirectory | None = None,
+    ) -> None:
         """Called only at actual SDK connect sites, never from a request/header."""
         import os
         from datetime import UTC, datetime
@@ -136,16 +143,19 @@ class OwnedM1OperationCapture:
             or any(ord(c) < 32 for c in identity + namespace)
         ):
             raise InvalidMutation("Native connected client identity is unavailable")
-        self._sink.emit(
-            "runtime_native_client",
-            dict(
-                identity=identity,
-                namespace=namespace,
-                process_pid=os.getpid(),
-                process_uid=os.getuid(),
-                observed_at=datetime.now(UTC).isoformat(),
-            ),
+        row: dict[str, Any] = dict(
+            identity=identity,
+            namespace=namespace,
+            process_pid=os.getpid(),
+            process_uid=os.getuid(),
+            observed_at=datetime.now(UTC).isoformat(),
         )
+        if namespace_directory is not None:
+            directory = RuntimeNamespaceDirectory.model_validate(namespace_directory.model_dump())
+            if namespace not in {entry.name for entry in directory.entries}:
+                raise InvalidMutation("Native namespace directory omitted this connected client")
+            row["namespace_directory"] = directory.model_dump(mode="json")
+        self._sink.emit("runtime_native_client", row)
 
     def source_fence(self, label: str, value: object) -> None:
         raw = TypeAdapter(type(value)).dump_json(value)
