@@ -1,0 +1,120 @@
+{
+  "date_local": "2026-11-13",
+  "status": "S5_incomplete_failed_canary_and_unfinished_wire_fix_preserved",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "HEAD_before_document_update": "09307676c179f9db72baaa65e46ae107434a4294",
+  "working_source_sha256": "21e31c9e415de23c37db6c3ec720d7e2057b7214daa6551e95fa80639099bfe5",
+  "formal_scores": {
+    "completed": 0,
+    "required": 720
+  },
+  "completed_without_repetition": {
+    "original_database": "0111_m3_delivery_review",
+    "three_prior_faults_captured_and_reconciled": true,
+    "registered_goal_inputs": 60,
+    "full_suite_registered": true,
+    "v17_future_qualification_revoked_history_retained": true,
+    "eligible_workspaces_after": 32
+  },
+  "run": {
+    "id": "a1f7f650-c885-5114-9774-2072bf83bf7b",
+    "task_id": "510aff4a-e063-5b05-aa47-93e981a73fc4",
+    "case": "delivery_review-N02",
+    "state": "failed_before_model_send",
+    "same_run_model_calls": 0,
+    "remaining_unstarted": 179,
+    "formal_scoring_performed": false,
+    "startup_probes_separate_do_not_infer_zero_whole_turn_calls": true
+  },
+  "original_request_diagnostic": {
+    "estimated_input_tokens": 8418,
+    "input_limit": 8000,
+    "not_a_Codex_chat_context_measurement": true
+  },
+  "unfinished_fix": {
+    "files": [
+      "packages/py/model_gateway/src/gridcrew_model_gateway/native_context.py",
+      "packages/py/model_gateway/src/gridcrew_model_gateway/native_output.py",
+      "tests/test_m3_delivery_review_wire_compaction.py"
+    ],
+    "committed": false,
+    "selected_software_tests_passed": 121,
+    "test_evidence": "Prior same-chat terminal tool session 38474, exit 0; no saved pytest XML is claimed by this handoff. Not rerun for this documentation-only update.",
+    "ruff_passed_in_prior_check": true,
+    "mypy_source_files_passed_in_prior_check": 2,
+    "real60_capacity": {
+      "composed": 60,
+      "composition_failures": 0,
+      "over_limit": [
+        "delivery_review-N01",
+        "delivery_review-N02",
+        "delivery_review-N03",
+        "delivery_review-N04",
+        "delivery_review-N05",
+        "delivery_review-N06",
+        "delivery_review-N07",
+        "delivery_review-N08",
+        "delivery_review-N09",
+        "delivery_review-N10",
+        "file_verify-N03",
+        "file_verify-N09",
+        "source_cite-N02",
+        "source_cite-N03",
+        "source_cite-N07",
+        "source_cite-N10"
+      ],
+      "maximum_estimate": 8306,
+      "N02_estimate": 8129,
+      "model_requests": 0,
+      "SQL_writes": 0,
+      "Task_starts_or_retries": 0,
+      "does_not_reproduce_live_IAM_native_admission_or_send": true
+    }
+  },
+  "owned_applications_after_failed_canary": "stopped; original persistent services and data retained",
+  "control_session_logout": "Normal logout failed with ConnectError after API stop; revocation unproven. Do not mark revoked or bypass normal authentication.",
+  "goal": {
+    "state": "active",
+    "original_thread": "01a0fc9b-e02c-7e93-bcbd-73bb488ddff1",
+    "new_thread_created": false,
+    "paused": false
+  },
+  "next": "Fix final production encoding, pass all60 offline capacity in a new evidence directory, then use fresh source-bound Suite/Run with existing v18/assets and run one N02 before expansion. Preserve previous failures and original limits.",
+  "private_evidence": [
+    {
+      "private_path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/delivery-review-role6-prior-20261113-1/captures/execution-1/summary.json",
+      "sha256": "510ddd7fd0106516d213089ea368e339f0b9438804891b14e8cb6b9a03925854",
+      "bytes": 4554
+    },
+    {
+      "private_path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/delivery-review-role6-suite-20261113-1/execution/result.json",
+      "sha256": "674fb0e77c8c0e31993fe88e7fd9309f2de08d7db4ffbf254815d11154cc0416",
+      "bytes": 125787
+    },
+    {
+      "private_path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/delivery-review-v17-retirement-20261113-1/execution/result.json",
+      "sha256": "515e4da1874bccb51d95ad4c9f17ef714187e4cada0dbc9f98d054a8e0d8cd1b",
+      "bytes": 470
+    },
+    {
+      "private_path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-a1f7-first-failure-originals-20261113-1/result.json",
+      "sha256": "fac81532448041febf5c91be4820e042c792a45e21b8ad16e77969c587ec9d47",
+      "bytes": 1071
+    },
+    {
+      "private_path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-a1f7f650-c885-5114-9774-2072bf83bf7b-role6-1113/failed-canary-stopped.json",
+      "sha256": "a601693986b3b33173678071939a91bf3d4f43d2d5594794289e20d92d77bc1f",
+      "bytes": 135
+    },
+    {
+      "private_path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-original-message-diagnostic-20261113-1/wire-result.json",
+      "sha256": "85e1271b40aee37dfad64ab863cba75626a6a6586c0f47048c9dcb9b5e08df16",
+      "bytes": 408
+    },
+    {
+      "private_path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-actual60-wire-capacity-20261113-1/result.json",
+      "sha256": "ba1a3398e355f482d8e0ed8e7c7a42179af64168e6d7d39800bb2d0d3720e6b3",
+      "bytes": 20084
+    }
+  ]
+}
