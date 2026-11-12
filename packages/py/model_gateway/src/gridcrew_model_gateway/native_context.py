@@ -34,10 +34,9 @@ DECODE = (
 )
 
 REVIEW_DECODE = (
-    "Schema=[codes,values...]; codes index keys via 0-9A-Za-z-_. "
-    "type=types[i]; $ref=#/$defs/+refs[i]. "
-    "properties use property_names aliases; required=true:all,int[]:sorted-name indices. "
-    "Expand sole $s via schema_fragments then $ref; other names/values literal."
+    "[codes,values]:0-9A-Za-z-_ indexes keys; type/$ref indexes types/refs(#/$defs/). "
+    "properties aliases=property_names; required=true:all,int[]:sorted-name indices. "
+    "Expand sole $s via schema_fragments before $ref; else literal."
 )
 SHARED_FRAGMENT_ENCODING = {
     "profile": "gridcrew.json-schema.shared-fragments.v1",

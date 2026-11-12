@@ -177,6 +177,7 @@ async def test_every_reference_is_checked_including_later_references() -> None:
             ]
         }
     )
+    assert all(not locator.startswith("references") for locator in request.delivery.locators)
     output = await review_delivery(request, prior)
     assert [r.status for r in output.references] == ["resolved", "resolved", "unresolved"]
     assert not output.consistent

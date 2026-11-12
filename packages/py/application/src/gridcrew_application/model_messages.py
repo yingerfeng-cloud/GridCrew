@@ -1496,6 +1496,18 @@ class ModelMessageComposer:
                 ],
                 capabilities=capabilities,
             )
+            if (
+                role.key == "delivery_review"
+                and role.version == 6
+                and any(
+                    capability["binding_id"] == DELIVERY_REVIEW_SKILL_BINDING
+                    for capability in capabilities
+                )
+            ):
+                # The minimal schemas retain field constraints, not docstrings.
+                # Reference scanning reads the whole governed delivery JSON;
+                # comparison locators only select the separate field checks.
+                system["review_refs"] = "full delivery JSON, declared pairs"
             if role.version in {2, 3, 4, 5, 6} and not typed_view:
                 # These exact Skill references already occur in the direct catalog.
                 del system["selected_skill_options"]

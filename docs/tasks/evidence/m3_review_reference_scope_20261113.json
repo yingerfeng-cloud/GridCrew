@@ -1,0 +1,41 @@
+{
+  "status": "accurate_full_JSON_reference_scope_added_not_real_Task_acceptance",
+  "source_sha256": "b45389c2a0ad9faf0c643b9ddfc5ea2611676d850bb833a73ad25476c8c73b38",
+  "reason": "F86B model refused all-reference scope; implementation scans full actual delivery JSON but minimal schemas omit docstrings",
+  "change": "Role6 with verified review binding explicitly states full delivery JSON declared pairs; compact decoder instructions retain same v4 encoding and roundtrip",
+  "preserved": [
+    "frozen cases and all60 Goal bytes",
+    "real reference scanner with max16 and unknown/unresolved handling",
+    "same Skill binding and strict input/output schemas",
+    "role and privacy/governance gates",
+    "old role wire and canonical contexts"
+  ],
+  "validation": {
+    "backend_selected": {
+      "passed": 113,
+      "failed": 0,
+      "skipped": 0,
+      "original": {
+        "path": ".tools/m3-review-reference-scope-20261113-1/pytest.xml",
+        "sha256": "4fd5818bcce816741fec4b05aa9b91b0cdfeea6c023cfebcf75b4ebf5c4ae24e"
+      }
+    },
+    "capacity": {
+      "all60": true,
+      "maximum_estimate": 8000,
+      "N02": 7985,
+      "N05": 7989,
+      "original": {
+        "path": ".tools/m3-owned-business-host-20261102/role6-reference-scope-capacity-20261113-1/result.json",
+        "sha256": "d33bf54e4154c83b4fdb7af73cefe1508bcf7328feab81600f3cef9557894024"
+      },
+      "scope": "prospective only, no actual native or send admission"
+    },
+    "ruff_and_format_changed_files": 4,
+    "mypy_source_files": 2
+  },
+  "models_Tasks_or_SQL_writes_in_validation": 0,
+  "new_description_real_model_retested": false,
+  "M3_complete": false,
+  "next": "freeze source, append current-source Suite and fresh profile2 Run; first actual N02 before any continuation; no repeated migration, Goal or identity enrollment"
+}

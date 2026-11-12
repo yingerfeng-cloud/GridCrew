@@ -149,6 +149,7 @@ def test_review_wire_preserves_strict_output_and_all_nontechnical_capability_fie
     assert len(json.dumps(actual)) < len(json.dumps(control))
     current = json.loads(actual["messages"][0]["content"])
     old = json.loads(control["messages"][0]["content"])
+    assert current["review_refs"] == old["review_refs"] == "full delivery JSON, declared pairs"
     assert current["schema_node_encoding"]["profile"].endswith(".v4")
     assert "schema_encoding" not in current and "schema_encoding" not in old
     assert current["schema_node_encoding"]["property_names"]
