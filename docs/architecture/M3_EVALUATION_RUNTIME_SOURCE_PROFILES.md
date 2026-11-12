@@ -14,4 +14,6 @@ Run 创建／启动和数据库图约束按对应 profile 验证实际 Dataset �
 
 相关验证和范围限制见[修复证据](../tasks/evidence/m3_review_claim_source_repair_20261113.json)。前瞻性输入组合和临时 PostgreSQL 向量不代替真实 Task、完整三轮／720 项或最终 S7。
 
-后续 Role6 复核上下文会明确该能力扫描完整交付 JSON 中的声明引用对。比较定位符只选择字段比较，不限制引用扫描；扫描器仍保留未知、未解析和超过 16 项的停止规则。说明补丁尚待真实模型复验，见[对应证据](../tasks/evidence/m3_review_reference_scope_20261113.json)。
+后续 Role6 复核上下文会明确该能力扫描完整交付 JSON 中的声明引用对。比较定位符只选择字段比较，不限制引用扫描；扫描器仍保留未知、未解析和超过 16 项的停止规则。该说明补丁随后在8094真实运行中仍返回拒绝，旧时点证据保留，见[对应证据](../tasks/evidence/m3_review_reference_scope_20261113.json)。
+
+2026-11-13接续：V3只编码参数，仍要求模型复制完整typed能力引用。旧压缩删去引用校验值及input_schema_checksum的做法已撤回；严格响应Schema常量不代替模型上下文。恢复后的原提示词容量尚未通过，新精简不可变定义仍待实现，见[最新证据](../tasks/evidence/m3_complete_review_pins_20261113.json)。
