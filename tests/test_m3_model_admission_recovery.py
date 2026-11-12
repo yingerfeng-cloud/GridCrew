@@ -35,6 +35,7 @@ def recovery_fixture(
     "status",
     [
         None,
+        RPCStatusCode.CANCELLED,
         RPCStatusCode.UNAVAILABLE,
         RPCStatusCode.DEADLINE_EXCEEDED,
         RPCStatusCode.RESOURCE_EXHAUSTED,
@@ -66,7 +67,7 @@ async def test_repeated_native_read_failure_is_bounded_and_keeps_details_private
     monkeypatch.setattr(f, "query", query)
     with pytest.raises(ModelExecutionProofRejected, match="native_unavailable") as failure:
         await f.proof.verify(f.binding, f.request)
-    assert query.await_count == 3 and f.events == []
+    assert query.await_count == 5 and f.events == []
     assert "private" not in str(failure.value)
 
 
@@ -76,7 +77,6 @@ async def test_repeated_native_read_failure_is_bounded_and_keeps_details_private
         RPCStatusCode.NOT_FOUND,
         RPCStatusCode.PERMISSION_DENIED,
         RPCStatusCode.INVALID_ARGUMENT,
-        RPCStatusCode.CANCELLED,
     ],
 )
 async def test_definitive_native_read_rejection_is_not_repeated(
@@ -166,3 +166,51 @@ async def test_native_read_has_one_total_time_budget(
         with pytest.raises(ModelExecutionProofRejected, match="native_unavailable"):
             await f.proof.verify(f.binding, f.request)
     assert query.await_count == 1 and f.events == []
+
+
+async def test_remote_read_cancel_does_not_repeat_after_actual_activity_cancellation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = recovery_fixture(monkeypatch)
+
+    async def remote_cancel(*_args: Any, **_kwargs: Any) -> ModelActivityAdmission:
+        f.cancelled = True
+        raise RPCError("private", RPCStatusCode.CANCELLED, b"")
+
+    query = AsyncMock(side_effect=remote_cancel)
+    monkeypatch.setattr(f, "query", query)
+    with pytest.raises(ModelExecutionProofRejected, match="native_context_mismatch"):
+        await f.proof.verify(f.binding, f.request)
+    assert query.await_count == 1 and f.events == []
+
+
+async def test_actual_coroutine_cancellation_is_not_a_retryable_remote_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+
+    f = recovery_fixture(monkeypatch)
+    cancellation = asyncio.CancelledError("private")
+    query = AsyncMock(side_effect=cancellation)
+    monkeypatch.setattr(f, "query", query)
+    with pytest.raises(asyncio.CancelledError) as caught:
+        await f.proof.verify(f.binding, f.request)
+    assert caught.value is cancellation
+    assert query.await_count == 1 and f.events == []
+
+
+async def test_old_sticky_route_can_clear_after_four_cancelled_read_rpcs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = recovery_fixture(monkeypatch, usage_based=True)
+    f.info.attempt = f.pending.attempt = 2
+    query = AsyncMock(
+        side_effect=[
+            *(RPCError("private", RPCStatusCode.CANCELLED, b"") for _ in range(4)),
+            f.state,
+        ]
+    )
+    monkeypatch.setattr(f, "query", query)
+    await f.proof.verify(f.binding, f.request)
+    assert query.await_count == 5
+    assert f.events == ["describe"]

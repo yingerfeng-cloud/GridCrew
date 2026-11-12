@@ -11,8 +11,10 @@ from gridcrew_temporal_workflows.model_send_window_v2 import RemainingTemporalMo
 from temporalio.client import Client, WorkflowHandle
 from temporalio.service import RPCError, RPCStatusCode
 
-NATIVE_READ_ATTEMPTS = 3
-NATIVE_READ_TIMEOUT_SECONDS = 8.0
+# The installed SDK's old sticky route expires after ten seconds. Two-second
+# read RPCs need a bounded window long enough to observe the server's fallback.
+NATIVE_READ_ATTEMPTS = 5
+NATIVE_READ_TIMEOUT_SECONDS = 12.0
 
 
 class _ObservedReadHandle:
@@ -26,6 +28,10 @@ class _ObservedReadHandle:
             self._failure.set(
                 error.status
                 in {
+                    # A remote read RPC can be cancelled by a stale Worker
+                    # route. The base verifier rechecks actual Activity/Task
+                    # cancellation before every observation and before a send.
+                    RPCStatusCode.CANCELLED,
                     RPCStatusCode.UNAVAILABLE,
                     RPCStatusCode.DEADLINE_EXCEEDED,
                     RPCStatusCode.RESOURCE_EXHAUSTED,
