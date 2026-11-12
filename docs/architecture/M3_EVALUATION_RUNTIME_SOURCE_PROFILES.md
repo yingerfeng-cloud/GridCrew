@@ -13,3 +13,5 @@ Run 创建／启动和数据库图约束按对应 profile 验证实际 Dataset �
 前端新请求默认选择新版固定绑定；恢复已登记请求时保留原 pin 或缺省值，回读必须匹配原 key 和 checksum。checkbox 选择不自动启动评测，不代表人工批准或发布资格。
 
 相关验证和范围限制见[修复证据](../tasks/evidence/m3_review_claim_source_repair_20261113.json)。前瞻性输入组合和临时 PostgreSQL 向量不代替真实 Task、完整三轮／720 项或最终 S7。
+
+后续 Role6 复核上下文会明确该能力扫描完整交付 JSON 中的声明引用对。比较定位符只选择字段比较，不限制引用扫描；扫描器仍保留未知、未解析和超过 16 项的停止规则。说明补丁尚待真实模型复验，见[对应证据](../tasks/evidence/m3_review_reference_scope_20261113.json)。
