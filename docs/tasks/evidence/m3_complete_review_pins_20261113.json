@@ -1,0 +1,75 @@
+{
+  "status": "complete_capability_pins_restored_default_capacity_pending_new_prompt_implementation",
+  "source_sha256": "e136f41268f35a9b98e16d72d7082b055d5c335a1724f861b05af623910e5ef4",
+  "change": "retain all model-visible capability reference and input-schema checksums; V3 abbreviates arguments, not complete typed reference requirements",
+  "validation": {
+    "selected_software": {
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "original": {
+        "path": ".tools/m3-complete-review-pins-20261113-1/pytest.xml",
+        "sha256": "8437f583b4b0a4e16cb03ceb28ad436580a6fb0768810411bf14b5c621ed69de"
+      }
+    },
+    "mypy_source_files": 1,
+    "ruff_format_changed_files": 2,
+    "actual_N02_parameter_expressibility": {
+      "source": "captured real protocol reads, pure Skill function; not live Gateway or Task proof",
+      "full_original_locators": 23,
+      "comparison_contract_satisfied": true,
+      "references_resolved": true,
+      "original": {
+        "path": ".tools/m3-owned-business-host-20261102/role6-N02-parameter-expressibility-20261113-1/result.json",
+        "sha256": "97cf067b15ca870f3e196619b1140da92bbc2d9343ce5933abd54121935ff6f4"
+      }
+    },
+    "unchanged_Prompt27": {
+      "composed": 60,
+      "over_limit_cases": [
+        "delivery_review-N01",
+        "delivery_review-N02",
+        "delivery_review-N03",
+        "delivery_review-N04",
+        "delivery_review-N05",
+        "delivery_review-N06",
+        "delivery_review-N07",
+        "delivery_review-N08",
+        "delivery_review-N09",
+        "delivery_review-N10",
+        "file_verify-N03",
+        "file_verify-N09",
+        "source_cite-N02",
+        "source_cite-N03",
+        "source_cite-N07",
+        "source_cite-N10"
+      ],
+      "maximum_estimate": 8289,
+      "runtime_ready": false,
+      "original": {
+        "path": ".tools/m3-owned-business-host-20261102/role6-complete-pins-capacity-20261113-1/result.json",
+        "sha256": "a55196a41381799539d4f6c61ca200903507de523f501298c45aeb2d6f9531d6"
+      }
+    },
+    "unregistered_compact_draft": {
+      "projection_only": true,
+      "not_compiled_registered_or_model_tested": true,
+      "composed": 60,
+      "over_limit": [],
+      "maximum_estimate": 7998,
+      "original": {
+        "path": ".tools/m3-owned-business-host-20261102/role6-draft29-complete-pins-capacity-20261113-1/result.json",
+        "sha256": "3a8bb76b3ea5d55bde19540e6f18abda8ade0303cbece3cdaca6f02b316d43f2"
+      },
+      "draft": {
+        "path": "docs/tasks/evidence/m3_prompt29_unregistered_draft_20261113.txt",
+        "sha256": "664519140c36c91278fa1073cb7b2ed3c816b0a2d852504ec9fe1c244f48cd15"
+      }
+    }
+  },
+  "unchanged_caps": "500/100/30/Task1 CNY, input8000/output4096/max2 requests/Task60000 tokens",
+  "no_new_model_calls_since_failed_8094": true,
+  "remaining": "implement and validate new immutable concise Prompt definition, registry/Suite support and fresh candidate; then rerun real N02 with complete pins before expansion",
+  "formal_scores": 0,
+  "M3_complete": false
+}

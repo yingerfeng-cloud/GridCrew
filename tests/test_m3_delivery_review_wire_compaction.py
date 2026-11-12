@@ -180,14 +180,18 @@ def test_review_wire_preserves_strict_output_and_all_nontechnical_capability_fie
                     strict=True,
                 )
             )
-        del capability["reference"]["checksum"]
-        del capability["input_schema_checksum"]
     for capability in actual_caps:
         if isinstance(capability["reference"], list):
             capability["reference"] = dict(
-                zip(("kind", "object_id", "version"), capability["reference"], strict=True)
+                zip(
+                    ("kind", "object_id", "version", "checksum"),
+                    capability["reference"],
+                    strict=True,
+                )
             )
     assert actual_caps == before_caps
+    assert all(len(capability["reference"]["checksum"]) == 64 for capability in actual_caps)
+    assert all(len(capability["input_schema_checksum"]) == 64 for capability in actual_caps)
     assert decoded["schema_fragments"] == old["schema_fragments"]
 
 

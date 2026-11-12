@@ -198,11 +198,11 @@ def review_required_indices(original: dict[str, Any], *, expand: bool = False) -
 
 
 def compact_review_context(original: dict[str, Any]) -> dict[str, Any]:
-    """Project registry technical hashes after canonical constraints are fixed.
+    """Compact framing while retaining complete model-visible capability pins.
 
-    The model selects the original registry entry through V3 argument keys. The
-    server retains its full references, hashes and schemas for expansion/checks.
-    Artifact/source checksums and all business values remain in the wire body.
+    V3 only abbreviates argument syntax; capability references remain complete
+    typed references. Strict response-schema constants do not replace their
+    visible reference and input-schema checksums when the model plans a Task.
     """
     result = review_required_indices(original)
     # These registry/protocol identities are pinned and checked in the canonical
@@ -213,19 +213,6 @@ def compact_review_context(original: dict[str, Any]) -> dict[str, Any]:
         result.get("governance", {}).pop(field, None)
     for field in ("profile", "catalog_version"):
         result.get("semantic_catalog", {}).pop(field, None)
-    capabilities = result["capabilities"]
-    if isinstance(capabilities, dict):
-        columns = capabilities["columns"]
-        reference_index = columns.index("reference")
-        checksum_index = columns.index("input_schema_checksum")
-        for row in capabilities["rows"]:
-            del row[reference_index]["checksum"]
-            del row[checksum_index]
-        del columns[checksum_index]
-    else:
-        for capability in capabilities:
-            del capability["reference"]["checksum"]
-            del capability["input_schema_checksum"]
     return result
 
 
