@@ -1,0 +1,63 @@
+{
+  "observed_at": "2026-11-12T04:17:03.380906+00:00",
+  "status": "software_fix_verified_real_business_recovery_retest_pending",
+  "M3_complete": false,
+  "formal_scores": 0,
+  "required_scores": 720,
+  "prior_Task": "bf4cb61e-cbff-5925-9d0c-a49633946dd5",
+  "prior_Call": "c2f8104c-149f-4573-ab1b-052950e3032b",
+  "prior_source_sha256": "837461493497494114e4c102ba70693bdc2dba824e3850ec296706bde3bf915e",
+  "current_source_sha256": "8a17feba3ea2a0b633689346969b0131da9500689eeb21ee63e5c1e28e4b255e",
+  "actual_original_failure": "TemporalModelExecutionVerifier._verify raised model.execution.native_unavailable; SqlModelCallPreparer rejected actual replacement Activity; one known real model attempt preserved",
+  "fix": "At most3 read-only Query/Describe observations within8seconds, only Timeout/UNAVAILABLE/DEADLINE_EXCEEDED/RESOURCE_EXHAUSTED repeated. Same pinned run; repeat Query before Describe. Cancelled/closed/stale/foreign/schema/permission failures remain blocked. No Activity/model retry or deadline/cap increase.",
+  "validation": {
+    "before_change": "8 regression cases failed at first transient native read",
+    "after_change": "103 unit/host checks passed,0fail/skip/error",
+    "actual_SDK": "1 integration test passed in25.17s; actual query/retry/cancel/send-window/Replay scenarios,0model/Docker; not real business recovery proof",
+    "static": "Ruff/format passed; mypy1source passed"
+  },
+  "prior_components": "Recorded-native/time fixture reconstruction of preparation, cached Gateway and decision reads succeeded with writes fenced; not native acceptance or retrospective correction.",
+  "current_live_apps": "old API/Worker/dispatcher normal stop requested after native failed; original persistence and synthetic data services preserved",
+  "remaining": [
+    "one real current-source same-Call crash recovery retest",
+    "complete real fallback usable decision and approved write recovery",
+    "720 full formal scores",
+    "browser lifecycle and formal Artifact/Evidence",
+    "S6 DR",
+    "S7 fresh clone/empty volumes and24-item mapping; S8 separate"
+  ],
+  "proofs": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/observed-native-model-recovery-20261112-1/model-receipt-recovery/source-rejection-6110fcc1f1b048c7bc0d036eed48fddc.json",
+      "sha256": "a5626f9fc0c72b10205396bc8075dfbb9ad2eabab4175a50a63409259cf3e38a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/observed-native-model-recovery-20261112-1/model-receipt-recovery/source-rejection-a9a8690af5e94457b002f8b8394a09c6.json",
+      "sha256": "1a21013fb4b757b1772e48a8c1819888d759c5396ed728d77f8851d345eb030c"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-read-retry-red-regression-20261112-1/result.json",
+      "sha256": "f92339185d7904aeeeba0967f5bd6f207f58a8d742b148908a368228553c80db"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-read-retry-red-regression-20261112-1/output.log",
+      "sha256": "b01a921ca08af745e2a862a0c1269c115b97d15e3e4fb3704f07f71c4f77e7df"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-read-retry-software-regressions-20261112-1/result.json",
+      "sha256": "28860ab46676804aa9f8e09f834975e33da68a6f33099d1b9c0fda982636281d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-read-retry-software-regressions-20261112-1/output.log",
+      "sha256": "08ce008bf63be3cfeb3fc8eb0e11e4fa93ff9837578cf62600f2de66e96b223b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-read-retry-actual-SDK-regression-20261112-1/result.json",
+      "sha256": "d5458ec15172a0e72320ee5a6982a9735a38ed995361f3c19dc976fda1fe27c6"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-read-retry-actual-SDK-regression-20261112-1/output.log",
+      "sha256": "b781ef0129e7e5b4fd907920a3ec22628e62582053b1b7f9709749e56a957148"
+    }
+  ]
+}
