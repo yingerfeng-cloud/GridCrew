@@ -110,6 +110,10 @@ from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker
 from temporalio.client import Client
 
 from gridcrew_worker_agent.cognition import CognitiveActivities
+from gridcrew_worker_agent.model_admission_recovery import (
+    RestartTolerantModelExecutionVerifier,
+    RestartTolerantRemainingModelExecutionVerifier,
+)
 from gridcrew_worker_agent.model_telemetry import ObservedModelTransport
 
 
@@ -274,13 +278,9 @@ def _compose_cognitive_activities(
     )
     native: TemporalModelExecutionVerifier
     if reference_inputs:
-        from gridcrew_temporal_workflows.model_send_window_v2 import (
-            RemainingTemporalModelExecutionVerifier,
-        )
-
-        native = RemainingTemporalModelExecutionVerifier(client)
+        native = RestartTolerantRemainingModelExecutionVerifier(client)
     else:
-        native = TemporalModelExecutionVerifier(client)
+        native = RestartTolerantModelExecutionVerifier(client)
     execution_proof = SqlTaskExecutionProof(native)
     checker = AgentDecisionChecker(
         registry, policies, artifacts, native, deployed_agent_contracts(), deployment

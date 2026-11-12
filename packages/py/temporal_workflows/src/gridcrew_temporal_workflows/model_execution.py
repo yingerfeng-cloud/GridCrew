@@ -17,16 +17,14 @@ from gridcrew_contracts.task_agent_cognition import TaskAgentNativeAttempt
 from gridcrew_domain.assembly import payload_checksum
 from temporalio import activity
 from temporalio.api.enums.v1 import PendingActivityState
-from temporalio.client import Client, WorkflowExecutionDescription, WorkflowExecutionStatus
+from temporalio.client import Client, WorkflowExecutionStatus
 from temporalio.common import QueryRejectCondition
 from temporalio.exceptions import TemporalError
-from temporalio.service import RPCError, RPCStatusCode
+from temporalio.service import RPCError
 
 COGNITIVE_ACTIVITY_NAME = "gridcrew.agent.cognitive.model_step.v1"
 COGNITIVE_TASK_QUEUE = "gridcrew.execution.cognition.v1"
 MODEL_ADMISSION_QUERY = "model_admission_v1"
-NATIVE_READ_ATTEMPTS = 3
-NATIVE_READ_TIMEOUT_SECONDS = 8.0
 
 
 def _require_activity(binding: ModelExecutionBinding, client: Client) -> activity.Info:
@@ -168,59 +166,29 @@ class TemporalModelExecutionVerifier:
             )
         )
         handle = self._client.get_workflow_handle(binding.workflow_id, run_id=binding.run_id)
-        state: ModelActivityAdmission | None = None
-        description: WorkflowExecutionDescription | None = None
         try:
             # Query a fixed run; never follow the latest execution or accept closed-run state.
-            # A replacement Worker may receive the Activity before a stale sticky
-            # query route has cleared. Repeat only transient, read-only observations;
-            # this does not retry the Activity, claim a model call or grant a send.
-            async with asyncio.timeout(NATIVE_READ_TIMEOUT_SECONDS):
-                for observation in range(NATIVE_READ_ATTEMPTS):
-                    if observation:
-                        info = _require_activity(binding, self._client)
-                        if datetime.now(UTC) >= request.deadline:
-                            raise ModelExecutionProofRejected("model.execution.deadline_expired")
-                    try:
-                        state = ModelActivityAdmission.model_validate(
-                            await handle.query(
-                                MODEL_ADMISSION_QUERY,
-                                result_type=ModelActivityAdmission,
-                                reject_condition=QueryRejectCondition.NOT_OPEN,
-                                rpc_timeout=timedelta(seconds=2),
-                            )
-                        )
-                        if (
-                            state.inputs != expected
-                            or state.activity_id != info.activity_id
-                            or state.workflow_build_id != binding.workflow_build_id
-                            or state.cancel_requested
-                        ):
-                            raise ModelExecutionProofRejected("model.execution.step_mismatch")
-                        # Re-read both halves after an outage, never combine snapshots.
-                        description = await handle.describe(rpc_timeout=timedelta(seconds=2))
-                        break
-                    except RPCError as error:
-                        if (
-                            error.status
-                            not in {
-                                RPCStatusCode.UNAVAILABLE,
-                                RPCStatusCode.DEADLINE_EXCEEDED,
-                                RPCStatusCode.RESOURCE_EXHAUSTED,
-                            }
-                            or observation + 1 == NATIVE_READ_ATTEMPTS
-                        ):
-                            raise
-                    except TimeoutError:
-                        if observation + 1 == NATIVE_READ_ATTEMPTS:
-                            raise
-                    await asyncio.sleep(0.1 * (observation + 1))
+            async with asyncio.timeout(5):
+                state = await handle.query(
+                    MODEL_ADMISSION_QUERY,
+                    result_type=ModelActivityAdmission,
+                    reject_condition=QueryRejectCondition.NOT_OPEN,
+                    rpc_timeout=timedelta(seconds=2),
+                )
+                state = ModelActivityAdmission.model_validate(state)
+                if (
+                    state.inputs != expected
+                    or state.activity_id != info.activity_id
+                    or state.workflow_build_id != binding.workflow_build_id
+                    or state.cancel_requested
+                ):
+                    raise ModelExecutionProofRejected("model.execution.step_mismatch")
+                # Describe after the query, checking that this attempt remains actually pending.
+                description = await handle.describe(rpc_timeout=timedelta(seconds=2))
         except ModelExecutionProofRejected:
             raise
         except (RPCError, TemporalError, TimeoutError, ValueError, TypeError):
             raise ModelExecutionProofRejected("model.execution.native_unavailable") from None
-        if state is None or description is None:
-            raise ModelExecutionProofRejected("model.execution.native_unavailable")
         if (
             description.namespace,
             description.id,

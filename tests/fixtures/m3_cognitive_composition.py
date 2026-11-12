@@ -94,13 +94,18 @@ def closed_composition(
                 request_checksum=payload_checksum(request.model_dump(mode="json")),
             )
 
-        monkeypatch.setattr(
-            factory,
+        for name in (
             "TemporalModelExecutionVerifier",
-            lambda *a, **k: SimpleNamespace(
-                verify=f.native, verify_inputs=AsyncMock(), native_attempt=native_attempt
-            ),
-        )
+            "RestartTolerantModelExecutionVerifier",
+            "RestartTolerantRemainingModelExecutionVerifier",
+        ):
+            monkeypatch.setattr(
+                factory,
+                name,
+                lambda *a, **k: SimpleNamespace(
+                    verify=f.native, verify_inputs=AsyncMock(), native_attempt=native_attempt
+                ),
+            )
     return factory.cognitive_activities(
         generated_settings(), cast(AsyncEngine, None), client, closed_bindings(f)
     )

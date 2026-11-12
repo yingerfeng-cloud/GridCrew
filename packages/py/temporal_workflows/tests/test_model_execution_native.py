@@ -7,7 +7,6 @@ from typing import Literal
 from uuid import uuid4
 
 import pytest
-from gridcrew_temporal_workflows.model_send_window_v2 import RemainingTemporalModelExecutionVerifier
 from temporalio import activity, workflow
 from temporalio.client import Client, WorkflowExecutionStatus, WorkflowFailureError
 from temporalio.common import RetryPolicy
@@ -29,6 +28,10 @@ with workflow.unsafe.imports_passed_through():
         COGNITIVE_TASK_QUEUE,
         MODEL_ADMISSION_QUERY,
         TemporalModelExecutionVerifier,
+    )
+    from gridcrew_worker_agent.model_admission_recovery import (
+        RestartTolerantModelExecutionVerifier,
+        RestartTolerantRemainingModelExecutionVerifier,
     )
 
     from tests.fixtures.m3_model_call_inputs import inputs
@@ -142,6 +145,8 @@ class NativeProofActivities:
                 pass
         try:
             verifier = TemporalModelExecutionVerifier(self.client)
+            if request.scenario in {"current", "retry"}:
+                verifier = RestartTolerantModelExecutionVerifier(self.client)
             await verifier.verify(binding, request.request)
             if request.scenario == "remaining_send_window":
                 # Actual SDK wall time and heartbeats, not a forged activity.Info.
@@ -153,7 +158,7 @@ class NativeProofActivities:
                     ModelExecutionProofRejected, match="insufficient_native_send_window"
                 ):
                     await verifier.send_window(binding, request.request)
-                verifier = RemainingTemporalModelExecutionVerifier(self.client)
+                verifier = RestartTolerantRemainingModelExecutionVerifier(self.client)
                 window = await verifier.send_window(binding, request.request)
                 assert window.profile == "gridcrew.model.native-send-window.v2"
                 assert window.start_deadline == info.started_time + timedelta(seconds=90)
