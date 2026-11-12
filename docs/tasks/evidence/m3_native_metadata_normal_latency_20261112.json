@@ -1,0 +1,72 @@
+{
+  "recorded_at": "2026-11-12T01:21:54.526189+00:00",
+  "phase": "S5",
+  "scope": "Thirty real normal-case native samples and original three-round latency statistics only",
+  "source_commit": "efd468d6",
+  "source_sha256": "837461493497494114e4c102ba70693bdc2dba824e3850ec296706bde3bf915e",
+  "run_id": "5563b7d4-8908-5b65-8619-e1861340ef54",
+  "normal_native_completed": 30,
+  "normal_cases_per_round": 10,
+  "P95_seconds": [
+    81.16474351,
+    79.401725662,
+    78.30370055
+  ],
+  "limit_seconds": 90,
+  "original_rounds": [
+    {
+      "round": 1,
+      "original_statistic": {
+        "sample_count": 10,
+        "unknown_samples": 0,
+        "missing_cases": 0,
+        "p95_ns": 81164743510,
+        "limit_ns": 90000000000,
+        "status": "passed"
+      },
+      "known_cases": 10,
+      "definitely_failed": false
+    },
+    {
+      "round": 2,
+      "original_statistic": {
+        "sample_count": 10,
+        "unknown_samples": 0,
+        "missing_cases": 0,
+        "p95_ns": 79401725662,
+        "limit_ns": 90000000000,
+        "status": "passed"
+      },
+      "known_cases": 10,
+      "definitely_failed": false
+    },
+    {
+      "round": 3,
+      "original_statistic": {
+        "sample_count": 10,
+        "unknown_samples": 0,
+        "missing_cases": 0,
+        "p95_ns": 78303700550,
+        "limit_ns": 90000000000,
+        "status": "passed"
+      },
+      "known_cases": 10,
+      "definitely_failed": false
+    }
+  ],
+  "original_observer_overall_status": "partial_no_irrevocable_latency_failure_proven_not_passed",
+  "private_component_receipt": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-metadata-normal-three-round-statistics-20261112-1.json",
+    "sha256": "3be2edc1b0f710257bd6ed6c4f54504d9d38c45ff5e0f796bdd53e98446ca590"
+  },
+  "original_audit": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-5563b7d4-8908-5b65-8619-e1861340ef54-parallel65-p28native/watch-73615621e4264d7ca8b5b7058d59b27b/observation-129/normal-latency-audit/result.json",
+    "sha256": "042006be924190dbc2195ce2c52924cc5cbdac579e06403af812aefe1817508b"
+  },
+  "new_model_requests_by_this_read": 0,
+  "formal_scores": 0,
+  "required_scores": 720,
+  "full_180_privacy_pass": false,
+  "M3_acceptance_pass": false,
+  "remaining": "Same live controller25343 continues the remaining frozen negative/approval/cancel cases, then native closure/archive and original formal scoring. Remaining three cohorts, UI lifecycle, S6/S7 and24-item map remain; S8 separate."
+}
