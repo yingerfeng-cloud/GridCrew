@@ -15,7 +15,7 @@ type Boundary = Annotated[str, Field(min_length=1, max_length=1000)]
 
 class PlatformPositionSource(FrozenContract):
     key: PositionKey
-    version: Literal[1, 2, 3, 4, 5] = 1
+    version: Literal[1, 2, 3, 4, 5, 6] = 1
     checksum: Checksum
 
     @field_validator("version", mode="before")
@@ -59,7 +59,7 @@ class PositionBlueprint(FrozenContract):
 
 class PlatformPositionTemplate(FrozenContract):
     key: PositionKey
-    version: Literal[1, 2, 3, 4, 5] = 1
+    version: Literal[1, 2, 3, 4, 5, 6] = 1
     name: Annotated[str, Field(min_length=1, max_length=256)]
     responsibilities: tuple[Boundary, ...] = Field(min_length=1, max_length=64)
     prohibited_goals: tuple[Boundary, ...] = Field(min_length=1, max_length=64)

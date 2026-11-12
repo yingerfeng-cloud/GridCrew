@@ -29,6 +29,7 @@ from gridcrew_application.task_delivery import (
     task_delivery_request_hash,
 )
 from gridcrew_contracts.assembly import FrozenContract
+from gridcrew_contracts.delivery_review import DeliveryReviewOutput
 from gridcrew_contracts.document_connector import DocumentReadOutput
 from gridcrew_contracts.document_facts import DocumentFactsOutput
 from gridcrew_contracts.document_publications import DocumentPublicationReceipt
@@ -101,6 +102,7 @@ def delivery_source_verifier_checksum() -> str:
                         "evaluation_delivery_observations.py",
                         "task_delivery.py",
                         "document_facts.py",
+                        "delivery_review.py",
                         "evaluation_preparation.py",
                     ),
                 ),
@@ -112,10 +114,12 @@ def delivery_source_verifier_checksum() -> str:
                         "task_delivery_v2.py",
                         "task_delivery_v3.py",
                         "task_delivery_v4.py",
+                        "task_delivery_v5.py",
                         "task_delivery_reader.py",
                         "file_inspection_v2.py",
                         "file_inspection_v3.py",
                         "document_facts.py",
+                        "delivery_review.py",
                         "platform_skills.py",
                         "document_connector.py",
                     ),
@@ -717,6 +721,7 @@ class SqlEvaluationDeliverySources:
             "document_citation": DocumentCitationOutput,
             "document_publication": DocumentPublicationReceipt,
             "document_facts": DocumentFactsOutput,
+            "delivery_review": DeliveryReviewOutput,
         }
         for step in document.results:
             result = step.receipt

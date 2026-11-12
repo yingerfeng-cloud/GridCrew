@@ -29,6 +29,7 @@ from gridcrew_application.artifacts import (
     ArtifactVersionRecord,
 )
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
+from gridcrew_application.delivery_review import review_delivery
 from gridcrew_application.document_facts import extract_document_facts
 from gridcrew_application.evaluation_approval_sources import HistoricalApprovalNativeReader
 from gridcrew_application.evaluation_decision_sources import (
@@ -41,6 +42,11 @@ from gridcrew_application.platform_skills import cite_document, verify_file
 from gridcrew_application.policy import Action
 from gridcrew_contracts.assembly import FrozenContract, PayloadReference
 from gridcrew_contracts.capability_results import CapabilityResultDocument
+from gridcrew_contracts.delivery_review import (
+    DELIVERY_REVIEW_SKILL_BINDING,
+    DeliveryReviewInput,
+    DeliveryReviewOutput,
+)
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
 from gridcrew_contracts.document_facts import DocumentFactsInput, DocumentFactsOutput
 from gridcrew_contracts.document_tool_dispatches import (
@@ -174,6 +180,7 @@ class SqlEvaluationContentSources:
                                 "file_inspection_v2.py",
                                 "file_inspection_v3.py",
                                 "document_facts.py",
+                                "delivery_review.py",
                                 "artifacts.py",
                                 "evaluation_decision_sources.py",
                                 "connector_environments.py",
@@ -214,6 +221,7 @@ class SqlEvaluationContentSources:
                                 "file_tool_dispatches_v2.py",
                                 "file_tool_dispatches_v3.py",
                                 "document_facts.py",
+                                "delivery_review.py",
                                 "document_publications.py",
                                 "task_publication_previews.py",
                                 "task_publication_results.py",
@@ -600,6 +608,18 @@ class SqlEvaluationContentSources:
                 response_checksum = proof.raw.checksum
             else:
                 return None
+        elif contract.binding.binding_id == DELIVERY_REVIEW_SKILL_BINDING:
+            if (
+                doc.kind != "skill_run"
+                or doc.tool_operations != 0
+                or doc.child_result_ids
+                or type(parameters) is not DeliveryReviewInput
+                or type(output) is not DeliveryReviewOutput
+                or set(prior) != {parameters.delivery_step, parameters.source_step}
+            ):
+                raise InvalidMutation("Historical review has different original read dependencies")
+            if await review_delivery(parameters, prior) != output:
+                raise InvalidMutation("Historical review differs from actual original Tool bytes")
         else:
             children = [
                 r for key in doc.child_result_ids for r in state.rows.tool_results if r.id == key

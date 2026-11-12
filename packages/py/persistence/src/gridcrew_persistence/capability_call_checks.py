@@ -25,6 +25,7 @@ from gridcrew_application.registry import RegistryService
 from gridcrew_application.registry_resolution import ResolvedDependency, scope_allows
 from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_contracts.assembly import AssetVersionContract, DependencyContract, FrozenContract
+from gridcrew_contracts.delivery_review import DeliveryReviewInput
 from gridcrew_contracts.document_connector import DocumentReadInput
 from gridcrew_contracts.document_facts import DocumentFactsInput
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
@@ -545,6 +546,20 @@ class SqlCapabilityCallChecks:
                 raise InvalidMutation(
                     "File call parameters differ from the actual immutable version"
                 )
+        elif type(parameters) is DeliveryReviewInput:
+            keys = {parameters.delivery_step, parameters.source_step}
+            if (
+                request.step.capability.kind != "skill"
+                or request.step.tool_operations != 0
+                or keys != set(request.step.depends_on)
+                or keys != {r.step_key for r in request.dependencies}
+                or any(r.capability.kind != "tool" for r in request.dependencies)
+                or self._outputs is None
+            ):
+                raise InvalidMutation("Pure review requires its exact governed prior Tool results")
+            # check() reconstructs and reauthorizes both persistent read graphs
+            # before and after _current. This mapping authorizes only this pure
+            # Skill in its Task scope; it creates no connector environment/permit.
         elif isinstance(parameters, (DocumentReadInput, DocumentCitationInput, DocumentFactsInput)):
             connectors = [ref for ref in visited if ref.kind == "connector"]
             if len(connectors) != 1:

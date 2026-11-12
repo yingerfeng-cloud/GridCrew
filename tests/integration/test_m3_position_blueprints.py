@@ -117,11 +117,17 @@ async def test_three_real_template_copies_have_provenance_and_prefill_real_draft
             ).scalar_one() == 0
 
 
+@pytest.mark.parametrize("source_version", [1, 6])
 async def test_native_blueprint_guard_rejects_modified_provenance_and_permission_claim(
     blueprints: Context,
+    source_version: int,
 ) -> None:
     ctx = blueprints
-    source = (await ctx.client.get("/api/v1/platform-position-templates")).json()["items"][0]
+    source = next(
+        row
+        for row in (await ctx.client.get("/api/v1/platform-position-templates")).json()["items"]
+        if row["version"] == source_version
+    )
     response = await ctx.client.post(
         "/api/v1/position-templates/platform-imports",
         json={

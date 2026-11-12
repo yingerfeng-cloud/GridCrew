@@ -1084,8 +1084,10 @@ async def test_0065_roundtrip_preserves_function_identity_permissions_and_trigge
             old, new = READABLE_MIGRATION.original_bodies(), READABLE_MIGRATION.updated_bodies()
             current = import_module("migrations.versions.0075_m3_file_v2_result_graph")
             modern = import_module("migrations.versions.0088_m3_file_v3_result_graph")
+            review = import_module("migrations.versions.0111_m3_delivery_review")
             latest = current.updated_bodies()[current.DELIVERY]
-            installed = modern.updated_bodies()[modern.DELIVERY]
+            installed = review.updated_body()
+            assert review.original_body() == modern.updated_bodies()[modern.DELIVERY]
             assert modern.original_bodies()[modern.DELIVERY] == latest
             assert {row[1]: row[-1] for row in original} == {**new, modern.DELIVERY: installed}
             await connection.exec_driver_sql(

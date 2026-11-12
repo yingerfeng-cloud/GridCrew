@@ -26,6 +26,7 @@ from tests.integration.test_m3_registry_migrations import M3_HEAD, migrate, owne
 
 pytestmark = pytest.mark.integration
 MIGRATION = import_module("migrations.versions.0088_m3_file_v3_result_graph")
+DELIVERY_HEAD = import_module("migrations.versions.0111_m3_delivery_review")
 V2_MIGRATION = import_module("migrations.versions.0075_m3_file_v2_result_graph")
 
 
@@ -132,6 +133,7 @@ async def test_installed_file_predicates_accept_actual_versioned_ports_and_rejec
     try:
         async with engine.connect() as connection:
             bodies = MIGRATION.updated_bodies()
+            bodies[MIGRATION.DELIVERY] = DELIVERY_HEAD.updated_body()
             for name, expected in bodies.items():
                 assert (
                     await connection.scalar(
@@ -168,7 +170,7 @@ async def test_installed_file_predicates_accept_actual_versioned_ports_and_rejec
         await engine.dispose()
 
 
-async def test_installed_delivery_profile_guard_preserves_v1_v2_v3_and_admits_v4() -> None:
+async def test_installed_delivery_profile_guard_preserves_legacy_and_admits_v5() -> None:
     url = owned_url()
     await asyncio.to_thread(migrate, url, M3_HEAD)
     engine = create_async_engine(url)
@@ -180,19 +182,19 @@ async def test_installed_delivery_profile_guard_preserves_v1_v2_v3_and_admits_v4
                     "'public.gridcrew_task_agent_delivery_graph()'::regprocedure"
                 )
             )
-            assert (
-                isinstance(source, str) and source == MIGRATION.updated_bodies()[MIGRATION.DELIVERY]
-            )
-            predicate = MIGRATION.NEW_DELIVERY.removeprefix("OR ")
+            assert isinstance(source, str) and source == DELIVERY_HEAD.updated_body()
+            predicate = MIGRATION.NEW_DELIVERY.replace(
+                DELIVERY_HEAD.OLD_PROFILE, DELIVERY_HEAD.NEW_PROFILE, 1
+            ).removeprefix("OR ")
             sql = "SELECT (" + predicate + ") FROM "  # noqa: S608 -- exact migration clause
             sql += (
                 "jsonb_populate_record(NULL::public.activity_operations,"
                 "CAST(:operation AS jsonb)) operation"
             )
-            for profile in ("v1", "v2", "v3", "v4", "v5", None):
+            for profile in ("v1", "v2", "v3", "v4", "v5", "v6", None):
                 value = None if profile is None else "gridcrew.task.agent.delivery." + profile
                 operation = {"external_receipt": {"content_summary": {"profile": value}}}
                 rejected = await connection.scalar(text(sql), {"operation": json.dumps(operation)})
-                assert rejected == (profile not in {"v1", "v2", "v3", "v4"})
+                assert rejected == (profile not in {"v1", "v2", "v3", "v4", "v5"})
     finally:
         await engine.dispose()

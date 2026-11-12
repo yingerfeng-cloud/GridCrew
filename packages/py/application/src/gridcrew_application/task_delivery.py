@@ -10,6 +10,7 @@ from typing import Protocol
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from gridcrew_contracts.assembly import FrozenContract
+from gridcrew_contracts.delivery_review import DeliveryReviewOutput
 from gridcrew_contracts.document_connector import DocumentReadOutput
 from gridcrew_contracts.document_facts import DocumentFactsOutput
 from gridcrew_contracts.document_publications import DocumentPublicationReceipt
@@ -53,6 +54,7 @@ from gridcrew_contracts.task_delivery_v4 import (
     DeliveredFileVerificationV3,
     TaskAgentDeliveryDocumentV4,
 )
+from gridcrew_contracts.task_delivery_v5 import DeliveredDeliveryReview, TaskAgentDeliveryDocumentV5
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import ValidationError
 
@@ -100,6 +102,7 @@ def _facts(
     | DeliveredFileVerificationV2
     | DeliveredFileInspectionV3
     | DeliveredFileVerificationV3
+    | DeliveredDeliveryReview
 ):
     # Exact installed output types only; neither model-authored tags nor subclasses choose a path.
     if type(output) not in (
@@ -113,9 +116,12 @@ def _facts(
         DocumentCitationOutput,
         DocumentPublicationReceipt,
         DocumentFactsOutput,
+        DeliveryReviewOutput,
     ):
         raise InvalidMutation("Delivery output has an unsupported capability contract")
     output = type(output).model_validate_json(output.model_dump_json(), strict=True)
+    if type(output) is DeliveryReviewOutput:
+        return DeliveredDeliveryReview(facts=output)
     if type(output) is FileInspectionOutputV3:
         return DeliveredFileInspectionV3(facts=output)
     if type(output) is FileVerificationOutputV3:
@@ -180,7 +186,9 @@ class TaskAgentDeliveryAssembler:
                 tool_operations=sum(r.tool_operations for r in request.receipts),
             )
             document: DeliveryDocument
-            if any(
+            if any(type(v) is DeliveryReviewOutput for v in outputs.values()):
+                document = TaskAgentDeliveryDocumentV5.model_validate(fields)
+            elif any(
                 type(v) in {FileInspectionOutputV3, FileVerificationOutputV3}
                 for v in outputs.values()
             ):

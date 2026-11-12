@@ -15,6 +15,7 @@ from gridcrew_application.execution import (
     BUILTIN_TASK_WORKFLOW_BUILD,
 )
 from gridcrew_application.registry_resolution import DeploymentCatalog
+from gridcrew_contracts.delivery_review import DELIVERY_REVIEW_SKILL_BINDING
 from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
 from gridcrew_contracts.document_publications import (
     PUBLICATION_CONNECTOR_BINDING,
@@ -24,6 +25,7 @@ from gridcrew_contracts.document_tool_dispatches import DOCUMENT_TOOL_BINDING
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from gridcrew_domain.registry import DeploymentBinding
 
+from gridcrew_tool_gateway.delivery_review_bindings import delivery_review_binding
 from gridcrew_tool_gateway.document_connector import document_connector_binding
 from gridcrew_tool_gateway.document_fact_bindings import document_fact_binding
 from gridcrew_tool_gateway.file_inspection_v2 import (
@@ -50,6 +52,7 @@ def packaged_dependency_requirements() -> dict[
         **file_inspection_v2_dependency_requirements(),
         **file_inspection_v3_dependency_requirements(),
         **prior_fault_probe_dependencies_v1(),
+        (AssetKind.SKILL, DELIVERY_REVIEW_SKILL_BINDING): (),
         (AssetKind.SKILL, DOCUMENT_FACT_SKILL_BINDING): ((AssetKind.TOOL, DOCUMENT_TOOL_BINDING),),
         (AssetKind.TOOL, PUBLICATION_TOOL_BINDING): (
             (AssetKind.CONNECTOR, PUBLICATION_CONNECTOR_BINDING),
@@ -103,6 +106,7 @@ def packaged_deployment_catalog(package: Traversable) -> DeploymentCatalog:
             *file_inspection_v2_bindings(),
             *file_inspection_v3_bindings(),
             document_fact_binding(),
+            delivery_review_binding(),
             prior_fault_probe_binding_v1(),
         ),
         required_dependencies=packaged_dependency_requirements(),

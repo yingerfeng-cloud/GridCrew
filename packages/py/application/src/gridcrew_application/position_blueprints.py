@@ -6,7 +6,9 @@ import hashlib
 from collections.abc import Set
 from typing import Protocol
 
+from gridcrew_contracts.delivery_review import DELIVERY_REVIEW_SKILL_BINDING
 from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
+from gridcrew_contracts.document_tool_dispatches import DOCUMENT_TOOL_BINDING
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.file_inspection_v3 import FILE_SKILL_BINDING_V3
 from gridcrew_contracts.position_blueprints import (
@@ -43,8 +45,42 @@ class PlatformTemplateNotReady(PlatformApplicationError):
 
 
 def platform_position_templates(*, version: int = 1) -> tuple[PlatformPositionTemplate, ...]:
-    if type(version) is not int or version not in (1, 2, 3, 4, 5):
+    if type(version) is not int or version not in (1, 2, 3, 4, 5, 6):
         raise ValueError("Platform position version is not compiled into this deployment")
+    if version == 6:
+        result = []
+        for previous in platform_position_templates(version=5):
+            body = previous.model_dump(mode="json", exclude={"checksum"})
+            body["version"] = 6
+            body["responsibilities"].append(
+                "通过本版明确装配的能力完成本岗目标,不将共享读取能力视为额外岗位授权。"
+            )
+            if previous.key == "delivery_review":
+                body["responsibilities"].append(
+                    "根据真实读取结果逐项比对数量、单位和时间,验证声明格式的来源引用,未知不作为通过。"
+                )
+                body["capability_requirements"].extend(
+                    (
+                        {
+                            "kind": "skill",
+                            "binding_id": DELIVERY_REVIEW_SKILL_BINDING,
+                            "purpose": "normal",
+                            "required": True,
+                        },
+                        {
+                            "kind": "tool",
+                            "binding_id": DOCUMENT_TOOL_BINDING,
+                            "purpose": "normal",
+                            "required": True,
+                        },
+                    )
+                )
+            result.append(
+                PlatformPositionTemplate.model_validate(
+                    {**body, "checksum": hashlib.sha256(assembly_bytes(body)).hexdigest()}
+                )
+            )
+        return tuple(result)
     if version == 5:
         duties = {
             "source_cite": "引用解释资料及版本差异;不核验文件或复核交付。",
@@ -213,6 +249,7 @@ def supported_platform_position_templates() -> tuple[PlatformPositionTemplate, .
         *platform_position_templates(version=3),
         *platform_position_templates(version=4),
         *platform_position_templates(version=5),
+        *platform_position_templates(version=6),
     )
 
 

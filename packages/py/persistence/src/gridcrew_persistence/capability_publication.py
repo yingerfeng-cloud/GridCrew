@@ -568,5 +568,5 @@ class SqlCapabilityResultPublication:
             output=pin,
             evidence_id=evidence_id,
             evidence_checksum=checksum,
-            tool_operations=1,
+            tool_operations=doc.tool_operations,
         )

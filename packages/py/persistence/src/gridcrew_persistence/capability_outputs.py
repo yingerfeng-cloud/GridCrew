@@ -36,6 +36,7 @@ from gridcrew_application.capability_identity import (
     nested_tool_request_hash,
 )
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
+from gridcrew_application.delivery_review import review_delivery
 from gridcrew_application.document_facts import extract_document_facts
 from gridcrew_application.file_inspection_v2 import verify_file_v2
 from gridcrew_application.file_inspection_v3 import verify_file_v3
@@ -49,6 +50,11 @@ from gridcrew_contracts.capability_results import (
     CAPABILITY_RESULT_KIND,
     CAPABILITY_RESULT_SOURCE,
     CapabilityResultDocument,
+)
+from gridcrew_contracts.delivery_review import (
+    DELIVERY_REVIEW_SKILL_BINDING,
+    DeliveryReviewInput,
+    DeliveryReviewOutput,
 )
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
 from gridcrew_contracts.document_facts import DocumentFactsInput, DocumentFactsOutput
@@ -1505,6 +1511,27 @@ class SqlTaskCapabilityOutputs:
             for child in doc.child_result_ids
         ]
         state.proofs.append((row.link_id, row.evidence_id, doc))
+        if contract.binding.binding_id == DELIVERY_REVIEW_SKILL_BINDING:
+            if (
+                doc.kind != "skill_run"
+                or doc.tool_operations != 0
+                or children
+                or type(parameters) is not DeliveryReviewInput
+                or type(output) is not DeliveryReviewOutput
+                or set(prior) != {parameters.delivery_step, parameters.source_step}
+            ):
+                raise InvalidMutation(
+                    "Pure review differs from its exact original read dependencies"
+                )
+            try:
+                reviewed = await review_delivery(parameters, prior)
+            except ValueError:
+                raise InvalidMutation(
+                    "Review dependencies violate the actual source contracts"
+                ) from None
+            if reviewed != output:
+                raise InvalidMutation("Review output differs from its actual original Tool results")
+            return parameters, output
         if doc.kind == "skill_run":
             if len(children) != 1:
                 raise InvalidMutation(

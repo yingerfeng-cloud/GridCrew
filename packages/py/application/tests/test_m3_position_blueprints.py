@@ -269,6 +269,7 @@ def test_planning_v2_preserves_core_boundaries_and_adds_no_required_capability()
         *platform_position_templates(version=3),
         *platform_position_templates(version=4),
         *platform_position_templates(version=5),
+        *platform_position_templates(version=6),
     )
     for previous, source in zip(old, current, strict=True):
         assert source.key == previous.key and source.name == previous.name
@@ -334,7 +335,7 @@ def test_role_match_requires_one_exact_versioned_body(source: PlatformPositionTe
     )
 
 
-@pytest.mark.parametrize("version", [True, False, 1.0, "1", 0, 6])
+@pytest.mark.parametrize("version", [True, False, 1.0, "1", 0, 7])
 def test_uncompiled_or_coerced_platform_versions_are_rejected(version: object) -> None:
     source = platform_position_templates()[0]
     with pytest.raises(ValidationError):

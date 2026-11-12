@@ -44,6 +44,7 @@ from gridcrew_persistence.decision_reading import (
     decision_collector,
     decision_reader,
 )
+from gridcrew_persistence.delivery_review_skill_results import SqlDeliveryReviewSkillResults
 from gridcrew_persistence.document_fact_skill_results import SqlDocumentFactSkillResults
 from gridcrew_persistence.document_tool_dispatches import SqlDocumentToolDispatches
 from gridcrew_persistence.document_tool_results import SqlDocumentToolResults
@@ -102,6 +103,7 @@ from gridcrew_temporal_workflows.task_agent_execution import (
 )
 from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
 from gridcrew_tool_gateway.connector_credentials import SyntheticConnectorCredentials
+from gridcrew_tool_gateway.delivery_review_bindings import delivery_review_binding
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
 from gridcrew_tool_gateway.document_connector import (
     ConnectorCredentialResolver,
@@ -134,6 +136,7 @@ from temporalio.client import Client
 from gridcrew_worker_tool.capability_activities import TaskCapabilityActivities
 from gridcrew_worker_tool.capability_execution import TaskCapabilityExecutor
 from gridcrew_worker_tool.citation_skill_execution import TaskCitationSkillExecutor
+from gridcrew_worker_tool.delivery_review_execution import TaskDeliveryReviewSkillExecutor
 from gridcrew_worker_tool.document_fact_skill_execution import TaskDocumentFactSkillExecutor
 from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
 from gridcrew_worker_tool.file_skill_execution_v2 import TaskFileSkillExecutorV2
@@ -467,6 +470,19 @@ def capability_activities(
             PublicationPreviewCredentials(credentials),
         ),
         document_fact_skill=TaskDocumentFactSkillExecutor(fact_skills, doc_gateway, doc_results),
+        delivery_review_skill=TaskDeliveryReviewSkillExecutor(
+            SqlDeliveryReviewSkillResults(
+                sessions,
+                checks,
+                attempts,
+                native,
+                authorization,
+                bindings.collector,
+                artifacts,
+                outputs,
+                delivery_review_binding(),
+            )
+        ),
         file_gateway_v2=file_gateway_v2,
         file_results_v2=file_results_v2,
         file_skill_v2=TaskFileSkillExecutorV2(file_skills_v2, file_gateway_v2, file_results_v2),

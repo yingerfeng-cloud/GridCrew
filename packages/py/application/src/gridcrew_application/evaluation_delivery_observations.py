@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from uuid import UUID
 
 from gridcrew_contracts.assembly import FrozenContract
+from gridcrew_contracts.delivery_review import DeliveryReviewOutput
 from gridcrew_contracts.document_connector import DocumentReadOutput
 from gridcrew_contracts.document_facts import DocumentFactsOutput
 from gridcrew_contracts.evaluation import (
@@ -94,8 +95,16 @@ def observe_delivered_values(
     references: set[SyntheticFixtureReference] = set()
     opaque: set[tuple[str, int, str]] = set()
     unmapped: list[UUID] = []
+    expanded: list[tuple[UUID, FrozenContract]] = []
     for step in document.results:
         output = outputs[step.receipt.execution_id]
+        if type(output) is DeliveryReviewOutput:
+            expanded.extend(
+                (step.receipt.execution_id, value) for value in (output.delivery, output.source)
+            )
+        else:
+            expanded.append((step.receipt.execution_id, output))
+    for result_id, output in expanded:
         fixtures = []
         body: bytes | None = None
         values: dict[str, JsonValue] = {}
@@ -153,10 +162,10 @@ def observe_delivered_values(
                         raise InvalidMutation("Delivered facts contradict their source metadata")
                     values[fact.locator] = parsed
         else:
-            unmapped.append(step.receipt.execution_id)
+            unmapped.append(result_id)
             continue
         if len(fixtures) != 1:
-            unmapped.append(step.receipt.execution_id)
+            unmapped.append(result_id)
             continue
         f = fixtures[0]
         key = (f.fixture_key, f.source_version, f.checksum)
@@ -201,7 +210,7 @@ def observe_delivered_values(
     return (
         tuple(sorted(references, key=lambda r: (r.fixture_key, r.version, r.checksum))),
         tuple(facts),
-        tuple(unmapped),
+        tuple(dict.fromkeys(unmapped)),
         tuple(missing),
         tuple(unobservable),
     )

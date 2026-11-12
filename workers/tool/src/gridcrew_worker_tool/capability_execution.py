@@ -1,6 +1,7 @@
 """Dispatch exact deployed capability bindings through their governed executors."""
 
 from gridcrew_application import InvalidMutation
+from gridcrew_contracts.delivery_review import DELIVERY_REVIEW_SKILL_BINDING
 from gridcrew_contracts.document_facts import DOCUMENT_FACT_SKILL_BINDING
 from gridcrew_contracts.document_publications import PUBLICATION_TOOL_BINDING
 from gridcrew_contracts.file_inspection_v2 import FILE_SKILL_BINDING_V2, FILE_TOOL_BINDING_V2
@@ -27,6 +28,7 @@ from gridcrew_tool_gateway.platform_tools import (
 from gridcrew_tool_gateway.task_document_gateway import TaskDocumentReadGateway
 
 from gridcrew_worker_tool.citation_skill_execution import TaskCitationSkillExecutor
+from gridcrew_worker_tool.delivery_review_execution import TaskDeliveryReviewSkillExecutor
 from gridcrew_worker_tool.document_fact_skill_execution import TaskDocumentFactSkillExecutor
 from gridcrew_worker_tool.file_skill_execution import TaskFileSkillExecutor
 from gridcrew_worker_tool.file_skill_execution_v2 import TaskFileSkillExecutorV2
@@ -52,6 +54,7 @@ class TaskCapabilityExecutor:
         file_gateway_v3: TaskFileInspectionGatewayV3 | None = None,
         file_results_v3: SqlFileToolResultsV3 | None = None,
         file_skill_v3: TaskFileSkillExecutorV3 | None = None,
+        delivery_review_skill: TaskDeliveryReviewSkillExecutor | None = None,
     ) -> None:
         self._checks = checks
         self._file_gateway, self._file_results = file_gateway, file_results
@@ -65,6 +68,7 @@ class TaskCapabilityExecutor:
         self._file_gateway_v3 = file_gateway_v3
         self._file_results_v3 = file_results_v3
         self._file_skill_v3 = file_skill_v3
+        self._delivery_review_skill = delivery_review_skill
 
     async def execute(self, request: TaskAgentStepRequest) -> TaskAgentReceipt:
         request = TaskAgentStepRequest.model_validate(request.model_dump())
@@ -80,6 +84,11 @@ class TaskCapabilityExecutor:
         # retains its complete source, parameter, native and permission checks.
         binding = await self._checks.select_binding(request)
         key = (binding.kind, binding.binding_id)
+        if (
+            key == (AssetKind.SKILL, DELIVERY_REVIEW_SKILL_BINDING)
+            and self._delivery_review_skill is not None
+        ):
+            return await self._delivery_review_skill.execute(request)
         if key == (AssetKind.TOOL, FILE_TOOL_BINDING):
             return await self._file_gateway.execute_and_publish(request, self._file_results)
         if (

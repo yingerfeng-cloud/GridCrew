@@ -27,6 +27,7 @@ class ObservedDeliveryResult(FrozenContract):
         "document_citation",
         "document_publication",
         "document_facts",
+        "delivery_review",
     ]
 
 
@@ -110,6 +111,7 @@ class EvaluationCaseDeliverySources(FrozenContract):
                     "gridcrew.task.agent.delivery.v2",
                     "gridcrew.task.agent.delivery.v3",
                     "gridcrew.task.agent.delivery.v4",
+                    "gridcrew.task.agent.delivery.v5",
                 }
                 or type(summary["step_count"]) is not int
                 or summary["step_count"] != len(self.result_sources)

@@ -34,6 +34,7 @@ from tests.integration.test_m3_registry_migrations import M3_HEAD, migrate, owne
 
 pytestmark = pytest.mark.integration
 MIGRATION = import_module("migrations.versions.0088_m3_file_v3_result_graph")
+DELIVERY_HEAD = import_module("migrations.versions.0111_m3_delivery_review")
 HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
 
 
@@ -78,6 +79,7 @@ async def test_installed_v3_dispatch_and_result_predicates_bind_exact_native_por
     try:
         async with engine.connect() as c:
             bodies = MIGRATION.updated_bodies()
+            bodies[MIGRATION.DELIVERY] = DELIVERY_HEAD.updated_body()
             for name, expected in bodies.items():
                 assert (
                     await c.scalar(
@@ -324,6 +326,8 @@ async def test_0088_actual_replacements_preserve_function_and_trigger_identity()
             head = await file_catalog(c)
             for name, before in MIGRATION.original_bodies().items():
                 after = MIGRATION.updated_bodies()[name]
+                if name == MIGRATION.DELIVERY:
+                    after = DELIVERY_HEAD.updated_body()
                 assert next(row for row in head[0] if row.proname == name).prosrc == after
                 with pytest.raises(DBAPIError, match="Unexpected original"):
                     async with c.begin_nested():

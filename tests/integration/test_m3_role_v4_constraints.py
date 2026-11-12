@@ -156,10 +156,14 @@ async def test_role4_upgrade_roundtrip_preserves_function_metadata_and_all_trigg
             "WHERE tgfoid IN ('public.gridcrew_validate_position_blueprint()'::regprocedure,"
             "'public.gridcrew_suite_version_guard()'::regprocedure) ORDER BY oid"
         )
-        from tests.integration.test_m3_fragment_context_suite_constraints import _use_0109_guard
+        from tests.integration.test_m3_fragment_context_suite_constraints import (
+            _use_0109_guard,
+            _use_0110_guard,
+        )
 
         current_head_original = (await c.execute(catalog)).all()
         await _use_0109_guard(c)
+        await _use_0110_guard(c, "gridcrew_validate_position_blueprint")
         argument_keys = import_module("migrations.versions.0109_m3_native_argument_keys")
         await c.exec_driver_sql(
             HELPER.replacement_sql(
@@ -312,6 +316,14 @@ async def test_role4_upgrade_roundtrip_preserves_function_metadata_and_all_trigg
         await c.exec_driver_sql(
             HELPER.replacement_sql(
                 composition.FUNCTION, composition.original_body(), composition.updated_body()
+            )
+        )
+        review = import_module("migrations.versions.0111_m3_delivery_review")
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(
+                review.FUNCTION_TEMPLATE,
+                review.original_template_body(),
+                review.updated_template_body(),
             )
         )
         assert (await c.execute(catalog)).all() == current_head_original

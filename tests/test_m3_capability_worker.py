@@ -139,6 +139,9 @@ def test_actual_factory_wires_shared_stores_source_checks_and_four_governed_hand
     assert executor._document_results._dispatches._checks is checks
     assert executor._file_skill._skills._checks is checks
     assert executor._citation_skill._skills._checks is checks
+    assert executor._delivery_review_skill is not None
+    assert executor._delivery_review_skill._results._checks is checks
+    assert executor._delivery_review_skill._results._outputs is checks._outputs
     assert checks._registrations._source._decisions is decision
     assert graph.plans._reader._decisions is decision
     assert graph.approval_opening is not None

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_exact_historical0092_and_two_only_scorer_additions_preserve_0091_body() -> None:
-    assert migration_head(ROOT) == "0110_m3_file_composition"
+    assert migration_head(ROOT) == "0111_m3_delivery_review"
     assert MIGRATION.revision == "0092_m3_ordered_context_suite"
     assert len(MIGRATION.revision) <= 32 and MIGRATION.down_revision == PREVIOUS.revision
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE

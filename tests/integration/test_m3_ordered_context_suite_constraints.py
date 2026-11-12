@@ -144,7 +144,9 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
     role5 = import_module("migrations.versions.0108_m3_file_v3_roles")
     argument_keys = import_module("migrations.versions.0109_m3_native_argument_keys")
     composition = import_module("migrations.versions.0110_m3_file_composition")
-    assert M3_HEAD == composition.revision and composition.down_revision == argument_keys.revision
+    review_head = import_module("migrations.versions.0111_m3_delivery_review")
+    assert M3_HEAD == review_head.revision and review_head.down_revision == composition.revision
+    assert composition.down_revision == argument_keys.revision
     assert argument_keys.down_revision == role5.revision
     assert role5.down_revision == native_arguments.revision
     assert native_arguments.down_revision == diagnostic.revision
@@ -163,10 +165,14 @@ async def test_0092_whole_source_roundtrip_keeps_all_oids_owner_acl_and_triggers
     engine = create_async_engine(url)
     try:
         async with engine.connect() as c:
-            from tests.integration.test_m3_fragment_context_suite_constraints import _use_0109_guard
+            from tests.integration.test_m3_fragment_context_suite_constraints import (
+                _use_0109_guard,
+                _use_0110_guard,
+            )
 
             current_head_original = await function_catalog(c)
             await _use_0109_guard(c)
+            await _use_0110_guard(c, "gridcrew_validate_position_blueprint")
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     argument_keys.FUNCTION,

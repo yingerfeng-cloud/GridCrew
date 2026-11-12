@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
 from gridcrew_contracts.assembly import FrozenContract
+from gridcrew_contracts.delivery_review import DeliveryReviewInput, DeliveryReviewOutput
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
 from gridcrew_contracts.document_facts import DocumentFactsInput, DocumentFactsOutput
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
@@ -383,6 +384,30 @@ def require_planned_observations(
                 continue
             if type(value) is DocumentFactsInput and value.document == wanted.document:
                 covered.update(value.locators)
+            elif type(value) is DeliveryReviewInput:
+                for key, facts in (
+                    (value.delivery_step, value.delivery),
+                    (value.source_step, value.source),
+                ):
+                    producer = next((s for s in decision.steps if s.proposal.step_key == key), None)
+                    if producer is None or set(step.proposal.depends_on) != {
+                        value.delivery_step,
+                        value.source_step,
+                    }:
+                        continue
+                    if (
+                        producer.contract.input_type is not DocumentReadInput
+                        or producer.contract.output_type is not DocumentReadOutput
+                    ):
+                        continue
+                    try:
+                        actual = DocumentReadInput.model_validate_json(
+                            producer.arguments_json, strict=True
+                        )
+                    except ValidationError:
+                        continue
+                    if actual == facts.document == wanted.document:
+                        covered.update(facts.locators)
             elif type(value) is DocumentReadInput and value == wanted.document:
                 # The final delivery strips raw content_base64 from this output.
                 covered.update(("$sha256", "$byte_length"))
@@ -406,9 +431,16 @@ def require_delivered_observations(
 ) -> None:
     """Read only verified actual outputs, never missing values from original input bytes."""
     _bound(requirements, request)
+    observed_outputs = tuple(
+        part
+        for output in outputs.values()
+        for part in (
+            (output.delivery, output.source) if type(output) is DeliveryReviewOutput else (output,)
+        )
+    )
     for wanted in requirements.items:
         actual: dict[str, JsonValue] = {}
-        for output in outputs.values():
+        for output in observed_outputs:
             values: dict[str, JsonValue] = {}
             if type(output) in {
                 FileInspectionOutput,

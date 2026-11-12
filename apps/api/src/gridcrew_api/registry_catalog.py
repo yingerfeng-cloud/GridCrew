@@ -14,6 +14,11 @@ from gridcrew_application.execution import (
 from gridcrew_application.registry import RegistryNotReady
 from gridcrew_application.registry_resolution import DependencyResolutionError, DeploymentCatalog
 from gridcrew_contracts.assembly import CapabilitySchemasContract
+from gridcrew_contracts.delivery_review import (
+    DELIVERY_REVIEW_SKILL_BINDING,
+    DeliveryReviewInput,
+    DeliveryReviewOutput,
+)
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
 from gridcrew_contracts.document_facts import (
     DOCUMENT_FACT_SKILL_BINDING,
@@ -160,6 +165,12 @@ def describe_registry_implementation(binding: DeploymentBinding) -> RegistryImpl
             "读取固定资料版本并按指定字段提取事实和记录数。保留来源回执。",
             DocumentFactsInput.model_json_schema(),
             DocumentFactsOutput.model_json_schema(),
+        ),
+        DELIVERY_REVIEW_SKILL_BINDING: (
+            "交付复核技能",
+            "比对成果与来源资料的数量、单位和时间并核验来源引用。差异与未知结果均保留。",
+            DeliveryReviewInput.model_json_schema(),
+            DeliveryReviewOutput.model_json_schema(),
         ),
     }
     description = descriptions.get(binding.binding_id)

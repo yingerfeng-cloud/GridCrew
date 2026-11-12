@@ -68,7 +68,7 @@ async def test_real_api_import_preserves_each_exact_role_version(
     assert {(v["key"], v["version"]) for v in sources.json()["items"]} == {
         (role, number)
         for role in ("source_cite", "file_verify", "delivery_review")
-        for number in (1, 2, 3, 4, 5)
+        for number in (1, 2, 3, 4, 5, 6)
     }
     receipt = await _import(ctx, key, version)
     expected = next(v for v in platform_position_templates(version=version) if v.key == key)

@@ -2,6 +2,7 @@
 
 from gridcrew_application.agent_decisions import AgentCapabilityContract
 from gridcrew_contracts.assembly import FrozenContract
+from gridcrew_contracts.delivery_review import DeliveryReviewInput, DeliveryReviewOutput
 from gridcrew_contracts.document_connector import DocumentReadInput, DocumentReadOutput
 from gridcrew_contracts.document_facts import DocumentFactsInput, DocumentFactsOutput
 from gridcrew_contracts.document_publications import (
@@ -29,6 +30,7 @@ from gridcrew_contracts.platform_skills import (
     FileVerificationOutput,
 )
 
+from gridcrew_tool_gateway.delivery_review_bindings import delivery_review_binding
 from gridcrew_tool_gateway.document_fact_bindings import document_fact_binding
 from gridcrew_tool_gateway.file_inspection_v2 import file_inspection_v2_bindings
 from gridcrew_tool_gateway.file_inspection_v3 import file_inspection_v3_bindings
@@ -107,5 +109,8 @@ def deployed_agent_contracts() -> tuple[AgentCapabilityContract, ...]:
         *file_inspection_v3_agent_contracts(),
         AgentCapabilityContract(
             document_fact_binding(), DocumentFactsInput, DocumentFactsOutput, "read", 1
+        ),
+        AgentCapabilityContract(
+            delivery_review_binding(), DeliveryReviewInput, DeliveryReviewOutput, "read", 0
         ),
     )

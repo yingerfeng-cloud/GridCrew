@@ -42,14 +42,12 @@ from gridcrew_contracts.task_agent import (
     TaskAgentNestedToolRequest,
     TaskAgentReceipt,
     TaskAgentStepRequest,
-    task_step_request_checksum,
 )
 from gridcrew_domain.assembly import AssetKind, payload_checksum
 from gridcrew_domain.registry import DeploymentBinding
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from gridcrew_persistence.capability_attempt_models import SkillAttempt
 from gridcrew_persistence.capability_attempts import (
     CapabilityAttemptAdmission,
     SqlCapabilityAttempts,
@@ -58,15 +56,13 @@ from gridcrew_persistence.capability_call_checks import (
     CheckedCapabilityCall,
     SqlCapabilityCallChecks,
 )
-from gridcrew_persistence.capability_models import SkillRun
 from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs, _Read
 from gridcrew_persistence.capability_publication import (
     CapabilityResultOrigin,
     SqlCapabilityResultPublication,
 )
 from gridcrew_persistence.capability_result_models import SkillRunResult
-from gridcrew_persistence.model_execution import _binding
-from gridcrew_persistence.models import ActivityOperation, Task
+from gridcrew_persistence.skill_admission import verify_skill_current
 from gridcrew_persistence.task_agent_steps import TaskAgentStepSourceRead
 
 
@@ -227,130 +223,16 @@ class _SqlPlatformSkillResults(SqlCapabilityResultPublication):
         *,
         _source: TaskAgentStepSourceRead | None = None,
     ) -> TaskAgentNativeAttempt:
-        c = request.decision.inputs.context
-        op_id, digest = capability_operation_id(request), capability_request_hash(request)
-        root = await session.scalar(
-            select(SkillRun).where(
-                SkillRun.tenant_id == c.scope.tenant_id, SkillRun.id == admitted.registration_id
-            )
+        return await verify_skill_current(
+            session,
+            request,
+            admitted,
+            checked,
+            checks=self._checks,
+            native_verifier=self._native,
+            label=self._label,
+            _source=_source,
         )
-        operation = await session.scalar(
-            select(ActivityOperation)
-            .where(
-                ActivityOperation.tenant_id == c.scope.tenant_id,
-                ActivityOperation.operation_id == op_id,
-            )
-            .with_for_update()
-        )
-        attempt = await session.scalar(
-            select(SkillAttempt).where(
-                SkillAttempt.tenant_id == c.scope.tenant_id, SkillAttempt.id == admitted.attempt_id
-            )
-        )
-        candidate = request.decision.cognition.decision
-        ref = request.step.capability
-        if (
-            root is None
-            or operation is None
-            or attempt is None
-            or candidate is None
-            or (
-                root.id,
-                root.operation_id,
-                root.request_hash,
-                root.snapshot,
-                root.task_id,
-                root.release_id,
-                root.organization_id,
-                root.workspace_id,
-                root.capability_id,
-                root.capability_version,
-                root.created_by,
-                root.decision_evidence_id,
-                attempt.registration_id,
-                attempt.task_id,
-                attempt.number,
-                attempt.admitted_by,
-                operation.task_id,
-                operation.operation_type,
-                operation.target_type,
-                operation.target_id,
-                operation.request_hash,
-                operation.state,
-                operation.attempt_count,
-            )
-            != (
-                uuid5(op_id, "registration"),
-                op_id,
-                digest,
-                request.model_dump(mode="json"),
-                c.owner_id,
-                c.release.object_id,
-                c.scope.organization_id,
-                c.scope.workspace_id,
-                ref.object_id,
-                ref.version,
-                c.actor_principal_id,
-                candidate.evidence_id,
-                root.id,
-                c.owner_id,
-                admitted.number,
-                c.actor_principal_id,
-                c.owner_id,
-                "skill_run",
-                "skill",
-                ref.object_id,
-                digest,
-                "claimed",
-                admitted.number,
-            )
-        ):
-            raise IdempotencyConflict(f"{self._label} lost its current original pending admission")
-        await (_source or self._checks._registrations._source.read)(request)
-        task = await session.scalar(
-            select(Task).where(Task.tenant_id == c.scope.tenant_id, Task.id == c.owner_id)
-        )
-        if task is None:
-            raise InvalidMutation(f"{self._label} requires its concrete Task")
-        binding = await _binding(session, task, request.decision.inputs, "reuse")
-        native = TaskAgentNativeAttempt.model_validate(
-            (await self._native.native_attempt(binding, request)).model_dump()
-        )
-        checksum = payload_checksum(native.model_dump(mode="json"))
-        if (
-            native.binding != binding
-            or native.request_checksum != task_step_request_checksum(request)
-            or (
-                attempt.id,
-                attempt.snapshot,
-                attempt.checksum,
-                attempt.namespace,
-                attempt.workflow_id,
-                attempt.native_run_id,
-                attempt.run_generation,
-                attempt.native_activity_id,
-                attempt.native_attempt,
-            )
-            != (
-                uuid5(root.id, checksum),
-                native.model_dump(mode="json"),
-                checksum,
-                binding.namespace,
-                binding.workflow_id,
-                binding.run_id,
-                binding.run_generation,
-                native.activity_id,
-                native.attempt,
-            )
-        ):
-            raise IdempotencyConflict(
-                f"{self._label} native identity differs from its actual admitted attempt"
-            )
-        if await self._checks._current(session, request, checked.parameters) != checked:
-            raise InvalidMutation(
-                f"{self._label} permissions or input changed during native verification"
-            )
-        return native
 
     async def execution_timeout(self, request: TaskAgentStepRequest) -> int:
         # Selecting the outer timer returns no result or execution permit.
