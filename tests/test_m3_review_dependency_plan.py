@@ -35,7 +35,7 @@ from tests.fixtures.m3_document_decision import citation_graph
 from tests.test_m3_review_claim_message_inputs import message_input
 
 
-def fixture(monkeypatch: pytest.MonkeyPatch) -> tuple[Any, Any]:
+def fixture(monkeypatch: pytest.MonkeyPatch, *, prompt_version: int = 30) -> tuple[Any, Any]:
     contracts = deployed_agent_contracts()
     original, approved = message_input("delivery_review-N02", runtime_binding_pin(version=2))
     monkeypatch.setattr(
@@ -62,7 +62,7 @@ def fixture(monkeypatch: pytest.MonkeyPatch) -> tuple[Any, Any]:
     nodes[:] = [n for n in nodes if n["descriptor"]["reference"]["kind"] != "skill"]
     nodes.append({"descriptor": skill.descriptor().to_payload(), "dependencies": []})
     p = f.m.prompt.snapshot.model_copy(
-        update={"definition": acceptance_prompt_definition(version=30)}
+        update={"definition": acceptance_prompt_definition(version=prompt_version)}
     )
     f.m.prompt = RuntimePolicyVersionRecord(p, payload_checksum(p.model_dump(mode="json")))
     f.m.references, f.m.sources = original.m.references, original.m.sources

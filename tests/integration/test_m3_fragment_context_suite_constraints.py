@@ -42,10 +42,20 @@ EARLIEST_USAGE_CODE = "d02c0020fcd332394c2ddde873889b7368faf0eb7989698c6a5e2d7c5
 LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
 
 
-async def _use_0113_guard(connection: AsyncConnection, name: str) -> None:
-    """Peel the exact Prompt30 observer inside an owned rollback transaction."""
-    current = import_module("migrations.versions.0114_m3_review_prompt30")
+async def _use_0114_guard(connection: AsyncConnection, name: str) -> None:
+    """Peel the exact Prompt31 observer inside an owned rollback transaction."""
+    current = import_module("migrations.versions.0115_m3_review_plan_inputs")
     assert M3_HEAD == current.revision
+    if name == current.FUNCTION:
+        await connection.exec_driver_sql(
+            HELPER.replacement_sql(name, current.updated_body(), current.original_body())
+        )
+
+
+async def _use_0113_guard(connection: AsyncConnection, name: str) -> None:
+    """Peel Prompt30 after its exact successor inside the rollback probe."""
+    await _use_0114_guard(connection, name)
+    current = import_module("migrations.versions.0114_m3_review_prompt30")
     if name == current.FUNCTION:
         await connection.exec_driver_sql(
             HELPER.replacement_sql(name, current.updated_body(), current.original_body())
@@ -164,7 +174,7 @@ async def _use_0089_guard(
     newest = import_module("migrations.versions.0105_m3_bound_input_suite")
     diagnostic = import_module("migrations.versions.0106_m3_calibration_test_costs")
     native_arguments = import_module("migrations.versions.0107_m3_native_argument_suite")
-    assert M3_HEAD == "0114_m3_review_prompt30"
+    assert M3_HEAD == "0115_m3_review_plan_inputs"
     assert native_arguments.down_revision == diagnostic.revision
     assert diagnostic.down_revision == newest.revision
     assert newest.down_revision == model_head.revision

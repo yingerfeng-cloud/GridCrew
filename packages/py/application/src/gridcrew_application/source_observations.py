@@ -285,6 +285,20 @@ OBSERVATION_PROMPT_V30 = (
 )
 
 
+# Keep V30 byte-for-byte reproducible. Planning an authorized read does not
+# require the user to supply that read's future output.
+OBSERVATION_PROMPT_V31 = OBSERVATION_PROMPT_V30.replace(
+    "The review Skill needs two distinct prior document.read.tool.v1 steps: "
+    "delivery_step/source_step name them and both belong in depends_on. "
+    "Its delivery/source fields are DocumentFactsInput specifications, not invented read outputs. ",
+    "Review needs two distinct prior document.read.tool.v1 steps in depends_on. "
+    "Use arguments_json: delivery_step/source_step name them; delivery/source copy supplied "
+    "DocumentFactsInput specs, not read outputs. Pending outputs are runtime dependencies, "
+    "NEVER missing user input. ",
+    1,
+)
+
+
 def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
     return tuple(
         PromptTemplateDefinition(name=f"平台合成验收提示词 V{version}", instructions=instructions)
@@ -304,6 +318,7 @@ def _observation_definitions() -> tuple[PromptTemplateDefinition, ...]:
             (28, OBSERVATION_PROMPT_V28),
             (29, OBSERVATION_PROMPT_V29),
             (30, OBSERVATION_PROMPT_V30),
+            (31, OBSERVATION_PROMPT_V31),
         )
     )
 

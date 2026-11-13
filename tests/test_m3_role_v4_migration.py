@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_exact_current_role_profiles_and_scorer_keep_all_historical_source_bytes() -> None:
-    assert migration_head(ROOT) == "0114_m3_review_prompt30"
+    assert migration_head(ROOT) == "0115_m3_review_plan_inputs"
     assert MIGRATION.revision == "0093_m3_role_boundaries_v4"
     assert len(MIGRATION.revision) <= 32 and MIGRATION.down_revision == MIGRATION.SUITE.revision
     assert json.loads(MIGRATION.V4_PROFILES_JSON) == {
@@ -47,7 +47,7 @@ def test_exact_current_role_profiles_and_scorer_keep_all_historical_source_bytes
             source.checksum in new for source in platform_position_templates(version=version)
         )
     assert MIGRATION.NEW_CODE == "87fb672f7fd3ca14516ee09d7d02053dbb26010d8c8a9fcf1ddef85edf896698"
-    current = import_module("migrations.versions.0114_m3_review_prompt30")
+    current = import_module("migrations.versions.0115_m3_review_plan_inputs")
     assert current.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
     before, after = MIGRATION.original_suite_body(), MIGRATION.updated_suite_body()
     assert before == MIGRATION.SUITE.updated_body()

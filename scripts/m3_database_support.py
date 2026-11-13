@@ -85,6 +85,7 @@ DATABASE_MODULES = tuple(
         "file_composition_suite_constraints",
         "compact_prompt29_suite_constraints",
         "review_prompt30_suite_constraints",
+        "review_plan_inputs_suite_constraints",
         "review_claim_source_constraints",
         "privacy_index",
         "task_delivery_constraints",
