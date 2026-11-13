@@ -32,13 +32,14 @@ from gridcrew_persistence.capability_call_checks import (
     CheckedCapabilityCall,
     SqlCapabilityCallChecks,
 )
-from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
+from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs, _Read
 from gridcrew_persistence.capability_publication import (
     CapabilityResultOrigin,
     SqlCapabilityResultPublication,
 )
 from gridcrew_persistence.capability_result_models import SkillRunResult
 from gridcrew_persistence.skill_admission import verify_skill_current
+from gridcrew_persistence.task_agent_steps import TaskAgentStepSourceRead
 
 
 class SqlDeliveryReviewSkillResults(SqlCapabilityResultPublication):
@@ -83,10 +84,25 @@ class SqlDeliveryReviewSkillResults(SqlCapabilityResultPublication):
             binding,
         )
 
-    async def _check(self, request: TaskAgentStepRequest) -> CheckedCapabilityCall:
+    async def _check(
+        self,
+        request: TaskAgentStepRequest,
+        *,
+        _source: TaskAgentStepSourceRead | None = None,
+        _states: list[_Read] | None = None,
+    ) -> CheckedCapabilityCall:
         if request.step.capability.kind != "skill" or request.step.tool_operations != 0:
             raise InvalidMutation("Pure review cannot declare or issue additional Tool operations")
-        checked = await self._checks.check(request)
+        checked = (
+            await self._checks.check(request)
+            if _source is None
+            else await self._checks.check(request, _source=_source, _states=_states)
+        )
+        return await self._check_enrollment(request, checked)
+
+    async def _check_enrollment(
+        self, request: TaskAgentStepRequest, checked: CheckedCapabilityCall
+    ) -> CheckedCapabilityCall:
         parameters = checked.parameters
         if type(parameters) is not DeliveryReviewInput:
             raise InvalidMutation("Review requires its exact typed source parameters")
@@ -118,22 +134,52 @@ class SqlDeliveryReviewSkillResults(SqlCapabilityResultPublication):
         admitted = await self._attempts.admit(request)
         recorded_at = datetime.now(UTC)
 
-        async def verify(session: AsyncSession) -> CapabilityResultOrigin:
+        outputs, checks = self._outputs, self._checks
+
+        def require_binding() -> None:
+            if self._outputs is not outputs or self._checks is not checks:
+                raise InvalidMutation("Review result readers changed during validation")
+
+        async def read(
+            session: AsyncSession,
+            source: TaskAgentStepSourceRead | None = None,
+            states: list[_Read] | None = None,
+        ) -> CapabilityResultOrigin:
             native = await verify_skill_current(
                 session,
                 request,
                 admitted,
                 checked,
-                checks=self._checks,
+                checks=checks,
                 native_verifier=self._native,
                 label="Delivery review Skill",
+                _source=source,
             )
-            if await self._check(request) != checked:
+            current = (
+                await self._check(request)
+                if source is None
+                else await self._check(request, _source=source, _states=states)
+            )
+            if current != checked:
                 raise InvalidMutation("Review source or permissions changed before computation")
-            prior = await self._outputs.read(request)
+            prior = (
+                await outputs.read(request)
+                if source is None
+                else (await outputs.checked_read(request, _source=source, _states=states)).values
+            )
             assert isinstance(checked.parameters, DeliveryReviewInput)
             output = await review_delivery(checked.parameters, prior)
-            if await self._outputs.read(request) != prior or await self._check(request) != checked:
+            final_prior = (
+                await outputs.read(request)
+                if source is None
+                else (await outputs.checked_read(request, _source=source, _states=states)).values
+            )
+            current = (
+                await self._check(request)
+                if source is None
+                else await self._check(request, _source=source, _states=states)
+            )
+            if final_prior != prior or current != checked:
                 raise InvalidMutation("Review dependencies changed while computing its result")
             if (
                 await verify_skill_current(
@@ -141,9 +187,10 @@ class SqlDeliveryReviewSkillResults(SqlCapabilityResultPublication):
                     request,
                     admitted,
                     checked,
-                    checks=self._checks,
+                    checks=checks,
                     native_verifier=self._native,
                     label="Delivery review Skill",
+                    _source=source,
                 )
                 != native
             ):
@@ -165,6 +212,34 @@ class SqlDeliveryReviewSkillResults(SqlCapabilityResultPublication):
                 tool_operations=0,
             )
 
+        async def verify(session: AsyncSession) -> CapabilityResultOrigin:
+            # Complete each read before _publish writes. The callbacks share no
+            # projection, and every result/permission/native fence remains live.
+            async with outputs._validation_scope(request, checks, require_binding) as scope:
+                if scope is None:
+                    return await read(session)
+                origin = await read(session, scope.read, scope.states)
+
+                async def refresh() -> None:
+                    if (
+                        await verify_skill_current(
+                            session,
+                            request,
+                            admitted,
+                            checked,
+                            checks=checks,
+                            native_verifier=self._native,
+                            label="Delivery review Skill",
+                            _source=scope.read,
+                        )
+                        != origin.native_attempt
+                        or await self._check_enrollment(request, checked) != checked
+                    ):
+                        raise InvalidMutation("Review changed during its complete source proof")
+
+                await scope.finish(refresh)
+                return origin
+
         return await self._publish(request, verify)
 
     async def reuse(self, request: TaskAgentStepRequest) -> TaskAgentReceipt | None:
@@ -184,16 +259,43 @@ class SqlDeliveryReviewSkillResults(SqlCapabilityResultPublication):
             )
         if previous is None:
             return None
-        await self._check(request)
-        doc = CapabilityResultDocument.model_validate(previous.body)
-        receipt = TaskAgentReceipt(
-            execution_id=previous.id,
-            step_key=request.step.step_key,
-            capability=doc.capability,
-            output=doc.output,
-            evidence_id=previous.evidence_id,
-            evidence_checksum=previous.checksum,
-            tool_operations=0,
-        )
-        await self._outputs.read_result(request, receipt)
-        return receipt
+        outputs, checks = self._outputs, self._checks
+
+        def require_binding() -> None:
+            if self._outputs is not outputs or self._checks is not checks:
+                raise InvalidMutation("Review result readers changed during reuse")
+
+        async def read(
+            source: TaskAgentStepSourceRead | None = None, states: list[_Read] | None = None
+        ) -> tuple[TaskAgentReceipt, CheckedCapabilityCall]:
+            checked = (
+                await self._check(request)
+                if source is None
+                else await self._check(request, _source=source, _states=states)
+            )
+            doc = CapabilityResultDocument.model_validate(previous.body)
+            receipt = TaskAgentReceipt(
+                execution_id=previous.id,
+                step_key=request.step.step_key,
+                capability=doc.capability,
+                output=doc.output,
+                evidence_id=previous.evidence_id,
+                evidence_checksum=previous.checksum,
+                tool_operations=0,
+            )
+            await outputs.read_result(request, receipt, _source=source, _states=states)
+            return receipt, checked
+
+        async with outputs._validation_scope(request, checks, require_binding) as scope:
+            if scope is None:
+                return (await read())[0]
+            receipt, checked = await read(scope.read, scope.states)
+
+            async def refresh() -> None:
+                async with self._sessions() as session:
+                    current = await checks._current(session, request, checked.parameters)
+                if current != checked or await self._check_enrollment(request, current) != checked:
+                    raise InvalidMutation("Review result source changed during reuse")
+
+            await scope.finish(refresh)
+            return receipt
