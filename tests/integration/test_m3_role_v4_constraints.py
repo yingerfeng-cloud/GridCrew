@@ -332,6 +332,14 @@ async def test_role4_upgrade_roundtrip_preserves_function_metadata_and_all_trigg
                 compact.FUNCTION, compact.original_body(), compact.updated_body()
             )
         )
+        dependencies = import_module("migrations.versions.0114_m3_review_prompt30")
+        await c.exec_driver_sql(
+            HELPER.replacement_sql(
+                dependencies.FUNCTION,
+                dependencies.original_body(),
+                dependencies.updated_body(),
+            )
+        )
         assert (await c.execute(catalog)).all() == current_head_original
         assert (await c.execute(trigger_query)).all() == triggers
         await c.rollback()

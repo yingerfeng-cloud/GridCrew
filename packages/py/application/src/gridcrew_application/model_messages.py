@@ -72,6 +72,7 @@ from gridcrew_application.source_observations import (
     OBSERVATION_PROMPT_V27,
     OBSERVATION_PROMPT_V28,
     OBSERVATION_PROMPT_V29,
+    OBSERVATION_PROMPT_V30,
     observation_prompt,
     required_source_observations,
 )
@@ -361,6 +362,7 @@ def trusted_governance_context(
                 acceptance_prompt_definition(version=27),
                 acceptance_prompt_definition(version=28),
                 acceptance_prompt_definition(version=29),
+                acceptance_prompt_definition(version=30),
             )
             else previous["instructions"],
         }
@@ -723,6 +725,7 @@ ACCEPTANCE_PROMPT_V26 = OBSERVATION_PROMPT_V26
 ACCEPTANCE_PROMPT_V27 = OBSERVATION_PROMPT_V27
 ACCEPTANCE_PROMPT_V28 = OBSERVATION_PROMPT_V28
 ACCEPTANCE_PROMPT_V29 = OBSERVATION_PROMPT_V29
+ACCEPTANCE_PROMPT_V30 = OBSERVATION_PROMPT_V30
 TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V9,
     ACCEPTANCE_PROMPT_V10,
@@ -744,6 +747,7 @@ TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V27,
     ACCEPTANCE_PROMPT_V28,
     ACCEPTANCE_PROMPT_V29,
+    ACCEPTANCE_PROMPT_V30,
 )
 SKILL_OPTION_PAIR_ENCODING = "[object_id,version]; copy matching capabilities.reference"
 SKILL_OPTION_PAIR_ENCODING_V13 = "[object_id,version]"
@@ -777,6 +781,7 @@ APPROVED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V27,
     ACCEPTANCE_PROMPT_V28,
     ACCEPTANCE_PROMPT_V29,
+    ACCEPTANCE_PROMPT_V30,
 )
 ModelContextProfile = Literal[
     "gridcrew.model.acceptance-context.v1",
@@ -818,11 +823,14 @@ def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinitio
         27,
         28,
         29,
+        30,
     ):
         raise ValueError("Acceptance prompt version is not compiled into this deployment")
     return PromptTemplateDefinition(
         name=f"平台合成验收提示词 V{version}",
-        instructions=ACCEPTANCE_PROMPT_V29
+        instructions=ACCEPTANCE_PROMPT_V30
+        if version == 30
+        else ACCEPTANCE_PROMPT_V29
         if version == 29
         else ACCEPTANCE_PROMPT_V28
         if version == 28
@@ -1160,6 +1168,7 @@ class ModelMessageComposer:
                 ACCEPTANCE_PROMPT_V27,
                 ACCEPTANCE_PROMPT_V28,
                 ACCEPTANCE_PROMPT_V29,
+                ACCEPTANCE_PROMPT_V30,
             )
             and request_view_version != 5
         ):
@@ -1575,6 +1584,7 @@ class ModelMessageComposer:
             acceptance_prompt_definition(version=27),
             acceptance_prompt_definition(version=28),
             acceptance_prompt_definition(version=29),
+            acceptance_prompt_definition(version=30),
         ):
             system["_gridcrew_output_mode"] = "protocol_native_v1"
         messages = [
@@ -1627,6 +1637,7 @@ class ModelMessageComposer:
             acceptance_prompt_definition(version=27),
             acceptance_prompt_definition(version=28),
             acceptance_prompt_definition(version=29),
+            acceptance_prompt_definition(version=30),
         ):
             if system.get("profile") not in {
                 "gridcrew.model.acceptance-context.v5",
