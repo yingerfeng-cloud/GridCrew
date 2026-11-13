@@ -11,7 +11,7 @@ HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
 
 
 def test_only_two_new_source_allowances_change_the_complete_prior_guard() -> None:
-    assert migration_head() == "0111_m3_delivery_review"
+    assert migration_head() == "0113_m3_compact_prompt29"
     assert M.down_revision == "0108_m3_file_v3_roles" and len(M.revision) <= 32
     assert M.NEW_CODE == "985f500b47f3fbd1c7a65e55d67cc40115ab5d3c05a001a7e0076d5406215b6e"
     before, after = M.original_body(), M.updated_body()

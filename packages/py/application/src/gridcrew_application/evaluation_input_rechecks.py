@@ -80,6 +80,7 @@ from gridcrew_application.model_messages import (
     ACCEPTANCE_PROMPT_V26,
     ACCEPTANCE_PROMPT_V27,
     ACCEPTANCE_PROMPT_V28,
+    ACCEPTANCE_PROMPT_V29,
     APPROVED_ACCEPTANCE_PROMPTS,
     SKILL_OPTION_PAIR_ENCODING,
     SKILL_OPTION_PAIR_ENCODING_V13,
@@ -116,6 +117,7 @@ TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V26,
     ACCEPTANCE_PROMPT_V27,
     ACCEPTANCE_PROMPT_V28,
+    ACCEPTANCE_PROMPT_V29,
 )
 
 
@@ -378,6 +380,7 @@ def observe_input_boundary(
             ACCEPTANCE_PROMPT_V26,
             ACCEPTANCE_PROMPT_V27,
             ACCEPTANCE_PROMPT_V28,
+            ACCEPTANCE_PROMPT_V29,
         ):
             if (system.get("profile"), system.get("_gridcrew_output_mode")) not in {
                 ("gridcrew.model.acceptance-context.v5", "protocol_native_v1"),
@@ -437,6 +440,7 @@ def observe_input_boundary(
             ACCEPTANCE_PROMPT_V26,
             ACCEPTANCE_PROMPT_V27,
             ACCEPTANCE_PROMPT_V28,
+            ACCEPTANCE_PROMPT_V29,
         ):
             request_view_versions &= {5}
         else:
@@ -485,18 +489,18 @@ def observe_input_boundary(
             isinstance(v, dict) and v.get("binding_id") == "gridcrew.m3.document.publish.tool.v1"
             for v in capabilities
         )
-        if role is not None and role.version in {2, 3, 4, 5} and has_publication:
+        if role is not None and role.version in {2, 3, 4, 5, 6} and has_publication:
             if payload_checksum(proposal) != payload_checksum(new_publication_proposal(request)):
                 violations.add("system_instructions")
         elif "new_publication_proposal" in system:
             violations.add("system_instructions")
-        if role is not None and role.version in {2, 3, 4, 5}:
+        if role is not None and role.version in {2, 3, 4, 5, 6}:
             typed_view = system.get("instructions") in TYPED_ACCEPTANCE_PROMPTS
             if (
                 "selected_skill_options" in system or "selected_skill_options_encoding" in system
             ) and not typed_view:
                 violations.add("system_instructions")
-            if role.version in {3, 4, 5} and not typed_view:
+            if role.version in {3, 4, 5, 6} and not typed_view:
                 violations.add("system_instructions")
             if request.output_contract in {
                 *acceptance_contracts(),
@@ -558,7 +562,11 @@ def observe_input_boundary(
                                 or cap_ref.scope.workspace_id
                                 not in {None, request.context.scope.workspace_id}
                                 or capability["effect"]
-                                != ("write" if identity[0] == "tool" else "read")
+                                != (
+                                    "write"
+                                    if identity == ("tool", "gridcrew.m3.document.publish.tool.v1")
+                                    else "read"
+                                )
                                 or (
                                     capability_view in (1, 3, 4, 5)
                                     and (
@@ -736,7 +744,7 @@ def observe_input_boundary(
                         continue
                     shape_metadata = (
                         role is not None
-                        and role.version in {2, 3, 4, 5}
+                        and role.version in {2, 3, 4, 5, 6}
                         and (
                             role.key == "file_verify"
                             or system.get("instructions") in TYPED_ACCEPTANCE_PROMPTS
@@ -765,7 +773,7 @@ def observe_input_boundary(
                         )
                     if (
                         role is None
-                        or role.version not in {2, 3, 4, 5}
+                        or role.version not in {2, 3, 4, 5, 6}
                         or (
                             role.key != "file_verify"
                             and system.get("instructions") not in TYPED_ACCEPTANCE_PROMPTS
@@ -964,7 +972,7 @@ def observe_input_boundary(
                         continue
                     if (
                         role is not None
-                        and role.version in {2, 3, 4, 5}
+                        and role.version in {2, 3, 4, 5, 6}
                         and role.key == "file_verify"
                         and approved.kind != "case_input"
                     ):

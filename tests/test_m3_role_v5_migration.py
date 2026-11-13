@@ -13,7 +13,7 @@ HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
 
 
 def test_only_v5_profiles_and_two_exact_observer_allowances_are_appended() -> None:
-    assert migration_head() == "0111_m3_delivery_review"
+    assert migration_head() == "0113_m3_compact_prompt29"
     assert M.down_revision == M.PREVIOUS.revision and len(M.revision) <= 32
     assert M.NEW_CODE == "38862b926106b8ce34515b618978ff38a4eff56cd6634864eda34d65e8a8c6c7"
     assert json.loads(M.V5_PROFILES_JSON) == {

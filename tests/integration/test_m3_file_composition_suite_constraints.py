@@ -64,6 +64,9 @@ async def test_exact_roundtrip_preserves_old_suite_oids_acls_and_all_other_guard
     policy_context: Context,
 ) -> None:
     async with v3_suite_scope(policy_context, M.OLD_CODE, current_guard=True) as (c, p):
+        from tests.integration.test_m3_fragment_context_suite_constraints import _use_0112_guard
+
+        await _use_0112_guard(c, M.FUNCTION)
         await _insert_suite(c, p)
         before, stored = await _catalog(c), await _stored_suite(c, p)
         await c.exec_driver_sql(M.unchanged_guards_sql())

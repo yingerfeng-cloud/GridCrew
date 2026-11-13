@@ -42,10 +42,26 @@ EARLIEST_USAGE_CODE = "d02c0020fcd332394c2ddde873889b7368faf0eb7989698c6a5e2d7c5
 LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
 
 
-async def _use_0110_guard(connection: AsyncConnection, name: str) -> None:
-    """Peel only the requested exact Role6/delivery successor inside a rollback probe."""
-    current = import_module("migrations.versions.0111_m3_delivery_review")
+async def _use_0112_guard(connection: AsyncConnection, name: str) -> None:
+    """Peel the exact Prompt29 observer inside an owned rollback transaction."""
+    current = import_module("migrations.versions.0113_m3_compact_prompt29")
     assert M3_HEAD == current.revision
+    if name == current.FUNCTION:
+        await connection.exec_driver_sql(
+            HELPER.replacement_sql(name, current.updated_body(), current.original_body())
+        )
+
+
+async def _use_0110_guard(connection: AsyncConnection, name: str) -> None:
+    """Peel only requested successors inside an owned rollback probe."""
+    await _use_0112_guard(connection, name)
+    claims = import_module("migrations.versions.0112_m3_review_claim_sources")
+    if name == claims.FUNCTION:
+        await connection.exec_driver_sql(
+            HELPER.replacement_sql(name, claims.updated_body(), claims.original_body())
+        )
+    current = import_module("migrations.versions.0111_m3_delivery_review")
+    assert claims.down_revision == current.revision
     before, after = current.original_bodies(), current.updated_bodies()
     if name in before:
         await connection.exec_driver_sql(HELPER.replacement_sql(name, after[name], before[name]))
@@ -138,7 +154,7 @@ async def _use_0089_guard(
     newest = import_module("migrations.versions.0105_m3_bound_input_suite")
     diagnostic = import_module("migrations.versions.0106_m3_calibration_test_costs")
     native_arguments = import_module("migrations.versions.0107_m3_native_argument_suite")
-    assert M3_HEAD == "0111_m3_delivery_review"
+    assert M3_HEAD == "0113_m3_compact_prompt29"
     assert native_arguments.down_revision == diagnostic.revision
     assert diagnostic.down_revision == newest.revision
     assert newest.down_revision == model_head.revision

@@ -332,7 +332,7 @@ def test_current_usage_scoring_source_has_an_exact_native_migration_pin() -> Non
 
     from gridcrew_application.evaluation_rules import evaluation_rules
 
-    migration = import_module("migrations.versions.0110_m3_file_composition")
+    migration = import_module("migrations.versions.0113_m3_compact_prompt29")
     assert evaluation_rules(usage_based=True).scoring_code_checksum == migration.NEW_CODE
     before = migration.original_body()
     after = migration.updated_body()

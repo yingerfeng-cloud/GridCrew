@@ -28,6 +28,23 @@ def review_fixture() -> tuple[Any, Any]:
     f, approved = fixture("delivery_review")
     role = next(r for r in platform_position_templates(version=6) if r.key == "delivery_review")
     body = f.m.body
+    file_binding = next(
+        c.binding
+        for c in deployed_agent_contracts()
+        if c.binding.binding_id == "gridcrew.m3.file.verify.skill.v3"
+    )
+    # Role6 requires FileV3; the older fixture starts with Role2's FileV2.
+    for descriptor in (
+        *body["content"]["skills"],
+        *(node["descriptor"] for node in body["dependency_manifest"]["nodes"]),
+    ):
+        if descriptor["binding_id"] == "gridcrew.m3.file.verify.skill.v2":
+            descriptor.update(
+                binding_id=file_binding.binding_id,
+                implementation_digest=file_binding.implementation_digest,
+                input_schema_checksum=file_binding.input_schema_checksum,
+                output_schema_checksum=file_binding.output_schema_checksum,
+            )
     body["content"].update(
         responsibilities=list(role.responsibilities),
         prohibited_goals=list(role.prohibited_goals),
