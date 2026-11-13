@@ -1,0 +1,368 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-13",
+  "milestone": "M3",
+  "stage": "S5",
+  "accepted": false,
+  "formal_score_claimed": false,
+  "formal_case_runs": 0,
+  "required_case_runs": 720,
+  "source_product": "c6f3b09a",
+  "source_sha256": "b72b8ddc99b25737f994bd1dd731c5ed4374eb707438f9333a8ac172d4c29295",
+  "database_revision": "0114_m3_review_prompt30",
+  "candidate": {
+    "employee_id": "e0a2c9cb-044e-451c-b0e4-3f1c40a3203d",
+    "id": "c01563b1-5e9b-4ac8-bfeb-7219969c0d7b",
+    "release_version": 20,
+    "prompt_version": 30,
+    "role_version": 6,
+    "model_policy_version": 15,
+    "workflow_version": 4,
+    "review_skill_version": 1,
+    "workspace_id": "bf5c3435-a1e9-4a9c-823b-880bbcac07f3",
+    "executor_id": "8650fe3e-371b-424e-a74e-583df5908626"
+  },
+  "implementation_validation": {
+    "unique_related_software_passed": 307,
+    "independent_postgresql_passed": 38,
+    "full_S7": false,
+    "initial_and_repair_frames": 120,
+    "initial_maximum_estimate": 7849,
+    "repair_maximum_estimate": 7977,
+    "input_cap": 8000
+  },
+  "run": {
+    "id": "c88731d1-4368-51f2-87b4-665608eab516",
+    "assigned": 180,
+    "native_completed": 1,
+    "not_started": 179,
+    "continue_sent": false,
+    "task_id": "fe745c97-fc44-53c4-a77a-50340df50c72",
+    "native_run_id": "01a1d374-7d71-78d2-9ba5-490a00dc48cd",
+    "native_status": "COMPLETED",
+    "native_event_count": 85,
+    "native_failures": [],
+    "native_task_seconds": 104.678861,
+    "normal_latency_limit_seconds": 90,
+    "decision_latency_limit_seconds": 30,
+    "canary_accepted": false,
+    "stop_reason": "actual_latency_failure"
+  },
+  "model": {
+    "call_id": "b0ce7e65-07d5-41b2-aa03-8b0328e49c53",
+    "actual_model": "gpt-6.1-terra",
+    "usage": {
+      "input_tokens": 5881,
+      "output_tokens": 2564,
+      "cached_input_tokens": 0,
+      "reasoning_output_tokens": 0
+    },
+    "received_requests": 1,
+    "additional_requests_by_this_diagnostic": 0
+  },
+  "native_activities": [
+    {
+      "activity": "gridcrew.execution.task.prepare.v1",
+      "activity_id": "1",
+      "seconds": 0.282811
+    },
+    {
+      "activity": "gridcrew.agent.cognitive.model_step.v1",
+      "activity_id": "m3-cognition-1-initial-plan",
+      "seconds": 43.551888
+    },
+    {
+      "activity": "gridcrew.task.agent.load_plan.v1",
+      "activity_id": "m3-plan-1-initial-plan",
+      "seconds": 0.538487
+    },
+    {
+      "activity": "gridcrew.task.agent.execute_step.v1",
+      "activity_id": "m3-capability-1-read_delivery",
+      "seconds": 17.149761
+    },
+    {
+      "activity": "gridcrew.task.agent.execute_step.v1",
+      "activity_id": "m3-capability-1-read_source",
+      "seconds": 18.41022
+    },
+    {
+      "activity": "gridcrew.task.agent.execute_step.v1",
+      "activity_id": "m3-capability-1-read_receipt",
+      "seconds": 19.766856
+    },
+    {
+      "activity": "gridcrew.task.agent.execute_step.v1",
+      "activity_id": "m3-capability-1-review_receipt",
+      "seconds": 18.847769
+    },
+    {
+      "activity": "gridcrew.task.agent.execute_step.v1",
+      "activity_id": "m3-capability-1-review_source",
+      "seconds": 19.857372
+    },
+    {
+      "activity": "gridcrew.task.agent.deliver.v1",
+      "activity_id": "m3-delivery-1-initial-plan",
+      "seconds": 20.392602
+    },
+    {
+      "activity": "gridcrew.task.agent.record_result.v1",
+      "activity_id": "10",
+      "seconds": 0.047261
+    }
+  ],
+  "actual_activity_spans": [
+    {
+      "role": "agent",
+      "name": "gridcrew.model.exchange",
+      "seconds": 31.022665,
+      "activity_id": null,
+      "sql": {}
+    },
+    {
+      "role": "agent",
+      "name": "gridcrew.activity.agent.cognition",
+      "seconds": 43.547468,
+      "activity_id": "m3-cognition-1-initial-plan",
+      "sql": {
+        "gridcrew.sql.count": 4989,
+        "gridcrew.sql.duration_ms": 2977.3533633269835,
+        "gridcrew.sql.max_duration_ms": 29.076792008709162,
+        "gridcrew.sql.failures": 0
+      }
+    },
+    {
+      "role": "tool",
+      "name": "gridcrew.activity.task.capability",
+      "seconds": 19.760896,
+      "activity_id": "m3-capability-1-read_receipt",
+      "sql": {
+        "gridcrew.sql.count": 5234,
+        "gridcrew.sql.duration_ms": 13141.789140325272,
+        "gridcrew.sql.max_duration_ms": 2398.392707982566,
+        "gridcrew.sql.failures": 0
+      }
+    },
+    {
+      "role": "tool-2",
+      "name": "gridcrew.activity.task.prepare",
+      "seconds": 0.277063,
+      "activity_id": "1",
+      "sql": {
+        "gridcrew.sql.count": 122,
+        "gridcrew.sql.duration_ms": 107.05854292609729,
+        "gridcrew.sql.max_duration_ms": 7.619290990987793,
+        "gridcrew.sql.failures": 0
+      }
+    },
+    {
+      "role": "tool-2",
+      "name": "gridcrew.activity.task.agent_plan",
+      "seconds": 0.53443,
+      "activity_id": "m3-plan-1-initial-plan",
+      "sql": {
+        "gridcrew.sql.count": 209,
+        "gridcrew.sql.duration_ms": 144.40512796863914,
+        "gridcrew.sql.max_duration_ms": 4.408167005749419,
+        "gridcrew.sql.failures": 0
+      }
+    },
+    {
+      "role": "tool-2",
+      "name": "gridcrew.activity.task.capability",
+      "seconds": 17.144808,
+      "activity_id": "m3-capability-1-read_delivery",
+      "sql": {
+        "gridcrew.sql.count": 5234,
+        "gridcrew.sql.duration_ms": 10858.166366640944,
+        "gridcrew.sql.max_duration_ms": 2210.0142080162186,
+        "gridcrew.sql.failures": 0
+      }
+    },
+    {
+      "role": "tool-2",
+      "name": "gridcrew.activity.task.capability",
+      "seconds": 18.843393,
+      "activity_id": "m3-capability-1-review_receipt",
+      "sql": {
+        "gridcrew.sql.count": 11599,
+        "gridcrew.sql.duration_ms": 6230.85318680387,
+        "gridcrew.sql.max_duration_ms": 6.039458996383473,
+        "gridcrew.sql.failures": 0
+      }
+    },
+    {
+      "role": "tool-3",
+      "name": "gridcrew.activity.task.capability",
+      "seconds": 18.405069,
+      "activity_id": "m3-capability-1-read_source",
+      "sql": {
+        "gridcrew.sql.count": 5234,
+        "gridcrew.sql.duration_ms": 11893.704618851189,
+        "gridcrew.sql.max_duration_ms": 2238.0041249853093,
+        "gridcrew.sql.failures": 0
+      }
+    },
+    {
+      "role": "tool-4",
+      "name": "gridcrew.activity.task.capability",
+      "seconds": 19.852339,
+      "activity_id": "m3-capability-1-review_source",
+      "sql": {
+        "gridcrew.sql.count": 11599,
+        "gridcrew.sql.duration_ms": 7093.771843588911,
+        "gridcrew.sql.max_duration_ms": 428.1822090269998,
+        "gridcrew.sql.failures": 0
+      }
+    },
+    {
+      "role": "tool-4",
+      "name": "gridcrew.activity.task.agent_record",
+      "seconds": 0.043428,
+      "activity_id": "10",
+      "sql": {
+        "gridcrew.sql.count": 36,
+        "gridcrew.sql.duration_ms": 18.136209982912987,
+        "gridcrew.sql.max_duration_ms": 1.0811669926624745,
+        "gridcrew.sql.failures": 0
+      }
+    },
+    {
+      "role": "artifact",
+      "name": "gridcrew.activity.task.agent_deliver",
+      "seconds": 20.386511,
+      "activity_id": "m3-delivery-1-initial-plan",
+      "sql": {
+        "gridcrew.sql.count": 10904,
+        "gridcrew.sql.duration_ms": 6508.463393402053,
+        "gridcrew.sql.max_duration_ms": 9.43212499259971,
+        "gridcrew.sql.failures": 0
+      }
+    }
+  ],
+  "read_only_diagnostics": {
+    "semantic_and_original_input": {
+      "status": "actual_read_components_measured_no_native_or_sender_called",
+      "models": 0,
+      "Task_or_Gateway_execution_called": false,
+      "historical_read_does_not_grant_execution": true,
+      "components": [
+        {
+          "name": "current_semantic_candidate_and_source_checks",
+          "seconds": 0.3307312079996336,
+          "sql_count": 30,
+          "sql_seconds": 0.0564561270584818
+        },
+        {
+          "name": "exact_original_input_bytes",
+          "seconds": 0.2547087920247577,
+          "sql_count": 3,
+          "sql_seconds": 0.005693833023542538
+        }
+      ],
+      "checked_steps": 5,
+      "diagnostic_transactions_rolled_back": true
+    },
+    "locked_read_components_no_writes": {
+      "status": "actual_locked_read_components_measured_no_writes_or_sender",
+      "models": 0,
+      "Task_or_Gateway_execution_called": false,
+      "historical_read_does_not_grant_execution": true,
+      "components": [
+        {
+          "name": "original_actor_current_qualification",
+          "seconds": 0.12559391700779088,
+          "sql_count": 60,
+          "sql_seconds": 0.05890016406192444
+        },
+        {
+          "name": "received_transport_consistency",
+          "seconds": 0.10112137501710095,
+          "sql_count": 8,
+          "sql_seconds": 0.011322040052618831
+        },
+        {
+          "name": "original_Task_usage_candidate_check",
+          "seconds": 0.032985208003083244,
+          "sql_count": 11,
+          "sql_seconds": 0.012541999953100458
+        },
+        {
+          "name": "exact_original_input_bytes",
+          "seconds": 0.2486719169828575,
+          "sql_count": 3,
+          "sql_seconds": 0.004475831956369802
+        },
+        {
+          "name": "ordinary_or_repair_input_proof",
+          "seconds": 0.2001368339988403,
+          "sql_count": 5,
+          "sql_seconds": 0.016480039979796857
+        }
+      ],
+      "diagnostic_transactions_rolled_back": true,
+      "SQL_writes_rejected_before_execution": true
+    }
+  },
+  "diagnostic_limitation": "Current semantic/input/original-actor/usage/receipt/repair checks are individually below one second in a closed-task diagnostic. The source of thousands of queries in actual Worker activities remains unproven; no performance repair or new model validation has been claimed.",
+  "first_diagnostic_failure_retained": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/review30-c887-read-components-20261113-1/result.json",
+    "reason": "Strict read-only transaction rejected a row-locking validator before the measurements; no model or business writes."
+  },
+  "stop_readback": {
+    "run_id": "c88731d1-4368-51f2-87b4-665608eab516",
+    "status": "owned_apps_and_controller_stopped_native_idle",
+    "original_pids_absent": [
+      78908,
+      79068,
+      79075,
+      79216,
+      79664,
+      79666,
+      79670,
+      79672,
+      79674,
+      79676,
+      79679,
+      79681,
+      79683,
+      79685,
+      79687,
+      79689,
+      79691,
+      79695,
+      79697,
+      79700,
+      79703,
+      79705,
+      80111
+    ],
+    "roles": {
+      "tool-2": 79674,
+      "publication": 79700,
+      "tool-4": 79683,
+      "tool-3": 79679,
+      "dispatcher": 79703,
+      "agent": 79664,
+      "api": 79691,
+      "artifact": 79687,
+      "documents": 79697,
+      "tool": 79670
+    },
+    "API_LISTEN": false,
+    "API_reusable": true,
+    "native_running": 0,
+    "controller_exit": 0,
+    "restored_API_exit": 130,
+    "Task_retries": 0,
+    "model_requests": 0
+  },
+  "remaining": [
+    "Fix and validate actual Worker performance without reducing frozen thresholds",
+    "Complete the original 720 case-run evaluation and required judgments",
+    "Formal publish/onboard/Task browser closure",
+    "Remaining S6, current-source complete S7 and 24-item judgment"
+  ],
+  "S8_separate_authorization": true
+}
