@@ -136,7 +136,7 @@ it("keeps test calculations and retained budget separate from unknown billing", 
 it("shows current task synchronization without turning task success into a score", async () => {
   const progress = structuredClone(fixture.progress) as Schemas["EvaluationCaseProgressPage"];
   progress.items[0]!.execution_projection = {
-    state: "succeeded",
+    state: "completed",
     detail_code: null,
     namespace: "software-only",
     workflow_id: "software-only-task",
@@ -154,6 +154,7 @@ it("shows current task synchronization without turning task success into a score
   mount();
   await choose();
   expect(await screen.findByText("任务完成")).toBeInTheDocument();
+  expect(screen.getByText(progress.items[0]!.assignment.task_id)).toBeInTheDocument();
   expect(screen.getByText("已同步")).toBeInTheDocument();
   expect(screen.queryByText("已保存的评测结果")).not.toBeInTheDocument();
 });

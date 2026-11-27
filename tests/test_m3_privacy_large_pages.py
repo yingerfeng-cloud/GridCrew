@@ -2,6 +2,7 @@
 
 import base64
 import copy
+import fcntl
 import gzip
 import hashlib
 import os
@@ -84,6 +85,36 @@ def test_streaming_journal_fails_closed_at_each_independent_bound(
             next(stream)
             with path.open("ab") as output:
                 output.write(line)
+        tuple(stream)
+
+
+def test_live_reader_stops_if_writer_retains_the_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "original.jsonl"
+    write_owned(path, b'{"kind":"event","payload":{},"raw_base64":""}\n')
+    monkeypatch.setattr(source, "_LIVE_JOURNAL_LOCK_WAIT_SECONDS", 0.02)
+    with path.open("ab") as writer:
+        fcntl.flock(writer, fcntl.LOCK_EX)
+        with pytest.raises(InvalidMutation, match="did not finish"):
+            tuple(source.iter_native_journal(path, live=True))
+    assert len(tuple(source.iter_native_journal(path, live=True))) == 1
+
+
+@pytest.mark.parametrize("change", ["append", "replace"])
+def test_live_reader_rejects_uncoordinated_changes(tmp_path: Path, change: str) -> None:
+    path = tmp_path / "original.jsonl"
+    line = b'{"kind":"event","payload":{},"raw_base64":""}\n'
+    write_owned(path, line * 2)
+    stream = source.iter_native_journal(path, live=True)
+    next(stream)
+    if change == "append":
+        with path.open("ab") as rogue:
+            rogue.write(line)
+    else:
+        path.rename(tmp_path / "previous.jsonl")
+        write_owned(path, line * 2)
+    with pytest.raises(InvalidMutation, match="changed during complete read"):
         tuple(stream)
 
 
@@ -193,6 +224,49 @@ async def test_large_window_snapshot_keeps_legacy_canonical_digest() -> None:
     assert [(e.kind, dict(e.payload), e.raw) for e in originals] == [
         (kind, dict(metadata), raw) for _, _, kind, metadata, raw in fixture.originals
     ]
+
+
+async def test_record_references_point_to_every_original_fragment_page(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fixture = await prepare()
+    producer, epoch = fixture.originals[0][:2]
+    item = (producer, epoch, "capacity_sample", {"number": 1}, os.urandom(900_000))
+    fixture.originals = (*fixture.originals[:-1], item, fixture.originals[-1])
+    service, archive = await reader(fixture, await encode(fixture))
+    snapshot = await service.read_run(fixture.x.f.subject, fixture.record)
+    actual = {}
+    for ref in snapshot.archives:
+        if ref in snapshot.manifest.indexes:
+            continue
+        body = (await archive.read(fixture.x.f.subject, ref)).content
+        _, rows = decode_runtime_page(body)
+        for row in rows:
+            assert row.sequence not in actual
+            actual[row.sequence] = ref
+    records = sealed.reassemble_native_events(snapshot)
+    for record in records:
+        parts = snapshot.events[record.sequence - 1].parts
+        expected = tuple(
+            dict.fromkeys(actual[seq] for seq in range(record.sequence, record.sequence + parts))
+        )
+        assert record.archives == expected
+    assert any(len(record.archives) > 1 for record in records)
+    missing_page = snapshot.model_copy(update={"page_ends": snapshot.page_ends[:-1]})
+    with pytest.raises(InvalidMutation, match="page ranges"):
+        sealed.reassemble_native_events(missing_page)
+    # The original byte digest is stable across reader upgrades. Page offsets have
+    # their own before/after check because both reads derive them from the M1 pages.
+    assert "page_ends" not in snapshot.model_dump()
+    assert missing_page.source_checksum == snapshot.source_checksum
+    reads = iter((snapshot, missing_page))
+
+    async def observed(*_: object) -> sealed.SealedRuntimeSnapshot:
+        return next(reads)
+
+    monkeypatch.setattr(service, "_read", observed)
+    with pytest.raises(InvalidMutation, match="complete reread"):
+        await service.read_run(fixture.x.f.subject, fixture.record)
 
 
 async def test_many_M1_nodes_retain_all_authorizations_in_bounded_segments() -> None:

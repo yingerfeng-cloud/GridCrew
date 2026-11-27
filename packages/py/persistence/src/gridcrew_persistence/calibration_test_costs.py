@@ -9,7 +9,6 @@ complete protected input/output and independently decoded real usage.
 import asyncio
 import hashlib
 from collections.abc import Callable
-from datetime import UTC, datetime
 from decimal import Decimal
 from uuid import UUID
 
@@ -45,7 +44,7 @@ from gridcrew_contracts.model_calibration import (
 )
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_domain.model_prices import estimate_observed_usage
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.calibration_funding_facts import original_calibration_hold
@@ -168,12 +167,15 @@ class SqlCalibrationTestCosts:
         ):
             raise InvalidMutation("calibration.test_calculation_original_graph_required")
         plan = original_calibration_plan(original)
-        stop = await session.get(ModelCalibrationStop, (tenant, plan.run_id))
-        if (
-            stop is None
-            or stop.reason != "framing_unverified"
-            or stop.created_at > datetime.now(UTC)
-        ):
+        stop = await session.scalar(
+            select(ModelCalibrationStop).where(
+                ModelCalibrationStop.tenant_id == tenant,
+                ModelCalibrationStop.run_id == plan.run_id,
+                ModelCalibrationStop.reason == "framing_unverified",
+                ModelCalibrationStop.created_at <= func.clock_timestamp(),
+            )
+        )
+        if stop is None:
             raise InvalidMutation("calibration.test_calculation_immutable_send_fence_required")
         sends = tuple(
             await session.scalars(

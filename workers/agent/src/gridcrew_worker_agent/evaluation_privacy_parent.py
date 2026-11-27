@@ -26,7 +26,10 @@ from uuid import UUID
 
 from gridcrew_contracts.evaluation_privacy_sources import EvaluationPrivacyPlan
 from gridcrew_domain.assembly import payload_checksum
-from gridcrew_observability.privacy_process import parent_waitpid_observation
+from gridcrew_observability.privacy_process import (
+    native_process_identity,
+    parent_waitpid_observation,
+)
 from gridcrew_observability.privacy_process_seal import replay_process_eof
 
 type NativeTuple = tuple[str, Mapping[str, Any], bytes]
@@ -64,6 +67,51 @@ class OwnedProcessParent:
     ) -> tuple[NativeTuple, NativeTuple, NativeTuple]:
         return _seal(self, records, timeout_seconds)
 
+    def record_task_start(self, metadata: dict[str, Any], raw: bytes) -> None:
+        state = _process(self)
+        with _LOCK:
+            if (
+                state.plan is None
+                or state.sealed is not None
+                or state.waited is not None
+                or metadata.get("run_id") != str(state.plan.run_id)
+                or state.opening["binding"]["role"] not in {"agent", "tool", "artifact"}
+                or not any(
+                    str(a.task_id) == metadata.get("task_id") for a in state.plan.assignments
+                )
+                or not 0 < len(raw) <= 1024 * 1024
+                or len(state.task_starts) >= 8192
+                or state.start_bytes + len(raw) > _MAX_BYTES
+            ):
+                raise ValueError("Pending task source is outside the owned live window")
+            state.task_starts.append(("runtime_native_task_start", dict(metadata), raw))
+            state.start_bytes += len(raw)
+
+    def sealed_task_starts(self) -> tuple[NativeTuple, ...]:
+        state = _process(self)
+        if state.sealed is None:
+            raise ValueError("Original process EOF is required before reading pending task sources")
+        return tuple(state.task_starts)
+
+    def observed_task_starts(self, run_id: UUID, task_id: UUID) -> tuple[NativeTuple, ...]:
+        """Snapshot one registered Task for a dispatch check while the original worker is live."""
+        state = _process(self)
+        _live(state)
+        with _LOCK:
+            if (
+                state.plan is None
+                or state.plan.run_id != run_id
+                or state.sealed is not None
+                or state.waited is not None
+                or not any(a.task_id == task_id for a in state.plan.assignments)
+            ):
+                raise ValueError("A registered Task in this live source window is required")
+            return tuple(
+                (kind, copy.deepcopy(meta), raw)
+                for kind, meta, raw in state.task_starts
+                if meta["task_id"] == str(task_id)
+            )
+
 
 class OwnedParentOpening:
     __slots__ = ("__weakref__",)
@@ -100,6 +148,8 @@ class _Process:
     wait_original: dict[str, Any] | None = None
     gaps: set[str] = field(default_factory=set)
     sealed: tuple[NativeTuple, NativeTuple, NativeTuple] | None = None
+    task_starts: list[NativeTuple] = field(default_factory=list)
+    start_bytes: int = 0
 
 
 @dataclass(frozen=True)
@@ -136,39 +186,16 @@ def _live(value: _Process) -> None:
         or type(identity.get("pid")) is not int
     ):
         raise ValueError("Actual owned child PID/parent/UID/argv differs")
-    # Exactly this owned child, not a process inventory or arbitrary caller PID.
-    result = subprocess.run(  # noqa: S603 -- fixed ps, exact owned child only
-        [
-            "/bin/ps",
-            "-p",
-            str(value.child.pid),
-            "-o",
-            "uid=",
-            "-o",
-            "ppid=",
-            "-o",
-            "lstart=",
-            "-o",
-            "command=",
-        ],
-        capture_output=True,
-        timeout=2,
-        check=False,
-        env={"LANG": "C", "LC_ALL": "C"},
-        stdin=subprocess.DEVNULL,
-    )
+    current = native_process_identity(value.child.pid)
     original = bytes.fromhex(identity["ps_stdout_hex"])
-    pieces = result.stdout.decode().strip().split(None, 7)
+    pieces = current.decode().strip().split(None, 7)
     if (
-        result.returncode
-        or result.stderr
-        or not 1 <= len(result.stdout) <= 16384
-        or len(pieces) != 8
+        len(pieces) != 8
         or (int(pieces[0]), int(pieces[1])) != (os.getuid(), os.getpid())
         or " ".join(pieces[2:7]) != identity.get("native_started")
         or pieces[7] != identity.get("native_command")
         or _sha(original) != identity.get("ps_sha256")
-        or original != result.stdout
+        or original != current
     ):
         raise ValueError("Actual owned child native start/command original differs")
 
@@ -385,7 +412,8 @@ def _seal(
                 "Another reader already consumed the owned native wait status"
             ) from None
         if pid:
-            value.waited = pid, status
+            with _LOCK:
+                value.waited = pid, status
             value.child.returncode = os.waitstatus_to_exitcode(status)
             value.wait_original = {
                 "pid": pid,

@@ -211,6 +211,14 @@ class JudgmentFixture:
             self.after_content(self.content_reads, native)
         return self.cases[native.task_id].contents
 
+    async def has_complete_window(
+        self, subject: AuthorizationSubject, run_id: UUID, collection_id: UUID
+    ) -> bool:
+        if self.original_journals is not None:
+            return await self.original_journals.has_complete_window(subject, run_id, collection_id)
+        assert (run_id, collection_id) == (self.f.identity, self.journal.closing.collection_id)
+        return not self.journal.unstarted_task_ids
+
     async def reconcile(
         self, subject: AuthorizationSubject, run_id: UUID, collection_id: UUID
     ) -> EvaluationJournalReconciliation:

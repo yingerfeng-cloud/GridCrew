@@ -166,15 +166,7 @@ _ARMED: weakref.WeakKeyDictionary[InfrastructureRestoreArmed, _Armed] = weakref.
 
 
 def _closure_checksum(closure: Any) -> str:
-    return payload_checksum(
-        {
-            "run_id": str(closure.run_id),
-            "run_checksum": closure.run_checksum,
-            "source_plan_checksum": closure.source_plan_checksum,
-            "namespace": closure.namespace,
-            "native_case_checksums": closure.native_case_checksums,
-        }
-    )
+    return payload_checksum(closure.source_identity())
 
 
 def prepare_infrastructure_restore(

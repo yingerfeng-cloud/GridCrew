@@ -31,6 +31,7 @@ def repair_evidence_id(tenant: UUID, call_id: UUID, attempt: int) -> UUID:
 
 class ModelRepairDocument(FrozenContract):
     profile: Literal["gridcrew.model.structured-repair.v1"] = REPAIR_SOURCE
+    feedback_version: Literal[2] | None = Field(default=None, exclude_if=lambda v: v is None)
     tenant_id: UUID
     task_id: UUID
     call_id: UUID
@@ -53,6 +54,10 @@ class ModelRepairDocument(FrozenContract):
             self.source.result != "invalid"
             or self.source.call_id != self.call_id
             or self.source.reason_code not in STRUCTURAL_REASONS
+            or (
+                self.feedback_version is not None
+                and self.source.reason_code != "agent.structure.schema_validation"
+            )
             or self.source_attempt >= self.attempt
         ):
             raise ValueError("repair needs an earlier structural failure in the same call")

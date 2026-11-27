@@ -72,6 +72,7 @@ from gridcrew_persistence.model_observation_documents import (
 from gridcrew_persistence.model_observation_documents import (
     observation_document,
     read_model_bytes,
+    read_observation_bytes,
     verify_observation_document,
 )
 from gridcrew_persistence.model_observation_documents import (
@@ -593,7 +594,7 @@ class SqlModelTransportObservations:
         if (row.organization_id, row.workspace_id) != (grant.organization_id, grant.workspace_id):
             raise InvalidMutation("Transport evidence and receipt identities differ")
         verify_observation_document(row, doc, request, send, receipt, environment=self._environment)
-        body = await self._bytes(doc.object_key, doc.body_checksum, doc.body_bytes)
+        body = await read_observation_bytes(self._blobs, self._authorization, self._collector, row)
         context = ModelWireContext(
             request=request,
             send=send,

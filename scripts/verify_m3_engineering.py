@@ -1,8 +1,9 @@
 """Fresh-clone engineering portion of M3 S7, including every M0-M3 fixture.
 
-This entry runs quality, empty-source integration and legacy restore gates. It
-does not issue M3 acceptance: real 720-case results, M3 browser publication and
-M3 business recovery must also be joined to the final acceptance object.
+This entry runs quality, empty-source integration and restore gates. The business
+plan requires one qualified version for first publication and a second qualified
+version of the same employee for canary and rollback. It tracks coverage of all
+four candidates separately.
 """
 
 from __future__ import annotations
@@ -186,11 +187,14 @@ def installed_gate(directory: Path) -> dict[str, Any]:
             "commands": stack.results,
             "seconds": round(time.monotonic() - started, 3),
             "remaining_business_gates": [
-                "real_720",
+                "qualified_candidate_for_first_publication",
                 "M3_browser_publication",
+                "second_qualified_version_for_canary_and_rollback",
                 "M3_business_recovery",
                 "24_item_conjunction",
             ],
+            "business_acceptance_plan": "docs/tasks/GridCrew_M3_真实验收最小执行方案.md",
+            "four_candidate_coverage": {"target_case_runs": 720, "status": "not_assessed"},
             "remote_ci": "not_run",
             "s8_independent_acceptance": "not_run",
         }

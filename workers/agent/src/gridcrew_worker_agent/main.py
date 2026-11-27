@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import AsyncExitStack
 from datetime import timedelta
 
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
@@ -16,6 +17,8 @@ from gridcrew_observability.activity import ActivityTelemetry
 from gridcrew_observability.database import observe_sql_execution
 from gridcrew_observability.model import ModelTelemetry
 from gridcrew_observability.model_budget import ModelBudgetTelemetry
+from gridcrew_observability.privacy_task_starts import task_start_plugins
+from gridcrew_observability.privacy_temporal import business_activity_interceptors
 from gridcrew_observability.worker_lifecycle import (
     WorkerHealth,
     WorkerHealthServer,
@@ -53,6 +56,7 @@ from gridcrew_worker_agent.employee_publication import (
     employee_publication_activities,
 )
 from gridcrew_worker_agent.evaluation import _evaluation_activities, evaluation_activities
+from gridcrew_worker_agent.evaluation_workflow_poll import observed_workflow_client
 from gridcrew_worker_agent.factory import (
     CognitiveBindings,
     _compose_cognitive_activities,
@@ -97,6 +101,8 @@ async def _run_worker(
     if manifest is not None and bindings is None:
         raise ValueError("Worker collector references require explicit cognition bindings")
     observability = configure_observability(settings)
+    worker_connections = AsyncExitStack()
+    worker_connections.callback(observability.shutdown)
     engine = None
     try:
         if manifest is not None:
@@ -105,6 +111,7 @@ async def _run_worker(
             await verify_worker_collectors(engine, manifest, {"model": bindings.collector})
         client = await Client.connect(
             settings.temporal_address,
+            plugins=task_start_plugins(),
             runtime=safe_temporal_runtime(),
             namespace=settings.temporal_namespace,
             # Only an enabled, explicitly composed cognition inventory advertises its
@@ -202,7 +209,7 @@ async def _run_worker(
             graceful_shutdown_timeout=timedelta(seconds=20),
         )
         workflow_worker = Worker(
-            client,
+            await worker_connections.enter_async_context(observed_workflow_client(client)),
             task_queue=TASK_WORKFLOW_TASK_QUEUE,
             workflows=[
                 DigitalEmployeeTaskWorkflow,
@@ -248,7 +255,7 @@ async def _run_worker(
                     client,
                     task_queue=COGNITIVE_TASK_QUEUE,
                     activities=[cognition.step],
-                    interceptors=[observation],
+                    interceptors=business_activity_interceptors(observation),
                     max_concurrent_activities=2,
                     max_concurrent_activity_task_polls=2,
                     graceful_shutdown_timeout=timedelta(seconds=20),
@@ -278,7 +285,7 @@ async def _run_worker(
                 if engine is not None:
                     await engine.dispose()
             finally:
-                observability.shutdown()
+                await worker_connections.aclose()
 
 
 async def run_configured_worker(settings: Settings) -> None:

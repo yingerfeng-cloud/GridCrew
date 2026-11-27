@@ -170,7 +170,7 @@ class ConnectorEnvironmentService:
 
     async def _connector(
         self, subject: AuthorizationSubject, record: ConnectorEnvironmentRecord, *, writing: bool
-    ) -> None:
+    ) -> VersionedObjectRecord:
         dep = record.snapshot.definition.connector
         expected = DependencyDescriptor(
             asset_reference_from_contract(dep.reference),
@@ -179,11 +179,8 @@ class ConnectorEnvironmentService:
             dep.input_schema_checksum,
             dep.output_schema_checksum,
         )
-        parent = await self._registry.get_object(
-            subject, AssetKind.CONNECTOR, dep.reference.object_id
-        )
-        value = await self._registry.get_version(
-            subject, AssetKind.CONNECTOR, parent.id, dep.reference.version
+        parent, value = await self._registry.get_object_version(
+            subject, AssetKind.CONNECTOR, dep.reference.object_id, dep.reference.version
         )
         if value.descriptor() != expected or not scope_allows(record.object.scope, parent.scope):
             raise InvalidMutation("Environment connector version is missing or damaged")
@@ -198,6 +195,7 @@ class ConnectorEnvironmentService:
                 raise ConnectorEnvironmentNotReady(
                     "Frozen target is not admitted in current configuration"
                 )
+        return parent
 
     async def get_version(
         self,
@@ -206,6 +204,16 @@ class ConnectorEnvironmentService:
         *,
         writing: bool = False,
     ) -> ConnectorEnvironmentRecord:
+        record, _ = await self.get_version_with_connector(subject, reference, writing=writing)
+        return record
+
+    async def get_version_with_connector(
+        self,
+        subject: AuthorizationSubject,
+        reference: AssetVersionContract,
+        *,
+        writing: bool = False,
+    ) -> tuple[ConnectorEnvironmentRecord, VersionedObjectRecord]:
         await self._object(subject, reference.object_id, Action.CONNECTOR_READ)
         record = await self._store.get_version(
             subject.tenant_id, reference.object_id, reference.version
@@ -224,8 +232,8 @@ class ConnectorEnvironmentService:
         )
         if writing and record.object.status != "active":
             raise InvalidMutation("Connector environment is disabled")
-        await self._connector(subject, record, writing=writing)
-        return record
+        connector = await self._connector(subject, record, writing=writing)
+        return record, connector
 
     async def get_environment(
         self, subject: AuthorizationSubject, identity: UUID

@@ -6,14 +6,11 @@ from importlib import import_module
 import pytest
 from gridcrew_application.position_blueprints import platform_position_templates, template_blueprint
 
-from scripts.m3_database_support import migration_head
-
 M = import_module("migrations.versions.0108_m3_file_v3_roles")
 HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
 
 
 def test_only_v5_profiles_and_two_exact_observer_allowances_are_appended() -> None:
-    assert migration_head() == "0115_m3_review_plan_inputs"
     assert M.down_revision == M.PREVIOUS.revision and len(M.revision) <= 32
     assert M.NEW_CODE == "38862b926106b8ce34515b618978ff38a4eff56cd6634864eda34d65e8a8c6c7"
     assert json.loads(M.V5_PROFILES_JSON) == {

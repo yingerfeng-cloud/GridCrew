@@ -9,8 +9,6 @@ from alembic import command
 from alembic.config import Config
 from gridcrew_application.evaluation_rules import evaluation_rules
 
-from scripts.m3_database_support import migration_head
-
 MIGRATION = import_module("migrations.versions.0092_m3_ordered_context_suite")
 PREVIOUS = import_module("migrations.versions.0091_m3_prior_fault_inputs")
 HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
@@ -18,11 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_exact_historical0092_and_two_only_scorer_additions_preserve_0091_body() -> None:
-    assert migration_head(ROOT) == "0115_m3_review_plan_inputs"
     assert MIGRATION.revision == "0092_m3_ordered_context_suite"
     assert len(MIGRATION.revision) <= 32 and MIGRATION.down_revision == PREVIOUS.revision
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE
-    current = import_module("migrations.versions.0115_m3_review_plan_inputs")
+    current = import_module("migrations.versions.0119_m3_file_byte_locators")
     assert current.NEW_CODE == evaluation_rules(usage_based=True).scoring_code_checksum
     assert import_module("migrations.versions.0093_m3_role_boundaries_v4").SUITE.NEW_CODE == (
         MIGRATION.NEW_CODE

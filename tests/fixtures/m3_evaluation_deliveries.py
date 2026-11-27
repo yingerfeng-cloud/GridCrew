@@ -24,11 +24,12 @@ from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM, evaluation_
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
+from gridcrew_application.evaluation_runtime_bindings import resolve_runtime_case_sources
 from gridcrew_application.policy import Action, AuthorizationReader, SecurityAuditWriter
 from gridcrew_application.tasks import TaskRecord, TaskService, TaskStore
 from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.capability_results import CapabilityResultDocument
-from gridcrew_contracts.evaluation import CaseId
+from gridcrew_contracts.evaluation import CaseId, PositionKey
 from gridcrew_contracts.evaluation_capabilities import (
     EvaluationCaseCapabilitySources,
     HistoricalCapabilityRegistration,
@@ -57,6 +58,7 @@ from gridcrew_contracts.evaluation_runs import (
     EvaluationCaseTaskReference,
     EvaluationRunReceipt,
     EvaluationRunSnapshot,
+    EvaluationRuntimeBindingPin,
 )
 from gridcrew_contracts.evaluation_suites import DatasetVersionReference
 from gridcrew_contracts.task_delivery import TaskAgentDeliveryEvidence
@@ -111,6 +113,8 @@ class EvaluationDeliveryFixture:
         *,
         corpus: bool = False,
         case_id: CaseId = "file_verify-N01",
+        position_key: PositionKey = "file_verify",
+        runtime_bindings: EvaluationRuntimeBindingPin | None = None,
     ) -> "EvaluationDeliveryFixture":
         x = cls()
         from tests.fixtures.m3_model_call_inputs import inputs as base_inputs
@@ -304,6 +308,9 @@ class EvaluationDeliveryFixture:
                 for v in evaluation_preset().fixtures
             ),
         )
+        sources = (
+            resolve_runtime_case_sources(runtime_bindings, dataset) if runtime_bindings else {}
+        )
         snapshot = EvaluationRunSnapshot(
             run_id=run_id,
             scope=c.scope,
@@ -320,11 +327,14 @@ class EvaluationDeliveryFixture:
             ),
             rules=evaluation_rules(),
             configuration_checksum="e" * 64,
-            position_key="file_verify",
+            position_key=position_key,
+            runtime_bindings=runtime_bindings,
             evaluation_context_id=uuid4(),
             execution_principal_id=c.actor_principal_id,
             cases=tuple(
-                EvaluationCaseInputs(case_id=v.case_id, goal_input=proof.source)
+                EvaluationCaseInputs(
+                    case_id=v.case_id, goal_input=proof.source, sources=sources.get(v.case_id, ())
+                )
                 for v in evaluation_preset().cases
             ),
         )

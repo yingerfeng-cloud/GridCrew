@@ -274,6 +274,14 @@ async def read_delivery_authorizations(
             HistoricalDeliveryAuthorizationEntry(
                 operation_id=identity,
                 operation_checksum=rows_checksum((operation,)),
+                compensated_without_attempt=(
+                    operation.state == "compensated"
+                    and operation.attempt_count == 0
+                    and operation.outcome_verified_at is not None
+                    and operation.external_receipt is None
+                    and operation.result_digest is None
+                    and operation.completed_run_id is None
+                ),
                 delivery=proof,
                 authorization=authorization,
             )

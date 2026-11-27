@@ -1,6 +1,7 @@
 import type { components, CurrentPrincipal } from "@gridcrew/contracts";
 import { request } from "./api";
 import type { CandidateHistoryView, Employee } from "./assemblyApi";
+import { loadFormalWorkspaces } from "./formalTaskApi";
 
 type S = components["schemas"];
 export type ActivationInventory = S["EmployeeWorkspaceActivations"];
@@ -100,7 +101,7 @@ export async function loadEmployeeGovernance(
       `/api/v1/digital-employees/${encodeURIComponent(employeeId)}/workspace-activations`,
       { signal, cache: "no-store" },
     ),
-    request<S["WorkspaceList"]>("/api/v1/workspaces?limit=100", { signal, cache: "no-store" }),
+    loadFormalWorkspaces(principal, signal),
   ]);
   if (
     employee.id !== employeeId ||
@@ -112,17 +113,10 @@ export async function loadEmployeeGovernance(
     !["active", "disabled"].includes(employee.status)
   )
     throw new Error("员工来源与当前身份或候选范围不一致");
-  if (
-    !Array.isArray(workspaces.items) ||
-    workspaces.items.some((w) => w.tenant_id !== principal.selected_tenant_id || !realId(w.id))
-  )
-    throw new Error("业务空间来源与当前租户不一致");
   return {
     employee,
     inventory: checkInventory(inventory, employee),
-    workspaces: workspaces.items.filter(
-      (w) => w.organization_id === organizationId && w.status === "active",
-    ),
+    workspaces: workspaces.filter((w) => w.organization_id === organizationId),
   };
 }
 

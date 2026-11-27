@@ -105,7 +105,11 @@ def actual_app(problem: str | None = None, *, maintenance: bool = False) -> Fast
     return app
 
 
-def capture(app: Any) -> tuple[PrivacyHTTP, list[Any]]:
+def capture(
+    app: Any,
+    *,
+    window: tuple[str, str] | None = None,
+) -> tuple[PrivacyHTTP, list[Any]]:
     rows: list[Any] = []
     source = PrivacyHTTP(
         app,
@@ -117,7 +121,8 @@ def capture(app: Any) -> tuple[PrivacyHTTP, list[Any]]:
         descriptor_checksum="b" * 64,
         enabled=True,
     )
-    source.open_window(str(uuid4()), "c" * 64, "d" * 64)
+    run_id, plan_checksum = window or (str(uuid4()), "c" * 64)
+    source.open_window(run_id, plan_checksum, "d" * 64)
     return source, rows
 
 
@@ -194,6 +199,25 @@ async def test_real_health_routes_have_independent_fixed_proof_without_fabricate
     assert _has_verified_public_http_response(report)
     assert source.last_closed is not None
     assert not source.last_closed["gaps"]
+
+
+@pytest.mark.parametrize("same_window", [True, False])
+async def test_archived_health_verifier_is_limited_to_the_registered_window(
+    monkeypatch: pytest.MonkeyPatch, same_window: bool
+) -> None:
+    run_id = "78dca724-3a75-5c7f-a118-770b36e77f6d"
+    plan_checksum = "c842b7c9cbc4204307fac38d683b05a27a1e8c9d3766b72d219725a632d282f5"
+    archived = "5ce71a63b9686bdf99539943039cadb8fb923b8d8129b021a44ffc23fa5968f2"
+    with monkeypatch.context() as prior:
+        prior.setattr(privacy_public_health, "verifier_checksum", lambda: archived)
+        source, rows = capture(
+            actual_app(), window=(run_id if same_window else str(uuid4()), plan_checksum)
+        )
+        await exchange(source, "/health/live")
+    report = decode_sealed_http(rows)
+    assert _has_verified_public_http_response(report) is same_window
+    if not same_window:
+        assert "http_public_fixed_response_original_differs" in report.unavailable_codes
 
 
 async def test_request_header_secret_is_retained_in_real_output_but_never_public_proof() -> None:

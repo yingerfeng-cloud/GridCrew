@@ -57,13 +57,18 @@ class StartupBinding:
         _checksum(self.descriptor_checksum)
 
 
-def probe_self() -> dict[str, Any]:
-    """The only subprocess is a fixed read-only SELF identity probe, never a scan."""
-    pid, uid, ppid = os.getpid(), os.getuid(), os.getppid()
-    argv = tuple(sys.orig_argv)
-    if len(argv) > 128 or sum(len(v.encode()) for v in argv) > 16384:
-        raise ValueError("bounded original process arguments required")
+def native_process_identity(pid: int) -> bytes:
+    """Read the exact native row for a single PID from the fixed ps command."""
+    if type(pid) is not int or pid < 1:
+        raise ValueError("positive process PID required")
+    # gRPC's child fork hooks can write to stderr before exec. Redirect ps's own
+    # diagnostics into its result only after exec preparation, retaining every
+    # ps error while keeping unrelated pre-exec diagnostics out of the record.
     command = [
+        "/bin/sh",
+        "-c",
+        'exec "$@" 2>&1',
+        "gridcrew-ps",
         "/bin/ps",
         "-p",
         str(pid),
@@ -76,17 +81,34 @@ def probe_self() -> dict[str, Any]:
         "-o",
         "command=",
     ]
-    observed = subprocess.run(  # noqa: S603 -- only fixed /bin/ps and this process's PID
+    observed = subprocess.run(  # noqa: S603 -- fixed command and positive integer PID
         command,
-        capture_output=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
         check=False,
         timeout=2,
         env={"LANG": "C", "LC_ALL": "C"},
         stdin=subprocess.DEVNULL,
     )
-    if observed.returncode != 0 or not 1 <= len(observed.stdout) <= 16384 or observed.stderr:
-        raise ValueError("actual bounded self ps identity required")
-    parts = observed.stdout.decode().strip().split(None, 7)
+    raw = observed.stdout
+    if (
+        observed.returncode
+        or not 1 <= len(raw) <= 16384
+        or raw.count(b"\n") != 1
+        or not raw.endswith(b"\n")
+    ):
+        raise ValueError("expected one complete native process identity row")
+    return raw
+
+
+def probe_self() -> dict[str, Any]:
+    """Record this process's original arguments and native identity."""
+    pid, uid, ppid = os.getpid(), os.getuid(), os.getppid()
+    argv = tuple(sys.orig_argv)
+    if len(argv) > 128 or sum(len(v.encode()) for v in argv) > 16384:
+        raise ValueError("bounded original process arguments required")
+    raw = native_process_identity(pid)
+    parts = raw.decode().strip().split(None, 7)
     if len(parts) != 8 or (int(parts[0]), int(parts[1])) != (uid, ppid):
         raise ValueError("native ps and self identity differ")
     return {
@@ -96,8 +118,8 @@ def probe_self() -> dict[str, Any]:
         "orig_argv": list(argv),
         "native_started": " ".join(parts[2:7]),
         "native_command": parts[7],
-        "ps_stdout_hex": observed.stdout.hex(),
-        "ps_sha256": _hash(observed.stdout),
+        "ps_stdout_hex": raw.hex(),
+        "ps_sha256": _hash(raw),
         "observed_at": _now(),
     }
 

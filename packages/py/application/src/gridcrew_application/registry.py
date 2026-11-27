@@ -402,12 +402,18 @@ class RegistryService:
     async def get_version(
         self, subject: AuthorizationSubject, kind: AssetKind, object_id: UUID, version: int
     ) -> RegistryVersion:
+        _, value = await self.get_object_version(subject, kind, object_id, version)
+        return value
+
+    async def get_object_version(
+        self, subject: AuthorizationSubject, kind: AssetKind, object_id: UUID, version: int
+    ) -> tuple[RegistryObjectRecord, RegistryVersion]:
         record = await self.get_object(subject, kind, object_id)
         value = await self._store.get_version(subject.tenant_id, kind, record.id, version)
         if value is None:
             raise ResourceNotFound("Capability version not found")
         await self._read_dependencies(subject, value, set(), 0)
-        return value
+        return record, value
 
     async def read_graph(
         self,

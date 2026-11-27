@@ -4,6 +4,7 @@ import asyncio
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -14,6 +15,7 @@ from gridcrew_application.evaluation_adjudications import aggregate_case_judgmen
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_application.policy import AuthorizationSnapshot
+from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
 from gridcrew_contracts.evaluation_history_member_sources import EvaluationCaseHistoryMemberSources
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
 from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
@@ -24,9 +26,71 @@ from gridcrew_contracts.evaluation_privacy_sources import (
     PrivacySourceMember,
     privacy_source_checksum,
 )
+from gridcrew_persistence.evaluation_case_materialization import CaseSourceMaterialization
 from gridcrew_persistence.models import AuditEvent, OutboxEvent, TemporalDispatchRecord
 
 from tests.fixtures.m3_evaluation_adjudications import JudgmentFixture
+from tests.test_m3_run_case_materialization import SealedPort
+
+
+async def test_sealed_full_window_uses_whole_run_source_fences_for_case_and_round(
+    tmp_path: Path,
+) -> None:
+    f = await JudgmentFixture.create(tmp_path)
+    individual, complete = SealedPort(), SealedPort()
+    f.service._source_session = individual.cohort
+    f.service._run_source_session = complete.cohort
+    key = f.journal.closing.collection_id
+    case = f.journal.cases[0]
+    actual = await f.service.read_case(
+        f.f.subject, f.f.identity, case.round_number, case.case_id, key
+    )
+    assert actual.task_id == case.task_id and complete.entries == 1 and individual.entries == 0
+    complete.changed = True
+    with pytest.raises(InvalidMutation, match="sealed original changed"):
+        await f.service.read_segment(f.f.subject, f.f.identity, key, case.round_number)
+    assert complete.entries == 2 and individual.entries == 0
+
+
+async def test_interrupted_journal_judges_only_covered_cases_and_cannot_issue_a_run_result(
+    tmp_path: Path,
+) -> None:
+    f = await JudgmentFixture.create(tmp_path)
+    sealed = SealedPort()
+    materialization = CaseSourceMaterialization(f.f.actual_authorization)
+    f.service._source_session = sealed.cohort
+    f.service._run_source_session = partial(materialization.cohort, sealed=cast(Any, sealed))
+
+    async def materialized_read(
+        subject: AuthorizationSubject, native: EvaluationCaseNativeSources
+    ) -> EvaluationCaseContentSources:
+        return await materialization.root(
+            f, "contents", subject, native, lambda: f.read(subject, native)
+        )
+
+    f.service._contents = cast(Any, SimpleNamespace(read=materialized_read))
+    (case, *others) = f.journal.cases
+    f.journal = type(f.journal).model_validate(
+        {
+            **f.journal.model_dump(),
+            "cases": (case,),
+            "unstarted_task_ids": tuple(sorted(c.task_id for c in others)),
+        }
+    )
+    key = f.journal.closing.collection_id
+    result = await f.service.read_case(
+        f.f.subject, f.f.identity, case.round_number, case.case_id, key
+    )
+    assert result.task_id == case.task_id and result.publication_qualification == "not_issued"
+    assert f.content_reads == 4 and sealed.entries == 1
+    other = others[0]
+    with pytest.raises(InvalidMutation, match="no closed source"):
+        await f.service.read_case(f.f.subject, f.f.identity, other.round_number, other.case_id, key)
+    with pytest.raises(InvalidMutation, match="all 180"):
+        await f.service.read_run(f.f.subject, f.f.identity, key)
+    sealed.changed = True
+    with pytest.raises(InvalidMutation, match="sealed original changed"):
+        await f.service.read_case(f.f.subject, f.f.identity, case.round_number, case.case_id, key)
 
 
 async def test_large_complete_privacy_inventory_is_rechecked_without_repeating_its_body(
@@ -73,8 +137,8 @@ async def test_large_complete_privacy_inventory_is_rechecked_without_repeating_i
     assert len(inventory.model_dump_json().encode()) > 16777216
     original = x.service._case_sources
 
-    async def source(*args: Any) -> Any:
-        value = await original(*args)
+    async def source(*args: Any, **kwargs: Any) -> Any:
+        value = await original(*args, **kwargs)
         # Explicit software member port only; no real History proof is claimed.
         return replace(
             value,

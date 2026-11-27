@@ -127,7 +127,16 @@ async function prepare() {
 it("reads targets under the selected space and only creates after explicit complete input", async () => {
   const api = server();
   const { onCreated } = view();
+  await screen.findByRole("combobox", { name: "员工任务业务空间" });
+  const artifactQueries = () =>
+    api.fetch.mock.calls
+      .map(([input]) => url(input))
+      .filter((u) => u.pathname === "/api/v1/artifacts");
+  expect(artifactQueries()).toHaveLength(0);
   await prepare();
+  expect(artifactQueries().map((u) => u.searchParams.get("workspace_id"))).toEqual([
+    f.request.workspace_id,
+  ]);
   expect(api.fetch.mock.calls.filter(([, init]) => init?.method === "POST")).toHaveLength(0);
   fireEvent.click(screen.getByRole("button", { name: "提交员工任务" }));
   await screen.findByText("员工任务已创建并回读确认");

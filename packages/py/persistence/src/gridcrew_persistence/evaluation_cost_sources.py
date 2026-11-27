@@ -14,6 +14,7 @@ from gridcrew_application import (
     ResourceAttributes,
     ResourceScope,
 )
+from gridcrew_application.evaluation_cohorts import V58_COST_VERIFIER, uses_v58_original_sources
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.policy import Action
 from gridcrew_contracts.assembly import AssetScopeContract
@@ -386,6 +387,7 @@ class SqlEvaluationCostSources:
         ):
             raise InvalidMutation("Historical costs belong to another native source")
         task = await self._models._authorize(subject, native)
+        original_v58 = uses_v58_original_sources(native.run_id, native.run_checksum)
         state = CostReads(
             self._models,
             subject,
@@ -394,6 +396,7 @@ class SqlEvaluationCostSources:
                 organization_id=task.organization_id,
                 workspace_id=task.workspace_id,
             ),
+            original_v58=original_v58,
         )
         async with self._models._sessions() as session:
             assignment = await state.one(
@@ -471,7 +474,9 @@ class SqlEvaluationCostSources:
         return EvaluationCaseCostSources(
             models=models,
             calls=calls,
-            verifier_checksum=cost_source_verifier_checksum(),
+            verifier_checksum=(
+                V58_COST_VERIFIER if original_v58 else cost_source_verifier_checksum()
+            ),
             sql_source_checksum=payload_checksum(
                 {"models": source_checksum, "cost": state.checksum()}
             ),

@@ -98,6 +98,32 @@ async def test_formal_task_atomically_keeps_original_sources_and_replays(
     assert replay == record
 
 
+async def test_formal_release_qualification_reads_original_binding_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = FormalTaskFixture(monkeypatch)
+    await f.activate()
+    request = await f.formal_request()
+    record = await f.formal.create(f.subject, request, "formal-qualification")
+    calls = []
+
+    async with f.sessions() as session:
+        task = await session.get(Task, record.id)
+        assert task is not None
+        expected = await read_formal_task_binding(session, task)
+
+        async def track_read(current_session, current_task):
+            calls.append(current_task.id)
+            return await read_formal_task_binding(current_session, current_task)
+
+        monkeypatch.setattr(
+            "gridcrew_persistence.formal_task_sources.read_formal_task_binding", track_read
+        )
+        assert await require_current_formal_task(session, task) == expected
+
+    assert calls == [record.id]
+
+
 async def test_gray_switch_preserves_old_bound_use_and_new_selection_is_explicit(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

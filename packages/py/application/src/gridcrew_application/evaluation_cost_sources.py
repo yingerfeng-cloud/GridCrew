@@ -2,6 +2,7 @@
 
 import asyncio
 import hashlib
+from collections.abc import Mapping
 from decimal import Decimal, localcontext
 from importlib.resources import files
 from typing import Protocol
@@ -21,6 +22,7 @@ from gridcrew_application import (
     AuthorizationSubject,
     InvalidMutation,
 )
+from gridcrew_application.evaluation_cohorts import require_complete_cohort
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
@@ -44,21 +46,42 @@ def _sum(values: tuple[Decimal | None, ...]) -> Decimal | None:
 def rollup_cost_cases(
     record: EvaluationRunReadRecord, cases: tuple[EvaluationCaseCostSources, ...]
 ) -> EvaluationRunCostSources:
-    assignments = {t.task_id: t for t in record.receipt.tasks}
-    if len(cases) != 180 or len({c.models.task_id for c in cases}) != 180:
-        raise InvalidMutation("Cost rollup requires all 180 original cases exactly once")
+    rounds, total = rollup_cost_totals(record, cases)
+    verifier = payload_checksum(
+        {
+            "reader": hashlib.sha256(
+                files("gridcrew_application").joinpath("evaluation_cost_sources.py").read_bytes()
+            ).hexdigest(),
+            "sources": sorted({c.verifier_checksum for c in cases}),
+        }
+    )
+    return EvaluationRunCostSources(
+        run_id=record.snapshot.run_id,
+        run_checksum=record.receipt.checksum,
+        cases=cases,
+        rounds=rounds,
+        total=total,
+        verifier_checksum=verifier,
+    )
+
+
+def rollup_cost_totals(
+    record: EvaluationRunReadRecord,
+    cases: tuple[EvaluationCaseCostSources, ...],
+    sources: Mapping[UUID, EvaluationRunReadRecord] | None = None,
+) -> tuple[tuple[EvaluationCostRollup, ...], EvaluationCostRollup]:
+    require_complete_cohort(
+        record,
+        tuple(
+            (m.run_id, m.run_checksum, m.round_number, m.case_id, m.task_id)
+            for m in (case.models for case in cases)
+        ),
+        sources or {},
+    )
     entry_keys: set[str] = set()
     identities: set[tuple[str, UUID]] = set()
     for case in cases:
         m = case.models
-        original = assignments.get(m.task_id)
-        if original is None or (m.run_id, m.run_checksum, m.round_number, m.case_id) != (
-            record.snapshot.run_id,
-            record.receipt.checksum,
-            original.round,
-            original.case_id,
-        ):
-            raise InvalidMutation("Cost rollup changes an original case/round assignment")
         for call in case.calls:
             model = next(c for c in case.models.calls if c.call_id == call.call_id)
             context = model.inputs.context
@@ -117,22 +140,7 @@ def rollup_cost_cases(
             test_calculated_amount_cny=_sum(tuple(c.test_calculated_amount_cny for c in group)),
         )
 
-    verifier = payload_checksum(
-        {
-            "reader": hashlib.sha256(
-                files("gridcrew_application").joinpath("evaluation_cost_sources.py").read_bytes()
-            ).hexdigest(),
-            "sources": sorted({c.verifier_checksum for c in cases}),
-        }
-    )
-    return EvaluationRunCostSources(
-        run_id=record.snapshot.run_id,
-        run_checksum=record.receipt.checksum,
-        cases=cases,
-        rounds=tuple(bucket(r) for r in (1, 2, 3)),
-        total=bucket(None),
-        verifier_checksum=verifier,
-    )
+    return tuple(bucket(r) for r in (1, 2, 3)), bucket(None)
 
 
 class EvaluationCostSourceService:

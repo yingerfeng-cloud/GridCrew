@@ -22,7 +22,7 @@ const validations = { valid: "已通过", invalid: "未通过", not_checked: "�
 type Receipt = ModelReceiptPage["items"][number];
 
 const errorLabels = {
-  validation: "输出校验未通过",
+  validation: "输出校验",
   authorization: "权限不足",
   privacy: "数据外发条件未满足",
   budget_exhausted: "预算不足",
@@ -32,6 +32,18 @@ const errorLabels = {
   outcome_unknown: "结果待核验",
   cancelled: "已取消",
 };
+
+function outcomeLabel(receipt: Receipt): string {
+  if (
+    receipt.outcome === "failed" &&
+    receipt.received_at !== null &&
+    receipt.error_category === "validation" &&
+    receipt.schema_validation === "not_checked"
+  ) {
+    return "回执未确认输出有效性";
+  }
+  return outcomes[receipt.outcome];
+}
 
 function costLabel(receipt: Receipt): string {
   if (receipt.cost_status === "actual" && receipt.actual_amount != null) {
@@ -82,7 +94,7 @@ function Receipts({
                 <Space orientation="vertical" className="form-stack">
                   <Space wrap>
                     <Tag color={receipt.outcome === "unknown" ? "warning" : "blue"}>
-                      第 {receipt.attempt} 次 · {outcomes[receipt.outcome]}
+                      第 {receipt.attempt} 次 · {outcomeLabel(receipt)}
                     </Tag>
                     {receipt.cancelled_late ? <Tag color="warning">取消后迟到</Tag> : null}
                   </Space>

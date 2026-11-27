@@ -147,6 +147,7 @@ class TaskPreparationFixture:
             run_id="run",
             run_generation=1,
             worker_build_id=self.chain.worker_build_id,
+            started_at=self.now,
             closed_at=None,
             close_status=None,
         )

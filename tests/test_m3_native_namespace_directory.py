@@ -146,6 +146,9 @@ def test_directory_is_bound_to_the_same_original_agent_client_and_roster(
             sorted(row.name for row in directory().entries)
         )
         assert result["native_temporal_client_identities"] == (client["identity"],)
+        assert dict(result["native_namespace_ids"]) == {
+            row["namespace_id"]: row["name"] for row in client["namespace_directory"]["entries"]
+        }
 
 
 def test_native_directory_allows_only_server_metadata_in_an_additional_namespace() -> None:

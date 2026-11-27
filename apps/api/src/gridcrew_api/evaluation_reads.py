@@ -30,6 +30,7 @@ from gridcrew_application.evaluation_privacy_sealed_sources import (
 )
 from gridcrew_application.evaluation_results import EvaluationResultAccess, EvaluationResultService
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
+from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.model_messages import CompiledModelOutput, ModelMessageComposer
 from gridcrew_application.prior_fault_observations import PriorFaultObservationService
 from gridcrew_application.registry import RegistryService
@@ -90,6 +91,7 @@ class EvaluationReadRuntime(Protocol):
     registry: RegistryService
     runtime_policies: RuntimePolicyService
     evaluation_run_queries: EvaluationRunQueryService
+    evaluation_suites: EvaluationSuiteService
     prior_fault_observations: PriorFaultObservationService
 
 
@@ -229,18 +231,7 @@ def _evaluation_result_reader(
         native_approvals=TemporalHistoricalApprovalReader(client),
         materialization=materialization,
     )
-    journals = EvaluationJournalReconciliationService(
-        EvaluationJournalCapturedSourceService(
-            r.evaluation_run_queries,
-            EvaluationJournalNativeBoundaries(native),
-            EvaluationJournalArchives(r.artifacts),
-            SqlEvaluationJournalSources(sessions, r.authorization, environments),
-        ),
-        native,
-        SqlEvaluationJournalRequests(contents),
-        r.authorization,
-        prior_faults=SqlEvaluationPriorFaultJournalRequests(r.prior_fault_observations),
-    )
+    deliveries = SqlEvaluationDeliverySources(contents)
     privacy, _sealed = sealed_privacy_sources(
         artifacts=r.artifacts,
         index=SqlPrivacyWindowIndex(
@@ -249,8 +240,21 @@ def _evaluation_result_reader(
         queries=r.evaluation_run_queries,
         native=native,
         contents=contents,
+        deliveries=deliveries,
         host_decoder=decode_sealed_host,
         environment=r.settings.env.value,
+    )
+    journals = EvaluationJournalReconciliationService(
+        EvaluationJournalCapturedSourceService(
+            r.evaluation_run_queries,
+            EvaluationJournalNativeBoundaries(native, interrupted_cases=_sealed.interrupted_cases),
+            EvaluationJournalArchives(r.artifacts),
+            SqlEvaluationJournalSources(sessions, r.authorization, environments),
+        ),
+        native,
+        SqlEvaluationJournalRequests(contents),
+        r.authorization,
+        prior_faults=SqlEvaluationPriorFaultJournalRequests(r.prior_fault_observations),
     )
     assert isinstance(privacy._sources, SealedPrivacySupplementReader)
     adjudications = EvaluationAdjudicationService(
@@ -263,7 +267,7 @@ def _evaluation_result_reader(
         ),
         journals,
         r.authorization,
-        deliveries=SqlEvaluationDeliverySources(contents),
+        deliveries=deliveries,
         preparations=SqlEvaluationPreparationSources(sessions, r.authorization, r.tasks),
         history_members=EvaluationHistoryMemberSourceService(
             native,
@@ -280,7 +284,8 @@ def _evaluation_result_reader(
         if usage_based
         else pinned_evaluation_rules,
         allow_usage_based=usage_based,
-        source_session=partial(materialization.cohort, sealed=_sealed)
+        source_session=_sealed.cohort if materialization is not None else None,
+        run_source_session=partial(materialization.cohort, sealed=_sealed)
         if materialization is not None
         else None,
     )
@@ -289,4 +294,5 @@ def _evaluation_result_reader(
         EvaluationResultAccess(r.authorization, r.evaluation_run_queries),
         r.artifacts,
         SqlEvaluationResults(sessions, r.authorization),
+        suites=r.evaluation_suites,
     )

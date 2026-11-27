@@ -43,6 +43,7 @@ from gridcrew_application import (
     ResourceNotFound,
     ResourceScope,
 )
+from gridcrew_application import evaluation_result_correction as correction
 from gridcrew_application.assembly_candidates import resolve_candidate_dependencies
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_catalog import evaluation_preset
@@ -323,8 +324,13 @@ class EmployeePublicationService:
             run.snapshot.candidate.object_id,
             run.snapshot.candidate.checksum,
             run.snapshot.dependency_checksum,
-            run.snapshot.rules,
-        ) != (release, c.checksum, c.snapshot.dependency_checksum, self._rules()):
+        ) != (
+            release,
+            c.checksum,
+            c.snapshot.dependency_checksum,
+        ) or not correction.publication_rules_match(
+            run, self._rules(), request.evaluation_result_id
+        ):
             raise InvalidMutation(
                 "Publication requires its exact candidate and current frozen evaluation rules"
             )
@@ -442,12 +448,12 @@ class EmployeePublicationService:
                 run.snapshot.candidate.object_id,
                 run.snapshot.candidate.checksum,
                 run.snapshot.dependency_checksum,
-                run.snapshot.rules,
             ) != (
                 ref.release_id,
                 request.candidate_checksum,
                 request.dependency_checksum,
-                self._rules(),
+            ) or not correction.publication_rules_match(
+                run, self._rules(), request.evaluation_result_id
             ):
                 raise InvalidMutation("Original evaluation no longer matches publication rules")
             previous = await self.store.latest(ref.tenant_id, operation.employee_id)
@@ -495,7 +501,7 @@ class EmployeePublicationService:
             if (evaluation.document.run_id, evaluation.document.result_id) != (
                 request.evaluation_run_id,
                 request.evaluation_result_id,
-            ):
+            ) or not correction.matches_current(evaluation.document, self._rules()):
                 raise InvalidMutation("Publication cannot substitute another evaluation result")
             funding = await self.funding.read(subject, ref.release_id)
             if (

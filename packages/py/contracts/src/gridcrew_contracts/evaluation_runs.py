@@ -14,6 +14,7 @@ from gridcrew_contracts.assembly import (
     non_nil_uuid,
 )
 from gridcrew_contracts.evaluation import CaseId, PositionKey
+from gridcrew_contracts.evaluation_journal_closings import JournalArchiveReference
 from gridcrew_contracts.evaluation_journals import EvaluationJournalOpening
 from gridcrew_contracts.evaluation_privacy_sources import EvaluationPrivacyOpening
 from gridcrew_contracts.evaluation_suites import DatasetVersionReference, FrozenEvaluationRules
@@ -27,6 +28,41 @@ REVIEW_CLAIM_RUNTIME_BINDING_PROFILE = "gridcrew.m3.synthetic.runtime-bindings.r
 REVIEW_CLAIM_RUNTIME_BINDING_CHECKSUM = (
     "cea394bff04f3a5d63dd09184ccdcb64f6dc845d8f1268560226f5fda4b3a4ab"
 )
+
+
+class EvaluationSourceWindow(FrozenContract):
+    run_id: UUID
+    run_checksum: Checksum
+    journal_collection_id: UUID
+    rounds: tuple[JournalArchiveReference, JournalArchiveReference, JournalArchiveReference]
+
+    @model_validator(mode="after")
+    def original_sources(self) -> Self:
+        non_nil_uuid(self.run_id, "source run")
+        non_nil_uuid(self.journal_collection_id, "source journal")
+        if len({ref.upload_evidence_id for ref in self.rounds}) != 3:
+            raise ValueError("Each source requires three distinct original round archives")
+        return self
+
+
+class EvaluationCaseSlot(FrozenContract):
+    round: Annotated[int, Field(strict=True, ge=1, le=3)]
+    case_id: CaseId
+
+
+class EvaluationSupplement(FrozenContract):
+    """The approved physical sources and the cases still requiring new native work."""
+
+    sources: tuple[EvaluationSourceWindow, ...] = Field(min_length=1, max_length=179)
+    pending: tuple[EvaluationCaseSlot, ...] = Field(min_length=1, max_length=179)
+
+    @model_validator(mode="after")
+    def ordered_selection(self) -> Self:
+        runs = tuple(source.run_id for source in self.sources)
+        slots = tuple((case.round, case.case_id) for case in self.pending)
+        if runs != tuple(sorted(set(runs))) or slots != tuple(sorted(set(slots))):
+            raise ValueError("Supplement sources and pending cases must be unique and ordered")
+        return self
 
 
 class EvaluationRuntimeBindingPin(FrozenContract):
@@ -62,11 +98,18 @@ class StartEvaluationRun(FrozenContract):
     runtime_bindings: EvaluationRuntimeBindingPin | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    supplement_sources: tuple[EvaluationSourceWindow, ...] | None = Field(
+        default=None, min_length=1, max_length=179, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def identities(self) -> Self:
         non_nil_uuid(self.release_id, "release_id")
         non_nil_uuid(self.suite_id, "suite_id")
+        if self.supplement_sources is not None:
+            runs = tuple(source.run_id for source in self.supplement_sources)
+            if runs != tuple(sorted(set(runs))):
+                raise ValueError("Supplement sources must be unique and ordered")
         return self
 
 
@@ -137,6 +180,12 @@ class EvaluationRunSnapshot(FrozenContract):
     privacy_opening: EvaluationPrivacyOpening | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    supplement_sources_checksum: Checksum | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    supplement: EvaluationSupplement | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def fixed_configuration(self) -> Self:
@@ -173,6 +222,17 @@ class EvaluationRunSnapshot(FrozenContract):
         ):
             raise ValueError(
                 "evaluation run requires one fixed scoped candidate and all unique cases"
+            )
+        if (self.supplement is None) != (self.supplement_sources_checksum is None) or (
+            self.supplement is not None
+            and (
+                any(source.run_id == self.run_id for source in self.supplement.sources)
+                or {slot.case_id for slot in self.supplement.pending}
+                - {case.case_id for case in self.cases}
+            )
+        ):
+            raise ValueError(
+                "Evaluation supplement differs from the frozen target cases or sources"
             )
         return self
 

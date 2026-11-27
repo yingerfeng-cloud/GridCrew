@@ -73,6 +73,8 @@ Temporal、Agent Runtime、Model Gateway、Skill Registry、Tool Gateway、Conne
 
 ### M4：Workspace 协作与正式任务闭环
 
+M4 文档为 V0.1 预编版。下述 R1 纵向闭环按 PRD 五条主流程分别取证，阶段拟分为 S0 至 S8。M3 正式收口后据实定稿，M4 开工须获明确授权。[正式任务书预编版](GridCrew_M4_协作空间与正式任务闭环正式任务书.md) · [阶段拆分与验收标准](GridCrew_M4_阶段拆分与验收标准.md)
+
 - 目标：打通空间、频道、消息、正式任务、审批和成果。
 - 前置条件：M3 Agent/Skill 基础可用。
 - 范围：Workspace、Channel、Message、Task、Approval、Artifact 基础。

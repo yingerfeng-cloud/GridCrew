@@ -42,7 +42,9 @@ from gridcrew_application.runtime_policies import RuntimePolicyService
 
 class EvaluationSuiteStore(Protocol):
     async def get(self, tenant: UUID, identity: UUID) -> EvaluationSuiteView | None: ...
-    async def recent(self, tenant: UUID, limit: int) -> tuple[EvaluationSuiteView, ...]: ...
+    async def recent(
+        self, tenant: UUID, limit: int, workspace_id: UUID | None = None
+    ) -> tuple[EvaluationSuiteView, ...]: ...
     async def get_version(
         self, tenant: UUID, identity: UUID, version: int
     ) -> EvaluationSuiteVersionView | None: ...
@@ -329,11 +331,13 @@ class EvaluationSuiteService:
         return record
 
     async def recent(
-        self, subject: AuthorizationSubject, limit: int
+        self, subject: AuthorizationSubject, limit: int, workspace_id: UUID | None = None
     ) -> tuple[tuple[EvaluationSuiteView, ...], bool]:
         if not 1 <= limit <= 50:
             raise InvalidMutation("Suite query window is invalid")
-        rows = await self._store.recent(subject.tenant_id, limit + 1)
+        if workspace_id is not None:
+            await self._platform.get_workspace(subject, workspace_id)
+        rows = await self._store.recent(subject.tenant_id, limit + 1, workspace_id)
         visible: list[EvaluationSuiteView] = []
         for row in rows[:limit]:
             try:

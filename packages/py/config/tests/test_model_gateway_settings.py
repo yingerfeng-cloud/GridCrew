@@ -6,9 +6,11 @@ import subprocess
 import sys
 from pathlib import Path
 from unittest.mock import Mock
+from uuid import uuid4
 
 import pytest
 from gridcrew_config import ModelGatewaySettings, load_model_gateway_settings, model_gateway
+from gridcrew_config.model_targets import ModelTargetInventory
 from pydantic import ValidationError
 
 MARKER = "m3-unit-only-credential"
@@ -43,6 +45,37 @@ def test_default_configuration_cannot_enable_paid_calls() -> None:
     assert "paid_call_authorization" in settings.configuration_gaps
     assert "synthetic_egress_authorization" in settings.configuration_gaps
     assert settings.safe_status()["live_model_verified"] is False
+
+
+def test_deployment_allowlist_excludes_domestic_keys_and_rejects_old_routes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    example = Path(__file__).resolve().parents[4] / ".env.m3.example"
+    path = private_file(tmp_path / "model.env", example.read_text())
+    monkeypatch.setenv("OPENAI_API_KEY", MARKER)
+    monkeypatch.setenv("GRIDCREW_M3_BAILIAN_API_KEY", MARKER)
+    monkeypatch.setenv("GRIDCREW_M3_ARK_API_KEY", MARKER)
+    monkeypatch.setenv("GRIDCREW_M3_ALLOWED_PROVIDERS", "openai,ark,bailian")
+    settings = load_model_gateway_settings(path)
+    assert settings.bailian_api_key is None and settings.ark_api_key is None
+    assert settings.openai_api_key is not None and not settings.configuration_gaps
+    inventory = ModelTargetInventory(settings, uuid4())
+    assert inventory.target_keys == ("openai.global.terra61.none.v1", "openai.global.luna6.v1")
+    for target in ("bailian.cn.qwen38flash.v1", "ark.cn.lite.260915"):
+        with pytest.raises(ValueError, match="outside the approved pair"):
+            inventory.descriptor_data(target)
+    monkeypatch.setenv("GRIDCREW_M3_FALLBACK_PROVIDER", "ark")
+    with pytest.raises(ValueError, match="provider disabled"):
+        load_model_gateway_settings(path)
+
+
+@pytest.mark.parametrize("allowed", ["", "openai,unrecognized"])
+def test_malformed_deployment_allowlist_fails_closed(
+    monkeypatch: pytest.MonkeyPatch, allowed: str
+) -> None:
+    monkeypatch.setenv("GRIDCREW_M3_ALLOWED_PROVIDERS", allowed)
+    with pytest.raises(ValueError, match="Unknown provider"):
+        load_model_gateway_settings()
 
 
 def test_explicit_private_configuration_and_environment_priority(

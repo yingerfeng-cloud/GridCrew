@@ -201,6 +201,17 @@ def test_explicit_file_wins_over_ambient_model_and_service_flags(
     )
 
 
+def test_diagnostic_configuration_rejects_disabled_provider_before_materialization(
+    pack: package.CalibrationPackage,
+) -> None:
+    settings_fixture(pack)
+    path = Path(pack.plan["model_environment_reference"])
+    with path.open("a") as stream:
+        stream.write("\nGRIDCREW_M3_ALLOWED_PROVIDERS=openai\n")
+    with pytest.raises(ValueError, match="provider disabled"):
+        package.model_settings(path)
+
+
 def test_materialization_uses_new_snapshot_without_opening_normal_calls_or_registering_tasks(
     pack: package.CalibrationPackage,
 ) -> None:

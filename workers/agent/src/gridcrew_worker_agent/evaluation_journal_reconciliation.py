@@ -9,6 +9,11 @@ from gridcrew_application.evaluation_journal_reconciliation import (
     EvaluationJournalReconciliationService,
 )
 from gridcrew_application.evaluation_journal_sources import EvaluationJournalCapturedSourceService
+from gridcrew_application.evaluation_privacy_factories import sealed_runtime_reader
+from gridcrew_application.evaluation_privacy_sealed_sources import (
+    SealedRuntimeSourceReader,
+    validate_sealed_registration,
+)
 from gridcrew_config import Settings
 from gridcrew_persistence.evaluation_content_sources import SqlEvaluationContentSources
 from gridcrew_persistence.evaluation_journal_requests import (
@@ -16,6 +21,7 @@ from gridcrew_persistence.evaluation_journal_requests import (
     SqlEvaluationPriorFaultJournalRequests,
 )
 from gridcrew_persistence.evaluation_journal_sources import SqlEvaluationJournalSources
+from gridcrew_persistence.evaluation_privacy_index import SqlPrivacyWindowIndex
 from gridcrew_persistence.platform import SqlPlatformStore
 from gridcrew_persistence.prior_fault_readers import prior_fault_reader_from_engine
 from gridcrew_tool_gateway.prior_fault_sources import GatewayPriorFaultSource
@@ -44,6 +50,7 @@ def _evaluation_journal_reconciliation(
     counters: HistoricalChatCounters | None = None,
     usage_based: bool = False,
     contents: EvaluationCaseContentSourceService | None = None,
+    sealed: SealedRuntimeSourceReader | None = None,
 ) -> EvaluationJournalReconciliationService:
     if contents is None:
         contents = _evaluation_content_sources(
@@ -57,6 +64,15 @@ def _evaluation_journal_reconciliation(
         inventory._sessions, inventory._authorization, reader._publication_environments
     )
     native = contents._native
+    if sealed is None:
+        sealed = sealed_runtime_reader(
+            inventory._artifacts,
+            SqlPrivacyWindowIndex(
+                inventory._sessions,
+                inventory._authorization,
+                sealed_window_verifier=validate_sealed_registration,
+            ),
+        )
     prior_faults = prior_fault_reader_from_engine(
         engine,
         GatewayPriorFaultSource(
@@ -74,7 +90,7 @@ def _evaluation_journal_reconciliation(
     return EvaluationJournalReconciliationService(
         EvaluationJournalCapturedSourceService(
             native._queries,
-            EvaluationJournalNativeBoundaries(native),
+            EvaluationJournalNativeBoundaries(native, interrupted_cases=sealed.interrupted_cases),
             EvaluationJournalArchives(inventory._artifacts),
             sources,
         ),

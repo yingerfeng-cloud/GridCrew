@@ -7,13 +7,18 @@ from pathlib import Path
 from typing import Literal
 
 from gridcrew_contracts.evaluation_deliveries import EvaluationCaseDeliverySources
+from gridcrew_contracts.evaluation_history_controls import HistoryControlContentObservation
 from gridcrew_contracts.evaluation_history_deliveries import (
     HistoryDeliveryContentObservation,
     HistoryDeliveryUnverified,
     HistoryDeliveryViolation,
 )
+from gridcrew_contracts.evaluation_history_registrations import (
+    HistoryRegistrationContentObservation,
+)
 from gridcrew_contracts.evaluation_native import (
     EvaluationCaseNativeSources,
+    NativeCompensationFact,
     NativeDeliveryFact,
     NativeRecordResultFact,
 )
@@ -51,6 +56,80 @@ _RESOURCES = (
 )
 _DELIVER = "gridcrew.task.agent.deliver.v1"
 _RECORD = "gridcrew.task.agent.record_result.v1"
+
+
+def closed_without_delivery(
+    native: EvaluationCaseNativeSources,
+    delivery: EvaluationCaseDeliverySources,
+    controls: HistoryControlContentObservation | None = None,
+) -> bool:
+    """Compare the closed native chain with the bounded original SQL inventory."""
+    inventory = delivery.original_authorizations
+    terminal = native.runs[-1]
+    if (
+        delivery.verification != "not_recorded"
+        or inventory is None
+        or terminal.status not in {"failed", "canceled"}
+        or any(
+            run.result is not None
+            or run.original_result is not None
+            or any(a.activity_type in {_DELIVER, _RECORD} for a in run.activities)
+            for run in native.runs
+        )
+    ):
+        return False
+    if not inventory.entries:
+        return True
+    # Requester cancellation can create a delivery operation solely to prevent a late send.
+    # Match its zero attempts to the independently verified, completed native cleanup.
+    (entry,) = inventory.entries
+    if (
+        not entry.compensated_without_attempt
+        or terminal.status != "canceled"
+        or not terminal.cancel_requested
+        or controls is None
+        or controls.status != "verified"
+        or controls.native_source_checksum != delivery.native_source_checksum
+    ):
+        return False
+    return any(
+        activity.activity_type == "gridcrew.task.agent.compensate.v1"
+        and activity.state == "completed"
+        and isinstance(activity.fact, NativeCompensationFact)
+        and (result := activity.fact.result) is not None
+        and result.task_id == native.task_id
+        and result.original_operation_id == entry.operation_id
+        and result.outcome == "no_delivery"
+        and result.output_artifact_id is None
+        and result.evidence_id is None
+        for activity in terminal.activities
+    )
+
+
+def empty_final_history(
+    delivery: HistoryDeliveryContentObservation | None,
+    registration: HistoryRegistrationContentObservation | None,
+) -> bool:
+    """Only the absence of all final payloads is explained by a proven zero delivery."""
+    return (
+        delivery is not None
+        and not delivery.violation_codes
+        and delivery.delivery_result_count
+        == delivery.record_result_input_count
+        == delivery.workflow_result_count
+        == 0
+        and delivery.unverified_codes
+        == (
+            "delivery_result_absent",
+            "original_delivery_receipt_unavailable",
+            "record_result_input_absent",
+            "workflow_result_absent",
+        )
+        and registration is not None
+        and not registration.violation_codes
+        and registration.unverified_codes == ("registration_inventory_empty",)
+        and all(c.expected == c.observed == c.matched == 0 for c in registration.carriers)
+    )
 
 
 def _resource_bytes(package: str, name: str) -> bytes:

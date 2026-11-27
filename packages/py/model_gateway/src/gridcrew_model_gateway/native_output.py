@@ -343,11 +343,14 @@ def raw(value: object) -> bytes:
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode()
 
 
+@lru_cache(maxsize=2)
+def schema_bytes(*, native_arguments: bool = False) -> bytes:
+    return raw(
+        factor_native(native_schema(kind_constrained_schema(native_arguments=native_arguments)))
+    )
+
+
 @lru_cache(maxsize=1)
-def schema_bytes() -> bytes:
-    return raw(factor_native(native_schema(kind_constrained_schema())))
-
-
 def contract_checksum() -> str:
     original = json.dumps(
         AcceptanceAgentDecisionV2.model_json_schema(),
@@ -359,6 +362,7 @@ def contract_checksum() -> str:
     return hashlib.sha256(original).hexdigest()
 
 
+@lru_cache(maxsize=1)
 def native_argument_contract_checksum() -> str:
     return hashlib.sha256(
         json.dumps(
@@ -402,11 +406,7 @@ def response_format(request: ModelCallRequest, system: dict[str, Any]) -> dict[s
     )
     if AgentDecisionIdentity.model_validate(system.get("decision_identity")) != expected:
         raise ValueError("native_output_identity_mismatch")
-    schema = (
-        factor_native(native_schema(kind_constrained_schema(native_arguments=True)))
-        if native_arguments
-        else json.loads(schema_bytes())
-    )
+    schema = json.loads(schema_bytes(native_arguments=native_arguments))
     identity = schema["$defs"][schema["properties"]["identity"]["$ref"].removeprefix("#/$defs/")]
     for field in ("context_checksum", "release_checksum", "input_digest"):
         identity["properties"][field] = {"type": "string", "enum": [getattr(expected, field)]}
@@ -568,6 +568,9 @@ def encode_native_output(
         raise ValueError("native_argument_keys_context_invalid")
     governance = clean.get("governance")
     profile = governance.get("profile") if isinstance(governance, dict) else None
+    # V30 changes pending plan guidance only. Its provider schema is identical to V29.
+    if profile == "gridcrew.model.trusted-governance.v30":
+        profile = "gridcrew.model.trusted-governance.v29"
     pin_semantics = profile in {
         "gridcrew.model.trusted-governance.v21",
         "gridcrew.model.trusted-governance.v22",
@@ -576,6 +579,8 @@ def encode_native_output(
         "gridcrew.model.trusted-governance.v25",
         "gridcrew.model.trusted-governance.v26",
         "gridcrew.model.trusted-governance.v27",
+        "gridcrew.model.trusted-governance.v28",
+        "gridcrew.model.trusted-governance.v29",
     }
     # V21+ retain V20's projections and the exact server-owned metadata pin.
     schema_profile = "gridcrew.model.trusted-governance.v20" if pin_semantics else profile
@@ -805,6 +810,8 @@ def encode_native_output(
             "gridcrew.model.trusted-governance.v25",
             "gridcrew.model.trusted-governance.v26",
             "gridcrew.model.trusted-governance.v27",
+            "gridcrew.model.trusted-governance.v28",
+            "gridcrew.model.trusted-governance.v29",
         }:
             from gridcrew_model_gateway.native_wire_metadata import compact_wire_metadata
 
@@ -825,6 +832,8 @@ def encode_native_output(
         "gridcrew.model.trusted-governance.v25",
         "gridcrew.model.trusted-governance.v26",
         "gridcrew.model.trusted-governance.v27",
+        "gridcrew.model.trusted-governance.v28",
+        "gridcrew.model.trusted-governance.v29",
     }:
         from gridcrew_model_gateway.native_wire_metadata import compact_wire_metadata
 

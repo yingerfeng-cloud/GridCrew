@@ -413,6 +413,52 @@ async def test_batch_authorization_reloads_and_preserves_each_capture_position()
     assert reader.loads == 2 and writer.categories == ["authorization:membership_not_enabled"]
 
 
+def test_recorded_checks_keep_each_decision_and_detach_changing_policy_inputs() -> None:
+    from gridcrew_application.authorization_capture import (
+        observe_authorizations,
+        record_authorization,
+    )
+
+    actor = context()
+    target = request(actor)
+    resource = ResourceAttributes(status="active")
+    values = ["active"]
+    policy = grant(action=Action.WORKSPACE_READ, conditions={"resource_status": values})
+    snapshot = AuthorizationSnapshot(actor, (policy,))
+    with observe_authorizations() as observed:
+        for _ in range(2):
+            record_authorization(snapshot, target, resource, evaluate(snapshot, target, resource))
+        values[0] = "inactive"
+        record_authorization(snapshot, target, resource, evaluate(snapshot, target, resource))
+        captured = observed.envelope()
+    assert captured is not None and [v.allowed for v in captured.checks] == [True, True, False]
+    first, second, last = [v.snapshot_checksum for v in captured.checks]
+    assert first == second and first != last
+    assert captured.snapshots[first].grants[0].conditions == {"resource_status": ["active"]}
+    assert captured.snapshots[last].grants[0].conditions == {"resource_status": ["inactive"]}
+
+
+def test_invalid_policy_value_cannot_reuse_a_previously_recorded_null() -> None:
+    from gridcrew_application import InvalidMutation
+    from gridcrew_application.authorization_capture import (
+        capture_authorizations,
+        record_authorization,
+    )
+
+    actor = context()
+    target = request(actor)
+    resource = ResourceAttributes()
+    policy = replace(grant(action=Action.WORKSPACE_READ), conditions={"scope": None})
+    snapshot = AuthorizationSnapshot(actor, (policy,))
+    decision = evaluate(snapshot, target, resource)
+    with capture_authorizations() as captured:
+        record_authorization(snapshot, target, resource, decision)
+        changed = replace(snapshot, grants=(replace(policy, conditions={"scope": float("nan")}),))
+        with pytest.raises(InvalidMutation):
+            record_authorization(changed, target, resource, decision)
+        assert len(captured.checks) == 1
+
+
 async def test_empty_batch_does_not_load_iam_or_audit_a_synthetic_resource() -> None:
     actor = context()
     reader, writer = Reader(None), AuditWriter()

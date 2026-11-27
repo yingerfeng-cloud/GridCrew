@@ -16,7 +16,10 @@ from gridcrew_contracts.evaluation_privacy_sources import (
     PrivacySourceFaceInventory,
     privacy_source_checksum,
 )
-from gridcrew_contracts.model_authorizations import ModelAuthorizationEnvelope
+from gridcrew_contracts.model_authorizations import (
+    ModelAuthorizationEnvelope,
+    ObservedAuthorizationInputs,
+)
 
 
 class PrivacyCaseBinding(FrozenContract):
@@ -32,6 +35,9 @@ class PrivacyCaseBinding(FrozenContract):
     scorer_checksum: Checksum
     native_source_checksum: Checksum
     content_source_checksum: Checksum | None = Field(default=None, exclude_if=lambda v: v is None)
+    delivery_authorizations_checksum: Checksum | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
 
 
 class PrivateRuntimeObjectAuthority(FrozenContract):
@@ -42,7 +48,18 @@ class PrivateRuntimeObjectAuthority(FrozenContract):
     actor_id: UUID
     object_key: str
     metadata_json: str = Field(max_length=262144)
-    original_authorization: ModelAuthorizationEnvelope
+    original_authorization: ModelAuthorizationEnvelope | ObservedAuthorizationInputs | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+    activity_authorization_position: (
+        tuple[Annotated[int, Field(strict=True, ge=1, le=8192)], Checksum] | None
+    ) = Field(default=None, exclude_if=lambda v: v is None)
+
+    @model_validator(mode="after")
+    def one_original_source(self) -> Self:
+        if (self.original_authorization is None) == (self.activity_authorization_position is None):
+            raise ValueError("Private object requires exactly one original authorization source")
+        return self
 
 
 class PrivacyObjectAllocation(FrozenContract):
@@ -70,7 +87,7 @@ class PrivacyObjectAllocation(FrozenContract):
     observed_size: Annotated[int, Field(strict=True, ge=0)] | None
     native_operation_source: RuntimeArchiveReference
     native_activity_checksum: Checksum | None = Field(default=None, exclude_if=lambda v: v is None)
-    original_authorization: ModelAuthorizationEnvelope | None
+    original_authorization: ModelAuthorizationEnvelope | ObservedAuthorizationInputs | None
     private_authority: PrivateRuntimeObjectAuthority | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
@@ -99,7 +116,7 @@ class PrivacyOriginalAccess(FrozenContract):
     after_source_checksum: Checksum | None
     native_operation_source: RuntimeArchiveReference
     native_activity_checksum: Checksum | None = Field(default=None, exclude_if=lambda v: v is None)
-    original_authorization: ModelAuthorizationEnvelope | None
+    original_authorization: ModelAuthorizationEnvelope | ObservedAuthorizationInputs | None
     private_authority: PrivateRuntimeObjectAuthority | None = Field(
         default=None, exclude_if=lambda v: v is None
     )
@@ -118,6 +135,9 @@ class PrivacyObjectWindow(FrozenContract):
         "gridcrew.evaluation.privacy-object-window.v1"
     )
     binding: PrivacyCaseBinding
+    registration_source_checksum: Checksum | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     opening: RuntimeArchiveReference
     closing: RuntimeArchiveReference
     # Derived by the trusted allocation producer from the complete native ledger,
@@ -127,6 +147,9 @@ class PrivacyObjectWindow(FrozenContract):
     allocations: tuple[PrivacyObjectAllocation, ...] = Field(max_length=65536)
     core_contents_json: str | None = Field(
         default=None, max_length=16777216, exclude_if=lambda v: v is None
+    )
+    delivery_authorizations_json: str | None = Field(
+        default=None, max_length=2097152, exclude_if=lambda v: v is None
     )
     native_inventory_archives: tuple[RuntimeArchiveReference, ...] = Field(
         default=(), max_length=64, exclude_if=lambda v: not v
@@ -143,6 +166,9 @@ class PrivacyReadArchiveWindow(FrozenContract):
         "gridcrew.evaluation.privacy-read-archive-window.v1"
     )
     binding: PrivacyCaseBinding
+    registration_source_checksum: Checksum | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     opening: RuntimeArchiveReference
     closing: RuntimeArchiveReference
     native_operation_ids: tuple[UUID, ...] | None = Field(max_length=65536)

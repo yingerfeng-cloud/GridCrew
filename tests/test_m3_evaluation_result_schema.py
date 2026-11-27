@@ -2,11 +2,15 @@
 
 import ast
 import re
+from importlib import import_module
+from io import StringIO
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 from alembic.config import Config
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
 from alembic.script import ScriptDirectory
 from gridcrew_persistence.assembly_models import EvaluationGateDecision
 from gridcrew_persistence.evaluation_result_models import (
@@ -41,6 +45,25 @@ def normalized(value: str) -> str:
 def test_new_table_constraints_match_static_migration(model: Any) -> None:
     table = cast(Table, model.__table__)
     compiled = str(CreateTable(table).compile(dialect=PG_DIALECT))
+    if model is EvaluationCaseResult:
+        key = next(
+            k
+            for k in table.foreign_key_constraints
+            if k.name == "fk_evaluation_case_result_collection"
+        )
+        expected = str(AddConstraint(key).compile(dialect=PG_DIALECT))
+        output = StringIO()
+        context = MigrationContext.configure(
+            dialect=PG_DIALECT, opts={"as_sql": True, "output_buffer": output}
+        )
+        with Operations.context(context):
+            import_module("migrations.versions.0145_m3_segmented_results").upgrade()
+        assert normalized(expected) in normalized(output.getvalue())
+        compiled = compiled.replace(
+            "FOREIGN KEY(tenant_id, result_id) REFERENCES evaluation_results (tenant_id, id)",
+            "FOREIGN KEY(tenant_id, result_id, run_id) "
+            "REFERENCES evaluation_results (tenant_id, id, run_id)",
+        )
     assert normalized(compiled) in normalized(migration()["DDL"])
     assert "tenant_id" in table.columns
     for key in table.foreign_key_constraints:

@@ -332,13 +332,33 @@ async def test_role4_upgrade_roundtrip_preserves_function_metadata_and_all_trigg
                 compact.FUNCTION, compact.original_body(), compact.updated_body()
             )
         )
-        for revision in ("0114_m3_review_prompt30", "0115_m3_review_plan_inputs"):
+        for revision in (
+            "0114_m3_review_prompt30",
+            "0115_m3_review_plan_inputs",
+            "0116_m3_repair_feedback",
+        ):
             dependencies = import_module("migrations.versions." + revision)
             await c.exec_driver_sql(
                 HELPER.replacement_sql(
                     dependencies.FUNCTION,
                     dependencies.original_body(),
                     dependencies.updated_body(),
+                )
+            )
+        historical_fields = import_module("migrations.versions.0117_m3_historical_source_fields")
+        for name in historical_fields.PRIOR.FUNCTIONS:
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    name,
+                    historical_fields.original_body(name),
+                    historical_fields.updated_body(name),
+                )
+            )
+        for revision in ("0118_m3_review_pair_limits", "0119_m3_file_byte_locators"):
+            scorer = import_module("migrations.versions." + revision)
+            await c.exec_driver_sql(
+                HELPER.replacement_sql(
+                    scorer.FUNCTION, scorer.original_body(), scorer.updated_body()
                 )
             )
         assert (await c.execute(catalog)).all() == current_head_original

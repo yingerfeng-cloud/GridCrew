@@ -3,7 +3,7 @@
 import asyncio
 import json
 from typing import Any
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from gridcrew_application import (
     AuthorizationDenied,
@@ -13,11 +13,14 @@ from gridcrew_application import (
     IdempotencyConflict,
     InvalidMutation,
     ResourceAttributes,
+    ResourceNotFound,
     ResourceScope,
 )
+from gridcrew_application.evaluation_approval_authorizations import approval_native_source_checksum
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.model_call_queries import TaskReadAuthority
 from gridcrew_application.policy import Action
+from gridcrew_application.task_agent_plans import task_agent_input_schema
 from gridcrew_application.tasks import TaskRecord
 from gridcrew_contracts.evaluation_native import (
     EvaluationCaseNativeSources,
@@ -27,8 +30,17 @@ from gridcrew_contracts.evaluation_native import (
 )
 from gridcrew_contracts.evaluation_preparations import (
     EvaluationCasePreparationSources,
+    HistoricalHumanOpening,
+    HistoricalTaskPlanRead,
     HistoricalTaskPreparation,
+    HistoricalTaskStart,
 )
+from gridcrew_contracts.task_agent_approval_round import (
+    TaskAgentApprovalWorkflowInput,
+    agent_approval_workflow_input,
+)
+from gridcrew_contracts.task_agent_handoff import handoff_input_schema
+from gridcrew_contracts.task_agent_input_opening import TaskAgentInputOpenRequest
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -39,7 +51,11 @@ from gridcrew_persistence.evaluation_model_sources import _value
 from gridcrew_persistence.evaluation_plan_reads import read_plan_reads
 from gridcrew_persistence.evaluation_registration_sources import read_task_registration
 from gridcrew_persistence.evaluation_task_start_sources import read_task_start
-from gridcrew_persistence.models import ActivityOperation, Task
+from gridcrew_persistence.evaluation_task_withdrawals import read_withdrawals
+from gridcrew_persistence.input_activities import _request_id
+from gridcrew_persistence.models import ActivityOperation, InputRequest, Task
+from gridcrew_persistence.selected_permissions import require_current_actions
+from gridcrew_persistence.task_agent_approval_documents import load_approval_document
 from gridcrew_persistence.task_agent_preparation_facts import read_preparation
 
 _KINDS = ("task_agent_prepare", "task_agent_resume", "task_agent_restore")
@@ -103,6 +119,121 @@ async def _operations(
     return rows
 
 
+async def _input_openings(
+    session: AsyncSession,
+    task: Task,
+    start: HistoricalTaskStart | None,
+    plan_reads: tuple[HistoricalTaskPlanRead, ...],
+) -> tuple[HistoricalHumanOpening, ...]:
+    if start is None:
+        return ()
+    openings = []
+    for plan_read in plan_reads:
+        doc = plan_read.document
+        if doc.result.disposition not in {"request_input", "handoff"}:
+            continue
+        revision = doc.request.inputs.context.input_revision
+        row = await session.scalar(
+            select(InputRequest)
+            .where(
+                InputRequest.tenant_id == task.tenant_id,
+                InputRequest.task_id == task.id,
+                InputRequest.round == revision,
+            )
+            .execution_options(populate_existing=True)
+        )
+        if row is None:
+            continue
+        request = TaskAgentInputOpenRequest(
+            decision=doc.request,
+            plan_checksum=payload_checksum(doc.result.model_dump(mode="json")),
+            input_round=revision,
+            assignee_principal_id=row.assignee_principal_id,
+            deadline_at=row.deadline_at,
+            correlation_id=start.request.correlation_id,
+            trace_id=start.request.trace_id,
+        )
+        schema = (
+            handoff_input_schema(request, doc.result)
+            if doc.result.disposition == "handoff"
+            else task_agent_input_schema(doc.request, doc.result)
+        )
+        opened = request.opened_input()
+        if (
+            row.schema != schema.model_dump(mode="json")
+            or row.id != _request_id(opened)
+            or row.baseline_input_digest != opened.baseline_input_digest
+            or row.assignee_principal_id != start.requester_principal_id
+        ):
+            raise InvalidMutation(
+                "Human input differs from its original scoped Task and checked plan"
+            )
+        openings.append(
+            HistoricalHumanOpening(
+                native_run_id=doc.binding.run_id,
+                request=request,
+                source_checksum=payload_checksum(
+                    [plan_read.row_checksum, start.row_checksum, _stamp(row)]
+                ),
+            )
+        )
+    return tuple(openings)
+
+
+async def _approval_frames(
+    session: AsyncSession, task: Task, source: EvaluationCaseNativeSources
+) -> tuple[tuple[TaskAgentApprovalWorkflowInput, HistoricalHumanOpening], ...]:
+    inventory = source.approval_authorizations
+    if inventory is None:
+        return ()
+    if (inventory.task_id, inventory.native_source_checksum) != (
+        task.id,
+        approval_native_source_checksum(source),
+    ):
+        raise InvalidMutation("Approval inventory belongs to a different native Task")
+    parents = {
+        (child.workflow_id, child.run_id): (child.parent_workflow_id, child.parent_run_id)
+        for run in source.runs
+        if run.descendant_histories is not None
+        for child in run.descendant_histories.runs
+    }
+    frames = []
+    for row in inventory.rounds:
+        parent = parents.get((row.child_workflow_id, row.child_run_id))
+        if row.approval_type != "agent_plan" or parent is None:
+            continue
+        operation_id = uuid5(row.approval_id, f"round:{row.round}")
+        operation = await session.get(
+            ActivityOperation, (task.tenant_id, operation_id), populate_existing=True
+        )
+        if operation is None:
+            continue
+        try:
+            document, reference = await load_approval_document(session, task, operation_id)
+        except ResourceNotFound:
+            continue
+        frame = agent_approval_workflow_input(document, reference)
+        if (
+            (frame.tenant_id, frame.task_id, frame.approval_id, frame.round)
+            != (task.tenant_id, task.id, row.approval_id, row.round)
+            or (frame.child_workflow_id, frame.subject_digest)
+            != (row.child_workflow_id, row.subject_digest)
+            or (frame.parent.workflow_id, frame.parent.run_id) != parent
+        ):
+            raise InvalidMutation("Approval preparation differs from the original human round")
+        frames.append(
+            (
+                frame,
+                HistoricalHumanOpening(
+                    native_run_id=frame.parent.run_id,
+                    request=document.request,
+                    source_checksum=reference.document_checksum,
+                ),
+            )
+        )
+    return tuple(frames)
+
+
 class SqlEvaluationPreparationSources:
     def __init__(
         self,
@@ -153,6 +284,20 @@ class SqlEvaluationPreparationSources:
             raise AuthorizationDenied(
                 "Preparation sources require current execution read permission"
             )
+        approvals = source.approval_authorizations
+        if approvals is not None and approvals.rounds:
+            scope = ResourceScope(task.tenant_id, task.organization_id, task.workspace_id)
+            attrs = ResourceAttributes(
+                task.owner_principal_id, task.execution.state if task.execution else "pending"
+            )
+            await require_current_actions(
+                self._authorization,
+                subject,
+                tuple(
+                    (AuthorizationRequest("approval:read", "approval", approval_id, scope), attrs)
+                    for approval_id in sorted({r.approval_id for r in approvals.rounds})
+                ),
+            )
         return task
 
     async def read(
@@ -198,6 +343,10 @@ class SqlEvaluationPreparationSources:
             controls, control_stamps = await read_control_completions(session, task, source)
             plan_reads, plan_stamps = await read_plan_reads(session, task, source)
             cognitions, cognition_stamps = await read_cognitions(session, task, source)
+            approvals = await _approval_frames(session, task, source)
+            approval_frames = tuple(frame for frame, _ in approvals)
+            input_openings = await _input_openings(session, task, start, plan_reads)
+            withdrawals = await read_withdrawals(session, task, source)
             rows = await _operations(session, subject.tenant_id, source.task_id, ids)
             stamps = tuple(_stamp(row) for row in rows)
             for row in rows:
@@ -254,6 +403,10 @@ class SqlEvaluationPreparationSources:
                 or current_cognitions != cognitions
                 or task is None
                 or _stamp(task) != task_stamp
+                or await _approval_frames(session, task, source) != approvals
+                or await _input_openings(session, task, current_start, current_plan_reads)
+                != input_openings
+                or await read_withdrawals(session, task, source) != withdrawals
             ):
                 raise InvalidMutation("Preparation source inventory changed during reads")
         if await self._authorize(subject, source) != task_record:
@@ -274,6 +427,25 @@ class SqlEvaluationPreparationSources:
                     **({"controls": control_stamps} if control_stamps else {}),
                     **({"plan_reads": plan_stamps} if plan_stamps else {}),
                     **({"cognitions": cognition_stamps} if cognition_stamps else {}),
+                    **(
+                        {"input_openings": [o.source_checksum for o in input_openings]}
+                        if input_openings
+                        else {}
+                    ),
+                    **(
+                        {"withdrawals": [w.source_checksum for w in withdrawals]}
+                        if withdrawals
+                        else {}
+                    ),
+                    **(
+                        {
+                            "approval_receipts": [
+                                f.preparation.document_checksum for f in approval_frames
+                            ]
+                        }
+                        if approval_frames
+                        else {}
+                    ),
                 }
             ),
             preparations=tuple(prepared),
@@ -282,4 +454,10 @@ class SqlEvaluationPreparationSources:
             controls=controls,
             plan_reads=plan_reads,
             cognitions=cognitions,
+            approval_frames=approval_frames,
+            withdrawals=withdrawals,
+            human_openings=(
+                *input_openings,
+                *(o for frame, o in approvals if not frame.preparation.escalation_origin),
+            ),
         )

@@ -4,12 +4,14 @@ from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKeyConstraint,
     Integer,
     String,
     UniqueConstraint,
+    true,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -191,3 +193,4 @@ class EvaluationCaseTask(Base):
     case_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     task_id: Mapped[UUID] = mapped_column(nullable=False)
     input_digest: Mapped[str] = mapped_column(String(64), nullable=False)
+    start_required: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=true())

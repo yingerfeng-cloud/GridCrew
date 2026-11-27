@@ -38,6 +38,8 @@ class Settings(BaseSettings):
     env: Environment = Environment.DEVELOPMENT
     service_name: str = "gridcrew-api"
     runtime_profile: Literal["core", "m3"] = "core"
+    m3_first_business_approval: str | None = Field(default=None, repr=False, max_length=8192)
+    m3_formal_first_business_approval: str | None = Field(default=None, repr=False, max_length=8192)
     log_level: str = "INFO"
     database_url: SecretStr = Field(repr=False)
     temporal_address: str = "127.0.0.1:7233"

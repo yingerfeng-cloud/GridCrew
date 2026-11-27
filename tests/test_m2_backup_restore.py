@@ -7,8 +7,10 @@ from pathlib import Path
 from subprocess import CompletedProcess
 from unittest.mock import AsyncMock, Mock
 
+import boto3  # type: ignore[import-untyped]
 import pytest
 
+from scripts import m1_backup_restore as common
 from scripts import m2_backup_restore as recovery
 from scripts.m1_backup_restore import DEFAULT_POSTGRES_IMAGE
 
@@ -223,6 +225,59 @@ def test_m2_archive_corruption_fails_before_restore(tmp_path: Path) -> None:
     (tmp_path / "temporal.dump").write_bytes(b"corrupted")
     with pytest.raises(recovery.BackupError, match="checksum"):
         recovery.load_manifest(tmp_path)
+
+
+def test_retained_media_requires_the_pinned_manifest_bytes(tmp_path: Path) -> None:
+    value = manifest(tmp_path)
+    encoded = json.dumps(value).encode()
+    path = tmp_path / "manifest.json"
+    path.write_bytes(encoded)
+    pin = hashlib.sha256(encoded).hexdigest()
+    assert recovery.load_manifest(tmp_path, expected_sha256=pin) == value
+    path.write_bytes(encoded + b"\n")
+    with pytest.raises(recovery.BackupError, match="retained manifest checksum"):
+        recovery.load_manifest(tmp_path, expected_sha256=pin)
+
+
+@pytest.mark.parametrize("collision", ["project", "network", "namespace"])
+async def test_retained_import_refuses_target_collisions_before_writes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, collision: str
+) -> None:
+    source = environment()
+    target = source if collision == "project" else environment("gridcrew-m2-s6-dr-unit-restore")
+    services = containers()
+    manifest_data = {
+        "source_project": source.project,
+        "native": {"namespace": "different" if collision == "namespace" else source.namespace},
+        "service_images": services,
+    }
+    writer = Mock(side_effect=AssertionError("unexpected write"))
+    guard = Mock(return_value=services)
+    monkeypatch.setattr(recovery, "_postgres", writer)
+    with pytest.raises(recovery.BackupError):
+        await recovery.restore_isolated_target(
+            backup=tmp_path,
+            manifest=manifest_data,
+            target=target,
+            expected_snapshots={},
+            source_networks={"gridcrew-m2-s6-dr-unit-source-net"},
+            service_guard=guard,
+        )
+    writer.assert_not_called()
+    if collision != "network":
+        guard.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "endpoint,local", [("http://127.0.0.1:12345", True), ("https://example.org", False)]
+)
+def test_only_loopback_object_media_uses_a_direct_connection(
+    monkeypatch: pytest.MonkeyPatch, endpoint: str, local: bool
+) -> None:
+    factory = Mock()
+    monkeypatch.setattr(boto3, "client", factory)
+    common._s3_client(endpoint, "test", "test")
+    assert factory.call_args.kwargs["config"].proxies == ({} if local else None)
 
 
 def test_m2_refuses_enabled_schedule_manifest(tmp_path: Path) -> None:

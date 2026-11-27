@@ -313,7 +313,13 @@ def reconcile_captured_requests(
     )
     preparation_matches: dict[int, PreparationJournalEntryAttribution] = {}
     boundaries = {c.task_id: c for c in captured.native.cases}
-    if len(cases) != 180 or len({c.task_id for c in cases}) != 180:
+    all_ids = {a.task_id for a in captured.record.receipt.tasks}
+    if (
+        len(cases) != len(boundaries)
+        or {c.task_id for c in cases} != boundaries.keys()
+        or set(captured.native.unstarted_task_ids) != all_ids - boundaries.keys()
+        or not boundaries.keys() <= all_ids
+    ):
         raise InvalidMutation("Journal reconciliation requires every original case exactly once")
     environments = {
         ref: index
@@ -453,6 +459,7 @@ def reconcile_captured_requests(
         verifier_checksum=journal_reconciliation_checksum(),
         original_source_checksum=captured.checksum,
         cases=cases,
+        unstarted_task_ids=captured.native.unstarted_task_ids,
         entries=tuple(attributed),
         requests=tuple(requests),
         preparation=preparation,
@@ -516,6 +523,11 @@ class EvaluationJournalReconciliationService:
         ):
             raise AuthorizationDenied("Journal reconciliation requires the current actual reader")
         return snapshot
+
+    async def has_complete_window(
+        self, subject: AuthorizationSubject, run_id: UUID, collection_id: UUID
+    ) -> bool:
+        return await self._captured.has_complete_window(subject, run_id, collection_id)
 
     async def _cases(
         self, subject: AuthorizationSubject, captured: CapturedJournalSources

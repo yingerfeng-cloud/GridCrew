@@ -15,6 +15,7 @@ from gridcrew_application.capability_identity import (
 )
 from gridcrew_application.delivery_review import review_delivery
 from gridcrew_application.model_execution import NativeTaskAgentAttemptVerifier
+from gridcrew_contracts.assembly import FrozenContract
 from gridcrew_contracts.capability_results import CapabilityResultDocument
 from gridcrew_contracts.delivery_review import (
     DELIVERY_REVIEW_SKILL_BINDING,
@@ -155,31 +156,26 @@ class SqlDeliveryReviewSkillResults(SqlCapabilityResultPublication):
                 label="Delivery review Skill",
                 _source=source,
             )
-            current = (
-                await self._check(request)
-                if source is None
-                else await self._check(request, _source=source, _states=states)
-            )
-            if current != checked:
-                raise InvalidMutation("Review source or permissions changed before computation")
-            prior = (
-                await outputs.read(request)
-                if source is None
-                else (await outputs.checked_read(request, _source=source, _states=states)).values
-            )
+
+            async def read_inputs() -> dict[str, FrozenContract]:
+                if source is None or checks._outputs is not outputs:
+                    current = await self._check(request)
+                    values = await outputs.read(request)
+                else:
+                    graph = await outputs.checked_read(request, _source=source, _states=states)
+                    values = graph.values
+                    parameters = graph.source.decision.materialize(request.step.step_key, values)
+                    async with checks._sessions() as fresh:
+                        current = await checks._current(fresh, request, parameters)
+                    await self._check_enrollment(request, current)
+                if current != checked:
+                    raise InvalidMutation("Review source or permissions changed during computation")
+                return values
+
+            prior = await read_inputs()
             assert isinstance(checked.parameters, DeliveryReviewInput)
             output = await review_delivery(checked.parameters, prior)
-            final_prior = (
-                await outputs.read(request)
-                if source is None
-                else (await outputs.checked_read(request, _source=source, _states=states)).values
-            )
-            current = (
-                await self._check(request)
-                if source is None
-                else await self._check(request, _source=source, _states=states)
-            )
-            if final_prior != prior or current != checked:
+            if await read_inputs() != prior:
                 raise InvalidMutation("Review dependencies changed while computing its result")
             if (
                 await verify_skill_current(

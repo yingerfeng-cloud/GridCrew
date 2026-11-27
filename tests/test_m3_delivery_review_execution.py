@@ -3,6 +3,7 @@
 import hashlib
 import json
 from dataclasses import replace
+from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
@@ -48,13 +49,38 @@ async def test_real_read_results_are_reconciled_persisted_and_reused_without_ano
     assert len(service.journal) == 2
     result = await executor.execute(request)
     assert result.tool_operations == 0
+    verify_document = AsyncMock(wraps=f.outputs._document_transport)
+    monkeypatch.setattr(f.outputs, "_document_transport", verify_document)
+    verify_environment = AsyncMock(wraps=f.outputs._document_environment)
+    monkeypatch.setattr(f.outputs, "_document_environment", verify_environment)
     output = await f.outputs.read_result(request, result)
     assert isinstance(output, DeliveryReviewOutput) and output.consistent
+    assert sorted(call.args[2].id for call in verify_document.await_args_list) == sorted(
+        receipt.execution_id for receipt in request.dependencies
+    )
+    dispatches = [call.args[2] for call in verify_environment.await_args_list]
+    assert len(dispatches) == 3  # Each source before its read and their shared binding after both.
+    assert dispatches[0].operation_id != dispatches[1].operation_id
+    assert dispatches[0].environment == dispatches[1].environment == dispatches[2].environment
     rows = f.f.f.rows
     assert len(rows[ToolCallResult]) == 2 and len(rows[SkillRunResult]) == 1
     assert rows[SkillRunResult][0].body["child_result_ids"] == []
     assert await executor.execute(request) == result
     assert len(service.journal) == 2 and len(rows[SkillRunResult]) == 1
+
+
+async def test_review_result_rejects_substituted_dependency_receipt(
+    monkeypatch: pytest.MonkeyPatch, service: Service
+) -> None:
+    f, request, executor = await review_fixture(monkeypatch, service)
+    result = await executor.execute(request)
+    first, second = request.dependencies
+    substituted = first.model_copy(update={"evidence_checksum": second.evidence_checksum})
+    wrong = request.model_copy(update={"dependencies": (substituted, second)})
+    f.f.f.request = wrong
+    with pytest.raises(InvalidMutation, match="registered receipts"):
+        await f.outputs.read_result(wrong, result)
+    assert len(service.journal) == 2
 
 
 @pytest.mark.parametrize(

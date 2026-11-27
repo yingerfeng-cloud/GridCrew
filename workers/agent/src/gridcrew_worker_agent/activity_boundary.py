@@ -1,7 +1,7 @@
 """Explicit Agent Activity boundaries, not a global SDK failure converter."""
 
 import asyncio
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from typing import Literal
 
@@ -46,12 +46,16 @@ def unconfirmed_activity_failure(error: Exception, component: Component) -> Appl
 
 
 @asynccontextmanager
-async def activity_heartbeats(component: Component) -> AsyncIterator[None]:
+async def activity_heartbeats(
+    component: Component, details: Callable[[], tuple[object, ...]] | None = None
+) -> AsyncIterator[None]:
     """Keep each host's bounded pulse and preserve its primary rejection/cancel."""
 
     def once() -> None:
         try:
-            if component == "cognition":
+            if details is not None:
+                activity.heartbeat(*details())
+            elif component == "cognition":
                 activity.heartbeat(
                     {"phase": "bounded_cognition", "attempt": activity.info().attempt}
                 )

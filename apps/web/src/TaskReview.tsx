@@ -14,12 +14,12 @@ import {
 } from "antd";
 import { useCallback, useState } from "react";
 import { AgentApprovalSubject, approvalReviewKey } from "./AgentApprovalSubject";
+import { VisibleTaskSelect } from "./VisibleTaskSelect";
 
 import {
   getCommandReceipt,
   listApprovals,
   listInputRequests,
-  listTasks,
   submitApprovalDecision,
   submitInputRevision,
 } from "./api";
@@ -59,11 +59,6 @@ export function TaskReview({ principal }: { principal: CurrentPrincipal }) {
   }, []);
   const [receiptTarget, setReceiptTarget] = useState<{ taskId: string; commandId: string }>();
 
-  const tasks = useQuery({
-    queryKey: ["tasks", tenantId],
-    queryFn: listTasks,
-    enabled: !!tenantId,
-  });
   const approvals = useQuery({
     queryKey: ["approvals", tenantId],
     queryFn: listApprovals,
@@ -188,17 +183,12 @@ export function TaskReview({ principal }: { principal: CurrentPrincipal }) {
         </Button>
       </div>
       <div className="object-grid">
-        <Card title="补充任务输入" loading={tasks.isLoading || inputs.isLoading}>
-          {tasks.isError ? <Alert type="error" title={tasks.error.message} /> : null}
+        <Card title="补充任务输入" loading={inputs.isLoading}>
           <Space orientation="vertical" className="form-stack">
-            <Select
-              aria-label="选择任务"
+            <VisibleTaskSelect
+              principal={principal}
+              label="选择任务"
               value={taskId}
-              placeholder="选择可见任务"
-              options={(tasks.data?.items ?? []).map((task) => ({
-                value: task.id,
-                label: `${task.business_key} · ${task.goal}`,
-              }))}
               onChange={setTaskId}
             />
             {inputs.isError ? <Alert type="error" title={inputs.error.message} /> : null}

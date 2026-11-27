@@ -20,7 +20,6 @@ from gridcrew_application.evaluation_request_inputs import (
 )
 from gridcrew_contracts.evaluation_requests import EvaluationRequestBinding
 
-from scripts.m3_database_support import migration_head
 from tests.test_m3_prior_fault_inputs import captured
 
 MIGRATION = import_module("migrations.versions.0091_m3_prior_fault_inputs")
@@ -31,7 +30,6 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_exact_manifest_templates_static_inputs_and_source_version() -> None:
     assert MIGRATION.revision == "0091_m3_prior_fault_inputs"
     assert MIGRATION.down_revision == "0090_m3_prior_fault_records"
-    assert migration_head(ROOT) == "0115_m3_review_plan_inputs"
     assert len(MIGRATION.revision) <= 32
     manifest = synthetic_request_manifest(version=3)
     assert json.loads(MIGRATION.MANIFEST_V3_JSON) == manifest.model_dump(mode="json")

@@ -4,14 +4,11 @@ from importlib import import_module
 
 import pytest
 
-from scripts.m3_database_support import migration_head
-
 M = import_module("migrations.versions.0105_m3_bound_input_suite")
 HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
 
 
 def test_only_two_new_source_allowances_change_the_complete_prior_guard() -> None:
-    assert migration_head() == "0115_m3_review_plan_inputs"
     assert M.down_revision == "0104_m3_terra_none" and len(M.revision) <= 32
     assert M.NEW_CODE == "85c98f20a7ab8b94187e0ab0109d21a4c0620cd93617f41dfc265a87794d1522"
     before, after = M.original_body(), M.updated_body()

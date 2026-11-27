@@ -15,6 +15,7 @@ from uuid import UUID, uuid4
 
 from gridcrew_application import AuthorizationSubject, task_workflow_id
 from gridcrew_application.evaluation_journal_closings import EvaluationJournalClosingService
+from gridcrew_application.evaluation_observers import pinned_evaluation_rules
 from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_workflow import (
     EvaluationWorkflowAuthority,
@@ -106,13 +107,14 @@ class LegacyClosingPort:
         self.f, self.calls = f, 0
 
     async def collect_quiescent(
-        self, subject: AuthorizationSubject, run_id: UUID, key: str
+        self, subject: AuthorizationSubject, run_id: UUID, key: str, *, interrupted: bool = False
     ) -> EvaluationJournalClosingReceipt:
         import hashlib
 
         self.calls += 1
+        prefix = "interrupted-source-" if interrupted else "exclusive-source-"
         receipt = await self.f.x.f.closing.collect(
-            subject, run_id, "exclusive-source-" + hashlib.sha256(key.encode()).hexdigest()
+            subject, run_id, prefix + hashlib.sha256(key.encode()).hexdigest()
         )
         self.f.x.journal = self.f.x.journal.model_copy(update={"closing": receipt})
         return receipt
@@ -128,11 +130,10 @@ class WorkflowFixture:
     closing_port: LegacyClosingPort
 
     @classmethod
-    async def create(cls, root: Path) -> "WorkflowFixture":
-        # This fixture deliberately archives a legacy nonexclusive journal and
-        # retains unknown, without a new-profile pre-dispatch source opening.
-        rules = evaluation_rules()
-        f = await ResultFixture.create(root, rules=rules)
+    async def create(cls, root: Path, *, segmented: bool = False) -> "WorkflowFixture":
+        # Both profiles use the explicit journal port and retain unknown.
+        rules = pinned_evaluation_rules(usage_based=True) if segmented else evaluation_rules()
+        f = await ResultFixture.create(root, rules=rules, usage_based_enabled=segmented)
         port = IntentSqlPort(f)
         intents = SqlEvaluationWorkflowIntents(cast(async_sessionmaker[AsyncSession], port))
         row = next(r for r in f.x.f.rows[TemporalDispatchRecord] if r.kind == "evaluation")

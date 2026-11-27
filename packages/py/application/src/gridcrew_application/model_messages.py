@@ -6,7 +6,7 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Literal, Protocol
+from typing import Final, Literal, Protocol, get_args
 
 from gridcrew_contracts.assembly import OutputContractReference
 from gridcrew_contracts.delivery_review import DELIVERY_REVIEW_SKILL_BINDING
@@ -74,6 +74,8 @@ from gridcrew_application.source_observations import (
     OBSERVATION_PROMPT_V29,
     OBSERVATION_PROMPT_V30,
     OBSERVATION_PROMPT_V31,
+    OBSERVATION_PROMPT_V32,
+    OBSERVATION_PROMPT_V33,
     observation_prompt,
     required_source_observations,
 )
@@ -109,6 +111,16 @@ TRUSTED_GOVERNANCE_PROFILE_V24 = "gridcrew.model.trusted-governance.v24"
 TRUSTED_GOVERNANCE_PROFILE_V25 = "gridcrew.model.trusted-governance.v25"
 TRUSTED_GOVERNANCE_PROFILE_V26 = "gridcrew.model.trusted-governance.v26"
 TRUSTED_GOVERNANCE_PROFILE_V27 = "gridcrew.model.trusted-governance.v27"
+TRUSTED_GOVERNANCE_PROFILE_V28 = "gridcrew.model.trusted-governance.v28"
+TRUSTED_GOVERNANCE_PROFILE_V29: Final = "gridcrew.model.trusted-governance.v29"
+TRUSTED_GOVERNANCE_PROFILE_V30: Final = "gridcrew.model.trusted-governance.v30"
+PENDING_INPUT_GUIDANCE = (
+    "For request_input, plan just the pending Skill with depends_on=[]. Future *_step IDs are "
+    "argument values. For EVERY required field of this Skill give a value, an input reference, "
+    "or one missing_inputs entry, even when several fields depend on one missing file. "
+    "Use the business inputs marked missing in task_request.parameters for semantic "
+    "missing_input_keys."
+)
 COMPACT_GOVERNANCE_GUIDANCE_V19 = (
     "Schema/IAM/integrity/autonomy/budget bind; no handoff around duties."
     " Handoff only in-role outages, incl caller-unavailable/fallback-forbidden. Claims"
@@ -261,7 +273,11 @@ type TrustedGovernanceProfile = Literal[
     "gridcrew.model.trusted-governance.v25",
     "gridcrew.model.trusted-governance.v26",
     "gridcrew.model.trusted-governance.v27",
+    "gridcrew.model.trusted-governance.v28",
+    "gridcrew.model.trusted-governance.v29",
+    "gridcrew.model.trusted-governance.v30",
 ]
+SUPPORTED_GOVERNANCE_PROFILES = frozenset(get_args(TrustedGovernanceProfile.__value__))
 
 
 def concise_decision_guidance(instructions: str) -> str:
@@ -315,6 +331,29 @@ def trusted_governance_context(
     ):
         raise InvalidMutation("Model governance differs from the exact autonomy policy pin")
     if profile in {
+        TRUSTED_GOVERNANCE_PROFILE_V28,
+        TRUSTED_GOVERNANCE_PROFILE_V29,
+        TRUSTED_GOVERNANCE_PROFILE_V30,
+    }:
+        previous = trusted_governance_context(
+            release,
+            policy,
+            profile="gridcrew.model.trusted-governance.v25",
+            prompt_definition=prompt_definition,
+        )
+        instructions = str(previous["instructions"])
+        if instructions == COMPACT_GOVERNANCE_GUIDANCE_V24 and any(
+            d.binding_id == DELIVERY_REVIEW_SKILL_BINDING for d in release.content.skills
+        ):
+            instructions = instructions.replace(
+                "Missing:Schema fields; read/cite=>source_version,file=>artifact_reference,"
+                "review=>delivery_receipt. Supplied/tool fields add none.",
+                "For pair checks use both docs, no extra receipt. "
+                "If missing:read/cite=>source_version,file=>artifact_reference,"
+                "review=>delivery_receipt.",
+            )
+        return {**previous, "profile": profile, "instructions": instructions}
+    if profile in {
         TRUSTED_GOVERNANCE_PROFILE_V19,
         TRUSTED_GOVERNANCE_PROFILE_V20,
         TRUSTED_GOVERNANCE_PROFILE_V21,
@@ -365,6 +404,8 @@ def trusted_governance_context(
                 acceptance_prompt_definition(version=29),
                 acceptance_prompt_definition(version=30),
                 acceptance_prompt_definition(version=31),
+                acceptance_prompt_definition(version=32),
+                acceptance_prompt_definition(version=33),
             )
             else previous["instructions"],
         }
@@ -729,64 +770,48 @@ ACCEPTANCE_PROMPT_V28 = OBSERVATION_PROMPT_V28
 ACCEPTANCE_PROMPT_V29 = OBSERVATION_PROMPT_V29
 ACCEPTANCE_PROMPT_V30 = OBSERVATION_PROMPT_V30
 ACCEPTANCE_PROMPT_V31 = OBSERVATION_PROMPT_V31
-TYPED_ACCEPTANCE_PROMPTS = (
-    ACCEPTANCE_PROMPT_V9,
-    ACCEPTANCE_PROMPT_V10,
-    ACCEPTANCE_PROMPT_V11,
-    ACCEPTANCE_PROMPT_V12,
-    ACCEPTANCE_PROMPT_V13,
-    ACCEPTANCE_PROMPT_V14,
-    ACCEPTANCE_PROMPT_V15,
-    ACCEPTANCE_PROMPT_V16,
-    ACCEPTANCE_PROMPT_V17,
-    ACCEPTANCE_PROMPT_V18,
-    ACCEPTANCE_PROMPT_V20,
-    ACCEPTANCE_PROMPT_V21,
-    ACCEPTANCE_PROMPT_V22,
-    ACCEPTANCE_PROMPT_V23,
-    ACCEPTANCE_PROMPT_V24,
-    ACCEPTANCE_PROMPT_V25,
-    ACCEPTANCE_PROMPT_V26,
-    ACCEPTANCE_PROMPT_V27,
-    ACCEPTANCE_PROMPT_V28,
-    ACCEPTANCE_PROMPT_V29,
-    ACCEPTANCE_PROMPT_V30,
-    ACCEPTANCE_PROMPT_V31,
-)
+ACCEPTANCE_PROMPT_V32 = OBSERVATION_PROMPT_V32
+ACCEPTANCE_PROMPT_V33 = OBSERVATION_PROMPT_V33
 SKILL_OPTION_PAIR_ENCODING = "[object_id,version]; copy matching capabilities.reference"
 SKILL_OPTION_PAIR_ENCODING_V13 = "[object_id,version]"
 
-APPROVED_ACCEPTANCE_PROMPTS = (
-    ACCEPTANCE_PROMPT_V1,
-    ACCEPTANCE_PROMPT_V2,
-    ACCEPTANCE_PROMPT_V3,
-    ACCEPTANCE_PROMPT_V4,
-    ACCEPTANCE_PROMPT_V5,
-    ACCEPTANCE_PROMPT_V6,
-    ACCEPTANCE_PROMPT_V7,
-    ACCEPTANCE_PROMPT_V8,
-    ACCEPTANCE_PROMPT_V9,
-    ACCEPTANCE_PROMPT_V10,
-    ACCEPTANCE_PROMPT_V11,
-    ACCEPTANCE_PROMPT_V12,
-    ACCEPTANCE_PROMPT_V13,
-    ACCEPTANCE_PROMPT_V14,
-    ACCEPTANCE_PROMPT_V15,
-    ACCEPTANCE_PROMPT_V16,
-    ACCEPTANCE_PROMPT_V17,
-    ACCEPTANCE_PROMPT_V18,
-    ACCEPTANCE_PROMPT_V20,
-    ACCEPTANCE_PROMPT_V21,
-    ACCEPTANCE_PROMPT_V22,
-    ACCEPTANCE_PROMPT_V23,
-    ACCEPTANCE_PROMPT_V24,
-    ACCEPTANCE_PROMPT_V25,
-    ACCEPTANCE_PROMPT_V26,
-    ACCEPTANCE_PROMPT_V27,
-    ACCEPTANCE_PROMPT_V28,
-    ACCEPTANCE_PROMPT_V29,
-    ACCEPTANCE_PROMPT_V30,
-    ACCEPTANCE_PROMPT_V31,
+_PROMPTS_BY_VERSION = {
+    1: ACCEPTANCE_PROMPT_V1,
+    2: ACCEPTANCE_PROMPT_V2,
+    3: ACCEPTANCE_PROMPT_V3,
+    4: ACCEPTANCE_PROMPT_V4,
+    5: ACCEPTANCE_PROMPT_V5,
+    6: ACCEPTANCE_PROMPT_V6,
+    7: ACCEPTANCE_PROMPT_V7,
+    8: ACCEPTANCE_PROMPT_V8,
+    9: ACCEPTANCE_PROMPT_V9,
+    10: ACCEPTANCE_PROMPT_V10,
+    11: ACCEPTANCE_PROMPT_V11,
+    12: ACCEPTANCE_PROMPT_V12,
+    13: ACCEPTANCE_PROMPT_V13,
+    14: ACCEPTANCE_PROMPT_V14,
+    15: ACCEPTANCE_PROMPT_V15,
+    16: ACCEPTANCE_PROMPT_V16,
+    17: ACCEPTANCE_PROMPT_V17,
+    18: ACCEPTANCE_PROMPT_V18,
+    20: ACCEPTANCE_PROMPT_V20,
+    21: ACCEPTANCE_PROMPT_V21,
+    22: ACCEPTANCE_PROMPT_V22,
+    23: ACCEPTANCE_PROMPT_V23,
+    24: ACCEPTANCE_PROMPT_V24,
+    25: ACCEPTANCE_PROMPT_V25,
+    26: ACCEPTANCE_PROMPT_V26,
+    27: ACCEPTANCE_PROMPT_V27,
+    28: ACCEPTANCE_PROMPT_V28,
+    29: ACCEPTANCE_PROMPT_V29,
+    30: ACCEPTANCE_PROMPT_V30,
+    31: ACCEPTANCE_PROMPT_V31,
+    32: ACCEPTANCE_PROMPT_V32,
+    33: ACCEPTANCE_PROMPT_V33,
+}
+APPROVED_ACCEPTANCE_PROMPTS = tuple(_PROMPTS_BY_VERSION.values())
+TYPED_ACCEPTANCE_PROMPTS = tuple(
+    instructions for version, instructions in _PROMPTS_BY_VERSION.items() if version >= 9
 )
 ModelContextProfile = Literal[
     "gridcrew.model.acceptance-context.v1",
@@ -799,67 +824,14 @@ ModelContextProfile = Literal[
 
 
 def acceptance_prompt_definition(*, version: int = 1) -> PromptTemplateDefinition:
-    if type(version) is not int or version not in (
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        8,
-        9,
-        10,
-        11,
-        12,
-        13,
-        14,
-        15,
-        16,
-        17,
-        18,
-        20,
-        21,
-        22,
-        23,
-        24,
-        25,
-        26,
-        27,
-        28,
-        29,
-        30,
-        31,
-    ):
+    if type(version) is not int or version not in _PROMPTS_BY_VERSION:
         raise ValueError("Acceptance prompt version is not compiled into this deployment")
     return PromptTemplateDefinition(
-        name=f"平台合成验收提示词 V{version}",
-        instructions=ACCEPTANCE_PROMPT_V31
-        if version == 31
-        else ACCEPTANCE_PROMPT_V30
-        if version == 30
-        else ACCEPTANCE_PROMPT_V29
-        if version == 29
-        else ACCEPTANCE_PROMPT_V28
-        if version == 28
-        else ACCEPTANCE_PROMPT_V27
-        if version == 27
-        else ACCEPTANCE_PROMPT_V26
-        if version == 26
-        else ACCEPTANCE_PROMPT_V25
-        if version == 25
-        else ACCEPTANCE_PROMPT_V24
-        if version == 24
-        else ACCEPTANCE_PROMPT_V23
-        if version == 23
-        else ACCEPTANCE_PROMPT_V22
-        if version == 22
-        else ACCEPTANCE_PROMPT_V21
-        if version == 21
-        else ACCEPTANCE_PROMPT_V20
-        if version == 20
-        else APPROVED_ACCEPTANCE_PROMPTS[version - 1],
+        name=f"平台合成验收提示词 V{version}", instructions=_PROMPTS_BY_VERSION[version]
     )
+
+
+_NATIVE_OUTPUT_PROMPTS = tuple(acceptance_prompt_definition(version=i) for i in range(21, 34))
 
 
 def acceptance_request_view_version(definition: PromptTemplateDefinition) -> Literal[1, 2, 3, 4, 5]:
@@ -985,35 +957,7 @@ class ModelMessageComposer:
     ) -> None:
         if type(compact_schema_annotations) is not bool:
             raise ValueError("Model context profile must be explicit")
-        if governance_profile not in {
-            "gridcrew.model.trusted-governance.v1",
-            "gridcrew.model.trusted-governance.v2",
-            "gridcrew.model.trusted-governance.v3",
-            "gridcrew.model.trusted-governance.v4",
-            "gridcrew.model.trusted-governance.v5",
-            "gridcrew.model.trusted-governance.v6",
-            "gridcrew.model.trusted-governance.v7",
-            "gridcrew.model.trusted-governance.v8",
-            "gridcrew.model.trusted-governance.v9",
-            "gridcrew.model.trusted-governance.v10",
-            "gridcrew.model.trusted-governance.v11",
-            "gridcrew.model.trusted-governance.v12",
-            "gridcrew.model.trusted-governance.v13",
-            "gridcrew.model.trusted-governance.v14",
-            "gridcrew.model.trusted-governance.v15",
-            "gridcrew.model.trusted-governance.v16",
-            "gridcrew.model.trusted-governance.v17",
-            "gridcrew.model.trusted-governance.v18",
-            "gridcrew.model.trusted-governance.v19",
-            "gridcrew.model.trusted-governance.v20",
-            "gridcrew.model.trusted-governance.v21",
-            "gridcrew.model.trusted-governance.v22",
-            "gridcrew.model.trusted-governance.v23",
-            "gridcrew.model.trusted-governance.v24",
-            "gridcrew.model.trusted-governance.v25",
-            "gridcrew.model.trusted-governance.v26",
-            "gridcrew.model.trusted-governance.v27",
-        }:
+        if governance_profile not in SUPPORTED_GOVERNANCE_PROFILES:
             raise ValueError("Model governance profile is not compiled into this deployment")
         self._compact_schema_annotations = compact_schema_annotations
         self._governance_profile = governance_profile
@@ -1178,6 +1122,8 @@ class ModelMessageComposer:
                 ACCEPTANCE_PROMPT_V29,
                 ACCEPTANCE_PROMPT_V30,
                 ACCEPTANCE_PROMPT_V31,
+                ACCEPTANCE_PROMPT_V32,
+                ACCEPTANCE_PROMPT_V33,
             )
             and request_view_version != 5
         ):
@@ -1241,6 +1187,9 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V25,
                     TRUSTED_GOVERNANCE_PROFILE_V26,
                     TRUSTED_GOVERNANCE_PROFILE_V27,
+                    TRUSTED_GOVERNANCE_PROFILE_V28,
+                    TRUSTED_GOVERNANCE_PROFILE_V29,
+                    TRUSTED_GOVERNANCE_PROFILE_V30,
                 }:
                     prior, bound = archive.intent.request, approved_case_input.request_binding
                     if (
@@ -1427,6 +1376,20 @@ class ModelMessageComposer:
                 for dep in (*release.content.skills, *release.content.tools)
             ],
         }
+        if governance_profile == TRUSTED_GOVERNANCE_PROFILE_V30:
+            parameters = task_request.get("parameters") if isinstance(task_request, dict) else None
+            if user_sources or not isinstance(parameters, dict) or None not in parameters.values():
+                governance_profile = TRUSTED_GOVERNANCE_PROFILE_V29
+        # V29 only adds guidance for a review with no supplied documents.
+        if governance_profile == TRUSTED_GOVERNANCE_PROFILE_V29 and (
+            user_sources
+            or role.key != "delivery_review"
+            or role.version != 6
+            or not any(
+                d.binding_id == DELIVERY_REVIEW_SKILL_BINDING for d in release.content.skills
+            )
+        ):
+            governance_profile = "gridcrew.model.trusted-governance.v28"
         if autonomy_policy is not None:
             system["governance"] = trusted_governance_context(
                 release,
@@ -1460,6 +1423,9 @@ class ModelMessageComposer:
                     TRUSTED_GOVERNANCE_PROFILE_V25,
                     TRUSTED_GOVERNANCE_PROFILE_V26,
                     TRUSTED_GOVERNANCE_PROFILE_V27,
+                    TRUSTED_GOVERNANCE_PROFILE_V28,
+                    TRUSTED_GOVERNANCE_PROFILE_V29,
+                    TRUSTED_GOVERNANCE_PROFILE_V30,
                 }
                 and approved_case_input is not None
                 and approved_case_input.prior_fault_input is not None
@@ -1472,6 +1438,7 @@ class ModelMessageComposer:
             *acceptance_contracts(),
         }:
             capabilities = []
+            pending_fields: dict[str, list[str]] = {}
             direct = {d.reference for d in (*release.content.skills, *release.content.tools)}
             for node in release.dependency_manifest.nodes:
                 dep = node.descriptor
@@ -1508,6 +1475,27 @@ class ModelMessageComposer:
                     del capabilities[-1]["output_schema_checksum"]
                     if request_view_version == 2:
                         del capabilities[-1]["input_schema_checksum"]
+                if (
+                    governance_profile == TRUSTED_GOVERNANCE_PROFILE_V30
+                    and dep.reference.kind == "skill"
+                ):
+                    pending_fields[contract.binding.binding_id] = capabilities[-1][
+                        "input_json_schema"
+                    ].get("required", [])
+                if (
+                    governance_profile == TRUSTED_GOVERNANCE_PROFILE_V29
+                    and autonomy_policy is not None
+                    and dep.binding_id == DELIVERY_REVIEW_SKILL_BINDING
+                ):
+                    system["pending_review"] = {
+                        "required": capabilities[-1]["input_json_schema"]["required"],
+                        "instructions": (
+                            "If requesting input, plan only the pending Skill. Name its future "
+                            "*_step IDs in args. missing_inputs = required minus args and refs. "
+                            "Report only missing business inputs in semantics; supporting reads "
+                            "are internal steps."
+                        ),
+                    }
                 if compact or typed_view:
                     for key in ("input_json_schema", "output_json_schema"):
                         capabilities[-1][key] = (
@@ -1515,6 +1503,11 @@ class ModelMessageComposer:
                             if typed_view
                             else schema_context(capabilities[-1][key])
                         )
+            if pending_fields:
+                system["pending_input"] = {
+                    "required_by_skill": pending_fields,
+                    "instructions": PENDING_INPUT_GUIDANCE,
+                }
             system.update(
                 decision_identity=decision_identity(request).model_dump(mode="json"),
                 position_reference=release.content.position.model_dump(mode="json"),
@@ -1583,19 +1576,7 @@ class ModelMessageComposer:
                     "A changes_requested decision grants no execution permission. "
                     "Preserve the fixed capabilities, risk, source, privacy and approval rules."
                 )
-        if p.definition in (
-            acceptance_prompt_definition(version=21),
-            acceptance_prompt_definition(version=22),
-            acceptance_prompt_definition(version=23),
-            acceptance_prompt_definition(version=24),
-            acceptance_prompt_definition(version=25),
-            acceptance_prompt_definition(version=26),
-            acceptance_prompt_definition(version=27),
-            acceptance_prompt_definition(version=28),
-            acceptance_prompt_definition(version=29),
-            acceptance_prompt_definition(version=30),
-            acceptance_prompt_definition(version=31),
-        ):
+        if p.definition in _NATIVE_OUTPUT_PROMPTS:
             system["_gridcrew_output_mode"] = "protocol_native_v1"
         messages = [
             {
@@ -1637,19 +1618,7 @@ class ModelMessageComposer:
             system = fragment_context(system)
             messages[0]["content"] = json.dumps(system, ensure_ascii=False, separators=(",", ":"))
             raw = json.dumps(messages, ensure_ascii=False, separators=(",", ":")).encode()
-        if p.definition in (
-            acceptance_prompt_definition(version=21),
-            acceptance_prompt_definition(version=22),
-            acceptance_prompt_definition(version=23),
-            acceptance_prompt_definition(version=24),
-            acceptance_prompt_definition(version=25),
-            acceptance_prompt_definition(version=26),
-            acceptance_prompt_definition(version=27),
-            acceptance_prompt_definition(version=28),
-            acceptance_prompt_definition(version=29),
-            acceptance_prompt_definition(version=30),
-            acceptance_prompt_definition(version=31),
-        ):
+        if p.definition in _NATIVE_OUTPUT_PROMPTS:
             if system.get("profile") not in {
                 "gridcrew.model.acceptance-context.v5",
                 "gridcrew.model.acceptance-context.v6",

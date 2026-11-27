@@ -2,7 +2,8 @@
 
 from datetime import timedelta
 from decimal import Decimal
-from typing import Any
+from typing import Any, cast
+from uuid import uuid4
 
 import pytest
 from gridcrew_application import (
@@ -34,6 +35,34 @@ from gridcrew_persistence.models import AuditEvent, OutboxEvent, Task, TemporalD
 from pydantic import ValidationError
 
 from tests.fixtures.m3_evaluation_run_store import EvaluationRunSqlFixture
+
+
+async def test_registered_dataset_is_bound_to_each_actual_request_after_service_startup() -> None:
+    from types import SimpleNamespace
+
+    from gridcrew_application.evaluation_privacy_operations import (
+        OwnedM1OperationCapture,
+        install_m1_capture,
+    )
+
+    seen: list[tuple[str, Any, bytes]] = []
+    exchange = str(uuid4())
+    capture = OwnedM1OperationCapture(
+        SimpleNamespace(emit=lambda k, p, raw: seen.append((k, p, raw))),
+        cast(Any, SimpleNamespace(current=lambda: None)),
+        http_exchange=lambda: exchange,
+    )
+    with install_m1_capture(capture):
+        f = EvaluationRunSqlFixture()
+    first = await f.writer.create(f.subject, f.request_run, "source-test")
+    exchange = str(uuid4())
+    replayed = await f.writer.create(f.subject, f.request_run, "source-test")
+    assert first == replayed
+    assert len(seen) == 2 and seen[0][1]["http_exchange_id"] != seen[1][1]["http_exchange_id"]
+    for kind, meta, raw in seen:
+        assert kind == "evaluation_registration_dataset"
+        assert meta["evaluation_run_id"] == str(first.run_id) and meta["task_id"] is None
+        assert raw == f.dataset.snapshot.model_dump_json().encode()
 
 
 async def test_selected_profile_freezes_180_task_manifests_and_replays_exact_request() -> None:

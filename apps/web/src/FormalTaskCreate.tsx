@@ -4,8 +4,8 @@ import { Alert, Button, Card, Checkbox, Form, Input, Select, Space, Typography }
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getCurrentAuthorizationScope, getTask, GridCrewApiError, listUsers } from "./api";
 import { InputVersion } from "./FormalInputVersion";
+import { useFormalResources } from "./useFormalResources";
 import {
-  loadFormalResources,
   loadFormalTargets,
   submitFormalTask,
   targetKey,
@@ -81,19 +81,14 @@ function FormBody({
       "artifact:download",
     ].every((a) => authority.data.action_candidates.includes(a));
   const policy = authority.data?.policy_versions.join(":") ?? "";
-  const resources = useQuery({
-    queryKey: ["formal-resources", identity, policy],
-    queryFn: ({ signal }) => loadFormalResources(principal, signal),
-    enabled: allowed,
-    refetchOnWindowFocus: "always",
-  });
-  const workspace = resources.data?.workspaces.find((w) => w.id === workspaceId);
+  const resources = useFormalResources(principal, policy, workspaceId, allowed);
+  const { workspace, artifacts } = resources;
   const targets = useInfiniteQuery({
     queryKey: ["formal-targets", identity, policy, workspaceId],
     queryFn: ({ pageParam, signal }) => loadFormalTargets(principal, workspace!, pageParam, signal),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (p) => p.next_cursor ?? undefined,
-    enabled: allowed && !!workspace && !resources.isFetching && !resources.isError,
+    enabled: !!workspace,
     refetchOnWindowFocus: "always",
   });
   const choices =
@@ -101,15 +96,6 @@ function FormBody({
       ? (targets.data?.pages.flatMap((p) => p.items) ?? [])
       : [];
   const selected = choices.find((t) => targetKey(t) === selectedKey);
-  const artifacts =
-    !resources.isError && !resources.isFetching
-      ? (resources.data?.artifacts.filter(
-          (a) =>
-            a.workspace_id === workspaceId &&
-            a.organization_id === workspace?.organization_id &&
-            a.status === "active",
-        ) ?? [])
-      : [];
   const users = useQuery({
     queryKey: ["formal-task-humans", identity, policy],
     queryFn: listUsers,
@@ -127,9 +113,7 @@ function FormBody({
     new Set(refs.map((r) => `${r.artifact_id}:${r.artifact_version}`)).size !== refs.length;
   const complete =
     allowed &&
-    !resources.isFetching &&
-    !resources.isError &&
-    !!workspace &&
+    resources.inputsReady &&
     !!selected &&
     /^[a-z0-9][a-z0-9-]{0,127}$/.test(businessKey) &&
     /^[a-z][a-z0-9_.-]{0,63}$/.test(round) &&
@@ -138,6 +122,7 @@ function FormBody({
     !!primary &&
     inputReads === 0 &&
     sources.every((s) => s.value) &&
+    refs.every((ref) => artifacts.some((a) => a.id === ref.artifact_id)) &&
     !duplicateInputs &&
     (!approval ||
       (!!approver &&
@@ -212,7 +197,7 @@ function FormBody({
       <Typography.Text type="secondary">
         选择业务空间中的数字员工与固定输入版本。当前阶段使用合成非敏感验收资料，提交后进入原任务执行流程。
       </Typography.Text>
-      {resources.isError ? <Alert type="error" title={resources.error.message} /> : null}
+      {resources.error ? <Alert type="error" title={resources.error.message} /> : null}
       {targets.isError ? <Alert type="error" title={targets.error.message} /> : null}
       <Button disabled={pending} onClick={refresh}>
         刷新当前建单资料
@@ -230,11 +215,7 @@ function FormBody({
           <Select
             aria-label="员工任务业务空间"
             value={workspaceId}
-            options={
-              resources.isError || resources.isFetching
-                ? []
-                : resources.data?.workspaces.map((w) => ({ value: w.id, label: w.name }))
-            }
+            options={resources.workspaces.map((w) => ({ value: w.id, label: w.name }))}
             onChange={(id) => {
               setWorkspaceId(id);
               setSelectedKey(undefined);

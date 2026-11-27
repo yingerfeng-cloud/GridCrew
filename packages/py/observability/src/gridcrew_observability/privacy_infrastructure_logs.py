@@ -20,6 +20,7 @@ from gridcrew_observability.privacy_infrastructure_text import (
     PUBLIC_SOURCES as TEXT_METADATA_SOURCES,
 )
 from gridcrew_observability.privacy_infrastructure_text import inspect_text_line
+from gridcrew_observability.privacy_temporal_queue_rows import OpeningQueueDirectory
 from gridcrew_observability.privacy_temporal_sdk_logs import (
     PUBLIC_SOURCES as TEMPORAL_SDK_SOURCES,
 )
@@ -51,6 +52,7 @@ IMAGE_PROFILES: Mapping[str, str] = {
 # intentionally remain unavailable, including SDK and external-library messages.
 PUBLIC_SOURCES = (
     "https://github.com/postgres/postgres/blob/REL_18_4/src/backend/postmaster/postmaster.c",
+    "https://github.com/postgres/postgres/blob/REL_18_4/src/backend/storage/ipc/procsignal.c#L745-L748",
     "https://github.com/postgres/postgres/blob/REL_18_4/src/backend/access/transam/xlog.c",
     "https://github.com/postgres/postgres/blob/REL_18_4/src/backend/replication/logical/launcher.c",
     "https://github.com/keycloak/keycloak/blob/26.7.4/quarkus/runtime/src/main/java/"
@@ -94,6 +96,9 @@ class InfrastructureLogContext:
     seaweed_volume_addresses: tuple[str, ...] = ()
     seaweed_s3_addresses: tuple[str, ...] = ()
     seaweed_object_keys: tuple[str, ...] = ()
+    temporal_shutdown_window: tuple[str, str] | None = None
+    native_namespace_ids: tuple[tuple[str, str], ...] = ()
+    opening_workflow_queues: OpeningQueueDirectory | None = None
 
 
 @dataclass(frozen=True)
@@ -152,6 +157,9 @@ _PG_FIXED = frozenset(
 _PG_CHECKPOINT_START = re.compile(
     r"checkpoint starting:(?: shutdown)?(?: end-of-recovery)?(?: immediate)?(?: force)?"
     r"(?: wait)?(?: wal)?(?: time)?(?: flush-all)?"
+)
+_PG_CANCEL_MISSING = re.compile(
+    r"PID ([1-9][0-9]{0,9}) in cancel request did not match any process"
 )
 _N = r"[0-9]{1,12}"
 _D = r"[0-9]{1,12}\.[0-9]{3}"
@@ -321,7 +329,9 @@ def _keycloak(body: str) -> tuple[str, set[str]]:
     return "keycloak.health", set()
 
 
-def _temporal(body: str, context: InfrastructureLogContext) -> tuple[str, set[str]]:
+def _temporal(
+    body: str, context: InfrastructureLogContext, *, logged_at: str | None = None
+) -> tuple[str, set[str]]:
     try:
         value = _json(body)
     except (ValueError, RecursionError):
@@ -339,7 +349,7 @@ def _temporal(body: str, context: InfrastructureLogContext) -> tuple[str, set[st
     metadata = inspect_server_record(value, context)
     if metadata is not None:
         return metadata
-    sdk = inspect_sdk_record(value, context)
+    sdk = inspect_sdk_record(value, context, logged_at=logged_at)
     if sdk is not None:
         return sdk
     sites = _TEMPORAL_SIMPLE.get(message)
@@ -379,12 +389,16 @@ def _line(
             cli_stop = inspect_sdk_stderr_line(body, context)
             if cli_stop is not None:
                 return cli_stop
-        return _temporal(body, context)
+        return _temporal(body, context, logged_at=match[1] if stream == "stdout" else None)
     if service == "keycloak":
         health = _keycloak(body)
         return health if not health[1] else inspect_text_line(service, body, context)
     if service == "postgres":
         pg = _PG_LINE.fullmatch(body)
+        if pg and stream == "stderr" and _timestamp(pg[1].replace(" UTC", "+00:00")):
+            cancel = _PG_CANCEL_MISSING.fullmatch(pg[3])
+            if cancel and pg[2].isascii() and max(int(pg[2]), int(cancel[1])) <= 2147483647:
+                return "postgres.cancel_unknown_pid", set()
         if (
             pg
             and _timestamp(pg[1].replace(" UTC", "+00:00"))

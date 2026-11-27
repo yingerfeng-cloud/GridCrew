@@ -14,6 +14,7 @@ from gridcrew_api.authentication import AuthenticationRuntime, AuthenticationSer
 from gridcrew_api.document_sources import DocumentSourceService
 from gridcrew_api.errors import GridCrewError
 from gridcrew_api.execution_inspector import WorkflowQueryObservation
+from gridcrew_api.privacy_http_inventory import route_inventory
 from gridcrew_application import (
     AccessControlService,
     ArtifactService,
@@ -30,6 +31,7 @@ from gridcrew_application import (
     WorkflowExecutionRecord,
     WorkforceService,
 )
+from gridcrew_application.authorization_capture import observe_authorizations
 from gridcrew_application.connector_environments import ConnectorEnvironmentService
 from gridcrew_application.employee_assembly import AssemblyDraftService
 from gridcrew_application.evaluation_candidate_plans import CandidateEvaluationPlanService
@@ -57,6 +59,7 @@ from gridcrew_observability import (
     PrometheusSample,
     create_noop_observability,
 )
+from gridcrew_observability.privacy_http import PrivacyHTTP
 from gridcrew_persistence import (
     AccessibleTenant,
     AuthenticatedIdentity,
@@ -324,7 +327,20 @@ def test_me_csrf_tenant_selection_logout_and_replay() -> None:
     )
     runtime = ApiRuntimeStub(service)
 
-    with TestClient(create_app(api_settings(), runtime_override=runtime)) as client:
+    app = create_app(api_settings(), runtime_override=runtime)
+    records: list[tuple[str, dict[str, Any], bytes]] = []
+    capture = PrivacyHTTP(
+        app,
+        lambda kind, row, raw: records.append((kind, row, raw)),
+        observe_authorizations,
+        inventory_reader=route_inventory,
+        epoch=str(uuid4()),
+        source_checksum="1" * 64,
+        descriptor_checksum="2" * 64,
+        enabled=True,
+    )
+    with TestClient(cast(Any, capture)) as client:
+        capture.open_window(str(uuid4()), "3" * 64, "4" * 64)
         client.cookies.set(api_settings().session_cookie_name, "browser-session")
         me = client.get("/api/v1/me")
         assert me.status_code == 200
@@ -365,6 +381,19 @@ def test_me_csrf_tenant_selection_logout_and_replay() -> None:
             },
         )
         assert replay.status_code == 401
+        summary = capture.close_window()
+    successful = [
+        row
+        for row in summary["exchanges"]
+        if row["status"] == 200 and row["route"]["path"].startswith("/api/v1/me")
+    ]
+    assert len(successful) == 2
+    assert all(
+        row["route"]["returns_csrf_token"] is True and row["archived_bytes"] == 0
+        for row in successful
+    )
+    assert not any(kind == "http_response_chunk" for kind, _, _ in records)
+    assert all(value not in repr(records) for value in (csrf, rotated_csrf))
 
 
 def test_cross_origin_cookie_mutation_is_rejected_before_csrf_validation() -> None:

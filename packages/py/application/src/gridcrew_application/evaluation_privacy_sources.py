@@ -24,6 +24,8 @@ from gridcrew_contracts.evaluation_native import (
     EvaluationCaseNativeSources,
     NativeCognitionFact,
     NativeDeliveryFact,
+    NativePublicationPreviewFact,
+    NativeStepFact,
 )
 from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
 from gridcrew_contracts.evaluation_privacy_runtime import HostPrivacySources
@@ -49,9 +51,11 @@ from gridcrew_contracts.evaluation_runs import (
     EvaluationRunSnapshot,
     evaluation_case_task_manifest,
 )
+from gridcrew_contracts.model_first_business import FILE_RELEASE_FINAL
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import InvalidMutation
+from gridcrew_application.capability_identity import capability_operation_id
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 
@@ -61,6 +65,7 @@ def privacy_sources_compiler_checksum() -> str:
         b"gridcrew.evaluation.privacy-source-compiler.v1\0",
         (
             ("gridcrew_application", "evaluation_privacy_sources.py"),
+            ("gridcrew_application", "capability_identity.py"),
             ("gridcrew_application", "evaluation_catalog.py"),
             ("gridcrew_application", "evaluation_model_sources.py"),
             ("gridcrew_contracts", "evaluation_privacy_sources.py"),
@@ -127,10 +132,22 @@ def compile_run_privacy_plan(snapshot: EvaluationRunSnapshot) -> EvaluationPriva
                 )
             ),
         )
-    # Canonical JSON mode is essential for UUIDs and tuples in the document hash.
-    return EvaluationPrivacyPlan.model_validate(
-        {**values, "checksum": privacy_source_checksum(values)}
+    # The approved V58 source keeps its original compiler identity. Its complete
+    # compiled payload must reproduce the protected opening byte for byte.
+    historical = snapshot.run_id == FILE_RELEASE_FINAL and values["snapshot_checksum"] == (
+        "d6ea8176de86e7f2a6503959b934c72c6baa0cae3abcdcd7d543f7b861a4ad96"
     )
+    if historical:
+        values["compiler_checksum"] = (
+            "e6c17b1d444f38eb7710395eb7b35cc7016249ea9da4fe02be48d59d3f7df7e6"
+        )
+    checksum = privacy_source_checksum(values)
+    if (
+        historical
+        and checksum != "c842b7c9cbc4204307fac38d683b05a27a1e8c9d3766b72d219725a632d282f5"
+    ):
+        raise InvalidMutation("V58 privacy source plan differs from the protected opening")
+    return EvaluationPrivacyPlan.model_validate({**values, "checksum": checksum})
 
 
 @dataclass(frozen=True, slots=True)
@@ -373,6 +390,26 @@ def _compile_case(
                         gaps["model_calls"].add("native_cognition_call_identity_unavailable")
                 if isinstance(fact, NativeDeliveryFact) or run.result is not None:
                     need("delivery", "task_delivery", native.task_id)
+                if isinstance(fact, NativePublicationPreviewFact) and fact.result is not None:
+                    need(
+                        "capability_results",
+                        "publication_preview",
+                        uuid5(fact.request.operation_id, "registration"),
+                        fact.result.evidence_id,
+                        checksum=fact.result.parameters_checksum,
+                    )
+                if isinstance(fact, NativeStepFact) and fact.result is not None:
+                    # Publication returns the ToolCall registration itself as its execution ID.
+                    if fact.result.execution_id == uuid5(
+                        capability_operation_id(fact.request), "registration"
+                    ):
+                        need(
+                            "capability_results",
+                            "publication",
+                            fact.result.execution_id,
+                            fact.result.evidence_id,
+                            checksum=fact.result.output.checksum,
+                        )
         raw_owners: dict[tuple[str, str, str], Any] = {}
         for run in native.runs:
             raw_owners[(run.target.namespace, run.target.workflow_id, run.target.run_id)] = (
@@ -609,6 +646,37 @@ def _compile_case(
                         None,
                     ),
                 )
+            publication_roots = {
+                r.registration_id: r.kind
+                for r in capabilities.registrations
+                if r.kind in {"publication_preview", "publication"}
+            }
+            if publication_roots != {p.registration_id: p.kind for p in contents.publications}:
+                gaps["capability_results"].add("publication_result_graph_inventory_incomplete")
+            for proof in contents.publications:
+                if proof.verification == "not_sent" and not proof.native_result_recorded:
+                    continue
+                digest = (
+                    proof.parameter_checksum
+                    if proof.kind == "publication_preview"
+                    else proof.output_checksum
+                )
+                if (
+                    proof.verification != "captured_graph_verified"
+                    or not proof.native_result_recorded
+                    or proof.evidence_id is None
+                    or digest is None
+                    or proof.registration_id in contents.pending_publication_registration_ids
+                ):
+                    gaps["capability_results"].add("publication_result_graph_incomplete")
+                    continue
+                have(
+                    "capability_results",
+                    proof.kind,
+                    proof.registration_id,
+                    proof.evidence_id,
+                    checksum=digest,
+                )
             for dispatch in capabilities.dispatches:
                 both(
                     "capability_dispatches",
@@ -688,7 +756,8 @@ def _compile_case(
         else:
             case = next(c for c in journal.cases if c.task_id == native.task_id)
             for dispatch in contents.capabilities.dispatches if contents else ():
-                need("journal", "dispatch_journal", dispatch.dispatch_id)
+                if dispatch.uses_service_journal:
+                    need("journal", "dispatch_journal", dispatch.dispatch_id)
             for request in case.requests:
                 have(
                     "journal",
@@ -841,12 +910,21 @@ def _run_inputs(
         )
     if journal is not None:
         journal = EvaluationJournalReconciliation.model_validate(journal.model_dump())
-        if (journal.closing.run_id, journal.closing.run_checksum) != (
-            snapshot.run_id,
-            receipt.checksum,
-        ) or {(c.round_number, c.case_id, c.task_id) for c in journal.cases} != {
-            (a.round_number, a.case_id, a.task_id) for a in plan.assignments
-        }:
+        unstarted = set(journal.unstarted_task_ids)
+        if (
+            (journal.closing.run_id, journal.closing.run_checksum)
+            != (
+                snapshot.run_id,
+                receipt.checksum,
+            )
+            or not unstarted <= {a.task_id for a in plan.assignments}
+            or {(c.round_number, c.case_id, c.task_id) for c in journal.cases}
+            != {
+                (a.round_number, a.case_id, a.task_id)
+                for a in plan.assignments
+                if a.task_id not in unstarted
+            }
+        ):
             raise InvalidMutation("Privacy journal omits or substitutes original assignments")
     opening: EvaluationPrivacyOpening | None = getattr(snapshot, "privacy_opening", None)
     if opening is not None:

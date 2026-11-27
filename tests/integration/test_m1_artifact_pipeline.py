@@ -276,6 +276,13 @@ async def test_artifact_upload_is_durable_idempotent_and_downloadable(
             workspace_id,
             None,
         )
+        for requested_workspace in (None, workspace_id, uuid4()):
+            page = await service.list_artifacts(
+                subject, workspace_id=requested_workspace, limit=1, cursor=None
+            )
+            expected = (artifact.id,) if requested_workspace in (None, workspace_id) else ()
+            assert tuple(row.id for row in page.items) == expected
+            assert page.total == len(expected) and page.next_cursor is None
 
         uploaded = await service.upload_version(
             subject,

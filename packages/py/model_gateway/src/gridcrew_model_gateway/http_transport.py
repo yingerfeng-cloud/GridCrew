@@ -40,6 +40,14 @@ class ModelTransportInputError(ValueError):
     """Only constant reasons; never echo request bytes, validation inputs or credentials."""
 
 
+def openai_client_request_id(send: ModelSendSnapshot) -> str:
+    """Derive the provider lookup ID from the durable, exact send attempt."""
+    identity = (
+        f"gridcrew/openai/v1/{send.tenant_id.hex}/{send.call_id.hex}/{send.attempt}/{send.fence}"
+    )
+    return hashlib.sha256(identity.encode("ascii")).hexdigest()
+
+
 def _body(
     prepared: PreparedModelExchange | PreparedEstimatedModelExchange,
     *,
@@ -331,15 +339,18 @@ class HttpModelTransport:
                     trust_env=False,
                 ) as client:
                     phase = "request"
+                    headers = {
+                        "Authorization": "Bearer " + prepared.credential.get_secret_value(),
+                        "Content-Type": "application/json",
+                        "Accept": "application/json",
+                        "Accept-Encoding": "identity",
+                    }
+                    if prepared.target.provider_profile == "openai_global_chat_v1":
+                        headers["X-Client-Request-Id"] = openai_client_request_id(send)
                     async with client.stream(
                         "POST",
                         prepared.target.base_url + "/chat/completions",
-                        headers={
-                            "Authorization": "Bearer " + prepared.credential.get_secret_value(),
-                            "Content-Type": "application/json",
-                            "Accept": "application/json",
-                            "Accept-Encoding": "identity",
-                        },
+                        headers=headers,
                         content=body,
                     ) as response:
                         phase = "headers"

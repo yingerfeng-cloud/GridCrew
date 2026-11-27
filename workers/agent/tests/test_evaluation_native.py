@@ -6,15 +6,19 @@ ports. This is a native technical test, never a real-model evaluation acceptance
 
 import asyncio
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
 import pytest
 from gridcrew_application.evaluation_workflow import EvaluationWorkflowDispatchService
+from gridcrew_contracts.evaluation_journal_closings import JournalArchiveReference
 from gridcrew_contracts.evaluation_workflow import (
     EVALUATION_QUEUE,
     EVALUATION_WORKFLOW_QUEUE,
+    SCORE_ATTEMPT_SECONDS,
+    SCORE_WRITE_RESERVE_SECONDS,
     EvaluationWorkflowProgress,
     EvaluationWorkflowResult,
     evaluation_workflow_id,
@@ -39,11 +43,11 @@ CACHE = str(Path(".tools/temporal-test-server").absolute())
 PRIVATE_FAILURE = "synthetic-m3-private-evaluation-response-loss"
 
 
-@pytest.mark.parametrize("lost", ["none", "closing", "result", "continue"])
+@pytest.mark.parametrize("lost", ["none", "closing", "result", "round", "continue"])
 async def test_native_wait_source_capture_save_retry_and_strict_replay(
     tmp_path: Path, lost: str
 ) -> None:
-    w = await WorkflowFixture.create(tmp_path)
+    w = await WorkflowFixture.create(tmp_path, segmented=lost == "round")
     observations = 0
     observe = w.service.observe
     close = w.service.close
@@ -76,8 +80,36 @@ async def test_native_wait_source_capture_save_retry_and_strict_replay(
             raise RuntimeError(PRIVATE_FAILURE)
         return value
 
-    async def save_then_lose(intent: Any, request: Any) -> Any:
-        value = await save(intent, request)
+    recovered: list[tuple[int, int, int]] = []
+
+    async def save_then_lose(
+        intent: Any,
+        request: Any,
+        *,
+        confirmed_rounds: tuple[JournalArchiveReference, ...],
+        on_round_saved: Callable[[tuple[JournalArchiveReference, ...]], None],
+        source_timeout_seconds: float,
+    ) -> Any:
+        attempt = activity.info().attempt
+        assert source_timeout_seconds == SCORE_ATTEMPT_SECONDS - SCORE_WRITE_RESERVE_SECONDS
+        before = w.f.x.content_reads
+
+        def saved(refs: tuple[JournalArchiveReference, ...]) -> None:
+            on_round_saved(refs)
+            if lost == "round" and attempt == 1:
+                assert len(refs) == 1
+                raise RuntimeError(PRIVATE_FAILURE)
+
+        try:
+            value = await save(
+                intent,
+                request,
+                confirmed_rounds=confirmed_rounds,
+                on_round_saved=saved,
+                source_timeout_seconds=source_timeout_seconds,
+            )
+        finally:
+            recovered.append((attempt, len(confirmed_rounds), w.f.x.content_reads - before))
         if lost == "result" and activity.info().attempt == 1:
             raise RuntimeError(PRIVATE_FAILURE)
         return value
@@ -140,6 +172,11 @@ async def test_native_wait_source_capture_save_retry_and_strict_replay(
             )
             assert observations == (257 if lost == "continue" else 2)
             assert len(w.f.x.f.rows[EvaluationResult]) == 1
+            if lost == "round":
+                # A real Temporal retry delivered its previous authenticated round. The
+                # new attempt reads that round once, and each unobserved round twice.
+                assert recovered == [(1, 0, 120), (2, 1, 300)]
+                assert len(w.f.x.f.rows[EvaluationResult][0].document["segments"]) == 3
             assert w.f.x.f.rows[EvaluationResult][0].status == "unknown"
             assert original == await native.start_or_find(await w.intents.load(w.intent.reference))
             observed = await observer.observe(

@@ -62,6 +62,27 @@ type MemberUnverified = Literal[
 ]
 
 
+class HistoryWorkerPoller(FrozenContract):
+    task_queue: NativeReference
+    queue_type: Literal["workflow", "activity"]
+    identity: NativeReference
+    build_id: NativeReference
+
+
+class HistoryTaskStart(FrozenContract):
+    kind: Literal["workflow", "activity"]
+    origin: Literal["database", "server_cache"] = Field(
+        default="database", exclude_if=lambda value: value == "database"
+    )
+    scheduled_event_id: Annotated[int, Field(strict=True, gt=0)]
+    started_event_id: int
+    attempt: Annotated[int, Field(strict=True, gt=0)]
+    activity_id: NativeReference | None
+    worker: NativeReference
+    request_sha256: Checksum
+    source_checksum: Checksum
+
+
 class HistoryRuntimeMemberSources(FrozenContract):
     """Actual process/configuration evidence, never copied from the tested History."""
 
@@ -71,6 +92,15 @@ class HistoryRuntimeMemberSources(FrozenContract):
     source_checksum: Checksum
     worker_identities: tuple[str, ...] = Field(default=(), max_length=64, repr=False)
     client_identities: tuple[str, ...] = Field(default=(), max_length=64, repr=False)
+    pollers: tuple[HistoryWorkerPoller, ...] = Field(
+        default=(), max_length=256, repr=False, exclude_if=lambda value: not value
+    )
+    task_starts: tuple[HistoryTaskStart, ...] = Field(
+        default=(), max_length=8192, repr=False, exclude_if=lambda value: not value
+    )
+    sticky_queues: tuple[NativeReference, ...] = Field(
+        default=(), max_length=256, repr=False, exclude_if=lambda value: not value
+    )
     traceparents: tuple[str, ...] = Field(default=(), max_length=4096, repr=False)
 
 

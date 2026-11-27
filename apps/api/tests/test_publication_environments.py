@@ -1,9 +1,11 @@
 """Actual authoring/Registry/auth/ASGI; store, authenticated identity and health are doubles."""
 
 from dataclasses import replace
+from unittest.mock import AsyncMock
 from uuid import UUID, uuid4
 
 import pytest
+from gridcrew_application import InvalidMutation
 from gridcrew_application.connector_environments import target_from_environment
 from gridcrew_application.connector_target_discovery import DiscoverableConnectorTargets
 from gridcrew_application.document_publications import PublicationTarget
@@ -78,6 +80,24 @@ def test_revision_preserves_old_target_version_and_cas_replay_receipt() -> None:
             headers={"If-Match": "1", "Idempotency-Key": "new.stale"},
         )
         assert conflict.status_code == 409 and f.rows.writes == 2
+
+
+async def test_checked_environment_returns_the_live_connector_from_its_version_read(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = PublicationEnvironmentFixture()
+    with f.client() as client:
+        created = client.post(BASE, json=f.body(), headers={"Idempotency-Key": "connector.read"})
+        assert created.status_code == 201
+    saved = f.rows.records[UUID(created.json()["id"]), 1]
+    read = AsyncMock(wraps=f.registry_rows.get_object)
+    monkeypatch.setattr(f.registry_rows, "get_object", read)
+    environment, connector = await f.service.get_version_with_connector(f.subject, saved.reference)
+    assert environment == saved and connector == f.registry_rows.parent
+    assert read.await_count == 1
+    f.registry_rows.parent = replace(connector, status="disabled")
+    with pytest.raises(InvalidMutation, match="disabled"):
+        await f.service.get_version_with_connector(f.subject, saved.reference, writing=True)
 
 
 @pytest.mark.parametrize(

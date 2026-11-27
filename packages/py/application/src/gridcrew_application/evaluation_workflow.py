@@ -2,11 +2,13 @@
 
 import asyncio
 import hashlib
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Protocol
 from uuid import UUID
 
+from gridcrew_contracts.evaluation_journal_closings import JournalArchiveReference
 from gridcrew_contracts.evaluation_results import CaptureEvaluationResult
 from gridcrew_contracts.evaluation_workflow import (
     EvaluationWorkflowClosing,
@@ -21,7 +23,9 @@ from gridcrew_application import (
     InvalidMutation,
     ResourceNotFound,
 )
+from gridcrew_application import evaluation_result_correction as correction
 from gridcrew_application.dispatch import DispatchRunResult
+from gridcrew_application.evaluation_cohorts import required_evaluation_tasks
 from gridcrew_application.evaluation_journal_closings import (
     EvaluationJournalClosingService,
     journal_collection_id,
@@ -68,12 +72,13 @@ def evaluation_collection_key(reference: EvaluationWorkflowReference) -> str:
     return f"evaluation-workflow-{reference.command_id.hex}"
 
 
-def evaluation_closing_id(intent: EvaluationWorkflowIntent) -> UUID:
+def evaluation_closing_id(intent: EvaluationWorkflowIntent, *, interrupted: bool = False) -> UUID:
     key = evaluation_collection_key(intent.reference)
+    prefix = "interrupted-source-" if interrupted else "exclusive-source-"
     return journal_collection_id(
         intent.subject,
         intent.reference.run_id,
-        "exclusive-source-" + hashlib.sha256(key.encode()).hexdigest(),
+        prefix + hashlib.sha256(key.encode()).hexdigest(),
     )
 
 
@@ -88,16 +93,22 @@ class EvaluationWorkflowAuthority:
         self.access, self.current_rules = access, current_rules
         self.environment = environment
 
-    async def require(self, intent: EvaluationWorkflowIntent) -> EvaluationRunReadRecord:
+    async def require(
+        self, intent: EvaluationWorkflowIntent, *, scoring: bool = False
+    ) -> EvaluationRunReadRecord:
         if self.environment == "production":
             raise InvalidMutation("Synthetic evaluation orchestration is unavailable in production")
         reference = EvaluationWorkflowReference.model_validate(intent.reference.model_dump())
         record = await self.access.queries._read(intent.subject, reference.run_id)
+        current = self.current_rules()
         if (
             reference.tenant_id != intent.subject.tenant_id
             or record.receipt.checksum != reference.run_checksum
             or record.receipt.created_by != intent.subject.principal_id
-            or record.snapshot.rules != self.current_rules()
+            or (
+                record.snapshot.rules != current
+                and not (scoring and correction.rules_match(record, current))
+            )
         ):
             raise InvalidMutation("Evaluation orchestration requires its original Run and code")
         await self.access.require(intent.subject, record, write=True)
@@ -125,6 +136,7 @@ class EvaluationWorkflowService:
     async def observe(self, intent: EvaluationWorkflowIntent) -> EvaluationWorkflowProgress:
         async with asyncio.timeout(660):
             record = await self.authority.require(intent)
+            required = required_evaluation_tasks(record)
             ready = True
             # Projections are used only to establish that native references exist.
             # Actual completion always comes from the complete native parent chain.
@@ -135,6 +147,15 @@ class EvaluationWorkflowService:
                 if len(page.items) != 60 or page.run_checksum != record.receipt.checksum:
                     raise InvalidMutation("Evaluation orchestration requires all 180 assignments")
                 for case in page.items:
+                    if case.assignment.task_id not in required:
+                        if (
+                            case.execution_projection is not None
+                            or case.dispatch_status != "pending"
+                        ):
+                            raise InvalidMutation(
+                                "A retained source case was unexpectedly dispatched"
+                            )
+                        continue
                     if case.dispatch_status in {"rejected", "quarantined"}:
                         raise InvalidMutation("Original evaluation Task could not be dispatched")
                     if case.execution_projection is None:
@@ -142,6 +163,8 @@ class EvaluationWorkflowService:
             if ready:
                 history_bytes = events = 0
                 for assignment in record.receipt.tasks:
+                    if assignment.task_id not in required:
+                        continue
                     source = await self.native.read_case(
                         intent.subject, record.snapshot.run_id, assignment.round, assignment.case_id
                     )
@@ -180,14 +203,18 @@ class EvaluationWorkflowService:
 
     async def close(self, intent: EvaluationWorkflowIntent) -> EvaluationWorkflowClosing:
         record = await self.authority.require(intent)
+        interrupted = record.snapshot.supplement is not None
         receipt = await self.closings.collect_quiescent(
-            intent.subject, record.snapshot.run_id, evaluation_collection_key(intent.reference)
+            intent.subject,
+            record.snapshot.run_id,
+            evaluation_collection_key(intent.reference),
+            interrupted=interrupted,
         )
         if (
             receipt.run_id != record.snapshot.run_id
             or receipt.run_checksum != record.receipt.checksum
             or receipt.created_by != intent.subject.principal_id
-            or receipt.collection_id != evaluation_closing_id(intent)
+            or receipt.collection_id != evaluation_closing_id(intent, interrupted=interrupted)
             or await self.authority.require(intent) != record
         ):
             raise InvalidMutation("Collected sources differ from original evaluation command")
@@ -196,12 +223,19 @@ class EvaluationWorkflowService:
         )
 
     async def save(
-        self, intent: EvaluationWorkflowIntent, request: EvaluationWorkflowClosing
+        self,
+        intent: EvaluationWorkflowIntent,
+        request: EvaluationWorkflowClosing,
+        *,
+        confirmed_rounds: tuple[JournalArchiveReference, ...] = (),
+        on_round_saved: Callable[[tuple[JournalArchiveReference, ...]], None] | None = None,
+        source_timeout_seconds: float = 4800,
     ) -> EvaluationWorkflowResult:
-        record = await self.authority.require(intent)
+        record = await self.authority.require(intent, scoring=True)
         if (
             request.reference != intent.reference
-            or request.journal_collection_id != evaluation_closing_id(intent)
+            or request.journal_collection_id
+            != evaluation_closing_id(intent, interrupted=record.snapshot.supplement is not None)
         ):
             raise InvalidMutation("Evaluation result cannot select different collection sources")
         result = await self.results.capture(
@@ -209,7 +243,12 @@ class EvaluationWorkflowService:
             CaptureEvaluationResult(
                 run_id=record.snapshot.run_id, journal_collection_id=request.journal_collection_id
             ),
-            evaluation_collection_key(intent.reference),
+            correction.KEY
+            if correction.correction_for(record, self.authority.current_rules()) is not None
+            else evaluation_collection_key(intent.reference),
+            confirmed_rounds=confirmed_rounds,
+            on_round_saved=on_round_saved,
+            source_timeout_seconds=source_timeout_seconds,
         )
         document = result.receipt.document
         if (
@@ -217,7 +256,7 @@ class EvaluationWorkflowService:
             or document.run_checksum != record.receipt.checksum
             or document.journal_collection_id != request.journal_collection_id
             or document.created_by != intent.subject.principal_id
-            or await self.authority.require(intent) != record
+            or await self.authority.require(intent, scoring=True) != record
         ):
             raise InvalidMutation("Saved result differs from original evaluation command")
         return EvaluationWorkflowResult(

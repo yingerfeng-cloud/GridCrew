@@ -30,6 +30,7 @@ from gridcrew_persistence.models import (
 )
 from sqlalchemy import func, select, text, update
 from sqlalchemy.ext.asyncio import AsyncEngine, async_sessionmaker, create_async_engine
+from sqlalchemy.sql.elements import ColumnElement, SQLColumnExpression
 
 from tests.integration.test_m2_task_delivery import _seed_task_source
 from tests.integration.test_m3_registry_migrations import (
@@ -335,6 +336,30 @@ async def test_default_and_scoped_concurrent_claims_never_reserve_more_than_two(
                 == 2
             )
         assert await f.claim(run, batch=1) == ()
+
+
+async def test_pending_selection_cannot_hide_an_occupied_slot_in_the_same_run() -> None:
+    async with fixture() as f:
+        run, tasks = await assigned(f)
+        await state(f, tasks[0], "acknowledged")
+
+        class PendingSubset(EvaluationDispatchScope):
+            def tasks(
+                self, tenant: SQLColumnExpression[UUID], task: SQLColumnExpression[UUID]
+            ) -> ColumnElement[bool]:
+                return super().tasks(tenant, task) & task.in_(tasks[1:])
+
+        store = SqlTemporalDispatchStore.from_engine(
+            f.engine, evaluation_scope=PendingSubset(f.ids["tenant"], run)
+        )
+        claimed = await store.claim_starts(
+            worker_id="pending-subset",
+            now=f.now,
+            lease_duration=timedelta(seconds=30),
+            batch_size=2,
+        )
+        assert len(claimed) == 1 and claimed[0].task_id in tasks[1:]
+        assert await f.claim(run) == ()
 
 
 @pytest.mark.parametrize("scoped", [False, True])

@@ -15,6 +15,7 @@ import re
 import signal
 import stat
 import subprocess
+import sys
 import threading
 import time
 from dataclasses import asdict, dataclass
@@ -205,6 +206,43 @@ class NativePort(Protocol):
     def spawn(self, command: list[str]) -> subprocess.Popen[bytes]: ...
 
 
+class NativeInspectionUnavailable(ValueError):
+    """A read-only CLI failure with its original bounded output and exact target."""
+
+    def __init__(self, identity: str, result: subprocess.CompletedProcess[bytes]) -> None:
+        super().__init__(f"native read-only inspect unavailable (exit {result.returncode})")
+        self.identity = identity
+        self.exit_code = result.returncode
+        self.stdout = result.stdout
+        self.stderr = result.stderr
+
+    def consistent_with(self, expected: Epoch) -> bool:
+        if self.identity != expected.id:
+            return False
+        if not self.stdout:
+            return True
+        try:
+            observed = Epoch.from_raw(self.stdout)
+        except (ValueError, TypeError):
+            return False
+        return observed == expected and epoch_gap(expected, observed, terminal=False) is None
+
+
+def _read_command(command: list[str]) -> tuple[list[str], bool]:
+    if sys.platform != "darwin":
+        return command, True
+    # CPython on macOS uses posix_spawn with close_fds=False. Starting a fresh
+    # interpreter keeps the parent's gRPC fork handlers out of the evidence pipes.
+    # Close every inherited descriptor except stdio before executing the pinned CLI.
+    close_and_exec = (
+        "import os, sys\n"
+        "highest_fd = max(map(int, os.listdir('/dev/fd')))\n"
+        "os.closerange(3, highest_fd + 1)\n"
+        "os.execv(sys.argv[1], sys.argv[1:])"
+    )
+    return [sys.executable, "-I", "-S", "-c", close_and_exec, *command], False
+
+
 @dataclass(frozen=True)
 class PinnedDockerCLI:
     binary: Path
@@ -224,16 +262,20 @@ class PinnedDockerCLI:
     def inspect(self, identity: str) -> bytes:
         if not HEX.fullmatch(identity):
             raise ValueError("exact native container ID required")
+        argv, close_fds = _read_command([*self._base(), "inspect", "--format", INSPECT, identity])
         result = subprocess.run(
-            [*self._base(), "inspect", "--format", INSPECT, identity],
+            argv,
+            close_fds=close_fds,
             stdin=subprocess.DEVNULL,
             capture_output=True,
             timeout=10,
             check=False,
             env={"PATH": os.defpath, "LANG": "C", "LC_ALL": "C"},
         )
-        if result.returncode or result.stderr or len(result.stdout) > 32768:
-            raise ValueError("native read-only inspect unavailable")
+        if max(len(result.stdout), len(result.stderr)) > 32768:
+            raise ValueError("native inspect output exceeds its bounded projection")
+        if result.returncode or result.stderr:
+            raise NativeInspectionUnavailable(identity, result)
         return result.stdout
 
     def command(self, identity: str) -> list[str]:
@@ -249,8 +291,10 @@ class PinnedDockerCLI:
             raise ValueError("snapshot opening epoch differs")
         command = [*self._base(), "logs", "--timestamps", epoch.id]
         started = now()
+        argv, close_fds = _read_command(command)
         child = subprocess.Popen(
-            command,
+            argv,
+            close_fds=close_fds,
             stdin=subprocess.DEVNULL,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,

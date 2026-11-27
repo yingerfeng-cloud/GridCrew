@@ -7,11 +7,14 @@ from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounter
 from gridcrew_application.evaluation_journal_archives import EvaluationJournalArchives
 from gridcrew_application.evaluation_journal_boundaries import EvaluationJournalNativeBoundaries
 from gridcrew_application.evaluation_journal_closings import EvaluationJournalClosingService
+from gridcrew_application.evaluation_privacy_factories import sealed_runtime_reader
+from gridcrew_application.evaluation_privacy_sealed_sources import validate_sealed_registration
 from gridcrew_application.registry import RegistryService
 from gridcrew_config import Settings
 from gridcrew_persistence.connector_environments import SqlConnectorEnvironmentStore
 from gridcrew_persistence.evaluation_journal_closings import SqlEvaluationJournalClosings
 from gridcrew_persistence.evaluation_model_sources import SqlEvaluationModelSources
+from gridcrew_persistence.evaluation_privacy_index import SqlPrivacyWindowIndex
 from gridcrew_persistence.registry import SqlRegistryStore
 from gridcrew_tool_gateway.connector_credentials import SyntheticConnectorCredentials
 from gridcrew_tool_gateway.connector_target_configuration import load_connector_targets
@@ -67,9 +70,19 @@ def _evaluation_journal_closings(
         authority,
         credentials,
     )
+    sealed = sealed_runtime_reader(
+        models._artifacts,
+        SqlPrivacyWindowIndex(
+            models._sessions,
+            models._authorization,
+            sealed_window_verifier=validate_sealed_registration,
+        ),
+    )
     return EvaluationJournalClosingService(
         model_sources._native._queries,
-        EvaluationJournalNativeBoundaries(model_sources._native),
+        EvaluationJournalNativeBoundaries(
+            model_sources._native, interrupted_cases=sealed.interrupted_cases
+        ),
         GatewayEvaluationJournalReader(gateway, environments),
         GatewayEvaluationJournalWindows(gateway),
         EvaluationJournalArchives(models._artifacts),

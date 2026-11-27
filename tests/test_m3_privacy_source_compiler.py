@@ -4,7 +4,9 @@ The DTO facts are software envelopes, not original SQL/HTTP/model executions or
 proof of pre-dispatch process capture. No service, credentials or network is used.
 """
 
+from dataclasses import replace
 from datetime import UTC, datetime
+from pathlib import Path
 from uuid import uuid4
 
 import pytest
@@ -34,6 +36,7 @@ from gridcrew_contracts.evaluation_models import (
     HistoricalModelCall,
     HistoricalModelObservation,
 )
+from gridcrew_contracts.evaluation_native import NativePublicationPreviewFact
 from gridcrew_contracts.evaluation_privacy_sources import (
     SOURCE_FACES,
     EvaluationPrivacyOpening,
@@ -51,6 +54,8 @@ from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.evaluation_runs import SqlEvaluationRunStore
 from pydantic import ValidationError
 
+from tests.fixtures.m3_evaluation_contents import EvaluationContentFixture
+from tests.fixtures.m3_evaluation_publication_contents import EvaluationPublicationFixture
 from tests.fixtures.m3_evaluation_runs import EvaluationRunFixture
 from tests.fixtures.m3_model_call_inputs import inputs as base_inputs
 from tests.fixtures.m3_preparation_sources import PreparationSourcesFixture
@@ -326,6 +331,139 @@ def face(
     value: EvaluationRunPrivacySources, name: str, index: int = 0
 ) -> PrivacySourceFaceInventory:
     return next(f for f in value.cases[index].faces if f.face == name)
+
+
+async def test_publication_results_join_native_receipts_to_the_independently_read_graphs(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    snapshot, receipt = await inputs()
+    base = facts(snapshot, receipt)
+    assert base.contents is not None
+    fixture = await EvaluationPublicationFixture.create(monkeypatch, tmp_path)
+    captured = await fixture.collect()
+    preview = next(p for p in captured.publications if p.kind == "publication_preview")
+    publication = next(p for p in captured.publications if p.kind == "publication")
+    original = fixture.native.runs[0]
+    activities = original.activities
+
+    def inventory(
+        content: EvaluationCaseContentSources,
+        *,
+        preview_only: bool = False,
+    ) -> PrivacySourceFaceInventory:
+        run = base.native.runs[0].model_copy(
+            update={
+                "activities": tuple(
+                    a
+                    for a in activities
+                    if not preview_only or isinstance(a.fact, NativePublicationPreviewFact)
+                ),
+                "event_count": original.event_count,
+            }
+        )
+        native = base.native.model_copy(update={"runs": (run,)})
+        assert base.contents is not None
+        decisions = base.contents.capabilities.decisions
+        models = decisions.models.model_copy(
+            update={"native_source_checksum": native_model_source_checksum(native)}
+        )
+        capabilities = content.capabilities.model_copy(
+            update={"decisions": decisions.model_copy(update={"models": models})}
+        )
+        source = PrivacyCaseSourceFacts(
+            native, content.model_copy(update={"capabilities": capabilities})
+        )
+        result = compile_case_privacy_sources(snapshot, receipt, source)
+        return next(f for f in result.faces if f.face == "capability_results")
+
+    complete = inventory(captured)
+    assert (
+        complete.status == "inventory_observed"
+        and len(complete.observed) == len(captured.contents) + 2
+    )
+    roots = captured.capabilities
+    preview_roots = roots.model_copy(
+        update={
+            "registrations": tuple(
+                r for r in roots.registrations if r.registration_id == preview.registration_id
+            ),
+            "dispatches": tuple(
+                d for d in roots.dispatches if d.registration_id == preview.registration_id
+            ),
+            "native_activities": tuple(
+                a for a in roots.native_activities if a.kind == "publication_preview"
+            ),
+        }
+    )
+    preview_case = captured.model_copy(
+        update={"contents": (), "publications": (preview,), "capabilities": preview_roots}
+    )
+    matched = inventory(preview_case, preview_only=True)
+    assert matched.expected == matched.observed and len(matched.observed) == 1
+    assert matched.status == "inventory_observed" and not matched.zero_basis_checksums
+
+    for update in (
+        {"publications": ()},
+        {"publications": (preview.model_copy(update={"verification": "not_recheckable"}),)},
+        {"publications": (preview.model_copy(update={"evidence_id": uuid4()}),)},
+        {"publications": (preview.model_copy(update={"registration_id": uuid4()}),)},
+        {"publications": (preview.model_copy(update={"parameter_checksum": "0" * 64}),)},
+        {"publications": (preview.model_copy(update={"native_result_recorded": False}),)},
+        {"pending_publication_registration_ids": (preview.registration_id,)},
+    ):
+        rejected = inventory(preview_case.model_copy(update=update), preview_only=True)
+        assert rejected.status == "unavailable" and not rejected.zero_basis_checksums
+    wrong_output = publication.model_copy(update={"output_checksum": "0" * 64})
+    assert inventory(
+        captured.model_copy(update={"publications": (preview, wrong_output)})
+    ).differing_member_ids
+
+
+async def test_service_journal_requires_external_dispatches_and_an_independent_zero_basis(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    snapshot, receipt = await inputs()
+    case = facts(snapshot, receipt)
+    assert case.contents is not None
+    x = await EvaluationContentFixture.create(monkeypatch, document=False)
+    local = await x.reader.read(x.f.base.collector, x.f.native)
+    (dispatch,) = local.capabilities.dispatches
+    unsealed = journal_port(snapshot, receipt)
+    sealed = unsealed.model_copy(
+        update={
+            "service_journal_verification": "all_observed_requests_matched",
+            "zero_effects_verification": "exclusive_sources_fenced_and_reconciled",
+            "admission_source_checksum": "f" * 64,
+        }
+    )
+    for kind in (
+        "file",
+        "file_v2",
+        "file_v3",
+        "document",
+        "publication_preview",
+        "publication_lookup",
+        "publication_write",
+    ):
+        inventory = case.contents.capabilities.model_copy(
+            update={
+                "dispatches": (dispatch.model_copy(update={"kind": kind, "authorization": None}),)
+            }
+        )
+        source = replace(
+            case, contents=case.contents.model_copy(update={"capabilities": inventory})
+        )
+        result = compile_case_privacy_sources(snapshot, receipt, source, journal=sealed)
+        journal = next(f for f in result.faces if f.face == "journal")
+        assert journal.observed == ()
+        if kind in {"file", "file_v2", "file_v3"}:
+            assert journal.expected == () and journal.zero_basis_checksums
+            assert next(f for f in result.faces if f.face == "capability_dispatches").observed
+        else:
+            assert journal.missing_member_ids and not journal.zero_basis_checksums
+    result = compile_case_privacy_sources(snapshot, receipt, case, journal=unsealed)
+    assert next(f for f in result.faces if f.face == "journal").status == "unavailable"
 
 
 async def test_plan_derives_fixed_180_tasks_and_cannot_accept_reduced_expected_sets() -> None:

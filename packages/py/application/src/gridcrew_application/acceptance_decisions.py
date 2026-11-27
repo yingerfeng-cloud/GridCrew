@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from functools import cache
 
 from gridcrew_contracts.acceptance_decisions import (
     ACCEPTANCE_SEMANTIC_PROFILE,
@@ -123,5 +124,6 @@ def acceptance_validators() -> tuple[
     return acceptance_decision_validator(), native_argument_decision_validator()
 
 
+@cache
 def acceptance_contracts() -> frozenset[OutputContractReference]:
     return frozenset(validator.contract for validator in acceptance_validators())

@@ -437,35 +437,49 @@ def _postgres(*, value: str, tool: str, directory: Path, name: str) -> None:
         raise BackupError(f"M2 {tool} failed; sensitive diagnostics were not printed")
 
 
+async def verify_namespace_scope(
+    client: Client, reviewed: dict[str, str] | None = None
+) -> dict[str, str]:
+    listing = await client.workflow_service.list_namespaces(ListNamespacesRequest(page_size=100))
+    ids = {item.namespace_info.name: item.namespace_info.id for item in listing.namespaces}
+    if (
+        listing.next_page_token
+        or client.namespace not in ids
+        or len(ids) != len(listing.namespaces)
+    ):
+        raise BackupError("source namespace inventory is incomplete")
+    if reviewed is None:
+        if ids.keys() - {client.namespace, "temporal-system", "default"}:
+            raise BackupError("source contains namespaces outside the isolated recovery scope")
+    elif ids != reviewed:
+        raise BackupError("native namespace names or IDs differ from the reviewed directory")
+    for name in ids.keys() - {client.namespace, "temporal-system"}:
+        empty = Client(client.service_client, namespace=name)
+        async for _ in empty.list_workflows(page_size=1):
+            raise BackupError("secondary namespace contains an out-of-scope execution")
+        async for _ in await empty.list_schedules(page_size=1):
+            raise BackupError("secondary namespace contains an out-of-scope Schedule")
+    return ids
+
+
 async def _native_cut(
     environment: Environment,
     container: dict[str, Any],
     directory: Path,
     *,
     maximum_runs: int = MAX_NATIVE_RUNS,
+    reviewed_namespaces: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     client = await Client.connect(
         f"127.0.0.1:{_port(container, '7233/tcp')}", namespace=environment.namespace
     )
-    namespaces = await client.workflow_service.list_namespaces(ListNamespacesRequest(page_size=100))
-    names = {item.namespace_info.name for item in namespaces.namespaces}
-    if namespaces.next_page_token or names - {environment.namespace, "temporal-system", "default"}:
-        raise BackupError("source contains namespaces outside the isolated recovery scope")
-    if environment.namespace not in names:
-        raise BackupError("source namespace is absent")
+    ids = await verify_namespace_scope(client, reviewed_namespaces)
     schedules: list[dict[str, Any]] = []
     async for schedule in await client.list_schedules():
         description = await client.get_schedule_handle(schedule.id).describe()
         if not description.schedule.state.paused:
             raise BackupError("all source Schedules must already be paused")
         schedules.append({"id": schedule.id, "paused": True})
-    # If default is not our namespace it must contain no customer executions/Schedules.
-    if environment.namespace != "default" and "default" in names:
-        default = Client(client.service_client, namespace="default")
-        async for _ in default.list_workflows():
-            raise BackupError("default namespace contains an out-of-scope execution")
-        async for _ in await default.list_schedules():
-            raise BackupError("default namespace contains an out-of-scope Schedule")
     runs: list[dict[str, Any]] = []
     history_directory = directory / "native-history"
     history_directory.mkdir(mode=0o700)
@@ -490,11 +504,8 @@ async def _native_cut(
         )
     return {
         "namespace": environment.namespace,
-        "namespace_id": next(
-            item.namespace_info.id
-            for item in namespaces.namespaces
-            if item.namespace_info.name == environment.namespace
-        ),
+        "namespace_id": ids[environment.namespace],
+        **({"reviewed_namespaces": ids} if reviewed_namespaces is not None else {}),
         "schedules": sorted(schedules, key=lambda item: item["id"]),
         "runs": sorted(runs, key=lambda item: (item["workflow_id"], item["run_id"])),
         "inventory_precedes_temporal_stop": True,
@@ -523,8 +534,11 @@ async def create_backup(
     stop_owned_temporal: bool,
     guard: BackupServiceGuard | None = None,
     native_run_limit: int = MAX_NATIVE_RUNS,
+    reviewed_namespaces: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     service_guard = guard or _guard
+    if reviewed_namespaces is not None and guard is None:
+        raise BackupError("a namespace directory requires an explicit verified scope")
     if (
         type(native_run_limit) is not int
         or not 1 <= native_run_limit <= 4096
@@ -538,12 +552,12 @@ async def create_backup(
     before = await asyncio.to_thread(service_guard, source, temporal_running=True)
     output.parent.mkdir(parents=True, exist_ok=True)
     incomplete = Path(tempfile.mkdtemp(prefix=f".{output.name}-incomplete-", dir=output.parent))
-    native = (
-        await _native_cut(source, before["temporal"], incomplete)
-        if native_run_limit == MAX_NATIVE_RUNS
-        else await _native_cut(
-            source, before["temporal"], incomplete, maximum_runs=native_run_limit
-        )
+    native = await _native_cut(
+        source,
+        before["temporal"],
+        incomplete,
+        maximum_runs=native_run_limit,
+        reviewed_namespaces=reviewed_namespaces,
     )
     # Exact inspected, owned container only. Keep it stopped until explicit handoff.
     await asyncio.to_thread(_docker, ["stop", "--time", "60", before["temporal"]["id"]])
@@ -630,9 +644,12 @@ def _archive(backup: Path, entry: dict[str, Any]) -> Path:
     return path
 
 
-def load_manifest(backup: Path) -> dict[str, Any]:
+def load_manifest(backup: Path, *, expected_sha256: str | None = None) -> dict[str, Any]:
     try:
-        manifest = json.loads((backup / "manifest.json").read_text())
+        data = (backup / "manifest.json").read_bytes()
+        if expected_sha256 is not None and hashlib.sha256(data).hexdigest() != expected_sha256:
+            raise BackupError("retained manifest checksum differs from the selected cut")
+        manifest = json.loads(data)
         if manifest.get("schema") != SCHEMA or set(manifest["databases"]) != set(DATABASE_ROLES):
             raise BackupError("unsupported or incomplete M2 manifest")
         if manifest.get("consistency") != "verified_all_writers_stopped_temporal_stopped":
@@ -653,64 +670,64 @@ def load_manifest(backup: Path) -> dict[str, Any]:
         raise BackupError("M2 manifest is missing, incomplete or invalid") from error
 
 
-async def restore_backup(
+def require_manifest_source(manifest: dict[str, Any], source: Environment) -> None:
+    if (
+        source.project != manifest["source_project"]
+        or source.namespace != manifest["native"]["namespace"]
+    ):
+        raise BackupError("source project or namespace differs from the cut")
+    for name in DATABASE_ROLES:
+        if (
+            common._database_fingerprint(source.databases[name])
+            != manifest["databases"][name]["endpoint_fingerprint"]
+        ):
+            raise BackupError("source endpoint identity differs from the cut")
+    if (
+        common._s3_fingerprint(source.endpoint, source.bucket)
+        != manifest["object_store"]["endpoint_fingerprint"]
+    ):
+        raise BackupError("source object identity differs from the cut")
+
+
+async def restore_isolated_target(
     *,
     backup: Path,
-    source: Environment,
+    manifest: dict[str, Any],
     target: Environment,
-    confirmation: str,
-    receipt: Path,
-    guard: BackupServiceGuard | None = None,
+    source_networks: set[str],
+    expected_snapshots: dict[str, Any],
+    service_guard: BackupServiceGuard,
 ) -> dict[str, Any]:
-    service_guard = guard or _guard
-    if confirmation != CONFIRMATION:
-        raise BackupError("restore requires explicit empty-isolated-target confirmation")
-    if await asyncio.to_thread(receipt.exists):
-        raise BackupError("receipt exists; refusing to overwrite")
-    manifest = load_manifest(backup)
-    if source.project != manifest["source_project"] or target.project == source.project:
-        raise BackupError("source identity or distinct target identity is invalid")
-    if target.namespace != source.namespace or source.namespace != manifest["native"]["namespace"]:
-        raise BackupError("restoration must preserve the original namespace")
-    sealed_source = await asyncio.to_thread(service_guard, source)
+    """Import verified media and compare the empty target against the cut."""
+    if (
+        target.project == manifest["source_project"]
+        or target.namespace != manifest["native"]["namespace"]
+    ):
+        raise BackupError("distinct target and original namespace are required")
     target_services = await asyncio.to_thread(service_guard, target)
     for name in SUPPORT | {"temporal", "keycloak"}:
         if name not in manifest["service_images"] or name not in target_services:
             raise BackupError("version-compatible persistent services are not configured")
         if target_services[name]["image_id"] != manifest["service_images"][name]["image_id"]:
             raise BackupError("target persistent service image differs from the backup")
-    source_networks = set(sealed_source["postgres"]["networks"])
     if source_networks & set(target_services["postgres"]["networks"]):
         raise BackupError("source and target share a Docker network")
-    await _no_clients(source)
     await _no_clients(target)
-    effective_source: dict[str, Any] = {}
     for name in DATABASE_ROLES:
-        expected = manifest["databases"][name]
-        if common._database_fingerprint(source.databases[name]) != expected["endpoint_fingerprint"]:
-            raise BackupError("source endpoint identity differs from the cut")
-        if common._database_fingerprint(target.databases[name]) == expected["endpoint_fingerprint"]:
-            raise BackupError("target resolves to a source database")
-        if await database_snapshot(source.databases[name]) != expected["snapshot"]:
-            raise BackupError("source persistent state changed since the cut")
-        effective_source[name] = await database_snapshot(source.databases[name], effective_acl=True)
-        # The first retained development cut used raw ACL fingerprints. Verify
-        # its untouched raw snapshot, then compare exact effective privileges.
         if (
-            "effective_snapshot" in expected
-            and effective_source[name] != expected["effective_snapshot"]
+            common._database_fingerprint(target.databases[name])
+            == manifest["databases"][name]["endpoint_fingerprint"]
         ):
-            raise BackupError("source effective privileges differ from the cut")
+            raise BackupError("target resolves to a source database")
         if not await _empty_database(target.databases[name]):
             raise BackupError("all four target databases must be empty, including Temporal")
     objects = manifest["object_store"]["objects"]
-    source_fingerprint = common._s3_fingerprint(source.endpoint, source.bucket)
-    if source_fingerprint != manifest["object_store"]["endpoint_fingerprint"]:
-        raise BackupError("source object identity differs from the cut")
-    if common._s3_fingerprint(target.endpoint, target.bucket) == source_fingerprint:
+    if (
+        common._s3_fingerprint(target.endpoint, target.bucket)
+        == manifest["object_store"]["endpoint_fingerprint"]
+    ):
         raise BackupError("target resolves to the source object store")
-    source_client, target_client = source.client(), target.client()
-    await asyncio.to_thread(common._verify_restored_s3, source_client, source.bucket, objects)
+    target_client = target.client()
     if not await asyncio.to_thread(common._s3_is_empty, target_client, target.bucket):
         raise BackupError("target object bucket must be empty")
     started = datetime.now(UTC)
@@ -726,33 +743,24 @@ async def restore_backup(
         )
     await asyncio.to_thread(common._restore_s3, target_client, target.bucket, backup, objects)
     for name in DATABASE_ROLES:
-        expected = manifest["databases"][name]["snapshot"]
         if (
             await database_snapshot(target.databases[name], effective_acl=True)
-            != effective_source[name]
+            != expected_snapshots[name]
         ):
             raise BackupError("restored data/ownership/ACL/default privileges differ from the cut")
-        if await database_snapshot(source.databases[name]) != expected:
-            raise BackupError("restore changed the source persistent state")
     if (
         await common._artifact_references(target.databases["gridcrew"])
         != manifest["artifact_objects"]
     ):
         raise BackupError("restored Artifact/Evidence linkage differs from the cut")
     await asyncio.to_thread(common._verify_restored_s3, target_client, target.bucket, objects)
-    await asyncio.to_thread(common._verify_restored_s3, source_client, source.bucket, objects)
-    if await asyncio.to_thread(service_guard, source) != sealed_source:
-        raise BackupError("source service identity/state changed during restore")
     if await asyncio.to_thread(service_guard, target) != target_services:
         raise BackupError("target service identity/state changed during restore")
     membership_seconds = await wait_for_retired_membership(target.databases["temporal"])
     await _no_clients(target)
-    if (
-        await asyncio.to_thread(service_guard, source) != sealed_source
-        or await asyncio.to_thread(service_guard, target) != target_services
-    ):
+    if await asyncio.to_thread(service_guard, target) != target_services:
         raise BackupError("a Server/service changed during the native deployment barrier")
-    result = {
+    return {
         "schema": SCHEMA,
         "backup_id": manifest["backup_id"],
         "target_project": target.project,
@@ -762,12 +770,73 @@ async def restore_backup(
         "native_membership_retire_seconds": membership_seconds,
         "four_database_content_and_acl_hashes_verified": True,
         "object_hashes_verified": True,
-        "source_unchanged_and_stopped": True,
         "namespace": target.namespace,
         "schedules_must_remain_paused": True,
         "task_resumption_verified": False,
         "business_rto_verified": False,
     }
+
+
+async def restore_backup(
+    *,
+    backup: Path,
+    source: Environment,
+    target: Environment,
+    confirmation: str,
+    receipt: Path,
+    guard: BackupServiceGuard | None = None,
+) -> dict[str, Any]:
+    if confirmation != CONFIRMATION:
+        raise BackupError("restore requires explicit empty-isolated-target confirmation")
+    if await asyncio.to_thread(receipt.exists):
+        raise BackupError("receipt exists; refusing to overwrite")
+    manifest = load_manifest(backup)
+    require_manifest_source(manifest, source)
+    service_guard = guard or _guard
+    sealed_source = await asyncio.to_thread(service_guard, source)
+    await _no_clients(source)
+    effective_source: dict[str, Any] = {}
+    for name in DATABASE_ROLES:
+        expected = manifest["databases"][name]
+        if await database_snapshot(source.databases[name]) != expected["snapshot"]:
+            raise BackupError("source persistent state changed since the cut")
+        # The earliest M2 media contains only raw ACLs. Read its effective
+        # privileges from the matching quiesced source for target comparison.
+        effective_source[name] = await database_snapshot(source.databases[name], effective_acl=True)
+        if (
+            "effective_snapshot" in expected
+            and effective_source[name] != expected["effective_snapshot"]
+        ):
+            raise BackupError("source effective privileges differ from the cut")
+    source_client = source.client()
+    objects = manifest["object_store"]["objects"]
+    await asyncio.to_thread(common._verify_restored_s3, source_client, source.bucket, objects)
+    target_before = await asyncio.to_thread(service_guard, target)
+    result = await restore_isolated_target(
+        backup=backup,
+        manifest=manifest,
+        target=target,
+        source_networks=set(sealed_source["postgres"]["networks"]),
+        expected_snapshots=effective_source,
+        service_guard=service_guard,
+    )
+    for name in DATABASE_ROLES:
+        if (
+            await database_snapshot(source.databases[name])
+            != manifest["databases"][name]["snapshot"]
+        ):
+            raise BackupError("restore changed the source persistent state")
+    await asyncio.to_thread(common._verify_restored_s3, source_client, source.bucket, objects)
+    if await asyncio.to_thread(service_guard, source) != sealed_source:
+        raise BackupError("source service identity/state changed during restore")
+    if await asyncio.to_thread(service_guard, target) != target_before:
+        raise BackupError("target service identity/state changed during restore")
+    result["completed_at"] = datetime.now(UTC).isoformat()
+    result["persistent_restore_seconds"] = (
+        datetime.fromisoformat(result["completed_at"])
+        - datetime.fromisoformat(result["started_at"])
+    ).total_seconds()
+    result["source_unchanged_and_stopped"] = True
     receipt.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     _private_json(receipt, result)
     return result

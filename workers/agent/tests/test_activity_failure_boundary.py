@@ -5,6 +5,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import partial
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, Literal, cast
 from unittest.mock import AsyncMock
@@ -45,6 +46,8 @@ from temporalio.api.failure.v1 import Failure
 from temporalio.common import RetryPolicy
 from temporalio.converter import DefaultFailureConverter
 from temporalio.exceptions import ApplicationError, ApplicationErrorCategory, CancelledError
+
+from tests.fixtures.m3_evaluation_adjudications import JudgmentFixture
 
 MARKER = "synthetic-m3-private-activity-diagnostic"
 type Kind = Literal["observe", "close", "save", "publication"]
@@ -111,6 +114,7 @@ def host(monkeypatch: pytest.MonkeyPatch, kind: Kind) -> Host:
             ref.tenant_id, operation
         ),
         attempt=1,
+        heartbeat_details=(),
         retry_policy=RetryPolicy(maximum_attempts=3),
         heartbeat_timeout=timedelta(seconds=30),
         start_to_close_timeout=timedelta(seconds=short),
@@ -153,6 +157,84 @@ def failure(error: BaseException) -> Failure:
     result = Failure()
     DATA_CONVERTER.failure_converter.to_failure(error, DATA_CONVERTER.payload_converter, result)
     return result
+
+
+@pytest.mark.parametrize(("attempt", "read_seconds"), [(5400, 4800), (10800, 10200), (9000, None)])
+async def test_only_registered_save_windows_reach_the_source(
+    monkeypatch: pytest.MonkeyPatch, attempt: int, read_seconds: int | None
+) -> None:
+    target = host(monkeypatch, "save")
+    monkeypatch.setattr(activity.info(), "start_to_close_timeout", timedelta(seconds=attempt))
+    if read_seconds is None:
+        with pytest.raises(ApplicationError) as error:
+            await target.call()
+        assert error.value.non_retryable
+        target.work.assert_not_awaited()
+    else:
+        assert await target.call() == "sentinel"
+        assert target.work.await_args is not None
+        assert target.work.await_args.kwargs["source_timeout_seconds"] == read_seconds
+
+
+@pytest.mark.parametrize("change", ["first_attempt", "other_closing", "invalid_bytes"])
+async def test_native_round_checkpoint_requires_the_same_retried_activity(
+    monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    target = host(monkeypatch, "save")
+    info = activity.info()
+    previous = {
+        "closing": {
+            "reference": target.intent.reference.model_dump(mode="json"),
+            "journal_collection_id": str(uuid4()),
+        },
+        "rounds": [
+            {
+                "artifact": {
+                    "artifact_id": str(uuid4()),
+                    "artifact_version": 1,
+                    "checksum": "a" * 64,
+                },
+                "upload_evidence_id": str(uuid4()),
+                "uploaded_by": str(uuid4()),
+                "size_bytes": 1,
+            }
+        ],
+    }
+    monkeypatch.setattr(info, "attempt", 1 if change == "first_attempt" else 2)
+    monkeypatch.setattr(info, "heartbeat_details", ({} if change == "invalid_bytes" else previous,))
+    with pytest.raises(ApplicationError) as stopped:
+        await target.call()
+    assert stopped.value.type == "EvaluationSourceRejected" and stopped.value.non_retryable
+    target.work.assert_not_awaited()
+
+
+async def test_save_reports_an_expired_source_read_without_exporting_private_details(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fixture = await JudgmentFixture.create(tmp_path)
+    target = host(monkeypatch, "save")
+    original_timeout = asyncio.timeout
+
+    async def waiting(*_: object) -> None:
+        await asyncio.Event().wait()
+
+    async def read(*_: object, **_options: object) -> None:
+        with monkeypatch.context() as source:
+            source.setattr(asyncio, "timeout", lambda seconds: original_timeout(0))
+            source.setattr(fixture.service, "_permissions", waiting)
+            await fixture.service.read_run(
+                fixture.f.subject, fixture.f.identity, fixture.journal.closing.collection_id
+            )
+
+    target.work.side_effect = read
+    with pytest.raises(ApplicationError) as caught:
+        await target.call()
+    native = failure(caught.value)
+    assert native.application_failure_info.type == "EvaluationSourceTimeout"
+    assert native.application_failure_info.non_retryable
+    assert native.message == "Evaluation verification of original sources timed out"
+    assert not native.HasField("cause") and not native.application_failure_info.details.payloads
+    assert target.work.await_count == 1
 
 
 @pytest.mark.parametrize("kind", KINDS)
@@ -272,7 +354,7 @@ async def test_background_pulse_failure_cannot_mask_primary_rejection_or_cancell
         "sdk_cancel": CancelledError(MARKER),
     }[primary]
 
-    async def work(*args: Any) -> str:
+    async def work(*args: Any, **kwargs: Any) -> str:
         await asyncio.wait_for(pulse_failed.wait(), timeout=2)
         if primary_error is not None:
             raise primary_error

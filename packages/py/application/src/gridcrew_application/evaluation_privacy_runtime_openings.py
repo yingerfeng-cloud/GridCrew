@@ -10,7 +10,7 @@ import base64
 import hashlib
 import json
 from typing import Annotated, Any, Literal, Never, Protocol, Self, cast
-from uuid import uuid5
+from uuid import UUID, uuid5
 
 from gridcrew_contracts.assembly import Checksum, FrozenContract
 from gridcrew_contracts.employee_assembly import assembly_bytes
@@ -32,6 +32,10 @@ from gridcrew_application.evaluation_privacy_witness import ProtectedPrivacyArch
 
 OPENING_KIND = "evaluation_privacy_runtime_opening_v1"
 OPENING_SOURCE = "gridcrew.m3.owned-privacy-opening.v1"
+
+
+def runtime_opening_evidence_id(tenant: UUID, window: UUID) -> UUID:
+    return uuid5(UUID("1fd5b086-eb1e-5ecf-8508-9469472a030a"), f"{tenant}:{window}")
 
 
 class NativeOpeningDocument(FrozenContract):

@@ -1,6 +1,7 @@
 """Activity, process composition and ownership with explicit native/SQL/S3 boundaries."""
 
 import asyncio
+from contextlib import nullcontext
 from dataclasses import replace
 from datetime import timedelta
 from types import SimpleNamespace
@@ -10,10 +11,12 @@ from uuid import uuid4
 
 import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation
+from gridcrew_application.authorization_capture import observe_authorizations
 from gridcrew_application.connector_targets import ConnectorTargetCatalog
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.task_agent import TaskAgentStepRequest
 from gridcrew_domain import ActorType
+from gridcrew_observability.privacy_temporal import ActivityAuthorizationInterceptor
 from gridcrew_persistence.approval_activities import SqlApprovalActivityStore
 from gridcrew_persistence.decision_reading import decision_collector
 from gridcrew_temporal_workflows.constants import TASK_CONTROL_TASK_QUEUE, TASK_TOOL_TASK_QUEUE
@@ -253,9 +256,9 @@ def test_model_and_tool_collectors_can_be_distinct_without_granting_permissions(
     assert f.grants == before
 
 
-@pytest.mark.parametrize("enabled", [False, True])
+@pytest.mark.parametrize(("enabled", "window"), [(False, False), (True, False), (True, True)])
 async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes_resources(
-    monkeypatch: pytest.MonkeyPatch, enabled: bool
+    monkeypatch: pytest.MonkeyPatch, enabled: bool, window: bool
 ) -> None:
     telemetry = Mock()
     engine = Mock(dispose=AsyncMock())
@@ -300,7 +303,12 @@ async def test_main_registers_capabilities_in_separate_bounded_worker_and_closes
     bindings = (
         CapabilityBindings(f.collector, f.producer, ConnectorTargetCatalog(())) if enabled else None
     )
-    await main.run_worker(generated_settings(), bindings=bindings)
+    capture = ActivityAuthorizationInterceptor(Mock(), observe_authorizations, enabled=True)
+    with capture.install() if window else nullcontext():
+        await main.run_worker(generated_settings(), bindings=bindings)
+    for entry in registrations:
+        expected = window and entry["task_queue"] in {TASK_CONTROL_TASK_QUEUE, TASK_TOOL_TASK_QUEUE}
+        assert list(entry["interceptors"][1:]) == ([capture] if expected else [])
     assert len(registrations) == (3 if enabled else 2)
     assert len(approval_stores) == 1
     assert approval_stores[0]._authorizations is (

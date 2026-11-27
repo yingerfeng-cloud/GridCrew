@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import AsyncMock
 from uuid import UUID, uuid4
 
 import pytest
@@ -31,6 +32,7 @@ from gridcrew_model_gateway.reference_prices import FrozenPublicModelPrices
 from gridcrew_persistence.evaluation_start_admission import require_evaluation_model_funds
 from gridcrew_persistence.model_targets import SqlModelTargetProof
 from gridcrew_persistence.publication_funding import SqlPublicationFundingReader
+from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 OLD = "bailian.cn.flash.20260715"
@@ -158,6 +160,20 @@ class AdmissionFixture:
             usage_based=self.usage,
             reference_prices=FrozenPublicModelPrices() if self.usage else None,
         )
+
+
+async def test_database_failure_is_reported_separately_from_inadequate_funds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(
+        "gridcrew_persistence.evaluation_start_admission._require",
+        AsyncMock(side_effect=SQLAlchemyError("private database details")),
+    )
+    with pytest.raises(EvaluationRunUnavailable, match="database could not verify") as error:
+        await require_evaluation_model_funds(
+            cast(AsyncSession, NoDatabase()), cast(EvaluationRunSource, None), frozenset()
+        )
+    assert "private database details" not in str(error.value)
 
 
 @pytest.mark.parametrize("pair", [(OLD, ARK), (QWEN, ARK), (ARK, QWEN)])

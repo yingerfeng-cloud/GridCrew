@@ -20,6 +20,7 @@ from gridcrew_application import (
 from gridcrew_application.authorization import ActorContext
 from gridcrew_application.employee_publications import PublicationAnchor, StoredPublicationOperation
 from gridcrew_application.evaluation_observers import EvaluationRuleReader
+from gridcrew_application.evaluation_result_correction import matches_current
 from gridcrew_application.policy import Action, AuthorizationSnapshot
 from gridcrew_application.publication_funding import assess_funding
 from gridcrew_contracts.employee_assembly import AssemblyCandidateHistoryView
@@ -737,9 +738,7 @@ class SqlEmployeePublications:
                     )
                 ):
                     raise InvalidMutation("Publication evaluation source changed before commit")
-            if proof.evaluation.document.rules_checksum != payload_checksum(
-                self.current_rules().model_dump(mode="json")
-            ):
+            if not matches_current(proof.evaluation.document, self.current_rules()):
                 raise InvalidMutation("Publication verifier implementation or frozen rules changed")
             await verify_native()
             if await self._permissions(subject, candidate) != permissions:

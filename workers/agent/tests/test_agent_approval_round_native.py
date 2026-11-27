@@ -7,14 +7,21 @@ Actual original-source readers, subject writer and M2 approval store all run.
 import asyncio
 from datetime import timedelta
 from pathlib import Path
+from types import SimpleNamespace
 from typing import cast
 
 import pytest
+from gridcrew_application.evaluation_privacy_operations import (
+    NativeOperationOwner,
+    TemporalOperationOwners,
+)
+from gridcrew_application.tasks import task_workflow_id
 from gridcrew_contracts import (
     ApprovalCommandMessage,
     ApprovalWorkflowOutcome,
     CommandProcessingResult,
 )
+from gridcrew_contracts.evaluation_privacy_sources import EvaluationPrivacyPlan
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_contracts.task_agent import TaskAgentPlanAdmission
 from gridcrew_contracts.task_agent_approval import (
@@ -40,6 +47,7 @@ from gridcrew_temporal_workflows.activity_policy import activity_options
 from gridcrew_temporal_workflows.agent_approval_execution import (
     AGENT_APPROVAL_ROUND_QUERY,
     TemporalTaskAgentApprovalRoundVerifier,
+    verified_approval_owner,
 )
 from gridcrew_temporal_workflows.constants import (
     APPROVAL_BEGIN_ACTIVITY_NAME,
@@ -200,6 +208,36 @@ async def test_original_human_child_consumes_real_subject_sources_and_strictly_r
     round_cache: str,
 ) -> None:
     f = await ApprovalRoundFixture.create(monkeypatch, prepare_subject=False)
+    plan = SimpleNamespace(
+        scope=SimpleNamespace(tenant_id=f.task.tenant_id),
+        assignments=[SimpleNamespace(task_id=f.task.id)],
+    )
+    owners = TemporalOperationOwners(
+        cast(EvaluationPrivacyPlan, plan),
+        activity_info=activity.info,
+        approval_owner=verified_approval_owner,
+    )
+    read = f.blobs.get_bytes_bounded
+    child_reads: list[bool] = []
+
+    def record_read(key: str, max_bytes: int) -> bytes:
+        if activity.in_activity() and activity.info().activity_type == APPROVAL_BEGIN_ACTIVITY_NAME:
+            info = activity.info()
+            assert info.workflow_id and info.workflow_run_id
+            child_reads.append(
+                owners.current()
+                == NativeOperationOwner(
+                    f.task.id,
+                    info.workflow_id,
+                    info.workflow_run_id,
+                    info.activity_id,
+                    info.attempt,
+                    info.workflow_namespace,
+                )
+            )
+        return read(key, max_bytes)
+
+    monkeypatch.setattr(f.blobs, "get_bytes_bounded", record_read)
     # The time-skipping service returned a timer event 45 us before an unaligned
     # fixture deadline. Choose an exactly representable synthetic input before
     # preparing its immutable subject; production deadline checks stay strict.
@@ -241,15 +279,17 @@ async def test_original_human_child_consumes_real_subject_sources_and_strictly_r
                 handle = await env.client.start_workflow(
                     ApprovalRoundParentProbe.run,
                     f.request,
-                    id="agent-approval-probe-" + f.task.id.hex,
+                    id=task_workflow_id(f.task.tenant_id, f.task.id),
                     task_queue=TASK_WORKFLOW_TASK_QUEUE,
                 )
                 if mode == "tamper":
                     with pytest.raises(WorkflowFailureError):
                         await asyncio.wait_for(handle.result(), timeout=12)
                     assert not f.rounds and not f.decisions
+                    assert not child_reads
                 else:
                     await asyncio.wait_for(actions.begun.wait(), timeout=12)
+                    assert child_reads and all(child_reads)
                     if mode == "restart":
                         await worker.__aexit__(None, None, None)
                         worker = Worker(

@@ -20,7 +20,7 @@ from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.change_log import append_change
 from gridcrew_persistence.models import EmployeeRelease
-from sqlalchemy import text
+from sqlalchemy import event, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, create_async_engine
 
@@ -550,6 +550,46 @@ async def test_position_history_is_append_only_and_downgrade_refuses_loss(
         await asyncio.to_thread(
             command.downgrade, Config(ROOT / "migrations/alembic.ini"), "0017_m3_registry_versions"
         )
+
+
+async def test_dependency_manifest_reads_one_snapshot_and_rejects_a_missing_version(
+    database: tuple[AsyncEngine, dict[str, UUID]],
+) -> None:
+    from gridcrew_application import InvalidMutation
+    from gridcrew_persistence.execution import _verify_current_dependencies
+
+    engine, ids = database
+    async with engine.begin() as connection:
+        snapshot = AssembledReleaseSnapshot.model_validate(await candidate_body(connection, ids))
+    statements = 0
+
+    def count(*_: object) -> None:
+        nonlocal statements
+        statements += 1
+
+    event.listen(engine.sync_engine, "before_cursor_execute", count)
+    try:
+        async with AsyncSession(engine) as session:
+            await _verify_current_dependencies(session, snapshot)
+            assert statements == 1
+            manifest = snapshot.dependency_manifest
+            nodes = list(manifest.nodes)
+            index = next(
+                i for i, node in enumerate(nodes) if node.descriptor.reference.kind == "skill"
+            )
+            descriptor = nodes[index].descriptor
+            missing = descriptor.reference.model_copy(update={"version": 2})
+            nodes[index] = nodes[index].model_copy(
+                update={"descriptor": descriptor.model_copy(update={"reference": missing})}
+            )
+            changed = snapshot.model_copy(
+                update={"dependency_manifest": manifest.model_copy(update={"nodes": tuple(nodes)})}
+            )
+            with pytest.raises(InvalidMutation, match="dependency is unavailable"):
+                await _verify_current_dependencies(session, changed)
+            assert statements == 2
+    finally:
+        event.remove(engine.sync_engine, "before_cursor_execute", count)
 
 
 async def test_qualification_reads_real_context_and_current_identity(

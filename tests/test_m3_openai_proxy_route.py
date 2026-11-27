@@ -19,6 +19,7 @@ from gridcrew_model_gateway.http_transport import (
     HttpModelTransport,
     ModelTransportInputError,
     encode_chat_payload,
+    openai_client_request_id,
 )
 from gridcrew_model_gateway.input_estimates import encode_estimated_chat_payload
 from gridcrew_observability.model import ModelTelemetry, observe_model_timeout
@@ -165,8 +166,15 @@ async def test_formal_transport_routes_only_fixed_openai_and_keeps_tls_retry_gua
     if provider == "openai":
         body = json.loads(requests[0].content)
         assert requests[0].url.host == "api.openai.com"
+        request_id = requests[0].headers["x-client-request-id"]
+        assert request_id == openai_client_request_id(snapshot)
+        assert len(request_id) == 64 and int(request_id, 16) > 0
+        another_attempt = snapshot.model_copy(update={"attempt": snapshot.attempt + 1})
+        assert request_id != openai_client_request_id(another_attempt)
         assert body["reasoning_effort"] == "low" and body["store"] is False
         assert body["max_completion_tokens"] == 2000
+    else:
+        assert "x-client-request-id" not in requests[0].headers
 
 
 @pytest.mark.parametrize(

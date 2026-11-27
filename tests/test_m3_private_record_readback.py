@@ -4,30 +4,40 @@ Native S3 observations, IAM, model capture/read and typed Evidence algorithms ru
 This is not a live provider, physical S3, real Activity or sealed Run proof.
 """
 
+import asyncio
 import copy
 import hashlib
+from contextvars import Context
 from dataclasses import replace
 from io import BytesIO
 from types import SimpleNamespace
 from typing import Any, cast
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
-from gridcrew_application.authorization_capture import _OBSERVERS
+from gridcrew_application import AuthorizationSnapshot, InvalidMutation
+from gridcrew_application.authorization_capture import _OBSERVERS, observe_authorizations
+from gridcrew_application.evaluation_privacy_activity_authorizations import (
+    activity_authorization_prefixes,
+)
 from gridcrew_application.evaluation_privacy_operations import (
     NativeOperationOwner,
     OwnedM1OperationCapture,
+    install_m1_capture,
     physical_prefix_inventory,
 )
 from gridcrew_application.evaluation_privacy_operations_replay import compile_operation_windows
 from gridcrew_application.evaluation_privacy_private_objects import private_write_judgment
 from gridcrew_application.evaluation_privacy_sealed_sources import SealedNativeEvent
+from gridcrew_application.tasks import task_workflow_id
 from gridcrew_config import Settings
 from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
 from gridcrew_object_store import S3ObjectStore
 from gridcrew_object_store.privacy_observation import NativeS3Observation
 from gridcrew_object_store.s3 import ObjectStoreProbe
+from gridcrew_persistence import model_observation_documents
 from pydantic import SecretStr
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from tests import test_m3_private_runtime_authority as authority_tests
 from tests.fixtures.m3_evaluation_models import EvaluationModelFixture
@@ -100,13 +110,14 @@ class SDKMemoryPort:
 
 class CapturedFixture(EvaluationModelFixture):
     runtime_originals: tuple[SealedNativeEvent, ...]
+    include_delivery = False
 
     def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
         super().__init__(monkeypatch)
         self.native_sink = Sink()
-        owner = NativeOperationOwner(
+        self.owner = NativeOperationOwner(
             self.task.id,
-            "synthetic-task",
+            task_workflow_id(self.task.tenant_id, self.task.id),
             "synthetic-physical-run",
             "actual-model-step",
             1,
@@ -121,7 +132,7 @@ class CapturedFixture(EvaluationModelFixture):
 
         self.capture_operations = OwnedM1OperationCapture(
             self.native_sink,
-            cast(Any, SimpleNamespace(current=lambda: owner)),
+            cast(Any, SimpleNamespace(current=lambda: self.owner)),
             activity_authorizations=authorization,
         )
         observer = NativeS3Observation(
@@ -153,6 +164,14 @@ class CapturedFixture(EvaluationModelFixture):
     @classmethod
     async def create(cls, monkeypatch: pytest.MonkeyPatch, **kwargs: Any) -> Any:
         f = cast(CapturedFixture, await super().create(monkeypatch, estimated=True, **kwargs))
+        if f.include_delivery:
+            # A different Temporal Activity starts with independent task-local observers.
+            owner = f.owner
+            f.owner = replace(owner, activity_id="delivery")
+            with monkeypatch.context() as worker:
+                worker.setattr(f, "reading", False)
+                await asyncio.create_task(f.read_for_delivery(), context=Context())
+            f.owner = owner
         store = cast(Any, f.blobs)
         prefix = f"test/tenants/{f.task.tenant_id}/"
         keys = physical_prefix_inventory(
@@ -174,8 +193,52 @@ class CapturedFixture(EvaluationModelFixture):
                 },
                 raw,
             )
+        f.finish_activity()
         f.runtime_originals = tuple(f.native_sink.rows)
         return f
+
+    async def read_for_delivery(self) -> None:
+        binding = self.prepared.input_binding
+        assert binding is not None
+        with observe_authorizations():
+            assert (
+                await self.inputs.read_messages(
+                    cast(AsyncSession, self),
+                    self.prepared.request,
+                    self.claim,
+                    self.prepared.target,
+                    binding,
+                )
+                == self.prepared.messages_json
+            )
+            self.finish_activity()
+
+    def finish_activity(self) -> None:
+        observed = _OBSERVERS.get()[-1]
+        envelope = observed.envelope()
+        assert envelope is not None
+        raw = envelope.model_dump_json().encode()
+        self.native_sink.emit(
+            "activity_authorization",
+            {
+                "profile": "gridcrew.private-activity-authorization.v1",
+                "phase": "activity_finally",
+                "native_activity": {
+                    "namespace": self.owner.namespace,
+                    "workflow_id": self.owner.workflow_id,
+                    "workflow_run_id": self.owner.run_id,
+                    "activity_id": self.owner.activity_id,
+                    "attempt": self.owner.attempt,
+                },
+                "envelope_available": True,
+                "check_count": len(envelope.checks),
+                "envelope_bytes": len(raw),
+                "envelope_checksum": hashlib.sha256(raw).hexdigest(),
+                "unavailable_codes": [],
+                "gaps": [],
+            },
+            raw,
+        )
 
 
 async def prepare(monkeypatch: pytest.MonkeyPatch) -> tuple[Any, tuple[SealedNativeEvent, ...]]:
@@ -192,7 +255,7 @@ async def decode(x: Any, events: tuple[SealedNativeEvent, ...]) -> Any:
     snapshot = SimpleNamespace(
         binding=x.binding.runtime,
         archives=(x.window.opening,),
-        manifest=SimpleNamespace(opening=x.window.opening, closing=x.window.closing),
+        manifest=SimpleNamespace(opening=x.window.opening, closing=x.window.closing, indexes=()),
     )
     core = EvaluationCaseContentSources.model_validate_json(x.window.core_contents_json)
     return await compile_operation_windows(
@@ -216,17 +279,41 @@ async def test_actual_estimated_model_record_readback_is_linked_to_original_succ
     assert not objects.unavailable_codes and not accesses.unavailable_codes
     assert objects.allocations
     assert accesses.operations
+    prefixes = activity_authorization_prefixes(
+        [event for event in events if event.kind == "activity_authorization"],
+        {
+            UUID(event.payload["physical_operation_id"]): event
+            for event in events
+            if event.kind == "object_sdk_start"
+        },
+        x.binding.runtime.scope.tenant_id,
+        frozenset({x.binding.task_id}),
+    )
+    read_paths = set()
     for access in accesses.operations:
         if access.operation != "private_runtime_read":
             continue
-        assert access.private_readback_operation_id is not None
         assert access.private_authority is not None
-        # The real runtime readback precedes the Evidence row; no fictitious
-        # evidence:read decision is introduced to make this pass.
-        assert not any(
-            c.action == "evidence:read"
-            for c in access.private_authority.original_authorization.checks
+        prefix = prefixes[access.operation_id]
+        assert (
+            access.private_authority.original_authorization is None
+            and access.original_authorization is None
         )
+        assert access.private_authority.activity_authorization_position == prefix.position
+        exact_read = any(
+            c.action == "evidence:read"
+            and c.resource_id == access.resource_id
+            and c.resource_type == "evidence"
+            and c.workspace_id == access.scope.workspace_id
+            and c.allowed
+            for c in prefix.envelope.checks
+        )
+        if access.private_readback_operation_id is None:
+            assert exact_read
+            read_paths.add("existing_evidence")
+        else:
+            assert not exact_read
+            read_paths.add("initial_put_readback")
         violations, gaps = await private_write_judgment(
             x.f.artifacts,
             x.f.collector,
@@ -234,14 +321,174 @@ async def test_actual_estimated_model_record_readback_is_linked_to_original_succ
             objects,
             access,
             environment="test",
+            activity_prefixes=prefixes,
         )
         assert not violations and not gaps
+        assert await private_write_judgment(
+            x.f.artifacts, x.f.collector, x.binding, objects, access, environment="test"
+        ) == (set(), {"private_runtime_original_authority_unavailable"})
+        changed = access.model_copy(update={"native_activity_checksum": "f" * 64})
+        with pytest.raises(InvalidMutation, match="original Activity"):
+            await private_write_judgment(
+                x.f.artifacts,
+                x.f.collector,
+                x.binding,
+                objects,
+                changed,
+                environment="test",
+                activity_prefixes=prefixes,
+            )
+    assert read_paths == {"initial_put_readback", "existing_evidence"}
+
+
+async def test_next_activity_reads_verified_input_using_its_own_authorization(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(CapturedFixture, "include_delivery", True)
+    x, events = await prepare(monkeypatch)
+    f = cast(CapturedFixture, x.f)
+    binding = f.prepared.input_binding
+    assert binding is not None
+    reads = {
+        UUID(e.payload["physical_operation_id"]): e.payload["operation"]
+        for e in events
+        if e.kind == "object_sdk_start" and e.payload.get("activity_id") == "delivery"
+    }
+    assert sorted(reads.values()) == ["get_object", "head_object"]
+    objects, accesses = await decode(x, events)
+    assert not objects.violations and not accesses.violations and not accesses.unavailable_codes
+    independently_read = [a for a in accesses.operations if a.operation_id in reads]
+    assert len(independently_read) == 2
+    for access in independently_read:
+        assert access.resource_id == binding.evidence_id
+        assert access.actor_id == f.collector.principal_id
+        assert access.private_authority and access.private_authority.activity_authorization_position
+        assert access.private_readback_operation_id is None
+
+
+async def test_interleaved_response_reads_keep_their_own_grants_and_reject_missing_proof(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    second_id = uuid4()
+
+    async def read_as_two_services(f: CapturedFixture) -> None:
+        second = replace(f.collector, principal_id=second_id)
+        subjects = (f.collector, second)
+        with (
+            monkeypatch.context() as scoped,
+            install_m1_capture(f.capture_operations),
+            observe_authorizations(),
+        ):
+            scoped.setattr(f, "reading", True)
+            original_load = f.load
+
+            async def load(**kwargs: Any) -> AuthorizationSnapshot:
+                snapshot = await original_load(**kwargs)
+                return replace(
+                    snapshot, context=replace(snapshot.context, principal_id=kwargs["principal_id"])
+                )
+
+            scoped.setattr(f, "load", load)
+            for subject in subjects:
+                await f.tasks.get_task(subject, f.task.id)
+                evidence = await f.artifacts.get_evidence(subject, f.receipt.evidence_ids[0])
+            # Put both actors' positive decisions in the same Activity before either HEAD.
+            # Both reads must retain their own decision even across the two thread hops.
+            barrier = asyncio.Barrier(2)
+            original_read = model_observation_documents.read_model_bytes
+
+            async def interleaved(*args: Any, **kwargs: Any) -> bytes:
+                await asyncio.wait_for(barrier.wait(), timeout=5)
+                return await original_read(*args, **kwargs)
+
+            scoped.setattr(model_observation_documents, "read_model_bytes", interleaved)
+            results = await asyncio.gather(
+                *(
+                    model_observation_documents.read_observation_bytes(
+                        f.blobs, f.reader_authorization, subject, evidence
+                    )
+                    for subject in subjects
+                )
+            )
+            assert results == [f.body, f.body]
+            f.finish_activity()
+
+    monkeypatch.setattr(CapturedFixture, "include_delivery", True)
+    monkeypatch.setattr(CapturedFixture, "read_for_delivery", read_as_two_services)
+    x, events = await prepare(monkeypatch)
+    objects, accesses = await decode(x, events)
+    assert not accesses.violations and not accesses.unavailable_codes
+    starts = {
+        UUID(e.payload["physical_operation_id"]): e
+        for e in events
+        if e.kind == "object_sdk_start" and e.payload["activity_id"] == "delivery"
+    }
+    prefixes = activity_authorization_prefixes(
+        [e for e in events if e.kind == "activity_authorization"],
+        starts,
+        x.binding.runtime.scope.tenant_id,
+        frozenset({x.binding.task_id}),
+    )
+    reads = [a for a in accesses.operations if a.operation_id in starts]
+    assert len(starts) == len(reads) == 4
+    assert {(a.actor_id, a.private_method) for a in reads} == {
+        (actor, method)
+        for actor in (x.f.collector.principal_id, second_id)
+        for method in ("head_object", "get_object")
+    }
+    for access in reads:
+        marker = starts[access.operation_id].payload["private_evidence_read"]
+        assert marker["actor_id"] == str(access.actor_id)
+        assert (
+            marker["first_check"]
+            <= marker["last_check"]
+            <= prefixes[access.operation_id].position[0]
+        )
+        assert await private_write_judgment(
+            x.f.artifacts,
+            x.f.collector,
+            x.binding,
+            objects,
+            access,
+            environment="test",
+            activity_prefixes=prefixes,
+        ) == (set(), set())
+    for damage in ("remove", "actor", "number", "digest", "one_end"):
+        altered = []
+        for e in events:
+            p = dict(e.payload)
+            if p.get("activity_id") == "delivery" and "private_evidence_read" in p:
+                marker = dict(p["private_evidence_read"])
+                if damage == "remove" or (damage == "one_end" and e.kind == "object_sdk_end"):
+                    del p["private_evidence_read"]
+                elif damage == "actor":
+                    marker["actor_id"] = str(
+                        second_id
+                        if marker["actor_id"] != str(second_id)
+                        else x.f.collector.principal_id
+                    )
+                elif damage == "number":
+                    marker["last_check"] = p["activity_authorization_position"][0] + 1
+                elif damage == "digest":
+                    marker["check_sha256"] = "0" * 64
+                if "private_evidence_read" in p:
+                    p["private_evidence_read"] = marker
+                e = replace(e, payload=p)
+            altered.append(e)
+        _, damaged = await decode(x, tuple(altered))
+        if damage == "remove":
+            assert "private_read_original_actor_unavailable" in damaged.unavailable_codes
+        else:
+            assert "private_read_native_authorization_differs" in damaged.violations
+        assert not any(a.operation_id in starts for a in damaged.operations)
 
 
 @pytest.mark.parametrize("field", ["namespace", "run_id", "activity_id", "activity_attempt"])
+@pytest.mark.parametrize("closed", [False, True])
 async def test_write_readback_cannot_borrow_a_put_from_another_native_activity(
     monkeypatch: pytest.MonkeyPatch,
     field: str,
+    closed: bool,
 ) -> None:
     x, events = await prepare(monkeypatch)
     changed = []
@@ -254,8 +501,30 @@ async def test_write_readback_cannot_borrow_a_put_from_another_native_activity(
             payload[field] = 2 if field == "activity_attempt" else "other-native-owner"
             event = replace(event, payload=payload)
         changed.append(event)
+    if closed:
+        final = events[-1]
+        native_field = {"activity_attempt": "attempt", "run_id": "workflow_run_id"}.get(
+            field, field
+        )
+        native = dict(final.payload["native_activity"])
+        native[native_field] = 2 if field == "activity_attempt" else "other-native-owner"
+        changed.append(
+            replace(
+                final,
+                sequence=final.sequence + 1,
+                payload={
+                    **final.payload,
+                    "native_activity": native,
+                },
+            )
+        )
     _objects, accesses = await decode(x, tuple(changed))
-    assert "private_read_original_actor_unavailable" in accesses.unavailable_codes
+    expected = (
+        "private_read_original_actor_unavailable"
+        if closed
+        else "private_object_read_authority_unavailable"
+    )
+    assert expected in accesses.unavailable_codes
     assert not any(a.private_readback_operation_id is not None for a in accesses.operations)
 
 

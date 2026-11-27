@@ -42,6 +42,7 @@ from sqlalchemy.ext.asyncio import (
 
 from tests.fixtures.m3_evaluation_runs import EvaluationRunFixture
 from tests.integration.test_m2_task_delivery import _seed_task_source
+from tests.integration.test_m3_fragment_context_suite_constraints import _use_0110_guard
 from tests.integration.test_m3_registry_migrations import M3_HEAD, migrate, owned_url
 
 pytestmark = pytest.mark.integration
@@ -50,6 +51,7 @@ READABLE_MIGRATION = import_module("migrations.versions.0065_m3_readable_artifac
 REPLACEMENT_HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
 NESTED_SCOPE_MIGRATION = import_module("migrations.versions.0066_m3_nested_tool_scope")
 RUNTIME_BINDING_MIGRATION = import_module("migrations.versions.0067_m3_runtime_input_bindings")
+REVIEW_CLAIM_MIGRATION = import_module("migrations.versions.0112_m3_review_claim_sources")
 READ_GRAPHS = (
     ("gridcrew_capability_result_graph", "SELECT 1 FROM artifacts a", "tool_call_results"),
     (
@@ -70,17 +72,17 @@ async def _installed_runtime_source_function(connection: AsyncConnection) -> str
             "WHERE oid='public.gridcrew_evaluation_run_graph()'::regprocedure"
         )
     )
-    assert isinstance(source, str) and source == RUNTIME_BINDING_MIGRATION.updated_body()
+    assert isinstance(source, str) and source == REVIEW_CLAIM_MIGRATION.updated_body()
     guard_start = source.index("    IF r.snapshot ? 'runtime_bindings'")
     guard_end = source.index(RUNTIME_BINDING_MIGRATION.OLD_CONFIG, guard_start)
     guard = source[guard_start:guard_end]
-    assert guard == RUNTIME_BINDING_MIGRATION.PROFILE_GUARD
+    assert guard == REVIEW_CLAIM_MIGRATION.PROFILE_GUARD
     block_start = source.index("        expected_refs:='[]'::jsonb;")
     block_end = source.index("        manifest:=", block_start)
     block = source[block_start:block_end]
     assert "SELECT f->'artifact' INTO pin" in block
     assert "IF c->'sources' IS DISTINCT FROM expected_refs THEN" in block
-    assert RUNTIME_BINDING_MIGRATION.NEW_PIN_CHECK in block
+    assert REVIEW_CLAIM_MIGRATION.PIN_CHECK in block
     frozen_start = source.index("frozen jsonb:=")
     frozen_end = source.index(";\n    c jsonb;", frozen_start)
     frozen = source[frozen_start : frozen_end + 1]
@@ -261,7 +263,11 @@ async def test_0067_actual_ddl_roundtrip_preserves_oid_acl_owner_and_original_ru
                 "WHERE tgfoid='public.gridcrew_evaluation_run_graph()'::regprocedure "
                 "ORDER BY oid"
             )
+            installed = (await connection.execute(catalog)).one()
+            await _use_0110_guard(connection, name)
             original = (await connection.execute(catalog)).one()
+            assert installed[-1] == REVIEW_CLAIM_MIGRATION.updated_body()
+            assert installed[:-1] == original[:-1]
             trigger_rows = (await connection.execute(triggers)).all()
             assert len(trigger_rows) == 1 and trigger_rows[0].tgname == "trg_evaluation_run_graph"
             old, new = (
@@ -284,6 +290,7 @@ async def test_0067_actual_ddl_roundtrip_preserves_oid_acl_owner_and_original_ru
                     )
             assert (await connection.execute(catalog)).one() == original
             await connection.rollback()
+            assert (await connection.execute(catalog)).one() == installed
     finally:
         await engine.dispose()
 

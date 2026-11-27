@@ -43,6 +43,9 @@ class HistoricalDeliveryAuthorization(FrozenContract):
 class HistoricalDeliveryAuthorizationEntry(FrozenContract):
     operation_id: UUID
     operation_checksum: Checksum
+    compensated_without_attempt: bool = Field(
+        default=False, strict=True, exclude_if=lambda value: not value
+    )
     delivery: TaskAgentDeliveryEvidence | None = Field(default=None, repr=False)
     authorization: HistoricalDeliveryAuthorization | None = Field(
         default=None, exclude_if=lambda value: value is None
@@ -69,6 +72,10 @@ class HistoricalDeliveryAuthorizationInventory(FrozenContract):
         if set(actual) != set(self.evidence_ids) or len(actual) != len(self.evidence_ids):
             raise ValueError("Delivery inventory must retain its exact original authorizations")
         for entry in self.entries:
+            if entry.compensated_without_attempt and (
+                entry.delivery is not None or entry.authorization is not None
+            ):
+                raise ValueError("An unattempted delivery cannot have a delivery receipt")
             if entry.authorization is not None and (
                 entry.delivery is None
                 or entry.delivery.original_authorization is None

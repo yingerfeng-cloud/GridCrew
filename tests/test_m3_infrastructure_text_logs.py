@@ -22,6 +22,22 @@ def sw(file: str, number: int, body: str, severity: str = "I") -> str:
     return f"{severity}1102 01:02:03.123456 {file}:{number} {body}"
 
 
+def test_seaweed_vacuum_warning_accepts_only_its_fixed_volume_id_message() -> None:
+    message = "skip vacuuming: not enough copies for volume:"
+    text = sw("topology_vacuum.go", 358, message + "42", "W")
+    assert inspect_text_line("seaweedfs", text, Context()) == (
+        "seaweedfs.vacuum_skipped_insufficient_copies",
+        set(),
+    )
+    for unexpected in (
+        text + " private value",
+        sw("topology_vacuum.go", 358, message + "4294967296", "W"),
+        sw("topology_vacuum.go", 359, message + "42", "W"),
+        sw("topology_vacuum.go", 358, message + "42", "I"),
+    ):
+        assert inspect_text_line("seaweedfs", unexpected, Context())[1]
+
+
 @pytest.mark.parametrize(
     ("file", "number", "body"),
     [

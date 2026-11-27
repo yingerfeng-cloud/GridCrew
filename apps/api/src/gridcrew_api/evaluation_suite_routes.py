@@ -50,11 +50,12 @@ def register_evaluation_suite_routes(
     async def recent(
         request: Request,
         limit: int = Query(default=20, ge=1, le=50),
+        workspace_id: UUID | None = None,
         subject: AuthorizationSubject = marker,
     ) -> EvaluationSuiteList:
         values, has_more = await cast(
             EvaluationSuiteService, request.app.state.runtime.evaluation_suites
-        ).recent(subject, limit)
+        ).recent(subject, limit, workspace_id)
         return EvaluationSuiteList(items=values, has_more=has_more)
 
     @app.get(

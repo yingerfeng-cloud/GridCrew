@@ -12,13 +12,17 @@ from gridcrew_contracts.evaluation import CaseId
 from gridcrew_contracts.evaluation_native import EvaluationNativeTarget
 from gridcrew_contracts.execution import TaskWorkflowInput
 from gridcrew_contracts.model_execution import NativeReference
+from gridcrew_contracts.task_agent_approval import TaskAgentApprovalOpenRequest
+from gridcrew_contracts.task_agent_approval_round import TaskAgentApprovalWorkflowInput
 from gridcrew_contracts.task_agent_checkpoint import TaskAgentRestoreDocument
 from gridcrew_contracts.task_agent_cognition import TaskAgentCognition
 from gridcrew_contracts.task_agent_control_completion import TaskAgentControlCompletion
+from gridcrew_contracts.task_agent_input_opening import TaskAgentInputOpenRequest
 from gridcrew_contracts.task_agent_inputs import TaskAgentPreparationDocument
 from gridcrew_contracts.task_agent_plan_read import TaskAgentPlanRead
 from gridcrew_contracts.task_agent_registration import TaskAgentResultRegistration
 from gridcrew_contracts.task_agent_resume import TaskAgentResumeDocument
+from gridcrew_contracts.task_commands import CommandProcessingResult, TaskLifecycleCommandMessage
 
 type PreparationDocument = Annotated[
     TaskAgentPreparationDocument | TaskAgentResumeDocument | TaskAgentRestoreDocument,
@@ -328,6 +332,41 @@ class HistoricalTaskCognition(FrozenContract):
             raise ValueError("Original cognition completion belongs to another native Task Run")
 
 
+class HistoricalHumanOpening(FrozenContract):
+    native_run_id: NativeReference
+    source_checksum: Checksum
+    request: TaskAgentInputOpenRequest | TaskAgentApprovalOpenRequest = Field(repr=False)
+
+
+class HistoricalTaskWithdrawal(FrozenContract):
+    """Fields independently retained on the original acknowledged command and its receipts."""
+
+    scope: AssetScopeContract
+    task_id: UUID
+    command_id: UUID
+    workflow_id: NativeReference
+    native_run_id: NativeReference
+    run_generation: Annotated[int, Field(strict=True, ge=1)]
+    cancel_event_id: Annotated[int, Field(strict=True, ge=1)]
+    source_checksum: Checksum
+
+    def message(self) -> TaskLifecycleCommandMessage:
+        return TaskLifecycleCommandMessage(
+            tenant_id=self.scope.tenant_id,
+            task_id=self.task_id,
+            command_id=self.command_id,
+            command_type="cancel",
+        )
+
+    def result(self) -> CommandProcessingResult:
+        return CommandProcessingResult(
+            command_id=self.command_id,
+            phase="completed",
+            result_code="cancel_requested",
+            result_summary={"run_id": self.native_run_id, "cancel_event_id": self.cancel_event_id},
+        )
+
+
 class EvaluationCasePreparationSources(FrozenContract):
     profile: Literal["gridcrew.evaluation.case-preparation-sources.v1"] = (
         "gridcrew.evaluation.case-preparation-sources.v1"
@@ -356,6 +395,15 @@ class EvaluationCasePreparationSources(FrozenContract):
     cognitions: tuple[HistoricalTaskCognition, ...] = Field(
         default=(), max_length=64, exclude_if=lambda value: not value, repr=False
     )
+    approval_frames: tuple[TaskAgentApprovalWorkflowInput, ...] = Field(
+        default=(), max_length=128, exclude_if=lambda value: not value, repr=False
+    )
+    withdrawals: tuple[HistoricalTaskWithdrawal, ...] = Field(
+        default=(), max_length=64, exclude_if=lambda value: not value, repr=False
+    )
+    human_openings: tuple[HistoricalHumanOpening, ...] = Field(
+        default=(), max_length=128, exclude_if=lambda value: not value, repr=False
+    )
 
     @model_validator(mode="after")
     def one_original_owner(self) -> Self:
@@ -366,6 +414,12 @@ class EvaluationCasePreparationSources(FrozenContract):
             raise ValueError("Preparation sources require unique operations of one original Task")
         if self.start is not None and self.start.request.task_id != self.task_id:
             raise ValueError("Original dispatch belongs to another Task")
+        if any(o.request.decision.task_id != self.task_id for o in self.human_openings):
+            raise ValueError("Human openings must belong to the original Task")
+        if len({w.command_id for w in self.withdrawals}) != len(self.withdrawals) or any(
+            w.task_id != self.task_id for w in self.withdrawals
+        ):
+            raise ValueError("Withdrawals require unique commands of the original Task")
         if self.registration is not None and (
             self.registration.document.request.request.task_id != self.task_id
         ):
@@ -382,4 +436,8 @@ class EvaluationCasePreparationSources(FrozenContract):
             item.document.request.context.owner_id != self.task_id for item in self.cognitions
         ):
             raise ValueError("Cognition completions require unique originals of the same Task")
+        if len({f.child_workflow_id for f in self.approval_frames}) != len(
+            self.approval_frames
+        ) or any(f.task_id != self.task_id for f in self.approval_frames):
+            raise ValueError("Approval preparations require unique children of this Task")
         return self

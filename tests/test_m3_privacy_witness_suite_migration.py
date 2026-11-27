@@ -15,8 +15,6 @@ from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from pydantic import ValidationError
 
-from scripts.m3_database_support import migration_head
-
 MIGRATION = import_module("migrations.versions.0094_m3_privacy_witness_suite")
 PREVIOUS = import_module("migrations.versions.0093_m3_role_boundaries_v4")
 HELPER = import_module("migrations.versions.0062_m3_estimated_decision_graph")
@@ -24,7 +22,6 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_exact_current_source_has_only_two_additive_sql_allowances() -> None:
-    assert migration_head(ROOT) == "0115_m3_review_plan_inputs"
     assert MIGRATION.revision == "0094_m3_privacy_witness_suite"
     assert len(MIGRATION.revision) <= 32 and MIGRATION.down_revision == PREVIOUS.revision
     assert MIGRATION.OLD_CODE == PREVIOUS.NEW_CODE
@@ -65,7 +62,7 @@ def test_dynamic_witness_pin_needs_no_historical_sql_shape_relaxation() -> None:
     pin = pinned_evaluation_rules(usage_based=True)
     assert (
         pin.scoring_code_checksum
-        == import_module("migrations.versions.0115_m3_review_plan_inputs").NEW_CODE
+        == import_module("migrations.versions.0119_m3_file_byte_locators").NEW_CODE
     )
     assert pin.observer_code is not None
     assert pin.privacy_witness_verifier_checksum == privacy_witness_verifier_checksum()

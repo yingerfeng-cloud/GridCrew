@@ -4,6 +4,8 @@ from dataclasses import dataclass
 
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_config import Settings
+from gridcrew_config.model_gateway import ModelGatewaySettings
+from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_persistence.worker_runtime import (
     load_reference_worker_runtime_assets,
     resolve_runtime_collectors,
@@ -21,12 +23,23 @@ class ReferenceAgentStartupBindings:
 
 
 async def load_reference_agent_bindings(
-    settings: Settings, *, enabled: bool = False
+    settings: Settings, *, enabled: bool = False, models_off: bool = False
 ) -> ReferenceAgentStartupBindings:
     assets = load_reference_worker_runtime_assets(settings, "agent", enabled=enabled)
     targets = load_connector_targets(settings.connector_target_manifest_path)
     collectors = await resolve_runtime_collectors(settings, assets)
-    inventory = _model_inventory(assets.manifest.model_env_file, assets.manifest.tenant_id)
+    if models_off:
+        # Supply all defaults so BaseSettings cannot enable egress or inherit a
+        # credential from the operator's environment. Leave the model file unopened.
+        offline = ModelGatewaySettings(
+            **{
+                name: field.get_default(call_default_factory=True)
+                for name, field in ModelGatewaySettings.model_fields.items()
+            }
+        )
+        inventory = ModelTargetInventory(offline, assets.manifest.tenant_id)
+    else:
+        inventory = _model_inventory(assets.manifest.model_env_file, assets.manifest.tenant_id)
     return ReferenceAgentStartupBindings(
         ReferenceCognitiveBindings(
             collectors["model"],

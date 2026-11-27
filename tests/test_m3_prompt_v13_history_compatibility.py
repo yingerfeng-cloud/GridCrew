@@ -181,7 +181,10 @@ def test_v12_bound_initial_and_structural_repair_keep_pre_edit_bytes(
             raw,
             cast(
                 Any,
-                SimpleNamespace(source=SimpleNamespace(reason_code="agent.structure.invalid_json")),
+                SimpleNamespace(
+                    feedback_version=None,
+                    source=SimpleNamespace(reason_code="agent.structure.invalid_json"),
+                ),
             ),
         )
     assert (len(raw), hashlib.sha256(raw).hexdigest()) == V12_BOUND_MESSAGES[repaired]

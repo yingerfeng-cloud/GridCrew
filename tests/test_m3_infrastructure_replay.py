@@ -30,7 +30,9 @@ def digest(body: bytes) -> str:
     return hashlib.sha256(body).hexdigest()
 
 
-def protected_memory_records(binding: dict[str, Any]) -> list[tuple[str, dict[str, Any], bytes]]:
+def protected_memory_records(
+    binding: dict[str, Any], *, temporal_stdout: bytes = b""
+) -> list[tuple[str, dict[str, Any], bytes]]:
     data = software_fixture()
     proof = json.loads(data["resource_proof_raw"])
     rows: list[tuple[str, dict[str, Any], bytes]] = []
@@ -47,6 +49,8 @@ def protected_memory_records(binding: dict[str, Any]) -> list[tuple[str, dict[st
                     if (service, stream) == ("postgres", "stderr")
                     else b""
                 )
+                if (service, stream) == ("temporal", "stdout"):
+                    suffix = temporal_stdout
                 full = a + suffix
                 item.files[stream + ".snapshot-B.bin"] = a
                 item.files[stream + ".bin"] = full
@@ -186,6 +190,103 @@ def test_verified_content_still_depends_on_all_eight_independent_EOF_sources() -
         "temporal": 2,
         "seaweedfs": 2,
     }
+
+
+@pytest.mark.parametrize("source", ["original", "absent", "wrong_run", "too_late"])
+def test_sealed_queue_deletion_requires_exact_opening_original(source: str) -> None:
+    import base64
+    from uuid import uuid4
+
+    from gridcrew_observability.privacy_temporal_queue_rows import DIRECTORY_FILE, QueueInfo
+
+    from tests.test_m3_temporal_server_logs import record
+
+    run, ns = str(uuid4()), uuid4()
+    name = f"gridcrew-m3-agent-usage-v2:{uuid4().hex}-{uuid4().hex}"
+    deletion = record(
+        "taskqueue deleted",
+        "service/worker/scanner/taskqueue/handler.go:102",
+        service="worker",
+        **{
+            "wf-namespace-id": str(ns),
+            "wf-task-queue-type": "Workflow",
+            "wf-task-queue-name": name,
+        },
+    )
+    rows = protected_memory_records(
+        {"run_id": run}, temporal_stdout=b"2026-11-02T01:00:01Z " + raw(deletion) + b"\n"
+    )
+    basis = next(i for i, r in enumerate(rows) if r[0] == "infrastructure_byte_verification_basis")
+    restored = next(i for i, r in enumerate(rows) if r[0] == "infrastructure_restoration_basis")
+    original = next(i for i, r in enumerate(rows) if r[0] == "infrastructure_restoration_original")
+    kind, context, body = rows[basis]
+    proof = json.loads(body)
+    proof["network_id"] = "test-network"
+    container = proof["containers"]
+    rows[basis] = kind, context, raw(proof)
+    context["resource_proof_sha256"] = digest(raw(proof))
+    entry, basis_meta, binding = rows[restored]
+    header = json.loads(binding) | {
+        "resources_sha256": digest(raw(proof)),
+        "restoration_armed_at": "2026-11-02T01:00:03Z",
+    }
+    rows[restored] = entry, basis_meta, raw(header)
+    rows[original] = rows[original][0], rows[original][1], raw(header)
+    checksums = basis_meta["original_checksums"]
+    checksums["source-binding.json"] = digest(raw(header))
+    files = {
+        "inventory-before.json": {
+            "networks": {"test-network": {"containers": {r["id"]: {} for r in container.values()}}}
+        }
+    }
+    native = QueueInfo(namespace_id=str(ns), name=name, task_type=1, kind=2)
+    if source != "absent":
+        files[DIRECTORY_FILE] = dict(
+            profile="gridcrew.temporal.opening-queues.v1",
+            run_id=str(uuid4()) if source == "wrong_run" else run,
+            postgres_id=container["postgres"]["id"],
+            temporal_id=container["temporal"]["id"],
+            namespace_id=str(ns),
+            captured_at="2026-11-02T01:00:02Z"
+            if source == "too_late"
+            else context["run_opened_at"],
+            rows=[
+                dict(
+                    store=1,
+                    key=base64.b64encode(ns.bytes + name.encode() + b"\x01").decode(),
+                    data=base64.b64encode(native.SerializeToString()).decode(),
+                )
+            ],
+        )
+    for filename, document in files.items():
+        rows.append(
+            ("infrastructure_restoration_original", {"source_name": filename}, raw(document))
+        )
+        checksums[filename] = digest(raw(document))
+    rows[0][1]["processes"] = [{"role": "agent", "identity": {"uid": 1, "pid": 2}}]
+    rows.append(
+        (
+            "runtime_native_client",
+            dict(
+                namespace=context["namespace"],
+                process_uid=1,
+                process_pid=2,
+                identity="gridcrew-m3-agent-usage-v2:" + uuid4().hex,
+                namespace_directory={
+                    "profile": "gridcrew.runtime.namespace-directory.v1",
+                    "entries": [{"name": context["namespace"], "namespace_id": str(ns)}],
+                },
+            ),
+            b"",
+        )
+    )
+    report = _Report()
+    replay_infrastructure(rows, report)
+    assert not report.violations
+    if source == "original":
+        assert not report.gaps
+    else:
+        assert "temporal_queue_identity_not_native_bound" in report.gaps
 
 
 def test_infrastructure_member_faces_match_the_actual_host_reader_contract() -> None:

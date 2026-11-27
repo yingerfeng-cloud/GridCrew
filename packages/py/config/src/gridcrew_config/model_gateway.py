@@ -5,10 +5,11 @@ from __future__ import annotations
 import os
 import re
 import stat
+from collections.abc import Mapping
 from decimal import Decimal
 from io import StringIO
 from pathlib import Path
-from typing import Final, Literal, Self
+from typing import Any, Final, Literal, Self
 
 from dotenv import dotenv_values
 from pydantic import Field, SecretStr, field_validator, model_validator
@@ -40,6 +41,7 @@ BAILIAN_MODELS = {
     "bailian.cn.qwen38flash.v1": "qwen3.8-flash",
 }
 MAX_MODEL_ENV_BYTES = 32768
+PROVIDERS = frozenset({"bailian", "ark", "openai"})
 
 
 class ModelGatewaySettings(BaseSettings):
@@ -312,8 +314,27 @@ def _read_model_environment(env_file: Path) -> str:
         os.close(descriptor)
 
 
+def deployment_model_settings(
+    configured: Mapping[str, Any], file_values: Mapping[str, str | None]
+) -> ModelGatewaySettings:
+    """Ordinary and diagnostic workers honor the same deployment provider restrictions."""
+    allowed = PROVIDERS
+    policy = "GRIDCREW_M3_ALLOWED_PROVIDERS"
+    for source in (file_values, os.environ):
+        if policy in source:
+            selected = {name.strip() for name in (source[policy] or "").split(",")}
+            if not selected <= PROVIDERS:
+                raise ValueError("Unknown provider in the M3 deployment allowlist")
+            allowed = allowed.intersection(selected)
+    disabled_keys = {provider + "_api_key": None for provider in PROVIDERS - allowed}
+    settings = ModelGatewaySettings(**{**configured, **disabled_keys})
+    if {settings.primary_provider, settings.fallback_provider} - allowed:
+        raise ValueError("Model route includes a provider disabled in this M3 deployment")
+    return settings
+
+
 def load_model_gateway_settings(env_file: Path | None = None) -> ModelGatewaySettings:
-    """Load an explicitly selected private file; process variables take priority.
+    """Load an explicit deployment. Process overrides can only narrow its provider scope.
 
     With no path this is environment-only. Do not implicitly load service .env,
     personal credentials, SDK defaults or model developer-account credentials.
@@ -335,4 +356,4 @@ def load_model_gateway_settings(env_file: Path | None = None) -> ModelGatewaySet
             configured[name] = os.environ[variable]
         elif variable in values:
             configured[name] = values[variable]
-    return ModelGatewaySettings(**configured)  # type: ignore[arg-type]
+    return deployment_model_settings(configured, values)

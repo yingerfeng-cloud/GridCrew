@@ -15,6 +15,7 @@ from gridcrew_application.policy import AuthorizationService
 from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
+from gridcrew_contracts.model_first_business import FirstBusinessBasis
 from gridcrew_contracts.model_preparation import ModelTargetQuotePin
 from gridcrew_contracts.model_reference_prices import (
     ModelReferencePriceDocument,
@@ -25,6 +26,7 @@ from gridcrew_domain.assembly import AssetScope, payload_checksum
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.change_log import append_change
+from gridcrew_persistence.model_first_business import validate_basis, validate_request
 from gridcrew_persistence.model_observations import model_collector_context
 from gridcrew_persistence.models import Evidence
 
@@ -89,10 +91,17 @@ class SqlModelReferenceQuotes:
         request: ModelCallInputs | ModelCallRequest,
         target: ModelTargetDescriptor,
         access: Evidence,
-        doc: ModelAccountAccessDocument,
+        doc: ModelAccountAccessDocument | FirstBusinessBasis,
         at: datetime,
     ) -> None:
         scope = request.context.scope
+        if isinstance(doc, FirstBusinessBasis):
+            try:
+                validate_request(doc, request)
+                validate_basis(access, doc, scope, target, at, request.deadline)
+            except ValueError:
+                raise InvalidMutation("Public price differs from the deployment basis") from None
+            return
         if (
             access.tenant_id != scope.tenant_id
             or access.source_kind != "model_account_access_v1"
@@ -121,7 +130,7 @@ class SqlModelReferenceQuotes:
         request: ModelCallInputs | ModelCallRequest,
         target: ModelTargetDescriptor,
         access: Evidence,
-        access_doc: ModelAccountAccessDocument,
+        access_doc: ModelAccountAccessDocument | FirstBusinessBasis,
         pin: ModelTargetQuotePin,
         *,
         at: datetime,
@@ -170,7 +179,7 @@ class SqlModelReferenceQuotes:
         request: ModelCallInputs | ModelCallRequest,
         target: ModelTargetDescriptor,
         access: Evidence,
-        access_doc: ModelAccountAccessDocument,
+        access_doc: ModelAccountAccessDocument | FirstBusinessBasis,
         pin: ModelTargetQuotePin | None,
     ) -> tuple[Evidence, ModelReferencePriceDocument] | None:
         self._require()

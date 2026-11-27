@@ -15,7 +15,13 @@ from gridcrew_persistence.task_commands import SqlTaskCommandStore
 from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from tests.test_m3_evaluation_dispatch_scope import Capture, DriverUUID, _capacity_tables
+from tests.test_m3_evaluation_dispatch_scope import (
+    EVALUATION_DISPATCH_TABLES,
+    INSERT_EVALUATION_MEMBER,
+    Capture,
+    DriverUUID,
+    _capacity_tables,
+)
 
 
 @pytest.mark.parametrize("task", [None, uuid4()])
@@ -83,7 +89,7 @@ async def test_real_transport_predicates_only_select_persisted_sandbox_tasks(
         with engine.begin() as c:
             for ddl in (
                 "CREATE TABLE sandbox_task_bindings (tenant_id TEXT, task_id TEXT)",
-                "CREATE TABLE evaluation_case_tasks (tenant_id TEXT, run_id TEXT, task_id TEXT)",
+                *EVALUATION_DISPATCH_TABLES,
                 "CREATE TABLE task_commands (tenant_id TEXT, task_id TEXT, command_id TEXT)",
                 "CREATE TABLE temporal_dispatch_records (id TEXT,tenant_id TEXT,kind TEXT,"
                 "target_id TEXT,command_id TEXT,status TEXT,available_at TEXT,created_at TEXT,"
@@ -111,7 +117,7 @@ async def test_real_transport_predicates_only_select_persisted_sandbox_tasks(
                     "INSERT INTO sandbox_task_bindings VALUES (?,?)", (t.hex, task.hex)
                 )
             c.exec_driver_sql(
-                "INSERT INTO evaluation_case_tasks VALUES (?,?,?)",
+                INSERT_EVALUATION_MEMBER,
                 (tenant.hex, uuid4().hex, evaluation.hex),
             )
             for t, task in (

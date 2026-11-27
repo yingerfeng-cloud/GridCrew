@@ -178,6 +178,15 @@ class ApplicationPack:
     def __repr__(self) -> str:
         return f"ApplicationPack(project={self.plan['project']!r}, credentials=<private>)"
 
+    async def open_task_start_collector(
+        self, plan: Any, namespace: str, sources: Any, roster: Any
+    ) -> Any:
+        from scripts.m3_pending_task_starts import open_task_start_collector
+
+        return await open_task_start_collector(
+            self.infrastructure, plan, namespace, sources, roster
+        )
+
 
 def load_application(path: Path, root: Path = ROOT) -> ApplicationPack:
     directory = path.absolute().parent

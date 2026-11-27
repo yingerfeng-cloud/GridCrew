@@ -37,6 +37,7 @@ from pydantic import BaseModel, ConfigDict
 from temporalio.api.enums.v1 import EventType, RetryState
 from temporalio.api.history.v1 import HistoryEvent, WorkflowExecutionStartedEventAttributes
 from temporalio.client import WorkflowExecutionStatus
+from temporalio.service import RPCError, RPCStatusCode
 
 from tests.fixtures.m3_evaluation_journal_closings import ClosingFixture
 
@@ -362,3 +363,69 @@ def test_failed_history_wire_enum_matches_every_locked_sdk_name_and_value() -> N
     from gridcrew_application.evaluation_history_failed_members import RETRY_STATE_PROTOCOL
 
     assert RETRY_STATE_PROTOCOL == tuple(RetryState.items())
+
+
+@pytest.mark.parametrize("problem", [None, "leased", "started", "unavailable", "changed", "live"])
+async def test_interrupted_capture_requires_every_registered_assignment_and_exact_absence(
+    originals: OriginalSources,
+    problem: str | None,
+) -> None:
+    f = composition(originals)
+    tasks = originals.record.receipt.tasks
+    first = tasks[0]
+    reads = 0
+    descriptions = []
+
+    async def cases(subject: Any, run: UUID, *, round_number: int, limit: int) -> Any:
+        nonlocal reads
+        assert (
+            subject == originals.subject and run == originals.record.snapshot.run_id and limit == 60
+        )
+        reads += 1
+        items = []
+        for task in tasks:
+            if task.round == round_number:
+                started = task == first or (problem == "changed" and reads > 3 and task == tasks[1])
+                items.append(
+                    SimpleNamespace(
+                        assignment=task,
+                        input_matches_assignment=True,
+                        execution_projection=True if started else None,
+                        dispatch_status="acknowledged"
+                        if started
+                        else "leased"
+                        if problem == "leased"
+                        else "pending",
+                    )
+                )
+        return SimpleNamespace(
+            items=items, next_offset=None, run_checksum=originals.record.receipt.checksum
+        )
+
+    def handle(workflow_id: str) -> Any:
+        async def describe(**kwargs: Any) -> Any:
+            descriptions.append(workflow_id)
+            if problem == "started":
+                return object()
+            status = (
+                RPCStatusCode.UNAVAILABLE if problem == "unavailable" else RPCStatusCode.NOT_FOUND
+            )
+            raise RPCError("isolated observation", status, b"")
+
+        return SimpleNamespace(describe=describe)
+
+    f.queries.cases = cases
+    f.client.get_workflow_handle = handle
+    if problem == "live":
+        f.client.running = [f.client.exact_evaluation()]
+    if problem is not None:
+        with pytest.raises(RPCError if problem == "unavailable" else InvalidMutation):
+            await f.guard.require_interrupted_business_closed(f.client)
+        return
+    closure = await f.guard.require_interrupted_business_closed(f.client)
+    assert reads == 6 and len(set(descriptions)) == 179 and f.sealed.calls == 0
+    assert closure.unstarted_task_ids == tuple(sorted(t.task_id for t in tasks if t != first))
+    assert f.native.calls == [(first.round, first.case_id)]
+    assert closure.native_case_checksums == (
+        native_model_source_checksum(f.native.sources[first.round, first.case_id]),
+    )

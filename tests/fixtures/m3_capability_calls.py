@@ -68,7 +68,9 @@ class CallFixture:
             1,
         )
         self.platform = SimpleNamespace(get_workspace=AsyncMock(side_effect=self.get_workspace))
-        self.environments = SimpleNamespace(get_version=AsyncMock())
+        self.environments = SimpleNamespace(
+            get_version=AsyncMock(), get_version_with_connector=self.get_environment_with_connector
+        )
         f.rows[PermissionPolicyVersion] = [permission]
         sessions = cast(async_sessionmaker[AsyncSession], f)
         self.nested = SqlNestedToolCalls(sessions, f.writer, f, NestedToolResolver(f.f.d.contracts))
@@ -85,6 +87,16 @@ class CallFixture:
 
     async def get_workspace(self, *_: object) -> WorkspaceRecord:
         return self.workspace
+
+    async def get_environment_with_connector(
+        self, subject: object, reference: AssetVersionContract, *, writing: bool
+    ) -> tuple[ConnectorEnvironmentRecord, VersionedObjectRecord]:
+        environment = await self.environments.get_version(subject, reference, writing=writing)
+        pin = environment.snapshot.definition.connector.reference
+        connector = await self.f.f.d.registry.get_object(
+            subject, AssetKind.CONNECTOR, pin.object_id
+        )
+        return environment, connector
 
 
 def decision_with_permissions(

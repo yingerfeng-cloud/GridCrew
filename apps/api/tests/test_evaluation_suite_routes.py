@@ -2,8 +2,9 @@
 
 from types import SimpleNamespace
 from typing import cast
-from uuid import uuid4
+from uuid import UUID, uuid4
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from gridcrew_api.app import _register_exception_handlers
@@ -16,6 +17,7 @@ from gridcrew_contracts.evaluation_suites import (
     DatasetVersionReference,
     EvaluationSuiteDefinition,
     EvaluationSuiteVersionView,
+    EvaluationSuiteView,
 )
 from gridcrew_domain import ActorType
 
@@ -23,6 +25,13 @@ from gridcrew_domain import ActorType
 class Service:
     def __init__(self) -> None:
         self.calls = 0
+        self.list_requests: list[tuple[int, UUID | None]] = []
+
+    async def recent(
+        self, _: AuthorizationSubject, limit: int, workspace_id: UUID | None
+    ) -> tuple[tuple[EvaluationSuiteView, ...], bool]:
+        self.list_requests.append((limit, workspace_id))
+        return (), False
 
     async def create(
         self, _: AuthorizationSubject, __: CreateEvaluationSuite, ___: str
@@ -81,6 +90,17 @@ def test_missing_idempotency_key_does_not_reach_mutation_service() -> None:
     with client:
         result = client.post("/api/v1/evaluation-suites", json=payload.model_dump(mode="json"))
     assert result.status_code == 422 and service.calls == 0
+
+
+@pytest.mark.parametrize("scoped", [False, True])
+def test_list_passes_optional_workspace_to_authorized_service(scoped: bool) -> None:
+    client, service, _ = fixture()
+    workspace_id = uuid4() if scoped else None
+    params = {"workspace_id": str(workspace_id)} if scoped else {}
+    with client:
+        result = client.get("/api/v1/evaluation-suites", params=params)
+    assert result.status_code == 200 and result.json() == {"items": [], "has_more": False}
+    assert service.list_requests == [(20, workspace_id)]
 
 
 def test_passed_flag_cannot_be_submitted_with_suite_registration() -> None:

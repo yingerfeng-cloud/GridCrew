@@ -22,6 +22,89 @@ class SoftwareContents(BaseModel):
     pass
 
 
+@pytest.mark.parametrize("inventory_size", [1, 65])
+async def test_operation_windows_keep_exact_case_pages_and_reachable_inventory(
+    inventory_size: int,
+) -> None:
+    x, binding, _, _, supplement, _, _ = await witness_fixture()
+    opening, closing = supplement.sources.host.opening, supplement.sources.host.closing
+
+    def page() -> Any:
+        node = opening.reference
+        artifact = node.artifact.model_copy(update={"artifact_id": uuid4()})
+        return opening.model_copy(
+            update={
+                "reference": node.model_copy(
+                    update={"artifact": artifact, "upload_evidence_id": uuid4()}
+                )
+            }
+        )
+
+    index, start, end, tail, foreign = (page() for _ in range(5))
+    inventory = tuple(page() for _ in range(inventory_size))
+    full = (index, opening, *inventory, start, end, tail, foreign, closing)
+    snapshot = SimpleNamespace(
+        binding=binding.runtime,
+        archives=full,
+        manifest=SimpleNamespace(opening=opening, closing=closing, indexes=(index,)),
+    )
+    events = []
+    producer, epoch, other = uuid4(), uuid4(), uuid4()
+
+    def event(kind: str, fields: dict[str, Any], pages: tuple[Any, ...], raw: bytes = b"") -> None:
+        events.append(
+            SealedNativeEvent(
+                kind, "business", fields, raw, producer, epoch, len(events) + 1, pages
+            )
+        )
+
+    for phase in ("opening", "closing"):
+        event(
+            "physical_inventory_page",
+            dict(
+                inventory_phase=phase,
+                page_number=1,
+                keys=[],
+                prefix=f"test/tenants/{binding.runtime.scope.tenant_id}/",
+                is_truncated=False,
+            ),
+            inventory,
+        )
+    for owner in (binding.task_id, other):
+        fields = dict(
+            operation_id=str(uuid4()),
+            task_id=str(owner),
+            actor_id=str(x.f.subject.principal_id),
+            resource_id=str(uuid4()),
+            operation="artifact_read",
+            phase="business",
+        )
+        event("m1_operation_start", fields, (start,) if owner == binding.task_id else (foreign,))
+        event(
+            "m1_operation_end",
+            dict(fields, outcome="completed"),
+            (end, tail) if owner == binding.task_id else (foreign,),
+            b"{}",
+        )
+
+    objects, accesses = await replay.compile_operation_windows(
+        x.f.subject,
+        binding,
+        events,
+        snapshot,
+        x.artifacts,
+        cast(EvaluationCaseContentSources, SoftwareContents()),
+        all_task_ids=frozenset({binding.task_id, other}),
+        environment="test",
+    )
+    assert set(accesses.archives) == set(full) - {foreign}
+    assert objects.archives == accesses.archives
+    assert foreign in snapshot.archives
+    assert [op.native_operation_source for op in accesses.operations] == [end]
+    assert objects.native_inventory_archives == accesses.native_inventory_archives
+    assert accesses.native_inventory_archives == (inventory if inventory_size <= 64 else (index,))
+
+
 async def test_complete_sdk_association_does_not_rescan_every_request_for_every_m1(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -31,7 +114,7 @@ async def test_complete_sdk_association_does_not_rescan_every_request_for_every_
     snapshot = SimpleNamespace(
         binding=binding.runtime,
         archives=references,
-        manifest=SimpleNamespace(opening=references[0], closing=references[1]),
+        manifest=SimpleNamespace(opening=references[0], closing=references[1], indexes=()),
     )
     events: list[SealedNativeEvent] = []
 
@@ -153,7 +236,7 @@ async def test_reused_operation_ledger_still_requires_current_private_evidence_r
     snapshot = SimpleNamespace(
         binding=binding.runtime,
         archives=references,
-        manifest=SimpleNamespace(opening=references[0], closing=references[1]),
+        manifest=SimpleNamespace(opening=references[0], closing=references[1], indexes=()),
     )
     events: tuple[Any, ...] = ()
     tasks = frozenset({binding.task_id})

@@ -1,6 +1,7 @@
 """Verify a human round against its actual child Activity and current parent Task."""
 
 import asyncio
+from contextvars import ContextVar
 from datetime import UTC, timedelta
 
 from gridcrew_contracts.model_execution import (
@@ -31,11 +32,32 @@ from gridcrew_temporal_workflows.constants import (
 )
 
 AGENT_APPROVAL_ROUND_QUERY = "task_agent_approval_round_admission_v1"
+_VERIFIED: ContextVar[tuple[TaskAgentApprovalWorkflowInput, str, str, int] | None] = ContextVar(
+    "verified_native_approval_attempt", default=None
+)
 _ACTIVITIES: dict[ApprovalRoundPhase, str] = {
     "begin": APPROVAL_BEGIN_ACTIVITY_NAME,
     "decide": APPROVAL_DECIDE_ACTIVITY_NAME,
     "timeout": APPROVAL_TIMEOUT_ACTIVITY_NAME,
 }
+
+
+def verified_approval_owner() -> tuple[TaskAgentApprovalWorkflowInput, str] | None:
+    """Expose only the successful native check for the SDK's still-current Activity attempt."""
+    record = _VERIFIED.get()
+    if record is None or not activity.in_activity():
+        return None
+    frame, run_id, activity_id, attempt = record
+    info = activity.info()
+    if (
+        info.workflow_namespace,
+        info.workflow_id,
+        info.workflow_run_id,
+        info.activity_id,
+        info.attempt,
+    ) != (frame.parent.namespace, frame.child_workflow_id, run_id, activity_id, attempt):
+        return None
+    return frame, run_id
 
 
 class TemporalTaskAgentApprovalRoundVerifier:
@@ -45,6 +67,7 @@ class TemporalTaskAgentApprovalRoundVerifier:
     async def verify(
         self, request: TaskAgentApprovalWorkflowInput, phase: ApprovalRoundPhase
     ) -> None:
+        _VERIFIED.set(None)
         request = TaskAgentApprovalWorkflowInput.model_validate(request.model_dump())
         if phase not in _ACTIVITIES:
             raise ModelExecutionProofRejected("approval.round.phase")
@@ -162,7 +185,11 @@ class TemporalTaskAgentApprovalRoundVerifier:
                 or (phase == "decide" and started >= request.deadline_at)
             ):
                 raise ModelExecutionProofRejected("approval.round.deadline")
-        self._activity(request, phase)
+        verified = self._activity(request, phase)
+        if verified.workflow_run_id is not None:
+            _VERIFIED.set(
+                (request, verified.workflow_run_id, verified.activity_id, verified.attempt)
+            )
 
     def _activity(
         self, request: TaskAgentApprovalWorkflowInput, phase: ApprovalRoundPhase

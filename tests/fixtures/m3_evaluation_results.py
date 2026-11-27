@@ -13,7 +13,7 @@ from types import SimpleNamespace
 from typing import Any, cast
 from uuid import UUID
 
-from gridcrew_application.artifacts import EvidenceRecord
+from gridcrew_application.artifacts import ArtifactUploadRecord, EvidenceRecord
 from gridcrew_application.evaluation_results import EvaluationResultAccess, EvaluationResultService
 from gridcrew_contracts.evaluation_results import CaptureEvaluationResult
 from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
@@ -152,6 +152,19 @@ class ResultFixture:
         store = SqlEvaluationResults(
             cast(async_sessionmaker[AsyncSession], port), f.actual_authorization
         )
+
+        async def find_upload(
+            tenant: UUID, collector: UUID, operation: UUID
+        ) -> ArtifactUploadRecord | None:
+            upload = f.m1.uploads.get(operation)
+            if upload is None or (upload.artifact.tenant_id, upload.actor_id) != (
+                tenant,
+                collector,
+            ):
+                return None
+            return upload
+
+        store._round_upload = find_upload  # type: ignore[method-assign]
         original = f.m1.get_evidence
 
         async def evidence(tenant: UUID, identity: UUID) -> EvidenceRecord | None:

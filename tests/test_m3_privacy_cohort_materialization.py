@@ -229,6 +229,85 @@ async def test_complete_archive_batches_keep_original_bytes_and_current_iam_fenc
         x.iam.denied.clear()
 
 
+async def test_parallel_originals_keep_input_order_and_reject_inherited_owner(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x = await setup()
+    who = x.x.f.subject
+    snapshot = await x.source.read_run(who, x.record)
+    archives = x.source._archives
+    refs = (snapshot.archives * 6)[:9]
+    sequential = tuple([await archives.read(who, ref) for ref in refs])
+    original = archives._read
+    active = peak = 0
+
+    async def observed(*args: Any) -> Any:
+        nonlocal active, peak
+        active += 1
+        peak = max(active, peak)
+        try:
+            await asyncio.sleep(0)
+            return await original(*args)
+        finally:
+            active -= 1
+
+    monkeypatch.setattr(archives, "_read", observed)
+    with archives.cohort_archives(who, x.permissions) as frame:
+        with pytest.raises(InvalidMutation, match="another"):
+            await asyncio.create_task(archives.read_many(who, refs))
+        assert not frame.values
+        assert await archives.read_many(who, refs) == sequential
+        assert peak == 4 and active == 0
+        assert len(frame.values) == len({row.proof.artifact_id for row in sequential})
+
+
+async def test_failed_parallel_read_drains_siblings_and_publishes_no_partial_cache(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x = await setup()
+    who = x.x.f.subject
+    refs = (await x.source.read_run(who, x.record)).archives
+    archives = x.source._archives
+    original = archives._read
+    calls = finished = 0
+
+    async def failing(*args: Any) -> Any:
+        nonlocal calls, finished
+        calls += 1
+        current = calls
+        try:
+            await asyncio.sleep(0)
+            if current == 5:
+                raise AuthorizationDenied("original access revoked")
+            return await original(*args)
+        finally:
+            finished += 1
+
+    monkeypatch.setattr(archives, "_read", failing)
+    with archives.cohort_archives(who, x.permissions) as frame:
+        with pytest.raises(AuthorizationDenied, match="revoked"):
+            await archives.read_many(who, (refs * 6)[:9])
+        assert calls == finished == 8
+        assert not frame.values
+
+
+async def test_index_rejects_a_batch_reader_returning_an_unrequested_reference(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x = await setup()
+    archives = x.source._archives
+    original = archives.read_many
+
+    async def substituted(*args: Any) -> Any:
+        first, *rest = await original(*args)
+        changed = first.reference.model_copy(update={"producer_instance_id": uuid4()})
+        return (replace(first, reference=changed), *rest)
+
+    monkeypatch.setattr(archives, "read_many", substituted)
+    with pytest.raises(InvalidMutation, match="different archive page"):
+        await x.source.read_run(x.x.f.subject, x.record)
+
+
 async def test_complete_operation_indices_are_built_once_per_owned_window(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

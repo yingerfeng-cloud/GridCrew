@@ -149,7 +149,10 @@ class S3ObjectStore:
     def get_bytes(self, key: str) -> bytes:
         response = self._client.get_object(Bucket=self.bucket, Key=key)
         body = response["Body"]
-        return cast(bytes, body.read())
+        try:
+            return cast(bytes, body.read())
+        finally:
+            body.close()
 
     def get_bytes_bounded(self, key: str, max_bytes: int) -> bytes:
         if type(max_bytes) is not int or not 0 <= max_bytes <= 8388608:

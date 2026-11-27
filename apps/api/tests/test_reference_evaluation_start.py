@@ -3,6 +3,7 @@
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any, cast
+from unittest.mock import Mock
 from uuid import UUID, uuid4
 
 import pytest
@@ -123,6 +124,35 @@ def test_matching_new_cohort_admits_original_180_tasks_without_account_bill_or_p
     assert viewed.json()["assessment"] == "not_scored"
     assert f.native.await_count == 20 and f.admissions == 2
     assert all(r.source_kind == "model_account_access_v1" for r in f.rows[Evidence])
+
+
+def test_registration_captures_each_existing_queue_response_for_its_run(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = ReferenceStartFixture(monkeypatch)
+    capture = Mock()
+    monkeypatch.setattr(
+        "gridcrew_api.evaluation_start_admission.installed_m1_capture", lambda: capture
+    )
+    client, path = client_for(f)
+    with client:
+        accepted = post(client, path, f)
+    assert accepted.status_code == 202, accepted.text
+    calls = capture.runtime_pollers.call_args_list
+    assert len(calls) == f.native.await_count == 20
+    for read, saved in zip(f.native.await_args_list, calls, strict=True):
+        (request,) = read.args
+        run, namespace, queue, kind, raw = saved.args
+        assert (str(run), namespace, queue, kind) == (
+            accepted.json()["run_id"],
+            request.namespace,
+            request.task_queue.name,
+            request.task_queue_type,
+        )
+        (poller,) = DescribeTaskQueueResponse.FromString(raw).pollers
+        assert poller.identity == f.identities[f.roles[queue]] and poller.HasField(
+            "last_access_time"
+        )
 
 
 @pytest.mark.parametrize(

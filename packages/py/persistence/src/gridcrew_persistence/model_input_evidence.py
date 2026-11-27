@@ -11,16 +11,18 @@ from typing import overload
 from uuid import NAMESPACE_URL, UUID, uuid5
 
 from gridcrew_application import (
+    AuthorizationRequest,
     AuthorizationSubject,
     IdempotencyConflict,
     InvalidMutation,
     ResourceNotFound,
+    ResourceScope,
 )
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.model_messages import ModelMessageInputEstimator, ModelMessageTokenCounter
 from gridcrew_application.model_sending import ModelSendPreparer
 from gridcrew_application.platform import MutationMetadata
-from gridcrew_application.policy import AuthorizationService
+from gridcrew_application.policy import Action, AuthorizationService, ResourceAttributes
 from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.json_values import decode_json
 from gridcrew_contracts.model_input_estimates import (
@@ -54,6 +56,7 @@ from gridcrew_persistence.model_calls import (
 )
 from gridcrew_persistence.model_observations import ObservationBlobs, model_collector_context
 from gridcrew_persistence.models import Evidence
+from gridcrew_persistence.selected_permissions import require_current_action
 
 Encoder = Callable[[ModelCallRequest, ModelTargetDescriptor, bytes, ModelInputTokenCount], bytes]
 EstimatedEncoder = Callable[
@@ -250,6 +253,17 @@ class SqlModelInputReader:
             or row.service_or_model_version != target.model
         ):
             raise InvalidMutation("Input Evidence differs from its exact request/attempt/target")
+        await require_current_action(
+            self._authorization,
+            self._collector,
+            AuthorizationRequest(
+                Action.EVIDENCE_READ.value,
+                "evidence",
+                row.id,
+                ResourceScope(row.tenant_id, row.organization_id, row.workspace_id),
+            ),
+            ResourceAttributes(status="active"),
+        )
         raw = await self._bytes(doc.object_key, doc.body_bytes, doc.body_checksum)
         try:
             bundle = decode_json(raw, max_bytes=262144)

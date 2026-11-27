@@ -6,6 +6,7 @@ actual native outcomes and governed receipts, never infer success from these row
 """
 
 from collections.abc import Awaitable, Callable
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID, uuid5
@@ -20,8 +21,10 @@ from gridcrew_application import (
 )
 from gridcrew_application.dispatch import EVALUATION_DISPATCH_POLICY
 from gridcrew_application.evaluation_catalog import evaluation_preset
+from gridcrew_application.evaluation_cohorts import supplement_source_checksum
 from gridcrew_application.evaluation_journals import EvaluationRunJournalOpenings
 from gridcrew_application.evaluation_privacy_openings import EvaluationRunPrivacyOpenings
+from gridcrew_application.evaluation_privacy_operations import installed_m1_capture
 from gridcrew_application.evaluation_privacy_sources import compile_run_privacy_plan
 from gridcrew_application.evaluation_runs import EvaluationRunAuthorizer, EvaluationRunSource
 from gridcrew_application.evaluation_runtime_bindings import require_runtime_case_sources
@@ -33,9 +36,12 @@ from gridcrew_contracts.evaluation_runs import (
     EvaluationCaseTaskReference,
     EvaluationRunReceipt,
     EvaluationRunSnapshot,
+    EvaluationSourceWindow,
+    EvaluationSupplement,
     StartEvaluationRun,
     evaluation_case_task_manifest,
 )
+from gridcrew_contracts.model_first_business import FILE_RELEASE_SUPPLEMENTS
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
@@ -72,6 +78,10 @@ from gridcrew_persistence.tasks import _digest
 
 NAMESPACE = EVALUATION_RUN_NAMESPACE
 RunAdmission = Callable[[AsyncSession, EvaluationRunSource], Awaitable[None]]
+SupplementVerifier = Callable[
+    [AuthorizationSubject, EvaluationRunSnapshot, tuple[EvaluationSourceWindow, ...]],
+    Awaitable[EvaluationSupplement],
+]
 
 
 class SqlEvaluationRunStore:
@@ -83,11 +93,14 @@ class SqlEvaluationRunStore:
         *,
         admission: RunAdmission | None = None,
         privacy_openings: EvaluationRunPrivacyOpenings | None = None,
+        supplement_verifier: SupplementVerifier | None = None,
     ) -> None:
         self._sessions, self._authority = sessions, authority
         self._journals = journals
         self._admission = admission
         self._privacy_openings = privacy_openings
+        self._supplement_verifier = supplement_verifier
+        self._privacy_operations = installed_m1_capture()
 
     @classmethod
     def from_engine(
@@ -98,6 +111,7 @@ class SqlEvaluationRunStore:
         *,
         admission: RunAdmission | None = None,
         privacy_openings: EvaluationRunPrivacyOpenings | None = None,
+        supplement_verifier: SupplementVerifier | None = None,
     ) -> "SqlEvaluationRunStore":
         return cls(
             async_sessionmaker(engine, expire_on_commit=False),
@@ -105,6 +119,7 @@ class SqlEvaluationRunStore:
             journals,
             admission=admission,
             privacy_openings=privacy_openings,
+            supplement_verifier=supplement_verifier,
         )
 
     async def create(
@@ -126,7 +141,29 @@ class SqlEvaluationRunStore:
             context.policy_versions,
         )
         identity = uuid5(NAMESPACE, f"{subject.tenant_id}:{logical_key}")
+        source = replace(source, prospective_run_id=identity)
         snapshot = self._snapshot(identity, source)
+        if identity in FILE_RELEASE_SUPPLEMENTS and request.supplement_sources is None:
+            raise InvalidMutation("V58 supplement requires its approved archived sources")
+        if request.supplement_sources is not None:
+            if self._supplement_verifier is None:
+                raise InvalidMutation("Governed verification of supplement sources is unavailable")
+            supplement = await self._supplement_verifier(
+                subject, snapshot, request.supplement_sources
+            )
+            if supplement.sources != request.supplement_sources:
+                raise InvalidMutation(
+                    "Supplement preparation changed the requested original sources"
+                )
+            snapshot = EvaluationRunSnapshot.model_validate(
+                {
+                    **snapshot.model_dump(),
+                    "supplement": supplement,
+                    "supplement_sources_checksum": supplement_source_checksum(supplement.sources),
+                }
+            )
+        if self._privacy_operations is not None:
+            self._privacy_operations.registration_dataset(identity, source.dataset.snapshot)
         async with self._sessions() as session, session.begin():
             await lock_idempotency(session, context, metadata)
             replay = await replay_result(session, context, metadata, "evaluation_run")
@@ -228,6 +265,11 @@ class SqlEvaluationRunStore:
             rounds = []
             task_rows = []
             children: list[object] = []
+            pending_slots = (
+                {(slot.round, slot.case_id) for slot in snapshot.supplement.pending}
+                if snapshot.supplement is not None
+                else None
+            )
             for number in (1, 2, 3):
                 account_id = uuid5(NAMESPACE, f"{identity}:round:{number}:account")
                 accounts.append(
@@ -283,6 +325,8 @@ class SqlEvaluationRunStore:
                             case_id=case.case_id,
                             task_id=task_id,
                             input_digest=digest,
+                            start_required=pending_slots is None
+                            or (number, case.case_id) in pending_slots,
                         )
                     )
                     children.append(
@@ -338,6 +382,11 @@ class SqlEvaluationRunStore:
                     "run_id": str(identity),
                     "checksum": checksum,
                     "task_count": 180,
+                    **(
+                        {"start_eligible_count": len(snapshot.supplement.pending)}
+                        if snapshot.supplement is not None
+                        else {}
+                    ),
                     "start_dispatch_policy": EVALUATION_DISPATCH_POLICY.document(),
                 },
                 before=None,

@@ -7,19 +7,28 @@ reader to resolve from the actual authorized exchange; it is never dropped.
 
 import hashlib
 import threading
-from collections.abc import Awaitable, Callable, Iterator, Mapping
-from contextlib import contextmanager
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Mapping
+from contextlib import asynccontextmanager, contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import wraps
 from typing import Any, Literal, ParamSpec, Protocol, TypeVar, cast
 from uuid import UUID, uuid4
 
-from gridcrew_contracts.evaluation_privacy_sources import EvaluationPrivacyPlan
+from gridcrew_contracts.evaluation_datasets import EvaluationDatasetSnapshot
+from gridcrew_contracts.evaluation_privacy_sources import (
+    PRIVACY_SOURCE_MAX_MEMBERS,
+    EvaluationPrivacyPlan,
+)
 from gridcrew_contracts.runtime_namespace_directory import RuntimeNamespaceDirectory
+from gridcrew_contracts.task_agent_approval_round import TaskAgentApprovalWorkflowInput
 from pydantic import TypeAdapter
 
-from gridcrew_application.authorization_capture import observe_authorizations
+from gridcrew_application.authorization import ActorContext
+from gridcrew_application.authorization_capture import (
+    ObservedAuthorizations,
+    observe_authorizations,
+)
 from gridcrew_application.platform import AuthorizationSubject, InvalidMutation
 from gridcrew_application.tasks import task_workflow_id
 
@@ -44,9 +53,15 @@ class TemporalOperationOwners:
     """Resolve only the SDK's actual executing Activity against the frozen 180 Tasks."""
 
     def __init__(
-        self, plan: EvaluationPrivacyPlan, *, activity_info: Callable[[], Any | None] | None = None
+        self,
+        plan: EvaluationPrivacyPlan,
+        *,
+        activity_info: Callable[[], Any | None] | None = None,
+        approval_owner: Callable[[], tuple[TaskAgentApprovalWorkflowInput, str] | None]
+        | None = None,
     ) -> None:
         self._activity_info = activity_info
+        self._approval_owner = approval_owner
         self._tasks = {
             task_workflow_id(plan.scope.tenant_id, a.task_id): a.task_id for a in plan.assignments
         }
@@ -58,6 +73,15 @@ class TemporalOperationOwners:
         if not info.workflow_id or not info.workflow_run_id:
             return None
         task = self._tasks.get(info.workflow_id)
+        approval = self._approval_owner() if task is None and self._approval_owner else None
+        if task is None and approval is not None:
+            frame, child_run_id = approval
+            if (info.workflow_id, info.workflow_run_id, info.workflow_namespace) == (
+                frame.child_workflow_id,
+                child_run_id,
+                frame.parent.namespace,
+            ) and self._tasks.get(frame.parent.workflow_id) == frame.task_id:
+                task = frame.task_id
         if task is None:
             return None
         return NativeOperationOwner(
@@ -77,10 +101,43 @@ _OPERATION_CONTEXT: ContextVar[dict[str, object] | None] = ContextVar(
 _INSTALLED: ContextVar["OwnedM1OperationCapture | None"] = ContextVar(
     "owned_m1_capture", default=None
 )
+_EVIDENCE_READ: ContextVar[dict[str, object] | None] = ContextVar(
+    "native_evidence_read", default=None
+)
 
 
 def installed_m1_capture() -> "OwnedM1OperationCapture | None":
     return _INSTALLED.get()
+
+
+@asynccontextmanager
+async def observe_evidence_read(authorization: Awaitable[ActorContext]) -> AsyncIterator[None]:
+    """Bind only the IAM call for this read, including when other readers run concurrently."""
+    owned = installed_m1_capture()
+    activity = owned.activity_authorizations() if owned else None
+    if activity is None:
+        await authorization
+        yield
+        return
+    first = activity.check_count + 1
+    with observe_authorizations() as original:
+        actor = await authorization
+    position = original.original_position
+    marker = (
+        {
+            "actor_id": str(actor.principal_id),
+            "first_check": first,
+            "last_check": activity.check_count,
+            "check_sha256": position[1],
+        }
+        if position and position[0] == 1
+        else None
+    )
+    token = _EVIDENCE_READ.set({"private_evidence_read": marker})
+    try:
+        yield
+    finally:
+        _EVIDENCE_READ.reset(token)
 
 
 @contextmanager
@@ -96,6 +153,17 @@ def get_native_m1_operation_id() -> UUID | None:
     return _OPERATION.get()
 
 
+@contextmanager
+def _operation_scope(identity: UUID | None, context: dict[str, object] | None) -> Iterator[None]:
+    token = _OPERATION.set(identity)
+    context_token = _OPERATION_CONTEXT.set(context)
+    try:
+        yield
+    finally:
+        _OPERATION_CONTEXT.reset(context_token)
+        _OPERATION.reset(token)
+
+
 class OwnedM1OperationCapture:
     def __init__(
         self,
@@ -103,18 +171,22 @@ class OwnedM1OperationCapture:
         owners: TemporalOperationOwners,
         *,
         source_phase: Literal["business", "source_collection", "source_archive"] = "business",
-        activity_authorizations: Callable[[], Any] | None = None,
+        activity_authorizations: Callable[[], ObservedAuthorizations | None] | None = None,
+        http_exchange: Callable[[], str | None] | None = None,
     ) -> None:
         # A private composition argument, never an API/request/header field.
         # Proof phases are installed only after the actual closure guard by the
         # evaluation-only process, which registers no business work.
         self._sink, self._owners, self._source_phase = sink, owners, source_phase
         self._activity_authorizations = activity_authorizations
+        self._http_exchange = http_exchange
 
     def _context(self) -> Any:
         owner = self._owners.current()
         purpose = getattr(self._sink, "purpose", None)
+        exchange = self._http_exchange() if self._http_exchange is not None else None
         return {
+            **({"http_exchange_id": exchange} if exchange is not None else {}),
             "task_id": str(owner.task_id) if owner else None,
             "namespace": owner.namespace if owner else None,
             "workflow_id": owner.workflow_id if owner else None,
@@ -157,6 +229,24 @@ class OwnedM1OperationCapture:
             row["namespace_directory"] = directory.model_dump(mode="json")
         self._sink.emit("runtime_native_client", row)
 
+    def runtime_pollers(
+        self, run_id: UUID, namespace: str, queue: str, queue_type: int, raw: bytes
+    ) -> None:
+        """Retain the actual queue reply already read by the API during registration."""
+        from datetime import UTC, datetime
+
+        self._sink.emit(
+            "runtime_native_pollers",
+            {
+                "run_id": str(run_id),
+                "namespace": namespace,
+                "queue": queue,
+                "queue_type": queue_type,
+                "observed_at": datetime.now(UTC).isoformat(),
+            },
+            raw,
+        )
+
     def source_fence(self, label: str, value: object) -> None:
         raw = TypeAdapter(type(value)).dump_json(value)
         self._sink.emit(
@@ -169,39 +259,48 @@ class OwnedM1OperationCapture:
             raw,
         )
 
-    def current_native_context(self) -> dict[str, object]:
-        import json
-
-        observed = (
+    def activity_authorizations(self) -> ObservedAuthorizations | None:
+        return (
             self._activity_authorizations() if self._activity_authorizations is not None else None
         )
-        authorization = None
-        if observed is not None:
-            envelope = observed.envelope()
-            raw = json.dumps(
-                envelope.model_dump(mode="json") if envelope else None,
-                sort_keys=True,
-                ensure_ascii=False,
-                separators=(",", ":"),
-            ).encode()
-            authorization = hashlib.sha256(raw).hexdigest() if envelope is not None else None
-            self._sink.emit(
-                "activity_authorization",
-                {
-                    **self._context(),
-                    "phase": "physical_boundary",
-                    "authorization_checksum": authorization,
-                    "check_count": observed.check_count,
-                    "unavailable_codes": observed.unavailable_codes,
-                },
-                raw,
-            )
+
+    def current_native_context(self) -> dict[str, object]:
+        observed = self.activity_authorizations()
+        # The complete original is emitted once when this Activity ends. Repeated
+        # reads carry only the prefix that actually existed at their boundary.
+        position = observed.original_position if observed is not None else None
         return {
-            "activity_authorization_checksum": authorization,
             **self._context(),
             **(_OPERATION_CONTEXT.get() or {}),
+            **(_EVIDENCE_READ.get() or {}),
             "m1_operation_id": str(_OPERATION.get()) if _OPERATION.get() else None,
+            "activity_authorization_position": position,
         }
+
+    def registration_dataset(self, run_id: UUID, dataset: EvaluationDatasetSnapshot) -> None:
+        context = self._context()
+        if context.get("http_exchange_id") and context["phase"] == "business":
+            self._sink.emit(
+                "evaluation_registration_dataset",
+                {**context, "evaluation_run_id": str(run_id)},
+                dataset.model_dump_json().encode(),
+            )
+
+    async def read_boundary[T](
+        self,
+        boundary: Callable[[Callable[[], Awaitable[T]]], Awaitable[None]],
+        check: Callable[[], Awaitable[T]],
+    ) -> None:
+        # The Tool persists its own authorization before reading. Only its callback
+        # into the actual Artifact service performs the download's permission check.
+        owner, context = _OPERATION.get(), _OPERATION_CONTEXT.get()
+
+        async def check_download() -> T:
+            with _operation_scope(owner, context):
+                return await check()
+
+        with _operation_scope(None, None):
+            await boundary(check_download)
 
     async def invoke(
         self,
@@ -225,7 +324,11 @@ class OwnedM1OperationCapture:
         context_token = _OPERATION_CONTEXT.set(original)
         outcome, error_type, result_source, raw_response = "unknown", None, None, b""
         try:
-            with observe_authorizations() as observed:
+            with observe_authorizations(
+                include=(lambda: _OPERATION.get() == operation_id)
+                if operation == "artifact_download"
+                else None
+            ) as observed:
                 try:
                     result = await invoke()
                     outcome = "completed"
@@ -408,29 +511,30 @@ def physical_prefix_inventory(
     continuation = None
     seen_tokens: set[str] = set()
     keys: set[str] = set()
-    for page_number in range(1, 67):
-        request = dict(Bucket=bucket, Prefix=prefix, MaxKeys=1000)
+    page_size = 1000
+    max_pages = (PRIVACY_SOURCE_MAX_MEMBERS + page_size - 1) // page_size
+    for page_number in range(1, max_pages + 1):
+        request = dict(Bucket=bucket, Prefix=prefix, MaxKeys=page_size)
         if continuation is not None:
             request["ContinuationToken"] = continuation
         page = client.list_objects_v2(**request)
         contents = page.get("Contents", [])
         if (
             not isinstance(contents, list)
-            or len(contents) > 1000
+            or len(contents) > page_size
             or type(page.get("IsTruncated")) is not bool
         ):
             raise InvalidMutation("Physical object inventory page is unavailable or unbounded")
         page_keys = []
         for row in contents:
             key = row.get("Key")
-            if (
-                not isinstance(key, str)
-                or not key.startswith(prefix)
-                or key in keys
-                or len(keys) >= 65536
-            ):
+            if not isinstance(key, str) or not key.startswith(prefix) or key in keys:
                 raise InvalidMutation(
                     "Physical object inventory changed, duplicated or escaped its exact prefix"
+                )
+            if len(keys) >= PRIVACY_SOURCE_MAX_MEMBERS:
+                raise InvalidMutation(
+                    f"Physical object inventory exceeds {PRIVACY_SOURCE_MAX_MEMBERS} keys"
                 )
             keys.add(key)
             page_keys.append(key)
@@ -451,7 +555,7 @@ def physical_prefix_inventory(
         if not isinstance(continuation, str) or not continuation or continuation in seen_tokens:
             raise InvalidMutation("Physical object inventory lacks a progressing native cursor")
         seen_tokens.add(continuation)
-    raise InvalidMutation("Complete physical object inventory exceeds its bound")
+    raise InvalidMutation(f"Physical object inventory exceeds the {max_pages}-page capture limit")
 
 
 def capture_physical_closing(

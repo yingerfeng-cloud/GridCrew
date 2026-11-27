@@ -7,9 +7,10 @@ from typing import Any, Literal, cast
 from uuid import uuid4
 
 import pytest
-from gridcrew_application import InvalidMutation
+from gridcrew_application import AuthenticationMethod, AuthorizationDenied, InvalidMutation
 from gridcrew_application.evaluation_case_privacy_references import reference_verified_privacy
 from gridcrew_application.evaluation_privacy_witness import VerifiedPrivacyCase
+from gridcrew_application.evaluation_result_sources import EvaluationResultSources
 from gridcrew_contracts.evaluation_adjudications import (
     ASSERTION_KEYS,
     USAGE_ASSERTION_KEYS,
@@ -78,6 +79,75 @@ def case_values(
     if usage:
         result["retained_unknown_cost_calls"] = 0
     return result
+
+
+async def test_round_sources_bind_metadata_and_preserve_each_readers_own_permission() -> None:
+    x, base, inventory, claims, producer, service, document = await witness_fixture()
+    original = producer.sources
+
+    async def read_round() -> tuple[str | None, list[EvaluationCaseJudgment]]:
+        observed = EvaluationResultSources()
+        cases = []
+        for assignment in x.plan.assignments[:60]:
+            identity = {"case_id": assignment.case_id, "task_id": assignment.task_id}
+            binding = base.model_copy(update=identity)
+            case_inventory = document(
+                type(inventory), **{**inventory.model_dump(exclude={"source_checksum"}), **identity}
+            )
+            objects, accesses = original.objects, original.accesses
+            producer.sources = replace(
+                original,
+                objects=document(
+                    type(objects),
+                    **{**objects.model_dump(exclude={"source_checksum"}), "binding": binding},
+                ),
+                accesses=document(
+                    type(accesses),
+                    **{**accesses.model_dump(exclude={"source_checksum"}), "binding": binding},
+                ),
+            )
+            verified = await service.verify(
+                x.iam.subject, binding, case_inventory, claims.model_copy(update=identity)
+            )
+            ref = reference_verified_privacy(case_inventory, verified)
+            values = case_values(binding, privacy=ref.status)
+            values["position_key"] = assignment.case_id.split("-")[0]
+            case = EvaluationCaseJudgment(**values, privacy_reference=ref)
+            observed.observe(case, verified)
+            cases.append(case)
+        assert observed.finish_round(1, cases[:-1]) is None
+        return observed.finish_round(1, cases), cases
+
+    original_material, stored = await read_round()
+    assert original_material
+    x.iam.subject = replace(
+        x.iam.subject, authentication_method=AuthenticationMethod.TRUSTED_SYSTEM
+    )
+    x.iam.context = replace(
+        x.iam.context, authentication_method=AuthenticationMethod.TRUSTED_SYSTEM
+    )
+    other_material, current = await read_round()
+    assert other_material == original_material
+    assert stored[0].privacy_reference and current[0].privacy_reference
+    assert (
+        stored[0].privacy_reference.current_reads_checksum
+        != current[0].privacy_reference.current_reads_checksum
+    )
+    assert (
+        stored[0].privacy_reference.witness_checksum
+        != current[0].privacy_reference.witness_checksum
+    )
+
+    artifact = next(iter(x.store.artifacts.values()))
+    x.store.artifacts[artifact.id] = replace(artifact, title="revised original metadata")
+    assert (await read_round())[0] != original_material
+    x.store.artifacts[artifact.id] = artifact
+    evidence = next(iter(x.store.evidence.values()))
+    x.store.evidence[evidence.id] = replace(evidence, correlation_id="new-metadata-correlation")
+    assert (await read_round())[0] != original_material
+    x.iam.denied.add("evidence:read")
+    with pytest.raises(AuthorizationDenied):
+        await read_round()
 
 
 async def large_verified_fixture(

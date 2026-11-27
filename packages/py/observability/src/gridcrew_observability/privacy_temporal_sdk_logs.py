@@ -27,6 +27,9 @@ class TemporalSDKContext(Protocol):
     @property
     def native_endpoint_addresses(self) -> tuple[str, ...]: ...
 
+    @property
+    def temporal_shutdown_window(self) -> tuple[str, str] | None: ...
+
 
 PUBLIC_SOURCES = (
     "https://github.com/grpc/grpc-go/blob/v1.85.0-dev/internal/transport/http2_client.go",
@@ -35,8 +38,10 @@ PUBLIC_SOURCES = (
     "https://github.com/temporalio/sdk-go/blob/v1.41.1/internal/internal_worker.go#L2177-L2180",
     "https://github.com/temporalio/sdk-go/blob/v1.41.1/internal/internal_worker_base.go#L43-L47",
     "https://github.com/temporalio/sdk-go/blob/v1.41.1/internal/internal_worker_base.go#L487",
+    "https://github.com/temporalio/sdk-go/blob/v1.41.1/internal/internal_worker_base.go#L519-L550",
     "https://github.com/temporalio/sdk-go/blob/v1.41.1/internal/internal_worker_base.go#L671",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/log/sdk_logger.go#L21-L24",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/log/zap_logger.go#L90-L101",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/primitives/namespaces.go#L11",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/primitives/task_queues.go#L11-L17",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/worker/worker.go#L55-L88",
@@ -171,8 +176,20 @@ def _bound_worker(value: Mapping[str, object], context: TemporalSDKContext) -> b
     )
 
 
+def _during_shutdown(window: tuple[str, str] | None, logged_at: str | None, stamp: object) -> bool:
+    if window is None or logged_at is None or not isinstance(stamp, str):
+        return False
+    try:
+        start, end = map(datetime.fromisoformat, window)
+        sdk_time, stream_time = datetime.fromisoformat(stamp), datetime.fromisoformat(logged_at)
+        times = (start, sdk_time, stream_time, end)
+        return all(t.tzinfo is not None for t in times) and start <= sdk_time <= stream_time <= end
+    except (ValueError, TypeError):
+        return False
+
+
 def inspect_sdk_record(
-    value: Mapping[str, object], context: TemporalSDKContext
+    value: Mapping[str, object], context: TemporalSDKContext, *, logged_at: str | None = None
 ) -> tuple[str, set[str]] | None:
     message = value.get("msg")
     if message == "Stopped Worker":
@@ -193,6 +210,18 @@ def inspect_sdk_record(
         if not isinstance(worker_type, str) or worker_type not in _WORKER_TYPES:
             gaps.add("temporal_sdk_worker_type_unreviewed")
         return "temporal_sdk.poll_shutdown", gaps
+    if message == "Task processing failed with error":
+        # The short-lived SDK goroutine can exhaust the server logger's caller stack.
+        # An empty site needs both native stdout time and a verified same-container close.
+        gaps = _metadata(value, {"Error", "WorkerType"}, "info", "")
+        if value.get("Error") != "worker stopping":
+            gaps.add("temporal_sdk_error_original_unclassified")
+        worker_type = value.get("WorkerType")
+        if not isinstance(worker_type, str) or worker_type not in _WORKER_TYPES:
+            gaps.add("temporal_sdk_worker_type_unreviewed")
+        if not _during_shutdown(context.temporal_shutdown_window, logged_at, value.get("ts")):
+            gaps.add("temporal_sdk_shutdown_window_unverified")
+        return "temporal_sdk.task_processing_shutdown", gaps
     return None
 
 

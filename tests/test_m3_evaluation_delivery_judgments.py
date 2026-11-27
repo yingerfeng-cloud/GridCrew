@@ -5,7 +5,10 @@ from uuid import uuid4
 import pytest
 from gridcrew_application import InvalidMutation
 from gridcrew_application.evaluation_case_judgments import adjudicate_original_case
+from gridcrew_application.evaluation_catalog import evaluation_preset
+from gridcrew_application.evaluation_runtime_bindings import runtime_binding_pin
 from gridcrew_contracts.assembly import PayloadReference
+from gridcrew_contracts.evaluation import ObservedFact, canonical_fact, fixture_value
 from gridcrew_contracts.evaluation_costs import EvaluationCaseCostSources
 from gridcrew_contracts.evaluation_journal_closings import (
     EvaluationJournalClosingReceipt,
@@ -111,6 +114,54 @@ async def test_actual_file_skill_output_for_frozen_bytes_reaches_a_passing_fact_
     assert not source.unmapped_result_ids and not source.missing_fact_keys
     assert fact.status == "passed"
     assert value.status == "unknown" and value.publication_qualification == "not_issued"
+
+
+@pytest.mark.parametrize("profile", [None, 1, 2])
+async def test_review_judgment_uses_only_its_own_frozen_case_sources(
+    monkeypatch: pytest.MonkeyPatch, profile: int | None
+) -> None:
+    x = await EvaluationDeliveryFixture.create(
+        monkeypatch,
+        corpus=True,
+        case_id="delivery_review-N02",
+        position_key="delivery_review",
+        runtime_bindings=runtime_binding_pin(version=profile) if profile is not None else None,
+    )
+    original = await x.collect()
+    costs, journal = inputs(x)
+    preset = evaluation_preset()
+    case = next(c for c in preset.cases if c.case_id == x.native.case_id)
+    fixtures = {(f.fixture_key, f.version): f for f in preset.fixtures}
+    receipt, alpha = case.expected_references
+    claim = fixtures["delivery.claim", 1].reference()
+    extra = fixtures["source.beta", 1].reference()
+    assert claim.checksum == receipt.checksum and claim != receipt
+    # Explicit judgment inputs, with the frozen values read from fixture bytes.
+    facts = tuple(
+        ObservedFact(
+            fact_key=f.fact_key,
+            value_json=canonical_fact(
+                fixture_value(fixtures[f.source.fixture_key, f.source.version], f.locator)
+            ),
+        )
+        for f in case.expected_facts
+    )
+    for references, expected in (
+        ((receipt, alpha), "passed"),
+        ((receipt, alpha, claim), "passed" if profile == 2 else "failed"),
+        ((claim, alpha), "failed"),
+        ((receipt, alpha, extra), "failed"),
+    ):
+        source = original.model_copy(
+            update=dict(references=references, facts=facts, missing_fact_keys=())
+        )
+        result = adjudicate_original_case(
+            x.record, x.native, x.contents, costs, journal, delivery=source
+        )
+        assert (
+            next(a for a in result.assertions if a.key == "facts_and_references").status == expected
+        )
+        assert result.publication_qualification == "not_issued"
 
 
 @pytest.mark.parametrize("known_mismatch", [False, True])

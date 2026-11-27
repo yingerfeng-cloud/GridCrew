@@ -14,6 +14,7 @@ from gridcrew_contracts.evaluation_deliveries import EvaluationCaseDeliverySourc
 from gridcrew_contracts.evaluation_history_boundary import _resource_checksum
 from gridcrew_contracts.evaluation_history_member_claims import (
     HistoryMemberClaimsObservation,
+    HistoryMemberClaimsSummary,
     HistoryRuntimeMemberSources,
 )
 from gridcrew_contracts.evaluation_history_member_sources import EvaluationCaseHistoryMemberSources
@@ -30,8 +31,10 @@ from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparation
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import AuthorizationSubject, InvalidMutation
+from gridcrew_application.evaluation_history_approval_members import approval_family_members
 from gridcrew_application.evaluation_history_boundaries import history_boundary_violation
 from gridcrew_application.evaluation_history_member_claims import (
+    history_member_claims_verifier_checksum,
     observe_history_member_claims,
     reconcile_history_member_claims,
 )
@@ -41,6 +44,10 @@ from gridcrew_application.evaluation_run_queries import EvaluationRunQueryServic
 
 _RESOURCES = (
     ("gridcrew_application", "evaluation_history_member_sources.py"),
+    ("gridcrew_application", "evaluation_history_approval_members.py"),
+    ("gridcrew_persistence", "evaluation_preparation_sources.py"),
+    ("gridcrew_persistence", "task_agent_approval_documents.py"),
+    ("gridcrew_contracts", "task_agent_approval_round.py"),
     ("gridcrew_application", "evaluation_history_member_claims.py"),
     ("gridcrew_application", "evaluation_native_sources.py"),
     ("gridcrew_application", "evaluation_history_boundaries.py"),
@@ -59,8 +66,14 @@ def history_member_sources_verifier_checksum() -> str:
 def uses_failed_member_profile(record: Any) -> bool:
     from gridcrew_application.evaluation_observers import packaged_observer_code
     from gridcrew_application.evaluation_privacy_witness import privacy_witness_verifier_checksum
+    from gridcrew_application.evaluation_result_correction import RUN, correction_for
+    from gridcrew_application.evaluation_rules import evaluation_rules
 
     rules = record.snapshot.rules
+    if getattr(record.snapshot, "run_id", None) == RUN:
+        current = evaluation_rules(packaged_observer_code(), usage_based=True)
+        if correction_for(record, current) is not None:
+            return True
     return (
         rules.privacy_witness_verifier_checksum is not None
         and rules.privacy_witness_verifier_checksum == privacy_witness_verifier_checksum()
@@ -73,15 +86,44 @@ def expected_member_claims_verifier(record: Any) -> str:
     from gridcrew_application.evaluation_history_failed_members import (
         failed_members_verifier_checksum,
     )
-    from gridcrew_application.evaluation_history_member_claims import (
-        history_member_claims_verifier_checksum,
-    )
 
     return (
         failed_members_verifier_checksum()
         if uses_failed_member_profile(record)
         else history_member_claims_verifier_checksum()
     )
+
+
+def _archived_member_profile(
+    claims: HistoryMemberClaimsSummary, native: EvaluationCaseNativeSources
+) -> bool:
+    from gridcrew_application.evaluation_history_failed_members import (
+        failed_members_verifier_checksum,
+    )
+
+    if (
+        claims.run_id,
+        claims.run_checksum,
+        claims.round_number,
+        claims.case_id,
+        claims.task_id,
+        claims.native_source_checksum,
+        claims.status,
+    ) != (
+        native.run_id,
+        native.run_checksum,
+        native.round_number,
+        native.case_id,
+        native.task_id,
+        native_model_source_checksum(native),
+        "covered",
+    ):
+        raise InvalidMutation("Archived history claims require their exact covered original case")
+    if claims.verifier_checksum == failed_members_verifier_checksum():
+        return True
+    if claims.verifier_checksum != history_member_claims_verifier_checksum():
+        raise InvalidMutation("Archived history claims need their exact installed verifier")
+    return False
 
 
 class EvaluationRawHistoryMemberReader(Protocol):
@@ -189,12 +231,14 @@ class EvaluationHistoryMemberSourceService:
         *,
         delivery: EvaluationCaseDeliverySources | None = None,
         capabilities: EvaluationCaseCapabilitySources | None = None,
+        archived_claims: HistoryMemberClaimsSummary | None = None,
     ) -> EvaluationCaseHistoryMemberSources:
         overall = asyncio.timeout(120)
         try:
             async with overall:
                 return await self._read(
-                    subject, native, preparations, delivery=delivery, capabilities=capabilities
+                    subject, native, preparations, delivery=delivery, capabilities=capabilities,
+                    archived_claims=archived_claims,
                 )
         except TimeoutError:
             if not overall.expired():
@@ -211,6 +255,7 @@ class EvaluationHistoryMemberSourceService:
         *,
         delivery: EvaluationCaseDeliverySources | None,
         capabilities: EvaluationCaseCapabilitySources | None,
+        archived_claims: HistoryMemberClaimsSummary | None,
     ) -> EvaluationCaseHistoryMemberSources:
         native = EvaluationCaseNativeSources.model_validate(native.model_dump())
         original_sha = native_model_source_checksum(native)
@@ -274,12 +319,19 @@ class EvaluationHistoryMemberSourceService:
         )
         if original_run is not None and original_run.receipt.checksum != native.run_checksum:
             raise InvalidMutation("History member source replaced its original Run rules")
+        if archived_claims is not None and original_run is None:
+            raise InvalidMutation("Archived history claims require their authorized original Run")
         runtime_sources = (
             await self._runtime_sources.history_runtime_sources(subject, native)
             if self._runtime_sources is not None
             else ()
         )
-        if original_run is not None and uses_failed_member_profile(original_run):
+        failed_profile = (
+            _archived_member_profile(archived_claims, native)
+            if archived_claims is not None
+            else original_run is not None and uses_failed_member_profile(original_run)
+        )
+        if failed_profile:
             from gridcrew_application.evaluation_history_failed_members import (
                 PROFILE,
                 failed_members_verifier_checksum,
@@ -310,22 +362,50 @@ class EvaluationHistoryMemberSourceService:
             and await self._run_queries._read(subject, native.run_id) != original_run
         ):
             raise InvalidMutation("Original frozen history member rules changed during collection")
-        children = tuple(
-            reconcile_history_member_claims(
-                item, (), unverified_codes=("members_without_allowed_source",)
-            )
-            for item in inventories
-            if item.owner.run_id not in root_ids
-        )
+        by_owner = {
+            (i.owner.namespace, i.owner.workflow_id, i.owner.run_id): i for i in inventories
+        }
+        frames = {frame.child_workflow_id: frame for frame in preparations.approval_frames}
+        runtime_by_owner = {(r.namespace, r.workflow_id, r.run_id): r for r in runtime_sources}
+        children = []
+        parents = {r.run_id: r for r in report.runs}
+        for root in native.runs:
+            if root.descendant_histories is None:
+                continue
+            parent_owner = root.target.namespace, root.target.workflow_id, root.target.run_id
+            for child in root.descendant_histories.runs:
+                child_owner = child.namespace, child.workflow_id, child.run_id
+                item = by_owner.get(child_owner)
+                if item is None:
+                    continue
+                if child.previous_run_id is not None or child.parent_run_id != root.target.run_id:
+                    children.append(reconcile_history_member_claims(item, ()))
+                    continue
+                parents[root.target.run_id], child_report = approval_family_members(
+                    root,
+                    child,
+                    by_owner[parent_owner],
+                    item,
+                    frames.get(child.workflow_id),
+                    runtime_by_owner.get(child_owner),
+                    runtime_by_owner.get(parent_owner),
+                    parents[root.target.run_id],
+                )
+                children.append(child_report)
         if children or incomplete_children:
+            family = (*parents.values(), *children)
             report = HistoryMemberClaimsObservation.model_validate(
                 report.model_dump()
                 | {
-                    "runs": (*report.runs, *children),
+                    "runs": family,
                     "status": "failed"
-                    if report.status == "failed"
-                    or any(item.status == "failed" for item in children)
-                    else "not_recheckable",
+                    if any(item.status == "failed" for item in family)
+                    else "not_recheckable"
+                    if incomplete_children
+                    or report.unverified_codes
+                    or not family
+                    or any(item.status != "covered" for item in family)
+                    else "covered",
                     "unverified_codes": tuple(
                         sorted({*report.unverified_codes, "native_run_member_inventory_differs"})
                     )

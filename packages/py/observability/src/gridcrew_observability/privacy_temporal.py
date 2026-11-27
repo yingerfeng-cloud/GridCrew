@@ -10,7 +10,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from contextvars import ContextVar
 from datetime import UTC, datetime
 from typing import Any
@@ -18,11 +19,19 @@ from typing import Any
 from temporalio import activity
 from temporalio.worker import ActivityInboundInterceptor, ExecuteActivityInput, Interceptor
 
-MAX_AUTH_BYTES = 262144
+MAX_AUTH_BYTES = 4 * 1024 * 1024
 MAX_CHECKS = 8192
 _CURRENT: ContextVar[Any | None] = ContextVar(
     "gridcrew_observed_activity_authorization", default=None
 )
+_INSTALLED: ContextVar[ActivityAuthorizationInterceptor | None] = ContextVar(
+    "gridcrew_owned_activity_authorization_interceptor", default=None
+)
+
+
+def business_activity_interceptors(observation: Interceptor) -> tuple[Interceptor, ...]:
+    capture = _INSTALLED.get()
+    return (observation, capture) if capture is not None else (observation,)
 
 
 def current_observed_activity_authorization() -> Any | None:
@@ -69,6 +78,15 @@ class ActivityAuthorizationInterceptor(Interceptor):
             raise ValueError("Activity original authorization observation is disabled")
         self.channel, self.observer_factory = channel, observer_factory
         self.gaps: set[str] = set()
+
+    @contextmanager
+    def install(self) -> Iterator[None]:
+        """Bind only Workers constructed in this owned business window."""
+        token = _INSTALLED.set(self)
+        try:
+            yield
+        finally:
+            _INSTALLED.reset(token)
 
     @property
     def unavailable_codes(self) -> tuple[str, ...]:

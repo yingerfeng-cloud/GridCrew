@@ -6,6 +6,7 @@ from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_contracts.evaluation_costs import HistoricalModelCostAttempt
 from gridcrew_contracts.evaluation_models import HistoricalModelAttempt
 from gridcrew_contracts.gateways import ModelCallRequest
+from gridcrew_contracts.model_first_business import KIND as FIRST_BUSINESS_KIND
 from gridcrew_contracts.model_observations import ModelSendSnapshot
 from gridcrew_contracts.model_preparation import (
     EstimatedModelPreparationDocument,
@@ -18,6 +19,7 @@ from gridcrew_domain.model_prices import estimate_observed_usage
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.evaluation_cost_reads import CostReads
+from gridcrew_persistence.model_first_business import read_used_basis
 from gridcrew_persistence.model_reference_quotes import (
     KIND as REFERENCE_KIND,
 )
@@ -28,7 +30,7 @@ from gridcrew_persistence.model_reference_quotes import (
     PublicPriceCatalog,
     reference_quote_identity,
 )
-from gridcrew_persistence.models import ActivityOperation
+from gridcrew_persistence.models import ActivityOperation, Evidence
 
 
 async def historical_cost_estimate(
@@ -112,9 +114,29 @@ async def historical_cost_estimate(
         return HistoricalModelCostAttempt.model_validate(value)
     value.update(price_evidence_id=price.id, price_evidence_checksum=price.checksum)
     try:
-        access_doc = ModelAccountAccessDocument.model_validate_json(
-            json.dumps(access.verification_details), strict=True
-        )
+        account_rows: list[
+            tuple[
+                Evidence, str, ModelAccountAccessDocument | ModelAccountPriceDocument, str, str, str
+            ]
+        ] = []
+        if access.source_kind == FIRST_BUSINESS_KIND:
+            if price.source_kind != REFERENCE_KIND:
+                raise ValueError("First business send requires its original reference price")
+            await read_used_basis(session, access, request, send, pin)
+        else:
+            access_doc = ModelAccountAccessDocument.model_validate_json(
+                json.dumps(access.verification_details), strict=True
+            )
+            account_rows.append(
+                (
+                    access,
+                    "model_account_access_v1",
+                    access_doc,
+                    pin.access_evidence_checksum,
+                    send.target.base_url,
+                    access_doc.provider_request_id,
+                )
+            )
         if price.source_kind == REFERENCE_KIND:
             if reference_prices is None or not isinstance(
                 prepared, EstimatedModelPreparationDocument
@@ -159,30 +181,17 @@ async def historical_cost_estimate(
             quote = ModelAccountPriceDocument.model_validate_json(
                 json.dumps(price.verification_details), strict=True
             )
-        for row, kind, doc, sha, source, key in (
-            (
-                access,
-                "model_account_access_v1",
-                access_doc,
-                pin.access_evidence_checksum,
-                send.target.base_url,
-                access_doc.provider_request_id,
-            ),
-            *(
-                ()
-                if isinstance(quote, ModelReferencePriceDocument)
-                else (
-                    (
-                        price,
-                        "model_account_price_v1",
-                        quote,
-                        pin.price_evidence_checksum,
-                        "gridcrew.server.model-account-price-mapping.v1",
-                        quote.quote_id,
-                    ),
+            account_rows.append(
+                (
+                    price,
+                    "model_account_price_v1",
+                    quote,
+                    pin.price_evidence_checksum,
+                    "gridcrew.server.model-account-price-mapping.v1",
+                    quote.quote_id,
                 )
-            ),
-        ):
+            )
+        for row, kind, doc, sha, source, key in account_rows:
             if (
                 row.source_kind != kind
                 or row.source != source

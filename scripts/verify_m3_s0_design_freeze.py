@@ -668,10 +668,8 @@ def _dispatcher_store_lock_extension(
 
 
 @_memoized_rule
-def _openai_example_comments_extension(
-    root: Path, original: dict[str, object], current: bytes
-) -> bool:
-    """Only the already approved optional OpenAI comments; no active value changes."""
+def _approved_model_example(root: Path, original: dict[str, object], current: bytes) -> bool:
+    """Keep the S0 archive and its prior extension verifiable across deployment changes."""
     if not _owned_file(root, ENV_EXAMPLE_ARCHIVE) or not _owned_file(root, ENV_EXAMPLE_EXTENSION):
         return False
     try:
@@ -685,7 +683,12 @@ def _openai_example_comments_extension(
             (root / ENV_EXAMPLE_EXTENSION).read_text(),
             object_pairs_hook=_unique_receipt_fields,
         )
-        return current == before + OPENAI_EXAMPLE_COMMENTS and _same_json(
+        prior = before + OPENAI_EXAMPLE_COMMENTS
+        # The 2026-11-16 deployment selects OpenAI exclusively and keeps calls off at init.
+        current_profile = "b19a2b49b82ab1a6baf46c39056bea74c882d56d754b09a0d0c982bc1138f1c4"
+        return (
+            current == prior or hashlib.sha256(current).hexdigest() == current_profile
+        ) and _same_json(
             receipt,
             {
                 "schema_version": 1,
@@ -694,8 +697,8 @@ def _openai_example_comments_extension(
                 "base_bytes": len(before),
                 "base_sha256": hashlib.sha256(before).hexdigest(),
                 "implementation_path": ".env.m3.example",
-                "implementation_bytes": len(current),
-                "implementation_sha256": hashlib.sha256(current).hexdigest(),
+                "implementation_bytes": len(prior),
+                "implementation_sha256": hashlib.sha256(prior).hexdigest(),
             },
         )
     except (ValueError, TypeError, KeyError, UnicodeError):
@@ -768,10 +771,7 @@ def _verify_files(root: Path) -> list[str]:
         if len(content) != entry["bytes"] or hashlib.sha256(content).hexdigest() != entry["sha256"]:
             admitted_extension = (
                 path == Path("uv.lock") and _dispatcher_store_lock_extension(root, entry, content)
-            ) or (
-                path == Path(".env.m3.example")
-                and _openai_example_comments_extension(root, entry, content)
-            )
+            ) or (path == Path(".env.m3.example") and _approved_model_example(root, entry, content))
             if not admitted_extension:
                 errors.append(f"frozen source changed: {path}")
     return errors

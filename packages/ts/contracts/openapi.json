@@ -2923,6 +2923,22 @@
             "minimum": 1.0,
             "title": "Suite Version",
             "type": "integer"
+          },
+          "supplement_sources": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/EvaluationSourceWindow"
+                },
+                "maxItems": 179,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplement Sources"
           }
         },
         "required": [
@@ -7484,6 +7500,27 @@
         "title": "EvaluationIndexedCaseRequestV3",
         "type": "object"
       },
+      "EvaluationJudgmentRun": {
+        "additionalProperties": false,
+        "properties": {
+          "run_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Checksum",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "run_checksum"
+        ],
+        "title": "EvaluationJudgmentRun",
+        "type": "object"
+      },
       "EvaluationLatencyStatistic": {
         "additionalProperties": false,
         "properties": {
@@ -8059,6 +8096,58 @@
           }
         ]
       },
+      "EvaluationResultCorrection": {
+        "additionalProperties": false,
+        "description": "Both implementations behind a separately issued result on the original Run.",
+        "properties": {
+          "authority": {
+            "const": "ADR-016/V58/2026-11-24",
+            "title": "Authority",
+            "type": "string"
+          },
+          "original_case_verifier": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Original Case Verifier",
+            "type": "string"
+          },
+          "original_observer": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Original Observer",
+            "type": "string"
+          },
+          "original_privacy_verifier": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Original Privacy Verifier",
+            "type": "string"
+          },
+          "review_observer": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Review Observer",
+            "type": "string"
+          },
+          "review_privacy_verifier": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Review Privacy Verifier",
+            "type": "string"
+          },
+          "review_rules_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Review Rules Checksum",
+            "type": "string"
+          }
+        },
+        "required": [
+          "authority",
+          "original_observer",
+          "original_privacy_verifier",
+          "original_case_verifier",
+          "review_observer",
+          "review_privacy_verifier",
+          "review_rules_checksum"
+        ],
+        "title": "EvaluationResultCorrection",
+        "type": "object"
+      },
       "EvaluationResultDocument": {
         "additionalProperties": false,
         "properties": {
@@ -8074,6 +8163,16 @@
             "pattern": "^[0-9a-f]{64}$",
             "title": "Configuration Checksum",
             "type": "string"
+          },
+          "correction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EvaluationResultCorrection"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "created_at": {
             "format": "date-time",
@@ -8148,6 +8247,40 @@
           },
           "scope": {
             "$ref": "#/components/schemas/AssetScopeContract"
+          },
+          "segments": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultSegmentReferences"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_round_checksums": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultRoundChecksums"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_windows": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/EvaluationSourceWindow"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Windows"
           },
           "status": {
             "enum": [
@@ -8318,6 +8451,18 @@
           },
           "judgment": {
             "$ref": "#/components/schemas/EvaluationRunJudgment"
+          },
+          "reader_proof_checksum": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reader Proof Checksum"
           },
           "receipt": {
             "$ref": "#/components/schemas/EvaluationResultReceipt"
@@ -8642,6 +8787,22 @@
             "title": "Run Id",
             "type": "string"
           },
+          "source_runs": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/EvaluationJudgmentRun"
+                },
+                "maxItems": 180,
+                "minItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Runs"
+          },
           "status": {
             "enum": [
               "passed",
@@ -8916,6 +9077,51 @@
           "locators"
         ],
         "title": "EvaluationSourceRequest",
+        "type": "object"
+      },
+      "EvaluationSourceWindow": {
+        "additionalProperties": false,
+        "properties": {
+          "journal_collection_id": {
+            "format": "uuid",
+            "title": "Journal Collection Id",
+            "type": "string"
+          },
+          "rounds": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "$ref": "#/components/schemas/JournalArchiveReference"
+              },
+              {
+                "$ref": "#/components/schemas/JournalArchiveReference"
+              },
+              {
+                "$ref": "#/components/schemas/JournalArchiveReference"
+              }
+            ],
+            "title": "Rounds",
+            "type": "array"
+          },
+          "run_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Run Checksum",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_id",
+          "run_checksum",
+          "journal_collection_id",
+          "rounds"
+        ],
+        "title": "EvaluationSourceWindow",
         "type": "object"
       },
       "EvaluationSuiteDefinition": {
@@ -13682,6 +13888,18 @@
             ],
             "title": "Content Source Checksum"
           },
+          "delivery_authorizations_checksum": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Authorizations Checksum"
+          },
           "input_digest": {
             "pattern": "^[0-9a-f]{64}$",
             "title": "Input Digest",
@@ -14898,6 +15116,41 @@
         ],
         "title": "ResolvedDependencyNode",
         "type": "object"
+      },
+      "ResultRoundChecksums": {
+        "maxItems": 3,
+        "minItems": 3,
+        "prefixItems": [
+          {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "ResultSegmentReferences": {
+        "maxItems": 3,
+        "minItems": 3,
+        "prefixItems": [
+          {
+            "$ref": "#/components/schemas/JournalArchiveReference"
+          },
+          {
+            "$ref": "#/components/schemas/JournalArchiveReference"
+          },
+          {
+            "$ref": "#/components/schemas/JournalArchiveReference"
+          }
+        ],
+        "type": "array"
       },
       "ReviewContextValues": {
         "additionalProperties": false,
@@ -20541,6 +20794,23 @@
                 }
               ],
               "title": "Cursor"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workspace_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workspace Id"
             }
           }
         ],
@@ -29777,6 +30047,23 @@
               "minimum": 1,
               "title": "Limit",
               "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "workspace_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Workspace Id"
             }
           }
         ],

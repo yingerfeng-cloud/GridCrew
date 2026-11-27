@@ -41,13 +41,16 @@ const cases = [
   ["disable", "disable", fixture.revoke.context, undefined, false, true],
 ] as const;
 
-it("loads matching real endpoint identities and only the employee's active business space choices", async () => {
+it("reads every workspace page and keeps the employee's active business space choices", async () => {
   const c = fixture.initial;
+  const cursor = c.workspaces[0]!.id;
   const fetch = vi.fn<Fetch>((input) =>
     Promise.resolve(
       response(
         url(input).pathname === "/api/v1/workspaces"
-          ? { items: c.workspaces, total: c.workspaces.length, next_cursor: null }
+          ? url(input).searchParams.get("cursor") === cursor
+            ? { items: c.workspaces.slice(1), next_cursor: null }
+            : { items: c.workspaces.slice(0, 1), next_cursor: cursor }
           : url(input).pathname.endsWith("workspace-activations")
             ? c.inventory
             : c.employee,
@@ -57,7 +60,8 @@ it("loads matching real endpoint identities and only the employee's active busin
   vi.stubGlobal("fetch", fetch);
   const value = await loadEmployeeGovernance(c.employee.id, c.employee.organization_id, principal);
   expect(value).toEqual(c);
-  expect(fetch).toHaveBeenCalledTimes(3);
+  expect(c.workspaces.length).toBeGreaterThan(1);
+  expect(fetch).toHaveBeenCalledTimes(4);
   expect(
     fetch.mock.calls.every(
       ([, init]) => !init?.method && init?.cache === "no-store" && init.credentials === "include",

@@ -824,7 +824,9 @@ class SqlTaskAgentPreparer:
                     ) from None
                 if operation.result_digest != payload_checksum(previous.model_dump(mode="json")):
                     raise IdempotencyConflict("Original Task preparation checksum differs")
-            started = previous.prepared_at if previous is not None else now
+            # The dispatcher recorded Temporal's start time for this exact run.
+            # Preparation and clock skew must not extend its automatic execution window.
+            started = previous.prepared_at if previous is not None else min(now, run.started_at)
             output_contract = (
                 previous.bootstrap.inputs.output_contract
                 if previous is not None

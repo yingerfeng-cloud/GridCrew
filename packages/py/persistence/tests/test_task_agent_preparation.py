@@ -20,6 +20,30 @@ from pydantic import ValidationError
 from tests.fixtures.m3_task_preparation import TaskPreparationFixture
 
 
+@pytest.mark.parametrize("offset", [timedelta(milliseconds=9), timedelta(milliseconds=-9)])
+async def test_initial_deadline_respects_native_start_and_survives_retry(
+    monkeypatch: pytest.MonkeyPatch, offset: timedelta
+) -> None:
+    f = TaskPreparationFixture(monkeypatch)
+    f.now += offset
+    first = await f.prepare()
+    assert first.agent is not None
+    window = timedelta(seconds=first.agent.max_automatic_seconds)
+    assert first.agent.inputs.deadline == min(f.now, f.run.started_at) + window
+    f.now += timedelta(seconds=3)
+    assert await f.prepare() == first
+
+
+async def test_late_initial_preparation_cannot_restart_the_automatic_window(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    f = TaskPreparationFixture(monkeypatch)
+    f.run.started_at -= timedelta(hours=1)
+    with pytest.raises(InvalidMutation, match="automatic deadline expired"):
+        await f.prepare()
+    assert not f.operations
+
+
 @pytest.mark.parametrize("purpose", ["formal", "evaluation", "sandbox"])
 async def test_build_original_inputs_from_task_versions_scope_and_policies(
     monkeypatch: pytest.MonkeyPatch,

@@ -32,6 +32,7 @@ from gridcrew_application.connector_environments import ConnectorEnvironmentServ
 from gridcrew_application.delivery_review import review_delivery
 from gridcrew_application.document_facts import extract_document_facts
 from gridcrew_application.evaluation_approval_sources import HistoricalApprovalNativeReader
+from gridcrew_application.evaluation_cohorts import V58_CONTENT_VERIFIER, uses_v58_original_sources
 from gridcrew_application.evaluation_decision_sources import (
     EvaluationDecisionAnalysisReader,
     HistoricalDecisionAnalysis,
@@ -826,7 +827,9 @@ class SqlEvaluationContentSources:
         await require_current_actions(self._inventory._authorization, subject, tuple(state.targets))
         return EvaluationCaseContentSources(
             capabilities=inventory,
-            verifier_checksum=self._checksum,
+            verifier_checksum=V58_CONTENT_VERIFIER
+            if uses_v58_original_sources(source.run_id, source.run_checksum)
+            else self._checksum,
             contents=tuple(state.proofs[r.id] for r in _results(rows)),
             publications=publication_proofs,
             pending_publication_registration_ids=tuple(

@@ -4,15 +4,23 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import json
+from collections.abc import AsyncIterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from temporalio.client import Client
 
 from scripts import m2_backup_restore as shared
-from scripts.m3_backup_scope import REQUIRED_M3_TABLES, OriginalM3BackupGuard, require_m3_cut
+from scripts.m3_backup_scope import (
+    REQUIRED_M3_TABLES,
+    OriginalM3BackupGuard,
+    require_m3_cut,
+    reviewed_probe_namespaces,
+)
 from scripts.m3_runtime_support import SERVICES, RuntimePack
 from tests.test_m2_backup_restore import containers, environment
 
@@ -48,6 +56,7 @@ def original_scope(
         SimpleNamespace(
             directory=tmp_path,
             plan={"project": project, "network": network, "run": "000000000001"},
+            compose={"services": {name: {"networks": ["gridcrew"]} for name in rows}},
         ),
     )
     return OriginalM3BackupGuard(pack, proof), rows, environment(project)
@@ -120,6 +129,165 @@ def test_M3_cut_cannot_reuse_empty_or_legacy_only_media(missing: str) -> None:
     tables[missing]["rows"] = 0
     with pytest.raises(shared.BackupError, match="absent"):
         require_m3_cut(value)
+
+
+def test_original_empty_probe_requires_its_own_archived_directory(tmp_path: Path) -> None:
+    business = "business"
+    probe = "gridcrew-m3-heartbeat-probe-" + "a" * 32
+    record = tmp_path / "creation.json"
+    record.write_text(
+        json.dumps(
+            {
+                "status": "real_Temporal_same_worker_native_heartbeat_probe_passed",
+                "label": "synthetic_timing_probe_not_M3_evaluation",
+                "models": 0,
+                "namespace": probe,
+            }
+        )
+    )
+    record.chmod(0o600)
+    directory = tmp_path / "directory.json"
+    names = {
+        business: "12345678-abcd-4def-abcd-123456789012",
+        probe: "92345678-abcd-4def-abcd-123456789012",
+    }
+
+    def write_directory(ids: dict[str, str]) -> None:
+        directory.write_text(
+            json.dumps(
+                {
+                    "profile": "gridcrew.runtime.namespace-directory.v1",
+                    "entries": [{"name": name, "namespace_id": uuid} for name, uuid in ids.items()],
+                }
+            )
+        )
+        directory.chmod(0o600)
+
+    write_directory(names)
+    assert reviewed_probe_namespaces(record, directory, business) == names
+    for invalid in (
+        {business: names[business]},
+        names | {"foreign": "32345678-abcd-4def-abcd-123456789012"},
+    ):
+        write_directory(invalid)
+        with pytest.raises(shared.BackupError, match="unrelated or missing"):
+            reviewed_probe_namespaces(record, directory, business)
+    write_directory(names)
+    record.write_text(record.read_text().replace('"models": 0', '"models": 1'))
+    with pytest.raises(shared.BackupError, match="probe receipt"):
+        reviewed_probe_namespaces(record, directory, business)
+
+
+@pytest.mark.parametrize(
+    "state", ["empty", "unreviewed", "id_changed", "workflow", "schedule", "more"]
+)
+async def test_reviewed_native_namespace_must_match_and_be_empty(
+    monkeypatch: pytest.MonkeyPatch, state: str
+) -> None:
+    ids = {"business": "b", "temporal-system": "s", "owned-probe": "p"}
+    listing = SimpleNamespace(
+        namespaces=[
+            SimpleNamespace(namespace_info=SimpleNamespace(name=n, id=v)) for n, v in ids.items()
+        ],
+        next_page_token=b"another-page" if state == "more" else b"",
+    )
+    api = SimpleNamespace(list_namespaces=AsyncMock(return_value=listing))
+    client = cast(
+        Client, SimpleNamespace(namespace="business", workflow_service=api, service_client=object())
+    )
+
+    async def items(category: str) -> AsyncIterator[str]:
+        if category == state:
+            yield category
+
+    secondary = SimpleNamespace(
+        list_workflows=lambda **_: items("workflow"),
+        list_schedules=AsyncMock(return_value=items("schedule")),
+    )
+    open_secondary = Mock(return_value=secondary)
+    monkeypatch.setattr(shared, "Client", open_secondary)
+    reviewed = (ids | {"owned-probe": "changed"}) if state == "id_changed" else ids
+    if state == "empty":
+        assert await shared.verify_namespace_scope(client, reviewed) == ids
+        open_secondary.assert_called_once_with(client.service_client, namespace="owned-probe")
+    else:
+        with pytest.raises(shared.BackupError):
+            await shared.verify_namespace_scope(client, None if state == "unreviewed" else reviewed)
+        if state in {"unreviewed", "id_changed", "more"}:
+            open_secondary.assert_not_called()
+
+
+def test_pre_score_cut_requires_real_evaluation_files_and_three_empty_score_tables() -> None:
+    tables = {name: {"rows": 1} for name in REQUIRED_M3_TABLES}
+    scores = ("evaluation_results", "evaluation_round_results", "evaluation_case_results")
+    tables.update({name: {"rows": 0} for name in scores})
+    manifest = {
+        "schema": shared.SCHEMA,
+        "databases": {"gridcrew": {"snapshot": {"tables": tables}}},
+        "object_store": {"object_count": 1},
+        "artifact_objects": [{"actual": "software-only boundary fixture"}],
+    }
+    require_m3_cut(manifest, before_first_score=True)
+    with pytest.raises(shared.BackupError, match="absent"):
+        require_m3_cut(manifest)
+    for name in scores:
+        del tables[name]
+        with pytest.raises(shared.BackupError, match="three original result tables"):
+            require_m3_cut(manifest, before_first_score=True)
+        tables[name] = {"rows": 1}
+        with pytest.raises(shared.BackupError, match="three original result tables"):
+            require_m3_cut(manifest, before_first_score=True)
+        tables[name] = {"rows": 0}
+    tables["evaluation_case_inputs"]["rows"] = 0
+    with pytest.raises(shared.BackupError, match="absent"):
+        require_m3_cut(manifest, before_first_score=True)
+
+
+@pytest.mark.parametrize(
+    ("before_score", "rows", "accepted"),
+    [
+        (False, (0, 0, 0), False),
+        (False, (1, 3, 180), True),
+        (True, (0, 0, 0), True),
+        (True, (0, 1, 0), False),
+        (True, (0, 0, 1), False),
+        (True, (1, 3, 180), False),
+    ],
+)
+async def test_source_score_check_and_final_media_use_the_same_boundary(
+    before_score: bool, rows: tuple[int, int, int], accepted: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from scripts import m1_backup_restore as common
+    from scripts.m3_backup_scope import require_source_score_rows
+
+    names = ("evaluation_results", "evaluation_round_results", "evaluation_case_results")
+    counts = dict(zip(names, rows, strict=True))
+    tables = {name: {"rows": 1} for name in REQUIRED_M3_TABLES}
+    tables.update({name: {"rows": count} for name, count in counts.items()})
+    manifest = {
+        "schema": shared.SCHEMA,
+        "databases": {"gridcrew": {"snapshot": {"tables": tables}}},
+        "object_store": {"object_count": 1},
+        "artifact_objects": ["software fixture"],
+    }
+    flags = Mock()
+    flags.mappings.return_value.one.return_value = {name: bool(n) for name, n in counts.items()}
+    connection = AsyncMock()
+    connection.execute.side_effect = [None, flags]
+    engine = Mock(dispose=AsyncMock())
+    engine.connect.return_value = AsyncMock()
+    engine.connect.return_value.__aenter__.return_value = connection
+    monkeypatch.setattr(common, "_database_engine", Mock(return_value=engine))
+    if accepted:
+        await require_source_score_rows("source-only", before_first_score=before_score)
+        require_m3_cut(manifest, before_first_score=before_score)
+    else:
+        with pytest.raises(shared.BackupError):
+            await require_source_score_rows("source-only", before_first_score=before_score)
+        with pytest.raises(shared.BackupError):
+            require_m3_cut(manifest, before_first_score=before_score)
+    assert str(connection.execute.await_args_list[0].args[0]) == "SET TRANSACTION READ ONLY"
+    engine.dispose.assert_awaited_once_with()
 
 
 @pytest.mark.parametrize("limit", [True, 0, 4097, 4096])

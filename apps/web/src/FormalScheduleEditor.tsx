@@ -20,8 +20,8 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getCurrentAuthorizationScope, GridCrewApiError, listUsers } from "./api";
 import { InputVersion } from "./FormalInputVersion";
+import { useFormalResources } from "./useFormalResources";
 import {
-  loadFormalResources,
   loadFormalScheduleTargets,
   realId,
   targetKey,
@@ -180,20 +180,15 @@ function Editor({
       "artifact:download",
     ].every((a) => actions.includes(a));
   const policy = authority.data?.policy_versions.join(":") ?? "";
-  const resources = useQuery({
-    queryKey: ["formal-resources", identity, policy],
-    queryFn: ({ signal }) => loadFormalResources(principal, signal),
-    enabled: allowed,
-    refetchOnWindowFocus: "always",
-  });
-  const workspace = resources.data?.workspaces.find((w) => w.id === workspaceId);
+  const resources = useFormalResources(principal, policy, workspaceId, allowed);
+  const { workspace, artifacts } = resources;
   const targets = useInfiniteQuery({
     queryKey: ["formal-schedule-targets", identity, policy, workspaceId],
     queryFn: ({ pageParam, signal }) =>
       loadFormalScheduleTargets(principal, workspace!, pageParam, signal),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (p) => p.next_cursor ?? undefined,
-    enabled: allowed && !!workspace && !resources.isFetching && !resources.isError,
+    enabled: !!workspace,
     refetchOnWindowFocus: "always",
   });
   const choices =
@@ -203,15 +198,6 @@ function Editor({
           .filter((t) => !base || t.employee_id === originalTask(base)?.employee_id) ?? [])
       : [];
   const selected = choices.find((t) => targetKey(t) === chosen);
-  const artifacts =
-    !resources.isError && !resources.isFetching
-      ? (resources.data?.artifacts.filter(
-          (a) =>
-            a.workspace_id === workspaceId &&
-            a.organization_id === workspace?.organization_id &&
-            a.status === "active",
-        ) ?? [])
-      : [];
   const services = useQuery({
     queryKey: ["formal-schedule-services", identity, policy],
     queryFn: ({ signal }) => loadScheduleServices(principal, signal),
@@ -246,13 +232,13 @@ function Editor({
         !!services.data?.some((s) => s.principal_id === serviceId)));
   const complete =
     allowed &&
-    !resources.isError &&
-    !resources.isFetching &&
+    resources.inputsReady &&
     !!workspace &&
     !!selected &&
     serviceAvailable &&
     !!primary &&
     sources.every((s) => !!s.value) &&
+    refs.every((ref) => artifacts.some((a) => a.id === ref.artifact_id)) &&
     !duplicate &&
     !inputReads &&
     !specError &&
@@ -378,7 +364,7 @@ function Editor({
   if (authority.isFetching) return <Typography.Text>正在核对当前计划权限…</Typography.Text>;
   if (authority.isError) return <Alert type="error" title={authority.error.message} />;
   if (!allowed) return <Alert type="info" title="当前身份缺少计划管理或所需来源读取权限" />;
-  const safe = !resources.isFetching && !resources.isError;
+  const safe = resources.spacesReady && !resources.error;
   const finalReceipt = result && ["acknowledged", "rejected"].includes(result.receipt.status);
   return (
     <Space orientation="vertical" className="form-stack">
@@ -388,7 +374,7 @@ function Editor({
       <Button disabled={pending} onClick={refresh}>
         刷新计划装配资料
       </Button>
-      {resources.isError ? <Alert type="error" title={resources.error.message} /> : null}
+      {resources.error ? <Alert type="error" title={resources.error.message} /> : null}
       {targets.isError ? <Alert type="error" title={targets.error.message} /> : null}
       {stale && !attempt ? (
         <Alert
@@ -413,7 +399,7 @@ function Editor({
               aria-label="正式计划业务空间"
               value={workspaceId}
               disabled={locked || !!base}
-              options={resources.data?.workspaces.map((w) => ({ value: w.id, label: w.name }))}
+              options={resources.workspaces.map((w) => ({ value: w.id, label: w.name }))}
               onChange={(id) => {
                 setWorkspaceId(id);
                 setChosen(undefined);

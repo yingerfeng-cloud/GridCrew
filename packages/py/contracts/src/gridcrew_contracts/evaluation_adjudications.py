@@ -500,6 +500,11 @@ class EvaluationRoundJudgment(FrozenContract):
         return self
 
 
+class EvaluationJudgmentRun(FrozenContract):
+    run_id: UUID
+    run_checksum: Checksum
+
+
 class EvaluationRunJudgment(FrozenContract):
     profile: Literal[
         "gridcrew.evaluation.run-judgment.v1", "gridcrew.evaluation.run-judgment.v2"
@@ -507,6 +512,9 @@ class EvaluationRunJudgment(FrozenContract):
     run_id: UUID
     run_checksum: Checksum
     verifier_checksum: Checksum
+    source_runs: tuple[EvaluationJudgmentRun, ...] | None = Field(
+        default=None, min_length=2, max_length=180, exclude_if=lambda v: v is None
+    )
     cases: tuple[EvaluationCaseJudgment, ...] = Field(min_length=180, max_length=180)
     rounds: tuple[EvaluationRoundJudgment, ...] = Field(min_length=3, max_length=3)
     total_cost: EvaluationCostRollup
@@ -518,12 +526,18 @@ class EvaluationRunJudgment(FrozenContract):
     @model_validator(mode="after")
     def original_cohort(self) -> Self:
         usage_based = self.profile == "gridcrew.evaluation.run-judgment.v2"
+        observed_runs = {(v.run_id, v.run_checksum) for v in self.cases}
+        anchor = (self.run_id, self.run_checksum)
+        sources = self.source_runs or (
+            EvaluationJudgmentRun(run_id=self.run_id, run_checksum=self.run_checksum),
+        )
+        registered_runs = {(v.run_id, v.run_checksum) for v in sources}
         if (
             len({v.task_id for v in self.cases}) != 180
             or len({(v.round_number, v.case_id) for v in self.cases}) != 180
-            or any(
-                (v.run_id, v.run_checksum) != (self.run_id, self.run_checksum) for v in self.cases
-            )
+            or len({v.run_id for v in sources}) != len(sources)
+            or observed_runs != registered_runs
+            or anchor not in registered_runs
             or tuple(v.round_number for v in self.rounds) != (1, 2, 3)
             or self.total_cost.round_number is not None
             or self.status != judgment_status(tuple(v.status for v in self.rounds))

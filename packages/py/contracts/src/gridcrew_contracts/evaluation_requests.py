@@ -89,6 +89,22 @@ class EvaluationIndexedCaseRequestV2(FrozenContract):
     )
 
 
+def _validate_indexed_manifest(
+    preset_checksum: str,
+    sources: tuple[EvaluationSourceRequest, ...],
+    indexed: tuple[EvaluationIndexedCaseRequestV2, ...],
+    expanded: tuple[EvaluationCaseRequest, ...],
+) -> None:
+    EvaluationRequestManifest(preset_checksum=preset_checksum, cases=expanded)
+    used = {i for case in indexed for i in case.request_indices}
+    if (
+        not 1 <= len(sources) <= 60
+        or used != set(range(len(sources)))
+        or len(set(sources)) != len(sources)
+    ):
+        raise ValueError("Business request pool must contain unique used source requests")
+
+
 class EvaluationRequestManifestV2(FrozenContract):
     profile: Literal["gridcrew.m3.synthetic.requests.v2"] = "gridcrew.m3.synthetic.requests.v2"
     preset_checksum: Checksum
@@ -110,18 +126,9 @@ class EvaluationRequestManifestV2(FrozenContract):
 
     @model_validator(mode="after")
     def complete_input_cases(self) -> Self:
-        expanded = self.expanded_cases()
-        EvaluationRequestManifest(
-            preset_checksum=self.preset_checksum,
-            cases=tuple(
-                EvaluationCaseRequest(case_id=c.case_id, requests=c.requests) for c in expanded
-            ),
+        _validate_indexed_manifest(
+            self.preset_checksum, self.source_requests, self.cases, self.expanded_cases()
         )
-        used = {i for c in self.cases for i in c.request_indices}
-        if used != set(range(len(self.source_requests))) or len(set(self.source_requests)) != len(
-            self.source_requests
-        ):
-            raise ValueError("Business request pool must contain unique used source requests")
         return self
 
 
@@ -140,20 +147,30 @@ class EvaluationRequestManifestV3(FrozenContract):
     cases: tuple[EvaluationIndexedCaseRequestV3, ...] = Field(min_length=60, max_length=60)
 
     def expanded_cases(self) -> tuple[EvaluationCaseRequestV3, ...]:
-        base = EvaluationRequestManifestV2(
-            preset_checksum=self.preset_checksum,
-            source_requests=self.source_requests,
-            cases=tuple(
-                EvaluationIndexedCaseRequestV2(**c.model_dump(exclude={"prior_fault_required"}))
-                for c in self.cases
-            ),
+        # Validate each shared source once, including instances from model_copy.
+        # Multiple cases can then reference the same immutable typed source.
+        sources = tuple(
+            EvaluationSourceRequest.model_validate(source.model_dump())
+            for source in self.source_requests
         )
-        return tuple(
+        if any(
+            type(i) is not int or not 0 <= i < len(sources)
+            for case in self.cases
+            for i in case.request_indices
+        ):
+            raise ValueError("Business request source index is outside the exact manifest pool")
+        expanded = tuple(
             EvaluationCaseRequestV3(
-                **case.model_dump(), prior_fault_required=indexed.prior_fault_required
+                case_id=case.case_id,
+                business_goal=case.business_goal,
+                dependency_state_source=case.dependency_state_source,
+                requests=tuple(sources[i] for i in case.request_indices),
+                prior_fault_required=case.prior_fault_required,
             )
-            for case, indexed in zip(base.expanded_cases(), self.cases, strict=True)
+            for case in self.cases
         )
+        _validate_indexed_manifest(self.preset_checksum, sources, self.cases, expanded)
+        return expanded
 
     @model_validator(mode="after")
     def complete_input_cases(self) -> Self:

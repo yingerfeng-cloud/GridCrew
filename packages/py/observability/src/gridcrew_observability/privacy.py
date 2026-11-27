@@ -42,6 +42,10 @@ _ERROR_TYPES = frozenset(
         "RPCError",
         "HTTPStatusError",
         "ConnectError",
+        "WriteError",
+        "ReadError",
+        "ProxyError",
+        "RemoteProtocolError",
         "ReadTimeout",
         "ClientError",
         "InvalidMutation",
@@ -124,6 +128,12 @@ _ENUMS = {
     ),
     "gridcrew.activity.outcome": frozenset({"completed", "failed", "cancelled"}),
     "gridcrew.model.provider": frozenset({"bailian", "ark", "openai"}),
+    "gridcrew.model.connection.phase": frozenset(
+        {"loopback_tcp", "proxy_tunnel", "provider_tls", "provider_http"}
+    ),
+    "gridcrew.model.connection.request_progress": frozenset(
+        {"headers_started", "headers_written", "body_started", "body_written"}
+    ),
     "gridcrew.model.timeout.kind": frozenset(
         {"connect", "pool", "read", "write", "overall", "other"}
     ),

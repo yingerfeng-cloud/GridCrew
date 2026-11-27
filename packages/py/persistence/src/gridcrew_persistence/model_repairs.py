@@ -177,6 +177,10 @@ class SqlModelRepairs:
         )
         doc = ModelRepairDocument(
             tenant_id=claim.tenant_id,
+            feedback_version=2
+            if request.output_contract.schema_key == "gridcrew.agent.acceptance-decision.v3"
+            and source.reason_code == "agent.structure.schema_validation"
+            else None,
             task_id=request.context.owner_id,
             call_id=claim.call_id,
             attempt=claim.number,

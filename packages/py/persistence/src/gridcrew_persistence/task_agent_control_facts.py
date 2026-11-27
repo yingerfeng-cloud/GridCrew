@@ -57,6 +57,16 @@ from gridcrew_persistence.selected_permissions import require_current_actions
 
 
 @dataclass(frozen=True, slots=True)
+class TaskDeliveryContext:
+    """Originals needed to read an already committed delivery independently of Activity state."""
+
+    task: Task
+    release: EmployeeRelease
+    manifest: TaskAgentInputManifest
+    chain: WorkflowExecutionChain
+
+
+@dataclass(frozen=True, slots=True)
 class TaskAgentControlContext:
     task: Task
     release: EmployeeRelease
@@ -207,7 +217,7 @@ async def _task_control_context(
 
 
 async def task_delivery_operation(
-    session: AsyncSession, context: TaskAgentControlContext
+    session: AsyncSession, context: TaskAgentControlContext | TaskDeliveryContext
 ) -> ActivityOperation | None:
     task, chain = context.task, context.chain
     identity = task_delivery_operation_id(task.tenant_id, task.id)
@@ -247,7 +257,9 @@ class TaskAgentDeliveredFacts:
 
 
 async def delivered_facts(
-    session: AsyncSession, context: TaskAgentControlContext, operation: ActivityOperation | None
+    session: AsyncSession,
+    context: TaskAgentControlContext | TaskDeliveryContext,
+    operation: ActivityOperation | None,
 ) -> TaskAgentDeliveredFacts | None:
     task = context.task
     identity = task_delivery_operation_id(task.tenant_id, task.id)

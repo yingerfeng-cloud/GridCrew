@@ -15,6 +15,12 @@ EVALUATION_OBSERVE = "gridcrew.evaluation.observe.v1"
 EVALUATION_CLOSE = "gridcrew.evaluation.close_sources.v1"
 EVALUATION_SAVE = "gridcrew.evaluation.save_result.v1"
 EVALUATION_DISPATCH_KIND = "evaluation"
+# Keep earlier scheduling events replayable. Both versions use the same total
+# schedule-to-close budget, including time spent waiting and retrying.
+LEGACY_SCORE_ATTEMPT_SECONDS = 5400
+SCORE_ATTEMPT_SECONDS = 10800
+SCORE_SCHEDULE_SECONDS = 16400
+SCORE_WRITE_RESERVE_SECONDS = 600
 
 
 def evaluation_command_id(run_id: UUID) -> UUID:

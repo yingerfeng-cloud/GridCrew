@@ -43,6 +43,14 @@
 
 首轮原Evidence为`timeout`，HTTP状态缺失、body为0；随后的无鉴权直连检查在TCP阶段5秒超时。既有代理的无鉴权CONNECT为200，随后使用同一certifi完成api.openai.com TLS1.3验证；这一步没有API／模型HTTP请求，不能单凭它判断Key／额度。其后已显式采用该代理路由，通过正规同Inventory运行包完成两家真实启动probe及上述N04调用。旧unknown_send和占款仍保留，不自动重发或改成零；真实访问成功也不等于actual账单已核验。
 
+## 断连请求的对账
+
+正式 OpenAI 网关在实际发送时携带 `X-Client-Request-Id`。编号由持久化的租户、调用及发送尝试生成，可从原账本复算。收不到服务商回执时，按这次发送的客户端编号查询服务商接收情况。服务商真实回执和未知用量仍依据原账本登记。[编号实现](../../packages/py/model_gateway/src/gridcrew_model_gateway/http_transport.py) · [OpenAI 请求编号规则](https://developers.openai.com/api/reference/overview#supplying-your-own-request-id-with-x-client-request-id)
+
+网关从建立连接到接收响应头的过程中遇到故障时，记录本机观察到的请求头或正文写入进度，并区分连接、写入、读取、代理和响应协议错误。正文写完表示本机 HTTP 传输层完成写入。服务商是否受理仍由原始回执或查询结果确认。本机 TLS 测试中，服务端收完正文即断开，诊断记录 `body_written` 和 `RemoteProtocolError`。网关回归验证了断连结果保留未知，以及同一请求只发送一次。[连接诊断](../../workers/agent/src/gridcrew_worker_agent/model_connections.py) · [日志字段约束](../../packages/py/observability/src/gridcrew_observability/privacy.py) · [断连测试](../../tests/test_m3_worker_model_connections.py)
+
+原 V58 首轮 N03 发送时未带该编号，已配置 `store=false`。从已存会话列表无法还原这次回复，账号用量汇总也无法定位到这笔请求。原库仍只有一次本地断连记录，确认接收和费用结算待原始回执。[原库核对](../tasks/evidence/m3_file_v56_source_index_20261117.md#receipt-81b3d124a594) · [已存会话查询条件](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/list) · [用量汇总口径](https://developers.openai.com/api/reference/resources/admin/subresources/organization/subresources/usage/methods/completions/)
+
 
 ## 技能预算修复后的实际复测
 

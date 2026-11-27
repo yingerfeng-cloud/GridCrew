@@ -258,21 +258,56 @@ class EvaluationJournalClosingService:
         return document
 
     async def collect(
-        self, subject: AuthorizationSubject, run_id: UUID, key: str
+        self,
+        subject: AuthorizationSubject,
+        run_id: UUID,
+        key: str,
+        *,
+        checkpoints: tuple[JournalArchiveReference, ...] = (),
     ) -> EvaluationJournalClosingReceipt:
-        return await self._collect(subject, run_id, key, exclusive=False)
+        return await self._collect(subject, run_id, key, exclusive=False, checkpoints=checkpoints)
+
+    async def capture_case_boundary(
+        self, subject: AuthorizationSubject, run_id: UUID, round_number: int, case_id: str
+    ) -> JournalArchiveReference:
+        """Persist a closed Task's native source before other assigned Tasks finish."""
+        record = await self._queries._read(subject, run_id)
+        if subject.principal_id == record.snapshot.execution_principal_id:
+            raise InvalidMutation("Native case collection requires an independent reader")
+        part = await self._native.read_part(subject, record, round_number, (case_id,))
+        collection = journal_collection_id(subject, run_id, f"native-case-{part.cases[0].task_id}")
+        reference = await self._archives.upload(
+            subject, record.snapshot.scope, collection, "native-case", part
+        )
+        await self._native.read_archived_case(
+            subject, record, round_number, case_id, self._archives, reference
+        )
+        if await self._queries._read(subject, run_id) != record:
+            raise InvalidMutation("The original Run changed during native case collection")
+        return reference
 
     async def collect_quiescent(
         self,
         subject: AuthorizationSubject,
         run_id: UUID,
         key: str,
+        *,
+        checkpoints: tuple[JournalArchiveReference, ...] = (),
+        interrupted: bool = False,
     ) -> EvaluationJournalClosingReceipt:
         journal_collection_id(subject, run_id, key)
         if self._fences is None:
             raise InvalidMutation("Exclusive source fencing is not configured")
-        fenced_key = "exclusive-source-" + hashlib.sha256(key.encode()).hexdigest()
-        return await self._collect(subject, run_id, fenced_key, exclusive=True)
+        prefix = "interrupted-source-" if interrupted else "exclusive-source-"
+        fenced_key = prefix + hashlib.sha256(key.encode()).hexdigest()
+        return await self._collect(
+            subject,
+            run_id,
+            fenced_key,
+            exclusive=True,
+            checkpoints=checkpoints,
+            interrupted=interrupted,
+        )
 
     async def _collect(
         self,
@@ -281,11 +316,26 @@ class EvaluationJournalClosingService:
         key: str,
         *,
         exclusive: bool,
+        checkpoints: tuple[JournalArchiveReference, ...],
+        interrupted: bool = False,
     ) -> EvaluationJournalClosingReceipt:
         collection_id = journal_collection_id(subject, run_id, key)
+        if len(checkpoints) > 180:
+            raise InvalidMutation("Checkpoint selection exceeds the registered native cohort")
+        selection = (
+            payload_checksum(
+                sorted(payload_checksum(p.model_dump(mode="json")) for p in checkpoints)
+            )
+            if checkpoints
+            else None
+        )
         try:
             async with asyncio.timeout(1500):
                 record = await self._queries._read(subject, run_id)
+                if interrupted and subject.principal_id == record.snapshot.execution_principal_id:
+                    raise InvalidMutation(
+                        "Interrupted journal capture requires an independent reader"
+                    )
                 async with self._store.reserve(subject, record, key) as reserved:
                     environments = await reserved.environments()
                     opening = await self._opening(subject, record, environments)
@@ -298,45 +348,23 @@ class EvaluationJournalClosingService:
                             raise InvalidMutation(
                                 "Closing replay cannot change its admission boundary"
                             )
+                        if prior_document.checkpoint_selection_checksum != selection:
+                            raise InvalidMutation(
+                                "Closing replay cannot change its checkpoint selection"
+                            )
+                        if bool(prior_document.unstarted_task_ids) != interrupted:
+                            raise InvalidMutation(
+                                "Closing replay cannot change its native coverage"
+                            )
                         return prior
-                    boundary = await self._native.read(subject, record)
+                    boundary = await self._native.read(subject, record, interrupted=interrupted)
                     if exclusive and any(c.unsettled_native_activities for c in boundary.cases):
                         raise InvalidMutation(
                             "Pending native Activities prevent exclusive source collection"
                         )
-                    native_pins: list[JournalArchiveReference] = []
-                    for round_number in (1, 2, 3):
-                        cases = [c for c in boundary.cases if c.round_number == round_number]
-                        while cases:
-                            size = len(cases)
-                            while True:
-                                part = EvaluationJournalNativePart(
-                                    run_id=run_id,
-                                    run_checksum=record.receipt.checksum,
-                                    round_number=round_number,
-                                    cases=tuple(cases[:size]),
-                                )
-                                try:
-                                    assembly_bytes(part.model_dump(mode="json"))
-                                except ValueError:
-                                    pass
-                                else:
-                                    break
-                                size //= 2
-                                if not size:
-                                    raise InvalidMutation(
-                                        "One native boundary exceeds its archive bound"
-                                    )
-                            native_pins.append(
-                                await self._archives.upload(
-                                    subject,
-                                    record.snapshot.scope,
-                                    collection_id,
-                                    f"native-{len(native_pins)}",
-                                    part,
-                                )
-                            )
-                            del cases[:size]
+                    native_pins = await self._archive_native(
+                        subject, record, collection_id, boundary, checkpoints
+                    )
                     sources = []
                     for index, anchor in enumerate(opening_anchors(opening)):
                         seal = None
@@ -409,6 +437,8 @@ class EvaluationJournalClosingService:
                         opening_artifact=record.snapshot.journal_opening.artifact,
                         native_boundaries=tuple(native_pins),
                         native_boundary_checksum=journal_native_boundary_checksum(boundary),
+                        unstarted_task_ids=boundary.unstarted_task_ids,
+                        checkpoint_selection_checksum=selection,
                         sources=tuple(sources),
                         collector_id=subject.principal_id,
                         collector_checksum=closing_collector_checksum(
@@ -427,6 +457,66 @@ class EvaluationJournalClosingService:
             raise InvalidMutation(
                 "Evaluation journal collection exceeded its total bound"
             ) from None
+
+    async def _archive_native(
+        self,
+        subject: AuthorizationSubject,
+        record: EvaluationRunReadRecord,
+        collection_id: UUID,
+        boundary: EvaluationJournalNativeBoundary,
+        checkpoints: tuple[JournalArchiveReference, ...],
+    ) -> tuple[JournalArchiveReference, ...]:
+        run_id = record.snapshot.run_id
+        registered = {c.task_id: c for c in boundary.cases}
+        earlier: dict[UUID, JournalArchiveReference] = {}
+        for ref in checkpoints:
+            part = await self._archives.read(
+                subject, record.snapshot.scope, ref, EvaluationJournalNativePart
+            )
+            if (
+                ref.uploaded_by == record.snapshot.execution_principal_id
+                or (part.run_id, part.run_checksum) != (run_id, record.receipt.checksum)
+                or len(part.cases) != 1
+                or registered.get(part.cases[0].task_id) != part.cases[0]
+                or part.cases[0].task_id in earlier
+            ):
+                raise InvalidMutation("Checkpoint differs from the original native cohort")
+            earlier[part.cases[0].task_id] = ref
+        native_pins: list[JournalArchiveReference] = []
+        for round_number in (1, 2, 3):
+            cases = [c for c in boundary.cases if c.round_number == round_number]
+            while cases:
+                if cases[0].task_id in earlier:
+                    native_pins.append(earlier[cases.pop(0).task_id])
+                    continue
+                size = next((i for i, c in enumerate(cases) if c.task_id in earlier), len(cases))
+                while True:
+                    part = EvaluationJournalNativePart(
+                        run_id=run_id,
+                        run_checksum=record.receipt.checksum,
+                        round_number=round_number,
+                        cases=tuple(cases[:size]),
+                    )
+                    try:
+                        assembly_bytes(part.model_dump(mode="json"))
+                    except ValueError:
+                        pass
+                    else:
+                        break
+                    size //= 2
+                    if not size:
+                        raise InvalidMutation("One native boundary exceeds its archive bound")
+                native_pins.append(
+                    await self._archives.upload(
+                        subject,
+                        record.snapshot.scope,
+                        collection_id,
+                        f"native-{len(native_pins)}",
+                        part,
+                    )
+                )
+                del cases[:size]
+        return tuple(native_pins)
 
     async def _verify(
         self,
@@ -486,6 +576,7 @@ class EvaluationJournalClosingService:
             run_id=document.run_id,
             run_checksum=document.run_checksum,
             cases=tuple(c for p in native_parts for c in p.cases),
+            unstarted_task_ids=document.unstarted_task_ids,
         )
         if document.native_boundary_checksum != journal_native_boundary_checksum(original_boundary):
             raise InvalidMutation("Journal native archive checksum differs from complete cohort")
@@ -532,7 +623,9 @@ class EvaluationJournalClosingService:
                     pages,
                     seal,
                 )
-        current = await self._native.read(subject, record)
+        current = await self._native.read(
+            subject, record, interrupted=bool(document.unstarted_task_ids)
+        )
         if journal_native_boundary_checksum(current) != document.native_boundary_checksum:
             raise InvalidMutation("Original native Task cohort changed during journal collection")
         latest = await self._queries._read(subject, record.snapshot.run_id)

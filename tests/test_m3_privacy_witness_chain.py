@@ -83,6 +83,7 @@ async def test_tee_observes_real_required_iam_without_nesting_required_capture()
 async def test_tee_without_required_capture_observes_current_checks_and_resets() -> None:
     x = await prepare()
     with observe_authorizations() as observed:
+        assert observed.envelope() is None and not observed.unavailable_codes
         await capture(x)
     before = observed.check_count
     assert before > 0 and observed.envelope() is not None
@@ -425,6 +426,22 @@ async def test_wrong_case_or_source_plan_cannot_borrow_complete_window() -> None
         )
 
 
+async def test_inventory_is_built_between_two_protected_reads() -> None:
+    x, binding, inventory, claims, producer, service, _ = await witness_fixture()
+    built_at = []
+
+    def build(sources: PrivacySupplementSources) -> EvaluationCasePrivacySources:
+        assert sources is producer.sources
+        built_at.append(producer.calls)
+        return inventory
+
+    result, proof = await service.verify_inventory(x.f.subject, binding, build, claims)
+    assert built_at == [1] and producer.calls == 2
+    assert result == inventory
+    independent = await service.verify(x.f.subject, binding, inventory, claims)
+    assert independent.witness == proof.witness and producer.calls == 4
+
+
 async def test_source_change_during_final_reread_aborts_instead_of_freezing_witness() -> None:
 
     from gridcrew_contracts.evaluation_privacy_runtime import HostPrivacySources
@@ -588,6 +605,54 @@ def test_native_object_inventory_reads_all_actual_pages_and_keeps_all_keys() -> 
         "scope/orphan",
     )
     assert client.requests[1]["ContinuationToken"] == "second" and len(sink.rows) == 2
+
+
+def test_native_object_inventory_reads_a_large_existing_tenant_to_its_last_page() -> None:
+    from gridcrew_application.evaluation_privacy_operations import physical_prefix_inventory
+
+    keys = tuple(f"scope/{i:06}" for i in range(65_682))
+    pages: list[tuple[str, ...]] = []
+
+    class Client:
+        def list_objects_v2(self, **request: Any) -> dict[str, Any]:
+            start = int(request.get("ContinuationToken", 0))
+            assert request["Prefix"] == "scope/" and request["MaxKeys"] == 1000
+            end = min(start + 990, len(keys))
+            return {
+                "Contents": [{"Key": key} for key in keys[start:end]],
+                "IsTruncated": end < len(keys),
+                "NextContinuationToken": str(end),
+            }
+
+    class Sink:
+        def emit(self, kind: str, payload: Any, raw: bytes = b"") -> None:
+            assert kind == "physical_inventory_page" and payload["page_number"] == len(pages) + 1
+            pages.append(payload["keys"])
+
+    assert physical_prefix_inventory(Client(), bucket="b", prefix="scope/", sink=Sink()) == keys
+    assert len(pages) == 67
+    assert tuple(key for page in pages for key in page) == keys
+
+
+@pytest.mark.parametrize(
+    ("keys", "truncated", "expected_error"),
+    [(["a", "b", "c"], False, "exceeds 2 keys"), (["a"], True, "1-page capture limit")],
+)
+def test_native_inventory_capacity_is_distinct_from_an_integrity_error(
+    monkeypatch: pytest.MonkeyPatch, keys: list[str], truncated: bool, expected_error: str
+) -> None:
+    from gridcrew_application import evaluation_privacy_operations as ops
+
+    monkeypatch.setattr(ops, "PRIVACY_SOURCE_MAX_MEMBERS", 2)
+    page = {
+        "Contents": [{"Key": f"scope/{k}"} for k in keys],
+        "IsTruncated": truncated,
+        "NextContinuationToken": "second",
+    }
+    client = SimpleNamespace(list_objects_v2=lambda **_: page)
+    sink = SimpleNamespace(emit=lambda *_: None)
+    with pytest.raises(InvalidMutation, match=expected_error):
+        ops.physical_prefix_inventory(client, bucket="b", prefix="scope/", sink=cast(Any, sink))
 
 
 @pytest.mark.parametrize("problem", ["foreign", "duplicate", "no_cursor"])

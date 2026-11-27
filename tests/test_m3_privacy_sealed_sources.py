@@ -6,6 +6,7 @@ actual Popen/Temporal closure or live privacy evidence.
 
 import copy
 import hashlib
+import json
 from dataclasses import replace
 from datetime import UTC, datetime
 from types import SimpleNamespace
@@ -16,6 +17,7 @@ import pytest
 from gridcrew_application import AuthorizationDenied, AuthorizationService, InvalidMutation
 from gridcrew_application import evaluation_privacy_sealed_sources as m
 from gridcrew_application.evaluation_journal_archives import EvaluationJournalArchives
+from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_privacy_witness import (
     ProtectedPrivacyArchiveReader,
     ProtectedPrivacyIndexReader,
@@ -27,12 +29,15 @@ from gridcrew_persistence.evaluation_run_queries import SqlEvaluationRunQueries
 
 from tests import test_m3_privacy_index as f
 from tests.fixtures.m3_evaluation_journals import opening_artifacts
+from tests.fixtures.m3_observer_opening_metadata import with_registered_opening
 from tests.test_m3_privacy_openings import OpeningIAM
 
 
-async def prepare() -> Any:
+async def prepare(*, registered_opening: bool = False) -> Any:
     x = await f.setup()
     record = await SqlEvaluationRunQueries.validated_record(x.sql, x.row)
+    if registered_opening:
+        record = with_registered_opening(record)
     iam = OpeningIAM(x.f, record.snapshot)
     artifacts, store, blobs = opening_artifacts(
         record.snapshot.scope, AuthorizationService(iam, iam)
@@ -208,20 +213,18 @@ async def reader(x: Any, token: Any) -> Any:
             assert binding == x.binding
             return index
 
-    protected = ProtectedPrivacyArchiveReader(x.artifacts)
-
-    class Sources:
+    class Sources(ProtectedPrivacyArchiveReader):
         count = 0
         revoke_at: int | None = None
 
-        async def read(self, subject: Any, reference: Any) -> Any:
-            result = await protected.read(subject, reference)
+        async def _read(self, subject: Any, reference: Any) -> Any:
+            result = await super()._read(subject, reference)
             self.count += 1
             if self.count == self.revoke_at:
                 x.iam.denied.add("evidence:read")
             return result
 
-    sources = Sources()
+    sources = Sources(x.artifacts)
     return m.SealedRuntimeSourceReader(
         ProtectedPrivacyIndexReader(Index(), x.artifacts), cast(Any, sources)
     ), sources
@@ -249,6 +252,47 @@ async def test_bad_native_binding_is_rejected_before_any_real_M1_mutation() -> N
     with pytest.raises(InvalidMutation):
         await encode(x)
     assert not x.store.artifacts and not x.store.evidence and not x.blobs.data
+
+
+async def test_interrupted_archive_matches_the_drained_native_record_and_only_its_closed_case() -> (
+    None
+):
+    x = await prepare(registered_opening=True)
+    first, *rest = sorted(x.record.receipt.tasks, key=lambda a: (a.round, a.case_id))
+    native = SimpleNamespace(task_id=first.task_id, model_dump=lambda **_: {"runs": []})
+    digest = native_model_source_checksum(cast(Any, native))
+    pending = tuple(sorted(t.task_id for t in rest))
+    x.cap = m._issue_native_business_closure(
+        x.record, "software-native-port", (digest,), unstarted=pending
+    )
+    with pytest.raises(InvalidMutation, match="drained native coverage"):
+        await encode(x)
+    assert not x.store.artifacts
+    p, e = x.originals[0][:2]
+    observation = {**x.cap.source_identity(), "global_running_ids": []}
+    event = (
+        p,
+        e,
+        "infrastructure_native_observation",
+        {"phase": "native_closed"},
+        json.dumps(observation).encode(),
+    )
+    x.originals = (*x.originals[:-1], event, x.originals[-1])
+    token = await encode(x)
+    manifest, proof = m.validate_sealed_registration(token)
+    assert proof["unstarted_task_ids"] == list(map(str, pending))
+    assert proof["native_business_source_checksum"] == payload_checksum(x.cap.source_identity())
+    source, _ = await reader(x, token)
+    snapshot = await source.read_run(x.x.f.subject, x.record)
+    assert snapshot.manifest == manifest
+    source.require_case(snapshot, x.record, native)
+    native.task_id = rest[0].task_id
+    with pytest.raises(InvalidMutation, match="no matching closed native source"):
+        source.require_case(snapshot, x.record, native)
+    native.task_id = first.task_id
+    native.model_dump = lambda **_: {"runs": [], "changed": True}
+    with pytest.raises(InvalidMutation, match="no matching closed native source"):
+        source.require_case(snapshot, x.record, native)
 
 
 @pytest.mark.parametrize("service", ["postgresql", "oidc"])
@@ -349,7 +393,11 @@ async def test_180_native_checks_and_namespace_are_in_source_fingerprint() -> No
     first = await encode(x)
     _, before = m.validate_sealed_registration(first)
     x.cap.namespace = "different-software-native-port"
-    x.cap.native_case_checksums = tuple("5" * 64 for _ in range(180))
+    with pytest.raises(InvalidMutation, match="native"):
+        await encode(x)
+    x.cap = m._issue_native_business_closure(
+        x.record, "different-software-native-port", ("5" * 64,) * 180
+    )
     second = await encode(x)
     _, after = m.validate_sealed_registration(second)
     assert before["native_business_source_checksum"] != after["native_business_source_checksum"]

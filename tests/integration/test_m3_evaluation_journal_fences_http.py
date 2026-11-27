@@ -91,8 +91,10 @@ async def fixture(
         yield f, case
 
 
+@pytest.mark.parametrize("interrupted", [False, True])
 async def test_real_seal_private_evidence_historical_reconciliation_and_zero_tool_judgment(
     tmp_path: Path,
+    interrupted: bool,
 ) -> None:
     async with fixture(tmp_path) as (f, case):
         record = await f.query_service._read(f.subject, f.identity)
@@ -136,11 +138,24 @@ async def test_real_seal_private_evidence_historical_reconciliation_and_zero_too
             actual_amount_cny=None,
             estimated_amount_cny=None,
         )
-        receipt = await f.closing.collect_quiescent(f.subject, f.identity, "actual-sealed-closing")
+        if interrupted:
+
+            async def coverage(subject: Any, original: Any) -> dict[Any, str]:
+                assert subject == f.subject and original == record
+                return {assignment.task_id: native_model_source_checksum(native)}
+
+            f.boundaries._interrupted = coverage
+            f.native_statuses.update(
+                {t.task_id: "running" for t in record.receipt.tasks if t != assignment}
+            )
+        receipt = await f.closing.collect_quiescent(
+            f.subject, f.identity, "actual-sealed-closing", interrupted=interrupted
+        )
         manifest = await f.closing._archives.read(
             f.subject, record.snapshot.scope, receipt.manifest, EvaluationJournalClosingDocument
         )
         assert manifest.admission_boundary == "exclusive_source_sealed"
+        assert len(manifest.unstarted_task_ids) == (179 if interrupted else 0)
         x = await ReconciliationFixture.attach(f)
         x.store._environments = case.f.service
         original = x.requests.read
@@ -160,6 +175,8 @@ async def test_real_seal_private_evidence_historical_reconciliation_and_zero_too
         x.requests.read = requests  # type: ignore[method-assign]
         before = (case.credentials.calls, len(f.documents.attempts()), len(f.m1.uploads))
         result = await x.service.reconcile(f.subject, f.identity, receipt.collection_id)
+        assert result.unstarted_task_ids == manifest.unstarted_task_ids
+        assert len(result.cases) == (1 if interrupted else 180)
         assert result.zero_effects_verification == "exclusive_sources_fenced_and_reconciled"
         assert result.admission_source_checksum is not None
         assert before == (case.credentials.calls, len(f.documents.attempts()), len(f.m1.uploads))
@@ -169,7 +186,9 @@ async def test_real_seal_private_evidence_historical_reconciliation_and_zero_too
             == "passed"
         )
         assert judged.publication_qualification == "not_issued" and judged.status != "passed"
-        again = await f.closing.collect_quiescent(f.subject, f.identity, "actual-sealed-closing")
+        again = await f.closing.collect_quiescent(
+            f.subject, f.identity, "actual-sealed-closing", interrupted=interrupted
+        )
         assert again == receipt
         assert before == (case.credentials.calls, len(f.documents.attempts()), len(f.m1.uploads))
 

@@ -159,33 +159,41 @@ class Fixture:
             ConnectorTargetCatalog(()),
         )
 
-    async def get_object(self, tenant: object, identity: object, *_: object) -> object:
-        # Registry uses (subject, kind, id); environment store uses (tenant, id).
-        if isinstance(tenant, AuthorizationSubject):
-            self.connector_reads += 1
-            if self.connector_denied:
-                raise AuthorizationDenied("Connector read withdrawn")
-            return SimpleNamespace(id=self.dep.reference.object_id, scope=self.parent.scope)
+    async def get_object(self, tenant: UUID, identity: UUID) -> VersionedObjectRecord | None:
         return (
             self.parent if tenant == self.parent.tenant_id and identity == self.parent.id else None
         )
 
     async def get_version(
-        self, tenant: object, identity: object, version: object, *rest: object
-    ) -> object:
-        if isinstance(tenant, AuthorizationSubject):
-            expected = DependencyDescriptor(
-                asset_reference_from_contract(self.dep.reference),
-                self.dep.binding_id,
-                self.dep.implementation_digest,
-                self.dep.input_schema_checksum,
-                self.dep.output_schema_checksum,
-            )
-            return SimpleNamespace(descriptor=lambda: expected)
-        assert isinstance(version, int)
+        self, tenant: UUID, identity: UUID, version: int
+    ) -> ConnectorEnvironmentRecord | None:
         self.reads.append(version)
         record = self.versions.get(2 if self.corrupt else version)
         return record if tenant == self.parent.tenant_id and identity == self.parent.id else None
+
+    async def get_object_version(
+        self, subject: AuthorizationSubject, kind: AssetKind, identity: UUID, version: int
+    ) -> tuple[SimpleNamespace, SimpleNamespace]:
+        ref = self.dep.reference
+        assert (subject, kind, identity, version) == (
+            self.subject,
+            AssetKind.CONNECTOR,
+            ref.object_id,
+            ref.version,
+        )
+        self.connector_reads += 1
+        if self.connector_denied:
+            raise AuthorizationDenied("Connector read withdrawn")
+        descriptor = DependencyDescriptor(
+            asset_reference_from_contract(ref),
+            self.dep.binding_id,
+            self.dep.implementation_digest,
+            self.dep.input_schema_checksum,
+            self.dep.output_schema_checksum,
+        )
+        return SimpleNamespace(id=identity, scope=self.parent.scope), SimpleNamespace(
+            descriptor=lambda: descriptor
+        )
 
     def client(self) -> TestClient:
         app = FastAPI()

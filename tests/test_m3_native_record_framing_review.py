@@ -58,6 +58,28 @@ def original() -> list[dict[str, Any]]:
     return [row.model_dump(mode="json", exclude={"checksum"}) for row in rows]
 
 
+def test_multifragment_record_hashes_each_whole_input_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    raw = b"a" * 160_000
+    payload = {"inventory": "x" * 200_000}
+    metadata = m._native_metadata_bytes(payload)
+    whole_input_reads = {"raw": 0, "metadata": 0}
+
+    def measured_sha256(data: bytes) -> Any:
+        if data == raw:
+            whole_input_reads["raw"] += 1
+        if data == metadata:
+            whole_input_reads["metadata"] += 1
+        return hashlib.sha256(data)
+
+    monkeypatch.setattr(m, "hashlib", SimpleNamespace(sha256=measured_sha256))
+    rows = m._frame_native_original(
+        binding(), uuid4(), uuid4(), "inventory", payload, raw, previous="0" * 64, sequence=1
+    )
+    assert len(rows) > 1
+    assert {row.full_raw_checksum for row in rows} == {hashlib.sha256(raw).hexdigest()}
+    assert whole_input_reads == {"raw": 1, "metadata": 1}
+
+
 def memory_snapshot(rows: list[dict[str, Any]]) -> Any:
     # Recompute the whole row chain so the independent byte/shape checks must
     # catch the attack rather than relying on an obsolete outer checksum.

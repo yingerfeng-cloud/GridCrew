@@ -661,6 +661,74 @@ describe("App", () => {
     },
   );
 
+  it.each([
+    ["agent_result", taskId, "verified", "b", "交付证据已核验并关联到此任务"],
+    ["agent_result", createdTaskId, "verified", "a", "Evidence 与任务交付引用不一致"],
+    ["agent_result", taskId, "unverified", "a", "Evidence 与任务交付引用不一致"],
+    ["verification_result", taskId, "verified", "a", "Evidence 与交付摘要及核验状态一致"],
+    ["verification_result", taskId, "verified", "b", "Evidence 与任务交付引用不一致"],
+  ])(
+    "checks %s evidence for %s (%s, digest %s)",
+    async (relation, owner, status, digest, message) => {
+      installSuccessfulApi();
+      const previous = globalThis.fetch;
+      const evidenceId = "99000000-0000-4000-8000-000000000009";
+      let taskListReads = 0;
+      const scope = {
+        tenant_id: currentPrincipal.selected_tenant_id,
+        organization_id: organizationId,
+        workspace_id: workspaceId,
+      };
+      vi.stubGlobal("fetch", (input: string | URL | Request, init?: RequestInit) => {
+        const url = input instanceof Request ? input.url : String(input);
+        if (new URL(url).pathname === "/api/v1/tasks") taskListReads++;
+        if (url.endsWith(`/api/v1/tasks/${taskId}`)) {
+          return Promise.resolve(
+            jsonResponse({
+              ...scope,
+              id: taskId,
+              execution: null,
+              dispatch_status: "acknowledged",
+              deliverables: [
+                {
+                  artifact_id: artifact.id,
+                  artifact_version: 1,
+                  checksum: "a".repeat(64),
+                  evidence_id: evidenceId,
+                  relation_type: relation,
+                  delivery_status: "delivered",
+                },
+              ],
+            }),
+          );
+        }
+        if (url.endsWith(`/api/v1/evidence/${evidenceId}`)) {
+          return Promise.resolve(
+            jsonResponse({
+              ...scope,
+              id: evidenceId,
+              checksum: digest.repeat(64),
+              verification_status: status,
+              source_kind:
+                relation === "agent_result" ? "task_agent_delivery_v1" : "file_verification",
+              verification_details: { profile: "gridcrew.task.agent.delivery.v1", task_id: owner },
+            }),
+          );
+        }
+        return previous(input, init);
+      });
+      window.history.pushState({}, "", "/account?view=tasks");
+      render(<App />);
+      fireEvent.change(await screen.findByRole("textbox", { name: "按 ID 查找任务" }), {
+        target: { value: taskId },
+      });
+      fireEvent.click(screen.getByRole("button", { name: "按 ID 查询" }));
+      fireEvent.click(await screen.findByRole("button", { name: "查看证据" }));
+      expect(await screen.findByText(message)).toBeVisible();
+      expect(taskListReads).toBe(0);
+    },
+  );
+
   it("loads the next authorized task page and searches records beyond the first page", async () => {
     const successfulFetch = installSuccessfulApi() as unknown as (
       input: string | URL | Request,
@@ -712,11 +780,14 @@ describe("App", () => {
     window.history.pushState({}, "", "/account?view=tasks");
     render(<App />);
 
+    const search = await screen.findByRole("combobox", { name: "查看正式任务" });
+    fireEvent.mouseDown(search);
+    await screen.findByText("older-task · 只读核对");
+    fireEvent.keyDown(search, { key: "Escape", keyCode: 27 });
     fireEvent.click(await screen.findByRole("button", { name: "加载更多可见任务" }));
     await waitFor(() =>
       expect(screen.queryByRole("button", { name: "加载更多可见任务" })).not.toBeInTheDocument(),
     );
-    const search = screen.getByRole("combobox", { name: "查看正式任务" });
     fireEvent.mouseDown(search);
     fireEvent.change(search, { target: { value: "sandbox-later" } });
     fireEvent.click((await screen.findAllByText("sandbox-later · 只读核对")).at(-1) as HTMLElement);

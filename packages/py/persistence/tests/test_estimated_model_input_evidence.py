@@ -15,7 +15,9 @@ import httpx
 import pytest
 from gridcrew_application import AuthorizationDenied, IdempotencyConflict, InvalidMutation
 from gridcrew_application.artifacts import ArtifactService
+from gridcrew_application.authorization_capture import observe_authorizations
 from gridcrew_application.model_sending import JournaledModelSender
+from gridcrew_application.policy import policy_checksum
 from gridcrew_contracts.gateways import ModelCallRequest
 from gridcrew_contracts.model_input_estimates import (
     EstimatedModelInputBinding,
@@ -131,6 +133,60 @@ async def test_estimated_original_is_private_reused_and_verified_in_original_sen
     assert f.binding.input_evidence_checksum == binding.evidence_checksum
     assert f.binding.input_payload_checksum == binding.payload_checksum
     assert f.send_checks == 2
+
+
+@pytest.mark.parametrize("estimated", [False, True])
+@pytest.mark.parametrize("messages", [False, True])
+async def test_existing_input_requires_its_own_evidence_permission_before_storage(
+    monkeypatch: pytest.MonkeyPatch, estimated: bool, messages: bool
+) -> None:
+    f = Fixture(monkeypatch)
+    prepared = select_estimated(f).prepared if estimated else f.prepared
+    binding = await f.inputs.record_input(prepared, f.claim)
+    args = (cast(AsyncSession, f), prepared.request, f.claim, prepared.target, binding)
+    read = f.inputs.read_messages if messages else f.inputs.verify_input
+
+    with observe_authorizations() as observed:
+        head = f.blobs.head
+
+        def checked_head(key: str) -> Any:
+            envelope = observed.envelope()
+            assert envelope is not None
+            check = envelope.checks[-1]
+            actor = envelope.snapshots[check.snapshot_checksum].actor
+            assert actor.principal_id == f.collector.principal_id
+            assert check.allowed and check.origin == "iam"
+            assert (check.action, check.resource_type, check.resource_id) == (
+                "evidence:read",
+                "evidence",
+                binding.evidence_id,
+            )
+            assert (check.tenant_id, check.organization_id, check.workspace_id) == (
+                f.task.tenant_id,
+                f.task.organization_id,
+                f.task.workspace_id,
+            )
+            return head(key)
+
+        monkeypatch.setattr(f.blobs, "head", checked_head)
+        assert await read(*args) == (prepared.messages_json if messages else None)
+
+    actions = tuple(a for a in f.policy.actions if a != "evidence:read")
+    f.grants = (
+        replace(
+            f.policy,
+            actions=actions,
+            checksum=policy_checksum(effect="allow", actions=actions, conditions={}),
+        ),
+    )
+
+    def unexpected_read(*_: object) -> Any:
+        pytest.fail("Denied Evidence must never reach object storage")
+
+    monkeypatch.setattr(f.blobs, "head", unexpected_read)
+    monkeypatch.setattr(f.blobs, "get_bytes_bounded", unexpected_read)
+    with pytest.raises(AuthorizationDenied):
+        await read(*args)
 
 
 async def test_estimated_message_read_uses_one_fresh_download_and_rejects_later_tampering(

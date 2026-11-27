@@ -69,6 +69,8 @@ class Blobs:
 
 
 class ObservationStoreFixture:
+    actions: tuple[str, ...] = ("evidence:create", "evidence:read", "execution:read")
+
     def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
         self.context, self.body = wire_fixture()
         c = self.context
@@ -147,7 +149,6 @@ class ObservationStoreFixture:
             "software-collector",
             "a" * 32,
         )
-        self.actions = ("evidence:create", "execution:read")
         self.policy = PolicyGrant(
             uuid4(),
             1,

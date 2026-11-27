@@ -20,6 +20,7 @@ from typing import Any, Literal, cast
 from uuid import UUID, uuid4
 
 import pytest
+from gridcrew_application import InvalidMutation
 from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM, evaluation_preset
 from gridcrew_application.evaluation_dataset_inputs import case_input_for_dataset
 from gridcrew_application.evaluation_request_inputs import synthetic_request_manifest
@@ -29,9 +30,10 @@ from gridcrew_contracts.evaluation_datasets import (
     VerifiedEvaluationFixture,
 )
 from gridcrew_domain.assembly import payload_checksum
+from gridcrew_persistence.evaluation_request_inputs import _verify_registered_input
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, create_async_engine
 
 from tests.integration.test_m3_fragment_context_suite_constraints import (
     _insert_suite,
@@ -393,6 +395,45 @@ async def test_v2_case_input_keeps_all_scoped_artifact_metadata_guards(
             async with c.begin_nested():
                 await insert_case(c, p, reference)
         assert getattr(error.value.orig, "sqlstate", None) == "23514"
+
+
+async def test_registered_request_reads_its_pinned_artifact_after_a_new_version(
+    context: Context,
+) -> None:
+    case = next(c for c in evaluation_preset().cases if c.case_id == "file_verify-N04")
+    async with dataset_statement_scope(context) as (connection, params, body):
+        await insert_version(connection, params, body)
+        dataset = EvaluationDatasetSnapshot.model_validate(body)
+        approved = case_input_for_dataset(dataset, payload_checksum(body), case)
+        identity, version, checksum = await artifact_metadata(
+            connection, context, input_facts(2, case.case_id)
+        )
+        await insert_case(connection, params, (identity, version, checksum), case_id=case.case_id)
+        await connection.execute(
+            text(
+                "INSERT INTO artifact_versions (tenant_id,artifact_id,version,object_key,checksum,"
+                "size_bytes,media_type,storage_status,scan_status,created_by,created_at) "
+                "SELECT tenant_id,artifact_id,2,object_key||'.v2',checksum,size_bytes,media_type,"
+                "storage_status,scan_status,created_by,created_at FROM artifact_versions "
+                "WHERE tenant_id=:tenant AND artifact_id=:id AND version=1"
+            ),
+            {"tenant": dataset.tenant_id, "id": identity},
+        )
+        await connection.execute(
+            text("UPDATE artifacts SET current_version=2 WHERE tenant_id=:tenant AND id=:id"),
+            {"tenant": dataset.tenant_id, "id": identity},
+        )
+        ref = PayloadReference(artifact_id=identity, artifact_version=version, checksum=checksum)
+        later_ref = ref.model_copy(update={"artifact_version": 2})
+        async with AsyncSession(bind=connection) as session:
+            for historical in (False, True):
+                await _verify_registered_input(
+                    session, dataset, case.case_id, ref, approved, historical=historical
+                )
+                with pytest.raises(InvalidMutation, match="registered immutable Artifact"):
+                    await _verify_registered_input(
+                        session, dataset, case.case_id, later_ref, approved, historical=historical
+                    )
 
 
 @pytest.mark.parametrize("damage", ["preset", "artifact_version", "dataset_version", "case"])

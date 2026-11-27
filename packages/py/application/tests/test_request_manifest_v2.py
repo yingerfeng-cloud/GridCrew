@@ -14,6 +14,7 @@ from gridcrew_application.evaluation_dataset_inputs import case_input_for_datase
 from gridcrew_application.evaluation_request_inputs import (
     bind_case_request,
     compile_case_request_input,
+    compiled_request_manifest,
     request_manifest_checksum,
     synthetic_request_manifest,
 )
@@ -206,6 +207,33 @@ async def test_registration_append_and_default_keep_immutable_manifest_selection
     # not actual 503 fault coverage or a completed evaluation.
     assert await service.verify_for_run(f.subject, current.dataset.id, 2) == current
     assert len(sources.calls) == 100 and store.writes == 2
+
+
+def test_revised_historical_read_requests_all_normal_facts_from_their_bound_documents() -> None:
+    original = synthetic_request_manifest(version=3)
+    revised = synthetic_request_manifest(version=4)
+    before = {row.case_id: row for row in original.expanded_cases()}
+    after = {row.case_id: row for row in revised.expanded_cases()}
+    assert before.keys() == after.keys()
+    assert [key for key in before if before[key] != after[key]] == ["source_cite-N08"]
+    (previous,) = before["source_cite-N08"].requests
+    (current,) = after["source_cite-N08"].requests
+    assert previous.source == current.source
+    assert previous.locators == ("$sha256", "$byte_length")
+    assert current.locators == (*previous.locators, "data_time", "quantity")
+    assert compiled_request_manifest(original) and compiled_request_manifest(revised)
+    body = revised.model_dump(mode="json")
+    (index,) = next(
+        case.request_indices for case in revised.cases if case.case_id == "source_cite-N08"
+    )
+    body["source_requests"][index]["locators"].remove("quantity")
+    assert not compiled_request_manifest(type(revised).model_validate(body))
+    for case in evaluation_preset().cases:
+        if case.slice == "normal":
+            requested = {
+                (item.source, key) for item in after[case.case_id].requests for key in item.locators
+            }
+            assert all((fact.source, fact.locator) in requested for fact in case.expected_facts)
 
 
 def test_compiler_and_history_use_actual_manifest_not_latest_default() -> None:

@@ -13,6 +13,7 @@ from gridcrew_application import (
     ResourceNotFound,
     policy_checksum,
 )
+from gridcrew_application.authorization_capture import observe_authorizations
 from gridcrew_contracts.gateways import CallCost, ModelCallReceipt
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
@@ -29,6 +30,57 @@ from gridcrew_persistence.model_task_usage import SqlModelTaskUsageLimits
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from tests.fixtures.m3_model_observation_store import ObservationStoreFixture as Fixture
+
+
+@pytest.mark.parametrize("allowed", (True, False))
+async def test_stored_response_requires_its_exact_evidence_read_before_storage(
+    monkeypatch: pytest.MonkeyPatch, allowed: bool
+) -> None:
+    f = Fixture(monkeypatch)
+    receipt = await f.record()
+    (identity,) = receipt.evidence_ids
+    if not allowed:
+        actions = tuple(a for a in f.actions if a != "evidence:read")
+        f.grants = (
+            replace(
+                f.policy,
+                actions=actions,
+                checksum=policy_checksum(effect="allow", actions=actions, conditions={}),
+            ),
+        )
+    reached_storage = []
+    original_head = f.blobs.head
+    with observe_authorizations(max_checks=2048) as observed:
+
+        def head(key: str) -> Any:
+            envelope = observed.envelope()
+            assert envelope is not None
+            proof = [c for c in envelope.checks if c.action == "evidence:read"]
+            assert len(proof) == 1
+            check = proof[0]
+            assert check.allowed and (check.resource_type, check.resource_id) == (
+                "evidence",
+                identity,
+            )
+            assert (check.tenant_id, check.organization_id, check.workspace_id) == (
+                f.task.tenant_id,
+                f.task.organization_id,
+                f.task.workspace_id,
+            )
+            assert (
+                envelope.snapshots[check.snapshot_checksum].actor.principal_id
+                == f.collector.principal_id
+            )
+            reached_storage.append(key)
+            return original_head(key)
+
+        monkeypatch.setattr(f.blobs, "head", head)
+        if allowed:
+            await f.verify(receipt)
+        else:
+            with pytest.raises(AuthorizationDenied):
+                await f.verify(receipt)
+    assert len(reached_storage) == int(allowed)
 
 
 @pytest.mark.parametrize("mode", ["valid", "body_changed", "revoked"])

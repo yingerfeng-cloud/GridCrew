@@ -539,6 +539,7 @@ async def test_registration_projection_input_send_and_first_receipt_keep_unknown
         "known",
         "host_clock_ahead",
         "stop_before_receipt",
+        "future_stop",
         "unknown",
         "missing_usage",
         "model_mismatch",
@@ -577,7 +578,7 @@ async def test_known_fenced_calibration_uses_original_ledger_without_rewriting_s
         input_id = await store.stage_input(request, test_probe, payload)
         sent = await store.begin_send(request, test_probe, payload, input_id)
         assert sent is not None
-        if mode == "stop_before_receipt":
+        if mode in {"stop_before_receipt", "future_stop"}:
             from gridcrew_persistence.model_calibration_models import ModelCalibrationStop
 
             async with store.sessions() as session, session.begin():
@@ -586,7 +587,11 @@ async def test_known_fenced_calibration_uses_original_ledger_without_rewriting_s
                         tenant_id=p.tenant_id,
                         run_id=p.run_id,
                         reason="framing_unverified",
-                        created_at=sent.sent_at - timedelta(seconds=1),
+                        created_at=(
+                            sent.sent_at + timedelta(days=1)
+                            if mode == "future_stop"
+                            else sent.sent_at - timedelta(seconds=1)
+                        ),
                     )
                 )
         body: dict[str, object] = {
@@ -652,8 +657,13 @@ async def test_known_fenced_calibration_uses_original_ledger_without_rewriting_s
 
         before = await originals()
         if mode not in {"known", "host_clock_ahead"}:
-            with pytest.raises((InvalidMutation, AuthorizationDenied)):
+            with pytest.raises((InvalidMutation, AuthorizationDenied)) as rejected:
                 await ledger.record_test_cost(p.tenant_id, operation, p.checksum)
+            if mode == "future_stop":
+                assert (
+                    str(rejected.value)
+                    == "calibration.test_calculation_immutable_send_fence_required"
+                )
             assert await originals() == before
             async with engine.connect() as conn:
                 assert await conn.scalar(text("SELECT count(*) FROM model_budget_settlements")) == 0

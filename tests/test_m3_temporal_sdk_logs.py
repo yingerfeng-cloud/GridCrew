@@ -5,9 +5,15 @@ No actual service/log/network is read; names never become trusted from log text.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, replace
 
 import pytest
+from gridcrew_observability.privacy_infrastructure_logs import (
+    IMAGE_PROFILES,
+    InfrastructureLogContext,
+    inspect_infrastructure_logs,
+)
 from gridcrew_observability.privacy_temporal_sdk_logs import (
     inspect_sdk_record,
     inspect_sdk_stderr_line,
@@ -33,6 +39,7 @@ class NativeMemoryContext:
     temporal_task_queues: tuple[str, ...] = ("synthetic-business-task-queue",)
     container_id: str = "a" * 64
     native_endpoint_addresses: tuple[str, ...] = ("172.18.0.2:7239",)
+    temporal_shutdown_window: tuple[str, str] | None = None
 
 
 def stopped(**changes: object) -> dict[str, object]:
@@ -173,6 +180,56 @@ def test_unreviewed_message_and_missing_public_field_never_become_approved() -> 
     value = stopped()
     del value["WorkerID"]
     assert_unclassified(value, NativeMemoryContext())
+
+
+def test_sdk_task_stop_needs_exact_fields_and_both_clocks_in_native_close() -> None:
+    armed, logged, ended = (f"2026-11-02T01:00:0{i}Z" for i in (1, 2, 3))
+    context = InfrastructureLogContext(
+        IMAGE_PROFILES["temporal"],
+        "a" * 64,
+        "2026-11-02T00:00:00Z",
+        temporal_shutdown_window=(armed, ended),
+    )
+    record = failed(
+        level="info", msg="Task processing failed with error", ts=logged, **{"logging-call-at": ""}
+    )
+    original = (logged + " " + json.dumps(record) + "\n").encode()
+    result = inspect_infrastructure_logs("temporal", "stdout", original, context)
+    assert result.status == "verified"
+    assert result.members[0].template_code == "temporal_sdk.task_processing_shutdown"
+    for window in (None, (ended, logged), (armed, armed), ("invalid", ended), (armed[:-1], ended)):
+        other = replace(context, temporal_shutdown_window=window)
+        assert (
+            inspect_infrastructure_logs("temporal", "stdout", original, other).status
+            == "unavailable"
+        )
+    assert (
+        inspect_infrastructure_logs("temporal", "stderr", original, context).status == "unavailable"
+    )
+    for changes in (
+        {"Error": "worker stopping: unrelated detail"},
+        {"Error": {"reason": "worker stopping"}},
+        {"WorkerType": "unknown"},
+        {"logging-call-at": POLL_CALLER},
+        {"level": "warn"},
+        {"extra": "unreviewed"},
+        {"ts": "2026-11-02T01:00:00Z"},
+        {"ts": ended},
+    ):
+        altered = (logged + " " + json.dumps({**record, **changes}) + "\n").encode()
+        assert (
+            inspect_infrastructure_logs("temporal", "stdout", altered, context).status
+            == "unavailable"
+        )
+    report = inspect_infrastructure_logs(
+        "temporal",
+        "stdout",
+        (
+            logged + " " + json.dumps({**record, "Error": "Bearer synthetic-test-value"}) + "\n"
+        ).encode(),
+        context,
+    )
+    assert report.status == "violation"
 
 
 @pytest.mark.parametrize("poll", [False, True])

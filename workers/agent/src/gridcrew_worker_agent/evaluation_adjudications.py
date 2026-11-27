@@ -63,6 +63,7 @@ def _evaluation_adjudications(
         settings, engine, client, counters=counters, usage_based=usage_based
     )
     queries = contents._native._queries
+    deliveries = SqlEvaluationDeliverySources(reader)
     privacy, _sealed = sealed_privacy_sources(
         artifacts=reader._inventory._artifacts,
         index=SqlPrivacyWindowIndex(
@@ -73,6 +74,7 @@ def _evaluation_adjudications(
         queries=queries,
         native=contents._native,
         contents=reader,
+        deliveries=deliveries,
         host_decoder=decode_sealed_host,
         environment=settings.env.value,
     )
@@ -82,10 +84,16 @@ def _evaluation_adjudications(
         reader,
         costs._costs,
         _evaluation_journal_reconciliation(
-            settings, engine, client, counters=counters, usage_based=usage_based, contents=contents
+            settings,
+            engine,
+            client,
+            counters=counters,
+            usage_based=usage_based,
+            contents=contents,
+            sealed=_sealed,
         ),
         reader._inventory._authorization,
-        deliveries=SqlEvaluationDeliverySources(reader),
+        deliveries=deliveries,
         preparations=SqlEvaluationPreparationSources(
             reader._inventory._sessions, reader._inventory._authorization, reader._inventory._tasks
         ),
@@ -106,9 +114,10 @@ def _evaluation_adjudications(
         if usage_based
         else pinned_evaluation_rules,
         allow_usage_based=usage_based,
-        source_session=partial(reader._materialization.cohort, sealed=_sealed)
+        source_session=_sealed.cohort,
+        run_source_session=partial(reader._materialization.cohort, sealed=_sealed)
         if reader._materialization is not None
-        else _sealed.cohort,
+        else None,
     )
 
 

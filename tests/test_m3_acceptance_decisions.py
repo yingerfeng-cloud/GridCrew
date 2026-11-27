@@ -5,8 +5,10 @@ from typing import Any
 
 import pytest
 from gridcrew_application.acceptance_decisions import (
+    acceptance_contracts,
     acceptance_semantic_catalog,
     acceptance_semantic_catalog_checksum,
+    acceptance_validators,
 )
 from gridcrew_application.agent_decisions import AgentDecisionError, agent_decision_validator
 from gridcrew_application.gateways import StructuredOutputError
@@ -20,6 +22,12 @@ from gridcrew_contracts.platform_skills import FileInspectionInput
 from pydantic import ValidationError
 
 from tests.fixtures.m3_agent_decisions import DecisionFixture
+
+
+def test_supported_contracts_equal_the_independent_versioned_validator_references() -> None:
+    contracts = acceptance_contracts()
+    assert contracts == frozenset(validator.contract for validator in acceptance_validators())
+    assert {contract.schema_version for contract in contracts} == {2, 3}
 
 
 async def test_v2_observations_are_model_authored_and_not_clamped_to_candidate_role() -> None:

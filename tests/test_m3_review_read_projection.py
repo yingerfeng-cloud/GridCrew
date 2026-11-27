@@ -5,6 +5,7 @@ from typing import Any
 
 import pytest
 from gridcrew_application import AuthorizationDenied, IdempotencyConflict, InvalidMutation
+from gridcrew_application.delivery_review import review_delivery
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
 from gridcrew_persistence.capability_result_models import SkillRunResult
 
@@ -142,6 +143,7 @@ async def test_review_callbacks_match_complete_path_and_expire_before_publicatio
     monkeypatch.setattr(store, "_publish", publication)
     await store.execute(request)
     assert entries == [request] * 4 and origins[0] == origins[1]
+    assert len(retained) == 4  # Each callback reads both documents before and after computation.
     assert len(complete_entries) > 2
     assert not f.f.f.rows.get(SkillRunResult) and len(service.journal) == 2
 
@@ -153,12 +155,11 @@ async def test_review_rejects_revocation_while_computing_before_any_result_write
     f, request, executor = await review_fixture(monkeypatch, service)
     from gridcrew_persistence import delivery_review_skill_results as module
 
-    original = module.review_delivery
     calls = 0
 
     async def changed(*args: Any, **kwargs: Any) -> Any:
         nonlocal calls
-        output = await original(*args, **kwargs)
+        output = await review_delivery(*args, **kwargs)
         calls += 1
         revoke(f, executor._results, "skill", change)
         return output

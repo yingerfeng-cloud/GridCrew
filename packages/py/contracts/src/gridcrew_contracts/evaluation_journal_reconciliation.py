@@ -307,7 +307,10 @@ class EvaluationJournalReconciliation(FrozenContract):
     collector_checksum: Checksum
     verifier_checksum: Checksum
     original_source_checksum: Checksum
-    cases: tuple[EvaluationCaseJournalRequests, ...] = Field(min_length=180, max_length=180)
+    cases: tuple[EvaluationCaseJournalRequests, ...] = Field(min_length=1, max_length=180)
+    unstarted_task_ids: tuple[UUID, ...] = Field(
+        default=(), max_length=179, exclude_if=lambda v: not v
+    )
     entries: tuple[JournalEntryAttribution, ...] = Field(max_length=262144)
     requests: tuple[JournalRequestAttribution, ...] = Field(max_length=115200)
     preparation: EvaluationPreparationJournalReconciliation | None = Field(
@@ -323,6 +326,14 @@ class EvaluationJournalReconciliation(FrozenContract):
 
     @model_validator(mode="after")
     def actual_fenced_sources(self) -> Self:
+        ids = {c.task_id for c in self.cases}
+        if (
+            len(ids) != len(self.cases)
+            or len(ids) + len(self.unstarted_task_ids) != 180
+            or tuple(sorted(set(self.unstarted_task_ids))) != self.unstarted_task_ids
+            or ids.intersection(self.unstarted_task_ids)
+        ):
+            raise ValueError("Reconciliation requires every registered Task exactly once")
         fenced = self.zero_effects_verification == "exclusive_sources_fenced_and_reconciled"
         if fenced != (self.admission_source_checksum is not None) or (
             fenced

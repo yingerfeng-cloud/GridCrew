@@ -130,10 +130,6 @@ export function listEvidence(): Promise<EvidenceList> {
   return request<EvidenceList>("/api/v1/evidence?limit=100");
 }
 
-export function listTasks(): Promise<TaskList> {
-  return listTaskPage();
-}
-
 export function listTaskPage(cursor?: string): Promise<TaskList> {
   const query = new URLSearchParams({ limit: "100" });
   if (cursor) query.set("cursor", cursor);

@@ -241,12 +241,7 @@ class SqlEvaluationJournalRequests:
                             else "not_recorded",
                         )
                     )
-            expected = {
-                d.dispatch_id
-                for d in inventory.dispatches
-                if d.kind
-                in {"document", "publication_preview", "publication_lookup", "publication_write"}
-            }
+            expected = {d.dispatch_id for d in inventory.dispatches if d.uses_service_journal}
             if {r.dispatch_id for r in requests} != expected or len(requests) != len(expected):
                 raise InvalidMutation(
                     "Journal attribution omits or duplicates original HTTP dispatches"

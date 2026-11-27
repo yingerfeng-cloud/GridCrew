@@ -15,6 +15,7 @@ from collections.abc import Iterator
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from gridcrew_observability.privacy_infrastructure_streams import ContainerStreamEvidence
@@ -39,6 +40,53 @@ def epoch() -> m.Epoch:
         0,
         False,
         {"Type": "local", "Config": {}},
+    )
+
+
+@pytest.mark.parametrize(
+    ("code", "stdout", "stderr"),
+    [(1, b"", b"connection unavailable"), (0, b"{}", b"diagnostic")],
+)
+def test_failed_native_inspect_preserves_bounded_originals(
+    monkeypatch: pytest.MonkeyPatch, code: int, stdout: bytes, stderr: bytes
+) -> None:
+    binary = Path(sys.executable).resolve()
+    port = m.PinnedDockerCLI(binary, m.sha(binary.read_bytes()), "unix:///unused")
+    result = subprocess.CompletedProcess(["inspect"], code, stdout, stderr)
+    monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: result)
+    with pytest.raises(m.NativeInspectionUnavailable) as error:
+        port.inspect(epoch().id)
+    assert (error.value.identity, error.value.exit_code) == (epoch().id, code)
+    assert (error.value.stdout, error.value.stderr) == (stdout, stderr)
+    result.stderr = b"x" * 32769
+    with pytest.raises(ValueError, match="exceeds") as oversized:
+        port.inspect(epoch().id)
+    assert not isinstance(oversized.value, m.NativeInspectionUnavailable)
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="Darwin native process launch")
+def test_native_reader_execs_with_unchanged_stdio_and_closes_inherited_fds(tmp_path: Path) -> None:
+    inherited = tmp_path / "private-fd"
+    probe = (
+        "import os, sys\n"
+        "try: leaked = os.path.samestat(os.stat(sys.argv[1]), os.fstat(int(sys.argv[2])))\n"
+        "except OSError: leaked = False\n"
+        "os.write(1, b'original stdout'); os.write(2, b'original stderr')\n"
+        "sys.exit(9 if leaked else 0)"
+    )
+    with inherited.open("wb") as stream:
+        os.set_inheritable(stream.fileno(), True)
+        command = [sys.executable, "-I", "-S", "-c", probe, str(inherited), str(stream.fileno())]
+        argv, close_fds = m._read_command(command)
+        with patch.object(os, "posix_spawn", wraps=os.posix_spawn) as native_spawn:
+            result = subprocess.run(  # noqa: S603 -- local isolated descriptor probe
+                argv, close_fds=close_fds, capture_output=True, timeout=3, check=False
+            )
+        native_spawn.assert_called_once()
+    assert (result.returncode, result.stdout, result.stderr) == (
+        0,
+        b"original stdout",
+        b"original stderr",
     )
 
 

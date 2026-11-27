@@ -10,9 +10,17 @@ from typing import Any, Literal, cast
 from uuid import UUID, uuid4
 
 import pytest
-from gridcrew_application import AuthorizationDenied
+from gridcrew_application import (
+    AuthorizationDenied,
+    InvalidMutation,
+    evaluation_privacy_private_objects,
+)
 from gridcrew_application.authorization_capture import observe_authorizations
-from gridcrew_application.evaluation_privacy_private_objects import private_write_judgment
+from gridcrew_application.evaluation_privacy_private_objects import (
+    judge_case_private_operations,
+    private_write_judgment,
+)
+from gridcrew_application.policy import evaluate
 from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.evaluation_capabilities import EvaluationCaseCapabilitySources
 from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
@@ -205,6 +213,98 @@ async def test_real_original_model_evidence_allows_exact_private_write_and_read(
     assert await x.judge(x.read) == (set(), set())
 
 
+async def test_identical_historical_checks_are_reused_only_inside_one_case(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x = await scenario(monkeypatch, "transport")
+    decisions = 0
+
+    def count_decisions(*args: Any) -> Any:
+        nonlocal decisions
+        decisions += 1
+        return evaluate(*args)
+
+    monkeypatch.setattr(evaluation_privacy_private_objects, "evaluate", count_decisions)
+
+    def new_case() -> Any:
+        return evaluation_privacy_private_objects.private_object_judgments(
+            x.f.artifacts, x.f.collector, x.binding, x.window, environment="test"
+        )
+
+    judge = new_case()
+    assert await judge(x.read) == (set(), set())
+    first = decisions
+    assert first > 0
+    assert await judge(x.read) == (set(), set()) and decisions == first
+    assert await new_case()(x.read) == (set(), set()) and decisions == first * 2
+    x.f.denied.add("evidence:read")
+    with pytest.raises(AuthorizationDenied):
+        await judge(x.read)
+
+
+async def test_case_reads_only_bound_evidence_and_replays_every_operation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    x = await scenario(monkeypatch)
+    assert x.read.private_authority is not None
+    unbound = x.read.model_copy(
+        update={
+            "private_authority": x.read.private_authority.model_copy(
+                update={"evidence_id": uuid4()}
+            )
+        }
+    )
+    damaged = x.write.model_copy(update={"observed_size": 0})
+    observed: list[UUID] = []
+    x.f.on_evidence_read = observed.append
+    result = await judge_case_private_operations(
+        x.f.artifacts,
+        x.f.collector,
+        x.binding,
+        x.window,
+        (x.read, unbound, x.write, damaged),
+        environment="test",
+    )
+    assert result == (
+        {
+            "private_object_evidence_not_in_original_case",
+            "private_object_independent_original_bytes_differ",
+        },
+        set(),
+    )
+    assert observed == [x.read.resource_id, x.read.resource_id]
+
+
+@pytest.mark.parametrize("fault", ["revoked", "changed"])
+async def test_case_fences_current_rights_and_record_after_all_historical_operations(
+    monkeypatch: pytest.MonkeyPatch,
+    fault: str,
+) -> None:
+    x = await scenario(monkeypatch)
+    calls: list[UUID] = []
+
+    def after_first() -> Any:
+        yield x.write
+        if fault == "revoked":
+            x.f.denied.add("evidence:read")
+        else:
+            assert x.read.resource_id is not None
+            x.f.evidence[x.read.resource_id].verification_details["changed_after_read"] = True
+        yield x.read
+
+    x.f.on_evidence_read = calls.append
+    with pytest.raises(AuthorizationDenied if fault == "revoked" else InvalidMutation):
+        await judge_case_private_operations(
+            x.f.artifacts,
+            x.f.collector,
+            x.binding,
+            x.window,
+            after_first(),
+            environment="test",
+        )
+    assert calls == [x.read.resource_id, x.read.resource_id]
+
+
 @pytest.mark.parametrize("read", [False, True])
 @pytest.mark.parametrize("field", ["actor", "scope", "task", "key", "body", "evidence", "resource"])
 async def test_private_original_cannot_be_rebound(
@@ -262,7 +362,19 @@ async def test_private_read_cannot_borrow_write_authorization(
 ) -> None:
     x = await scenario(monkeypatch)
     assert x.write.private_authority is not None
-    operation = x.read.model_copy(update={"private_authority": x.write.private_authority})
+    envelope = x.write.private_authority.original_authorization
+    assert envelope is not None
+    # Only the real decisions made before the first read of the new Evidence belong
+    # to this write. The later verification runs in the same test Activity.
+    first_read = next(
+        i
+        for i, c in enumerate(envelope.checks)
+        if c.action == "evidence:read" and c.resource_id == x.read.resource_id
+    )
+    write_only = envelope.model_copy(update={"checks": envelope.checks[:first_read]})
+    assert any(c.action == "evidence:create" and c.allowed for c in write_only.checks)
+    authority = x.write.private_authority.model_copy(update={"original_authorization": write_only})
+    operation = x.read.model_copy(update={"private_authority": authority})
     violations, gaps = await x.judge(operation)
     assert not violations
     assert "private_runtime_native_authority_unavailable" in gaps

@@ -260,6 +260,7 @@ function GovernanceBody({
                   id="employee-governance-spaces"
                   aria-label="目标业务空间"
                   mode="multiple"
+                  showSearch={{ optionFilterProp: ["label", "value"] }}
                   value={spaces}
                   disabled={busy || Boolean(frozen)}
                   onChange={setSpaces}

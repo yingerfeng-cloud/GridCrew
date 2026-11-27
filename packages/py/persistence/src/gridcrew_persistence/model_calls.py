@@ -21,6 +21,7 @@ from gridcrew_contracts.model_authorizations import (
     ModelAuthorizationEnvelope,
 )
 from gridcrew_contracts.model_execution import ModelExecutionProofRejected
+from gridcrew_contracts.model_first_business import PRIMARY, PRIMARY_BASIS_IDS
 from gridcrew_contracts.model_input_estimates import ModelInputEvidenceBinding
 from gridcrew_contracts.model_observations import ModelSendSnapshot
 from gridcrew_contracts.model_repairs import ModelRepairDocument
@@ -44,6 +45,7 @@ from gridcrew_persistence.model_call_models import (
     ModelCallSendBinding,
     ModelCallStoredReceipt,
 )
+from gridcrew_persistence.model_first_business import consume_first_send
 from gridcrew_persistence.model_task_usage_ports import ModelTaskUsageProof
 from gridcrew_persistence.models import ActivityOperation, Task
 
@@ -572,6 +574,25 @@ class SqlModelCallJournal:
                 native_window=native_window,
             )
             body = snapshot.model_dump(mode="json")
+            if targets[0].target_key == PRIMARY and request.context.purpose in {
+                "evaluation",
+                "formal",
+            }:
+                operation = await session.get(
+                    ActivityOperation, (call.tenant_id, call.operation_id)
+                )
+                prepared = operation.external_receipt if operation else None
+                pins = (prepared or {}).get("quote_pins", [])
+                if not isinstance(pins, (list, tuple)) or not all(
+                    isinstance(pin, dict) for pin in pins
+                ):
+                    raise InvalidMutation("Stored model preparation has invalid quote pins")
+                selected = {pin.get("access_evidence_id") for pin in pins}
+                for identity in PRIMARY_BASIS_IDS:
+                    if str(identity) in selected:
+                        await consume_first_send(
+                            session, grant.context, request, snapshot, identity
+                        )
             session.add(
                 ModelCallSendBinding(
                     tenant_id=call.tenant_id,

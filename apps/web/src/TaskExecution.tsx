@@ -26,7 +26,6 @@ import {
   listArtifactVersions,
   listArtifacts,
   listEmployeeReleases,
-  listTaskPage,
   listUsers,
   listWorkspaces,
   requestTaskCancel,
@@ -34,6 +33,7 @@ import {
 
 import { TaskModelCalls } from "./TaskModelCalls";
 import { FormalTaskCreate } from "./FormalTaskCreate";
+import { VisibleTaskSelect } from "./VisibleTaskSelect";
 
 const { Text, Title } = Typography;
 type Deliverable = TaskView["deliverables"][number];
@@ -96,13 +96,6 @@ export function TaskExecution({ principal }: { principal: CurrentPrincipal }) {
     queryKey: ["task-approvers", tenantId],
     queryFn: listUsers,
     enabled: !!tenantId && requireApproval,
-  });
-  const tasks = useInfiniteQuery({
-    queryKey: ["tasks", tenantId, "pages", principal.principal_id],
-    queryFn: ({ pageParam }) => listTaskPage(pageParam),
-    initialPageParam: undefined as string | undefined,
-    getNextPageParam: (lastPage) => lastPage.next_cursor ?? undefined,
-    enabled: !!tenantId,
   });
   const task = useQuery({
     queryKey: ["task", tenantId, taskId],
@@ -181,11 +174,19 @@ export function TaskExecution({ principal }: { principal: CurrentPrincipal }) {
   const selectedDeliverable = task.data?.deliverables.find(
     (item) => item.evidence_id === selectedEvidenceId,
   );
+  const agentDelivery = selectedDeliverable?.relation_type === "agent_result";
   const evidenceMatches =
     !!selectedDeliverable &&
     evidence.data?.id === selectedDeliverable.evidence_id &&
-    evidence.data.checksum === selectedDeliverable.checksum &&
-    evidence.data.verification_status === "verified";
+    evidence.data.verification_status === "verified" &&
+    (agentDelivery
+      ? evidence.data.source_kind === "task_agent_delivery_v1" &&
+        evidence.data.verification_details.profile === "gridcrew.task.agent.delivery.v1" &&
+        evidence.data.verification_details.task_id === task.data?.id &&
+        evidence.data.tenant_id === task.data?.tenant_id &&
+        evidence.data.organization_id === task.data?.organization_id &&
+        evidence.data.workspace_id === task.data?.workspace_id
+      : evidence.data.checksum === selectedDeliverable.checksum);
   const canCreate =
     !!tenantId &&
     /^[a-z0-9][a-z0-9-]{0,127}$/.test(businessKey) &&
@@ -363,27 +364,12 @@ export function TaskExecution({ principal }: { principal: CurrentPrincipal }) {
         </Card>
         <Card title="任务状态与执行链">
           <Space orientation="vertical" className="form-stack">
-            {tasks.isError ? <Alert type="error" title={tasks.error.message} /> : null}
-            <Select
-              aria-label="查看正式任务"
-              showSearch={{ optionFilterProp: "label" }}
-              placeholder="选择可见任务"
+            <VisibleTaskSelect
+              principal={principal}
+              label="查看正式任务"
               value={taskId}
-              options={(tasks.data?.pages.flatMap((page) => page.items) ?? []).map((item) => ({
-                value: item.id,
-                label: `${item.business_key} · ${item.goal}`,
-              }))}
               onChange={chooseTask}
             />
-            <Text type="secondary">
-              已加载 {tasks.data?.pages.reduce((count, page) => count + page.items.length, 0) ?? 0}/{" "}
-              {tasks.data?.pages[0]?.total ?? "未知"} 条可见任务，搜索范围为已加载记录。
-            </Text>
-            {tasks.hasNextPage ? (
-              <Button loading={tasks.isFetchingNextPage} onClick={() => void tasks.fetchNextPage()}>
-                加载更多可见任务
-              </Button>
-            ) : null}
             <Space.Compact style={{ width: "100%" }}>
               <Input
                 aria-label="按 ID 查找任务"
@@ -572,9 +558,11 @@ export function TaskExecution({ principal }: { principal: CurrentPrincipal }) {
             <Alert
               type={evidenceMatches ? "success" : "error"}
               title={
-                evidenceMatches
-                  ? "Evidence 与交付摘要及核验状态一致"
-                  : "Evidence 与任务交付引用不一致"
+                !evidenceMatches
+                  ? "Evidence 与任务交付引用不一致"
+                  : agentDelivery
+                    ? "交付证据已核验并关联到此任务"
+                    : "Evidence 与交付摘要及核验状态一致"
               }
             />
           ) : null}

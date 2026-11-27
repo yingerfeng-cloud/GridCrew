@@ -149,6 +149,7 @@ async def test_actual_output_reader_rereads_source_and_keeps_whole_graph_final_a
         "data_scope_policy:read",
     }
     assert all(required <= {target.action for target, _ in targets} for targets in finals)
+    assert all(len(targets) == len(set(targets)) for targets in finals)
 
 
 async def test_actual_source_reader_observes_native_revocation_during_graph_read(

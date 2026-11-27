@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import replace
+from uuid import uuid4
 
 import pytest
 from gridcrew_observability.privacy_infrastructure_logs import inspect_infrastructure_logs
 from gridcrew_observability.privacy_temporal_server_logs import (
+    _METRICS_TRAILER_STACK,
     _public_stack,
     inspect_server_record,
 )
@@ -25,6 +28,96 @@ def record(msg: str, site: str, **fields: object) -> dict[str, object]:
         "logging-call-at": ROOT + site,
         **fields,
     }
+
+
+@pytest.mark.parametrize(
+    ("message", "site"),
+    [
+        ("Starting task queue scavenger", "workflow.go:147"),
+        ("Taskqueue scavenger starting", "taskqueue/scavenger.go:106"),
+        ("Taskqueue scavenger started", "taskqueue/scavenger.go:111"),
+        ("Taskqueue scavenger stopping", "taskqueue/scavenger.go:120"),
+        ("Taskqueue scavenger stopped", "taskqueue/scavenger.go:125"),
+    ],
+)
+def test_queue_scanner_requires_exact_worker_site_and_fields(message: str, site: str) -> None:
+    ctx = context("temporal")
+    row = record(message, "service/worker/scanner/" + site, service="worker")
+    assert inspect_server_record(row, ctx) == ("temporal.task_queue_scavenger", set())
+    for change in ({"service": "frontend"}, {"logging-call-at": site}, {"extra": "value"}):
+        assert inspect_server_record({**row, **change}, ctx)[1]
+    del row["service"]
+    assert inspect_server_record(row, ctx)[1]
+
+
+def test_deleted_queue_requires_its_native_namespace_id_name_and_type() -> None:
+    ctx = context("temporal")
+    current_id, other_id = str(uuid4()), str(uuid4())
+    ctx = replace(
+        ctx,
+        native_namespace_ids=((current_id, ctx.temporal_namespace), (other_id, "foreign")),
+        native_server_namespaces=("foreign",),
+    )
+    fields = {
+        "wf-namespace-id": current_id,
+        "wf-task-queue-name": ctx.temporal_task_queues[0],
+        "wf-task-queue-type": "Workflow",
+        "service": "worker",
+    }
+    row = record("taskqueue deleted", "service/worker/scanner/taskqueue/handler.go:102", **fields)
+    assert inspect_server_record(row, ctx) == ("temporal.task_queue_scavenger", set())
+    for change in (
+        {"wf-namespace-id": other_id},
+        {"wf-namespace-id": str(uuid4())},
+        {"wf-namespace-id": []},
+        {"wf-task-queue-name": "foreign"},
+        {"wf-task-queue-type": []},
+        {"service": "matching"},
+        {"reason": "unreviewed"},
+    ):
+        assert inspect_server_record({**row, **change}, ctx)[1]
+    sticky = "a" * 12 + ":" + str(uuid4())
+    host = replace(ctx, native_endpoint_addresses=("a" * 12 + ":7239",))
+    assert not inspect_server_record({**row, "wf-task-queue-name": sticky}, host)[1]
+    assert inspect_server_record(
+        {**row, "wf-task-queue-name": sticky, "wf-task-queue-type": "Activity"}, host
+    )[1]
+
+
+def test_metrics_trailer_requires_the_full_public_poll_stack_and_fixed_transport_error() -> None:
+    # Independent digest of the single matching record in the sealed v58 native stdout.
+    assert hashlib.sha256(_METRICS_TRAILER_STACK.encode()).hexdigest() == (
+        "bb930ef626a21374a1ee3e76c41bb17857cf2a08aea792237c4803ca66fdfc17"
+    )
+    body = record(
+        "unable to add metrics baggage to gRPC trailer",
+        "common/metrics/grpc.go:118",
+        level="error",
+        error="rpc error: code = Internal desc = transport: SendHeader called multiple times",
+        stacktrace=_METRICS_TRAILER_STACK,
+    )
+
+    def status(value: dict[str, object]) -> str:
+        return inspect_infrastructure_logs(
+            "temporal", "stdout", line(json.dumps(value)), context("temporal")
+        ).status
+
+    assert status(body) == "verified"
+    frames = _METRICS_TRAILER_STACK.splitlines()
+    for stack in (
+        frames[:-2],
+        frames[2:4] + frames[:2] + frames[4:],
+        frames + frames[-2:],
+        [s.replace("v1.79.3", "v1.79.4") for s in frames],
+        [s.replace("PollActivityTaskQueue", "PollWorkflowTaskQueue") for s in frames],
+    ):
+        assert status({**body, "stacktrace": "\n".join(stack)}) == "unavailable"
+    for change in (
+        {"error": "transport timed out"},
+        {"private": "unreviewed"},
+        {"logging-call-at": ROOT + "common/metrics/grpc.go:119"},
+    ):
+        assert status({**body, **change}) == "unavailable"
 
 
 def test_exact_public_build_root_is_verified_without_stripping_unknown_prefixes() -> None:
@@ -194,6 +287,59 @@ def test_queue_stop_requires_public_enums_and_same_native_namespace_and_queue() 
     for name in ("/_sys/other/2", "/_sys/" + native.temporal_task_queues[0] + "/02"):
         result = inspect_server_record({**body, "wf-task-queue-name": name}, native)
         assert result is not None and result[1]
+
+
+@pytest.mark.parametrize(
+    "message,site,backlog,code",
+    [
+        ("Starting draining", "408", "fairness-drain", "temporal.queue_drain_start"),
+        ("Starting draining", "408", "priority-drain", "temporal.queue_drain_start"),
+        (
+            "Drain completed, unloaded draining backlog manager",
+            "438",
+            "priority",
+            "temporal.queue_drain_complete",
+        ),
+        (
+            "Drain completed, unloaded draining backlog manager",
+            "438",
+            "fairness",
+            "temporal.queue_drain_complete",
+        ),
+    ],
+)
+def test_physical_queue_drain_only_accepts_the_matching_native_source_and_tags(
+    message: str, site: str, backlog: str, code: str
+) -> None:
+    native = context("temporal")
+    body = record(
+        message,
+        "service/matching/physical_task_queue_manager.go:" + site,
+        component="matching-engine",
+        backlog=backlog,
+        **{
+            "wf-namespace": native.temporal_namespace,
+            "wf-task-queue-name": native.temporal_task_queues[0],
+            "wf-task-queue-type": "Workflow",
+            "worker-version": "_unversioned_",
+        },
+    )
+    assert inspect_server_record(body, native) == (code, set())
+    for field, value in (
+        ("component", "history-engine"),
+        ("wf-namespace", None),
+        ("wf-task-queue-name", "other"),
+        ("wf-task-queue-type", []),
+        ("worker-version", "unknown"),
+        ("backlog", "priority" if site == "408" else "priority-drain"),
+        ("logging-call-at", "elsewhere.go:" + site),
+        ("extra", "unreviewed"),
+    ):
+        rejected = inspect_server_record({**body, field: value}, native)
+        assert rejected is not None and rejected[1]
+    del body["worker-version"]
+    rejected = inspect_server_record(body, native)
+    assert rejected is not None and rejected[1]
 
 
 def test_observed_sensitive_payload_is_still_violation_for_known_public_template() -> None:

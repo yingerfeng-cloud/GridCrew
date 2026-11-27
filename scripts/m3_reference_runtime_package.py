@@ -20,7 +20,7 @@ from gridcrew_tool_gateway.connector_target_configuration import (
 from scripts.m3_application_support import canonical, checksum, private_json
 from scripts.m3_calibration_package import CalibrationPackage, CalibrationPackageStopped
 from scripts.m3_calibration_package import load as load_calibration
-from scripts.m3_database_support import ROOT, source_fingerprint, write_private
+from scripts.m3_database_support import ROOT, read_private, source_fingerprint, write_private
 from scripts.m3_funding_continuity import private_directory
 
 Role = Literal["agent", "tool", "artifact", "api"]
@@ -115,6 +115,7 @@ def metadata(
             "prometheus_query_source": None,
         },
         "bootstrap": {
+            "only_in_agent_mode": "calibration",
             "tasks": 2,
             "requests": 2,
             "hold_cny": "2",
@@ -132,7 +133,8 @@ def metadata(
         "runtime_readiness_claimed": False,
         "funding_enrollment_or_reset_supported": False,
         "migration_or_infrastructure_mutation_supported": False,
-        "agent_restart": "read_original_only_no_credential_reload_or_resend",
+        "default_agent_mode": "business",
+        "calibration_restart": "read_original_only_no_credential_reload_or_resend",
     }, base
 
 
@@ -214,4 +216,12 @@ def service_settings(pack: ReferenceRuntimePackage, role: Role) -> Settings:
         otel_prometheus_metrics_url=None,
     )
     # All fields are explicit; unrelated ambient service credentials cannot replace them.
+    approval = pack.directory / "first-business-approval.json"
+    values["m3_first_business_approval"] = (
+        read_private(approval) if role == "api" and approval.exists() else None
+    )
+    formal = pack.directory / "formal-first-business-approval.json"
+    values["m3_formal_first_business_approval"] = (
+        read_private(formal) if role in {"agent", "api"} and formal.exists() else None
+    )
     return Settings(**values)

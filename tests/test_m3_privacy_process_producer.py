@@ -294,6 +294,10 @@ def test_probe_is_fixed_SELF_ps_only_and_preserves_native_bytes(monkeypatch: Any
 
     def run(argv: Any, **kwargs: Any) -> Any:
         assert argv == [
+            "/bin/sh",
+            "-c",
+            'exec "$@" 2>&1',
+            "gridcrew-ps",
             "/bin/ps",
             "-p",
             "777",
@@ -307,11 +311,30 @@ def test_probe_is_fixed_SELF_ps_only_and_preserves_native_bytes(monkeypatch: Any
             "command=",
         ]
         assert kwargs["env"] == {"LANG": "C", "LC_ALL": "C"}
+        assert kwargs["stdout"] == subprocess.PIPE and kwargs["stderr"] == subprocess.DEVNULL
         return SimpleNamespace(returncode=0, stdout=raw, stderr=b"")
 
     monkeypatch.setattr(subprocess, "run", run)
     result = m.probe_self()
     assert bytes.fromhex(result["ps_stdout_hex"]) == raw and result["pid"] == 777
+
+
+@pytest.mark.parametrize(
+    ("status", "raw"),
+    [
+        (1, b"501 111 start command\n"),
+        (0, b"501 111 start command\nps: diagnostic\n"),
+        (0, b"partial"),
+    ],
+)
+def test_native_identity_rejects_ps_diagnostics_or_incomplete_output(
+    monkeypatch: Any, status: int, raw: bytes
+) -> None:
+    monkeypatch.setattr(
+        subprocess, "run", lambda *a, **kw: SimpleNamespace(returncode=status, stdout=raw)
+    )
+    with pytest.raises(ValueError, match="one complete"):
+        m.native_process_identity(123)
 
 
 @pytest.mark.parametrize("status", [0, 3 << 8, 9])

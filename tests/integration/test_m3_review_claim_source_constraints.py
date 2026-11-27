@@ -11,7 +11,7 @@ from gridcrew_application.evaluation_catalog import PRESET_CHECKSUM
 from gridcrew_application.evaluation_runtime_bindings import runtime_binding_pin
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.evaluation_run_models import EvaluationCaseInput, EvaluationRun
-from sqlalchemy import insert, text
+from sqlalchemy import insert, text, update
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.ext.asyncio import create_async_engine
 
@@ -117,7 +117,7 @@ async def test_native_function_accepts_complete180_and_rejects_resealed_sources(
                         with pytest.raises(DBAPIError) as error:
                             async with c.begin_nested():
                                 await c.execute(
-                                    EvaluationRun.__table__.update()
+                                    update(EvaluationRun)
                                     .where(EvaluationRun.id == run.id)
                                     .values(snapshot=body, checksum=payload_checksum(body))
                                 )

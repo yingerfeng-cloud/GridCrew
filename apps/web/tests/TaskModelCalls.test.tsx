@@ -92,6 +92,42 @@ it("distinguishes received from success and preserves unknown versus zero", asyn
   expect(screen.queryByText("CNY 0")).not.toBeInTheDocument();
 });
 
+it.each([
+  ["validation", "not_checked", "回执未确认输出有效性"],
+  ["validation", "invalid", "调用失败"],
+  ["permanent_dependency", "not_checked", "调用失败"],
+])("shows the receipt's validation facts for %s / %s", async (category, validation, label) => {
+  const item = {
+    ...receipt,
+    outcome: "failed",
+    received_at: receipt.recorded_at,
+    error_category: category,
+    schema_validation: validation,
+  };
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string) =>
+      Promise.resolve(
+        json(
+          url.includes("/receipts?")
+            ? {
+                tenant_id: "tenant",
+                task_id: "task",
+                call_id: call.id,
+                items: [item],
+                next_cursor: null,
+              }
+            : { tenant_id: "tenant", task_id: "task", items: [call], next_cursor: null },
+        ),
+      ),
+    ),
+  );
+  mount();
+  fireEvent.click(await screen.findByRole("button", { name: `查看模型调用 ${call.id}` }));
+  await screen.findByText(`第 1 次 · ${label}`);
+  await screen.findByText(validation === "invalid" ? "未通过" : "尚未校验");
+});
+
 it.each(["actual", "estimated"])(
   "shows %s receipt amounts exactly without aggregating",
   async (status) => {

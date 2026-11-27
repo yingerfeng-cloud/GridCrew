@@ -67,6 +67,25 @@ def test_postgres_public_fixed_templates(message: str) -> None:
     assert result.source_completeness_proven is False
 
 
+@pytest.mark.parametrize(
+    ("pid", "reviewed"),
+    [("1", True), ("2147483647", True), ("2147483648", False), ("01", False), ("x", False)],
+)
+def test_postgres_cancel_requires_the_native_stderr_template_and_pid(
+    pid: str, reviewed: bool
+) -> None:
+    message = f"PID {pid} in cancel request did not match any process"
+    raw = line("2026-11-02 01:02:03.123 UTC [1] LOG:  " + message)
+    assert (
+        inspect_infrastructure_logs("postgres", "stderr", raw, context("postgres")).status
+        == "verified"
+    ) is reviewed
+    assert (
+        inspect_infrastructure_logs("postgres", "stdout", raw, context("postgres")).status
+        != "verified"
+    )
+
+
 def test_postgres_checkpoint_all_dynamic_fields_are_numeric_only() -> None:
     body = (
         "checkpoint complete: wrote 3 buffers (0.1%), wrote 0 SLRU buffers; "

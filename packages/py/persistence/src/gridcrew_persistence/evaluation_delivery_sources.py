@@ -22,6 +22,7 @@ from gridcrew_application.evaluation_delivery_observations import observe_delive
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_preparation import prepare_candidate_expectations
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
+from gridcrew_application.evaluation_runtime_bindings import require_runtime_case_sources
 from gridcrew_application.policy import Action
 from gridcrew_application.task_delivery import (
     _facts,
@@ -241,6 +242,7 @@ class SqlEvaluationDeliverySources:
                 source.media_type,
             ):
                 raise InvalidMutation("Delivery fixture differs from frozen source metadata")
+        require_runtime_case_sources(record.snapshot, snapshot)
         return snapshot
 
     async def read(
@@ -787,7 +789,13 @@ class SqlEvaluationDeliverySources:
             outputs[result.execution_id] = value
             result_sources.append(
                 ObservedDeliveryResult(
-                    result_id=result.execution_id, output=result.output, kind=step.result.kind
+                    result_id=result.execution_id,
+                    output=result.output,
+                    kind=step.result.kind,
+                    inspected_file=value.artifact
+                    if len(request.decision.inputs.input_references) > 2
+                    and isinstance(value, (FileVerificationOutput, FileVerificationOutputV2))
+                    else None,
                 )
             )
         dataset = await self._dataset(session, reads, record)

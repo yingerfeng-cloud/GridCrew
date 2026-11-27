@@ -2731,8 +2731,11 @@ def _register_routes(app: FastAPI) -> None:
         subject: Annotated[AuthorizationSubject, Depends(_platform_subject)],
         limit: Annotated[int, Query(ge=1, le=100)] = 50,
         cursor: str | None = None,
+        workspace_id: UUID | None = None,
     ) -> ArtifactList:
-        page = await _runtime(request).artifacts.list_artifacts(subject, limit=limit, cursor=cursor)
+        page = await _runtime(request).artifacts.list_artifacts(
+            subject, limit=limit, cursor=cursor, workspace_id=workspace_id
+        )
         return ArtifactList(
             items=[_artifact_view(record) for record in page.items],
             total=page.total,

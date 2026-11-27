@@ -10,14 +10,17 @@ import asyncio
 import base64
 import hashlib
 import json
+from bisect import bisect_left
 from collections.abc import AsyncIterator, Awaitable, Callable, Mapping
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Any, Never, cast
+from itertools import accumulate, pairwise
+from typing import Annotated, Any, Never, cast
 from uuid import UUID
 
 from gridcrew_contracts.assembly import FrozenContract
+from gridcrew_contracts.evaluation_native import EvaluationNativeTarget
 from gridcrew_contracts.evaluation_privacy_pages import (
     RuntimeArchiveAuthorizationChunk,
     RuntimeCompressedEventPage,
@@ -43,6 +46,7 @@ from gridcrew_domain.assembly import payload_checksum
 from pydantic import Field
 
 from gridcrew_application import AuthorizationDenied, AuthorizationSubject, InvalidMutation
+from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_privacy_sources import compile_run_privacy_plan
 from gridcrew_application.evaluation_privacy_witness import (
     ProtectedPrivacyArchiveReader,
@@ -84,6 +88,10 @@ class SealedRuntimeSnapshot(FrozenContract):
     index_checksum: str
     manifest: RuntimeWindowManifest
     archives: tuple[RuntimeArchiveReference, ...] = Field(min_length=2, max_length=8192)
+    # The page offsets come from the protected bytes. Keep them outside the original v1 digest.
+    page_ends: tuple[Annotated[int, Field(strict=True, ge=1)], ...] = Field(
+        min_length=1, max_length=8000, exclude=True
+    )
     # Exact canonical fragments, not copied caller expected-member assertions.
     events: tuple[RuntimeNativeEvent, ...] = Field(
         min_length=2, max_length=NATIVE_WINDOW_MAX_EVENTS
@@ -184,6 +192,8 @@ def _frame_native_original(
     if not isinstance(normalized, dict):
         raise InvalidMutation("Native metadata requires its complete original object")
     raw_parts = max(1, (len(raw) + 65535) // 65536)
+    full_raw_checksum = hashlib.sha256(raw).hexdigest()
+    full_metadata_checksum = hashlib.sha256(metadata).hexdigest()
 
     def make(part: int, parts: int, framed: bool, prior: str) -> RuntimeNativeEvent:
         chunk = raw[part * 65536 : (part + 1) * 65536]
@@ -202,7 +212,7 @@ def _frame_native_original(
             payload={} if framed else normalized,
             part=part,
             parts=parts,
-            full_raw_checksum=hashlib.sha256(raw).hexdigest(),
+            full_raw_checksum=full_raw_checksum,
             full_raw_bytes=len(raw),
             raw_base64=base64.b64encode(chunk).decode(),
             raw_checksum=hashlib.sha256(chunk).hexdigest(),
@@ -213,7 +223,7 @@ def _frame_native_original(
                 part * NATIVE_METADATA_CHUNK_BYTES : (part + 1) * NATIVE_METADATA_CHUNK_BYTES
             ]
             values["metadata_frame"] = RuntimeNativeMetadataFrame(
-                full_checksum=hashlib.sha256(metadata).hexdigest(),
+                full_checksum=full_metadata_checksum,
                 full_size_bytes=len(metadata),
                 data_base64=base64.b64encode(piece).decode(),
                 checksum=hashlib.sha256(piece).hexdigest(),
@@ -278,6 +288,20 @@ def reassemble_native_events(snapshot: SealedRuntimeSnapshot) -> tuple[SealedNat
         or len(rows) != snapshot.manifest.business_sequence
     ):
         raise InvalidMutation("Sealed native chain differs from its registered complete prefix")
+    pages: tuple[RuntimeArchiveReference, ...] = ()
+    ends: tuple[int, ...] = ()
+    if snapshot.archives:
+        indexes = frozenset(snapshot.manifest.indexes)
+        pages = tuple(ref for ref in snapshot.archives if ref not in indexes)
+        ends = snapshot.page_ends
+        if (
+            not pages
+            or len(ends) != len(pages)
+            or ends[-1] != len(rows)
+            or any(left >= right for left, right in pairwise(ends))
+            or (pages[0], pages[-1]) != (snapshot.manifest.opening, snapshot.manifest.closing)
+        ):
+            raise InvalidMutation("Native page ranges differ from the complete original pages")
     result = []
     index = 0
     while index < len(rows):
@@ -370,8 +394,9 @@ def reassemble_native_events(snapshot: SealedRuntimeSnapshot) -> tuple[SealedNat
             if not isinstance(decoded, dict) or _native_metadata_bytes(decoded) != encoded:
                 raise InvalidMutation("Sealed native metadata is not its canonical original object")
             payload = decoded
-        # Pages are all current-authorized below. Keep the full set instead of
-        # pretending a record's first fragment is its whole archival provenance.
+        # A physical record may begin and end on different authenticated body pages.
+        first_page = bisect_left(ends, first.sequence)
+        last_page = bisect_left(ends, first.sequence + first.parts - 1)
         result.append(
             SealedNativeEvent(
                 first.kind,
@@ -381,7 +406,7 @@ def reassemble_native_events(snapshot: SealedRuntimeSnapshot) -> tuple[SealedNat
                 first.producer_instance_id,
                 first.epoch_id,
                 first.sequence,
-                snapshot.archives,
+                pages[first_page : last_page + 1],
             )
         )
         index += first.parts
@@ -439,7 +464,7 @@ class SealedRuntimeSourceReader:
 
         with self._archives.cohort_archives(subject, guard) as archives:
             snapshot = await self.read_run(subject, record)
-            checksum = snapshot.source_checksum
+            before = (snapshot.source_checksum, snapshot.page_ends)
             frame = _RuntimeCohort(subject, record, asyncio.current_task(), snapshot, guard, {})
             del snapshot
             token = self._cohort.set(frame)
@@ -455,7 +480,7 @@ class SealedRuntimeSourceReader:
             # Do not retain the first large graph while reconstructing the last.
             await guard()
             final = await self.read_run(subject, record)
-            if final.source_checksum != checksum:
+            if (final.source_checksum, final.page_ends) != before:
                 raise InvalidMutation("Sealed sources changed during the complete Run judgment")
             await guard()
 
@@ -477,6 +502,76 @@ class SealedRuntimeSourceReader:
             tuple[SealedNativeEvent, ...],
             self._projection(snapshot, "native-events", lambda: reassemble_native_events(snapshot)),
         )
+
+    def _case_coverage(
+        self, snapshot: SealedRuntimeSnapshot, record: EvaluationRunReadRecord
+    ) -> dict[UUID, str] | None:
+        def coverage() -> dict[UUID, str] | None:
+            observed = [
+                json.loads(event.raw)
+                for event in self.native_events(snapshot)
+                if event.kind == "infrastructure_native_observation"
+                and event.payload.get("phase") == "native_closed"
+            ]
+            if '"unstarted_task_ids"' not in snapshot.archive_proof_json and not any(
+                "unstarted_task_ids" in row for row in observed
+            ):
+                return None
+            proof = json.loads(snapshot.archive_proof_json)
+            pending = proof.get("unstarted_task_ids")
+            if len(observed) != 1 or not isinstance(pending, list) or not 0 < len(pending) < 180:
+                raise InvalidMutation("Interrupted runtime is missing its original coverage")
+            row = observed[0]
+            original = {k: v for k, v in row.items() if k != "global_running_ids"}
+            tasks = sorted(record.receipt.tasks, key=lambda a: (a.round, a.case_id))
+            checks = original.get("native_case_checksums")
+            if (
+                row.get("global_running_ids") != []
+                or original.get("run_id") != str(record.snapshot.run_id)
+                or original.get("run_checksum") != record.receipt.checksum
+                or original.get("source_plan_checksum") != snapshot.binding.source_plan_checksum
+                or original.get("unstarted_task_ids") != pending
+                or any(not isinstance(i, str) for i in pending)
+                or sorted(set(pending)) != pending
+                or not set(pending).issubset(str(t.task_id) for t in tasks)
+                or not isinstance(checks, list)
+                or len(checks) + len(pending) != len(tasks)
+                or payload_checksum(original) != proof.get("native_business_source_checksum")
+            ):
+                raise InvalidMutation(
+                    "Interrupted runtime coverage differs from the original capture"
+                )
+            held = set(pending)
+            return dict(
+                zip((t.task_id for t in tasks if str(t.task_id) not in held), checks, strict=True)
+            )
+
+        return cast(
+            dict[UUID, str] | None,
+            self._projection(snapshot, "interrupted-native-coverage", coverage),
+        )
+
+    async def interrupted_cases(
+        self, subject: AuthorizationSubject, record: EvaluationRunReadRecord
+    ) -> Mapping[UUID, str]:
+        snapshot = await self.read_run(subject, record)
+        covered = self._case_coverage(snapshot, record)
+        if covered is None:
+            raise InvalidMutation(
+                "Interrupted collection requires a protected interrupted runtime window"
+            )
+        return dict(covered)
+
+    def require_case(
+        self, snapshot: SealedRuntimeSnapshot, record: EvaluationRunReadRecord, native: Any
+    ) -> None:
+        covered = self._case_coverage(snapshot, record)
+        if covered is not None and covered.get(native.task_id) != native_model_source_checksum(
+            native
+        ):
+            raise InvalidMutation(
+                "Task has no matching closed native source in this physical window"
+            )
 
     def decoded_host(self, snapshot: SealedRuntimeSnapshot, decoder: Any) -> Any:
         def decode() -> Any:
@@ -505,6 +600,7 @@ class SealedRuntimeSourceReader:
             raise InvalidMutation("Registered sealed source manifest differs from the original Run")
         references = []
         rows: list[RuntimeNativeEvent] = []
+        page_ends: list[int] = []
         page_keys: set[tuple[UUID, int]] = set()
         for reference in manifest.indexes:
             if reference.scope != binding.scope:
@@ -526,7 +622,10 @@ class SealedRuntimeSourceReader:
                         "Sealed source page is duplicated, unbounded or outside scope"
                     )
                 page_keys.add(key)
-                current_page = await self._archives.read(subject, page_ref)
+            pages = await self._archives.read_many(subject, original.pages)
+            for page_ref, current_page in zip(original.pages, pages, strict=True):
+                if current_page.reference != page_ref:
+                    raise InvalidMutation("Sealed source read returned a different archive page")
                 page_binding, page_events = decode_runtime_page(current_page.content)
                 if page_binding != binding:
                     raise InvalidMutation(
@@ -534,6 +633,7 @@ class SealedRuntimeSourceReader:
                     )
                 references.append(page_ref)
                 rows.extend(page_events)
+                page_ends.append(len(rows))
                 if len(rows) > NATIVE_WINDOW_MAX_EVENTS:
                     raise InvalidMutation("Complete native source event bound exceeded")
         page_refs = tuple(
@@ -553,6 +653,7 @@ class SealedRuntimeSourceReader:
             index_checksum=index.checksum,
             manifest=manifest,
             archives=tuple(references),
+            page_ends=tuple(page_ends),
             events=tuple(rows),
             archive_proof_json=json.dumps(
                 proof, ensure_ascii=False, sort_keys=True, separators=(",", ":")
@@ -583,9 +684,11 @@ class SealedRuntimeSourceReader:
         # Retain the exact canonical digest rather than two simultaneous copies
         # of a large window. _read validates every source and original chain on
         # each pass; the digest includes every event, archive and authority byte.
-        before = (await self._read(subject, record)).source_checksum
+        first = await self._read(subject, record)
+        before = (first.source_checksum, first.page_ends)
+        del first
         after = await self._read(subject, record)
-        if before != after.source_checksum:
+        if (after.source_checksum, after.page_ends) != before:
             raise InvalidMutation(
                 "Sealed original M1/index/permissions changed during complete reread"
             )
@@ -946,9 +1049,8 @@ async def archive_sealed_runtime(
 ) -> SealedIndexRegistration:
     """Actual encoder for the existing native producer `(kind,metadata,raw)` records.
 
-    Called only by the code-pinned sealing service. The Worker adapter first
-    checks all real 180 native business chains and the parent's owned exit/tail;
-    this function replays the sealed records and performs ordinary M1 uploads.
+    The Worker accounts for all 180 assignments and the parent's owned exit/tail.
+    A stopped window also carries the exact Tasks that never started.
     It has no public route and does not accept a caller path/complete flag.
     """
     from uuid import uuid5
@@ -961,6 +1063,16 @@ async def archive_sealed_runtime(
     native_business_closure = validate_native_business_closure(record, native_business_closure)
     if not 2 <= len(originals) <= NATIVE_WINDOW_MAX_EVENTS:
         raise InvalidMutation("Bounded complete native source records required")
+    if native_business_closure.unstarted_task_ids:
+        coverage = [
+            decode_json(raw, max_bytes=65536)
+            for _, _, kind, metadata, raw in originals
+            if kind == "infrastructure_native_observation"
+            and metadata.get("phase") == "native_closed"
+        ]
+        expected = {**native_business_closure.source_identity(), "global_running_ids": []}
+        if len(coverage) != 1 or payload_checksum(coverage[0]) != payload_checksum(expected):
+            raise InvalidMutation("Interrupted source archive requires its drained native coverage")
     rows: list[RuntimeNativeEvent] = []
     previous = "0" * 64
     for producer, epoch, kind, payload, raw in originals:
@@ -1080,16 +1192,12 @@ async def archive_sealed_runtime(
         manifest_checksum=manifest.source_checksum,
         archive_authorization_chunks=[chunk.model_dump(mode="json") for chunk in authority_chunks],
         archived_originals=[r.model_dump(mode="json") for r in (*references, *index_refs)],
-        native_business_source_checksum=payload_checksum(
-            {
-                "run_id": str(native_business_closure.run_id),
-                "run_checksum": native_business_closure.run_checksum,
-                "source_plan_checksum": native_business_closure.source_plan_checksum,
-                "namespace": native_business_closure.namespace,
-                "native_case_checksums": native_business_closure.native_case_checksums,
-            }
-        ),
+        native_business_source_checksum=payload_checksum(native_business_closure.source_identity()),
     )
+    if native_business_closure.unstarted_task_ids:
+        proof_body["unstarted_task_ids"] = [
+            str(i) for i in native_business_closure.unstarted_task_ids
+        ]
     proof = {**proof_body, "checksum": payload_checksum(proof_body)}
     values = dict(
         binding=binding,
@@ -1097,6 +1205,7 @@ async def archive_sealed_runtime(
         index_checksum=manifest.source_checksum,
         manifest=manifest,
         archives=tuple((*references, *index_refs)),
+        page_ends=tuple(accumulate(page.event_count for page in pages)),
         events=tuple(rows),
         archive_proof_json=__import__("json").dumps(proof, sort_keys=True),
     )
@@ -1112,11 +1221,13 @@ class NativeBusinessClosure:
 
     __slots__ = (
         "_issuer",
+        "_source_checksum",
         "namespace",
         "native_case_checksums",
         "run_checksum",
         "run_id",
         "source_plan_checksum",
+        "unstarted_task_ids",
     )
 
     def __init__(
@@ -1127,9 +1238,14 @@ class NativeBusinessClosure:
         source_plan_checksum: str,
         namespace: str,
         native_case_checksums: tuple[str, ...],
+        unstarted_task_ids: tuple[UUID, ...] = (),
     ) -> None:
-        if issuer is not _NATIVE_ISSUER or len(native_case_checksums) != 180:
-            raise TypeError("All original real native Task reads are required")
+        if (
+            issuer is not _NATIVE_ISSUER
+            or not native_case_checksums
+            or (len(native_case_checksums) + len(unstarted_task_ids) != 180)
+        ):
+            raise TypeError("Every original assignment requires a native observation")
         self._issuer, self.run_id, self.run_checksum, self.source_plan_checksum = (
             issuer,
             run_id,
@@ -1137,6 +1253,20 @@ class NativeBusinessClosure:
             source_plan_checksum,
         )
         self.namespace, self.native_case_checksums = namespace, native_case_checksums
+        self.unstarted_task_ids = unstarted_task_ids
+        self._source_checksum = payload_checksum(self.source_identity())
+
+    def source_identity(self) -> dict[str, Any]:
+        identity: dict[str, Any] = {
+            "run_id": str(self.run_id),
+            "run_checksum": self.run_checksum,
+            "source_plan_checksum": self.source_plan_checksum,
+            "namespace": self.namespace,
+            "native_case_checksums": self.native_case_checksums,
+        }
+        if self.unstarted_task_ids:
+            identity["unstarted_task_ids"] = [str(i) for i in self.unstarted_task_ids]
+        return identity
 
     def __reduce__(self) -> Never:
         raise TypeError("Native business closure is not a caller DTO")
@@ -1163,10 +1293,16 @@ def validate_native_business_closure(
     ):
         raise InvalidMutation("Actual original native business closure required")
     checks = getattr(value, "native_case_checksums", None)
+    unstarted = getattr(value, "unstarted_task_ids", None)
     namespace = getattr(value, "namespace", None)
     if (
         not isinstance(checks, tuple)
-        or len(checks) != 180
+        or not checks
+        or not isinstance(unstarted, tuple)
+        or len(checks) + len(unstarted) != 180
+        or any(not isinstance(i, UUID) for i in unstarted)
+        or tuple(sorted(set(unstarted))) != unstarted
+        or (unstarted and not set(unstarted).issubset(t.task_id for t in record.receipt.tasks))
         or any(
             not isinstance(check, str) or len(check) != 64 or set(check) - set("0123456789abcdef")
             for check in checks
@@ -1174,13 +1310,29 @@ def validate_native_business_closure(
         or not isinstance(namespace, str)
         or not 1 <= len(namespace) <= 255
         or any(ord(char) < 32 for char in namespace)
+        or getattr(value, "_source_checksum", None) != payload_checksum(value.source_identity())
     ):
-        raise InvalidMutation("Complete original 180 native reads and namespace required")
+        raise InvalidMutation("All 180 assignments require original native coverage and namespace")
+    if unstarted:
+        opening = record.snapshot.privacy_opening
+        if (
+            opening is None
+            or (opening.run_id, opening.scope, opening.window_id, opening.plan_checksum)
+            != (binding.run_id, binding.scope, binding.window_id, binding.source_plan_checksum)
+            or opening.captured_at > record.receipt.created_at
+        ):
+            raise InvalidMutation(
+                "Interrupted native closure differs from the registered pre-dispatch opening"
+            )
     return value
 
 
 def _issue_native_business_closure(
-    record: EvaluationRunReadRecord, namespace: str, checks: tuple[str, ...]
+    record: EvaluationRunReadRecord,
+    namespace: str,
+    checks: tuple[str, ...],
+    *,
+    unstarted: tuple[UUID, ...] = (),
 ) -> NativeBusinessClosure:
     plan = compile_run_privacy_plan(record.snapshot)
     return NativeBusinessClosure(
@@ -1190,6 +1342,7 @@ def _issue_native_business_closure(
         plan.checksum,
         namespace,
         checks,
+        unstarted,
     )
 
 
@@ -1203,6 +1356,35 @@ def _has_verified_public_http_response(report: Any) -> bool:
             for member in report.members
         )
     )
+
+
+def _execution_traceparents(
+    spans: tuple[Mapping[str, Any], ...],
+    trace_owners: dict[str, set[str]],
+    target: EvaluationNativeTarget,
+    *,
+    require_workflow: bool = False,
+) -> tuple[str, ...]:
+    """On a shared trace, use the published span's own Task or SDK Workflow identity."""
+    task = str(target.task_id)
+    matched = set()
+    for span in spans:
+        parent = str(span["traceparent"])
+        owners = trace_owners[parent[3:35]]
+        direct = span.get("task_ids", ())
+        if task not in owners or (direct and set(direct) != {task}):
+            continue
+        if require_workflow and span.get("temporalWorkflowID") != target.workflow_id:
+            continue
+        if (
+            span.get("temporalWorkflowID", target.workflow_id) != target.workflow_id
+            or span.get("temporalRunID", target.run_id) != target.run_id
+            or span.get("temporalNamespace", target.namespace) != target.namespace
+        ):
+            continue
+        if len(owners) == 1 or direct or "temporalWorkflowID" in span:
+            matched.add(parent)
+    return tuple(sorted(matched))
 
 
 class SealedPrivacySupplementReader:
@@ -1222,6 +1404,7 @@ class SealedPrivacySupplementReader:
         host_decoder: Any,
         *,
         environment: str,
+        deliveries: Any = None,
     ) -> None:
         self._sealed, self._queries, self._native, self._contents = (
             sealed,
@@ -1234,9 +1417,19 @@ class SealedPrivacySupplementReader:
             host_decoder,
             environment,
         )
+        self._deliveries = deliveries
 
     async def history_runtime_sources(self, subject: AuthorizationSubject, native: Any) -> Any:
-        from gridcrew_contracts.evaluation_history_member_claims import HistoryRuntimeMemberSources
+        from gridcrew_contracts.evaluation_history_member_claims import (
+            HistoryRuntimeMemberSources,
+            HistoryTaskStart,
+            HistoryWorkerPoller,
+        )
+
+        from gridcrew_application.evaluation_history_boundaries import history_boundary_violation
+        from gridcrew_application.evaluation_history_member_sources import _owners
+        from gridcrew_application.evaluation_history_pollers import registered_pollers
+        from gridcrew_application.evaluation_history_task_starts import persisted_task_start
 
         record = await self._queries._read(subject, native.run_id)
         if record.snapshot.rules.privacy_witness_verifier_checksum is None:
@@ -1246,6 +1439,7 @@ class SealedPrivacySupplementReader:
         }:
             raise InvalidMutation("Runtime member sources belong to another original native Task")
         snapshot = await self._sealed.read_run(subject, record)
+        self._sealed.require_case(snapshot, record, native)
         events = self._sealed.native_events(snapshot)
         opening = next(event.payload for event in events if event.kind == "sealed_runtime_opening")
         roster = {
@@ -1253,6 +1447,7 @@ class SealedPrivacySupplementReader:
             for item in opening["processes"]
         }
         clients = []
+        client_by_producer: dict[UUID, set[tuple[str, str]]] = {}
         for event in events:
             if event.kind != "runtime_native_client":
                 continue
@@ -1273,45 +1468,118 @@ class SealedPrivacySupplementReader:
             ):
                 raise InvalidMutation("Original connected SDK identity is unavailable")
             clients.append((namespace, identity, item["role"], payload_checksum(dict(payload))))
-        report = self._sealed.decoded_host(snapshot, self._host_decoder)
-        exported = (
-            [item for item in report.identities if item.get("family") == "published_traceparent"]
-            if not report.violations and not report.unavailable_codes
-            else []
-        )
-        task_ids = {str(a.task_id) for a in record.receipt.tasks}
-        if any(set(item.get("task_ids", ())) - task_ids for item in exported):
-            raise InvalidMutation("Published runtime trace belongs to a foreign original Task")
-        task_traces = {
-            str(item["traceparent"])[3:35]
-            for item in exported
-            if str(native.task_id) in item.get("task_ids", ())
-        }
-        parents = tuple(
-            sorted(
-                {
-                    str(item["traceparent"])
-                    for item in exported
-                    if str(item["traceparent"])[3:35] in task_traces
-                }
+            client_by_producer.setdefault(event.producer_instance_id, set()).add(
+                (namespace, identity)
             )
-        )
+        poller_events = [event for event in events if event.kind == "runtime_native_pollers"]
+        pollers: dict[tuple[str, str, str, str], HistoryWorkerPoller] = {}
+        for event in poller_events:
+            item = roster.get((event.producer_instance_id, event.epoch_id))
+            meta = event.payload
+            namespace = meta.get("namespace")
+            if (
+                item is None
+                or item["role"] != "api"
+                or event.purpose != "business"
+                or meta.get("run_id") != str(native.run_id)
+                or namespace not in {ns for ns, _id, role, _sha in clients if role == "api"}
+            ):
+                raise InvalidMutation("Native queue response belongs to another registration")
+            workers = {
+                identity
+                for ns, identity, role, _sha in clients
+                if ns == namespace and role in {"agent", "tool", "artifact"}
+            }
+            for binding in registered_pollers(meta, event.raw, workers=workers):
+                key = (namespace, binding.task_queue, binding.queue_type, binding.identity)
+                if key in pollers and pollers[key] != binding:
+                    raise InvalidMutation("Registered worker has ambiguous native build stamps")
+                pollers[key] = binding
+        starts: dict[tuple[str, str, str], list[HistoryTaskStart]] = {}
+        history_boundary_violation(native)
+        history_owners, _incomplete = _owners(native)
+        targets = {
+            (r.target.namespace, r.target.workflow_id, r.target.run_id) for r in history_owners
+        }
+        task_ids = {str(a.task_id) for a in record.receipt.tasks}
+        for event in events:
+            if event.kind != "runtime_native_task_start":
+                continue
+            meta = event.payload
+            item = roster.get((event.producer_instance_id, event.epoch_id))
+            client = (meta.get("namespace"), meta.get("worker"))
+            if (
+                item is None
+                or item["role"] not in {"agent", "tool", "artifact"}
+                or event.purpose != "business"
+                or meta.get("run_id") != str(native.run_id)
+                or meta.get("task_id") not in task_ids
+                or (meta.get("kind") == "workflow" and item["role"] != "agent")
+                or client not in client_by_producer.get(event.producer_instance_id, set())
+            ):
+                raise InvalidMutation(
+                    "Pending task source belongs to another worker or registration"
+                )
+            if meta["task_id"] != str(native.task_id):
+                continue
+            execution = (meta["namespace"], meta["workflow_id"], meta["native_run_id"])
+            if execution not in targets:
+                raise InvalidMutation("Pending task source belongs to another native execution")
+            starts.setdefault(execution, []).append(persisted_task_start(meta, event.raw))
+        report = self._sealed.decoded_host(snapshot, self._host_decoder)
+        exported = report.verified_traceparents
+        trace_owners: dict[str, set[str]] = {}
+        for span in exported:
+            owners = set(span.get("task_ids", ()))
+            if not owners <= task_ids:
+                raise InvalidMutation("Published runtime trace belongs to a foreign original Task")
+            trace_owners.setdefault(str(span["traceparent"])[3:35], set()).update(owners)
         result = []
-        for run in native.runs:
-            namespace = run.target.namespace
+        for owner in history_owners:
+            target = owner.target
+            namespace = target.namespace
             known = [item for item in clients if item[0] == namespace]
             if not known:
                 continue
+            parents = _execution_traceparents(
+                exported,
+                trace_owners,
+                target,
+                require_workflow=owner.workflow_type == "HumanApprovalWorkflow",
+            )
+            native_pollers = tuple(pollers[k] for k in sorted(pollers) if k[0] == namespace)
+            task_starts = tuple(starts.get((namespace, target.workflow_id, target.run_id), ()))
+            sticky_queues = tuple(
+                sorted(
+                    {
+                        i["queue"]
+                        for i in report.identities
+                        if i.get("family") == "workflow_sticky_queue"
+                        and i.get("namespace") == namespace
+                    }
+                )
+            )
             result.append(
                 HistoryRuntimeMemberSources(
                     namespace=namespace,
-                    workflow_id=run.target.workflow_id,
-                    run_id=run.target.run_id,
+                    workflow_id=target.workflow_id,
+                    run_id=target.run_id,
+                    task_starts=task_starts,
                     source_checksum=payload_checksum(
                         {
                             "native_clients": known,
                             "published_source_checksum": report.source_checksum,
                             "task_traceparents": parents,
+                            **(
+                                {"native_queue_window": snapshot.source_checksum}
+                                if native_pollers
+                                else {}
+                            ),
+                            **(
+                                {"pending_start_window": snapshot.source_checksum}
+                                if task_starts
+                                else {}
+                            ),
                         }
                     ),
                     worker_identities=tuple(
@@ -1327,6 +1595,8 @@ class SealedPrivacySupplementReader:
                         sorted({identity for _namespace, identity, _role, _sha in known})
                     ),
                     traceparents=parents,
+                    pollers=native_pollers,
+                    sticky_queues=sticky_queues,
                 )
             )
         if await self._queries._read(subject, native.run_id) != record:
@@ -1358,6 +1628,7 @@ class SealedPrivacySupplementReader:
         snapshot: SealedRuntimeSnapshot,
         runtime: RuntimePrivacyBinding,
         all_task_ids: frozenset[UUID],
+        record: EvaluationRunReadRecord | None = None,
     ) -> Any:
         from gridcrew_application.evaluation_privacy_operations_replay import build_operation_ledger
 
@@ -1365,13 +1636,14 @@ class SealedPrivacySupplementReader:
             raise InvalidMutation("Operation ledger belongs to another runtime window")
         ledger = self._sealed._projection(
             snapshot,
-            f"operation-ledger-{id(self)}",
+            f"operation-ledger-{id(self)}-{record.receipt.checksum if record else ''}",
             lambda: build_operation_ledger(
                 self._sealed.native_events(snapshot),
                 snapshot,
                 runtime,
                 all_task_ids,
                 self._environment,
+                record,
             ),
         )
         if ledger.all_task_ids != all_task_ids or ledger.environment != self._environment:
@@ -1524,12 +1796,18 @@ class SealedPrivacySupplementReader:
             subject, binding.runtime.run_id, binding.round_number, binding.case_id
         )
         contents = await self._contents.read(subject, native)
-        if privacy_case_binding(record, native, contents) != binding:
+        delivery = None
+        if binding.delivery_authorizations_checksum is not None:
+            if self._deliveries is None:
+                raise InvalidMutation("Original delivery authorization reader is unavailable")
+            delivery = await self._deliveries.read(subject, record, native, contents)
+        if privacy_case_binding(record, native, contents, delivery) != binding:
             raise InvalidMutation("Sealed privacy belongs to another original content/native case")
         snapshot = await self._sealed.read_run(subject, record)
+        self._sealed.require_case(snapshot, record, native)
         host = self._host_sources(snapshot, binding.runtime)
         all_task_ids = frozenset(a.task_id for a in record.receipt.tasks)
-        ledger = self._operation_ledger(snapshot, binding.runtime, all_task_ids)
+        ledger = self._operation_ledger(snapshot, binding.runtime, all_task_ids, record)
         objects, accesses = await compile_operation_windows(
             subject,
             binding,
@@ -1540,7 +1818,15 @@ class SealedPrivacySupplementReader:
             all_task_ids=all_task_ids,
             environment=self._environment,
             ledger=ledger,
+            delivery_authorizations=delivery.original_authorizations
+            if delivery is not None
+            else None,
         )
         if await self._queries._read(subject, binding.runtime.run_id) != record:
             raise InvalidMutation("Original Run changed during sealed source materialization")
-        return PrivacySupplementSources(host, objects, accesses)
+        case_prefixes = {
+            identity: ledger.activity_prefixes[identity]
+            for identity in ledger.sdk_by_task.get(binding.task_id, ())
+            if identity in ledger.activity_prefixes
+        }
+        return PrivacySupplementSources(host, objects, accesses, case_prefixes)

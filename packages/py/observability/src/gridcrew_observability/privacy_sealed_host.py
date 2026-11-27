@@ -35,6 +35,7 @@ from opentelemetry.sdk.util.instrumentation import InstrumentationScope
 from opentelemetry.sdk.version import __version__ as SDK_VERSION
 
 from gridcrew_observability import metric_privacy, privacy
+from gridcrew_observability.privacy_http import csrf_response_route
 from gridcrew_observability.privacy_infrastructure_replay import replay_infrastructure
 from gridcrew_observability.privacy_native_http import replay_native_http
 from gridcrew_observability.privacy_public_health import response_proof
@@ -102,12 +103,14 @@ class SealedHostReport:
     violations: tuple[str, ...]
     unavailable_codes: tuple[str, ...]
     source_checksum: str
+    verified_traceparents: tuple[Mapping[str, Any], ...] = ()
 
 
 class _Report:
     def __init__(self) -> None:
         self.members: dict[tuple[str, str], HostMember] = {}
         self.identities: dict[str, Mapping[str, Any]] = {}
+        self.verified_traceparents: tuple[Mapping[str, Any], ...] = ()
         self.violations: set[str] = set()
         self.gaps: set[str] = set()
 
@@ -133,6 +136,7 @@ class _Report:
             tuple(sorted(self.violations)),
             tuple(sorted(self.gaps)),
             digest.hexdigest(),
+            self.verified_traceparents,
         )
 
 
@@ -199,10 +203,11 @@ def _scope(scope: Any, schema: str, report: _Report) -> None:
         report.gaps.add("otlp_dropped_scope_attributes")
 
 
-def _safe_attributes(values: Any, report: _Report, *, exception: bool = False) -> None:
+def _safe_attributes(values: Any, report: _Report, *, exception: bool = False) -> dict[str, Any]:
     attrs = _attributes(values, report, exception=exception)
     if not exception and privacy.safe_attributes(attrs) != attrs:
         report.violations.add("otlp_unapproved_span_attribute")
+    return attrs
 
 
 def _trace(request: Any, report: _Report) -> None:
@@ -223,7 +228,7 @@ def _trace(request: Any, report: _Report) -> None:
                 }
                 if span.name not in projected_names or span.trace_state or span.status.message:
                     report.violations.add("otlp_unapproved_span_text_carrier")
-                _safe_attributes(span.attributes, report)
+                attributes = _safe_attributes(span.attributes, report)
                 if (
                     len(span.trace_id) != 16
                     or not any(span.trace_id)
@@ -246,12 +251,21 @@ def _trace(request: Any, report: _Report) -> None:
                             "family": "published_traceparent",
                             "traceparent": f"00-{span.trace_id.hex()}-{span.span_id.hex()}-01",
                             "source_checksum": _sha(span.SerializeToString(deterministic=True)),
+                            **{
+                                key: attributes[key]
+                                for key in (
+                                    "temporalNamespace",
+                                    "temporalWorkflowID",
+                                    "temporalRunID",
+                                )
+                                if key in attributes
+                            },
                             "task_ids": sorted(
                                 {
-                                    item.value.string_value
-                                    for item in span.attributes
-                                    if item.key.rsplit(".", 1)[-1] == "task_id"
-                                    and item.value.WhichOneof("value") == "string_value"
+                                    value
+                                    for key, value in attributes.items()
+                                    if key.rsplit(".", 1)[-1] == "task_id"
+                                    and isinstance(value, str)
                                 }
                             ),
                         }
@@ -921,12 +935,23 @@ def _logs(records: Sequence[NativeRecord], report: _Report) -> None:
                 report.violations.add("run_log_unapproved_export_fields")
 
 
+def _telemetry_report(originals: Sequence[NativeRecord]) -> _Report:
+    report = _Report()
+    _decode_family("otlp", _otlp, originals, report)
+    if not report.gaps and not report.violations:
+        report.verified_traceparents = tuple(
+            report.identities[k]
+            for k in sorted(report.identities)
+            if report.identities[k].get("family") == "published_traceparent"
+        )
+    return report
+
+
 def decode_sealed_host(records: Sequence[NativeRecord]) -> SealedHostReport:
     originals = _originals(records)
-    report = _Report()
+    report = _telemetry_report(originals)
     for name, decoder in (
         ("logs", _logs),
-        ("otlp", _otlp),
         ("http", _http),
         ("infrastructure", replay_infrastructure),
     ):
@@ -944,32 +969,283 @@ def decode_sealed_logs(records: Sequence[NativeRecord]) -> SealedHostReport:
 
 def decode_sealed_otlp(records: Sequence[NativeRecord]) -> SealedHostReport:
     originals = _originals(records)
+    return _telemetry_report(originals).result(originals)
+
+
+def _check_identity_response(route: Any, body: bytes, status: Any, report: _Report) -> None:
+    if not body or not isinstance(route, dict) or not csrf_response_route(route):
+        return
+    try:
+        payload = _load(body)
+    except (ValueError, UnicodeError, RecursionError):
+        report.gaps.add("http_credential_response_unverifiable")
+        return
+    token = payload.get("csrf_token") if isinstance(payload, dict) else None
+    if isinstance(token, str) and token:
+        report.violations.add("http_csrf_token_archived")
+    elif type(status) is int and 200 <= status < 300:
+        report.gaps.add("http_credential_response_unverifiable")
+
+
+_HTTP_WINDOW_KINDS = {"http_opening", "http_closing", "http_window_inspection"}
+_HTTP_EXCHANGE_KINDS = {
+    "http_exchange_start",
+    "http_response_start",
+    "http_response_chunk",
+    "http_response_eof_sent",
+    "http_authorization_observation",
+    "http_original_authorizations",
+    "http_public_fixed_response",
+    "http_public_response_headers",
+    "http_exchange_end",
+}
+_HTTP_BINDING_KEYS = {"epoch", "app_instance", "source_checksum", "descriptor_checksum"}
+_HTTP_KINDS = _HTTP_WINDOW_KINDS | _HTTP_EXCHANGE_KINDS
+# V58's original replay used the same compiled health handlers and wire checks.
+# Keep its verifier identity only inside its exact protected original window.
+_V58_ARCHIVED_HEALTH_WINDOW = (
+    "78dca724-3a75-5c7f-a118-770b36e77f6d",
+    "c842b7c9cbc4204307fac38d683b05a27a1e8c9d3766b72d219725a632d282f5",
+)
+_V58_ARCHIVED_HEALTH_VERIFIER = "5ce71a63b9686bdf99539943039cadb8fb923b8d8129b021a44ffc23fa5968f2"
+
+
+def _http_identity(opening: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "family": "http",
+        "epoch": opening.get("epoch"),
+        "app_instance": opening.get("app_instance"),
+        **{
+            k: opening.get(k)
+            for k in (
+                "run_id",
+                "plan_checksum",
+                "scope_checksum",
+                "source_checksum",
+                "descriptor_checksum",
+            )
+        },
+    }
+
+
+def _replay_http_exchange(
+    exchange: Any,
+    selected: Sequence[NativeRecord],
+    opening: Mapping[str, Any],
+    identity: Mapping[str, Any],
+    routes: Sequence[Mapping[str, Any]],
+    report: _Report,
+) -> int:
+    completed = [row for kind, row, _ in selected if kind == "http_exchange_end"]
+    responses = [row for kind, row, _ in selected if kind == "http_response_start"]
+    eof = [row for kind, row, _ in selected if kind == "http_response_eof_sent"]
+    chunks = [(row, raw) for kind, row, raw in selected if kind == "http_response_chunk"]
+    captured_body = b"".join(raw for _, raw in chunks)
+    if chunks:
+        _check_identity_response(
+            chunks[0][0].get("route"), captured_body, chunks[0][0].get("status"), report
+        )
+    if len(completed) != 1 or len(responses) != 1 or len(eof) != 1:
+        report.gaps.add("http_response_start_end_or_sent_eof_missing")
+        return 0
+    end, response = completed[0], responses[0]
+    route = end["route"]
+    if (
+        end.get("gaps")
+        or end.get("after_window_closing")
+        or end.get("disconnect_observed")
+        or end.get("suppress_body")
+        or end.get("body_eof") is not True
+        or end.get("body_eof_sent") is not True
+    ):
+        report.gaps.add("http_response_original_incomplete_or_excluded")
+    try:
+        matches = [r for r in routes if r["member_id"] == route["member_id"]]
+        if len(matches) != 1:
+            raise ValueError
+        original = matches[0]
+        ops = [o for o in original["operations"] if o["method"] == route["method"]]
+        if (
+            len(ops) != 1
+            or route
+            != {
+                "member_id": original["member_id"],
+                "path": original["path"],
+                "method": route["method"],
+                **ops[0],
+            }
+            or not route["operation_id"]
+            or not route["response_schema_checksum"]
+            or response.get("route") != route
+        ):
+            raise ValueError
+    except (TypeError, KeyError, ValueError):
+        report.gaps.add("http_resolved_response_schema_unbound")
+    offset = 0
+    for sequence, (chunk, raw) in enumerate(chunks, 1):
+        if (
+            chunk.get("sequence") != sequence
+            or chunk.get("start_offset") != offset
+            or chunk.get("end_offset") != offset + len(raw)
+            or chunk.get("bytes") != len(raw)
+            or chunk.get("sha256") != _sha(raw)
+            or chunk.get("route") != route
+            or chunk.get("status") != response.get("status")
+            or type(chunk.get("more_body")) is not bool
+            or chunk.get("more_body") is not (sequence < len(chunks))
+        ):
+            report.gaps.add("http_response_original_chunk_differs")
+        offset += len(raw)
+    if (
+        not chunks
+        or offset != end.get("body_bytes")
+        or offset != end.get("archived_bytes")
+        or offset != eof[0].get("body_bytes")
+        or offset != eof[0].get("archived_bytes")
+        or len(chunks) != end.get("chunks")
+        or response.get("body_excluded")
+        or response.get("status") != end.get("status")
+    ):
+        report.gaps.add("http_response_body_inventory_differs")
+    for stage, row, _ in selected:
+        if "run_id" in row and row["run_id"] != opening.get("run_id"):
+            report.gaps.add("http_exchange_run_binding_differs")
+        if stage in {
+            "http_exchange_start",
+            "http_exchange_end",
+            "http_response_chunk",
+        } and any(row.get(k) != opening.get(k) for k in ("plan_checksum", "scope_checksum")):
+            report.gaps.add("http_exchange_plan_scope_binding_differs")
+    auth = [(row, raw) for kind, row, raw in selected if kind == "http_original_authorizations"]
+    observations = [row for kind, row, _ in selected if kind == "http_authorization_observation"]
+    public = [(row, raw) for kind, row, raw in selected if kind == "http_public_fixed_response"]
+    public_headers = [
+        (row, raw) for kind, row, raw in selected if kind == "http_public_response_headers"
+    ]
+    if len(observations) != 1:
+        report.gaps.add("http_original_authorization_source_missing")
+    elif len(auth) == 1 and not public and not public_headers:
+        meta, raw = auth[0]
+        observation = observations[0]
+        try:
+            envelope = _load(raw, 4194304, max_nodes=524288)
+            if (
+                meta.get("bytes") != len(raw)
+                or meta.get("checksum") != _sha(raw)
+                or not isinstance(envelope, dict)
+                or not isinstance(envelope.get("checks"), list)
+                or len(envelope["checks"]) != observation.get("check_count")
+                or observation.get("unavailable_codes")
+                or observation.get("envelope_available") is not True
+            ):
+                raise ValueError
+            report.member(
+                "read_exports",
+                {
+                    **identity,
+                    "exchange_id": exchange,
+                    "kind": "original_authorization",
+                    "check_count": observation["check_count"],
+                },
+                raw,
+            )
+        except (TypeError, ValueError, UnicodeError, RecursionError):
+            report.gaps.add("http_original_authorization_bytes_differ")
+    elif not auth and len(public) == 1:
+        try:
+            observation = observations[0]
+            if (
+                type(observation.get("check_count")) is not int
+                or observation["check_count"] != 0
+                or observation.get("envelope_available") is not False
+                or observation.get("unavailable_codes") != []
+            ):
+                raise ValueError("Actual zero-check observer source required")
+            if len(public_headers) != 1:
+                raise ValueError("Complete original public response headers required")
+            header_meta, header_raw = public_headers[0]
+            if header_meta != {
+                **{key: opening[key] for key in _HTTP_BINDING_KEYS},
+                "exchange_id": exchange,
+                "run_id": opening["run_id"],
+                "route": route,
+                "status": response.get("status"),
+                "checksum": _sha(header_raw),
+                "bytes": len(header_raw),
+            }:
+                raise ValueError("Actual public response header original differs")
+            archived_verifier = (
+                _V58_ARCHIVED_HEALTH_VERIFIER
+                if (opening["run_id"], opening["plan_checksum"]) == _V58_ARCHIVED_HEALTH_WINDOW
+                else None
+            )
+            proof = response_proof(
+                route, response.get("status"), captured_body, header_raw,
+                archived_verifier=archived_verifier,
+            )
+            meta, raw = public[0]
+            if raw != b"" or meta != {
+                **{key: opening[key] for key in _HTTP_BINDING_KEYS},
+                "exchange_id": exchange,
+                "run_id": opening["run_id"],
+                **proof,
+            }:
+                raise ValueError("Independent fixed public response original differs")
+            report.member(
+                "read_exports",
+                {**identity, "exchange_id": exchange, "kind": "public_fixed_response"},
+                _json(proof),
+            )
+        except (TypeError, ValueError, KeyError, UnicodeError, RecursionError):
+            report.gaps.add("http_public_fixed_response_original_differs")
+    else:
+        report.gaps.add("http_original_authorization_source_missing")
+    report.member(
+        "read_exports",
+        {**identity, "exchange_id": exchange, "kind": "response_body", "route": route},
+        captured_body,
+    )
+    return offset
+
+
+def http_exchange_issues(
+    opening: Mapping[str, Any], records: Sequence[NativeRecord]
+) -> tuple[str, ...]:
+    """Replay one finished exchange before dispatch using the closed verifier's checks."""
     report = _Report()
-    _decode_family("otlp", _otlp, originals, report)
-    return report.result(originals)
+    try:
+        if (
+            not records
+            or records[0][0] != "http_exchange_start"
+            or records[-1][0] != "http_exchange_end"
+        ):
+            return ("http_unexpected_exchange_original",)
+        exchange = records[0][1]["exchange_id"]
+        if any(
+            kind not in _HTTP_EXCHANGE_KINDS or row.get("exchange_id") != exchange
+            for kind, row, _ in records
+        ):
+            return ("http_unexpected_exchange_original",)
+        _replay_http_exchange(
+            exchange,
+            records,
+            opening,
+            _http_identity(opening),
+            opening["route_inventory"]["routes"],
+            report,
+        )
+    except (ValueError, TypeError, KeyError, IndexError, OverflowError, RecursionError):
+        return ("http_native_source_shape_invalid",)
+    return tuple(sorted(report.gaps | report.violations))
 
 
 def _http(records: Sequence[NativeRecord], report: _Report) -> None:
     replay_native_http(records, report)
     groups: dict[tuple[Any, Any], list[NativeRecord]] = defaultdict(list)
-    known = {
-        "http_opening",
-        "http_closing",
-        "http_window_inspection",
-        "http_exchange_start",
-        "http_response_start",
-        "http_response_chunk",
-        "http_response_eof_sent",
-        "http_authorization_observation",
-        "http_original_authorizations",
-        "http_public_fixed_response",
-        "http_public_response_headers",
-        "http_exchange_end",
-    }
     for kind, row, raw in records:
         if not kind.startswith("http_"):
             continue
-        if kind not in known:
+        if kind not in _HTTP_KINDS:
             report.gaps.add("http_unknown_late_or_excluded_source")
         source_key = row.get("epoch"), row.get("app_instance")
         if not all(isinstance(value, str) and value for value in source_key):
@@ -978,8 +1254,7 @@ def _http(records: Sequence[NativeRecord], report: _Report) -> None:
         groups[source_key].append((kind, row, raw))
     if not groups:
         report.gaps.add("http_native_window_unavailable")
-    binding_keys = {"epoch", "app_instance", "source_checksum", "descriptor_checksum"}
-    for (epoch, instance), events in groups.items():
+    for events in groups.values():
         openings = [(row, raw) for kind, row, raw in events if kind == "http_opening"]
         closings = [row for kind, row, _ in events if kind == "http_closing"]
         if len(openings) != 1 or len(closings) != 1:
@@ -987,25 +1262,11 @@ def _http(records: Sequence[NativeRecord], report: _Report) -> None:
             continue
         opening, inventory_raw = openings[0]
         closing = closings[0]
-        identity = {
-            "family": "http",
-            "epoch": epoch,
-            "app_instance": instance,
-            **{
-                k: opening.get(k)
-                for k in (
-                    "run_id",
-                    "plan_checksum",
-                    "scope_checksum",
-                    "source_checksum",
-                    "descriptor_checksum",
-                )
-            },
-        }
+        identity = _http_identity(opening)
         report.identity(identity)
         if any(not isinstance(identity[k], str) or not identity[k] for k in identity) or any(
             closing.get(k) != opening.get(k)
-            for k in (*binding_keys, "run_id", "plan_checksum", "scope_checksum")
+            for k in (*_HTTP_BINDING_KEYS, "run_id", "plan_checksum", "scope_checksum")
         ):
             report.gaps.add("http_window_binding_differs")
         if closing.get("gaps") or closing.get("active_exchange_ids"):
@@ -1053,17 +1314,20 @@ def _http(records: Sequence[NativeRecord], report: _Report) -> None:
         ):
             report.gaps.add("http_exchange_sequence_incomplete")
         if closing.get("exchanges") != [
-            {k: v for k, v in row.items() if k not in binding_keys} for row in ends
+            {k: v for k, v in row.items() if k not in _HTTP_BINDING_KEYS} for row in ends
         ]:
             report.gaps.add("http_closing_exchange_inventory_differs")
         expected_ids = {row.get("exchange_id") for row in starts}
         if len(ends) != len(starts) or {row.get("exchange_id") for row in ends} != expected_ids:
             report.gaps.add("http_exchange_end_inventory_differs")
-        for kind, row, _ in events:
-            if kind not in {"http_opening", "http_closing", "http_window_inspection"}:
+        exchanges: dict[Any, list[NativeRecord]] = defaultdict(list)
+        for kind, row, raw in events:
+            if kind not in _HTTP_WINDOW_KINDS:
                 if row.get("exchange_id") not in expected_ids:
                     report.gaps.add("http_unexpected_exchange_original")
-            if any(row.get(k) != opening.get(k) for k in binding_keys):
+                else:
+                    exchanges[row["exchange_id"]].append((kind, row, raw))
+            if any(row.get(k) != opening.get(k) for k in _HTTP_BINDING_KEYS):
                 report.gaps.add("http_source_epoch_or_code_changed")
             if kind == "http_window_inspection" and (
                 row.get("gaps")
@@ -1075,177 +1339,9 @@ def _http(records: Sequence[NativeRecord], report: _Report) -> None:
         window_bytes = 0
         for start in starts:
             exchange = start.get("exchange_id")
-            selected = [
-                (kind, row, raw) for kind, row, raw in events if row.get("exchange_id") == exchange
-            ]
-            completed = [row for kind, row, _ in selected if kind == "http_exchange_end"]
-            responses = [row for kind, row, _ in selected if kind == "http_response_start"]
-            eof = [row for kind, row, _ in selected if kind == "http_response_eof_sent"]
-            if len(completed) != 1 or len(responses) != 1 or len(eof) != 1:
-                report.gaps.add("http_response_start_end_or_sent_eof_missing")
-                continue
-            end, response = completed[0], responses[0]
-            route = end["route"]
-            if (
-                end.get("gaps")
-                or end.get("after_window_closing")
-                or end.get("disconnect_observed")
-                or end.get("suppress_body")
-                or end.get("body_eof") is not True
-                or end.get("body_eof_sent") is not True
-            ):
-                report.gaps.add("http_response_original_incomplete_or_excluded")
-            try:
-                matches = [r for r in routes if r["member_id"] == route["member_id"]]
-                if len(matches) != 1:
-                    raise ValueError
-                original = matches[0]
-                ops = [o for o in original["operations"] if o["method"] == route["method"]]
-                if (
-                    len(ops) != 1
-                    or route
-                    != {
-                        "member_id": original["member_id"],
-                        "path": original["path"],
-                        "method": route["method"],
-                        **ops[0],
-                    }
-                    or not route["operation_id"]
-                    or not route["response_schema_checksum"]
-                    or response.get("route") != route
-                ):
-                    raise ValueError
-            except (TypeError, KeyError, ValueError):
-                report.gaps.add("http_resolved_response_schema_unbound")
-            chunks = [(row, raw) for kind, row, raw in selected if kind == "http_response_chunk"]
-            offset, body = 0, []
-            for sequence, (chunk, raw) in enumerate(chunks, 1):
-                if (
-                    chunk.get("sequence") != sequence
-                    or chunk.get("start_offset") != offset
-                    or chunk.get("end_offset") != offset + len(raw)
-                    or chunk.get("bytes") != len(raw)
-                    or chunk.get("sha256") != _sha(raw)
-                    or chunk.get("route") != route
-                    or chunk.get("status") != response.get("status")
-                    or type(chunk.get("more_body")) is not bool
-                    or chunk.get("more_body") is not (sequence < len(chunks))
-                ):
-                    report.gaps.add("http_response_original_chunk_differs")
-                offset += len(raw)
-                body.append(raw)
-            if (
-                not chunks
-                or offset != end.get("body_bytes")
-                or offset != end.get("archived_bytes")
-                or offset != eof[0].get("body_bytes")
-                or offset != eof[0].get("archived_bytes")
-                or len(chunks) != end.get("chunks")
-                or response.get("body_excluded")
-                or response.get("status") != end.get("status")
-            ):
-                report.gaps.add("http_response_body_inventory_differs")
-            for stage, row, _ in selected:
-                if "run_id" in row and row["run_id"] != opening.get("run_id"):
-                    report.gaps.add("http_exchange_run_binding_differs")
-                if stage in {
-                    "http_exchange_start",
-                    "http_exchange_end",
-                    "http_response_chunk",
-                } and any(
-                    row.get(k) != opening.get(k) for k in ("plan_checksum", "scope_checksum")
-                ):
-                    report.gaps.add("http_exchange_plan_scope_binding_differs")
-            auth = [
-                (row, raw) for kind, row, raw in selected if kind == "http_original_authorizations"
-            ]
-            observations = [
-                row for kind, row, _ in selected if kind == "http_authorization_observation"
-            ]
-            public = [
-                (row, raw) for kind, row, raw in selected if kind == "http_public_fixed_response"
-            ]
-            public_headers = [
-                (row, raw) for kind, row, raw in selected if kind == "http_public_response_headers"
-            ]
-            if len(observations) != 1:
-                report.gaps.add("http_original_authorization_source_missing")
-            elif len(auth) == 1 and not public and not public_headers:
-                meta, raw = auth[0]
-                observation = observations[0]
-                try:
-                    envelope = _load(raw, 4194304, max_nodes=524288)
-                    if (
-                        meta.get("bytes") != len(raw)
-                        or meta.get("checksum") != _sha(raw)
-                        or not isinstance(envelope, dict)
-                        or not isinstance(envelope.get("checks"), list)
-                        or len(envelope["checks"]) != observation.get("check_count")
-                        or observation.get("unavailable_codes")
-                        or observation.get("envelope_available") is not True
-                    ):
-                        raise ValueError
-                    report.member(
-                        "read_exports",
-                        {
-                            **identity,
-                            "exchange_id": exchange,
-                            "kind": "original_authorization",
-                            "check_count": observation["check_count"],
-                        },
-                        raw,
-                    )
-                except (TypeError, ValueError, UnicodeError, RecursionError):
-                    report.gaps.add("http_original_authorization_bytes_differ")
-            elif not auth and len(public) == 1:
-                try:
-                    observation = observations[0]
-                    if (
-                        type(observation.get("check_count")) is not int
-                        or observation["check_count"] != 0
-                        or observation.get("envelope_available") is not False
-                        or observation.get("unavailable_codes") != []
-                    ):
-                        raise ValueError("Actual zero-check observer source required")
-                    if len(public_headers) != 1:
-                        raise ValueError("Complete original public response headers required")
-                    header_meta, header_raw = public_headers[0]
-                    if header_meta != {
-                        **{key: opening[key] for key in binding_keys},
-                        "exchange_id": exchange,
-                        "run_id": opening["run_id"],
-                        "route": route,
-                        "status": response.get("status"),
-                        "checksum": _sha(header_raw),
-                        "bytes": len(header_raw),
-                    }:
-                        raise ValueError("Actual public response header original differs")
-                    proof = response_proof(
-                        route, response.get("status"), b"".join(body), header_raw
-                    )
-                    meta, raw = public[0]
-                    if raw != b"" or meta != {
-                        **{key: opening[key] for key in binding_keys},
-                        "exchange_id": exchange,
-                        "run_id": opening["run_id"],
-                        **proof,
-                    }:
-                        raise ValueError("Independent fixed public response original differs")
-                    report.member(
-                        "read_exports",
-                        {**identity, "exchange_id": exchange, "kind": "public_fixed_response"},
-                        _json(proof),
-                    )
-                except (TypeError, ValueError, KeyError, UnicodeError, RecursionError):
-                    report.gaps.add("http_public_fixed_response_original_differs")
-            else:
-                report.gaps.add("http_original_authorization_source_missing")
-            report.member(
-                "read_exports",
-                {**identity, "exchange_id": exchange, "kind": "response_body", "route": route},
-                b"".join(body),
+            window_bytes += _replay_http_exchange(
+                exchange, exchanges[exchange], opening, identity, routes, report
             )
-            window_bytes += offset
         if window_bytes != closing.get("response_body_bytes"):
             report.gaps.add("http_complete_window_byte_inventory_differs")
 

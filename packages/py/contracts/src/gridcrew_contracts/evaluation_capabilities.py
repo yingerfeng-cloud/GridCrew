@@ -92,6 +92,15 @@ class HistoricalToolDispatch(FrozenContract):
         default=None, exclude_if=lambda value: value is None
     )
 
+    @property
+    def uses_service_journal(self) -> bool:
+        return self.kind in {
+            "document",
+            "publication_preview",
+            "publication_lookup",
+            "publication_write",
+        }
+
     @model_validator(mode="after")
     def authorization_limits_match_kind(self) -> Self:
         if self.authorization is not None:

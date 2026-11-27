@@ -136,7 +136,8 @@ def repair(raw: bytes) -> bytes:
         cast(
             Any,
             SimpleNamespace(
-                source=SimpleNamespace(reason_code="agent.structure.schema_validation")
+                feedback_version=None,
+                source=SimpleNamespace(reason_code="agent.structure.schema_validation"),
             ),
         ),
     )

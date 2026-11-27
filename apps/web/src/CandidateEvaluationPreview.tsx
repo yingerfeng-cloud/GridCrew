@@ -69,17 +69,24 @@ export function CandidateEvaluationPreview({
   ];
   const suites = useQuery({
     queryKey: ["candidate-evaluation-suites", ...cache],
-    queryFn: () => request<Schemas["EvaluationSuiteList"]>("/api/v1/evaluation-suites?limit=50"),
+    queryFn: () => {
+      const query = new URLSearchParams({
+        limit: "50",
+        workspace_id: candidate.evaluation_workspace_id,
+      });
+      return request<Schemas["EvaluationSuiteList"]>(`/api/v1/evaluation-suites?${query}`);
+    },
     enabled: readable,
   });
-  const selected = !suites.isError
-    ? suites.data?.items.find(
+  const visibleSuites = suites.isError
+    ? []
+    : (suites.data?.items ?? []).filter(
         (v) =>
-          v.id === suiteId &&
           v.tenant_id === principal.selected_tenant_id &&
-          v.organization_id === candidate.snapshot.scope.organization_id,
-      )
-    : undefined;
+          v.organization_id === candidate.snapshot.scope.organization_id &&
+          v.workspace_id === candidate.evaluation_workspace_id,
+      );
+  const selected = visibleSuites.find((v) => v.id === suiteId);
   const detail = useQuery({
     queryKey: ["candidate-evaluation-suite-version", ...cache, suiteId, version],
     queryFn: () =>
@@ -159,21 +166,11 @@ export function CandidateEvaluationPreview({
           placeholder="选择已登记的套件"
           value={suiteId}
           disabled={locked || check.isPending}
-          options={
-            suites.isError
-              ? []
-              : suites.data?.items
-                  .filter(
-                    (v) =>
-                      v.tenant_id === principal.selected_tenant_id &&
-                      v.organization_id === candidate.snapshot.scope.organization_id,
-                  )
-                  .map((v) => ({ value: v.id, label: v.name }))
-          }
+          options={visibleSuites.map((v) => ({ value: v.id, label: v.name }))}
           onChange={(id) => {
             check.reset();
             setSuiteId(id);
-            setVersion(suites.data?.items.find((v) => v.id === id)?.current_version ?? 1);
+            setVersion(visibleSuites.find((v) => v.id === id)?.current_version ?? 1);
           }}
         />
         {selected ? (

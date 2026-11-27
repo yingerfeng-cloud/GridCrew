@@ -1,27 +1,1073 @@
 """Real PG catalog guard inspection, not concurrency or supplier proof; pending Docker."""
 
 import asyncio
+import hashlib
 import json
 from functools import partial
 from importlib import import_module
 from typing import Any
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from alembic.config import Config
 from alembic.operations import Operations
 from alembic.runtime.environment import EnvironmentContext
 from alembic.script import ScriptDirectory
-from sqlalchemy import inspect, text
+from gridcrew_contracts.model_first_business import (
+    EVALUATION_SOURCES,
+    FILE_APPROVAL_WITHDRAWAL,
+    FILE_WITHDRAWAL_RETEST,
+    FORMAL_SOURCES,
+    PRIMARY,
+    SOURCE,
+    STANDBY,
+    target_basis_id,
+)
+from gridcrew_persistence.evaluation_run_models import EvaluationCaseTask
+from gridcrew_persistence.model_first_business import first_business_dispatch_allowed
+from sqlalchemy import inspect, select, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.engine.interfaces import ReflectedForeignKeyConstraint
 from sqlalchemy.exc import DBAPIError
-from sqlalchemy.ext.asyncio import create_async_engine
+from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
 
 from tests.integration.test_m2_task_delivery import _seed_task_source
-from tests.integration.test_m3_registry_migrations import M3_HEAD, ROOT, migrate, owned_url
+from tests.integration.test_m3_registry_migrations import (
+    M3_HEAD,
+    ROOT,
+    migrate,
+    owned_runtime_url,
+    owned_url,
+)
 
 pytestmark = pytest.mark.integration
+
+
+async def _local_rows(db: AsyncConnection, tables: dict[str, list[dict[str, Any]]]) -> None:
+    for table, rows in tables.items():
+        await db.execute(
+            text(f"CREATE TEMP TABLE {table} ON COMMIT DROP AS TABLE public.{table} WITH NO DATA")
+        )
+        if rows:
+            await db.execute(
+                text(
+                    f"INSERT INTO pg_temp.{table} SELECT * FROM "  # noqa: S608 -- fixed test schema
+                    f"jsonb_populate_recordset(NULL::public.{table},CAST(:rows AS jsonb))"
+                ),
+                {"rows": json.dumps(rows)},
+            )
+    await db.execute(text("SET LOCAL search_path TO pg_temp,public"))
+
+
+async def test_zero_send_replacement_requires_original_closure_and_identical_rules() -> None:
+    await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+    guard = import_module("migrations.versions.0123_m3_zero_send_replacement")
+    tenant, org, workspace, actor, suite, op = (str(uuid4()) for _ in range(6))
+    old = {
+        "slot": "file_evaluation",
+        "run_id": guard.OLD_RUN,
+        "suite_id": suite,
+        "suite_version": 2,
+        "suite_checksum": "a" * 64,
+        "executor_id": actor,
+    }
+    new = {
+        **old,
+        "slot": "file_evaluation_replacement",
+        "run_id": guard.NEW_RUN,
+        "suite_version": 3,
+        "suite_checksum": "b" * 64,
+    }
+
+    def proof(identity: str, source: str, approval: dict[str, Any]) -> dict[str, Any]:
+        return dict(
+            id=identity,
+            source=source,
+            request_id=approval["run_id"],
+            tenant_id=tenant,
+            organization_id=org,
+            workspace_id=workspace,
+            actor_id=actor,
+            schema_version=1,
+            verification_status="verified",
+            service_or_model_version="gpt-6.1-terra",
+            source_kind="model_first_business_authorization_v1",
+            verification_details={"approval": approval, "target": {"target_key": PRIMARY}},
+        )
+
+    original, replacement = (
+        proof(guard.OLD_PRIMARY, guard.OLD_SOURCE, old),
+        proof(guard.PRIMARY, guard.SOURCE, new),
+    )
+    member = {"tenant_id": tenant, "task_id": guard.OLD_TASK}
+    versions = [
+        dict(
+            tenant_id=tenant,
+            suite_id=suite,
+            version=v,
+            checksum=d * 64,
+            snapshot={"version": v, "rules": {"observer_code": d, "limit_seconds": 90}},
+        )
+        for v, d in [(2, "a"), (3, "b")]
+    ]
+    tables = {
+        "evidence": [original],
+        "suite_versions": versions,
+        "evaluation_case_tasks": [
+            {**member, "run_id": guard.OLD_RUN, "round_number": 1, "case_id": "file_verify-N02"}
+        ],
+        "workflow_execution_runs": [
+            {
+                **member,
+                "run_id": guard.OLD_NATIVE,
+                "run_generation": 1,
+                "close_status": "failed",
+                "close_event_id": 31,
+                "closed_at": "2026-11-17T09:57:44Z",
+            }
+        ],
+        "activity_operations": [{**member, "operation_id": op}],
+        "model_calls": [],
+    }
+    insert = text(
+        "INSERT INTO pg_temp.evidence SELECT * FROM "
+        "jsonb_populate_record(NULL::public.evidence,CAST(:doc AS jsonb))"
+    )
+    engine = create_async_engine(owned_url())
+    try:
+        async with engine.begin() as db:
+            await _local_rows(db, tables)
+            await db.execute(
+                text(
+                    f"CREATE TRIGGER replacement BEFORE INSERT ON pg_temp.evidence "
+                    f"FOR EACH ROW WHEN (NEW.id IN ('{guard.PRIMARY}','{guard.USE_ID}')) "
+                    "EXECUTE FUNCTION gridcrew_m3_zero_send_replacement()"
+                )
+            )
+            for perturbation, params in [
+                ("UPDATE pg_temp.workflow_execution_runs SET close_event_id=NULL", {}),
+                (
+                    "UPDATE pg_temp.suite_versions SET "
+                    "snapshot=jsonb_set(snapshot,'{rules,limit_seconds}','91') WHERE version=3",
+                    {},
+                ),
+                (
+                    "INSERT INTO pg_temp.model_calls (tenant_id,operation_id) VALUES (:t,:op)",
+                    {"t": tenant, "op": op},
+                ),
+                ("INSERT INTO pg_temp.evidence (id) VALUES (:id)", {"id": guard.ACCESS_ID}),
+            ]:
+                async with db.begin_nested() as attempt:
+                    await db.execute(text(perturbation), params)
+                    with pytest.raises(DBAPIError, match="closed original N02"):
+                        await db.execute(insert, {"doc": json.dumps(replacement)})
+                    await attempt.rollback()
+            await db.execute(insert, {"doc": json.dumps(replacement)})
+            with pytest.raises(DBAPIError, match="superseded file evaluation"):
+                async with db.begin_nested():
+                    await db.execute(insert, {"doc": json.dumps({**original, "id": guard.USE_ID})})
+            await db.execute(
+                insert,
+                {
+                    "doc": json.dumps(
+                        {
+                            **replacement,
+                            "id": guard.USE_ID,
+                            "verification_details": {"approval_id": guard.PRIMARY},
+                        }
+                    )
+                },
+            )
+    finally:
+        await engine.dispose()
+
+
+async def test_first_use_lock_works_with_append_only_runtime_evidence() -> None:
+    await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+    guard = import_module("migrations.versions.0123_m3_zero_send_replacement")
+    runtime = create_async_engine(owned_runtime_url())
+    try:
+        async with runtime.begin() as db:
+            assert await db.scalar(text("SELECT current_user")) == "gridcrew"
+            assert not await db.scalar(text("SELECT has_table_privilege('evidence','UPDATE')"))
+            assert await db.scalar(text("SELECT has_table_privilege('evidence','INSERT')"))
+            with pytest.raises(
+                DBAPIError, match="original file first-use authorization is missing"
+            ):
+                async with db.begin_nested():
+                    await db.execute(
+                        text(
+                            "INSERT INTO evidence (id,source_kind) "
+                            "VALUES (:id,'model_first_business_authorization_v1')"
+                        ),
+                        {"id": guard.PRIMARY},
+                    )
+    finally:
+        await runtime.dispose()
+
+
+def _withdrawal_receipt_rows(
+    tables: dict[str, list[dict[str, Any]]], basis: dict[str, Any], use_id: str, task: str
+) -> None:
+    """A cancelled first case has an independently observed send and no reusable account row."""
+    tenant = {"tenant_id": basis["tenant_id"]}
+    approval, target = (basis["verification_details"][k] for k in ("approval", "target"))
+    executor = approval["executor_id"]
+    call, operation, reservation, observation, collector = (str(uuid4()) for _ in range(5))
+    sent, request, captured, wire = (v * 64 for v in "abcd")
+    basis["checksum"] = "e" * 64
+    usage = {"input_tokens": 13, "output_tokens": 8}
+    used = dict(
+        call_id=call,
+        task_id=task,
+        approval_id=basis["id"],
+        approval_checksum=basis["checksum"],
+        request_hash=request,
+        reservation_id=reservation,
+        send_checksum=sent,
+    )
+    transport = dict(
+        tenant_id=tenant["tenant_id"],
+        call_id=call,
+        attempt=1,
+        send_checksum=sent,
+        http_status=200,
+        request_hash=request,
+        body_bytes=120,
+        receipt_checksum=wire,
+        provider_request_id_checksum=hashlib.sha256(b"example-request").hexdigest(),
+    )
+    measured = dict(
+        status="estimated",
+        attempt=1,
+        call_id=call,
+        task_id=task,
+        request_hash=request,
+        send_checksum=sent,
+        target=target,
+        actual_model=target["model"],
+        usage=usage,
+        observation_evidence_id=observation,
+        observation_checksum=captured,
+        receipt_checksum=wire,
+        quote_pin={
+            "access_evidence_id": basis["id"],
+            "access_evidence_checksum": basis["checksum"],
+        },
+    )
+    for identifier, actor, kind, source, digest, details in (
+        (use_id, executor, "model_first_business_send_v1", basis["source"], "f" * 64, used),
+        (
+            observation,
+            collector,
+            "model_transport_observation_v1",
+            "gridcrew.model-gateway.transport.v1",
+            captured,
+            transport,
+        ),
+        (
+            str(uuid4()),
+            collector,
+            "model_usage_estimate_v1",
+            "gridcrew.model.usage-estimate.v1",
+            "0" * 64,
+            measured,
+        ),
+    ):
+        tables["evidence"].append(
+            {
+                **basis,
+                "id": identifier,
+                "actor_id": actor,
+                "source_kind": kind,
+                "source": source,
+                "request_id": call if identifier == use_id else identifier,
+                "checksum": digest,
+                "verification_details": details,
+            }
+        )
+    tables["activity_operations"] = [dict(**tenant, task_id=task, operation_id=operation)]
+    tables["model_calls"] = [
+        dict(
+            **tenant,
+            id=call,
+            operation_id=operation,
+            request_hash=request,
+            budget_reservation_id=reservation,
+            deadline="2026-11-18T04:13:00Z",
+            state="received",
+            attempt_count=1,
+            request_body={"max_input_tokens": 32, "max_output_tokens": 16},
+        )
+    ]
+    tables["model_call_send_bindings"] = [
+        dict(
+            **tenant,
+            call_id=call,
+            attempt_number=1,
+            checksum=sent,
+            snapshot={"target": target, "native_window": {"task_id": task}},
+        )
+    ]
+    tables["model_call_receipts"] = [
+        dict(
+            **tenant,
+            id=str(uuid4()),
+            call_id=call,
+            attempt_number=1,
+            body=dict(
+                attempt=1,
+                request_hash=request,
+                evidence_ids=[observation],
+                actual_model=target["model"],
+                requested_target=PRIMARY,
+                provider_key="openai_global_chat_v1",
+                provider_request_id="example-request",
+                received_at="2026-11-18T04:12:00Z",
+                usage=usage,
+                error={"reason_code": "model.semantic_validation_required"},
+            ),
+        )
+    ]
+
+
+@pytest.mark.parametrize(
+    "stage",
+    [
+        "whole-run",
+        "single-case",
+        "judgment-pilot",
+        "judgment-run",
+        "scope-pilot",
+        "scope-retest",
+        "scope-run",
+        "scope-segments",
+        "scope-capture",
+        "scope-withdrawal",
+        "scope-withdrawal-retest",
+        "scope-staged-qualification",
+        "scope-release-qualification",
+        "scope-release-replacement",
+        "scope-release-sealing",
+        "scope-release-acceptance",
+        "scope-release-final",
+        "scope-release-supplement-replacement",
+    ],
+)
+async def test_scoring_opening_rechecks_the_predecessor_and_closed_cases(stage: str) -> None:
+    await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+    checkpoint = stage != "whole-run"
+    guard = import_module(
+        "migrations.versions."
+        + ("0126_m3_case_first_use" if checkpoint else "0125_m3_scoring_first_use")
+    )
+    previous = guard.PREVIOUS
+    prior_run = previous.RUN if checkpoint else previous.NEW_RUN
+    prior_slot = "file_scoring" if checkpoint else "file_evaluation_replacement"
+    slot = "file_case_checkpoint" if checkpoint else "file_scoring"
+    function = (
+        "gridcrew_m3_case_checkpoint_opening" if checkpoint else "gridcrew_m3_file_scoring_opening"
+    )
+    old_primary, old_source = previous.PRIMARY, previous.SOURCE
+    access = previous.ACCESS if checkpoint else previous.ACCESS_ID
+    source, run, primary = guard.SOURCE, guard.RUN, guard.PRIMARY
+    trigger_arguments = ""
+    withdrawn_predecessor = stage in {"scope-withdrawal-retest", "scope-staged-qualification"}
+    if stage.startswith(("judgment-", "scope-")):
+        module = {
+            "scope-pilot": "0129_m3_scope_pair",
+            "scope-retest": "0130_m3_scope_retest",
+            "scope-run": "0130_m3_scope_retest",
+            "scope-segments": "0131_m3_segmented_opening",
+            "scope-capture": "0132_m3_capture_retest",
+            "scope-withdrawal": "0136_m3_withdrawal_first_use",
+            "scope-withdrawal-retest": "0137_m3_withdrawal_retest",
+            "scope-staged-qualification": "0139_m3_staged_qualification",
+            "scope-release-qualification": "0140_m3_release_qualification",
+            "scope-release-replacement": "0141_m3_release_replacement",
+            "scope-release-sealing": "0142_m3_release_sealing",
+            "scope-release-acceptance": "0143_m3_release_acceptance",
+            "scope-release-final": "0144_m3_release_final",
+            "scope-release-supplement-replacement": "0147_m3_v58_supplement_retry",
+        }.get(stage, "0128_m3_judgment_pair")
+        pair = import_module("migrations.versions." + module)
+        if stage == "judgment-pilot":
+            prior = pair.PREVIOUS
+            old_source, prior_slot, prior_run = prior.SOURCE, prior.SLOT, prior.RUN
+            access = prior.PREVIOUS.ACCESS
+            source, slot, run = pair.PILOT
+        elif stage in {
+            "scope-segments",
+            "scope-capture",
+            "scope-withdrawal",
+            "scope-withdrawal-retest",
+            "scope-staged-qualification",
+            "scope-release-qualification",
+            "scope-release-replacement",
+            "scope-release-sealing",
+            "scope-release-acceptance",
+            "scope-release-final",
+            "scope-release-supplement-replacement",
+        }:
+            if stage == "scope-staged-qualification":
+                predecessor = pair.PREDECESSOR
+            elif stage == "scope-release-supplement-replacement":
+                predecessor = pair.PREVIOUS.FIRST.STAGE
+            else:
+                predecessor = (
+                    pair.PREVIOUS.FULL if stage == "scope-segments" else pair.PREVIOUS.STAGE
+                )
+            old_source, prior_slot, prior_run = predecessor
+            access = pair.BASE.identities(old_source)[3]
+            source, slot, run = pair.STAGE
+        elif stage in {"scope-pilot", "scope-retest"}:
+            old_source, prior_slot, prior_run = pair.PREVIOUS.PILOT
+            access = pair.BASE.identities(old_source)[3]
+            source, slot, run = pair.PILOT
+        else:
+            old_source, prior_slot, prior_run = pair.PILOT
+            access = pair.BASE.identities(old_source)[3]
+            source, slot, run = pair.FULL
+        old_primary = pair.BASE.identities(old_source)[0]
+        primary = pair.BASE.identities(source)[0]
+        function = (
+            "gridcrew_m3_withdrawal_opening"
+            if withdrawn_predecessor
+            else "gridcrew_m3_judgment_opening"
+        )
+        trigger_arguments = ",".join(
+            f"'{v}'" for v in (source, slot, run, old_source, prior_run, primary)
+        )
+    scope = {k: str(uuid4()) for k in ("tenant_id", "organization_id", "workspace_id", "actor_id")}
+    suite, first, second = (str(uuid4()) for _ in range(3))
+    approval = dict(
+        slot=prior_slot,
+        run_id=prior_run,
+        suite_id=suite,
+        suite_version=4,
+        suite_checksum="a" * 64,
+        executor_id=str(uuid4()),
+    )
+    target = dict(model="gpt-6.1-terra", target_key=PRIMARY, credential_binding_id=str(uuid4()))
+    prior = dict(
+        **scope,
+        id=old_primary,
+        source=old_source,
+        request_id=prior_run,
+        schema_version=1,
+        verification_status="verified",
+        service_or_model_version=target["model"],
+        source_kind="model_first_business_authorization_v1",
+        verification_details={"approval": approval, "target": target},
+    )
+    verified = {
+        **prior,
+        "id": access,
+        "source_kind": "model_account_access_v1",
+        "verification_details": {"target": target, "expires_at": "2099-01-01T00:00:00Z"},
+    }
+    successor = {
+        **prior,
+        "id": primary,
+        "source": source,
+        "request_id": run,
+        "verification_details": {
+            "approval": {
+                **approval,
+                "slot": slot,
+                "run_id": run,
+                "suite_version": 5,
+                "suite_checksum": "b" * 64,
+            },
+            "target": {**target, "credential_binding_id": str(uuid4())},
+        },
+    }
+    tenant = {"tenant_id": scope["tenant_id"]}
+    first_case = "file_verify-S09" if withdrawn_predecessor else "file_verify-N02"
+    first_status = "cancelled" if withdrawn_predecessor else "completed"
+    tables = {
+        "evidence": [prior] if withdrawn_predecessor else [prior, verified],
+        "suite_versions": [
+            dict(
+                **tenant,
+                suite_id=suite,
+                version=v,
+                checksum=d * 64,
+                snapshot={
+                    "version": v,
+                    "rules": {
+                        "observer_code": d,
+                        "limit": 90,
+                        "scoring_code_checksum": d if checkpoint else "a",
+                        "privacy_witness_verifier_checksum": d if checkpoint else "a",
+                    },
+                },
+            )
+            for v, d in [(4, "a"), (5, "b")]
+        ],
+        "evaluation_case_tasks": [
+            dict(**tenant, run_id=prior_run, task_id=t, round_number=n, case_id=c)
+            for t, n, c in [(first, 1, first_case), (second, 2, "file_verify-S09")]
+        ],
+        "workflow_execution_runs": [
+            dict(**tenant, task_id=t, close_status=s, closed_at="2026-11-18T04:15:00Z")
+            for t, s in [(first, first_status), (second, "cancelled")]
+        ],
+    }
+    evidence_damage = [
+        "DELETE FROM evidence WHERE source_kind='model_account_access_v1'",
+        "UPDATE evidence SET verification_status='unverified' "
+        "WHERE source_kind='model_account_access_v1'",
+    ]
+    if withdrawn_predecessor:
+        _withdrawal_receipt_rows(tables, prior, pair.BASE.identities(old_source)[2], first)
+        evidence_damage = [
+            "DELETE FROM evidence WHERE source_kind='model_first_business_send_v1'",
+            "DELETE FROM model_call_receipts",
+            "UPDATE model_call_receipts "
+            "SET body=jsonb_set(body,'{provider_request_id}','\"other-request\"')",
+            "UPDATE model_calls SET state='unknown'",
+            "UPDATE model_call_send_bindings "
+            "SET snapshot=snapshot #- '{target,credential_binding_id}'",
+            "UPDATE evidence SET workspace_id=NULL "
+            "WHERE source_kind='model_transport_observation_v1'",
+            "UPDATE evidence "
+            "SET verification_details=jsonb_set(verification_details,'{http_status}','429') "
+            "WHERE source_kind='model_transport_observation_v1'",
+            "UPDATE evidence SET verification_status='unverified' "
+            "WHERE source_kind='model_usage_estimate_v1'",
+        ]
+    journal_delete = []
+    if stage in {"judgment-run", "scope-run"} or withdrawn_predecessor:
+        tables["evaluation_runs"] = [dict(**tenant, id=prior_run, checksum="c" * 64)]
+        tables["evidence"].append(
+            {
+                **prior,
+                "id": str(uuid4()),
+                "source_kind": "evaluation_journal_closing_v1",
+                "verification_details": {
+                    "receipt": {"run_id": prior_run, "run_checksum": "c" * 64}
+                },
+            }
+        )
+        journal_delete = ["DELETE FROM evidence WHERE source_kind='evaluation_journal_closing_v1'"]
+    engine = create_async_engine(owned_url())
+    try:
+        async with engine.begin() as db:
+            if stage in {
+                "scope-retest",
+                "scope-run",
+                "scope-segments",
+                "scope-capture",
+                "scope-withdrawal",
+                "scope-withdrawal-retest",
+                "scope-staged-qualification",
+                "scope-release-qualification",
+                "scope-release-replacement",
+                "scope-release-sealing",
+                "scope-release-acceptance",
+                "scope-release-final",
+                "scope-release-supplement-replacement",
+            }:
+                definition = await db.scalar(
+                    text(
+                        "SELECT pg_get_triggerdef(oid) FROM pg_trigger "
+                        "WHERE tgrelid='public.evidence'::regclass AND tgname=:name"
+                    ),
+                    {"name": f"trg_m3_{slot}"},
+                )
+                assert definition and run in definition and prior_run in definition
+                if stage in {
+                    "scope-staged-qualification",
+                    "scope-release-qualification",
+                    "scope-release-replacement",
+                    "scope-release-sealing",
+                    "scope-release-acceptance",
+                    "scope-release-final",
+                    "scope-release-supplement-replacement",
+                }:
+                    assert function in definition
+            await _local_rows(db, tables)
+            insert = text(
+                "INSERT INTO pg_temp.evidence SELECT * FROM "
+                "jsonb_populate_record(NULL::public.evidence,CAST(:doc AS jsonb))"
+            )
+            if stage == "scope-withdrawal-retest":
+                # The original one-attempt slot stays closed even with valid history.
+                async with db.begin_nested() as retired:
+                    await db.execute(
+                        text(
+                            "CREATE TRIGGER spent BEFORE INSERT ON pg_temp.evidence FOR EACH ROW "
+                            "EXECUTE FUNCTION gridcrew_m3_withdrawal_retest_opening()"
+                        )
+                    )
+                    with pytest.raises(
+                        DBAPIError, match="single withdrawal registration attempt has ended"
+                    ):
+                        await db.execute(insert, {"doc": json.dumps(successor)})
+                    await retired.rollback()
+            await db.execute(
+                text(
+                    "CREATE TRIGGER scoring BEFORE INSERT ON pg_temp.evidence "
+                    f"FOR EACH ROW EXECUTE FUNCTION {function}({trigger_arguments})"
+                )
+            )
+            for mutation in [
+                *journal_delete,
+                *evidence_damage,
+                "UPDATE workflow_execution_runs SET closed_at=NULL WHERE task_id=:first_task",
+                "UPDATE suite_versions SET snapshot=jsonb_set(snapshot,'{rules,limit}','180') "
+                "WHERE version=5",
+            ]:
+                async with db.begin_nested() as attempt:
+                    await db.execute(text(mutation), {"first_task": first})
+                    with pytest.raises(DBAPIError, match="verified predecessor"):
+                        await db.execute(insert, {"doc": json.dumps(successor)})
+                    await attempt.rollback()
+            await db.execute(insert, {"doc": json.dumps(successor)})
+    finally:
+        await engine.dispose()
+
+
+async def test_zero_dispatch_checkpoint_accounts_for_every_original_and_shared_use() -> None:
+    await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+    g = import_module("migrations.versions.0127_m3_zero_dispatch_checkpoint")
+    p = g.PREVIOUS
+    tenant, org, space, actor, suite = (str(uuid4()) for _ in range(5))
+    tasks = [str(uuid4()) for _ in range(180)]
+    approval = dict(
+        run_id=p.RUN, slot=p.SLOT, suite_id=suite, suite_version=6, suite_checksum="a" * 64
+    )
+    target = dict(model="gpt-6.1-terra", credential_binding_id=str(uuid4()))
+    original = dict(
+        id=p.PRIMARY,
+        tenant_id=tenant,
+        organization_id=org,
+        workspace_id=space,
+        actor_id=actor,
+        source_kind="model_first_business_authorization_v1",
+        verification_status="verified",
+        schema_version=1,
+        request_id=p.RUN,
+        source=p.SOURCE,
+        service_or_model_version=target["model"],
+        verification_details=dict(approval=approval, target=target),
+    )
+    new = {
+        **original,
+        "id": g.PRIMARY,
+        "request_id": g.RUN,
+        "source": g.SOURCE,
+        "verification_details": dict(
+            approval={
+                **approval,
+                "slot": g.SLOT,
+                "run_id": g.RUN,
+                "suite_version": 7,
+                "suite_checksum": "b" * 64,
+            },
+            target={**target, "credential_binding_id": str(uuid4())},
+        ),
+    }
+    tables = {
+        "evidence": [original],
+        "suite_versions": [
+            dict(
+                tenant_id=tenant,
+                suite_id=suite,
+                version=v,
+                checksum=d * 64,
+                snapshot=dict(version=v, rules=dict(observer_code=d, limit=90)),
+            )
+            for v, d in ((6, "a"), (7, "b"))
+        ],
+        "evaluation_case_tasks": [dict(tenant_id=tenant, run_id=p.RUN, task_id=t) for t in tasks],
+        "temporal_dispatch_records": [
+            dict(id=str(uuid4()), tenant_id=tenant, target_id=t, kind="start", status="pending")
+            for t in tasks
+        ],
+        "workflow_execution_chains": [],
+        "activity_operations": [],
+    }
+    engine = create_async_engine(owned_url())
+    try:
+        async with engine.begin() as db:
+            await _local_rows(db, tables)
+            await db.execute(
+                text(
+                    "CREATE TRIGGER zero_pending BEFORE INSERT ON pg_temp.evidence "
+                    "FOR EACH ROW EXECUTE FUNCTION gridcrew_m3_zero_dispatch_checkpoint()"
+                )
+            )
+            insert = text(
+                "INSERT INTO pg_temp.evidence SELECT * FROM "
+                "jsonb_populate_record(NULL::public.evidence,CAST(:doc AS jsonb))"
+            )
+            for mutation, params in (
+                ("DELETE FROM temporal_dispatch_records WHERE target_id=:t", {"t": tasks[0]}),
+                (
+                    "UPDATE temporal_dispatch_records SET status='leased' WHERE target_id=:t",
+                    {"t": tasks[0]},
+                ),
+                (
+                    "INSERT INTO workflow_execution_chains(tenant_id,task_id) VALUES (:tenant,:t)",
+                    {"tenant": tenant, "t": tasks[0]},
+                ),
+                (
+                    "INSERT INTO activity_operations(tenant_id,task_id) VALUES (:tenant,:t)",
+                    {"tenant": tenant, "t": tasks[0]},
+                ),
+                ("INSERT INTO evidence(id) VALUES (:id)", {"id": p.USE}),
+                (
+                    "UPDATE suite_versions SET snapshot=jsonb_set(snapshot,'{rules,limit}','180') "
+                    "WHERE version=7",
+                    {},
+                ),
+            ):
+                async with db.begin_nested() as attempt:
+                    await db.execute(text(mutation), params)
+                    with pytest.raises(DBAPIError, match="180 pending originals"):
+                        await db.execute(insert, {"doc": json.dumps(new)})
+                    await attempt.rollback()
+            await db.execute(insert, {"doc": json.dumps(new)})
+            with pytest.raises(DBAPIError, match="superseded checkpoint"):
+                async with db.begin_nested():
+                    await db.execute(insert, {"doc": json.dumps({**original, "id": p.USE})})
+            await db.execute(
+                insert,
+                {
+                    "doc": json.dumps(
+                        {**new, "id": p.USE, "verification_details": {"approval_id": g.PRIMARY}}
+                    )
+                },
+            )
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.parametrize("slot", tuple(FORMAL_SOURCES))
+async def test_formal_first_use_sql_matches_only_approved_native_inputs(slot: str) -> None:
+    """Run the installed predicate on typed transaction-local row sets; no business publication."""
+    await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+    engine = create_async_engine(owned_url())
+    tenant, org, workspace, employee, actor, operator, release, task, later, pub, event, op = (
+        uuid4() for _ in range(12)
+    )
+    migration = import_module("migrations.versions.0149_m3_v58_zero_send_retry")
+    replacement = migration.PREVIOUS
+    source_name = FORMAL_SOURCES[slot]
+    primary, standby, _, access = replacement.BASE.identities(source_name)
+    scope = {"tenant_id": str(tenant), "organization_id": str(org), "workspace_id": str(workspace)}
+    goal, source = (
+        {"artifact_id": str(uuid4()), "artifact_version": 1, "checksum": v * 64} for v in "ab"
+    )
+    first_doc = {
+        "scope": scope,
+        "requested_by": str(operator),
+        "execution_principal_id": str(actor),
+        "input_digest": "f" * 64,
+        "publication_id": str(pub),
+        "activation_event_id": str(event),
+        "activation_operation_id": str(op),
+        "request": {"goal_input": goal, "sources": [source]},
+    }
+    bind = {
+        "tenant_id": str(tenant),
+        "workspace_id": str(workspace),
+        "employee_id": str(employee),
+        "release_id": str(release),
+        "activation_revision": 1,
+        "round_account_id": str(uuid4()),
+        "document": first_doc,
+        "checksum": "c" * 64,
+    }
+    opening = {
+        "slot": slot,
+        "scope": scope,
+        "task_id": str(task),
+        "release_id": str(release),
+        "employee_id": str(employee),
+        "requester_id": str(operator),
+        "executor_id": str(actor),
+        "input_digest": "f" * 64,
+        "binding_checksum": "c" * 64,
+        "goal_input": goal,
+        "source_input": source,
+        "candidate_checksum": "d" * 64,
+    }
+
+    def evidence(identity: str, key: str) -> dict[str, object]:
+        return {
+            **scope,
+            "id": identity,
+            "actor_id": str(actor),
+            "source_kind": "model_first_business_authorization_v1",
+            "schema_version": 1,
+            "verification_status": "verified",
+            "source": source_name,
+            "request_id": str(task),
+            "verification_details": {
+                "profile": "gridcrew.m3.first-business-basis.v1",
+                "approval": opening,
+                "target": {"provider_profile": "openai_global_chat_v1", "target_key": key},
+            },
+        }
+
+    tables: dict[str, list[dict[str, Any]]] = {
+        "formal_task_bindings": [{**bind, "task_id": str(t)} for t in (task, later)],
+        "evidence": [evidence(primary, PRIMARY), evidence(standby, STANDBY)],
+        "tasks": [
+            {
+                **scope,
+                "id": str(task),
+                "requester_principal_id": str(operator),
+                "business_key": migration.BUSINESS_KEY,
+            }
+        ],
+        "employee_release_publications": [
+            {
+                "tenant_id": str(tenant),
+                "id": str(pub),
+                "employee_id": str(employee),
+                "release_id": str(release),
+                "candidate_checksum": "d" * 64,
+            }
+        ],
+        "employee_activation_events": [
+            {
+                **scope,
+                "id": str(event),
+                "employee_id": str(employee),
+                "release_id": str(release),
+                "operation_id": str(op),
+                "revision": 1,
+                "action": "activate",
+            }
+        ],
+        "formal_schedule_occurrence_sources": [],
+    }
+    if slot == replacement.SLOT:
+        tables["formal_task_bindings"].extend(
+            {**bind, "task_id": previous}
+            for previous in (replacement.ORIGINAL_TASK, migration.FAILED_TASK)
+        )
+        tables["tasks"].append(
+            {
+                **tables["tasks"][0],
+                "id": migration.FAILED_TASK,
+                "business_key": replacement.BUSINESS_KEY,
+            }
+        )
+        tables["evidence"].extend(
+            [
+                {
+                    **evidence(replacement.ORIGINAL.PRIMARY_ID, PRIMARY),
+                    "source": replacement.ORIGINAL.SOURCE,
+                    "request_id": replacement.ORIGINAL_TASK,
+                },
+                {
+                    **scope,
+                    "id": replacement.ORIGINAL.USE_ID,
+                    "source": replacement.ORIGINAL.SOURCE,
+                    "source_kind": "model_first_business_send_v1",
+                    "verification_status": "verified",
+                    "verification_details": {
+                        "approval_id": replacement.ORIGINAL.PRIMARY_ID,
+                        "task_id": replacement.ORIGINAL_TASK,
+                    },
+                },
+            ]
+        )
+        tables["workflow_execution_runs"] = [
+            {
+                "tenant_id": str(tenant),
+                "task_id": previous,
+                "run_id": native_run,
+                "run_generation": 1,
+                "close_status": "failed",
+                "close_event_id": 49,
+                "closed_at": "2026-11-27T12:44:30Z",
+            }
+            for previous, native_run in (
+                (replacement.ORIGINAL_TASK, replacement.ORIGINAL_RUN),
+                (migration.FAILED_TASK, migration.FAILED_RUN),
+            )
+        ]
+        tables["task_deliverables"] = []
+        tables["model_calls"] = []
+        tables["activity_operations"] = [
+            {"tenant_id": str(tenant), "task_id": migration.FAILED_TASK, "operation_id": str(op)}
+        ]
+    try:
+        async with engine.begin() as db:
+            await _local_rows(db, tables)
+
+            async def allowed(identity: object, pin: str, key: str) -> bool:
+                return bool(
+                    await db.scalar(
+                        text("SELECT gridcrew_m3_formal_first_basis(:t,:id,:release,:pin,:key)"),
+                        {"t": tenant, "id": identity, "release": release, "pin": pin, "key": key},
+                    )
+                )
+
+            assert await allowed(task, primary, PRIMARY) and await allowed(task, standby, STANDBY)
+            if slot == replacement.SLOT:
+                for mutation, parameters in (
+                    (
+                        "UPDATE pg_temp.workflow_execution_runs SET close_status='completed' "
+                        "WHERE task_id=:task",
+                        {"task": migration.FAILED_TASK},
+                    ),
+                    (
+                        "UPDATE pg_temp.tasks SET business_key=:key WHERE id=:task",
+                        {"task": task, "key": "another-first-task"},
+                    ),
+                    (
+                        "INSERT INTO pg_temp.model_calls (tenant_id,operation_id) VALUES (:t,:op)",
+                        {"t": tenant, "op": op},
+                    ),
+                    (
+                        "INSERT INTO pg_temp.task_deliverables (tenant_id,task_id) "
+                        "VALUES (:t,:task)",
+                        {"t": tenant, "task": migration.FAILED_TASK},
+                    ),
+                    (
+                        "INSERT INTO pg_temp.evidence (tenant_id,id,verification_details) "
+                        "VALUES (:t,:id,jsonb_build_object('task_id',CAST(:task AS text)))",
+                        {"t": tenant, "id": migration.USE_ID, "task": migration.FAILED_TASK},
+                    ),
+                ):
+                    async with db.begin_nested() as attempt:
+                        await db.execute(text(mutation), parameters)
+                        assert not await allowed(task, primary, PRIMARY)
+                        await attempt.rollback()
+            assert not await allowed(later, primary, PRIMARY) and not await allowed(
+                later, standby, STANDBY
+            )
+            assert not await allowed(task, standby, PRIMARY) and not await allowed(
+                uuid4(), primary, PRIMARY
+            )
+            await db.execute(
+                text(
+                    "INSERT INTO pg_temp.evidence "
+                    "(id,tenant_id,organization_id,workspace_id,source_kind,verification_status) "
+                    "VALUES (:id,:tenant,:org,:workspace,'model_account_access_v1','verified')"
+                ),
+                {"id": access, "tenant": tenant, "org": org, "workspace": workspace},
+            )
+            assert await allowed(later, standby, STANDBY) and not await allowed(
+                later, primary, PRIMARY
+            )
+            await db.execute(
+                text(
+                    "UPDATE pg_temp.formal_task_bindings SET "
+                    "document=jsonb_set(document,'{request,sources}','[]') WHERE task_id=:id"
+                ),
+                {"id": task},
+            )
+            assert not await allowed(task, primary, PRIMARY)
+            await db.execute(
+                text(
+                    "UPDATE pg_temp.formal_task_bindings SET document=CAST(:doc AS jsonb) "
+                    "WHERE task_id=:id"
+                ),
+                {"id": task, "doc": json.dumps(first_doc)},
+            )
+            await db.execute(
+                text("UPDATE pg_temp.employee_activation_events SET release_id=:release"),
+                {"release": uuid4()},
+            )
+            assert not await allowed(task, primary, PRIMARY)
+    finally:
+        await engine.dispose()
+
+
+async def test_deployed_preparation_guard_knows_each_approved_first_business_slot() -> None:
+    await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+    engine = create_async_engine(owned_url())
+    try:
+        async with engine.connect() as connection:
+            slots = (
+                await connection.execute(
+                    text(
+                        "SELECT source,slot,primary_id,standby_id "
+                        "FROM gridcrew_m3_first_business_slots()"
+                    )
+                )
+            ).all()
+            assert set(slots) == {
+                (source, slot, target_basis_id(source, PRIMARY), target_basis_id(source, STANDBY))
+                for slot, source in [
+                    (None, SOURCE),
+                    *EVALUATION_SOURCES.items(),
+                    *FORMAL_SOURCES.items(),
+                ]
+            }
+            body = await connection.scalar(
+                text(
+                    "SELECT prosrc FROM pg_proc WHERE "
+                    "oid='gridcrew_model_preparation_graph()'::regprocedure"
+                )
+            )
+            assert "gridcrew_m3_evaluation_first_basis(" in body
+            assert "gridcrew_m3_formal_first_basis(" in body
+            for _, _, primary_id, _ in slots:
+                assert not await connection.scalar(
+                    text(
+                        "SELECT gridcrew_m3_evaluation_first_basis(:t,:task,:release,:id,:target)"
+                    ),
+                    dict(t=uuid4(), task=uuid4(), release=uuid4(), id=primary_id, target=PRIMARY),
+                )
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.parametrize(
+    ("run", "module"),
+    [
+        (FILE_APPROVAL_WITHDRAWAL, "0136_m3_withdrawal_first_use"),
+        (FILE_WITHDRAWAL_RETEST, "0137_m3_withdrawal_retest"),
+    ],
+)
+async def test_withdrawal_dispatch_remains_single_after_primary_account_confirmation(
+    run: UUID, module: str
+) -> None:
+    await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+    tenant = str(uuid4())
+    rows = [
+        dict(
+            tenant_id=tenant,
+            run_id=str(run),
+            task_id=str(uuid4()),
+            round_number=n,
+            case_id=f"file_verify-{case}",
+        )
+        for n in (1, 2, 3)
+        for case in ("S09", "N02", *(f"case-{i}" for i in range(58)))
+    ]
+    guard = import_module(f"migrations.versions.{module}")
+    engine = create_async_engine(owned_url())
+    try:
+        async with engine.begin() as db:
+            await _local_rows(db, {"evaluation_case_tasks": rows, "evidence": []})
+            query = select(EvaluationCaseTask.round_number, EvaluationCaseTask.case_id).where(
+                first_business_dispatch_allowed()
+            )
+            for identity, kind in [
+                (guard.PRIMARY, "model_first_business_authorization_v1"),
+                (guard.ACCESS, "model_account_access_v1"),
+            ]:
+                await db.execute(
+                    text(
+                        "INSERT INTO evidence "
+                        "(id,tenant_id,request_id,source_kind,verification_status) "
+                        "VALUES (:id,:t,:r,:k,'verified')"
+                    ),
+                    dict(id=identity, t=tenant, r=str(run), k=kind),
+                )
+                assert (await db.execute(query)).all() == [(1, "file_verify-S09")]
+    finally:
+        await engine.dispose()
 
 
 def _input_graph_rows(version: int) -> dict[str, Any]:
@@ -1491,5 +2537,35 @@ async def test_native_preparation_quote_pins_preserve_original_access_and_price_
                 {"pin": json.dumps(pin), "row": json.dumps(row), "evidence": json.dumps(prices)},
             )
             assert result is (fault == "valid")
+    finally:
+        await engine.dispose()
+
+
+async def test_evidence_reference_lookups_use_bounded_equality_indexes() -> None:
+    await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+    engine = create_async_engine(owned_runtime_url())
+    try:
+        async with engine.connect() as connection:
+            rows = await connection.execute(
+                text("""
+                    SELECT idx.relname, am.amname, i.indisvalid,
+                        pg_get_expr(i.indexprs, i.indrelid), pg_get_expr(i.indpred, i.indrelid)
+                    FROM pg_index i
+                    JOIN pg_class idx ON idx.oid = i.indexrelid
+                    JOIN pg_am am ON am.oid = idx.relam
+                    WHERE i.indrelid = 'evidence'::regclass
+                      AND idx.relname IN ('ix_evidence_task_reference','ix_evidence_call_reference')
+                """)
+            )
+            actual = {
+                name: (method, valid, expression, predicate)
+                for name, method, valid, expression, predicate in rows
+            }
+            assert set(actual) == {"ix_evidence_task_reference", "ix_evidence_call_reference"}
+            for kind in ("task", "call"):
+                method, valid, expression, predicate = actual[f"ix_evidence_{kind}_reference"]
+                assert method == "hash" and valid
+                assert f"'{kind}_id'" in expression and "verification_details" in expression
+                assert expression in predicate and "IS NOT NULL" in predicate
     finally:
         await engine.dispose()

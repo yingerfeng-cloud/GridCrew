@@ -65,6 +65,30 @@ def prepared(
     return settings, subjects, events, counters, engine
 
 
+async def test_model_off_uses_current_collector_without_inheriting_provider_access(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings, subjects, _, counters, _ = prepared(tmp_path, monkeypatch, "agent", True)
+    monkeypatch.setenv("GRIDCREW_M3_CALLS_ENABLED", "true")
+    monkeypatch.setenv("GRIDCREW_M3_PAID_CALLS_AUTHORIZED", "true")
+    monkeypatch.setenv("GRIDCREW_M3_EGRESS_MODE", "synthetic_non_sensitive")
+    monkeypatch.setenv("GRIDCREW_M3_BAILIAN_API_KEY", "test-only")
+    monkeypatch.setenv("GRIDCREW_M3_ARK_API_KEY", "test-only")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-only")
+    loader = Mock(side_effect=AssertionError("model-off opened provider configuration"))
+    monkeypatch.setattr(agent, "_model_inventory", loader)
+    bindings = await agent.load_reference_agent_bindings(settings, enabled=True, models_off=True)
+    inventory = bindings.cognition.inventory
+    assert bindings.cognition.collector is subjects["model"]
+    assert bindings.cognition.legacy_counter is counters.current
+    assert not inventory.calls_enabled and not inventory.authorized_configuration
+    with pytest.raises(ValueError, match="enabled tenant-bound credential snapshot"):
+        inventory.resolve_credential(
+            inventory.tenant_id, inventory.primary_target_key, inventory.binding_id
+        )
+    loader.assert_not_called()
+
+
 @pytest.mark.parametrize("role,loader", LOADERS)
 @pytest.mark.parametrize("enabled", [False, None, 1, "true"])
 async def test_prepared_startup_defaults_closed_before_any_file_or_identity_access(

@@ -84,7 +84,7 @@ async def test_revision_source_guard_roundtrip_keeps_all_function_and_trigger_pr
                 MIGRATION.updated_body()
             )
             assert [r for r in upgraded[0] if r.proname != MIGRATION.FUNCTION] == [
-                r for r in head[0] if r.proname != MIGRATION.FUNCTION
+                r for r in prior[0] if r.proname != MIGRATION.FUNCTION
             ]
             with pytest.raises(DBAPIError, match="Unexpected original"):
                 async with c.begin_nested():

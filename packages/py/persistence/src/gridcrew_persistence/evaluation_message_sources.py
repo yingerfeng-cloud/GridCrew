@@ -16,6 +16,11 @@ from gridcrew_application import (
     ResourceAttributes,
     ResourceScope,
 )
+from gridcrew_application.evaluation_cohorts import (
+    V58_MESSAGE_READER,
+    V58_MESSAGE_VERIFIER,
+    uses_v58_original_sources,
+)
 from gridcrew_application.evaluation_message_sources import message_reconstruction_verifier_checksum
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_prior_fault_inputs import EvaluationPriorFaultInputs
@@ -26,33 +31,7 @@ from gridcrew_application.model_context_v5 import (
 )
 from gridcrew_application.model_input_exports import ApprovedModelPayload
 from gridcrew_application.model_messages import (
-    TRUSTED_GOVERNANCE_PROFILE,
-    TRUSTED_GOVERNANCE_PROFILE_V2,
-    TRUSTED_GOVERNANCE_PROFILE_V3,
-    TRUSTED_GOVERNANCE_PROFILE_V4,
-    TRUSTED_GOVERNANCE_PROFILE_V5,
-    TRUSTED_GOVERNANCE_PROFILE_V6,
-    TRUSTED_GOVERNANCE_PROFILE_V7,
-    TRUSTED_GOVERNANCE_PROFILE_V8,
-    TRUSTED_GOVERNANCE_PROFILE_V9,
-    TRUSTED_GOVERNANCE_PROFILE_V10,
-    TRUSTED_GOVERNANCE_PROFILE_V11,
-    TRUSTED_GOVERNANCE_PROFILE_V12,
-    TRUSTED_GOVERNANCE_PROFILE_V13,
-    TRUSTED_GOVERNANCE_PROFILE_V14,
-    TRUSTED_GOVERNANCE_PROFILE_V15,
-    TRUSTED_GOVERNANCE_PROFILE_V16,
-    TRUSTED_GOVERNANCE_PROFILE_V17,
-    TRUSTED_GOVERNANCE_PROFILE_V18,
-    TRUSTED_GOVERNANCE_PROFILE_V19,
-    TRUSTED_GOVERNANCE_PROFILE_V20,
-    TRUSTED_GOVERNANCE_PROFILE_V21,
-    TRUSTED_GOVERNANCE_PROFILE_V22,
-    TRUSTED_GOVERNANCE_PROFILE_V23,
-    TRUSTED_GOVERNANCE_PROFILE_V24,
-    TRUSTED_GOVERNANCE_PROFILE_V25,
-    TRUSTED_GOVERNANCE_PROFILE_V26,
-    TRUSTED_GOVERNANCE_PROFILE_V27,
+    SUPPORTED_GOVERNANCE_PROFILES,
     ModelContextProfile,
     ModelMessageComposer,
     TrustedGovernanceProfile,
@@ -385,35 +364,10 @@ class SqlEvaluationMessageSources:
         if "governance" in system:
             marker = system["governance"]
             marker_profile = marker.get("profile") if isinstance(marker, dict) else None
-            if not isinstance(marker_profile, str) or marker_profile not in {
-                TRUSTED_GOVERNANCE_PROFILE,
-                TRUSTED_GOVERNANCE_PROFILE_V2,
-                TRUSTED_GOVERNANCE_PROFILE_V3,
-                TRUSTED_GOVERNANCE_PROFILE_V4,
-                TRUSTED_GOVERNANCE_PROFILE_V5,
-                TRUSTED_GOVERNANCE_PROFILE_V6,
-                TRUSTED_GOVERNANCE_PROFILE_V7,
-                TRUSTED_GOVERNANCE_PROFILE_V8,
-                TRUSTED_GOVERNANCE_PROFILE_V9,
-                TRUSTED_GOVERNANCE_PROFILE_V10,
-                TRUSTED_GOVERNANCE_PROFILE_V11,
-                TRUSTED_GOVERNANCE_PROFILE_V12,
-                TRUSTED_GOVERNANCE_PROFILE_V13,
-                TRUSTED_GOVERNANCE_PROFILE_V14,
-                TRUSTED_GOVERNANCE_PROFILE_V15,
-                TRUSTED_GOVERNANCE_PROFILE_V16,
-                TRUSTED_GOVERNANCE_PROFILE_V17,
-                TRUSTED_GOVERNANCE_PROFILE_V18,
-                TRUSTED_GOVERNANCE_PROFILE_V19,
-                TRUSTED_GOVERNANCE_PROFILE_V20,
-                TRUSTED_GOVERNANCE_PROFILE_V21,
-                TRUSTED_GOVERNANCE_PROFILE_V22,
-                TRUSTED_GOVERNANCE_PROFILE_V23,
-                TRUSTED_GOVERNANCE_PROFILE_V24,
-                TRUSTED_GOVERNANCE_PROFILE_V25,
-                TRUSTED_GOVERNANCE_PROFILE_V26,
-                TRUSTED_GOVERNANCE_PROFILE_V27,
-            }:
+            if (
+                not isinstance(marker_profile, str)
+                or marker_profile not in SUPPORTED_GOVERNANCE_PROFILES
+            ):
                 raise InvalidMutation("Original trusted governance context is invalid")
             governance_profile = cast(TrustedGovernanceProfile, marker_profile)
             autonomy_policy = await load_model_autonomy_policy(
@@ -660,11 +614,14 @@ class SqlEvaluationMessageSources:
                                     )
                                 )
                 await reads.recheck()
+                original_v58 = uses_v58_original_sources(native.run_id, native.run_checksum)
                 return EvaluationCaseMessageSources(
                     model_source_checksum=payload_checksum(models.model_dump(mode="json")),
                     native_source_checksum=models.native_source_checksum,
-                    verifier_checksum=message_reconstruction_verifier_checksum(),
-                    reader_checksum=self._checksum,
+                    verifier_checksum=V58_MESSAGE_VERIFIER
+                    if original_v58
+                    else message_reconstruction_verifier_checksum(),
+                    reader_checksum=V58_MESSAGE_READER if original_v58 else self._checksum,
                     messages=tuple(result),
                 )
         except (ValueError, TypeError, KeyError, TimeoutError):

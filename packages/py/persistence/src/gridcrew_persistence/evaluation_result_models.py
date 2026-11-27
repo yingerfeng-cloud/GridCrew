@@ -86,8 +86,8 @@ class EvaluationCaseResult(Base):
     __tablename__ = "evaluation_case_results"
     __table_args__ = (
         ForeignKeyConstraint(
-            ["tenant_id", "result_id", "run_id"],
-            ["evaluation_results.tenant_id", "evaluation_results.id", "evaluation_results.run_id"],
+            ["tenant_id", "result_id"],
+            ["evaluation_results.tenant_id", "evaluation_results.id"],
             name="fk_evaluation_case_result_collection",
         ),
         ForeignKeyConstraint(

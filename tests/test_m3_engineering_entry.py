@@ -4,11 +4,42 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import Mock
 
 import pytest
 
 from scripts import verify_m3_engineering as entry
 from scripts.m2_verification_runner import SourceStack
+
+
+def test_engineering_receipt_separates_release_qualification_from_four_candidate_coverage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    metadata = {"head": "test-head", "source_head": "test-head", "files": {}}
+    monkeypatch.setattr(entry, "installed_metadata", lambda _: metadata)
+    stack = Mock(project="fixture", directory=tmp_path, results=[])
+    monkeypatch.setattr(entry, "new_stack", lambda: stack)
+    for name in (
+        "pinned_environment",
+        "docker_resource_inventory",
+        "quality",
+        "source_core",
+        "platform_restore",
+        "execution_restore",
+        "verify_preexisting_resources",
+        "source_inventory",
+    ):
+        monkeypatch.setattr(entry, name, Mock(return_value={}))
+
+    receipt = entry.installed_gate(tmp_path)
+    assert json.loads((tmp_path / "engineering-results.json").read_text()) == receipt
+    assert "qualified_candidate_for_first_publication" in receipt["remaining_business_gates"]
+    assert "second_qualified_version_for_canary_and_rollback" in receipt["remaining_business_gates"]
+    assert "real_720" not in receipt["remaining_business_gates"]
+    assert receipt["four_candidate_coverage"] == {"target_case_runs": 720, "status": "not_assessed"}
+    assert (entry.ROOT / receipt["business_acceptance_plan"]).is_file()
+    assert receipt["s7_implementation_gate_passed"] is False
+    assert receipt["full_M3_acceptance"] is False
 
 
 def test_owned_stack_output_uses_physical_paths_even_when_temp_root_is_an_alias(

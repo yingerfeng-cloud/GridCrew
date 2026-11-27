@@ -123,6 +123,22 @@ def test_key_builder_rejects_unsafe_paths(key: str) -> None:
         build_object_key(key)
 
 
+@pytest.mark.parametrize("read_fails", [False, True])
+def test_full_response_releases_its_stream(read_fails: bool) -> None:
+    body = Mock(wraps=BytesIO(b"original"))
+    if read_fails:
+        body.read.side_effect = OSError("failed read")
+    client = Mock(spec=FakeS3Client)
+    client.get_object.return_value = {"Body": body}
+    store = S3ObjectStore(settings(), client=client)
+    if read_fails:
+        with pytest.raises(OSError, match="failed read"):
+            store.get_bytes("original")
+    else:
+        assert store.get_bytes("original") == b"original"
+    body.close.assert_called_once_with()
+
+
 @pytest.mark.parametrize("mode", ["normal", "oversized", "lying_length", "unknown_length"])
 @pytest.mark.parametrize("size", [6, 360957])
 def test_bounded_response_reads_cap_bytes_and_close_the_stream(mode: str, size: int) -> None:

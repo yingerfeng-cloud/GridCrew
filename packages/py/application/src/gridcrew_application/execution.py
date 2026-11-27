@@ -6,11 +6,12 @@ import base64
 import hashlib
 import json
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 from uuid import UUID
 
 from gridcrew_contracts.employee_assembly import AssembledReleaseSnapshot
+from gridcrew_contracts.formal_tasks import FormalTaskBindingDocument
 from gridcrew_domain.assembly import AssetKind, AssetScope, DependencyDescriptor
 from gridcrew_domain.release_use import (
     ReleasePurpose,
@@ -98,6 +99,7 @@ class QualifiedReleaseRecord:
     record: EmployeeReleaseRecord
     facts: ReleaseQualificationFacts
     assembled_snapshot: AssembledReleaseSnapshot | None
+    formal_task_binding: FormalTaskBindingDocument | None = field(default=None, repr=False)
 
     def __post_init__(self) -> None:
         record, facts = self.record, self.facts

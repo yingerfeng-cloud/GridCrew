@@ -50,15 +50,17 @@ class SqlEvaluationSuiteStore:
             )
             return object_view(row) if row else None
 
-    async def recent(self, tenant: UUID, limit: int) -> tuple[EvaluationSuiteView, ...]:
+    async def recent(
+        self, tenant: UUID, limit: int, workspace_id: UUID | None = None
+    ) -> tuple[EvaluationSuiteView, ...]:
         if not 1 <= limit <= 51:
             raise InvalidMutation("Suite query window is invalid")
+        query = select(EvaluationSuite).where(EvaluationSuite.tenant_id == tenant)
+        if workspace_id is not None:
+            query = query.where(EvaluationSuite.workspace_id == workspace_id)
         async with self._sessions() as session:
             rows = await session.scalars(
-                select(EvaluationSuite)
-                .where(EvaluationSuite.tenant_id == tenant)
-                .order_by(EvaluationSuite.business_key, EvaluationSuite.id)
-                .limit(limit)
+                query.order_by(EvaluationSuite.business_key, EvaluationSuite.id).limit(limit)
             )
             return tuple(object_view(v) for v in rows)
 

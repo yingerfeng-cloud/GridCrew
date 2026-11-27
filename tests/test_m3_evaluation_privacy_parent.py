@@ -85,6 +85,7 @@ def decode(rows: list[Any]) -> list[Any]:
 
 def test_actual_four_owned_children_opening_capability_and_all_final_tail_bytes(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     x = asyncio.run(prepare())
     snapshot = x.snapshot.model_copy(
@@ -142,6 +143,17 @@ def test_actual_four_owned_children_opening_capability_and_all_final_tail_bytes(
             route_records.extend(decode(startup["http"]))
         owned = m.bind_owned_opening(plan, caps, route_records)
         roster, routes = m.verify_owned_opening(owned, plan)
+        # Fork diagnostics precede ps execution and leave the opened identities intact.
+        run = subprocess.run
+
+        def noisy_fork(argv: list[str], **kwargs: Any) -> Any:
+            return run(
+                ["/bin/sh", "-c", 'echo fork-diagnostic >&2\nexec "$@"', "fork-test", *argv],
+                **kwargs,
+            )
+
+        monkeypatch.setattr(subprocess, "run", noisy_fork)
+        assert m.verify_owned_opening(owned, plan) == (roster, routes)
         assert {row["role"] for row in roster} == {"api", "agent", "tool", "artifact"}
         assert {row["identity"]["pid"] for row in roster} == {child.pid for child in children}
         assert all(row["identity"]["ppid"] == os.getpid() for row in roster)
@@ -154,6 +166,23 @@ def test_actual_four_owned_children_opening_capability_and_all_final_tail_bytes(
             m.verify_owned_opening({"processes": roster}, plan)
         with pytest.raises(ValueError):
             m.verify_owned_opening(owned, plan.model_copy(update={"run_id": uuid4()}))
+        metadata = {"run_id": str(plan.run_id), "task_id": str(plan.assignments[0].task_id)}
+        with pytest.raises(ValueError, match="EOF"):
+            caps[1].sealed_task_starts()
+        with pytest.raises(ValueError, match="live window"):
+            caps[0].record_task_start(metadata, b"api-has-no-worker-source")
+        with pytest.raises(ValueError, match="live window"):
+            caps[1].record_task_start({**metadata, "run_id": str(uuid4())}, b"wrong-run")
+        caps[1].record_task_start(metadata, b"software-database-row")
+        first_task = plan.assignments[0].task_id
+        assert caps[1].observed_task_starts(plan.run_id, first_task) == (
+            ("runtime_native_task_start", metadata, b"software-database-row"),
+        )
+        assert caps[1].observed_task_starts(plan.run_id, plan.assignments[1].task_id) == ()
+        with pytest.raises(ValueError):
+            caps[1].observed_task_starts(uuid4(), first_task)
+        with pytest.raises(ValueError):
+            caps[1].observed_task_starts(plan.run_id, uuid4())
         for child in children:
             child.stdin.write(b"GO\n")
             child.stdin.flush()
@@ -163,6 +192,8 @@ def test_actual_four_owned_children_opening_capability_and_all_final_tail_bytes(
                 time.sleep(0.005)
             records = decode(json.loads(final.read_bytes()))
             result = cap.seal(records, timeout_seconds=5)
+            with pytest.raises(ValueError):
+                cap.observed_task_starts(plan.run_id, first_task)
             seal, stdout, stderr = result
             assert [event[0] for event in result] == [
                 "process_seal",
@@ -178,6 +209,14 @@ def test_actual_four_owned_children_opening_capability_and_all_final_tail_bytes(
             assert seal[1]["streams"]["stdout"]["parent_tail_bytes"] == len(b"parent-tail-out")
             assert seal[1]["streams"]["stderr"]["parent_eof_at"]
             assert cap.seal(records) == result
+            expected = (
+                (("runtime_native_task_start", metadata, b"software-database-row"),)
+                if cap is caps[1]
+                else ()
+            )
+            assert cap.sealed_task_starts() == expected
+            with pytest.raises(ValueError, match="live window"):
+                cap.record_task_start(metadata, b"late")
         with pytest.raises(ValueError):
             m.verify_owned_opening(owned, plan)  # Closed PIDs cannot reissue a live opening.
     finally:

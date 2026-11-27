@@ -15,15 +15,16 @@ import os
 import socket
 import stat
 from collections.abc import Callable, Iterator
-from contextlib import AbstractAsyncContextManager, contextmanager
+from contextlib import AbstractAsyncContextManager, contextmanager, nullcontext
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Literal, cast
 from uuid import UUID, uuid4
 
 import uvicorn
 from gridcrew_api.reference_app import prepared_reference_app
 from gridcrew_application.evaluation_privacy_operations import installed_m1_capture
+from gridcrew_config import Settings
 from gridcrew_config.model_calibration import CalibrationSwitch
 from gridcrew_config.model_gateway import OPENAI_MODELS
 from gridcrew_contracts.model_calibration import (
@@ -77,6 +78,8 @@ from scripts.m3_reference_runtime_package import (
 )
 from scripts.run_m3_calibration import prerequisites
 from scripts.serve_m3_application import observe as observe_infrastructure
+
+AgentMode = Literal["business", "model-off", "calibration"]
 
 
 def private_record(pack: ReferenceRuntimePackage, name: str, value: dict[str, Any]) -> None:
@@ -300,13 +303,11 @@ async def drive_target(
     return identity
 
 
-async def run_agent(
+async def _calibrated_bindings(
     pack: ReferenceRuntimePackage,
-    *,
-    worker_scope: Callable[[ReferenceAgentStartupBindings], AbstractAsyncContextManager[None]]
-    | None = None,
-    connected_client_observer: Callable[[str, str], None] | None = None,
-) -> None:
+    settings: Settings,
+    connected_client_observer: Callable[[str, str], None] | None,
+) -> ReferenceAgentStartupBindings:
     if (pack.directory / "agent-attempt.json").exists() or (
         pack.directory / "agent-attempt.json"
     ).is_symlink():
@@ -314,7 +315,6 @@ async def run_agent(
     observed = await prerequisites(pack.calibration)
     if observed["missing"]:
         raise CalibrationPackageStopped("original_runtime_prerequisites_incomplete")
-    settings = service_settings(pack, "agent")
     reference = executor_reference(pack.calibration)
     engine = create_async_engine(settings.database_url.get_secret_value(), pool_pre_ping=True)
     try:
@@ -382,24 +382,46 @@ async def run_agent(
                 )
                 await drive_target(pack, configured, runtime, client)
                 finished.add(client.identity)
-        load(pack.directory / "plan.json")
-        # The original Worker creates its own queue client while keeping these exact
-        # model credentials, target binding, collector and historical read assets.
-        if worker_scope is None:
-            await prepared_reference_agent_worker(settings, configured=configured, enabled=True)
-        else:
-            # All original probes/receipts above remain in the same process and inventory.
-            # This source-only hook neither sends, retries nor changes a business Task.
-            async with worker_scope(configured):
-                await prepared_reference_agent_worker(settings, configured=configured, enabled=True)
+        return configured
     finally:
         await engine.dispose()
 
 
-async def run_role(pack: ReferenceRuntimePackage, role: Role) -> None:
+async def run_agent(
+    pack: ReferenceRuntimePackage,
+    *,
+    mode: AgentMode = "business",
+    worker_scope: Callable[[ReferenceAgentStartupBindings], AbstractAsyncContextManager[None]]
+    | None = None,
+    connected_client_observer: Callable[[str, str], None] | None = None,
+) -> None:
+    load(pack.directory / "plan.json")
+    settings = service_settings(pack, "agent")
+    if mode == "calibration":
+        configured = await _calibrated_bindings(pack, settings, connected_client_observer)
+    elif mode in {"business", "model-off"}:
+        configured = await load_reference_agent_bindings(
+            settings, enabled=True, models_off=mode == "model-off"
+        )
+    else:
+        raise CalibrationPackageStopped("unknown_agent_startup_mode")
+    if (
+        mode == "business"
+        and settings.m3_formal_first_business_approval
+        and not configured.cognition.inventory.calls_enabled
+    ):
+        raise CalibrationPackageStopped("formal_first_business_requires_enabled_model_calls")
+    load(pack.directory / "plan.json")
+    async with worker_scope(configured) if worker_scope is not None else nullcontext():
+        await prepared_reference_agent_worker(settings, configured=configured, enabled=True)
+
+
+async def run_role(
+    pack: ReferenceRuntimePackage, role: Role, *, agent_mode: AgentMode = "business"
+) -> None:
     settings = service_settings(pack, role)
     if role == "agent":
-        await run_agent(pack)
+        await run_agent(pack, mode=agent_mode)
     elif role == "tool":
         value = await load_reference_capability_bindings(settings, enabled=True)
         load(pack.directory / "plan.json")
@@ -433,9 +455,17 @@ async def run_role(pack: ReferenceRuntimePackage, role: Role) -> None:
                 raise CalibrationPackageStopped("prepared_api_startup_did_not_complete")
 
 
-def execute(pack: ReferenceRuntimePackage, role: Role, *, enabled: bool = False) -> None:
+def execute(
+    pack: ReferenceRuntimePackage,
+    role: Role,
+    *,
+    enabled: bool = False,
+    agent_mode: AgentMode = "business",
+) -> None:
     if enabled is not True or role not in ROLES:
         raise CalibrationPackageStopped("explicit_prepared_runtime_role_required")
+    if role != "agent" and agent_mode != "business":
+        raise CalibrationPackageStopped("agent_mode_requires_agent_role")
     with role_lock(pack, role):
         telemetry: LocalOtlpSession | None = None
         result: dict[str, Any] = {
@@ -445,12 +475,14 @@ def execute(pack: ReferenceRuntimePackage, role: Role, *, enabled: bool = False)
             "started_at": datetime.now(UTC).isoformat(),
             "m3_acceptance_claimed": False,
         }
+        if role == "agent":
+            result["agent_mode"] = agent_mode
         try:
             load(pack.directory / "plan.json")
             observe_infrastructure(pack.calibration.funding.intent.application)
             load(pack.directory / "plan.json")
             with local_otlp(pack.directory, role, enabled=True) as telemetry:
-                asyncio.run(run_role(pack, role))
+                asyncio.run(run_role(pack, role, agent_mode=agent_mode))
             result["status"] = "foreground_role_stopped"
         except BaseException as error:
             result["error_type"] = type(error).__name__
@@ -472,7 +504,14 @@ def main() -> None:
     parser.add_argument("--output", type=Path)
     parser.add_argument("--health-base-port", type=int, default=39101)
     parser.add_argument("--run-role", choices=ROLES)
+    parser.add_argument(
+        "--agent-mode",
+        choices=("business", "model-off", "calibration"),
+        help="Ordinary startup makes no probes. Select model-off to run without credentials.",
+    )
     args = parser.parse_args()
+    if args.agent_mode and args.run_role != "agent":
+        parser.error("--agent-mode requires --run-role agent")
     try:
         inputs = (args.calibration_preflight, args.connector_targets, args.output)
         if all(inputs) and not args.plan and not args.run_role:
@@ -481,7 +520,12 @@ def main() -> None:
         elif args.plan and not any(inputs):
             pack = load(args.plan)
             if args.run_role:
-                execute(pack, cast(Role, args.run_role), enabled=True)
+                execute(
+                    pack,
+                    cast(Role, args.run_role),
+                    enabled=True,
+                    agent_mode=cast(AgentMode, args.agent_mode or "business"),
+                )
             else:
                 print("M3 runtime package reviewed offline; no provider keys or services accessed.")
         else:

@@ -23,6 +23,7 @@ from gridcrew_contracts.evaluation_journals import EvaluationJournalOpeningDocum
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import AuthorizationSubject, InvalidMutation
+from gridcrew_application.evaluation_cohorts import required_evaluation_tasks
 from gridcrew_application.evaluation_journal_archives import EvaluationJournalArchives
 from gridcrew_application.evaluation_journal_boundaries import (
     EvaluationJournalNativeBoundaries,
@@ -105,6 +106,22 @@ class EvaluationJournalCapturedSourceService:
     ) -> None:
         self._queries, self._native, self._archives, self._store = queries, native, archives, store
 
+    async def read_case_boundary(
+        self,
+        subject: AuthorizationSubject,
+        run_id: UUID,
+        round_number: int,
+        case_id: str,
+        reference: JournalArchiveReference,
+    ) -> EvaluationJournalNativePart:
+        record = await self._queries._read(subject, run_id)
+        part = await self._native.read_archived_case(
+            subject, record, round_number, case_id, self._archives, reference
+        )
+        if await self._queries._read(subject, run_id) != record:
+            raise InvalidMutation("The original Run changed during archived case verification")
+        return part
+
     async def _page(
         self,
         subject: AuthorizationSubject,
@@ -167,9 +184,25 @@ class EvaluationJournalCapturedSourceService:
         except TimeoutError:
             raise InvalidMutation("Archived journal source read exceeded its time bound") from None
 
-    async def _read(
+    async def has_complete_window(
         self, subject: AuthorizationSubject, run_id: UUID, collection_id: UUID
-    ) -> CapturedJournalSources:
+    ) -> bool:
+        record, _, _, document = await self._read_opening_and_closing(
+            subject, run_id, collection_id
+        )
+        return set(document.unstarted_task_ids) == (
+            {assignment.task_id for assignment in record.receipt.tasks}
+            - required_evaluation_tasks(record)
+        )
+
+    async def _read_opening_and_closing(
+        self, subject: AuthorizationSubject, run_id: UUID, collection_id: UUID
+    ) -> tuple[
+        EvaluationRunReadRecord,
+        JournalStoredCollection,
+        EvaluationJournalOpeningDocument,
+        EvaluationJournalClosingDocument,
+    ]:
         record = await self._queries._read(subject, run_id)
         metadata = await self._store.read_metadata(subject, record, collection_id)
         receipt, pin = metadata.receipt, record.snapshot.journal_opening
@@ -234,6 +267,14 @@ class EvaluationJournalCapturedSourceService:
             raise InvalidMutation(
                 "Archived journal manifest differs from committed source Evidence"
             )
+        return record, metadata, opening, document
+
+    async def _read(
+        self, subject: AuthorizationSubject, run_id: UUID, collection_id: UUID
+    ) -> CapturedJournalSources:
+        record, metadata, opening, document = await self._read_opening_and_closing(
+            subject, run_id, collection_id
+        )
         # Original producer hashes are provenance. Reading an old immutable capture
         # must not assert that today's reader produced it, or require live credentials.
         parts = [
@@ -248,11 +289,13 @@ class EvaluationJournalCapturedSourceService:
             run_id=run_id,
             run_checksum=record.receipt.checksum,
             cases=tuple(c for part in parts for c in part.cases),
+            unstarted_task_ids=document.unstarted_task_ids,
         )
         if journal_native_boundary_checksum(native) != document.native_boundary_checksum:
             raise InvalidMutation("Archived journal native cohort checksum differs")
         pages = []
         fences = []
+        anchors = opening_anchors(opening)
         for index, ref in enumerate(document.sources):
             source = await self._archives.read(
                 subject, document.scope, ref, EvaluationJournalClosingSource
@@ -261,7 +304,7 @@ class EvaluationJournalCapturedSourceService:
                 collection_id,
                 run_id,
                 record.receipt.checksum,
-                pin.anchors[index],
+                anchors[index],
             ):
                 raise InvalidMutation("Archived journal source changes its original boundary")
             original = tuple(
@@ -290,7 +333,10 @@ class EvaluationJournalCapturedSourceService:
                     record, opening, native, collection_id, index, source, original, seal
                 )
                 fences.append(seal)
-        if await self._native.read(subject, record) != native:
+        if (
+            await self._native.read(subject, record, interrupted=bool(native.unstarted_task_ids))
+            != native
+        ):
             raise InvalidMutation("Original native cohort changed after journal capture")
         if await self._queries._read(subject, run_id) != record:
             raise InvalidMutation("Original Run changed during archived journal reads")

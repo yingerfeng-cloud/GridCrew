@@ -24,7 +24,7 @@ from gridcrew_application.evaluation_prior_fault_inputs import (
     prior_fault_model_input,
     requires_prior_fault,
 )
-from gridcrew_application.evaluation_request_inputs import synthetic_request_manifest
+from gridcrew_application.evaluation_request_inputs import compiled_request_manifest
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 
 
@@ -88,7 +88,8 @@ def checked_comparison_cases(
         or proof.run_id != r.run_id
         or proof.run_checksum != payload_checksum(r.model_dump(mode="json"))
         or proof.dataset_checksum != dataset.checksum
-        or d.request_manifest != synthetic_request_manifest(version=3)
+        or not isinstance(d.request_manifest, EvaluationRequestManifestV3)
+        or not compiled_request_manifest(d.request_manifest)
         or r.dataset.dataset_id != d.dataset_id
         or r.dataset.version != d.version
         or r.dataset.checksum != dataset.checksum

@@ -71,16 +71,25 @@ class EvaluationJournalNativeBoundary(FrozenContract):
     )
     run_id: UUID
     run_checksum: Checksum
-    cases: tuple[ClosedEvaluationCaseBoundary, ...] = Field(min_length=180, max_length=180)
+    cases: tuple[ClosedEvaluationCaseBoundary, ...] = Field(min_length=1, max_length=180)
+    unstarted_task_ids: tuple[UUID, ...] = Field(
+        default=(), max_length=179, exclude_if=lambda v: not v
+    )
 
     @model_validator(mode="after")
     def complete_cohort(self) -> Self:
         non_nil_uuid(self.run_id, "run_id")
+        ids = {c.task_id for c in self.cases}
         if (
-            len({c.task_id for c in self.cases}) != 180
-            or len({(c.round_number, c.case_id) for c in self.cases}) != 180
+            len(ids) != len(self.cases)
+            or len({(c.round_number, c.case_id) for c in self.cases}) != len(ids)
+            or len(ids) + len(self.unstarted_task_ids) != 180
+            or tuple(sorted(set(self.unstarted_task_ids))) != self.unstarted_task_ids
+            or ids.intersection(self.unstarted_task_ids)
         ):
             raise ValueError("native boundary requires all 180 distinct original assignments")
+        if self.unstarted_task_ids:
+            return self
         cohorts = [{c.case_id for c in self.cases if c.round_number == r} for r in (1, 2, 3)]
         if len(cohorts[0]) != 60 or not cohorts[0] == cohorts[1] == cohorts[2]:
             raise ValueError("native boundary must contain the same 60 cases in all three rounds")
@@ -215,8 +224,14 @@ class EvaluationJournalClosingDocument(FrozenContract):
     run_checksum: Checksum
     scope: AssetScopeContract
     opening_artifact: PayloadReference
-    native_boundaries: tuple[JournalArchiveReference, ...] = Field(min_length=3, max_length=180)
+    native_boundaries: tuple[JournalArchiveReference, ...] = Field(min_length=1, max_length=180)
+    unstarted_task_ids: tuple[UUID, ...] = Field(
+        default=(), max_length=179, exclude_if=lambda v: not v
+    )
     native_boundary_checksum: Checksum
+    checkpoint_selection_checksum: Checksum | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     sources: tuple[JournalArchiveReference, ...] = Field(min_length=1, max_length=32)
     collector_id: UUID
     collector_checksum: Checksum
@@ -231,6 +246,10 @@ class EvaluationJournalClosingDocument(FrozenContract):
 
     @model_validator(mode="after")
     def original_run(self) -> Self:
+        if tuple(sorted(set(self.unstarted_task_ids))) != self.unstarted_task_ids or (
+            not self.unstarted_task_ids and len(self.native_boundaries) < 3
+        ):
+            raise ValueError("Journal closing must identify the complete registered coverage")
         for value in (self.collection_id, self.run_id, self.collector_id):
             non_nil_uuid(value, "closing identity")
         return self

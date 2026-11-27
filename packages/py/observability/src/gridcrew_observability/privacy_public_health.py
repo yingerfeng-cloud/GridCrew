@@ -148,7 +148,14 @@ def _nonfinite(_value: str) -> None:
     raise ValueError("Nonfinite public health body number")
 
 
-def response_proof(route: Any, status: Any, raw: bytes, headers: bytes) -> dict[str, Any]:
+def response_proof(
+    route: Any,
+    status: Any,
+    raw: bytes,
+    headers: bytes,
+    *,
+    archived_verifier: str | None = None,
+) -> dict[str, Any]:
     """Only the complete fixed two-route health wire language may lack IAM."""
     if (
         not isinstance(route, dict)
@@ -162,7 +169,7 @@ def response_proof(route: Any, status: Any, raw: bytes, headers: bytes) -> dict[
         "profile": PROFILE,
         "path": path,
         "handler_checksum": _handlers(_source("gridcrew_api", "app.py"))[path],
-        "verifier_checksum": verifier_checksum(),
+        "verifier_checksum": archived_verifier or verifier_checksum(),
         "response_schema_checksum": route.get("response_schema_checksum"),
     }
     if marker != expected or not re.fullmatch(

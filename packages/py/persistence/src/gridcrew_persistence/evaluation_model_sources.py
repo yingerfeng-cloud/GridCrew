@@ -17,6 +17,7 @@ from gridcrew_application import (
     ResourceScope,
 )
 from gridcrew_application.artifacts import ArtifactService, EvidenceRecord
+from gridcrew_application.evaluation_cohorts import uses_v58_original_sources
 from gridcrew_application.evaluation_input_rechecks import HistoricalChatCounters
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_prior_fault_inputs import EvaluationPriorFaultInputs
@@ -78,7 +79,7 @@ from gridcrew_persistence.model_observation_documents import (
     ModelSourceBlobs,
     evidence_stamp,
     observation_document,
-    read_model_bytes,
+    read_observation_bytes,
     receipt_checksum,
     verify_observation_document,
 )
@@ -421,9 +422,7 @@ class SqlEvaluationModelSources:
         verify_observation_document(
             evidence, doc, request, send, receipt, environment=self._environment
         )
-        body = await read_model_bytes(
-            self._blobs, doc.object_key, doc.body_checksum, doc.body_bytes
-        )
+        body = await read_observation_bytes(self._blobs, self._authorization, subject, evidence)
         context = ModelWireContext(
             request=request,
             send=send,
@@ -584,6 +583,7 @@ class SqlEvaluationModelSources:
                 input_estimator=self._input_estimator,
                 case_input_resolver=resolve_case_input,
                 request_view_resolver=resolve_request_view,
+                original_v58=uses_v58_original_sources(native.run_id, native.run_checksum),
             )
             authorization = await historical_authorization(
                 evidence_reader,

@@ -8,8 +8,18 @@ from datetime import UTC, datetime
 from typing import Literal, Protocol
 from uuid import NAMESPACE_URL, uuid5
 
-from gridcrew_application import InvalidMutation, ResourceNotFound
+from gridcrew_application import (
+    AuthorizationRequest,
+    AuthorizationService,
+    AuthorizationSubject,
+    InvalidMutation,
+    ResourceAttributes,
+    ResourceNotFound,
+    ResourceScope,
+)
 from gridcrew_application.artifacts import EvidenceRecord, StoredObjectMetadata
+from gridcrew_application.evaluation_privacy_operations import observe_evidence_read
+from gridcrew_application.policy import Action
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
 from gridcrew_contracts.model_observations import (
     ModelObservationDocument,
@@ -20,6 +30,7 @@ from gridcrew_contracts.model_observations import (
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_persistence.models import Evidence
+from gridcrew_persistence.selected_permissions import require_current_action
 
 SOURCE = "gridcrew.model-gateway.transport.v1"
 KIND = "model_transport_observation_v1"
@@ -98,6 +109,30 @@ def verify_observation_document(
         or doc.provider_request_id_checksum != request_id_checksum(receipt.provider_request_id)
     ):
         raise InvalidMutation("Transport evidence and receipt identities differ")
+
+
+async def read_observation_bytes(
+    blobs: ModelSourceBlobs,
+    authorization: AuthorizationService,
+    subject: AuthorizationSubject,
+    evidence: Evidence | EvidenceRecord,
+) -> bytes:
+    """Read an existing response under the current principal's exact Evidence permission."""
+    async with observe_evidence_read(
+        require_current_action(
+            authorization,
+            subject,
+            AuthorizationRequest(
+                Action.EVIDENCE_READ.value,
+                "evidence",
+                evidence.id,
+                ResourceScope(evidence.tenant_id, evidence.organization_id, evidence.workspace_id),
+            ),
+            ResourceAttributes(status="active"),
+        )
+    ):
+        doc = observation_document(evidence)
+        return await read_model_bytes(blobs, doc.object_key, doc.body_checksum, doc.body_bytes)
 
 
 async def read_model_bytes(

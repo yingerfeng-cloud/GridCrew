@@ -6,16 +6,15 @@ existing native infrastructure producer owns the transaction and sealing.
 
 from __future__ import annotations
 
-import json
 from typing import Any
 from uuid import UUID
 
 from gridcrew_observability.privacy_artifact_staging import (
-    MAX_BYTES,
     MAX_ROWS,
     PROFILE,
     QUERY,
     QUERY_SHA256,
+    archive_staging_history,
     staging_history_keys,
 )
 from sqlalchemy import text
@@ -49,12 +48,10 @@ async def capture_staging_history(
         "complete": True,
         "rows": [dict(row) for row in rows],
     }
-    if len(json.dumps(value, ensure_ascii=False, separators=(",", ":")).encode()) > MAX_BYTES:
-        raise ValueError("native_staging_history_byte_bound_exceeded")
     staging_history_keys(
         value,
         tenant_id=str(tenant_id),
         organization_id=str(organization_id),
         prefix=f"{environment}/tenants/{tenant_id}/",
     )
-    return value
+    return archive_staging_history(value)

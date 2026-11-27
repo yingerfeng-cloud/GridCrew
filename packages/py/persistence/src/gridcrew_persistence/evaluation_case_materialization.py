@@ -24,6 +24,7 @@ from gridcrew_application import (
     AuthorizationSubject,
     InvalidMutation,
 )
+from gridcrew_application.evaluation_cohorts import required_evaluation_tasks
 from gridcrew_application.evaluation_decision_sources import HistoricalDecisionAnalysis
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
@@ -273,8 +274,10 @@ class CaseSourceMaterialization:
         try:
             async with sealed.cohort(subject, record, permissions):
                 yield
-            if set(run.natives) != {a.task_id for a in record.receipt.tasks}:
-                raise InvalidMutation("Run source materialization omitted original cases")
+            if set(run.natives) != required_evaluation_tasks(record):
+                raise InvalidMutation(
+                    "Run source materialization omitted original cases or included unplanned cases"
+                )
             run.fencing = True
             # Rebuild parent journal roots first: their actual fresh content
             # roots can then satisfy the separate content-root comparison.

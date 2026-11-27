@@ -60,7 +60,9 @@ def test_v4_is_exact_three_role_increment_without_capability_or_authority_expans
 
 def test_all_supported_roles_keep_unique_exact_match_signatures() -> None:
     supported = supported_platform_position_templates()
-    assert len(supported) == 15
+    assert {(role.key, role.version) for role in supported} == {
+        (key, version) for key in DUTIES for version in range(1, 7)
+    }
     signatures = []
     for source in supported:
         signature = source.responsibilities, source.prohibited_goals, source.escalation_rules
@@ -74,7 +76,7 @@ def test_all_supported_roles_keep_unique_exact_match_signatures() -> None:
             )
             is None
         )
-    assert len(set(signatures)) == 15
+    assert len(set(signatures)) == len(supported)
 
 
 def test_catalog4_has_all_three_distinct_current_intents_and_no_wide_legacy_file_duty() -> None:

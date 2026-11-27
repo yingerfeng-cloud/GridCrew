@@ -87,6 +87,7 @@ async function prepare() {
   for (const workspace of fixture.initial.workspaces) {
     const select = screen.getByRole("combobox", { name: "目标业务空间" });
     fireEvent.mouseDown(select);
+    fireEvent.change(select, { target: { value: workspace.name } });
     fireEvent.click(
       await screen.findByText(workspace.name, { selector: ".ant-select-item-option-content" }),
     );

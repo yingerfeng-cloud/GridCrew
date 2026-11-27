@@ -30,11 +30,19 @@ PUBLIC_SOURCES = (
     "https://github.com/temporalio/sdk-go/blob/v1.41.1/internal/internal_utils.go#L151",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/primitives/task_queues.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/worker/scanner/workflow.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/service/worker/scanner/taskqueue/scavenger.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/service/worker/scanner/taskqueue/handler.go#L102",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/worker/parentclosepolicy/workflow.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/loadcause_string_gen.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/log/tag/values.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/log/tag/tags.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/log/zap_logger.go",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/metrics/grpc.go#L118",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/service/fx.go#L159-L160",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/rpc/interceptor/service_error_interceptor.go#L19",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/api/matchingservice/v1/service_grpc.pb.go#L976",
+    "https://github.com/grpc/grpc-go/blob/v1.79.3/server.go",
+    "https://github.com/grpc/grpc-go/blob/v1.79.3/internal/transport/http2_server.go#L63",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/unloadcause_string_gen.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/history/queues/reader.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/history/queues/rescheduler.go",
@@ -44,10 +52,12 @@ PUBLIC_SOURCES = (
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/backoff/retry.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/goro/group.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/persistence/sql/task_queues.go#L81",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/common/persistence/sql/common.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/persistence/persistence_metric_clients.go#L1461",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/persistence/persistence_retryable_clients.go#L690-L694",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/db.go#L296-L303",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/pri_backlog_manager.go#L231",
+    "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/physical_task_queue_manager.go#L366-L438",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/util/error_type.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/common/rpc/dial_tracer.go",
     "https://github.com/temporalio/temporal/blob/v1.31.2/service/matching/matching_engine.go#L2724-L2734",
@@ -58,7 +68,63 @@ PUBLIC_SOURCES = (
     "https://github.com/golang/go/blob/go1.26.4/src/net/net.go",
 )
 _BUILD_ROOT = "/home/runner/work/temporal/temporal/"
+_SCAVENGER_SITES = {
+    "Starting task queue scavenger": "service/worker/scanner/workflow.go:147",
+    "Taskqueue scavenger starting": "service/worker/scanner/taskqueue/scavenger.go:106",
+    "Taskqueue scavenger started": "service/worker/scanner/taskqueue/scavenger.go:111",
+    "Taskqueue scavenger stopping": "service/worker/scanner/taskqueue/scavenger.go:120",
+    "Taskqueue scavenger stopped": "service/worker/scanner/taskqueue/scavenger.go:125",
+}
+_GRPC_BUILD_ROOT = "/home/runner/go/pkg/mod/google.golang.org/grpc@v1.79.3/"
+_GRPC = "google.golang.org/grpc."
+_SERVER = "go.temporal.io/server/"
+_INTERCEPTORS = _SERVER + "service.GrpcServerOptionsProvider.getUnaryInterceptors."
+_METRICS_TRAILER_STACK = "\n".join(
+    line
+    for function, site in (
+        (_SERVER + "common/log.(*zapLogger).Error", "common/log/zap_logger.go:158"),
+        (
+            _INTERCEPTORS + "NewServerMetricsTrailerPropagatorInterceptor.func5",
+            "common/metrics/grpc.go:118",
+        ),
+        (_GRPC + "getChainUnaryHandler.func1.getChainUnaryHandler.1", "server.go:1242"),
+        (
+            _INTERCEPTORS + "NewServerMetricsContextInjectorInterceptor.func4",
+            "common/metrics/grpc.go:41",
+        ),
+        (_GRPC + "getChainUnaryHandler.func1", "server.go:1242"),
+        (
+            _SERVER + "common/rpc/interceptor.ServiceErrorInterceptor",
+            "common/rpc/interceptor/service_error_interceptor.go:19",
+        ),
+        (
+            _GRPC + "NewServer.chainUnaryServerInterceptors.chainUnaryInterceptors.func1",
+            "server.go:1233",
+        ),
+        (
+            _SERVER + "api/matchingservice/v1._MatchingService_PollActivityTaskQueue_Handler",
+            "api/matchingservice/v1/service_grpc.pb.go:976",
+        ),
+        (_GRPC + "(*Server).processUnaryRPC", "server.go:1429"),
+        (_GRPC + "(*Server).handleStream", "server.go:1855"),
+        (_GRPC + "(*Server).serveStreams.func2.1", "server.go:1064"),
+    )
+    for line in (
+        function,
+        "\t" + (_GRPC_BUILD_ROOT if function.startswith(_GRPC) else _BUILD_ROOT) + site,
+    )
+)
 _BASE = frozenset({"level", "msg", "ts", "logging-call-at"})
+_PHYSICAL_QUEUE_FIELDS = frozenset(
+    {
+        "component",
+        "backlog",
+        "wf-namespace",
+        "wf-task-queue-name",
+        "wf-task-queue-type",
+        "worker-version",
+    }
+)
 _SERVICES = frozenset({"history", "frontend", "matching", "worker"})
 _COMPONENTS = frozenset(
     {
@@ -150,44 +216,54 @@ _STACK_FRAMES = {
     + "(*userDataManagerImpl).fetchUserData": "service/matching/user_data_manager.go:360",
     "go.temporal.io/server/common/goro.(*Group).Go.func1": "common/goro/group.go:34",
 }
-_TASK_QUEUE_CANCEL_STACK = tuple(
-    line
-    for function, site in (
-        ("common/log.(*zapLogger).Error", "common/log/zap_logger.go:158"),
-        (
-            "common/persistence.updateErrorMetric",
-            "common/persistence/persistence_metric_clients.go:1461",
-        ),
-        (
-            "common/persistence.(*metricEmitter).recordRequestMetrics",
-            "common/persistence/persistence_metric_clients.go:1423",
-        ),
-        (
-            "common/persistence.(*taskPersistenceClient).GetTaskQueue.func1",
-            "common/persistence/persistence_metric_clients.go:675",
-        ),
-        (
-            "common/persistence.(*taskPersistenceClient).GetTaskQueue",
-            "common/persistence/persistence_metric_clients.go:678",
-        ),
-        (
-            "common/persistence.(*taskRetryablePersistenceClient).GetTaskQueue.func1",
-            "common/persistence/persistence_retryable_clients.go:690",
-        ),
-        ("common/backoff.ThrottleRetryContext", "common/backoff/retry.go:68"),
-        (
-            "common/persistence.(*taskRetryablePersistenceClient).GetTaskQueue",
-            "common/persistence/persistence_retryable_clients.go:694",
-        ),
-        ("service/matching.(*taskQueueDB).verifyOwnershipLocked", "service/matching/db.go:303"),
-        ("service/matching.(*taskQueueDB).SyncState", "service/matching/db.go:296"),
+
+
+def _queue_cancel_stack(
+    operation: str,
+    metrics: tuple[int, int],
+    retry: tuple[int, int],
+    db_method: str,
+    db_call: int,
+    sync_call: int,
+) -> tuple[str, ...]:
+    """Pinned Temporal call sites for the two persistence paths used by SyncState."""
+    metrics_file = "common/persistence/persistence_metric_clients.go"
+    retry_file = "common/persistence/persistence_retryable_clients.go"
+    db_file = "service/matching/db.go"
+    client = "common/persistence.(*taskPersistenceClient)." + operation
+    retry_client = "common/persistence.(*taskRetryablePersistenceClient)." + operation
+    frames = (
+        ("common/log.(*zapLogger).Error", "common/log/zap_logger.go", 158),
+        ("common/persistence.updateErrorMetric", metrics_file, 1461),
+        ("common/persistence.(*metricEmitter).recordRequestMetrics", metrics_file, 1423),
+        (client + ".func1", metrics_file, metrics[0]),
+        (client, metrics_file, metrics[1]),
+        (retry_client + ".func1", retry_file, retry[0]),
+        ("common/backoff.ThrottleRetryContext", "common/backoff/retry.go", 68),
+        (retry_client, retry_file, retry[1]),
+        ("service/matching.(*taskQueueDB)." + db_method, db_file, db_call),
+        ("service/matching.(*taskQueueDB).SyncState", db_file, sync_call),
         (
             "service/matching.(*priBacklogManagerImpl).periodicSync",
-            "service/matching/pri_backlog_manager.go:231",
+            "service/matching/pri_backlog_manager.go",
+            231,
         ),
     )
-    for line in ("go.temporal.io/server/" + function, "\t" + _BUILD_ROOT + site)
-)
+    return tuple(
+        line
+        for function, source, number in frames
+        for line in (_SERVER + function, f"\t{_BUILD_ROOT}{source}:{number}")
+    )
+
+
+_QUEUE_CANCEL_STACKS = {
+    "GetTaskQueue": _queue_cancel_stack(
+        "GetTaskQueue", (675, 678), (690, 694), "verifyOwnershipLocked", 303, 296
+    ),
+    "UpdateTaskQueue": _queue_cancel_stack(
+        "UpdateTaskQueue", (661, 664), (675, 679), "updateTaskQueueLocked", 241, 299
+    ),
+}
 
 
 def _public_stack(value: object) -> bool:
@@ -202,7 +278,9 @@ def _public_stack(value: object) -> bool:
     )
 
 
-def _native_queue(value: object, context: TemporalServerContext, namespace: object = None) -> bool:
+def _native_queue(
+    value: object, context: TemporalServerContext, namespace: object = None, *, sticky: bool = True
+) -> bool:
     namespace = context.temporal_namespace if namespace is None else namespace
     if (
         not context.temporal_namespace
@@ -228,16 +306,23 @@ def _native_queue(value: object, context: TemporalServerContext, namespace: obje
     # The locked Python bridge's Core generates <actual-client>-<UUIDv4.simple()>.
     # The complete client identity must come from this window's native process
     # roster and SDK connect observation; a matching log prefix supplies nothing.
-    if namespace == context.temporal_namespace and any(
-        re.fullmatch(re.escape(identity) + r"-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}", value)
-        for identity in getattr(context, "native_temporal_client_identities", ())
+    if (
+        sticky
+        and namespace == context.temporal_namespace
+        and any(
+            re.fullmatch(
+                re.escape(identity) + r"-[0-9a-f]{12}4[0-9a-f]{3}[89ab][0-9a-f]{15}", value
+            )
+            for identity in getattr(context, "native_temporal_client_identities", ())
+        )
     ):
         return True
     # sdk-go1.41.1 internal_utils.go:151 binds a generated sticky UUID to the
     # native container hostname. It is not an arbitrary business queue name.
     container = getattr(context, "container_id", "")
     if (
-        isinstance(container, str)
+        sticky
+        and isinstance(container, str)
         and re.fullmatch(r"[0-9a-f]{64}", container)
         and re.fullmatch(
             re.escape(container[:12]) + r":[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-"
@@ -373,6 +458,57 @@ def inspect_server_record(
     msg = value.get("msg")
     if not isinstance(msg, str):
         return None
+    if msg in _SCAVENGER_SITES or msg == "taskqueue deleted":
+        fields = frozenset({"service"})
+        site = _SCAVENGER_SITES.get(msg, "service/worker/scanner/taskqueue/handler.go:102")
+        if msg == "taskqueue deleted":
+            fields |= {"wf-namespace-id", "wf-task-queue-name", "wf-task-queue-type"}
+        gaps = _metadata(
+            value,
+            context,
+            fields=fields,
+            required=fields,
+            sites=(site,),
+            service_names=frozenset({"worker"}),
+        )
+        if msg == "taskqueue deleted":
+            namespace_id = value.get("wf-namespace-id")
+            names = dict(getattr(context, "native_namespace_ids", ()))
+            namespace = names.get(namespace_id) if isinstance(namespace_id, str) else None
+            queue = value.get("wf-task-queue-name")
+            workflow_queue = value.get("wf-task-queue-type") == "Workflow"
+            opening = getattr(context, "opening_workflow_queues", None)
+            registered = (
+                workflow_queue
+                and namespace == context.temporal_namespace
+                and opening is not None
+                and opening.precedes_deletion(namespace_id, queue, value.get("ts"))
+            )
+            if namespace is None or not (
+                registered or _native_queue(queue, context, namespace, sticky=workflow_queue)
+            ):
+                gaps.add("temporal_queue_identity_not_native_bound")
+            if value.get("wf-task-queue-type") not in ("Workflow", "Activity"):
+                gaps.add("temporal_task_queue_type_unreviewed")
+        return "temporal.task_queue_scavenger", gaps
+    if msg == "unable to add metrics baggage to gRPC trailer":
+        fields = frozenset({"error", "stacktrace"})
+        gaps = _metadata(
+            value,
+            context,
+            fields=fields,
+            required=fields,
+            level="error",
+            sites=("common/metrics/grpc.go:118",),
+        )
+        if (
+            value.get("error")
+            != "rpc error: code = Internal desc = transport: SendHeader called multiple times"
+        ):
+            gaps.add("temporal_error_original_unclassified")
+        if value.get("stacktrace") != _METRICS_TRAILER_STACK:
+            gaps.add("temporal_stacktrace_original_unclassified")
+        return "temporal.metrics_trailer_already_sent", gaps
     if msg == "Operation failed with internal error.":
         fields = frozenset({"error", "error-type", "operation", "stacktrace"})
         gaps = _metadata(
@@ -384,28 +520,38 @@ def inspect_server_record(
             level="error",
         )
         error = value.get("error")
-        match = (
-            re.fullmatch(
+        operation = value.get("operation")
+        if operation == "GetTaskQueue" and isinstance(error, str):
+            match = re.fullmatch(
                 r"GetTaskQueue operation failed\. Failed to check if task queue "
                 r"([^\s]{1,512}) of type (?:Activity|Workflow) existed\. Error: context canceled",
                 error,
             )
-            if isinstance(error, str)
-            else None
-        )
-        if (
-            match is None
-            or value.get("error-type") != "serviceerror.Unavailable"
-            or value.get("operation") != "GetTaskQueue"
+            if match is None:
+                gaps.add("temporal_error_original_unclassified")
+            # SQL omits the namespace. System queues require the original SDK directory.
+            elif not (
+                _native_queue(match[1], context)
+                or (
+                    "temporal-system" in getattr(context, "native_server_namespaces", ())
+                    and _native_queue(match[1], context, "temporal-system")
+                )
+            ):
+                gaps.add("temporal_queue_identity_not_native_bound")
+        elif not (
+            operation == "UpdateTaskQueue"
+            and error
+            == "UpdateTaskQueue failed. Failed to start transaction. Error: context canceled"
         ):
             gaps.add("temporal_error_original_unclassified")
-        elif not _native_queue(match[1], context):
-            gaps.add("temporal_queue_identity_not_native_bound")
+        if value.get("error-type") != "serviceerror.Unavailable":
+            gaps.add("temporal_error_original_unclassified")
         stack = value.get("stacktrace")
         if (
             not isinstance(stack, str)
             or len(stack) > 16384
-            or tuple(stack.splitlines()) != _TASK_QUEUE_CANCEL_STACK
+            or not isinstance(operation, str)
+            or tuple(stack.splitlines()) != _QUEUE_CANCEL_STACKS.get(operation)
         ):
             gaps.add("temporal_stacktrace_original_unclassified")
         return "temporal.persistence_task_queue_cancel", gaps
@@ -490,18 +636,34 @@ def inspect_server_record(
         ):
             gaps.add("temporal_member_endpoints_or_labels_not_native_bound")
         return "temporal.membership_addresses", gaps
+    if msg in {"Starting draining", "Drain completed, unloaded draining backlog manager"}:
+        starting = msg == "Starting draining"
+        gaps = _metadata(
+            value,
+            context,
+            fields=_PHYSICAL_QUEUE_FIELDS,
+            required=_PHYSICAL_QUEUE_FIELDS,
+            sites=(
+                "service/matching/physical_task_queue_manager.go:" + ("408" if starting else "438"),
+            ),
+        )
+        if (
+            value.get("component") != "matching-engine"
+            or value.get("worker-version") != "_unversioned_"
+            or value.get("wf-task-queue-type") not in ("Activity", "Workflow")
+            or value.get("backlog")
+            not in (("priority-drain", "fairness-drain") if starting else ("priority", "fairness"))
+        ):
+            gaps.add("temporal_queue_inherited_tags_unreviewed")
+        namespace = value.get("wf-namespace")
+        if not isinstance(namespace, str) or not _native_queue(
+            value.get("wf-task-queue-name"), context, namespace
+        ):
+            gaps.add("temporal_queue_identity_not_native_bound")
+        return "temporal.queue_drain_start" if starting else "temporal.queue_drain_complete", gaps
     if msg in {"Stopped physicalTaskQueueManager", "Started physicalTaskQueueManager"}:
         started = msg == "Started physicalTaskQueueManager"
-        specific = frozenset(
-            {
-                "cause",
-                "backlog",
-                "wf-namespace",
-                "wf-task-queue-name",
-                "wf-task-queue-type",
-                "worker-version",
-            }
-        )
+        specific = _PHYSICAL_QUEUE_FIELDS | {"cause"}
         gaps = _metadata(
             value,
             context,

@@ -24,6 +24,7 @@ from gridcrew_application.agent_decisions import (
     decision_identity,
 )
 from gridcrew_application.artifacts import ArtifactService, EvidenceRecord
+from gridcrew_application.evaluation_cohorts import V58_DECISION_VERIFIER, uses_v58_original_sources
 from gridcrew_application.evaluation_decision_sources import HistoricalDecisionAnalysis
 from gridcrew_application.evaluation_message_sources import HistoricalModelMessageReader
 from gridcrew_application.evaluation_model_sources import EvaluationModelSourceReader
@@ -84,6 +85,7 @@ from gridcrew_persistence.model_observation_documents import (
     ModelSourceBlobs,
     observation_document,
     read_model_bytes,
+    read_observation_bytes,
 )
 from gridcrew_persistence.models import EmployeeRelease, Evidence
 from gridcrew_persistence.selected_permissions import require_current_actions
@@ -391,8 +393,8 @@ class SqlEvaluationDecisionSources:
         ):
             raise InvalidMutation("Historical decision bundle differs from its recorded facts")
         candidate = base64.b64decode(bundle["candidate_b64"], validate=True)
-        response = await read_model_bytes(
-            self._blobs, observed.object_key, observed.body_checksum, observed.body_bytes
+        response = await read_observation_bytes(
+            self._blobs, self._authorization, subject, observation
         )
         context = ModelWireContext(
             request=request,
@@ -761,7 +763,9 @@ class SqlEvaluationDecisionSources:
         return HistoricalDecisionAnalysis(
             EvaluationCaseDecisionSources(
                 models=models,
-                rechecker_checksum=self._checksum,
+                rechecker_checksum=V58_DECISION_VERIFIER
+                if uses_v58_original_sources(source.run_id, source.run_checksum)
+                else self._checksum,
                 decisions=tuple(decisions.values()),
                 repairs=tuple(repairs),
                 message_sources=message_sources,

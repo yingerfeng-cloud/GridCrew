@@ -81,8 +81,17 @@ class Store:
     async def get_version(self, *_: object) -> EvaluationSuiteVersionView | None:
         return self.record
 
-    async def recent(self, *_: object) -> tuple[EvaluationSuiteView, ...]:
-        return (self.record.suite,) if self.record else ()
+    async def recent(
+        self, tenant: UUID, limit: int, workspace_id: UUID | None = None
+    ) -> tuple[EvaluationSuiteView, ...]:
+        if not self.record:
+            return ()
+        suite = self.record.suite
+        return (
+            (suite,)
+            if suite.tenant_id == tenant and workspace_id in (None, suite.workspace_id)
+            else ()
+        )
 
     async def save(
         self,
@@ -245,11 +254,14 @@ async def test_stale_or_incomplete_dependencies_are_rejected(change: str) -> Non
 async def test_history_and_list_recheck_current_source_and_policy_permissions() -> None:
     f, sources, state, store, service, request = await fixture()
     value = await service.create(f.subject, request, "suite-create")
+    assert await service.recent(f.subject, 1, value.suite.workspace_id) == ((value.suite,), False)
+    assert await service.recent(f.subject, 1, uuid4()) == ((), False)
     assert await service.get_version(f.subject, value.suite.id, 1) == value
     state.denied = True
     with pytest.raises(AuthorizationDenied):
         await service.get(f.subject, value.suite.id)
     assert await service.recent(f.subject, 20) == ((), False)
+    assert await service.recent(f.subject, 20, value.suite.workspace_id) == ((), False)
     state.denied, sources.denied = False, True
     with pytest.raises(AuthorizationDenied):
         await service.get(f.subject, value.suite.id)

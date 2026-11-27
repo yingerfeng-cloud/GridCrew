@@ -7,10 +7,12 @@ model call. Native restoration and log semantics have independent validators.
 from __future__ import annotations
 
 import base64
+import fcntl
 import hashlib
 import json
 import os
 import stat
+import time
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -49,6 +51,7 @@ from gridcrew_worker_agent.evaluation_infrastructure_restore import (
     require_infrastructure_restored,
     verify_infrastructure_restore,
 )
+from gridcrew_worker_agent.evaluation_privacy_guard import require_native_absence
 from gridcrew_worker_agent.evaluation_privacy_parent import (
     OwnedParentOpening,
     OwnedProcessParent,
@@ -89,6 +92,7 @@ type FrozenTuple = tuple[UUID, UUID, str, bytes, bytes]
 NATIVE_JOURNAL_MAX_BYTES = 2 * 1024 * 1024 * 1024
 # Includes a full bounded receiver index (16 MiB) encoded as base64 in one record.
 NATIVE_JOURNAL_RECORD_MAX_BYTES = 32 * 1024 * 1024
+_LIVE_JOURNAL_LOCK_WAIT_SECONDS = 5.0
 
 
 def _raw(value: Any) -> bytes:
@@ -130,10 +134,25 @@ def _pairs(values: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def iter_native_journal(path: Path) -> Iterator[NativeTuple]:
+def _lock_live_journal(descriptor: int) -> None:
+    """Wait for the producer's current record, then hold the file through verified EOF."""
+    deadline = time.monotonic() + _LIVE_JOURNAL_LOCK_WAIT_SECONDS
+    while True:
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_SH | fcntl.LOCK_NB)
+            return
+        except BlockingIOError:
+            if time.monotonic() >= deadline:
+                raise InvalidMutation("Live journal writer did not finish its record") from None
+            time.sleep(0.01)
+
+
+def iter_native_journal(path: Path, *, live: bool = False) -> Iterator[NativeTuple]:
     """Read every original from one fixed private descriptor, one bounded line at a time."""
-    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     try:
+        if live:
+            _lock_live_journal(descriptor)
         before = os.fstat(descriptor)
         if (
             not stat.S_ISREG(before.st_mode)
@@ -180,6 +199,8 @@ def iter_native_journal(path: Path) -> Iterator[NativeTuple]:
                 body = base64.b64decode(encoded, validate=True)
                 yield kind, payload, body
         after = os.fstat(descriptor)
+        if live and not os.path.samestat(after, path.stat(follow_symlinks=False)):
+            raise InvalidMutation("Live journal path changed during complete read")
         if total != before.st_size or (
             before.st_dev,
             before.st_ino,
@@ -384,6 +405,7 @@ class OwnedSealedRunCollector:
         ).removesuffix("fixed-physical-window")
         self._closed = False
         self._stage = "new"
+        self._pending_starts: Any = None
         self._collected: CollectedBusinessSources | None = None
         self._sealed: OfflineSealedSources | None = None
 
@@ -453,6 +475,11 @@ class OwnedSealedRunCollector:
             inventory_phase="opening",
         )
         self._before = before
+        open_starts = getattr(self.application, "open_task_start_collector", None)
+        if open_starts is not None:
+            self._pending_starts = await open_starts(
+                self.plan, self.settings.temporal_namespace, self.sources, self.roster
+            )
         self._stage = "opened"
 
     async def collect_before_infrastructure_stop(
@@ -481,12 +508,17 @@ class OwnedSealedRunCollector:
             self.plan.checksum,
             self.settings.temporal_namespace,
         ):
-            raise InvalidMutation("Actual full native business closure required")
+            raise InvalidMutation("Native business closure belongs to a different Run or namespace")
         if client.namespace != self.settings.temporal_namespace:
             raise InvalidMutation("Original native namespace required")
         # A partial online attempt cannot be retried after the host stopped any
         # foundation service. Failure is retained instead of silently rereading.
         self._stage = "collecting"
+        start_errors = {}
+        if self._pending_starts is not None:
+            await self._pending_starts.close()
+            start_errors = dict(self._pending_starts.read_errors)
+            self._pending_starts = None
         # Stronger first-seal boundary: no still-live evaluation command or
         # business Workflow is silently accepted as global zero.
         running = []
@@ -504,6 +536,9 @@ class OwnedSealedRunCollector:
             # Reopen only after real waitpid + both final EOF; the pre-exit
             # journal prefix cannot masquerade as the final complete ledger.
             business = read_native_journal(source.directory / "business.jsonl")
+            if any(kind == "runtime_native_task_start" for kind, _, _ in business):
+                raise InvalidMutation("The pending database source must originate in its collector")
+            business += source.parent.sealed_task_starts()
             if source.slot in TELEMETRY_SLOTS:
                 if any(
                     sum(kind == expected for kind, _meta, _raw in business) != 1
@@ -569,6 +604,14 @@ class OwnedSealedRunCollector:
                 (source.producer_instance_id, source.epoch_id, kind, meta, raw)
                 for kind, meta, raw in (*business, *native_seal)
             )
+        if closure.unstarted_task_ids:
+            # The original dispatchers are now drained and their pipes are at EOF.
+            # An intervening start, even one that already finished, invalidates the seal.
+            await require_native_absence(
+                client, self.plan.scope.tenant_id, closure.unstarted_task_ids
+            )
+            async for _ in client.list_workflows(query='ExecutionStatus = "Running"', page_size=1):
+                raise InvalidMutation("A native Workflow started during interrupted source sealing")
         records = tuple((kind, meta, raw) for _p, _e, kind, meta, raw in originals)
         await asyncio.to_thread(
             capture_physical_closing,
@@ -594,17 +637,23 @@ class OwnedSealedRunCollector:
             (kind, {**meta, "native_collector_pid": os.getpid()}, raw)
             for kind, meta, raw in self._physical.records
         ]
+        if start_errors:
+            originals.append(
+                (
+                    api.producer_instance_id,
+                    api.epoch_id,
+                    "runtime_task_start_collector_health",
+                    {"read_errors": start_errors},
+                    b"",
+                )
+            )
         originals.extend(
             (api.producer_instance_id, api.epoch_id, kind, meta, raw)
             for kind, meta, raw in physical
         )
         native_document = {
-            "namespace": client.namespace,
+            **closure.source_identity(),
             "global_running_ids": running,
-            "native_case_checksums": closure.native_case_checksums,
-            "run_id": str(closure.run_id),
-            "run_checksum": closure.run_checksum,
-            "source_plan_checksum": closure.source_plan_checksum,
         }
         observations = (
             ("before", self._before),

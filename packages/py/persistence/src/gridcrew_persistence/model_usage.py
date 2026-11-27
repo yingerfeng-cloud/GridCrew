@@ -15,6 +15,8 @@ from gridcrew_application.model_call_identity import model_operation_id
 from gridcrew_application.model_cost_collection import ModelTestCostUnavailable
 from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_contracts.gateways import ModelCallReceipt, ModelCallRequest
+from gridcrew_contracts.model_first_business import KIND as FIRST_BUSINESS_KIND
+from gridcrew_contracts.model_first_business import FirstBusinessBasis
 from gridcrew_contracts.model_preparation import (
     EstimatedModelPreparationDocument,
     ModelPreparationDocument,
@@ -34,6 +36,7 @@ from gridcrew_domain.model_prices import estimate_observed_usage
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.change_log import append_change
+from gridcrew_persistence.model_first_business import read_used_basis
 from gridcrew_persistence.model_observations import (
     SqlModelTransportObservations,
     VerifiedModelObservation,
@@ -136,9 +139,15 @@ class SqlModelUsageEstimates:
         if access is None or price is None:
             return _Quote(sha, pin, None, "usage.quote_unavailable")
         try:
-            access_doc = ModelAccountAccessDocument.model_validate_json(
-                json.dumps(access.verification_details), strict=True
-            )
+            access_doc: ModelAccountAccessDocument | FirstBusinessBasis
+            if access.source_kind == FIRST_BUSINESS_KIND:
+                if price.source_kind != REFERENCE_KIND or self._references is None:
+                    return _Quote(sha, pin, None, "usage.quote_invalid")
+                access_doc = await read_used_basis(session, access, request, send, pin)
+            else:
+                access_doc = ModelAccountAccessDocument.model_validate_json(
+                    json.dumps(access.verification_details), strict=True
+                )
             if price.source_kind == REFERENCE_KIND:
                 if self._references is None:
                     return _Quote(sha, pin, None, "usage.quote_invalid")
@@ -151,6 +160,8 @@ class SqlModelUsageEstimates:
                 if reference.input_tokens_upper_inclusive < request.max_input_tokens:
                     return _Quote(sha, pin, None, "usage.quote_invalid")
                 return _Quote(sha, pin, reference, "usage.estimated_from_pinned_quote")
+            if not isinstance(access_doc, ModelAccountAccessDocument):
+                return _Quote(sha, pin, None, "usage.quote_invalid")
             quote = ModelAccountPriceDocument.model_validate_json(
                 json.dumps(price.verification_details), strict=True
             )

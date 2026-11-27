@@ -78,6 +78,8 @@ def route_inventory(app: Any) -> tuple[dict[str, Any], dict[int, list[dict[str, 
                     else None,
                 }
             )
+            if "csrf_token" in getattr(getattr(route, "response_model", None), "model_fields", {}):
+                operations[-1]["returns_csrf_token"] = True
             public = route_descriptor(route, operations[-1])
             if public is not None:
                 operations[-1]["public_fixed_response"] = public

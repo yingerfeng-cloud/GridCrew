@@ -14,7 +14,7 @@ from uuid import UUID, uuid4
 
 from dotenv import dotenv_values
 from gridcrew_config import Settings
-from gridcrew_config.model_gateway import ModelGatewaySettings
+from gridcrew_config.model_gateway import ModelGatewaySettings, deployment_model_settings
 from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_contracts.model_calibration import (
     CALIBRATION_REFERENCE_PRICE_SHA256,
@@ -393,7 +393,7 @@ def model_settings(path: Path) -> ModelGatewaySettings:
         key = "GRIDCREW_M3_" + name.upper()
         if key in values:
             configured[name] = values[key]
-    settings = ModelGatewaySettings(**configured)
+    settings = deployment_model_settings(configured, values)
     if (
         settings.calls_enabled
         or settings.configuration_gaps

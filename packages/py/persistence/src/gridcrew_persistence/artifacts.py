@@ -218,20 +218,23 @@ class SqlArtifactStore:
                 ),
             )
 
-    async def list_artifacts(self, tenant_id: UUID) -> tuple[ArtifactRecord, ...]:
+    async def list_artifacts(
+        self, tenant_id: UUID, *, workspace_id: UUID | None = None
+    ) -> tuple[ArtifactRecord, ...]:
+        statement = (
+            select(Artifact, Workspace.organization_id)
+            .join(
+                Workspace,
+                (Workspace.tenant_id == Artifact.tenant_id)
+                & (Workspace.id == Artifact.workspace_id),
+            )
+            .where(Artifact.tenant_id == tenant_id)
+            .order_by(Artifact.business_key, Artifact.id)
+        )
+        if workspace_id is not None:
+            statement = statement.where(Artifact.workspace_id == workspace_id)
         async with self._session_factory() as session:
-            rows = (
-                await session.execute(
-                    select(Artifact, Workspace.organization_id)
-                    .join(
-                        Workspace,
-                        (Workspace.tenant_id == Artifact.tenant_id)
-                        & (Workspace.id == Artifact.workspace_id),
-                    )
-                    .where(Artifact.tenant_id == tenant_id)
-                    .order_by(Artifact.business_key, Artifact.id)
-                )
-            ).all()
+            rows = (await session.execute(statement)).all()
             return tuple(
                 _artifact_record(model, organization_id) for model, organization_id in rows
             )

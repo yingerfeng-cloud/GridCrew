@@ -13,6 +13,12 @@ from gridcrew_application.evaluation_privacy_witness import (
 )
 
 
+def sealed_runtime_reader(artifacts: Any, index: Any) -> SealedRuntimeSourceReader:
+    return SealedRuntimeSourceReader(
+        ProtectedPrivacyIndexReader(index, artifacts), ProtectedPrivacyArchiveReader(artifacts)
+    )
+
+
 def sealed_privacy_sources(
     *,
     artifacts: Any,
@@ -20,14 +26,21 @@ def sealed_privacy_sources(
     queries: Any,
     native: Any,
     contents: Any,
+    deliveries: Any = None,
     host_decoder: Any,
     environment: str,
 ) -> tuple[EvaluationPrivacyWitnessService, SealedRuntimeSourceReader]:
-    archive_reader = ProtectedPrivacyArchiveReader(artifacts)
-    sealed = SealedRuntimeSourceReader(
-        ProtectedPrivacyIndexReader(index, artifacts), archive_reader
-    )
+    sealed = sealed_runtime_reader(artifacts, index)
     sources = SealedPrivacySupplementReader(
-        sealed, queries, native, contents, artifacts, host_decoder, environment=environment
+        sealed,
+        queries,
+        native,
+        contents,
+        artifacts,
+        host_decoder,
+        environment=environment,
+        deliveries=deliveries,
     )
-    return EvaluationPrivacyWitnessService(sources, archive_reader, environment=environment), sealed
+    return EvaluationPrivacyWitnessService(
+        sources, sealed._archives, environment=environment
+    ), sealed

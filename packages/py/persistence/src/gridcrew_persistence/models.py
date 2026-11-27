@@ -789,6 +789,18 @@ class Evidence(Base):
         ),
         Index("ix_evidence_tenant_created", "tenant_id", "created_at"),
         Index(
+            "ix_evidence_task_reference",
+            text("(verification_details ->> 'task_id')"),
+            postgresql_using="hash",
+            postgresql_where=text("(verification_details ->> 'task_id') IS NOT NULL"),
+        ),
+        Index(
+            "ix_evidence_call_reference",
+            text("(verification_details ->> 'call_id')"),
+            postgresql_using="hash",
+            postgresql_where=text("(verification_details ->> 'call_id') IS NOT NULL"),
+        ),
+        Index(
             "ix_evidence_organization_created",
             "tenant_id",
             "organization_id",

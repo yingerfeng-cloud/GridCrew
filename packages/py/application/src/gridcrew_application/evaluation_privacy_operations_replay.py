@@ -10,8 +10,15 @@ from types import MappingProxyType
 from typing import Any, Literal
 from uuid import UUID, uuid5
 
+from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
-from gridcrew_contracts.evaluation_privacy_runtime import RuntimePrivacyBinding
+from gridcrew_contracts.evaluation_delivery_authorizations import (
+    HistoricalDeliveryAuthorizationInventory,
+)
+from gridcrew_contracts.evaluation_privacy_runtime import (
+    RuntimeArchiveReference,
+    RuntimePrivacyBinding,
+)
 from gridcrew_contracts.evaluation_privacy_witness import (
     PrivacyCaseBinding,
     PrivacyObjectAllocation,
@@ -20,15 +27,26 @@ from gridcrew_contracts.evaluation_privacy_witness import (
     PrivacyReadArchiveWindow,
     PrivateRuntimeObjectAuthority,
 )
-from gridcrew_contracts.model_authorizations import ModelAuthorizationEnvelope
+from gridcrew_contracts.model_authorizations import (
+    ModelAuthorizationEnvelope,
+    ObservedAuthorizationInputs,
+)
 from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import ArtifactService, AuthorizationSubject, InvalidMutation
+from gridcrew_application.evaluation_privacy_activity_authorizations import (
+    ActivityAuthorizationPrefix,
+    activity_authorization_prefixes,
+    approval_metadata_tasks,
+    native_activity_checksum,
+    private_read_actor,
+)
 from gridcrew_application.evaluation_privacy_private_objects import (
     PRIVATE_KINDS,
     known_case_evidence,
 )
 from gridcrew_application.evaluation_privacy_witness import privacy_witness_verifier_checksum
+from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 
 
 def _digest(raw: bytes) -> str:
@@ -45,9 +63,14 @@ def _uuid(value: Any) -> UUID | None:
 def _envelope(value: Any) -> ModelAuthorizationEnvelope | None:
     if value is None:
         return None
-    if isinstance(value, bytes):
-        return ModelAuthorizationEnvelope.model_validate_json(value)
-    return ModelAuthorizationEnvelope.model_validate(_thaw(value))
+    document = json.loads(value) if isinstance(value, bytes) else _thaw(value)
+    checks = document.get("checks") if isinstance(document, dict) else None
+    contract = (
+        ObservedAuthorizationInputs
+        if isinstance(checks, list) and len(checks) > 2048
+        else ModelAuthorizationEnvelope
+    )
+    return contract.model_validate(document)
 
 
 def _thaw(value: Any) -> Any:
@@ -64,27 +87,6 @@ def _freeze(value: Any) -> Any:
     if isinstance(value, (list, tuple)):
         return tuple(_freeze(child) for child in value)
     return value
-
-
-def _activity_checksum(event: Any) -> str | None:
-    p = event.payload
-    fields = {
-        key: p.get(key)
-        for key in (
-            "task_id",
-            "namespace",
-            "workflow_id",
-            "run_id",
-            "activity_id",
-            "activity_attempt",
-            "phase",
-        )
-    }
-    if any(value is None for value in fields.values()) or fields["phase"] != "business":
-        return None
-    return payload_checksum(
-        {"producer": str(event.producer_instance_id), "epoch": str(event.epoch_id), **fields}
-    )
 
 
 def _fixed_bucket_health_probe(
@@ -119,6 +121,7 @@ def _fixed_bucket_health_probe(
                     "activity_attempt",
                     "m1_operation_id",
                     "activity_authorization_checksum",
+                    "activity_authorization_position",
                 )
             )
         ):
@@ -181,6 +184,7 @@ class OperationLedger:
     fences: Mapping[UUID, Mapping[str, Any]]
     streams: Mapping[UUID, tuple[Any, ...]]
     auths: Mapping[str, bytes]
+    activity_prefixes: Mapping[UUID, ActivityAuthorizationPrefix]
     physical: Mapping[str, frozenset[str]]
     inventory_refs: tuple[Any, ...]
     closing_objects: Mapping[str, Any]
@@ -190,6 +194,122 @@ class OperationLedger:
     sdk_by_key: Mapping[str, tuple[tuple[UUID, Any], ...]]
     violations: tuple[str, ...]
     gaps: tuple[str, ...]
+    registration_checksum: str | None = None
+
+    def case_archives(self, task_id: UUID) -> tuple[RuntimeArchiveReference, ...]:
+        """Keep all original index roots and the body pages for this task's operations."""
+        manifest = self.snapshot.manifest
+        pages = dict.fromkeys(
+            (manifest.opening, manifest.closing, *manifest.indexes, *self.inventory_refs)
+        )
+        for starts, ends in ((self.starts_by_task, self.ends), (self.sdk_by_task, self.sdk_ends)):
+            for identity, start in starts.get(task_id, {}).items():
+                pages.update(dict.fromkeys(start.archives))
+                if (end := ends.get(identity)) is not None:
+                    pages.update(dict.fromkeys(end.archives))
+        return tuple(pages)
+
+
+def _approval_service_reads(
+    runtime: RuntimePrivacyBinding,
+    finals: Sequence[Any],
+    prefixes: Mapping[UUID, ActivityAuthorizationPrefix],
+    starts: Mapping[UUID, Any],
+    ends: Mapping[UUID, Any],
+    sdk_starts: Mapping[UUID, Any],
+) -> dict[UUID, UUID]:
+    """Recover a read only from its original download or its bounded IAM decisions."""
+    approved: dict[UUID, UUID] = {}
+    workers = set()
+    for identity, proof in prefixes.items():
+        if proof.approval_task_id is None:
+            continue
+        read = sdk_starts[identity]
+        workers.add((read.producer_instance_id, read.epoch_id))
+        parent_value = read.payload.get("m1_operation_id")
+        if parent_value is None:
+            continue
+        parent = _uuid(parent_value)
+        if parent is None or parent not in starts or parent not in ends:
+            raise InvalidMutation("Approval file read lacks its referenced download")
+        opened, closed = starts[parent], ends[parent]
+        if (
+            any(
+                (e.producer_instance_id, e.epoch_id) != (read.producer_instance_id, read.epoch_id)
+                or e.purpose != "business"
+                or e.payload.get("phase") != "business"
+                or e.payload.get("operation") != "artifact_download"
+                or e.payload.get("tenant_id") != str(runtime.scope.tenant_id)
+                or e.payload.get("task_id") not in (None, str(proof.approval_task_id))
+                for e in (opened, closed)
+            )
+            or not opened.sequence < read.sequence < closed.sequence
+            or approved.setdefault(parent, proof.approval_task_id) != proof.approval_task_id
+        ):
+            raise InvalidMutation("Approval file read conflicts with its original download")
+    metadata = {}
+    actions = {"artifact_read": "artifact:read", "evidence_read": "evidence:read"}
+    for identity, opened in starts.items():
+        data = opened.payload
+        end = ends.get(identity)
+        producer = opened.producer_instance_id, opened.epoch_id
+        if (
+            producer not in workers
+            or end is None
+            or data.get("operation") not in actions
+            or data.get("task_id") is not None
+            or data.get("http_exchange_id") is not None
+        ):
+            continue
+        keys = (
+            "operation_id",
+            "operation",
+            "tenant_id",
+            "actor_id",
+            "resource_id",
+            "phase",
+            "task_id",
+            "namespace",
+            "workflow_id",
+            "run_id",
+            "activity_id",
+            "activity_attempt",
+        )
+        if (
+            producer != (end.producer_instance_id, end.epoch_id)
+            or end.sequence <= opened.sequence
+            or opened.purpose != "business"
+            or end.purpose != "business"
+            or data.get("phase") != "business"
+            or data.get("tenant_id") != str(runtime.scope.tenant_id)
+            or any(data.get(k) != end.payload.get(k) for k in keys)
+            or any(
+                data.get(k) is not None
+                for k in ("namespace", "workflow_id", "run_id", "activity_id", "activity_attempt")
+            )
+            or end.payload.get("unavailable_codes") not in ((), [])
+        ):
+            continue
+        envelope = _envelope(end.payload.get("original_authorization"))
+        resource = _uuid(data.get("resource_id"))
+        if (
+            envelope is not None
+            and resource is not None
+            and any(
+                c.origin == "iam"
+                and c.action == actions[data["operation"]]
+                and c.resource_id == resource
+                and c.tenant_id == runtime.scope.tenant_id
+                and c.organization_id == runtime.scope.organization_id
+                and c.workspace_id == runtime.scope.workspace_id
+                and str(envelope.snapshots[c.snapshot_checksum].actor.principal_id)
+                == data.get("actor_id")
+                for c in envelope.checks
+            )
+        ):
+            metadata[identity] = opened, end, envelope
+    approved.update(approval_metadata_tasks(finals, sdk_starts, prefixes, metadata))
+    return approved
 
 
 def build_operation_ledger(
@@ -198,6 +318,7 @@ def build_operation_ledger(
     runtime: RuntimePrivacyBinding,
     all_task_ids: frozenset[UUID],
     environment: str,
+    record: EvaluationRunReadRecord | None = None,
 ) -> OperationLedger:
     """Inventory every operation before selecting a case, retaining global gaps."""
     if snapshot.binding != runtime:
@@ -211,11 +332,14 @@ def build_operation_ledger(
     fences: dict[UUID, dict[str, Any]] = {}
     streams: dict[UUID, list[Any]] = {}
     auths: dict[str, bytes] = {}
+    activity_finals = []
+    pending_starts = []
     inventories: dict[str, list[Any]] = {"opening": [], "closing": []}
     for event in events:
         kind = event.kind
         if kind not in {
             "activity_authorization",
+            "runtime_native_task_start",
             "m1_operation_start",
             "m1_operation_end",
             "m1_source_fence",
@@ -227,12 +351,16 @@ def build_operation_ledger(
             continue
         event = replace(event, payload=_freeze(event.payload))
         p = event.payload
+        if kind == "activity_authorization" and p.get("phase") == "activity_finally":
+            activity_finals.append(event)
+        elif kind == "runtime_native_task_start":
+            pending_starts.append(event)
         if kind == "activity_authorization" and p.get("authorization_checksum"):
             digest = str(p["authorization_checksum"])
             if _digest(event.raw) != digest:
                 violations.add("native_activity_authorization_bytes_differ")
             else:
-                ModelAuthorizationEnvelope.model_validate_json(event.raw)
+                _envelope(event.raw)
                 auths[digest] = event.raw
         if kind in {"m1_operation_start", "m1_operation_end"}:
             identity = _uuid(p.get("operation_id"))
@@ -279,22 +407,6 @@ def build_operation_ledger(
         gaps.add("native_m1_start_end_inventory_differs")
     if sdk_starts.keys() != sdk_ends.keys():
         gaps.add("native_sdk_start_end_inventory_differs")
-    # Inventory every business operation before selecting this case. An unowned
-    # request remains a gap for all cases; it is never silently filtered out.
-    for event in starts.values():
-        if event.purpose != "business":
-            gaps.add("business_ledger_contains_unexpected_proof_phase")
-        if _uuid(event.payload.get("task_id")) not in all_task_ids:
-            gaps.add("business_operation_original_task_unavailable")
-    for identity, event in sdk_starts.items():
-        if _fixed_bucket_health_probe(
-            event, sdk_ends.get(identity), inventories, streams.get(identity, ())
-        ):
-            continue
-        if event.purpose != "business":
-            gaps.add("business_ledger_contains_unexpected_proof_phase")
-        if _uuid(event.payload.get("task_id")) not in all_task_ids:
-            gaps.add("business_operation_original_task_unavailable")
     inventory_refs = []
     physical: dict[str, set[str]] = {}
     for phase, pages in inventories.items():
@@ -353,10 +465,25 @@ def build_operation_ledger(
     sdk_by_task: dict[UUID | None, dict[UUID, Any]] = {}
     sdk_by_key: dict[str, list[tuple[UUID, Any]]] = {}
     all_written: set[str] = set()
+    prefixes = activity_authorization_prefixes(
+        activity_finals,
+        sdk_starts,
+        runtime.scope.tenant_id,
+        all_task_ids,
+        pending_starts=pending_starts,
+        run_id=runtime.run_id,
+    )
+    approval_tasks = _approval_service_reads(
+        runtime, activity_finals, prefixes, starts, ends, sdk_starts
+    )
     for identity, event in starts.items():
-        starts_by_task.setdefault(_uuid(event.payload.get("task_id")), {})[identity] = event
+        task = approval_tasks.get(identity) or _uuid(event.payload.get("task_id"))
+        starts_by_task.setdefault(task, {})[identity] = event
     for identity, event in sdk_starts.items():
-        sdk_by_task.setdefault(_uuid(event.payload.get("task_id")), {})[identity] = event
+        task = _uuid(event.payload.get("task_id"))
+        if task is None and identity in prefixes:
+            task = prefixes[identity].approval_task_id
+        sdk_by_task.setdefault(task, {})[identity] = event
         request = json.loads(str(event.payload.get("request_json")))
         key = request.get("Key")
         if isinstance(key, str):
@@ -365,7 +492,7 @@ def build_operation_ledger(
                 all_written.add(key)
     if physical["closing"] - physical["opening"] - all_written:
         violations.add("physical_object_outside_native_allocation_inventory")
-    return OperationLedger(
+    ledger = OperationLedger(
         runtime,
         events,
         snapshot,
@@ -378,6 +505,7 @@ def build_operation_ledger(
         MappingProxyType({k: MappingProxyType(v) for k, v in fences.items()}),
         MappingProxyType({k: tuple(v) for k, v in streams.items()}),
         MappingProxyType(auths),
+        MappingProxyType(prefixes),
         MappingProxyType({k: frozenset(v) for k, v in physical.items()}),
         tuple(inventory_refs),
         MappingProxyType(closing_objects),
@@ -387,6 +515,169 @@ def build_operation_ledger(
         MappingProxyType({k: tuple(v) for k, v in sdk_by_key.items()}),
         tuple(sorted(violations)),
         tuple(sorted(gaps)),
+    )
+    from gridcrew_application.evaluation_privacy_registration import registration_operations
+
+    registration, registered_sdk, checksum = registration_operations(
+        ledger, record, inventories, gaps
+    )
+    if starts_by_task.get(None, {}).keys() - registration:
+        gaps.add("business_operation_original_task_unavailable")
+    for identity, event in sdk_by_task.get(None, {}).items():
+        if identity not in registered_sdk and not _fixed_bucket_health_probe(
+            event, sdk_ends.get(identity), inventories, streams.get(identity, ())
+        ):
+            gaps.add("business_operation_original_task_unavailable")
+    for owner in starts_by_task.keys() | sdk_by_task.keys():
+        if owner is not None and owner not in all_task_ids:
+            gaps.add("business_operation_original_task_unavailable")
+    if any(event.purpose != "business" for event in starts.values()) or any(
+        event.purpose != "business" for event in sdk_starts.values()
+    ):
+        gaps.add("business_ledger_contains_unexpected_proof_phase")
+    return replace(ledger, registration_checksum=checksum, gaps=tuple(sorted(gaps)))
+
+
+def _read_original_stream(
+    events: Sequence[Any],
+    response: Any,
+    violations: set[str],
+    gaps: set[str],
+    *,
+    before_sequence: int | None = None,
+) -> bytes:
+    """Reconstruct the native GET body, including an explicit close when the caller made one."""
+    chunks: list[bytes] = []
+    offset, previous = 0, response.sequence
+    eof = closed = False
+    for event in events:
+        p = event.payload
+        if (
+            (event.producer_instance_id, event.epoch_id)
+            != (response.producer_instance_id, response.epoch_id)
+            or event.purpose != response.purpose
+            or event.sequence <= previous
+            or (before_sequence is not None and event.sequence >= before_sequence)
+            or closed
+        ):
+            violations.add("physical_read_original_stream_binding_differs")
+        previous = event.sequence
+        if event.kind == "object_stream_close":
+            closed = True
+            if (
+                p.get("offset") != offset
+                or p.get("expected_size") != offset
+                or p.get("eof") is not eof
+            ):
+                gaps.add("physical_read_close_original_differs")
+        elif event.kind == "object_stream":
+            if (
+                p.get("start_offset") != offset
+                or p.get("end_offset") != offset + len(event.raw)
+                or p.get("sha256") != _digest(event.raw)
+                or (eof and event.raw)
+            ):
+                violations.add("physical_read_original_bytes_differ")
+            offset += len(event.raw)
+            chunks.append(event.raw)
+            eof = p.get("eof") is True
+        else:
+            gaps.add("native_object_stream_incomplete")
+    if not chunks or not eof:
+        gaps.add("physical_read_actual_eof_unavailable")
+    return b"".join(chunks)
+
+
+def _original_access(
+    identity: UUID,
+    event: Any,
+    end: Any,
+    scope: AssetScopeContract,
+    owner_task_id: UUID | None,
+    related: Sequence[Any],
+    fences: Mapping[str, Any],
+    violations: set[str],
+    gaps: set[str],
+) -> PrivacyOriginalAccess | None:
+    p = event.payload
+    q = end.payload
+    for field in (
+        "http_exchange_id",
+        "actor_id",
+        "tenant_id",
+        "resource_id",
+        "operation",
+        "task_id",
+        "workflow_id",
+        "run_id",
+        "activity_id",
+        "activity_attempt",
+        "phase",
+    ):
+        if p.get(field) != q.get(field):
+            violations.add("native_m1_start_end_binding_differs")
+    operation = p.get("operation")
+    if operation not in {
+        "artifact_read",
+        "artifact_download",
+        "evidence_read",
+        "artifact_create",
+        "artifact_upload",
+        "evidence_create",
+    }:
+        gaps.add("native_m1_operation_kind_unavailable")
+        return None
+    result = json.loads(end.raw) if end.raw and operation != "artifact_download" else {}
+    resource = _uuid(p.get("resource_id")) or _uuid(
+        result.get("id") if isinstance(result, dict) else None
+    )
+    if (
+        resource is None
+        and operation in {"artifact_create", "evidence_create"}
+        and q.get("outcome") == "refused_or_failed"
+    ):
+        # No target was created. This is the server's operation identity;
+        # original IAM replay still requires the actual create resource None.
+        resource = identity
+    if resource is None:
+        gaps.add("native_m1_resource_unavailable")
+        return None
+    key_checksums: list[str] = []
+    for row in related:
+        request = json.loads(str(row.payload.get("request_json")))
+        if isinstance(request.get("Key"), str):
+            key_checksums.append(_digest(request["Key"].encode()))
+    before = fences.get("before_object_read")
+    after = fences.get("after_object_read")
+    stamp = _digest(end.raw)
+    if operation == "artifact_download":
+        if before is None or after is None:
+            gaps.add("native_download_metadata_fences_unavailable")
+        before_stamp = _digest(before.raw) if before else stamp
+        after_stamp = _digest(after.raw) if after else None
+    else:
+        before_stamp = after_stamp = stamp  # single metadata operation, no physical read boundary
+    if q.get("unavailable_codes"):
+        gaps.add("native_m1_original_authorization_incomplete")
+    return PrivacyOriginalAccess(
+        operation_id=identity,
+        actor_id=UUID(str(p["actor_id"])),
+        scope=scope,
+        owner_task_id=owner_task_id,
+        phase=p.get("phase", "business"),
+        operation=operation,
+        resource_id=resource,
+        source_checksum=stamp,
+        object_key_checksums=tuple(sorted(set(key_checksums))),
+        outcome="completed"
+        if q.get("outcome") == "completed"
+        else "refused"
+        if q.get("outcome") == "refused_or_failed"
+        else "unknown",
+        before_source_checksum=before_stamp,
+        after_source_checksum=after_stamp,
+        native_operation_source=end.archives[0],
+        original_authorization=_envelope(q.get("original_authorization")),
     )
 
 
@@ -401,6 +692,7 @@ async def compile_operation_windows(
     all_task_ids: frozenset[UUID],
     environment: str,
     ledger: OperationLedger | None = None,
+    delivery_authorizations: HistoricalDeliveryAuthorizationInventory | None = None,
 ) -> tuple[PrivacyObjectWindow, PrivacyReadArchiveWindow]:
     """Every physical request is inventoried, including failed and unowned writes.
 
@@ -430,7 +722,7 @@ async def compile_operation_windows(
     # Current exact original private Evidence is selected from typed original
     # case references, not from metadata written by a requester or log line.
     private_by_key: dict[str, Any] = {}
-    for identity, digest in known_case_evidence(contents).items():
+    for identity, digest in known_case_evidence(contents, binding, delivery_authorizations).items():
         evidence = await artifacts.get_evidence(subject, identity)
         if evidence.checksum != digest:
             raise InvalidMutation("Private original case Evidence changed")
@@ -452,100 +744,25 @@ async def compile_operation_windows(
     allocations = []
     case_physical_keys = set()
     for identity, event in starts.items():
-        p = event.payload
-        if _uuid(p.get("task_id")) != binding.task_id:
-            continue
         end = ends.get(identity)
         if end is None:
             continue
-        q = end.payload
-        for field in (
-            "actor_id",
-            "tenant_id",
-            "resource_id",
-            "operation",
-            "task_id",
-            "workflow_id",
-            "run_id",
-            "activity_id",
-            "activity_attempt",
-            "phase",
-        ):
-            if p.get(field) != q.get(field):
-                violations.add("native_m1_start_end_binding_differs")
-        operation = p.get("operation")
-        if operation not in {
-            "artifact_read",
-            "artifact_download",
-            "evidence_read",
-            "artifact_create",
-            "artifact_upload",
-            "evidence_create",
-        }:
-            gaps.add("native_m1_operation_kind_unavailable")
-            continue
-        result = json.loads(end.raw) if end.raw and operation != "artifact_download" else {}
-        resource = _uuid(p.get("resource_id")) or _uuid(
-            result.get("id") if isinstance(result, dict) else None
+        original_access = _original_access(
+            identity,
+            event,
+            end,
+            binding.runtime.scope,
+            binding.task_id,
+            sdk_by_m1.get(identity, ()),
+            fences.get(identity, {}),
+            violations,
+            gaps,
         )
-        if (
-            resource is None
-            and operation in {"artifact_create", "evidence_create"}
-            and q.get("outcome") == "refused_or_failed"
-        ):
-            # No target was created. This is the server's operation identity;
-            # original IAM replay still requires the actual create resource None.
-            resource = identity
-        if resource is None:
-            gaps.add("native_m1_resource_unavailable")
-            continue
-        related = sdk_by_m1.get(identity, ())
-        key_checksums: list[str] = []
-        for row in related:
-            request = json.loads(str(row.payload.get("request_json")))
-            if isinstance(request.get("Key"), str):
-                key_checksums.append(_digest(request["Key"].encode()))
-        before = fences.get(identity, {}).get("before_object_read")
-        after = fences.get(identity, {}).get("after_object_read")
-        stamp = _digest(end.raw)
-        if operation == "artifact_download":
-            if before is None or after is None:
-                gaps.add("native_download_metadata_fences_unavailable")
-            before_stamp = _digest(before.raw) if before else stamp
-            after_stamp = _digest(after.raw) if after else None
-        else:
-            before_stamp = after_stamp = (
-                stamp  # single metadata operation, no physical read boundary
-            )
-        operations.append(
-            PrivacyOriginalAccess(
-                operation_id=identity,
-                actor_id=UUID(str(p["actor_id"])),
-                scope=binding.runtime.scope,
-                owner_task_id=binding.task_id,
-                phase=p.get("phase", "business"),
-                operation=operation,
-                resource_id=resource,
-                source_checksum=stamp,
-                object_key_checksums=tuple(sorted(set(key_checksums))),
-                outcome="completed"
-                if q.get("outcome") == "completed"
-                else "refused"
-                if q.get("outcome") == "refused_or_failed"
-                else "unknown",
-                before_source_checksum=before_stamp,
-                after_source_checksum=after_stamp,
-                native_operation_source=end.archives[0],
-                original_authorization=_envelope(q.get("original_authorization")),
-            )
-        )
-        if q.get("unavailable_codes"):
-            gaps.add("native_m1_original_authorization_incomplete")
+        if original_access is not None:
+            operations.append(original_access)
     opmap = {row.operation_id: row for row in operations}
     for identity, event in sdk_starts.items():
         p = event.payload
-        if _uuid(p.get("task_id")) != binding.task_id:
-            continue
         end = sdk_ends.get(identity)
         if end is None:
             continue
@@ -560,94 +777,46 @@ async def compile_operation_windows(
             violations.add("physical_operation_tenant_prefix_differs")
         m1 = _uuid(p.get("m1_operation_id"))
         original = opmap.get(m1) if m1 else None
+        prefix = ledger.activity_prefixes.get(identity) if original is None else None
+        activity_checksum = (
+            prefix.native_activity_checksum if prefix else native_activity_checksum(event)
+        )
         envelope = (
             original.original_authorization
             if original
+            else prefix.envelope
+            if prefix is not None
             else _envelope(auths.get(str(p.get("activity_authorization_checksum"))))
         )
+        # The sealed Activity already contains the complete ordered original.
+        # Keeping only its verified position avoids copying a growing IAM history per object.
+        inline = None if prefix is not None else envelope
         if operation in {"get_object", "head_object"}:
             read_raw = b""
             if operation == "get_object":
-                chunks = [e for e in streams.get(identity, []) if e.kind == "object_stream"]
-                position = 0
-                for chunk in chunks:
-                    if (
-                        chunk.payload.get("start_offset") != position
-                        or chunk.payload.get("end_offset") != position + len(chunk.raw)
-                        or chunk.payload.get("sha256") != _digest(chunk.raw)
-                    ):
-                        violations.add("physical_read_original_bytes_differ")
-                    position += len(chunk.raw)
-                read_raw = b"".join(chunk.raw for chunk in chunks)
-                if not chunks or chunks[-1].payload.get("eof") is not True:
-                    gaps.add("physical_read_actual_eof_unavailable")
+                read_raw = _read_original_stream(streams.get(identity, ()), end, violations, gaps)
             if original is None:
                 read_evidence = private_by_key.get(key)
                 if read_evidence is None or envelope is None:
                     gaps.add("private_object_read_authority_unavailable")
                     continue
-                from gridcrew_application.historical_tool_authorization import _snapshots
-
-                snapshots = _snapshots(envelope)
-                actors = {
-                    snapshots[check.snapshot_checksum].context.principal_id
-                    for check in envelope.checks
-                    if check.origin == "iam"
-                    and check.action == "evidence:read"
-                    and check.resource_id == read_evidence.id
-                    and check.allowed
-                    and (check.tenant_id, check.organization_id, check.workspace_id)
-                    == (
-                        binding.runtime.scope.tenant_id,
-                        binding.runtime.scope.organization_id,
-                        binding.runtime.scope.workspace_id,
-                    )
-                }
-                readback_id = None
-                if not actors:
-                    readback_writes = []
-                    for candidate_id, candidate in sdk_by_key.get(key, ()):
-                        prior_end = sdk_ends.get(candidate_id)
-                        if (
-                            candidate.sequence >= event.sequence
-                            or candidate.payload.get("operation") != "put_object"
-                            or prior_end is None
-                            or prior_end.payload.get("outcome") != "response"
-                        ):
-                            continue
-                        prior_response = json.loads(str(prior_end.payload.get("response_json")))
-                        if prior_response.get("ResponseMetadata", {}).get("HTTPStatusCode") not in {
-                            200,
-                            201,
-                            204,
-                        }:
-                            continue
-                        prior_request = json.loads(str(candidate.payload.get("request_json")))
-                        if (
-                            prior_request.get("Key") == key
-                            and _activity_checksum(candidate) is not None
-                            and _activity_checksum(candidate) == _activity_checksum(event)
-                        ):
-                            readback_writes.append((candidate_id, candidate))
-                    if readback_writes:
-                        readback_writes.sort(key=lambda pair: pair[1].sequence)
-                        readback_id = readback_writes[-1][0]
-                        actors = {
-                            snapshots[check.snapshot_checksum].context.principal_id
-                            for check in envelope.checks
-                            if check.origin == "iam"
-                            and check.action == "evidence:create"
-                            and check.resource_id is None
-                            and check.allowed
-                            and (check.tenant_id, check.organization_id, check.workspace_id)
-                            == (
-                                binding.runtime.scope.tenant_id,
-                                binding.runtime.scope.organization_id,
-                                binding.runtime.scope.workspace_id,
-                            )
-                        }
-                if len(actors) != 1:
-                    gaps.add("private_read_original_actor_unavailable")
+                actor, readback_id = private_read_actor(
+                    event,
+                    end,
+                    prefix,
+                    envelope,
+                    binding.runtime.scope,
+                    read_evidence.id,
+                    key,
+                    activity_checksum,
+                    sdk_by_key.get(key, ()),
+                    sdk_ends,
+                )
+                if actor is None:
+                    if "private_evidence_read" in p or "private_evidence_read" in end.payload:
+                        violations.add("private_read_native_authorization_differs")
+                    else:
+                        gaps.add("private_read_original_actor_unavailable")
                     continue
                 authority = PrivateRuntimeObjectAuthority(
                     evidence_id=read_evidence.id,
@@ -657,7 +826,8 @@ async def compile_operation_windows(
                     actor_id=read_evidence.actor_id,
                     object_key=key,
                     metadata_json=json.dumps(read_evidence.verification_details, sort_keys=True),
-                    original_authorization=envelope,
+                    original_authorization=inline,
+                    activity_authorization_position=prefix.position if prefix else None,
                 )
                 metadata_stamp = payload_checksum(read_evidence.verification_details)
                 response = json.loads(str(end.payload.get("response_json")))
@@ -668,7 +838,7 @@ async def compile_operation_windows(
                 operations.append(
                     PrivacyOriginalAccess(
                         operation_id=identity,
-                        actor_id=next(iter(actors)),
+                        actor_id=actor,
                         scope=binding.runtime.scope,
                         owner_task_id=binding.task_id,
                         phase="business",
@@ -682,11 +852,11 @@ async def compile_operation_windows(
                         before_source_checksum=metadata_stamp,
                         after_source_checksum=metadata_stamp,
                         native_operation_source=event.archives[0],
-                        original_authorization=envelope,
+                        original_authorization=inline,
                         private_authority=authority,
                         private_method=operation,
                         private_readback_operation_id=readback_id,
-                        native_activity_checksum=_activity_checksum(event),
+                        native_activity_checksum=activity_checksum,
                         read_body_checksum=_digest(read_raw) if operation == "get_object" else None,
                         read_body_bytes=len(read_raw) if operation == "get_object" else None,
                     )
@@ -761,7 +931,8 @@ async def compile_operation_windows(
                 actor_id=write_evidence.actor_id,
                 object_key=key,
                 metadata_json=json.dumps(write_evidence.verification_details, sort_keys=True),
-                original_authorization=envelope,
+                original_authorization=inline,
+                activity_authorization_position=prefix.position if prefix else None,
             )
         else:
             gaps.add("physical_write_original_authority_unavailable")
@@ -816,24 +987,26 @@ async def compile_operation_windows(
                 observed_checksum=_digest(observed.raw) if observed is not None else None,
                 observed_size=len(observed.raw) if observed is not None else None,
                 native_operation_source=event.archives[0],
-                native_activity_checksum=_activity_checksum(event),
-                original_authorization=envelope,
+                native_activity_checksum=native_activity_checksum(event),
+                original_authorization=inline,
                 private_authority=write_authority,
             )
         )
-    refs = snapshot.archives
     opening = snapshot.manifest.opening
     closing = snapshot.manifest.closing
-    unique = {r.reference.upload_evidence_id: r for r in inventory_refs}
+    inventory_pages = tuple(dict.fromkeys(inventory_refs))
     shared = dict(
         binding=binding,
         opening=opening,
         closing=closing,
-        archives=refs,
+        archives=ledger.case_archives(binding.task_id),
         violations=tuple(sorted(violations)),
         unavailable_codes=tuple(sorted(gaps)),
-        native_inventory_archives=tuple(unique.values())[:64],
+        native_inventory_archives=(
+            inventory_pages if len(inventory_pages) <= 64 else snapshot.manifest.indexes
+        ),
         verifier_checksum=privacy_witness_verifier_checksum(),
+        registration_source_checksum=ledger.registration_checksum,
     )
     obj = dict(
         **shared,
@@ -846,20 +1019,18 @@ async def compile_operation_windows(
         physical_object_key_checksums=tuple(sorted(case_physical_keys)),
         allocations=tuple(allocations),
         core_contents_json=contents.model_dump_json(),
+        delivery_authorizations_json=delivery_authorizations.model_dump_json()
+        if delivery_authorizations is not None
+        else None,
     )
     access = dict(
         **shared,
         native_operation_ids=tuple(
-            [
-                identity
-                for identity, event in starts.items()
-                if _uuid(event.payload.get("task_id")) == binding.task_id
-            ]
+            list(starts)
             + [
                 identity
                 for identity, event in sdk_starts.items()
-                if _uuid(event.payload.get("task_id")) == binding.task_id
-                and event.payload.get("operation") in {"get_object", "head_object"}
+                if event.payload.get("operation") in {"get_object", "head_object"}
                 and _uuid(event.payload.get("m1_operation_id")) not in opmap
             ]
         ),

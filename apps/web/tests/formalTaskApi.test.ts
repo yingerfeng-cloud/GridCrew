@@ -1,7 +1,8 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { GridCrewApiError } from "../src/api";
 import {
-  loadFormalResources,
+  loadFormalArtifacts,
+  loadFormalWorkspaces,
   loadFormalTargets,
   submitFormalTask,
   type FormalAttempt,
@@ -148,23 +149,36 @@ it("does not send an old actor's or tenant's attempt", async () => {
   expect(fetch).not.toHaveBeenCalled();
 });
 
-it("follows resource pagination instead of filtering only the first tenant page", async () => {
+it("keeps the selected workspace on every artifact page", async () => {
   const fetch = vi.fn<Fetch>().mockImplementation((input) => {
     const path = url(input);
     return Promise.resolve(
-      path.pathname.endsWith("workspaces")
-        ? response(f.workspaces)
-        : response(
-            path.searchParams.has("cursor") ? f.artifacts : { items: [], next_cursor: "next-page" },
-          ),
+      response(
+        path.searchParams.has("cursor") ? f.artifacts : { items: [], next_cursor: "next-page" },
+      ),
     );
   });
   vi.stubGlobal("fetch", fetch);
-  expect((await loadFormalResources(f.principal)).artifacts).toEqual(f.artifacts.items);
+  expect(await loadFormalArtifacts(f.principal, workspace)).toEqual(f.artifacts.items);
+  const pages = fetch.mock.calls
+    .map(([input]) => url(input))
+    .filter((p) => p.pathname === "/api/v1/artifacts");
   expect(
-    fetch.mock.calls.some(([input]) => url(input).searchParams.get("cursor") === "next-page"),
-  ).toBe(true);
+    pages.map((p) => [p.searchParams.get("workspace_id"), p.searchParams.get("cursor")]),
+  ).toEqual([
+    [workspace.id, null],
+    [workspace.id, "next-page"],
+  ]);
 });
+
+it.each(["tenant_id", "organization_id", "workspace_id"])(
+  "rejects artifacts carrying a different %s",
+  async (key) => {
+    const items = [{ ...f.artifacts.items[0], [key]: "ffffffff-ffff-4fff-8fff-ffffffffffff" }];
+    vi.stubGlobal("fetch", vi.fn<Fetch>().mockResolvedValueOnce(response({ items })));
+    await expect(loadFormalArtifacts(f.principal, workspace)).rejects.toThrow("当前业务空间");
+  },
+);
 
 it("rejects a repeated resource cursor", async () => {
   vi.stubGlobal(
@@ -173,5 +187,5 @@ it("rejects a repeated resource cursor", async () => {
       .fn<Fetch>()
       .mockImplementation(() => Promise.resolve(response({ items: [], next_cursor: "same" }))),
   );
-  await expect(loadFormalResources(f.principal)).rejects.toThrow("分页游标重复");
+  await expect(loadFormalWorkspaces(f.principal)).rejects.toThrow("分页游标重复");
 });

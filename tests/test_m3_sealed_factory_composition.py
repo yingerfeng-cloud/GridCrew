@@ -146,6 +146,11 @@ async def test_default_api_and_worker_construct_same_protected_sources_without_i
     assert isinstance(worker._journals._requests, SqlEvaluationJournalRequests)
     assert worker._journals._requests._contents is worker._contents
     for service in (api._adjudications, worker):
+        if usage_based:
+            sealed = service._privacy._sources._sealed
+            assert service._source_session == sealed.cohort
+            assert service._run_source_session.func == service._contents._materialization.cohort
+            assert service._run_source_session.keywords == {"sealed": sealed}
         assert isinstance(service._journals, EvaluationJournalReconciliationService)
         assert isinstance(service._journals._requests, SqlEvaluationJournalRequests)
         for contents in (service._contents, service._journals._requests._contents):

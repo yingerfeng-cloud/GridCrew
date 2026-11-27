@@ -229,29 +229,22 @@ class SqlRegistryStore:
     async def get_version(
         self, tenant_id: UUID, kind: AssetKind, object_id: UUID, version: int
     ) -> RegistryVersion | None:
-        cls = VERSIONS[kind]
+        cls, parent = VERSIONS[kind], OBJECTS[kind]
         async with self._sessions() as session:
-            parent = cast(
-                ObjectModel | None,
-                await session.scalar(
-                    select(OBJECTS[kind]).where(
-                        OBJECTS[kind].tenant_id == tenant_id, OBJECTS[kind].id == object_id
+            row = (
+                await session.execute(
+                    select(cls, parent)
+                    .join(
+                        parent, (parent.tenant_id == cls.tenant_id) & (parent.id == cls.object_id)
                     )
-                ),
-            )
-            if parent is None:
-                return None
-            row = cast(
-                VersionModel | None,
-                await session.scalar(
-                    select(cls).where(
+                    .where(
                         cls.tenant_id == tenant_id,
                         cls.object_id == object_id,
                         cls.version == version,
                     )
-                ),
-            )
-            return _version(kind, row, parent) if row else None
+                )
+            ).one_or_none()
+            return _version(kind, row[0], row[1]) if row is not None else None
 
     async def get_versions(
         self, tenant_id: UUID, references: tuple[AssetVersionReference, ...]

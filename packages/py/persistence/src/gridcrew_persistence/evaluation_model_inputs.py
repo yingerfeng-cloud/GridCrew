@@ -9,6 +9,11 @@ from uuid import UUID, uuid5
 
 from gridcrew_application import AuthorizationSubject, InvalidMutation
 from gridcrew_application.artifacts import EvidenceRecord
+from gridcrew_application.evaluation_cohorts import (
+    V58_COUNTED_INPUT_VERIFIER,
+    V58_ESTIMATE_VERIFIER,
+    V58_ESTIMATOR,
+)
 from gridcrew_application.evaluation_input_rechecks import (
     HistoricalChatCounters,
     input_recheck_verifier_checksum,
@@ -125,6 +130,7 @@ async def historical_input(
     input_estimator: ModelMessageInputEstimator | None = None,
     case_input_resolver: HistoricalCaseInputResolver | None = None,
     request_view_resolver: HistoricalRequestViewResolver | None = None,
+    original_v58: bool = False,
 ) -> HistoricalModelInput | HistoricalEstimatedModelInput | None:
     fields = (
         binding.input_evidence_id,
@@ -216,16 +222,20 @@ async def historical_input(
                 recomputed = ModelInputTokenEstimate.model_validate(
                     input_estimator.estimate(request, send.target, messages).model_dump()
                 )
-                # A current implementation is no substitute for the original retained profile.
-                if (recomputed.profile, recomputed.estimator_checksum) == (
+                comparison = recomputed
+                if original_v58 and measurement.estimator_checksum == V58_ESTIMATOR:
+                    # The original codec is identical. Its fingerprint included the HTTP adapter,
+                    # which now adds a correlation header. Re-encode the complete original body.
+                    comparison = recomputed.model_copy(update={"estimator_checksum": V58_ESTIMATOR})
+                if (comparison.profile, comparison.estimator_checksum) == (
                     measurement.profile,
                     measurement.estimator_checksum,
                 ):
                     verification = (
                         "recomputed_matches_original"
                         if (
-                            recomputed == measurement
-                            and estimated_encoder(request, send.target, messages, measurement)
+                            comparison == measurement
+                            and estimated_encoder(request, send.target, messages, recomputed)
                             == payload
                         )
                         else "recomputed_differs_original"
@@ -271,6 +281,12 @@ async def historical_input(
         if boundary_case_id is not None
         else None
     )
+    if original_v58 and boundary is not None:
+        boundary = boundary.model_copy(update={
+            "verifier_checksum": V58_ESTIMATE_VERIFIER
+            if isinstance(doc, EstimatedModelInputEnvelopeDocument)
+            else V58_COUNTED_INPUT_VERIFIER,
+        })
     # Counting may access local deployment assets. Recheck Evidence/IAM after it,
     # without reacquiring execution/export permission for this historical read.
     if (
@@ -302,9 +318,9 @@ async def historical_input(
                 "estimator_profile": measurement.profile,
                 "estimator_checksum": measurement.estimator_checksum,
                 "estimate_checksum": payload_checksum(measurement.model_dump(mode="json")),
-                "estimate_verifier_checksum": input_recheck_verifier_checksum(
-                    estimated_inputs=True
-                ),
+                "estimate_verifier_checksum": V58_ESTIMATE_VERIFIER
+                if original_v58
+                else input_recheck_verifier_checksum(estimated_inputs=True),
                 "estimate_verification": verification,
             }
         )

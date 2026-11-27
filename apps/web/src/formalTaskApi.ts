@@ -77,12 +77,13 @@ export function loadFormalScheduleTargets(
   return loadTargets(principal, workspace, cursor, signal, "schedule");
 }
 
-async function pages<T>(path: string, signal?: AbortSignal): Promise<T[]> {
+async function pages<T>(path: string, signal?: AbortSignal, workspaceId?: string): Promise<T[]> {
   const values: T[] = [];
   const seen = new Set<string>();
   let cursor: string | null = null;
   do {
     const query = new URLSearchParams({ limit: "100" });
+    if (workspaceId) query.set("workspace_id", workspaceId);
     if (cursor) query.set("cursor", cursor);
     const result = await request<{ items: T[]; next_cursor?: string | null }>(`${path}?${query}`, {
       signal,
@@ -98,14 +99,31 @@ async function pages<T>(path: string, signal?: AbortSignal): Promise<T[]> {
   return values;
 }
 
-export async function loadFormalResources(principal: CurrentPrincipal, signal?: AbortSignal) {
-  const [workspaces, artifacts] = await Promise.all([
-    pages<S["WorkspaceView"]>("/api/v1/workspaces", signal),
-    pages<S["ArtifactView"]>("/api/v1/artifacts", signal),
-  ]);
-  if ([...workspaces, ...artifacts].some((v) => v.tenant_id !== principal.selected_tenant_id))
+export async function loadFormalWorkspaces(principal: CurrentPrincipal, signal?: AbortSignal) {
+  const listed = await pages<S["WorkspaceView"]>("/api/v1/workspaces", signal);
+  if (listed.some((w) => !realId(w.id) || w.tenant_id !== principal.selected_tenant_id))
     throw new Error("资源不属于当前租户，请重新读取");
-  return { workspaces: workspaces.filter((w) => w.status === "active"), artifacts };
+  return listed.filter((w) => w.status === "active");
+}
+
+export async function loadFormalArtifacts(
+  principal: CurrentPrincipal,
+  workspace: S["WorkspaceView"],
+  signal?: AbortSignal,
+) {
+  if (workspace.status !== "active" || workspace.tenant_id !== principal.selected_tenant_id)
+    throw new Error("请选择当前租户的业务空间");
+  const artifacts = await pages<S["ArtifactView"]>("/api/v1/artifacts", signal, workspace.id);
+  if (
+    artifacts.some(
+      (a) =>
+        a.tenant_id !== workspace.tenant_id ||
+        a.organization_id !== workspace.organization_id ||
+        a.workspace_id !== workspace.id,
+    )
+  )
+    throw new Error("成果不属于当前业务空间，请重新读取");
+  return artifacts.filter((a) => a.status === "active");
 }
 
 function checkTask(task: TaskView, attempt: FormalAttempt): void {

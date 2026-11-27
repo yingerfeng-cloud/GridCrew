@@ -19,6 +19,7 @@ from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit
 from uuid import uuid4
 
 import boto3  # type: ignore[import-untyped]
@@ -233,13 +234,18 @@ def _sha256_file(path: Path) -> str:
 
 
 def _s3_client(endpoint: str, access_key: str, secret_key: str) -> Any:
+    local = urlsplit(endpoint).hostname in {"127.0.0.1", "::1", "localhost"}
     return boto3.client(
         "s3",
         endpoint_url=endpoint,
         aws_access_key_id=access_key,
         aws_secret_access_key=secret_key,
         region_name="us-east-1",
-        config=Config(signature_version="s3v4", retries={"mode": "standard", "max_attempts": 3}),
+        config=Config(
+            signature_version="s3v4",
+            retries={"mode": "standard", "max_attempts": 3},
+            proxies={} if local else None,
+        ),
     )
 
 

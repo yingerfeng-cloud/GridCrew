@@ -2,11 +2,12 @@
 
 from dataclasses import replace
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
-from gridcrew_application import AuthorizationDenied, InvalidMutation
+from gridcrew_application import AuthorizationDenied, AuthorizationSubject, InvalidMutation
 from gridcrew_application.artifacts import ArtifactStorageUnavailable
+from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_contracts.evaluation_journal_closings import (
     JOURNAL_CLOSING_KIND,
     EvaluationJournalClosingDocument,
@@ -17,6 +18,92 @@ from gridcrew_contracts.evaluation_journal_closings import (
 from gridcrew_persistence.models import ArtifactEvidenceLink, Evidence, Task, TemporalDispatchRecord
 
 from tests.fixtures.m3_evaluation_journal_closings import ClosingFixture
+from tests.fixtures.m3_evaluation_journal_reconciliation import ReconciliationFixture
+
+
+async def test_interrupted_journal_requires_independent_protected_coverage_and_exact_native_digests(
+    tmp_path: Path,
+) -> None:
+    f = await ClosingFixture.create(tmp_path)
+    record = await f.query_service._read(f.subject, f.identity)
+    with pytest.raises(InvalidMutation, match="protected original"):
+        await f.boundaries.read(f.subject, record, interrupted=True)
+    task = record.receipt.tasks[0].task_id
+
+    async def changed(
+        subject: AuthorizationSubject, original: EvaluationRunReadRecord
+    ) -> dict[UUID, str]:
+        assert subject == f.subject and original == record
+        return {task: "0" * 64}
+
+    f.boundaries._interrupted = changed
+    with pytest.raises(InvalidMutation, match="differ from the protected"):
+        await f.boundaries.read(f.subject, record, interrupted=True)
+
+
+async def test_closed_case_survives_an_unfinished_run_and_reader_restart(tmp_path: Path) -> None:
+    f = await ClosingFixture.create(tmp_path)
+    record = await f.query_service._read(f.subject, f.identity)
+    chosen, other = record.receipt.tasks[:2]
+    f.native_statuses[other.task_id] = "running"
+    pin = await f.closing.capture_case_boundary(f.subject, f.identity, chosen.round, chosen.case_id)
+    f.attach(f.opening_reader, f.windows)
+    reader = (await ReconciliationFixture.attach(f)).sources
+    part = await reader.read_case_boundary(f.subject, f.identity, chosen.round, chosen.case_id, pin)
+    assert [case.task_id for case in part.cases] == [chosen.task_id]
+    assert part.cases[0].status == "failed" and f.windows.reads == 0
+    assert not f.rows.get(ArtifactEvidenceLink)
+    with pytest.raises(InvalidMutation):
+        await reader.read_case_boundary(f.subject, f.identity, other.round, other.case_id, pin)
+    f.native_changed = True
+    with pytest.raises(InvalidMutation, match="differs"):
+        await reader.read_case_boundary(f.subject, f.identity, chosen.round, chosen.case_id, pin)
+    f.native_changed = False
+    f.denied_actions.add("evidence:read")
+    with pytest.raises(AuthorizationDenied):
+        await reader.read_case_boundary(f.subject, f.identity, chosen.round, chosen.case_id, pin)
+
+
+async def test_native_part_only_opens_distinct_registered_assignments(tmp_path: Path) -> None:
+    f = await ClosingFixture.create(tmp_path)
+    record = await f.query_service._read(f.subject, f.identity)
+    chosen = record.receipt.tasks[0]
+    for number, ids in [(0, [chosen.case_id]), (1, []), (1, [chosen.case_id] * 2), (1, ["x"])]:
+        with pytest.raises(InvalidMutation):
+            await f.boundaries.read_part(f.subject, record, number, ids)
+    assert f.native_reads == 0
+
+
+async def test_final_scoring_sources_reuse_the_original_native_nodes(tmp_path: Path) -> None:
+    f = await ClosingFixture.create(tmp_path)
+    record = await f.query_service._read(f.subject, f.identity)
+    assignments = sorted(record.receipt.tasks, key=lambda t: (t.round, t.case_id))
+    pins = tuple(
+        [
+            await f.closing.capture_case_boundary(f.subject, f.identity, a.round, a.case_id)
+            for a in (assignments[2], assignments[0])
+        ]
+    )
+    with pytest.raises(InvalidMutation, match="Checkpoint"):
+        await f.closing.collect(f.subject, f.identity, "duplicate", checkpoints=(pins[0], pins[0]))
+    receipt = await f.closing.collect(f.subject, f.identity, "from-cases", checkpoints=pins)
+    reader = (await ReconciliationFixture.attach(f)).sources
+    captured = await reader.read(f.subject, f.identity, receipt.collection_id)
+    assert [c.task_id for c in captured.native.cases] == [a.task_id for a in assignments]
+    assert all(ref in captured.manifest.native_boundaries for ref in pins)
+    old_format = captured.manifest.native_boundaries[3]
+    part = await reader.read_case_boundary(
+        f.subject, f.identity, assignments[3].round, assignments[3].case_id, old_format
+    )
+    assert part.cases == (captured.native.cases[3],)
+    assert (
+        await f.closing.collect(
+            f.subject, f.identity, "from-cases", checkpoints=tuple(reversed(pins))
+        )
+        == receipt
+    )
+    with pytest.raises(InvalidMutation, match="selection"):
+        await f.closing.collect(f.subject, f.identity, "from-cases", checkpoints=pins[:1])
 
 
 async def test_complete_original_native_cohort_and_unfiltered_source_window_are_archived(
@@ -301,9 +388,12 @@ async def test_native_contract_maximum_chain_metadata_is_partitioned_without_los
     boundary = observed.model_copy(update={"cases": tuple(cases)})
 
     async def typed_boundary(
-        subject: AuthorizationSubject, original: EvaluationRunReadRecord
+        subject: AuthorizationSubject,
+        original: EvaluationRunReadRecord,
+        *,
+        interrupted: bool = False,
     ) -> EvaluationJournalNativeBoundary:
-        assert original == record
+        assert original == record and not interrupted
         return boundary
 
     monkeypatch.setattr(f.boundaries, "read", typed_boundary)

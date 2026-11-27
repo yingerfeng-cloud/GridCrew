@@ -15,6 +15,11 @@ from gridcrew_application import (
     ResourceAttributes,
     ResourceScope,
 )
+from gridcrew_application import evaluation_result_correction as correction
+from gridcrew_application.artifacts import ARTIFACT_OPERATION_NAMESPACE, ArtifactUploadRecord
+from gridcrew_application.evaluation_case_judgments import case_judgment_verifier_checksum
+from gridcrew_application.evaluation_journal_archives import journal_node_identity
+from gridcrew_application.evaluation_observers import pinned_evaluation_rules
 from gridcrew_application.evaluation_results import (
     StoredEvaluationResult,
     result_id,
@@ -23,7 +28,9 @@ from gridcrew_application.evaluation_results import (
 )
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_application.policy import Action
+from gridcrew_contracts.assembly import AssetScopeContract, PayloadReference
 from gridcrew_contracts.evaluation_adjudications import EvaluationRunJudgment
+from gridcrew_contracts.evaluation_journal_closings import JournalArchiveReference
 from gridcrew_contracts.evaluation_results import (
     RESULT_KIND,
     RESULT_NAMESPACE,
@@ -31,12 +38,14 @@ from gridcrew_contracts.evaluation_results import (
     CaptureEvaluationResult,
     EvaluationResultDocument,
     EvaluationResultReceipt,
+    ResultRoundChecksums,
+    ResultSegmentReferences,
 )
 from gridcrew_domain.assembly import payload_checksum
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from gridcrew_persistence.artifacts import _evidence_payload, _evidence_record
+from gridcrew_persistence.artifacts import _evidence_payload, _evidence_record, _upload_record
 from gridcrew_persistence.change_log import append_change, lock_idempotency, replay_result
 from gridcrew_persistence.evaluation_result_models import (
     EvaluationCaseResult,
@@ -44,8 +53,9 @@ from gridcrew_persistence.evaluation_result_models import (
     EvaluationRoundResult,
 )
 from gridcrew_persistence.evaluation_run_models import EvaluationRun
-from gridcrew_persistence.models import Evidence
+from gridcrew_persistence.models import ArtifactUpload, Evidence
 from gridcrew_persistence.selected_permissions import require_current_actions
+from gridcrew_persistence.source_intents import bound_operation_key
 
 
 class SqlEvaluationResults:
@@ -53,6 +63,71 @@ class SqlEvaluationResults:
         self, sessions: async_sessionmaker[AsyncSession], authorization: AuthorizationService
     ) -> None:
         self._sessions, self._authorization = sessions, authorization
+
+    async def _round_upload(
+        self,
+        tenant: UUID,
+        collector: UUID,
+        operation: UUID,
+    ) -> ArtifactUploadRecord | None:
+        async with self._sessions() as session:
+            row = await session.scalar(
+                select(ArtifactUpload).where(
+                    ArtifactUpload.tenant_id == tenant,
+                    ArtifactUpload.actor_id == collector,
+                    ArtifactUpload.operation_id == operation,
+                )
+            )
+            if row is None or row.state == "pending_storage":
+                return None
+            if row.state != "committed":
+                raise InvalidMutation("Original round upload did not commit")
+            return await _upload_record(session, row)
+
+    async def find_round(
+        self, scope: AssetScopeContract, collector: UUID, collection: UUID, node: str
+    ) -> JournalArchiveReference | None:
+        """Locate the original immutable upload; the result service then reads it through M1."""
+        key = journal_node_identity(collection, node)
+        bound = bound_operation_key(
+            scope.tenant_id,
+            collector,
+            Action.ARTIFACT_CREATE_VERSION.value,
+            f"eval-journal:{key}:version",
+        )
+        operation = uuid5(ARTIFACT_OPERATION_NAMESPACE, bound)
+        upload = await self._round_upload(scope.tenant_id, collector, operation)
+        if upload is None:
+            return None
+        artifact, version, evidence = upload.artifact, upload.artifact_version, upload.evidence
+        if (
+            (
+                artifact.tenant_id,
+                artifact.organization_id,
+                artifact.workspace_id,
+                artifact.business_key,
+            )
+            != (scope.tenant_id, scope.organization_id, scope.workspace_id, "eval-journal-" + key)
+            or (upload.actor_id, version.created_by, evidence.actor_id) != (collector,) * 3
+            or (artifact.status, upload.filename, evidence.source)
+            != ("active", "evaluation-journal-source.json", upload.filename)
+            or (evidence.tenant_id, evidence.organization_id, evidence.workspace_id)
+            != (scope.tenant_id, scope.organization_id, scope.workspace_id)
+            or (evidence.source_kind, evidence.verification_status) != ("user_upload", "verified")
+            or (version.artifact_id, version.storage_status, version.media_type)
+            != (artifact.id, "available", "application/json")
+            or version.size_bytes < 1
+            or (evidence.request_id, evidence.checksum) != (str(operation), version.checksum)
+        ):
+            raise InvalidMutation("Saved round upload differs from its original scoped operation")
+        return JournalArchiveReference(
+            artifact=PayloadReference(
+                artifact_id=artifact.id, artifact_version=version.version, checksum=version.checksum
+            ),
+            upload_evidence_id=evidence.id,
+            uploaded_by=collector,
+            size_bytes=version.size_bytes,
+        )
 
     async def _load(
         self, session: AsyncSession, tenant: UUID, identity: UUID
@@ -130,7 +205,9 @@ class SqlEvaluationResults:
             or row.request_hash
             != result_request_hash(
                 CaptureEvaluationResult(
-                    run_id=document.run_id, journal_collection_id=document.journal_collection_id
+                    run_id=document.run_id,
+                    journal_collection_id=document.journal_collection_id,
+                    source_windows=document.source_windows,
                 )
             )
             or row.document_checksum != payload_checksum(document.model_dump(mode="json"))
@@ -153,7 +230,7 @@ class SqlEvaluationResults:
             ) != (
                 tenant,
                 identity,
-                document.run_id,
+                value.run_id,
                 value.round_number,
                 value.case_id,
                 value.task_id,
@@ -284,6 +361,9 @@ class SqlEvaluationResults:
         judgment: EvaluationRunJudgment,
         started_at: datetime,
         observed_at: datetime,
+        *,
+        segments: ResultSegmentReferences | None = None,
+        source_round_checksums: ResultRoundChecksums | None = None,
     ) -> StoredEvaluationResult:
         identity = result_id(subject, key)
         request = CaptureEvaluationResult.model_validate(request.model_dump())
@@ -291,6 +371,21 @@ class SqlEvaluationResults:
         s = record.snapshot
         if (s.scope.tenant_id, s.run_id) != (subject.tenant_id, request.run_id):
             raise InvalidMutation("Evaluation result capture belongs to another tenant or Run")
+        amendment = None
+        if (
+            s.run_id == correction.RUN
+            and judgment.verifier_checksum != correction.ORIGINAL_CASE_VERIFIER
+        ):
+            amendment = correction.correction_for(record, pinned_evaluation_rules(usage_based=True))
+            if (
+                amendment is None
+                or identity != correction.RESULT
+                or key != correction.KEY
+                or request.journal_collection_id != correction.CLOSING
+                or segments is None
+                or judgment.verifier_checksum != case_judgment_verifier_checksum(usage_based=True)
+            ):
+                raise InvalidMutation("Evaluation result differs from the authorized correction")
         context = await self._context(subject, record)
         metadata = MutationMetadata(
             "evaluation:result_collect",
@@ -327,8 +422,12 @@ class SqlEvaluationResults:
                 suite_checksum=s.suite_checksum,
                 dataset=s.dataset,
                 rules_checksum=payload_checksum(s.rules.model_dump(mode="json")),
+                correction=amendment,
                 configuration_checksum=s.configuration_checksum,
                 journal_collection_id=request.journal_collection_id,
+                segments=segments,
+                source_round_checksums=source_round_checksums,
+                source_windows=request.source_windows,
                 verifier_checksum=judgment.verifier_checksum,
                 result_checksum=payload_checksum(judgment.model_dump(mode="json")),
                 status=judgment.status,
@@ -391,7 +490,7 @@ class SqlEvaluationResults:
                     EvaluationCaseResult(
                         tenant_id=s.scope.tenant_id,
                         result_id=identity,
-                        run_id=s.run_id,
+                        run_id=value.run_id,
                         round_number=value.round_number,
                         case_id=value.case_id,
                         task_id=value.task_id,

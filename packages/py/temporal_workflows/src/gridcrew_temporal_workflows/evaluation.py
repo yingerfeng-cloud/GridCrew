@@ -8,6 +8,9 @@ from gridcrew_contracts.evaluation_workflow import (
     EVALUATION_QUEUE,
     EVALUATION_SAVE,
     EVALUATION_WORKFLOW,
+    LEGACY_SCORE_ATTEMPT_SECONDS,
+    SCORE_ATTEMPT_SECONDS,
+    SCORE_SCHEDULE_SECONDS,
     EvaluationWorkflowClosing,
     EvaluationWorkflowProgress,
     EvaluationWorkflowReference,
@@ -65,8 +68,12 @@ class EvaluationWorkflow:
             closing,
             task_queue=EVALUATION_QUEUE,
             result_type=EvaluationWorkflowResult,
-            start_to_close_timeout=timedelta(seconds=5400),
-            schedule_to_close_timeout=timedelta(seconds=16400),
+            start_to_close_timeout=timedelta(
+                seconds=SCORE_ATTEMPT_SECONDS
+                if workflow.patched("m3-evaluation-cold-score-window-v1")
+                else LEGACY_SCORE_ATTEMPT_SECONDS
+            ),
+            schedule_to_close_timeout=timedelta(seconds=SCORE_SCHEDULE_SECONDS),
             heartbeat_timeout=timedelta(seconds=30),
             retry_policy=RETRY,
         )

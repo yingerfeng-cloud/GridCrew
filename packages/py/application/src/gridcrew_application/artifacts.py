@@ -235,7 +235,9 @@ class BoundedArtifactObjectStore(Protocol):
 class ArtifactStore(Protocol):
     async def workspace_organization(self, tenant_id: UUID, workspace_id: UUID) -> UUID | None: ...
 
-    async def list_artifacts(self, tenant_id: UUID) -> tuple[ArtifactRecord, ...]: ...
+    async def list_artifacts(
+        self, tenant_id: UUID, *, workspace_id: UUID | None = None
+    ) -> tuple[ArtifactRecord, ...]: ...
 
     async def get_artifact(self, tenant_id: UUID, artifact_id: UUID) -> ArtifactRecord | None: ...
 
@@ -472,10 +474,15 @@ class ArtifactService:
         self._max_upload_bytes = max_upload_bytes
 
     async def list_artifacts(
-        self, subject: AuthorizationSubject, *, limit: int, cursor: str | None
+        self,
+        subject: AuthorizationSubject,
+        *,
+        limit: int,
+        cursor: str | None,
+        workspace_id: UUID | None = None,
     ) -> Page[ArtifactRecord]:
         snapshot = await self._list_snapshot(subject, Action.ARTIFACT_READ, "artifact")
-        records = await self._store.list_artifacts(subject.tenant_id)
+        records = await self._store.list_artifacts(subject.tenant_id, workspace_id=workspace_id)
         visible = tuple(
             record
             for record in records
@@ -980,7 +987,10 @@ class ArtifactService:
                     checking = False
 
             try:
-                await before_read(check_current_source)
+                if self._privacy_operations is None:
+                    await before_read(check_current_source)
+                else:
+                    await self._privacy_operations.read_boundary(before_read, check_current_source)
             finally:
                 boundary_open = False
             if latest_source is None or checking or boundary_failed:

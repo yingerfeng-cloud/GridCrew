@@ -1,8 +1,10 @@
 """Public read use cases with actual original Run/result/IAM algorithms and explicit ports."""
 
+import asyncio
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
 from uuid import uuid4
 
 import httpx
@@ -16,15 +18,18 @@ from gridcrew_application import (
     InvalidMutation,
     ResourceNotFound,
 )
+from gridcrew_application.evaluation_observers import pinned_evaluation_rules
 from gridcrew_application.evaluation_queries import (
     EvaluationQueryService,
     EvaluationSourceReadUnavailable,
 )
 from gridcrew_contracts.evaluation_native import EvaluationNativeUnavailable
+from gridcrew_domain.assembly import payload_checksum
 from gridcrew_observability import create_noop_observability
 from gridcrew_persistence.models import Principal, TemporalDispatchRecord
 
 from tests.fixtures.m3_evaluation_queries_read import QueryFixture
+from tests.fixtures.m3_evaluation_results import ResultFixture
 
 
 async def test_original_candidate_runs_and_sql_pages_are_scoped_without_writes(
@@ -163,6 +168,41 @@ async def test_foreign_run_result_and_unavailable_reader_return_errors_without_r
     q.service.results = None
     with pytest.raises(EvaluationSourceReadUnavailable):
         await q.service.result_locators(f.subject, f.identity)
+
+
+async def test_full_signed_rounds_get_the_native_source_window_on_both_read_paths(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fixture = await ResultFixture.create(
+        tmp_path, rules=pinned_evaluation_rules(usage_based=True), usage_based_enabled=True
+    )
+    results, subject = fixture.service, fixture.x.f.subject
+    query = EvaluationQueryService(fixture.x.f.query_service, Mock(), results, Mock(), None)
+    saved = await results.capture(subject, fixture.request, "segmented-read-budget")
+    result_id = saved.receipt.document.result_id
+    stored = await results._store.get(subject.tenant_id, result_id)
+    assert stored is not None and stored.receipt.document.segments
+    view = AsyncMock()
+    timeout = Mock(wraps=asyncio.timeout)
+    monkeypatch.setattr(results, "_view", view)
+    monkeypatch.setattr(
+        "gridcrew_application.evaluation_queries.asyncio", SimpleNamespace(timeout=timeout)
+    )
+    for checksums, seconds in ((None, 4800), (("a" * 64, "b" * 64, "c" * 64), 10200)):
+        document = stored.receipt.document.model_copy(update={"source_round_checksums": checksums})
+        receipt = stored.receipt.model_copy(
+            update={
+                "document": document,
+                "evidence_checksum": payload_checksum(document.model_dump(mode="json")),
+            }
+        )
+        monkeypatch.setattr(
+            results._store, "get", AsyncMock(return_value=replace(stored, receipt=receipt))
+        )
+        await query.result(subject, fixture.request.run_id, result_id)
+        timeout.assert_called_with(seconds + 300)
+        assert view.await_args is not None
+        assert view.await_args.kwargs["source_timeout_seconds"] == seconds
 
 
 async def test_authenticated_http_reads_use_private_errors_and_cannot_accept_score_writes(

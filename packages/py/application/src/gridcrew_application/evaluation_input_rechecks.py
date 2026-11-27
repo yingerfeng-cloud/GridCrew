@@ -83,6 +83,8 @@ from gridcrew_application.model_messages import (
     ACCEPTANCE_PROMPT_V29,
     ACCEPTANCE_PROMPT_V30,
     ACCEPTANCE_PROMPT_V31,
+    ACCEPTANCE_PROMPT_V32,
+    ACCEPTANCE_PROMPT_V33,
     APPROVED_ACCEPTANCE_PROMPTS,
     SKILL_OPTION_PAIR_ENCODING,
     SKILL_OPTION_PAIR_ENCODING_V13,
@@ -122,6 +124,8 @@ TYPED_ACCEPTANCE_PROMPTS = (
     ACCEPTANCE_PROMPT_V29,
     ACCEPTANCE_PROMPT_V30,
     ACCEPTANCE_PROMPT_V31,
+    ACCEPTANCE_PROMPT_V32,
+    ACCEPTANCE_PROMPT_V33,
 )
 
 
@@ -387,6 +391,8 @@ def observe_input_boundary(
             ACCEPTANCE_PROMPT_V29,
             ACCEPTANCE_PROMPT_V30,
             ACCEPTANCE_PROMPT_V31,
+            ACCEPTANCE_PROMPT_V32,
+            ACCEPTANCE_PROMPT_V33,
         ):
             if (system.get("profile"), system.get("_gridcrew_output_mode")) not in {
                 ("gridcrew.model.acceptance-context.v5", "protocol_native_v1"),
@@ -449,6 +455,8 @@ def observe_input_boundary(
             ACCEPTANCE_PROMPT_V29,
             ACCEPTANCE_PROMPT_V30,
             ACCEPTANCE_PROMPT_V31,
+            ACCEPTANCE_PROMPT_V32,
+            ACCEPTANCE_PROMPT_V33,
         ):
             request_view_versions &= {5}
         else:
@@ -1004,13 +1012,27 @@ def observe_input_boundary(
         if len(frames) == 3:
             try:
                 feedback = _object(frames[2]["content"])
+                expected_instruction = (
+                    "上一次输出未通过结构校验。请重新完成同一任务,"
+                    "只返回符合原 Schema 的 JSON。职责、证据、权限及审批限制保持。"
+                )
+                v2 = feedback.get("profile") == "gridcrew.model.structural-feedback.v2"
+                if v2:
+                    expected_instruction = (
+                        "依原Schema重答。request_input先列待补参Skill,补齐后再规划读取步骤。"
+                        "每个必填字段给值、引用或列入missing_inputs。权限审批照旧。"
+                    )
                 if (
                     set(feedback) != {"profile", "instructions", "reason_code"}
-                    or feedback["profile"] != "gridcrew.model.structural-feedback.v1"
-                    or feedback["instructions"]
-                    != (
-                        "上一次输出未通过结构校验。请重新完成同一任务,"
-                        "只返回符合原 Schema 的 JSON。职责、证据、权限及审批限制保持。"
+                    or (not v2 and feedback["profile"] != "gridcrew.model.structural-feedback.v1")
+                    or feedback["instructions"] != expected_instruction
+                    or (
+                        v2
+                        and (
+                            feedback["reason_code"] != "agent.structure.schema_validation"
+                            or request.output_contract.schema_key
+                            != "gridcrew.agent.acceptance-decision.v3"
+                        )
                     )
                     or not isinstance(feedback["reason_code"], str)
                     or feedback["reason_code"] not in STRUCTURAL_REASONS

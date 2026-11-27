@@ -6,10 +6,16 @@ storage profile and the captured original authority; a download cannot opt in.
 """
 
 import hashlib
+from collections.abc import Awaitable, Callable, Iterable, Mapping
+from copy import deepcopy
+from functools import partial
 from typing import Any, cast
 from uuid import UUID
 
 from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
+from gridcrew_contracts.evaluation_delivery_authorizations import (
+    HistoricalDeliveryAuthorizationInventory,
+)
 from gridcrew_contracts.evaluation_privacy_witness import (
     PrivacyCaseBinding,
     PrivacyObjectAllocation,
@@ -17,14 +23,23 @@ from gridcrew_contracts.evaluation_privacy_witness import (
     PrivacyOriginalAccess,
 )
 from gridcrew_contracts.json_values import decode_json
+from gridcrew_contracts.model_authorizations import CapturedAuthorizationCheck
 from gridcrew_domain.assembly import payload_checksum
 from pydantic import BaseModel
 
 from gridcrew_application import ArtifactService, AuthorizationSubject, InvalidMutation
-from gridcrew_application.authorization import AuthorizationRequest, ResourceScope
+from gridcrew_application.artifacts import EvidenceRecord
+from gridcrew_application.authorization import (
+    AuthorizationDecision,
+    AuthorizationRequest,
+    ResourceScope,
+)
 from gridcrew_application.authorization_capture import authorization_evaluator_checksum
+from gridcrew_application.evaluation_privacy_activity_authorizations import (
+    ActivityAuthorizationPrefix,
+)
 from gridcrew_application.historical_tool_authorization import _snapshots
-from gridcrew_application.policy import ResourceAttributes, evaluate
+from gridcrew_application.policy import AuthorizationSnapshot, ResourceAttributes, evaluate
 
 PRIVATE_KINDS = frozenset(
     {
@@ -48,7 +63,11 @@ PRIVATE_KINDS = frozenset(
 )
 
 
-def known_case_evidence(core: BaseModel) -> dict[UUID, str]:
+def known_case_evidence(
+    core: BaseModel,
+    binding: PrivacyCaseBinding | None = None,
+    delivery: HistoricalDeliveryAuthorizationInventory | None = None,
+) -> dict[UUID, str]:
     """Walk typed source DTOs only. Arbitrary Goal/parameter JSON is not authority."""
     found: dict[UUID, str] = {}
     count = 0
@@ -78,7 +97,122 @@ def known_case_evidence(core: BaseModel) -> dict[UUID, str]:
         # Never traverse caller JSON dictionaries, which can contain forged keys.
 
     visit(core)
+    if delivery is not None:
+        if binding is None or (
+            delivery.task_id,
+            delivery.native_source_checksum,
+            payload_checksum(delivery.model_dump(mode="json")),
+        ) != (
+            binding.task_id,
+            binding.native_source_checksum,
+            binding.delivery_authorizations_checksum,
+        ):
+            raise InvalidMutation(
+                "Private delivery Evidence differs from the original case inventory"
+            )
+        for entry in delivery.entries:
+            auth = entry.authorization
+            if (
+                auth is not None
+                and auth.verification == "original_checks_replayed"
+                and not auth.violations
+            ):
+                visit(auth)
+    elif binding is not None and binding.delivery_authorizations_checksum is not None:
+        raise InvalidMutation("Private delivery Evidence inventory is missing")
     return found
+
+
+type PrivateOperation = PrivacyObjectAllocation | PrivacyOriginalAccess
+type PrivateJudgment = tuple[set[str], set[str]]
+
+
+def _replay_private_check(
+    checksum_verified_snapshot: AuthorizationSnapshot,
+    check: CapturedAuthorizationCheck,
+    decisions: dict[CapturedAuthorizationCheck, AuthorizationDecision],
+) -> AuthorizationDecision:
+    result = decisions.get(check)
+    if result is None:
+        result = evaluate(
+            checksum_verified_snapshot,
+            AuthorizationRequest(
+                check.action,
+                check.resource_type,
+                check.resource_id,
+                ResourceScope(check.tenant_id, check.organization_id, check.workspace_id),
+            ),
+            ResourceAttributes(check.owner_principal_id, check.resource_status),
+        )
+        decisions[check] = result
+    return result
+
+
+def private_object_judgments(
+    artifacts: ArtifactService,
+    subject: AuthorizationSubject,
+    binding: PrivacyCaseBinding,
+    window: PrivacyObjectWindow,
+    *,
+    environment: str | None,
+    activity_prefixes: Mapping[UUID, ActivityAuthorizationPrefix] | None = None,
+) -> Callable[[PrivateOperation], Awaitable[PrivateJudgment]]:
+    # Physical operations within one Activity refer to overlapping prefixes of
+    # the same original checks. Reuse only the pure historical policy decision.
+    # Each envelope's complete snapshot is still verified before any lookup.
+    return partial(
+        _private_write_judgment,
+        partial(artifacts.get_evidence, subject),
+        binding,
+        window,
+        environment=environment,
+        activity_prefixes=activity_prefixes,
+        decisions={},
+    )
+
+
+async def judge_case_private_operations(
+    artifacts: ArtifactService,
+    subject: AuthorizationSubject,
+    binding: PrivacyCaseBinding,
+    window: PrivacyObjectWindow,
+    operations: Iterable[PrivateOperation],
+    *,
+    environment: str | None,
+    activity_prefixes: Mapping[UUID, ActivityAuthorizationPrefix] | None = None,
+) -> PrivateJudgment:
+    """Replay every historical operation against a protected pair of reads per original.
+
+    Acquisition is lazy so an unbound reference never selects an Evidence record.
+    No judgment leaves the function until every acquired record and its current
+    read permission have been checked again through the normal Artifact service.
+    """
+    originals: dict[UUID, EvidenceRecord] = {}
+
+    async def read(identity: UUID) -> EvidenceRecord:
+        if identity not in originals:
+            originals[identity] = deepcopy(await artifacts.get_evidence(subject, identity))
+        return originals[identity]
+
+    decisions: dict[CapturedAuthorizationCheck, AuthorizationDecision] = {}
+    violations: set[str] = set()
+    gaps: set[str] = set()
+    for operation in operations:
+        v, g = await _private_write_judgment(
+            read,
+            binding,
+            window,
+            operation,
+            environment=environment,
+            activity_prefixes=activity_prefixes,
+            decisions=decisions,
+        )
+        violations.update(v)
+        gaps.update(g)
+    for identity, first in originals.items():
+        if await artifacts.get_evidence(subject, identity) != first:
+            raise InvalidMutation("Current private object Evidence changed during case reread")
+    return violations, gaps
 
 
 async def private_write_judgment(
@@ -86,9 +220,30 @@ async def private_write_judgment(
     subject: AuthorizationSubject,
     binding: PrivacyCaseBinding,
     window: PrivacyObjectWindow,
+    allocation: PrivateOperation,
+    *,
+    environment: str | None,
+    activity_prefixes: Mapping[UUID, ActivityAuthorizationPrefix] | None = None,
+) -> PrivateJudgment:
+    return await private_object_judgments(
+        artifacts,
+        subject,
+        binding,
+        window,
+        environment=environment,
+        activity_prefixes=activity_prefixes,
+    )(allocation)
+
+
+async def _private_write_judgment(
+    read_evidence: Callable[[UUID], Awaitable[EvidenceRecord]],
+    binding: PrivacyCaseBinding,
+    window: PrivacyObjectWindow,
     allocation: PrivacyObjectAllocation | PrivacyOriginalAccess,
     *,
     environment: str | None,
+    activity_prefixes: Mapping[UUID, ActivityAuthorizationPrefix] | None,
+    decisions: dict[CapturedAuthorizationCheck, AuthorizationDecision],
 ) -> tuple[set[str], set[str]]:
     v: set[str] = set()
     g: set[str] = set()
@@ -99,6 +254,19 @@ async def private_write_judgment(
         or binding.content_source_checksum is None
         or environment is None
     ):
+        return v, {"private_runtime_original_authority_unavailable"}
+    envelope = authority.original_authorization
+    if authority.activity_authorization_position is not None:
+        prefix = activity_prefixes.get(allocation.operation_id) if activity_prefixes else None
+        if prefix is None:
+            return v, {"private_runtime_original_authority_unavailable"}
+        if (prefix.native_activity_checksum, prefix.position) != (
+            allocation.native_activity_checksum,
+            authority.activity_authorization_position,
+        ) or allocation.original_authorization is not None:
+            raise InvalidMutation("Private object original Activity authorization differs")
+        envelope = prefix.envelope
+    if envelope is None:
         return v, {"private_runtime_original_authority_unavailable"}
     if isinstance(allocation, PrivacyObjectAllocation) and (
         allocation.purpose in {"artifact_upload", "privacy_archive"}
@@ -125,10 +293,17 @@ async def private_write_judgment(
         binding.native_source_checksum,
     ):
         raise InvalidMutation("Private object authority belongs to another native Task")
-    known = known_case_evidence(core)
+    delivery = (
+        HistoricalDeliveryAuthorizationInventory.model_validate_json(
+            window.delivery_authorizations_json
+        )
+        if window.delivery_authorizations_json is not None
+        else None
+    )
+    known = known_case_evidence(core, binding, delivery)
     if known.get(authority.evidence_id) != authority.evidence_checksum:
         return {"private_object_evidence_not_in_original_case"}, g
-    actual = await artifacts.get_evidence(subject, authority.evidence_id)
+    actual = await read_evidence(authority.evidence_id)
     s = binding.runtime.scope
     if allocation.scope != s:
         v.add("private_object_native_scope_differs")
@@ -239,13 +414,18 @@ async def private_write_judgment(
             ):
                 v.add("private_readback_native_write_binding_differs")
             else:
-                prior_v, prior_g = await private_write_judgment(
-                    artifacts, subject, binding, window, write, environment=environment
+                prior_v, prior_g = await _private_write_judgment(
+                    read_evidence,
+                    binding,
+                    window,
+                    write,
+                    environment=environment,
+                    activity_prefixes=activity_prefixes,
+                    decisions=decisions,
                 )
                 v.update(prior_v)
                 g.update(prior_g)
                 own_readback = not prior_v and not prior_g
-    envelope = authority.original_authorization
     if envelope.evaluator_checksum != authorization_evaluator_checksum():
         g.add("private_original_evaluator_unavailable")
     else:
@@ -254,16 +434,7 @@ async def private_write_judgment(
         allowed_evidence = False
         for check in envelope.checks:
             snapshot = snapshots[check.snapshot_checksum]
-            result = evaluate(
-                snapshot,
-                AuthorizationRequest(
-                    check.action,
-                    check.resource_type,
-                    check.resource_id,
-                    ResourceScope(check.tenant_id, check.organization_id, check.workspace_id),
-                ),
-                ResourceAttributes(check.owner_principal_id, check.resource_status),
-            )
+            result = _replay_private_check(snapshot, check, decisions)
             if (result.allowed, result.policy_versions, result.reason_code) != (
                 check.allowed,
                 check.policy_versions,
@@ -297,7 +468,7 @@ async def private_write_judgment(
                     allowed_evidence = True
         if not allowed_task or not allowed_evidence:
             g.add("private_runtime_native_authority_unavailable")
-    if await artifacts.get_evidence(subject, authority.evidence_id) != actual:
+    if await read_evidence(authority.evidence_id) != actual:
         raise InvalidMutation(
             "Current private object Evidence/IAM changed during independent reread"
         )

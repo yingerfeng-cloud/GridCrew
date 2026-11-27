@@ -15,27 +15,64 @@ from gridcrew_model_gateway.http_transport import (
 )
 from opentelemetry import trace
 
+_REQUEST_PROGRESS = {
+    "http11.send_request_headers.complete": "headers_written",
+    "http11.send_request_body.started": "body_started",
+    "http11.send_request_body.complete": "body_written",
+}
+_CONNECTION_ERRORS: dict[type[httpx.HTTPError], str] = {
+    httpx.ConnectError: "ConnectError",
+    httpx.WriteError: "WriteError",
+    httpx.ReadError: "ReadError",
+    httpx.ProxyError: "ProxyError",
+    httpx.RemoteProtocolError: "RemoteProtocolError",
+}
+
 
 class _BorrowedConnectionPool(httpx.AsyncBaseTransport):
     def __init__(self, pool: httpx.AsyncBaseTransport) -> None:
         self._pool = pool
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        phase: str | None = None
+        progress: str | None = None
+
+        async def observe(event: str, info: dict[str, object]) -> None:
+            nonlocal phase, progress
+            if event == "connection.connect_tcp.started":
+                phase = "loopback_tcp"
+            elif event == "proxy.start_tls.started":
+                phase = "provider_tls"
+            elif event == "http11.send_request_headers.started":
+                method = getattr(info.get("request"), "method", None)
+                if method == b"CONNECT":
+                    phase = "proxy_tunnel"
+                elif method == b"POST":
+                    phase = "provider_http"
+                    progress = "headers_started"
+            elif phase == "provider_http":
+                progress = _REQUEST_PROGRESS.get(event, progress)
+
+        installed = "trace" not in request.extensions
+        if installed:
+            request.extensions["trace"] = observe
         try:
             return await self._pool.handle_async_request(request)
         except httpx.HTTPError as error:
-            # Export only existing finite exception types. No exception message,
+            # Export only finite exception types and local write milestones. No exception message,
             # request/response bytes, headers, endpoint or credential are observed.
             try:
                 span = trace.get_current_span()
                 if span.is_recording():
+                    if phase is not None:
+                        span.set_attribute("gridcrew.model.connection.phase", phase)
+                    if phase == "provider_http" and progress is not None:
+                        span.set_attribute("gridcrew.model.connection.request_progress", progress)
                     span.add_event(
                         "exception",
                         {
-                            "exception.type": (
-                                "ConnectError"
-                                if isinstance(error, httpx.ConnectError)
-                                else "ConnectionError"
+                            "exception.type": _CONNECTION_ERRORS.get(
+                                type(error), "ConnectionError"
                             ),
                             "exception.escaped": False,
                         },
@@ -43,6 +80,9 @@ class _BorrowedConnectionPool(httpx.AsyncBaseTransport):
             except BaseException:  # noqa: S110 -- passive diagnostics cannot replace the error.
                 pass
             raise
+        finally:
+            if installed:
+                request.extensions.pop("trace", None)
 
     async def aclose(self) -> None:
         # The per-exchange Client does not own the process-lifetime pool.

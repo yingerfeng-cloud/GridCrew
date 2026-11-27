@@ -1,7 +1,7 @@
 """Current enabled-worker account proofs and shared funds before new assignments.
 
-This is read-only availability, not a reservation, precise chat count or send grant.
-The ordinary Gateway must still count, reserve and reauthorize every actual request.
+The authorized N02 opening records its price basis within the Run creation transaction.
+The ordinary Gateway still reserves and reauthorizes every actual request.
 """
 
 from datetime import UTC, datetime, timedelta
@@ -18,6 +18,7 @@ from gridcrew_config.model_gateway import (
     BAILIAN_CREDENTIAL_REF,
 )
 from gridcrew_contracts.assembly import AssetScopeContract
+from gridcrew_contracts.model_first_business import FirstBusinessApproval, FirstBusinessBasis
 from gridcrew_contracts.model_reference_prices import ModelReferencePriceDocument
 from gridcrew_contracts.model_targets import (
     ModelAccountAccessDocument,
@@ -30,6 +31,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.model_budget_accounts import CALENDAR, policy_caps
+from gridcrew_persistence.model_first_business import register_basis, validate_approval
 from gridcrew_persistence.model_reference_quotes import PublicPriceCatalog
 from gridcrew_persistence.model_targets import SqlModelTargetProof
 from gridcrew_persistence.publication_funding import SqlPublicationFundingReader
@@ -42,13 +44,23 @@ async def require_evaluation_model_funds(
     *,
     usage_based: bool = False,
     reference_prices: PublicPriceCatalog | None = None,
+    first_business: FirstBusinessApproval | None = None,
 ) -> None:
     """Every currently eligible cognition process must have both exact scoped proofs."""
     try:
         await _require(
-            session, source, bindings, usage_based=usage_based, reference_prices=reference_prices
+            session,
+            source,
+            bindings,
+            usage_based=usage_based,
+            reference_prices=reference_prices,
+            first_business=first_business,
         )
-    except (InvalidMutation, ResourceNotFound, SQLAlchemyError, ValueError):
+    except SQLAlchemyError:
+        raise EvaluationRunUnavailable(
+            "The database could not verify or persist the model admission evidence"
+        ) from None
+    except (InvalidMutation, ResourceNotFound, ValueError):
         raise EvaluationRunUnavailable(
             "Current model account, price or shared funding proof is unavailable"
         ) from None
@@ -61,6 +73,7 @@ async def _require(
     *,
     usage_based: bool = False,
     reference_prices: PublicPriceCatalog | None = None,
+    first_business: FirstBusinessApproval | None = None,
 ) -> None:
     if not bindings or len(bindings) > 32 or any(b.version != 4 for b in bindings):
         raise InvalidMutation("Evaluation needs bounded current cognition inventory bindings")
@@ -80,6 +93,10 @@ async def _require(
     if (policy.primary_target, policy.fallback_target) not in APPROVED_MODEL_TARGET_PAIRS:
         raise InvalidMutation("Evaluation model pair differs from the approved targets")
     deadline = datetime.now(UTC) + timedelta(seconds=suite.rules.automatic_case_hard_cap_seconds)
+    if first_business is not None:
+        if not usage_based or len(bindings) != 1:
+            raise InvalidMutation("First business Run requires one current cognition inventory")
+        validate_approval(first_business, source, scope)
     quotes = []
     for binding in sorted(bindings, key=str):
         for target_key, price_version in (
@@ -94,14 +111,22 @@ async def _require(
                     "credential_binding_id": binding,
                 }
             )
-            access, access_doc = await SqlModelTargetProof.account_document(
-                session,
-                scope,
-                target,
-                "model_account_access_v1",
-                ModelAccountAccessDocument,
-                deadline=deadline,
-            )
+            access_doc: FirstBusinessBasis | ModelAccountAccessDocument
+            try:
+                access, access_doc = await SqlModelTargetProof.account_document(
+                    session,
+                    scope,
+                    target,
+                    "model_account_access_v1",
+                    ModelAccountAccessDocument,
+                    deadline=deadline,
+                )
+            except ResourceNotFound:
+                if first_business is None:
+                    raise
+                access, access_doc = await register_basis(
+                    session, source, first_business, target, deadline
+                )
             price: ModelAccountPriceDocument | ModelReferencePriceDocument
             if usage_based:
                 assert reference_prices is not None

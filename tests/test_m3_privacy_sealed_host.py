@@ -211,6 +211,44 @@ async def test_actual_http_codec_all_originals_return_transport_facts_without_IA
 
 
 @pytest.mark.parametrize(
+    ("method", "path", "status", "payload", "violation", "unverified"),
+    [
+        ("GET", "/api/v1/me", 200, b'{"csrf_token":"test-only"}', True, False),
+        ("PUT", "/api/v1/me/selected-tenant", 200, b'{"csrf_token":"test-only"}', True, False),
+        ("GET", "/api/v1/me", 401, b'{"error":"unauthenticated"}', False, False),
+        ("GET", "/api/v1/me", 200, b'{"csrf_token":null}', False, True),
+        ("GET", "/api/v1/me", 200, b"incomplete JSON", False, True),
+    ],
+)
+async def test_replay_of_identity_bodies_recorded_by_the_old_producer(
+    method: str,
+    path: str,
+    status: int,
+    payload: bytes,
+    violation: bool,
+    unverified: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from gridcrew_observability import privacy_http
+
+    capture, app, records, _ = http_fixture(path, method=method)
+    app.messages[0]["status"] = status
+    app.messages[1]["body"], app.messages[2]["body"] = payload[:8], payload[8:]
+    with monkeypatch.context() as legacy:
+        legacy.setattr(privacy_http, "csrf_response_route", lambda _: False)
+        await exchange(capture, method=method)
+    capture.close_window()
+    report = m.decode_sealed_http(records)
+    assert ("http_csrf_token_archived" in report.violations) is violation
+    assert ("http_credential_response_unverifiable" in report.unavailable_codes) is unverified
+    assert "test-only" not in repr(report)
+    if violation:
+        missing_eof = [row for row in records if row[0] != "http_response_eof_sent"]
+        partial = m.decode_sealed_http(missing_eof)
+        assert "http_csrf_token_archived" in partial.violations and partial.unavailable_codes
+
+
+@pytest.mark.parametrize(
     "kind",
     [
         "http_opening",

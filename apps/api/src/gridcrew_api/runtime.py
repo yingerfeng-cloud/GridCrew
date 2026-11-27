@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Sequence
+from dataclasses import dataclass, replace
 from datetime import timedelta
 from functools import partial
+from time import monotonic
 from typing import Protocol
 
 from gridcrew_application import (
@@ -13,8 +15,10 @@ from gridcrew_application import (
     ArtifactService,
     AuditService,
     AuthorizationService,
+    AuthorizationSubject,
     ExecutionFactService,
     IdentityService,
+    InvalidMutation,
     PlatformService,
     ScheduleRecord,
     ScheduleService,
@@ -44,6 +48,7 @@ from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_application.knowledge import KnowledgeService
 from gridcrew_application.model_budget_enrollment import ModelBudgetEnrollmentService
 from gridcrew_application.model_call_queries import TaskModelCallService
+from gridcrew_application.policy import AuthorizationSnapshot
 from gridcrew_application.position_blueprints import PlatformPositionService
 from gridcrew_application.prior_fault_observations import PriorFaultObservationService
 from gridcrew_application.registry import RegistryService
@@ -62,6 +67,12 @@ from gridcrew_contracts import (
     SmokeWorkflowInput,
     SmokeWorkflowResult,
 )
+from gridcrew_contracts.evaluation_runs import (
+    EvaluationRunSnapshot,
+    EvaluationSourceWindow,
+    EvaluationSupplement,
+)
+from gridcrew_contracts.model_first_business import FILE_RELEASE_SUPPLEMENTS
 from gridcrew_object_store import ObjectStoreProbe, S3ObjectStore
 from gridcrew_observability import (
     ObservabilityRuntime,
@@ -155,6 +166,14 @@ from gridcrew_api.registry_diagnostic_authority import RegistryDiagnosticAuthori
 from gridcrew_api.schedule_inspector import inspect_schedule_sync
 
 logger = get_logger(__name__)
+
+
+@dataclass(frozen=True, slots=True)
+class _PreparedSupplement:
+    target: EvaluationRunSnapshot
+    selection: EvaluationSupplement
+    permissions: AuthorizationSnapshot
+    expires_at: float
 
 
 class ApiRuntime(Protocol):
@@ -447,6 +466,7 @@ class InfrastructureRuntime:
             TaskHumanAssignmentValidator(self.authorization, self.identity),
             prior_fault_inputs=self.prior_fault_observations,
         )
+        self._prepared_supplement: _PreparedSupplement | None = None
         # Public creation requires current native/model/funding admission inside the
         # existing assignment transaction. Replays only recover their original receipt.
         self.privacy_runtime_openings = ProtectedRuntimeOpenings(
@@ -467,6 +487,7 @@ class InfrastructureRuntime:
             privacy_openings=EvaluationPrivacyOpeningService(
                 self.artifacts, runtime=self.privacy_runtime_openings
             ),
+            supplement_verifier=self._prepare_evaluation_supplement,
         )
         self.evaluation_run_queries = EvaluationRunQueryService(
             self.authorization, self.tasks, SqlEvaluationRunQueries.from_engine(self.engine)
@@ -540,6 +561,58 @@ class InfrastructureRuntime:
             SqlEvaluationReadCatalog.from_engine(self.engine),
             TemporalEvaluationCollectionObserver(client) if client is not None else None,
         )
+
+    async def _prepare_evaluation_supplement(
+        self,
+        subject: AuthorizationSubject,
+        target: EvaluationRunSnapshot,
+        sources: tuple[EvaluationSourceWindow, ...],
+    ) -> EvaluationSupplement:
+        queries = await self.evaluation_read_queries()
+        results = queries._results()
+        if target.run_id not in FILE_RELEASE_SUPPLEMENTS:
+            return await results.prepare_supplement(subject, target, sources)
+        staged = self._prepared_supplement
+        if (
+            staged is None
+            or monotonic() >= staged.expires_at
+            or staged.target != target
+            or staged.selection.sources != sources
+        ):
+            raise InvalidMutation("Complete the exact archive preflight before the Run opens")
+        current = await results._adjudications._permissions(subject)
+        original = staged.permissions.context
+        context = replace(
+            current.context,
+            correlation_id=original.correlation_id,
+            trace_id=original.trace_id,
+            trace_parent=original.trace_parent,
+        )
+        if replace(current, context=context) != staged.permissions:
+            raise InvalidMutation("Archive reader permissions changed before registration")
+        return staged.selection
+
+    async def prepare_owned_evaluation_supplement(
+        self,
+        subject: AuthorizationSubject,
+        target: EvaluationRunSnapshot,
+        sources: tuple[EvaluationSourceWindow, ...],
+    ) -> EvaluationSupplement:
+        """Read prior windows before the new owner's native capture starts."""
+        if target.run_id not in FILE_RELEASE_SUPPLEMENTS or self._prepared_supplement is not None:
+            raise InvalidMutation("One archive preflight is allowed for the approved owned Run")
+        results = (await self.evaluation_read_queries())._results()
+        permissions = await results._adjudications._permissions(subject)
+        selection = await results.prepare_supplement(subject, target, sources)
+        if (
+            selection.sources != sources
+            or permissions != await results._adjudications._permissions(subject)
+        ):
+            raise InvalidMutation("Archive sources or permissions changed during preparation")
+        self._prepared_supplement = _PreparedSupplement(
+            target, selection, permissions, monotonic() + 600
+        )
+        return selection
 
     async def inspect_execution(self, record: WorkflowExecutionRecord) -> WorkflowQueryObservation:
         if self.temporal_client is None:

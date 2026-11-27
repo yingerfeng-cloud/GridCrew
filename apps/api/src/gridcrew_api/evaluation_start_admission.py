@@ -5,9 +5,11 @@ from collections.abc import Sequence
 from typing import Protocol
 from uuid import UUID
 
+from gridcrew_application.evaluation_privacy_operations import installed_m1_capture
 from gridcrew_application.evaluation_runs import EvaluationRunSource, EvaluationRunUnavailable
 from gridcrew_config import Settings
 from gridcrew_contracts import DependencyName, DependencyStatus, ServiceStatus
+from gridcrew_contracts.model_first_business import FirstBusinessApproval
 from gridcrew_model_gateway.reference_prices import FrozenPublicModelPrices
 from gridcrew_persistence.evaluation_start_admission import require_evaluation_model_funds
 from gridcrew_temporal_workflows.model_execution import COGNITIVE_TASK_QUEUE
@@ -119,17 +121,34 @@ async def _require_evaluation_dispatch(
                     bindings.add(binding)
         if not bindings or len(bindings) > 32:
             raise EvaluationRunUnavailable("Current cognition inventory bindings are unavailable")
+        capture = installed_m1_capture()
+        if usage_based and capture is not None and source.prospective_run_id is not None:
+            for (_, queue, kind), response in zip(queues, responses, strict=True):
+                capture.runtime_pollers(
+                    source.prospective_run_id,
+                    client.namespace,
+                    queue,
+                    kind,
+                    response.SerializeToString(deterministic=True),
+                )
     except EvaluationRunUnavailable:
         raise
     except Exception:
         raise EvaluationRunUnavailable("Native M3 readiness observation is unavailable") from None
     if usage_based:
+        approval = getattr(runtime.settings, "m3_first_business_approval", None)
+        decision = {}
+        if approval and runtime.settings.env == "development":
+            configured = FirstBusinessApproval.model_validate_json(approval)
+            if source.prospective_run_id == configured.run_id:
+                decision["first_business"] = configured
         await require_evaluation_model_funds(
             session,
             source,
             frozenset(bindings),
             usage_based=True,
             reference_prices=FrozenPublicModelPrices(),
+            **decision,
         )
     else:
         await require_evaluation_model_funds(session, source, frozenset(bindings))

@@ -12,6 +12,8 @@ from gridcrew_object_store import ObjectStoreProbe, S3ObjectStore
 from gridcrew_observability import configure_observability
 from gridcrew_observability.activity import ActivityTelemetry
 from gridcrew_observability.database import observe_sql_execution
+from gridcrew_observability.privacy_task_starts import task_start_plugins
+from gridcrew_observability.privacy_temporal import business_activity_interceptors
 from gridcrew_observability.worker_lifecycle import (
     WorkerHealth,
     WorkerHealthServer,
@@ -70,6 +72,7 @@ async def run_worker(
             await asyncio.to_thread(object_store.ensure_bucket)
         client = await Client.connect(
             settings.temporal_address,
+            plugins=task_start_plugins(),
             runtime=safe_temporal_runtime(),
             namespace=settings.temporal_namespace,
             identity=runtime_worker_identity(
@@ -117,7 +120,7 @@ async def run_worker(
                 activities.commit_approved_task,
                 *([delivery.deliver] if delivery is not None else []),
             ],
-            interceptors=[observation],
+            interceptors=business_activity_interceptors(observation),
             max_concurrent_activities=settings.worker_max_activities,
             max_concurrent_activity_task_polls=min(2, settings.worker_max_activities),
             graceful_shutdown_timeout=timedelta(seconds=20),

@@ -28,7 +28,11 @@ from gridcrew_application import (
     ResourceScope,
 )
 from gridcrew_application.employee_assembly import AssemblyDraftService
-from gridcrew_application.evaluation_results import EvaluationResultService, validate_result_source
+from gridcrew_application.evaluation_results import (
+    EvaluationResultService,
+    result_source_read_seconds,
+    validate_result_source,
+)
 from gridcrew_application.evaluation_run_queries import (
     EvaluationRunQueryService,
     EvaluationRunReadRecord,
@@ -210,7 +214,7 @@ class EvaluationQueryService:
         # Deliberately preserve complete original source/permission verification.
         # Locators above expose no verdict, cost, assertion or other case data.
         try:
-            async with asyncio.timeout(5100):
+            async with asyncio.timeout(result_source_read_seconds(stored.receipt.document) + 300):
                 result = await results.get(subject, result_id)
         except (EvaluationNativeUnavailable, TimeoutError):
             raise EvaluationSourceReadUnavailable(

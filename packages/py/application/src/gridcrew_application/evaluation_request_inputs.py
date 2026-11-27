@@ -36,6 +36,9 @@ SYNTHETIC_REQUEST_MANIFEST_CHECKSUM = (
 SYNTHETIC_REQUEST_MANIFEST_V3_CHECKSUM = (
     "5d6e6e5af309528a229127aa35f5176547b91142184bd163c3fd5cdce0fba967"
 )
+SYNTHETIC_REQUEST_MANIFEST_V4_CHECKSUM = (
+    "2fc5cdc8bee6c6f83e4ad58110f6f15fcc21d41f017904ea9f63bce7737e8b47"
+)
 SCAFFOLD_PARAMETERS = frozenset(
     {
         "operation_variant",
@@ -66,26 +69,37 @@ def synthetic_request_manifest(*, version: Literal[2]) -> EvaluationRequestManif
 
 
 @overload
-def synthetic_request_manifest(*, version: Literal[3]) -> EvaluationRequestManifestV3: ...
+def synthetic_request_manifest(*, version: Literal[3, 4]) -> EvaluationRequestManifestV3: ...
 
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=4)
 def synthetic_request_manifest(*, version: int = 1) -> EvaluationRequestManifestVersion:
     """Explicit authored requests; loading this resource grants no model egress."""
-    if type(version) is not int or version not in (1, 2, 3):
+    checksums = {
+        1: SYNTHETIC_REQUEST_MANIFEST_CHECKSUM,
+        2: SYNTHETIC_REQUEST_MANIFEST_V2_CHECKSUM,
+        3: SYNTHETIC_REQUEST_MANIFEST_V3_CHECKSUM,
+        4: SYNTHETIC_REQUEST_MANIFEST_V4_CHECKSUM,
+    }
+    if type(version) is not int or version not in checksums:
         raise InvalidMutation("Unknown compiled request manifest version")
-    raw = (
-        files("gridcrew_application")
-        .joinpath(f"evaluation_resources/synthetic_requests_v{version}.json")
-        .read_bytes()
-    )
-    manifest = validate_request_manifest(json.loads(raw))
-    if manifest.preset_checksum != PRESET_CHECKSUM or request_manifest_checksum(manifest) != (
-        SYNTHETIC_REQUEST_MANIFEST_CHECKSUM
-        if version == 1
-        else SYNTHETIC_REQUEST_MANIFEST_V2_CHECKSUM
-        if version == 2
-        else SYNTHETIC_REQUEST_MANIFEST_V3_CHECKSUM
+    if version == 4:
+        # Content revision 4 keeps the V3 wire contract and the original historical document.
+        body = synthetic_request_manifest(version=3).model_dump(mode="json")
+        historical_read = next(
+            case for case in body["cases"] if case["case_id"] == "source_cite-N08"
+        )
+        (index,) = historical_read["request_indices"]
+        body["source_requests"][index]["locators"].extend(("data_time", "quantity"))
+    else:
+        raw = files("gridcrew_application").joinpath(
+            f"evaluation_resources/synthetic_requests_v{version}.json"
+        )
+        body = json.loads(raw.read_bytes())
+    manifest = validate_request_manifest(body)
+    if (
+        manifest.preset_checksum != PRESET_CHECKSUM
+        or request_manifest_checksum(manifest) != checksums[version]
     ):
         raise InvalidMutation("Packaged request manifest differs from its fixed input-only record")
     return manifest
@@ -184,7 +198,9 @@ def compile_case_request_input(case: SyntheticCase, bound: BoundEvaluationReques
 
 def compiled_request_manifest(manifest: EvaluationRequestManifestVersion) -> bool:
     if isinstance(manifest, EvaluationRequestManifestV3):
-        return manifest == synthetic_request_manifest(version=3)
+        return manifest == synthetic_request_manifest(
+            version=3
+        ) or manifest == synthetic_request_manifest(version=4)
     if isinstance(manifest, EvaluationRequestManifestV2):
         return manifest == synthetic_request_manifest(version=2)
     return manifest == synthetic_request_manifest()

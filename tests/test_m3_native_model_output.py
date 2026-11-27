@@ -13,7 +13,10 @@ from gridcrew_model_gateway.http_transport import (
 from gridcrew_model_gateway.native_output import (
     NATIVE_OUTPUT_MARKER,
     NATIVE_OUTPUT_MODE,
+    factor_native,
+    kind_constrained_schema,
     native_schema,
+    raw,
     schema_bytes,
 )
 
@@ -134,8 +137,15 @@ def test_schema_literals_named_like_keywords_are_never_removed_or_reinterpreted(
     assert set(result["required"]) == set(result["properties"])
 
 
-def test_cached_schema_bytes_are_immutable_and_all_objects_are_closed() -> None:
-    schema = json.loads(schema_bytes())
+@pytest.mark.parametrize("native_arguments", [False, True])
+def test_cached_schema_bytes_are_immutable_and_all_objects_are_closed(
+    native_arguments: bool,
+) -> None:
+    expected = raw(
+        factor_native(native_schema(kind_constrained_schema(native_arguments=native_arguments)))
+    )
+    assert schema_bytes(native_arguments=native_arguments) == expected
+    schema = json.loads(expected)
 
     def visit(value: Any) -> None:
         if isinstance(value, dict):
@@ -150,6 +160,5 @@ def test_cached_schema_bytes_are_immutable_and_all_objects_are_closed() -> None:
                 visit(child)
 
     visit(schema)
-    expected = schema_bytes()
     schema.clear()
-    assert schema_bytes() == expected
+    assert schema_bytes(native_arguments=native_arguments) == expected

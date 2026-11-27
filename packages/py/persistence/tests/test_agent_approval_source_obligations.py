@@ -20,6 +20,7 @@ from gridcrew_application.evaluation_request_inputs import (
     bind_case_request,
     synthetic_request_manifest,
 )
+from gridcrew_application.evaluation_runtime_bindings import runtime_binding_pin
 from gridcrew_application.model_input_exports import case_input_payload_v2
 from gridcrew_application.registry import RegistryService, version_from_snapshot
 from gridcrew_application.runtime_policies import RuntimePolicyService, RuntimePolicyVersionRecord
@@ -107,6 +108,7 @@ class ActualCase:
                 EvaluationRequestSourceBinding.model_validate(s)
                 for s in v["approved_case"]["source_bindings"]
             ),
+            runtime_bindings=runtime_binding_pin(version=1),
         )
         assert self.approved.content.decode() == v["approved_case"]["content"]
         assert self.approved.checksum == self.request.input_references[0].checksum

@@ -11,6 +11,7 @@ import ipaddress
 import json
 import re
 from collections.abc import Mapping, Sequence
+from datetime import datetime
 from typing import Any, Literal, cast
 from uuid import UUID
 
@@ -28,6 +29,11 @@ from gridcrew_observability.privacy_infrastructure_streams import (
     ContainerStreamEvidence,
     verify_infra_streams,
 )
+from gridcrew_observability.privacy_infrastructure_text import (
+    MAX_NATIVE_SDK_OPERATIONS,
+    MAX_PHYSICAL_KEYS,
+)
+from gridcrew_observability.privacy_temporal_queue_rows import DIRECTORY_FILE, opening_directory
 
 type NativeRecord = tuple[str, Mapping[str, Any], bytes]
 
@@ -58,7 +64,7 @@ def _json(raw: bytes) -> Any:
     return json.loads(raw, object_pairs_hook=_pairs, parse_constant=_nonfinite)
 
 
-def _namespace_directory_names(value: Any) -> tuple[str, ...]:
+def _namespace_directory(value: Any) -> dict[str, str]:
     """Independently decode the bounded native metadata wire format."""
     _need(
         type(value) is dict
@@ -67,7 +73,8 @@ def _namespace_directory_names(value: Any) -> tuple[str, ...]:
     )
     rows = value["entries"]
     _need(type(rows) is list and 1 <= len(rows) <= 64)
-    names, identities = set(), set()
+    names: set[str] = set()
+    by_id: dict[str, str] = {}
     for row in rows:
         _need(type(row) is dict and set(row) == {"name", "namespace_id"})
         name, identity = row["name"], row["namespace_id"]
@@ -75,10 +82,26 @@ def _namespace_directory_names(value: Any) -> tuple[str, ...]:
         _need(type(identity) is str)
         parsed = UUID(identity)
         _need(parsed.int and str(parsed) == identity)
-        _need(name not in names and identity not in identities)
+        _need(name not in names and identity not in by_id)
         names.add(name)
-        identities.add(identity)
-    return tuple(sorted(names))
+        by_id[identity] = name
+    return by_id
+
+
+def _inventory_keys(pages: Sequence[Mapping[str, Any]], phase: str) -> set[str]:
+    keys: set[str] = set()
+    for page in pages:
+        if page.get("inventory_phase") != phase:
+            continue
+        batch = page.get("keys", ())
+        _need(isinstance(batch, (list, tuple)) and len(batch) <= 1000)
+        prefix = page.get("prefix")
+        for key in batch:
+            _need(isinstance(key, str) and key not in keys)
+            _need(prefix is None or (isinstance(prefix, str) and key.startswith(prefix)))
+            keys.add(key)
+        _need(len(keys) <= MAX_PHYSICAL_KEYS)
+    return keys
 
 
 def _native_semantic_context(
@@ -117,13 +140,14 @@ def _native_semantic_context(
                     == (client["process_pid"], client["process_uid"])
                 ]
                 _need(len(owners) == 1 and owners[0].get("role") == "agent")
-                directory = _namespace_directory_names(client["namespace_directory"])
-                _need(client["namespace"] in directory)
+                directory = _namespace_directory(client["namespace_directory"])
+                _need(client["namespace"] in directory.values())
                 directories.append(directory)
         result["native_temporal_client_identities"] = tuple(sorted(identities))
         if directories:
             _need(len(directories) == 1)
-            result["native_server_namespaces"] = directories[0]
+            result["native_server_namespaces"] = tuple(sorted(directories[0].values()))
+            result["native_namespace_ids"] = tuple(sorted(directories[0].items()))
     temporal_addresses: list[str] = []
     for service in ("temporal", "seaweedfs"):
         native = endpoints[proof["containers"][service]["id"]]
@@ -212,11 +236,12 @@ def _native_semantic_context(
                     )
     pages = [meta for kind, meta, _raw in records if kind == "physical_inventory_page"]
     buckets = {p.get("bucket") for p in pages if isinstance(p.get("bucket"), str)}
-    if len(buckets) == 1 and {p.get("inventory_phase") for p in pages} >= {"opening", "closing"}:
+    if len(buckets) == 1 and {p.get("inventory_phase") for p in pages} == {"opening", "closing"}:
         result["seaweed_collection"] = buckets.pop()
+        _need(all(p.get("bucket") == result["seaweed_collection"] for p in pages))
         # Include deleted/transient objects from actual SDK calls, not only the
         # two inventories. Never infer a new path from the infrastructure log.
-        keys = {key for p in pages for key in p.get("keys", ())}
+        keys = _inventory_keys(pages, "opening") | _inventory_keys(pages, "closing")
         before_raw, after_raw = (
             files.get("artifact-staging-before.json"),
             files.get("artifact-staging-after.json"),
@@ -224,8 +249,7 @@ def _native_semantic_context(
         if before_raw is not None or after_raw is not None:
             _need(before_raw is not None and after_raw is not None and source_context is not None)
             assert before_raw is not None and after_raw is not None and source_context is not None
-            before, after = _json(before_raw), _json(after_raw)
-            _need(before_raw == after_raw and before == after)
+            _need(before_raw == after_raw)
             scope = source_context["binding"]["scope"]
             prefixes = {p.get("prefix") for p in pages}
             _need(len(prefixes) == 1)
@@ -234,7 +258,7 @@ def _native_semantic_context(
             assert isinstance(prefix, str)
             keys.update(
                 staging_history_keys(
-                    before,
+                    _json(before_raw),
                     tenant_id=scope["tenant_id"],
                     organization_id=scope["organization_id"],
                     prefix=prefix,
@@ -256,16 +280,18 @@ def _native_semantic_context(
                     prefix=prefix,
                 )
             )
+        sdk_count = 0
         for kind, meta, _raw in records:
             if kind != "object_sdk_start":
                 continue
+            sdk_count += 1
+            _need(sdk_count <= MAX_NATIVE_SDK_OPERATIONS)
             request = _json(str(meta["request_json"]).encode())
             if request.get("Bucket") == result["seaweed_collection"] and "Key" in request:
                 keys.add(request["Key"])
             source = request.get("CopySource")
             if isinstance(source, dict) and source.get("Bucket") == result["seaweed_collection"]:
                 keys.add(source["Key"])
-        _need(len(keys) <= 65536)
         _need(
             all(
                 isinstance(key, str)
@@ -408,6 +434,27 @@ def replay_infrastructure(records: Sequence[NativeRecord], report: Any) -> None:
         complete = not checked.structural_unavailable and not checked.provenance_unavailable
         try:
             native_context = _native_semantic_context(proof, files, records, context)
+            armed_at = header.get("restoration_armed_at")
+            if complete and isinstance(armed_at, str):
+                if DIRECTORY_FILE in files:
+                    (namespace_id,) = (
+                        uid
+                        for uid, name in native_context["native_namespace_ids"]
+                        if name == context["namespace"]
+                    )
+                    directory = opening_directory(
+                        _json(files[DIRECTORY_FILE]),
+                        namespace_id=namespace_id,
+                        run_id=binding["run_id"],
+                        postgres_id=resources["postgres"]["id"],
+                        temporal_id=resources["temporal"]["id"],
+                        opened_at=context["run_opened_at"],
+                    )
+                    _need(directory.observed_at <= datetime.fromisoformat(armed_at))
+                    native_context["opening_workflow_queues"] = directory
+                closing = reports["temporal"]["native_observations"]["closing"]
+                if closing["exit_code"] == 0:
+                    native_context["temporal_shutdown_window"] = (armed_at, closing["finished_at"])
         except (ValueError, KeyError, TypeError, AttributeError, UnicodeError, RecursionError):
             # Missing optional native facts cannot be filled from a logged value.
             # Templates needing them retain their specific semantic gap.
@@ -444,6 +491,33 @@ def replay_infrastructure(records: Sequence[NativeRecord], report: Any) -> None:
             ),
         )
         report.violations.update(content.violation_codes)
+        if (
+            complete
+            and service == "temporal"
+            and stream == "stdout"
+            and content.status == "verified"
+        ):
+            # Only exact reviewed queue lifecycle records from the verified native
+            # stream can corroborate an SDK-generated sticky queue in History.
+            for member, line in zip(content.members, raw.splitlines(), strict=True):
+                if member.template_code not in {"temporal.queue_start", "temporal.queue_stop"}:
+                    continue
+                row = _json(line.partition(b" ")[2])
+                queue = row["wf-task-queue-name"]
+                if (
+                    row["wf-namespace"] == ns
+                    and row["wf-task-queue-type"] == "Workflow"
+                    and queue.rpartition("-")[0]
+                    in native_context.get("native_temporal_client_identities", ())
+                ):
+                    report.identity(
+                        {
+                            "family": "workflow_sticky_queue",
+                            "namespace": ns,
+                            "queue": queue,
+                            "source_checksum": member.source_checksum,
+                        }
+                    )
         report.gaps.update(
             code
             for code in content.unavailable_codes

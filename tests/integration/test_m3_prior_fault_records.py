@@ -14,7 +14,7 @@ from contextlib import asynccontextmanager
 from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 from importlib import import_module
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID, uuid4
 
 import pytest
@@ -129,9 +129,12 @@ async def record_scope(
     ctx: Context,
     *,
     case_id: str = "file_verify-S05",
+    request_version: Literal[3, 4] = 3,
 ) -> AsyncIterator[tuple[AsyncConnection, dict[str, Any]]]:
     async with dataset_statement_scope(ctx) as (c, p, dataset):
-        dataset["request_manifest"] = synthetic_request_manifest(version=3).model_dump(mode="json")
+        dataset["request_manifest"] = synthetic_request_manifest(
+            version=request_version
+        ).model_dump(mode="json")
         await insert_version(c, p, dataset)
         scope = AssetScopeContract(
             tenant_id=ctx.ids["tenant"],

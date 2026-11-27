@@ -722,13 +722,27 @@ async def _approved(
         )
     ):
         raise InvalidMutation("Evaluation request Run, Task or Dataset scope/pins differ")
-    suite = await session.get(
-        SuiteVersion, (tenant, run.suite_id, run.suite_version), populate_existing=True
-    )
-    parent = await session.get(EvaluationSuite, run.suite_id, populate_existing=True)
-    data_parent = await session.get(EvaluationDataset, dataset.dataset_id, populate_existing=True)
-    if suite is None or parent is None or data_parent is None:
+    parents = (
+        await session.execute(
+            select(SuiteVersion, EvaluationSuite, EvaluationDataset)
+            .join_from(SuiteVersion, EvaluationSuite, EvaluationSuite.id == SuiteVersion.suite_id)
+            .join_from(
+                SuiteVersion, EvaluationDataset, EvaluationDataset.id == SuiteVersion.dataset_id
+            )
+            .where(
+                SuiteVersion.tenant_id == tenant,
+                SuiteVersion.suite_id == run.suite_id,
+                SuiteVersion.version == run.suite_version,
+                EvaluationSuite.tenant_id == tenant,
+                EvaluationDataset.tenant_id == tenant,
+                EvaluationDataset.id == dataset.dataset_id,
+            )
+            .execution_options(populate_existing=True)
+        )
+    ).one_or_none()
+    if parents is None:
         raise InvalidMutation("Evaluation request has no original scoped Suite/Dataset parents")
+    suite, parent, data_parent = parents
     suite_snapshot = EvaluationSuiteSnapshot.model_validate(suite.snapshot)
     expected_scope = (tenant, task.organization_id, task.workspace_id)
     if (
@@ -799,17 +813,6 @@ async def _approved(
     ):
         raise InvalidMutation("Evaluation request differs from the exact Task/case goal input")
     await _execution(session, tenant, task, run, snapshot, suite_snapshot, historical=historical)
-    registered = await session.get(
-        EvaluationCaseInput,
-        (tenant, dataset.dataset_id, dataset.version, assignment.case_id),
-        populate_existing=True,
-    )
-    artifact = await session.get(Artifact, reference.artifact_id, populate_existing=True)
-    version = await session.get(
-        ArtifactVersion,
-        (tenant, reference.artifact_id, reference.artifact_version),
-        populate_existing=True,
-    )
     approved = case_input_for_dataset(
         data,
         dataset.checksum,
@@ -821,25 +824,59 @@ async def _approved(
     )
     if tuple(binding.artifact for binding in approved.source_bindings) != case.sources:
         raise InvalidMutation("Evaluation request source identities differ from its actual Run")
+    await _verify_registered_input(
+        session, data, canonical.case_id, reference, approved, historical=historical
+    )
+    return approved
+
+
+async def _verify_registered_input(
+    session: AsyncSession,
+    data: EvaluationDatasetSnapshot,
+    case_id: str,
+    reference: PayloadReference,
+    approved: ApprovedModelPayload,
+    *,
+    historical: bool,
+) -> None:
+    registered_input = (
+        await session.execute(
+            select(EvaluationCaseInput, Artifact, ArtifactVersion)
+            .join_from(EvaluationCaseInput, ArtifactVersion)
+            .join_from(
+                ArtifactVersion,
+                Artifact,
+                (Artifact.id == ArtifactVersion.artifact_id)
+                & (Artifact.tenant_id == ArtifactVersion.tenant_id),
+            )
+            .where(
+                EvaluationCaseInput.tenant_id == data.tenant_id,
+                EvaluationCaseInput.dataset_id == data.dataset_id,
+                EvaluationCaseInput.dataset_version == data.version,
+                EvaluationCaseInput.case_id == case_id,
+            )
+            .execution_options(populate_existing=True)
+        )
+    ).one_or_none()
+    if registered_input is None:
+        raise InvalidMutation("Evaluation request does not match its registered immutable Artifact")
+    registered, artifact, version = registered_input
     if (
-        registered is None
-        or artifact is None
-        or version is None
-        or (
+        (
             registered.tenant_id,
             registered.dataset_id,
             registered.dataset_version,
             registered.case_id,
         )
-        != (tenant, dataset.dataset_id, dataset.version, assignment.case_id)
+        != (data.tenant_id, data.dataset_id, data.version, case_id)
         or registered.preset_checksum != data.preset_checksum
         or (registered.artifact_id, registered.artifact_version, registered.checksum)
         != (reference.artifact_id, reference.artifact_version, reference.checksum)
         or (artifact.tenant_id, artifact.workspace_id, artifact.id)
-        != (tenant, task.workspace_id, reference.artifact_id)
+        != (data.tenant_id, data.workspace_id, reference.artifact_id)
         or artifact.status not in ({"active", "disabled"} if historical else {"active"})
         or (version.tenant_id, version.artifact_id, version.version, version.checksum)
-        != (tenant, reference.artifact_id, reference.artifact_version, reference.checksum)
+        != (data.tenant_id, reference.artifact_id, reference.artifact_version, reference.checksum)
         or version.storage_status != "available"
         or version.scan_status not in {"clean", "not_scanned"}
         or version.checksum != approved.checksum
@@ -847,7 +884,6 @@ async def _approved(
         or version.media_type != approved.media_type
     ):
         raise InvalidMutation("Evaluation request does not match its registered immutable Artifact")
-    return approved
 
 
 async def _execution(
@@ -860,15 +896,23 @@ async def _execution(
     *,
     historical: bool,
 ) -> None:
-    release = await session.get(EmployeeRelease, task.employee_release_id, populate_existing=True)
-    context = await session.get(
-        EmployeeEvaluationContext, run.evaluation_context_id, populate_existing=True
-    )
-    binding = await session.get(
-        EmployeeReleaseEvaluationBinding, (tenant, run.release_id), populate_existing=True
-    )
-    if release is None or context is None or binding is None:
+    execution = (
+        await session.execute(
+            select(EmployeeRelease, EmployeeEvaluationContext, EmployeeReleaseEvaluationBinding)
+            .join_from(EmployeeReleaseEvaluationBinding, EmployeeRelease)
+            .join_from(EmployeeReleaseEvaluationBinding, EmployeeEvaluationContext)
+            .where(
+                EmployeeReleaseEvaluationBinding.tenant_id == tenant,
+                EmployeeReleaseEvaluationBinding.release_id == run.release_id,
+                EmployeeRelease.id == task.employee_release_id,
+                EmployeeEvaluationContext.id == run.evaluation_context_id,
+            )
+            .execution_options(populate_existing=True)
+        )
+    ).one_or_none()
+    if execution is None:
         raise InvalidMutation("Evaluation request has no original release/execution binding")
+    release, context, binding = execution
     body = AssembledReleaseSnapshot.model_validate(release.snapshot)
     if (
         (release.tenant_id, release.id, release.digital_employee_id)

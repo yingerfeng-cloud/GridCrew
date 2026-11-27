@@ -212,6 +212,7 @@ def test_every_original_chat_component_is_recounted_including_fixed_repair_feedb
         cast(
             ModelRepairDocument,
             SimpleNamespace(
+                feedback_version=None,
                 source=SimpleNamespace(reason_code="agent.structure.schema_validation"),
             ),
         ),

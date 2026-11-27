@@ -23,7 +23,7 @@ from gridcrew_contracts.formal_tasks import FormalTaskBindingDocument
 from gridcrew_domain.assembly import AssetScope
 from gridcrew_domain.release_use import ReleaseQualificationFacts
 from pydantic import ValidationError
-from sqlalchemy import literal, select
+from sqlalchemy import literal, select, union_all
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
@@ -374,7 +374,12 @@ class SqlExecutionFactStore:
             evaluation.workspace_id if evaluation is not None else None,
             activation.workspace_id if activation is not None else None,
         )
-        return QualifiedReleaseRecord(record, facts, assembled)
+        return QualifiedReleaseRecord(
+            record,
+            facts,
+            assembled,
+            formal_task_binding=bound if isinstance(bound, FormalTaskBindingDocument) else None,
+        )
 
     async def list_employee_releases(self, tenant_id: UUID) -> tuple[EmployeeReleaseRecord, ...]:
         async with self._session_factory() as session:
@@ -669,37 +674,43 @@ def _record_from_payload(payload: dict[str, object]) -> EmployeeReleaseRecord:
 async def _verify_current_dependencies(
     session: AsyncSession, snapshot: AssembledReleaseSnapshot
 ) -> None:
-    for node in snapshot.dependency_manifest.nodes:
-        reference = node.descriptor.reference
-        if reference.kind not in _VERSIONED_DEPENDENCIES:
-            # Legacy permission/template body algorithms remain unchanged; their
-            # same-tenant immutable version FKs and candidate hashes are checked by 0018.
-            continue
+    # Legacy permission/template versions keep their existing FK and candidate hash checks.
+    references = [
+        node.descriptor.reference
+        for node in snapshot.dependency_manifest.nodes
+        if node.descriptor.reference.kind in _VERSIONED_DEPENDENCIES
+    ]
+    if not references:
+        return
+    lookups = []
+    for index, reference in enumerate(references):
         stable_name, version_name = _VERSIONED_DEPENDENCIES[reference.kind]
         stable, version = Base.metadata.tables[stable_name], Base.metadata.tables[version_name]
-        row = (
-            await session.execute(
-                select(
-                    stable.c.status,
-                    stable.c.organization_id,
-                    stable.c.workspace_id,
-                    version.c.snapshot,
-                    version.c.checksum,
-                    version.c.schema_version,
-                )
-                .join_from(
-                    stable,
-                    version,
-                    (stable.c.tenant_id == version.c.tenant_id)
-                    & (stable.c.id == version.c.object_id),
-                )
-                .where(
-                    version.c.tenant_id == reference.scope.tenant_id,
-                    version.c.object_id == reference.object_id,
-                    version.c.version == reference.version,
-                )
+        lookups.append(
+            select(
+                literal(index).label("node_index"),
+                stable.c.status,
+                stable.c.organization_id,
+                stable.c.workspace_id,
+                version.c.snapshot,
+                version.c.checksum,
+                version.c.schema_version,
             )
-        ).one_or_none()
+            .join_from(
+                stable,
+                version,
+                (stable.c.tenant_id == version.c.tenant_id) & (stable.c.id == version.c.object_id),
+            )
+            .where(
+                version.c.tenant_id == reference.scope.tenant_id,
+                version.c.object_id == reference.object_id,
+                version.c.version == reference.version,
+            )
+        )
+    # A single statement sees one committed state for the whole dependency manifest.
+    rows = {row.node_index: row for row in await session.execute(union_all(*lookups))}
+    for index, reference in enumerate(references):
+        row = rows.get(index)
         if (
             row is None
             or row.status != "active"

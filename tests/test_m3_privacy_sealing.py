@@ -21,8 +21,12 @@ from gridcrew_application import InvalidMutation
 from gridcrew_application.evaluation_privacy_sources import compile_run_privacy_plan
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_observability.privacy_native_http import NativeHTTPWindow
+from gridcrew_observability.privacy_sealed_host import decode_sealed_http
 from gridcrew_worker_agent import evaluation_privacy_sealing as m
 
+from scripts.confirm_m3_first_business import require_clean_http_prefix
+from tests import test_m3_api_public_health_sources as health
+from tests import test_m3_privacy_http_producer as http
 from tests.test_m3_privacy_sealed_sources import prepare
 
 
@@ -45,6 +49,93 @@ def journal(path: Path, rows: Any) -> None:
     )
 
 
+async def test_continuation_checks_the_actual_open_journal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    capture, _, records, _ = http.fixture("/api/v1/me/authorization-scope")
+    await http.exchange(capture)
+    path = tmp_path / "business.jsonl"
+    _, opening, raw = records[0]
+    source = {"http_opening": opening, "inventory_raw_sha256": hashlib.sha256(raw).hexdigest()}
+    journal(path, records)
+    assert require_clean_http_prefix(path, source) == 1
+
+    for missing in ("http_exchange_end", "http_response_eof_sent", "http_original_authorizations"):
+        journal(path, [row for row in records if row[0] != missing])
+        with pytest.raises(InvalidMutation):
+            require_clean_http_prefix(path, source)
+    for kind, reason in (
+        ("http_response_chunk", "http_response_original_chunk_differs"),
+        ("http_original_authorizations", "http_original_authorization_bytes_differ"),
+    ):
+        journal(
+            path, [(k, row, b"x" * len(data) if k == kind else data) for k, row, data in records]
+        )
+        with pytest.raises(InvalidMutation, match=reason):
+            require_clean_http_prefix(path, source)
+    journal(path, records)
+    with pytest.raises(InvalidMutation, match="registered opening"):
+        require_clean_http_prefix(path, {**source, "inventory_raw_sha256": "0" * 64})
+    with monkeypatch.context() as limits:
+        limits.setattr("scripts.confirm_m3_first_business.MAX_WINDOW_BYTES", 0)
+        with pytest.raises(InvalidMutation, match="registered capture limits"):
+            require_clean_http_prefix(path, source)
+    capture.close_window()
+    journal(path, records)
+    with pytest.raises(InvalidMutation, match="same open API capture"):
+        require_clean_http_prefix(path, source)
+
+
+async def test_continuation_stops_at_a_protected_identity_response(tmp_path: Path) -> None:
+    capture, app, records, _ = http.fixture("/api/v1/me")
+    app.messages[2]["body"] = b"test-only-body"
+    assert await http.exchange(capture) == app.messages
+    assert "test-only-body" not in repr(records)
+    path = tmp_path / "business.jsonl"
+    journal(path, records)
+    _, opening, raw = records[0]
+    source = {"http_opening": opening, "inventory_raw_sha256": hashlib.sha256(raw).hexdigest()}
+    with pytest.raises(InvalidMutation, match="reported an evidence gap"):
+        require_clean_http_prefix(path, source)
+
+
+async def test_public_exchange_pre_dispatch_and_closed_checks_agree(tmp_path: Path) -> None:
+    capture, records = health.capture(health.actual_app())
+    await health.exchange(capture, "/health/ready")
+    _, opening, raw = records[0]
+    source = {"http_opening": opening, "inventory_raw_sha256": hashlib.sha256(raw).hexdigest()}
+    path = tmp_path / "business.jsonl"
+
+    def write_prefix(rows: Any) -> None:
+        journal(path, [row for row in rows if row[0] != "http_closing"])
+
+    write_prefix(records)
+    assert require_clean_http_prefix(path, source) == 1
+    assert not decode_sealed_http(records).unavailable_codes
+    for missing, reason in (
+        ("http_response_start", "http_response_start_end_or_sent_eof_missing"),
+        ("http_authorization_observation", "http_original_authorization_source_missing"),
+        ("http_public_response_headers", "http_public_fixed_response_original_differs"),
+        ("http_public_fixed_response", "http_original_authorization_source_missing"),
+    ):
+        partial = [r for r in records if r[0] != missing]
+        write_prefix(partial)
+        with pytest.raises(InvalidMutation, match=reason):
+            require_clean_http_prefix(path, source)
+        assert reason in decode_sealed_http(partial).unavailable_codes
+    damaged = [
+        (kind, meta, data + b" " if kind == "http_public_response_headers" else data)
+        for kind, meta, data in records
+    ]
+    write_prefix(damaged)
+    with pytest.raises(InvalidMutation, match="http_public_fixed_response_original_differs"):
+        require_clean_http_prefix(path, source)
+    assert (
+        "http_public_fixed_response_original_differs"
+        in decode_sealed_http(damaged).unavailable_codes
+    )
+
+
 class MemoryOpening:
     pass
 
@@ -53,11 +144,16 @@ class MemoryParent:
     def __init__(self, originals: Any) -> None:
         self.originals = originals
         self.seals = 0
+        self.task_starts: tuple[Any, ...] = ()
 
     def seal(self, rows: Any, *, timeout_seconds: float) -> Any:
         assert timeout_seconds == 30 and rows == ()
         self.seals += 1
         return self.originals
+
+    def sealed_task_starts(self) -> tuple[Any, ...]:
+        assert self.seals == 1
+        return self.task_starts
 
 
 class MemoryS3:
@@ -91,8 +187,9 @@ async def collector(
     infrastructure_inputs: Any = None,
     *,
     tool_workers: int = 1,
+    registered_opening: bool = False,
 ) -> Any:
-    f = await prepare()
+    f = await prepare(registered_opening=registered_opening)
     plan = compile_run_privacy_plan(f.record.snapshot)
     template = next(row[3] for row in f.originals if row[2] == "process_seal")
     roster, sources = [], []
@@ -242,6 +339,50 @@ async def collected(x: Any) -> Any:
     return await x.c.collect_before_infrastructure_stop(x.f.record, x.f.cap, x.native)
 
 
+@pytest.mark.parametrize("started_during_drain", [False, True])
+async def test_interrupted_window_rechecks_held_tasks_after_all_original_dispatchers_exit(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    started_during_drain: bool,
+) -> None:
+    from gridcrew_application.evaluation_privacy_sealed_sources import (
+        _issue_native_business_closure,
+    )
+    from temporalio.service import RPCError, RPCStatusCode
+
+    x = await collector(tmp_path, monkeypatch, registered_opening=True)
+    held = (x.f.record.receipt.tasks[-1].task_id,)
+    x.f.cap = _issue_native_business_closure(
+        x.f.record, x.native.namespace, x.f.cap.native_case_checksums[:-1], unstarted=held
+    )
+    observations = []
+
+    def handle(workflow_id: str) -> Any:
+        async def describe(**kwargs: Any) -> Any:
+            assert all(s.parent.seals == 1 for s in x.sources)
+            observations.append(workflow_id)
+            if started_during_drain:
+                return object()
+            raise RPCError("unstarted", RPCStatusCode.NOT_FOUND, b"")
+
+        return SimpleNamespace(describe=describe)
+
+    x.native.get_workflow_handle = handle
+    if started_during_drain:
+        with pytest.raises(InvalidMutation, match="supposedly unstarted"):
+            await collected(x)
+        assert x.c._collected is None
+    else:
+        result = await collected(x)
+        native = next(
+            json.loads(raw)
+            for _, _, kind, meta, raw in encoder_rows(result.originals)
+            if kind == "infrastructure_native_observation" and meta["phase"] == "native_closed"
+        )
+        assert native["unstarted_task_ids"] == [str(held[0])]
+    assert len(observations) == 1
+
+
 def encoder_rows(rows: Any) -> Any:
     return tuple((p, e, k, json.loads(meta), raw) for p, e, k, meta, raw in rows)
 
@@ -336,6 +477,19 @@ async def test_running_workflow_blocks_and_failed_online_attempt_cannot_retry(
 
 
 @pytest.mark.asyncio
+async def test_worker_cannot_supply_the_collectors_database_row(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    x = await collector(tmp_path, monkeypatch)
+    await x.c.capture_before_dispatch(x.f.record)
+    source = next(s for s in x.sources if s.slot == "agent")
+    path = source.directory / "business.jsonl"
+    journal(path, (*m.read_native_journal(path), ("runtime_native_task_start", {}, b"forged")))
+    with pytest.raises(InvalidMutation, match="originate in its collector"):
+        await x.c.collect_before_infrastructure_stop(x.f.record, x.f.cap, x.native)
+    assert not x.f.blobs.data
+
+
 async def test_source_mutation_before_collect_rejects_without_archive(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

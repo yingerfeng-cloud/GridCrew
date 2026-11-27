@@ -128,7 +128,14 @@ it("does not fetch preview metadata without explicit evaluation read", () => {
 
 it("sends exact selected references and shows matching configuration as not started", async () => {
   const fetch = vi.fn((url: string, init?: RequestInit) => {
-    if (url.includes("/evaluation-suites?")) return json({ items: [suite], has_more: false });
+    if (url.includes("/evaluation-suites?")) {
+      const query = new URL(url, "http://localhost").searchParams;
+      expect(query.get("workspace_id")).toBe(candidate.evaluation_workspace_id);
+      return json({
+        items: [suite, { ...suite, id: "other", workspace_id: "other", name: suite.name }],
+        has_more: false,
+      });
+    }
     if (url.includes("/evaluation-suites/suite/versions/2")) return json(fixed);
     if (url.endsWith("/evaluation-previews")) {
       expect(init?.method).toBe("POST");

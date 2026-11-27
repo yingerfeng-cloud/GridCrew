@@ -232,3 +232,123 @@ def test_legacy_role_wire_never_selects_review_projection() -> None:
     assert "input_schema_checksum" in context["capabilities"]["columns"]
     reference = context["capabilities"]["columns"].index("reference")
     assert all("checksum" in row[reference] for row in context["capabilities"]["rows"])
+
+
+def test_review_compares_the_supplied_pair_without_assuming_it_requires_a_receipt() -> None:
+    f, inputs = review_fixture()
+    previous = json.loads(compose(f, inputs))
+    current = json.loads(
+        compose(f, inputs, governance_profile="gridcrew.model.trusted-governance.v28")
+    )
+    assert previous[1:] == current[1:]
+    old_system, system = (json.loads(messages[0]["content"]) for messages in (previous, current))
+    old, new = old_system.pop("governance"), system.pop("governance")
+    assert old_system == system
+    assert old.pop("profile").endswith(".v25") and new.pop("profile").endswith(".v28")
+    previous_rules, rules = old.pop("instructions"), new.pop("instructions")
+    assert old == new
+    assert "For pair checks use both docs, no extra receipt. If missing:" in rules
+    assert rules.startswith(previous_rules.partition("Missing:Schema fields;")[0])
+    assert rules.endswith(previous_rules.partition("Supplied/tool fields add none.")[2])
+    assert "review=>delivery_receipt" in rules
+    f, inputs = fixture("file_verify")
+    previous = json.loads(json.loads(compose(f, inputs))[0]["content"])["governance"]
+    current = json.loads(
+        json.loads(compose(f, inputs, governance_profile="gridcrew.model.trusted-governance.v28"))[
+            0
+        ]["content"]
+    )["governance"]
+    assert current == {**previous, "profile": "gridcrew.model.trusted-governance.v28"}
+
+
+def test_pending_review_fields_come_from_the_selected_skill_and_survive_both_wire_frames() -> None:
+    from types import SimpleNamespace
+    from typing import cast
+
+    from gridcrew_application.evaluation_input_rechecks import observe_input_boundary
+    from gridcrew_application.model_repairs import repair_messages
+    from gridcrew_contracts.delivery_review import DeliveryReviewInput
+    from gridcrew_contracts.model_repairs import ModelRepairDocument
+
+    f, approved = review_fixture()
+    old = compose(f, approved, governance_profile="gridcrew.model.trusted-governance.v28")
+    current = compose(f, approved, governance_profile="gridcrew.model.trusted-governance.v29")
+    original, updated = json.loads(old), json.loads(current)
+    assert original[1:] == updated[1:]
+    lhs, rhs = (json.loads(frames[0]["content"]) for frames in (original, updated))
+    hint = rhs.pop("pending_review")
+    assert hint["required"] == DeliveryReviewInput.model_json_schema()["required"]
+    assert "source_step" in hint["required"] and "delivery_step" in hint["required"]
+    assert rhs["governance"].pop("profile").endswith(".v29")
+    assert lhs["governance"].pop("profile").endswith(".v28") and lhs == rhs
+    repair = cast(
+        ModelRepairDocument,
+        SimpleNamespace(
+            feedback_version=2,
+            source=SimpleNamespace(reason_code="agent.structure.schema_validation"),
+        ),
+    )
+    for messages in (current, repair_messages(current, repair)):
+        wire = json.loads(_encode_text_chat_payload(f.m.request, target(), messages))
+        assert json.loads(wire["messages"][0]["content"])["pending_review"] == hint
+        assert not observe_input_boundary(
+            f.m.request,
+            messages,
+            approved.case_id,
+            estimated_contexts_enabled=True,
+            approved_case_input=approved,
+            expected_request_view_version=5,
+        ).violations
+
+
+def test_pending_guidance_keeps_supplied_review_and_other_roles_byte_identical() -> None:
+    from gridcrew_application.evaluation_runtime_bindings import runtime_binding_pin
+
+    from tests.test_m3_review_claim_message_inputs import message_input
+
+    for f, approved in (
+        message_input("delivery_review-N02", runtime_binding_pin(version=2)),
+        fixture("file_verify"),
+        fixture("source_cite"),
+    ):
+        previous = compose(f, approved, governance_profile="gridcrew.model.trusted-governance.v28")
+        current = compose(f, approved, governance_profile="gridcrew.model.trusted-governance.v29")
+        assert current == previous
+
+
+@pytest.mark.parametrize("role", ["file_verify", "delivery_review", "source_cite"])
+def test_pending_input_distinguishes_skill_fields_from_missing_business_inputs(role: str) -> None:
+    from tests.test_m3_prompt_v12_history_compatibility import repair
+
+    f, approved = review_fixture() if role == "delivery_review" else fixture(role)
+    previous = compose(f, approved, governance_profile="gridcrew.model.trusted-governance.v29")
+    current = compose(f, approved, governance_profile="gridcrew.model.trusted-governance.v30")
+    old, new = json.loads(previous), json.loads(current)
+    assert old[1:] == new[1:]
+    user = json.loads(new[1]["content"])
+    assert not user["sources"] and None in user["task_request"]["parameters"].values()
+    hint = json.loads(new[0]["content"])["pending_input"]
+    selected = {skill.binding_id for skill in f.m.release.content.skills}
+    assert hint["required_by_skill"] == {
+        key: contract.input_type.model_json_schema().get("required", [])
+        for (kind, key), contract in f.m.composer._agent_contracts.items()
+        if kind == "skill" and key in selected
+    }
+    assert (
+        "depends_on=[]" in hint["instructions"]
+        and "task_request.parameters" in hint["instructions"]
+    )
+    for messages in (current, repair(current)):
+        wire = json.loads(_encode_text_chat_payload(f.m.request, target(), messages))
+        assert json.loads(wire["messages"][0]["content"])["pending_input"] == hint
+
+
+def test_supplied_review_preserves_original_messages() -> None:
+    from gridcrew_application.evaluation_runtime_bindings import runtime_binding_pin
+
+    from tests.test_m3_review_claim_message_inputs import message_input
+
+    f, approved = message_input("delivery_review-N02", runtime_binding_pin(version=2))
+    assert compose(
+        f, approved, governance_profile="gridcrew.model.trusted-governance.v30"
+    ) == compose(f, approved, governance_profile="gridcrew.model.trusted-governance.v29")

@@ -329,6 +329,12 @@ function RunDetail({
                 { title: "轮次", render: (_, v) => v.assignment.round },
                 { title: "案例", render: (_, v) => v.assignment.case_id },
                 {
+                  title: "任务 ID",
+                  render: (_, v) => (
+                    <Typography.Text copyable>{v.assignment.task_id}</Typography.Text>
+                  ),
+                },
+                {
                   title: "任务状态",
                   render: (_, v) => {
                     const labels: Record<string, string> = {
@@ -336,6 +342,7 @@ function RunDetail({
                       running: "运行中",
                       waiting_input: "等待补充输入",
                       waiting_approval: "等待审批",
+                      completed: "任务完成",
                       succeeded: "任务完成",
                       failed: "任务失败",
                       cancelled: "任务取消",

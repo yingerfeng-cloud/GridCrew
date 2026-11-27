@@ -12,6 +12,12 @@ from gridcrew_application.registry_resolution import scope_allows
 from gridcrew_config.model_targets import ModelTargetInventory
 from gridcrew_contracts.assembly import AssetScopeContract
 from gridcrew_contracts.gateways import ModelCallInputs, ModelCallRequest
+from gridcrew_contracts.model_first_business import (
+    FORMAL_ACCOUNT_BASES,
+    STANDBY,
+    FirstBusinessBasis,
+    FormalFirstBusinessApproval,
+)
 from gridcrew_contracts.model_preparation import (
     EstimatedModelPreparationDocument,
     ModelTargetQuotePin,
@@ -31,6 +37,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from gridcrew_persistence.model_budget import BudgetGrant
 from gridcrew_persistence.model_budget_models import ModelBudgetReservation
+from gridcrew_persistence.model_first_business import request_basis
 from gridcrew_persistence.model_reference_quotes import SqlModelReferenceQuotes
 from gridcrew_persistence.models import ActivityOperation, Evidence
 
@@ -41,6 +48,7 @@ Doc = TypeVar("Doc", ModelAccountAccessDocument, ModelAccountPriceDocument)
 class ModelFundingQuote:
     pins: tuple[ModelTargetQuotePin, ...]
     amount: Decimal
+    reserve_only: frozenset[str] = frozenset()
 
 
 class SqlModelTargetProof:
@@ -50,10 +58,12 @@ class SqlModelTargetProof:
         *,
         estimated_inputs_enabled: bool = False,
         references: SqlModelReferenceQuotes | None = None,
+        formal_opening: FormalFirstBusinessApproval | None = None,
     ) -> None:
         self._inventory = inventory
         self._estimated_inputs_enabled = estimated_inputs_enabled
         self._references = references
+        self._formal_opening = formal_opening
 
     def require_preparation_enabled(self) -> None:
         if not self._inventory.calls_enabled:
@@ -79,6 +89,7 @@ class SqlModelTargetProof:
             cls,
             deadline=request.deadline,
             identity=identity,
+            request=request,
         )
 
     @staticmethod
@@ -91,6 +102,7 @@ class SqlModelTargetProof:
         *,
         deadline: datetime,
         identity: UUID | None = None,
+        request: ModelCallInputs | ModelCallRequest | None = None,
     ) -> tuple[Evidence, Doc]:
         """Read the same proof for pre-dispatch availability; never grant a model send."""
         # Only server-verified evidence qualifies; the public Evidence create route is unverified.
@@ -118,6 +130,21 @@ class SqlModelTargetProof:
             query = query.order_by(Evidence.created_at.desc(), Evidence.id).limit(20)
         rows = await session.scalars(query)
         for row in rows:
+            formal_base_id = FORMAL_ACCOUNT_BASES.get(row.id)
+            if formal_base_id is not None:
+                if request is None or request.context.purpose != "formal":
+                    continue
+                original = await session.get(Evidence, formal_base_id)
+                if original is None:
+                    continue
+                opening = FirstBusinessBasis.model_validate(original.verification_details)
+                if (
+                    not isinstance(opening.approval, FormalFirstBusinessApproval)
+                    or opening.target != target
+                    or opening.approval.scope != scope
+                    or opening.approval.executor_id != request.context.actor_principal_id
+                ):
+                    continue
             if identity is not None and row.id != identity:
                 continue
             try:
@@ -208,6 +235,7 @@ class SqlModelTargetProof:
             raise InvalidMutation("Observed usage policy is disabled in this deployment")
         required = []
         verified = []
+        reserve_only = set()
         for key, price_version in (
             (policy.primary_target, policy.primary_price_version),
             (policy.fallback_target, policy.fallback_price_version),
@@ -225,14 +253,37 @@ class SqlModelTargetProof:
                 raise InvalidMutation(
                     "Pinned account target differs from its current exact snapshot"
                 )
-            access, access_doc = await self._document(
-                session,
-                request,
-                target,
-                "model_account_access_v1",
-                ModelAccountAccessDocument,
-                identity=pin.access_evidence_id if pin else None,
-            )
+            access_id = pin.access_evidence_id if pin else None
+            access_doc: ModelAccountAccessDocument | FirstBusinessBasis
+            try:
+                access, access_doc = await self._document(
+                    session,
+                    request,
+                    target,
+                    "model_account_access_v1",
+                    ModelAccountAccessDocument,
+                    identity=access_id,
+                )
+            except ResourceNotFound:
+                if not policy.uses_observed_usage or self._references is None:
+                    raise
+                access, access_doc = await request_basis(
+                    session,
+                    request,
+                    target,
+                    access_id,
+                    formal=self._formal_opening,
+                    context=grant.context,
+                )
+                if target.target_key == STANDBY:
+                    reserve_only.add(key)
+            if (
+                self._formal_opening is not None
+                and request.context.purpose == "formal"
+                and request.context.scope == self._formal_opening.scope
+                and key == STANDBY
+            ):
+                reserve_only.add(key)
             reference = None
             if self._references is not None and policy.uses_observed_usage:
                 reference = await self._references.resolve(
@@ -276,7 +327,7 @@ class SqlModelTargetProof:
                     output_rate=quote.output_cny_per_million,
                 )
             )
-        return ModelFundingQuote(tuple(verified), max(required))
+        return ModelFundingQuote(tuple(verified), max(required), frozenset(reserve_only))
 
     async def verify_targets(
         self, session: AsyncSession, request: ModelCallRequest, grant: BudgetGrant, stage: str
@@ -345,4 +396,6 @@ class SqlModelTargetProof:
                 "Model request needs actual funds for both targets and all allowed attempts"
             )
 
-        return tuple(pin.target for pin in quote.pins)
+        return tuple(
+            pin.target for pin in quote.pins if pin.target.target_key not in quote.reserve_only
+        )

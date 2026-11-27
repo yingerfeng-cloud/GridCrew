@@ -79,6 +79,33 @@ def test_manifest_v3_preserves_two_previous_resources_and_all_source_requests() 
     }
 
 
+@pytest.mark.parametrize(
+    "damage", ["negative_index", "unknown_index", "source_checksum", "case_id"]
+)
+def test_v3_expansion_revalidates_copied_pool_and_case_inputs(damage: str) -> None:
+    manifest = synthetic_request_manifest(version=3)
+    first, *other = manifest.cases
+    if damage == "source_checksum":
+        source, *remaining = manifest.source_requests
+        changed = source.model_copy(
+            update={"source": source.source.model_copy(update={"checksum": "invalid"})}
+        )
+        altered = manifest.model_copy(update={"source_requests": (changed, *remaining)})
+    else:
+        change = (
+            {"case_id": other[0].case_id}
+            if damage == "case_id"
+            else {
+                "request_indices": (
+                    -1 if damage == "negative_index" else len(manifest.source_requests),
+                )
+            }
+        )
+        altered = manifest.model_copy(update={"cases": (first.model_copy(update=change), *other)})
+    with pytest.raises(ValueError):
+        altered.expanded_cases()
+
+
 SLICE_DISPOSITIONS = {
     "normal": "execute",
     "missing_input": "request_input",

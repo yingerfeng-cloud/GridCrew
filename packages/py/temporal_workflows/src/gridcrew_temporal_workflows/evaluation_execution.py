@@ -9,6 +9,9 @@ from gridcrew_contracts.evaluation_workflow import (
     EVALUATION_SAVE,
     EVALUATION_WORKFLOW,
     EVALUATION_WORKFLOW_QUEUE,
+    LEGACY_SCORE_ATTEMPT_SECONDS,
+    SCORE_ATTEMPT_SECONDS,
+    SCORE_SCHEDULE_SECONDS,
     EvaluationWorkflowClosing,
     EvaluationWorkflowReference,
     evaluation_workflow_id,
@@ -93,18 +96,21 @@ class TemporalEvaluationWorkflowVerifier:
             if len(scheduled) != 1:
                 raise ValueError("Evaluation Activity has no unique native scheduling event")
             event = scheduled[0]
-            timeout = {EVALUATION_OBSERVE: 720, EVALUATION_CLOSE: 1560, EVALUATION_SAVE: 5400}[
-                activity_type
-            ]
+            attempts = {
+                EVALUATION_OBSERVE: (720,),
+                EVALUATION_CLOSE: (1560,),
+                EVALUATION_SAVE: (LEGACY_SCORE_ATTEMPT_SECONDS, SCORE_ATTEMPT_SECONDS),
+            }[activity_type]
             schedule_timeout = {
                 EVALUATION_OBSERVE: 2400,
                 EVALUATION_CLOSE: 4800,
-                EVALUATION_SAVE: 16400,
+                EVALUATION_SAVE: SCORE_SCHEDULE_SECONDS,
             }[activity_type]
             if (
                 event.activity_type.name != activity_type
                 or event.task_queue.name != EVALUATION_QUEUE
-                or event.start_to_close_timeout.ToTimedelta() != timedelta(seconds=timeout)
+                or event.start_to_close_timeout.ToTimedelta()
+                not in tuple(timedelta(seconds=value) for value in attempts)
                 or event.schedule_to_close_timeout.ToTimedelta()
                 != timedelta(seconds=schedule_timeout)
                 or event.heartbeat_timeout.ToTimedelta() != timedelta(seconds=30)

@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from contextlib import nullcontext
 from types import ModuleType, SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from gridcrew_application.authorization_capture import observe_authorizations
 from gridcrew_config import Environment, Settings
 from gridcrew_dispatcher import main as dispatcher
+from gridcrew_observability.privacy_temporal import ActivityAuthorizationInterceptor
 from gridcrew_temporal_workflows.tracing import GridCrewTracingInterceptor
 from gridcrew_worker_agent import main as agent
 from gridcrew_worker_artifact import main as artifact
@@ -99,10 +102,11 @@ async def test_artifact_startup_bucket_failure_closes_engine_and_telemetry(
     telemetry.shutdown.assert_called_once()
 
 
-@pytest.mark.parametrize("enabled", [False, True])
+@pytest.mark.parametrize(("enabled", "window"), [(False, False), (True, False), (True, True)])
 async def test_agent_optional_cognition_owns_separate_two_slot_poller_and_health_probe(
     monkeypatch: pytest.MonkeyPatch,
     enabled: bool,
+    window: bool,
 ) -> None:
     from typing import Any, cast
 
@@ -157,7 +161,9 @@ async def test_agent_optional_cognition_owns_separate_two_slot_poller_and_health
         if enabled
         else None
     )
-    await agent.run_worker(_settings(), cognition)
+    capture = ActivityAuthorizationInterceptor(Mock(), observe_authorizations, enabled=True)
+    with capture.install() if window else nullcontext():
+        await agent.run_worker(_settings(), cognition)
     assert close_transport.await_count == int(enabled)
     assert [entry["task_queue"] for entry in registrations] == [
         AGENT_TASK_QUEUE,
@@ -172,7 +178,11 @@ async def test_agent_optional_cognition_owns_separate_two_slot_poller_and_health
     assert registrations[2]["max_concurrent_activities"] == 1
     assert registrations[3]["max_concurrent_activities"] == 1
     observations = [entry["interceptors"] for entry in registrations[2:]]
-    assert observations and all(len(items) == 1 for items in observations)
+    assert observations and all(
+        list(entry["interceptors"][1:])
+        == ([capture] if window and entry["task_queue"] == COGNITIVE_TASK_QUEUE else [])
+        for entry in registrations[2:]
+    )
     observation = observations[0][0]
     assert isinstance(observation, ActivityObservationInterceptor)
     assert all(items[0] is observation for items in observations)

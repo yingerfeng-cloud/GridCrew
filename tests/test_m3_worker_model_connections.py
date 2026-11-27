@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, Mock
 
+import httpcore
 import httpx
 import pytest
 from cryptography import x509
@@ -43,6 +44,64 @@ class CountedPool(httpx.MockTransport):
     async def aclose(self) -> None:
         self.closes += 1
         await super().aclose()
+
+
+@pytest.mark.parametrize(
+    ("events", "expected", "progress"),
+    [
+        (["connection.connect_tcp.started"], "loopback_tcp", None),
+        (["CONNECT", "http11.send_request_body.complete"], "proxy_tunnel", None),
+        (["CONNECT", "proxy.start_tls.started"], "provider_tls", None),
+        (["POST"], "provider_http", "headers_started"),
+        (["POST", "http11.send_request_headers.complete"], "provider_http", "headers_written"),
+        (
+            [
+                "POST",
+                "http11.send_request_headers.complete",
+                "http11.send_request_body.started",
+                "http11.send_request_body.failed",
+                "http11.receive_response_headers.started",
+            ],
+            "provider_http",
+            "body_started",
+        ),
+    ],
+)
+async def test_connection_stage_is_specific_to_the_failed_exchange(
+    monkeypatch: pytest.MonkeyPatch, events: list[str], expected: str, progress: str | None
+) -> None:
+    from gridcrew_observability.privacy import safe_attributes
+
+    span = Mock()
+    monkeypatch.setattr(trace, "get_current_span", lambda: span)
+
+    async def fail(request: httpx.Request) -> httpx.Response:
+        observe = request.extensions["trace"]
+        for event in events:
+            if event in {"CONNECT", "POST"}:
+                await observe(
+                    "http11.send_request_headers.started",
+                    {
+                        "request": httpcore.Request(
+                            event, "https://example.invalid", headers=[(b"secret", b"private")]
+                        )
+                    },
+                )
+            else:
+                await observe(event, {"server_hostname": "private"})
+        raise httpx.ConnectError("sensitive exception details")
+
+    pool = connections._BorrowedConnectionPool(CountedPool(fail))
+    request = httpx.Request("POST", "https://example.invalid")
+    with pytest.raises(httpx.ConnectError):
+        await pool.handle_async_request(request)
+    assert "trace" not in request.extensions
+    attributes = {"gridcrew.model.connection.phase": expected}
+    if progress is not None:
+        attributes["gridcrew.model.connection.request_progress"] = progress
+    assert dict(entry.args for entry in span.set_attribute.call_args_list) == attributes
+    assert safe_attributes(attributes) == attributes
+    assert safe_attributes(dict.fromkeys(attributes, "arbitrary-private-host")) == {}
 
 
 async def test_two_distinct_exchanges_reuse_pool_without_sharing_credentials_or_cookies(
@@ -97,10 +156,22 @@ async def test_two_distinct_exchanges_reuse_pool_without_sharing_credentials_or_
     assert len(requests) == 2
 
 
-@pytest.mark.parametrize("error", [httpx.ConnectError, httpx.ReadError, httpx.RemoteProtocolError])
+@pytest.mark.parametrize(
+    ("error", "exported"),
+    [
+        (httpx.ConnectError, "ConnectError"),
+        (httpx.WriteError, "WriteError"),
+        (httpx.ReadError, "ReadError"),
+        (httpx.ProxyError, "ProxyError"),
+        (httpx.RemoteProtocolError, "RemoteProtocolError"),
+        (httpx.UnsupportedProtocol, "ConnectionError"),
+    ],
+)
 async def test_failure_remains_unknown_and_never_retries_or_exports_exception_text(
-    monkeypatch: pytest.MonkeyPatch, error: type[httpx.RequestError]
+    monkeypatch: pytest.MonkeyPatch, error: type[httpx.RequestError], exported: str
 ) -> None:
+    from gridcrew_observability.privacy import error_type
+
     requests = 0
     span = Mock()
     span.is_recording.return_value = True
@@ -123,10 +194,11 @@ async def test_failure_remains_unknown_and_never_retries_or_exports_exception_te
     span.add_event.assert_called_once_with(
         "exception",
         {
-            "exception.type": "ConnectError" if error is httpx.ConnectError else "ConnectionError",
+            "exception.type": exported,
             "exception.escaped": False,
         },
     )
+    assert error_type(exported) == exported
     assert "software-secret" not in str(span.add_event.call_args)
     await adapter.aclose()
     assert pool.closes == 1
@@ -190,7 +262,9 @@ async def test_activity_transport_cleanup_is_once_and_cleanup_failure_propagates
     closer.assert_awaited_once()
 
 
-async def test_real_tls_pool_survives_two_client_scopes_and_closes(tmp_path: Path) -> None:
+async def test_real_tls_pool_survives_two_client_scopes_and_closes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
     name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")])
     cert = (
@@ -229,7 +303,11 @@ async def test_real_tls_pool_survives_two_client_scopes_and_closes(tmp_path: Pat
             connections_accepted.append(self.connection)
 
         def do_POST(self) -> None:
-            payloads.append(self.rfile.read(int(self.headers["Content-Length"])))
+            payload = self.rfile.read(int(self.headers["Content-Length"]))
+            payloads.append(payload)
+            if payload == b"disconnect":
+                self.close_connection = True
+                return
             self.send_response(200)
             self.send_header("Content-Length", "2")
             self.end_headers()
@@ -257,6 +335,21 @@ async def test_real_tls_pool_survives_two_client_scopes_and_closes(tmp_path: Pat
                 )
                 assert response.status_code == 200 and response.content == b"{}"
         assert payloads == [b"first", b"second"] and len(connections_accepted) == 1
+        span = Mock()
+        monkeypatch.setattr(trace, "get_current_span", lambda: span)
+        async with httpx.AsyncClient(
+            transport=connections._BorrowedConnectionPool(pool), trust_env=False
+        ) as client:
+            with pytest.raises(httpx.RemoteProtocolError):
+                await client.post(f"https://127.0.0.1:{server.server_port}/", content=b"disconnect")
+        assert payloads == [b"first", b"second", b"disconnect"]
+        assert dict(entry.args for entry in span.set_attribute.call_args_list) == {
+            "gridcrew.model.connection.phase": "provider_http",
+            "gridcrew.model.connection.request_progress": "body_written",
+        }
+        span.add_event.assert_called_once_with(
+            "exception", {"exception.type": "RemoteProtocolError", "exception.escaped": False}
+        )
     finally:
         await pool.aclose()
         await asyncio.to_thread(server.shutdown)

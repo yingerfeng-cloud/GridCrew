@@ -33,6 +33,7 @@ from gridcrew_persistence.evaluation_model_stop import (
 )
 from gridcrew_persistence.evaluation_run_models import EvaluationCaseTask, EvaluationRun
 from gridcrew_persistence.evaluation_task_start import assembled_task_start_source
+from gridcrew_persistence.model_first_business import first_business_dispatch_allowed
 from gridcrew_persistence.models import (
     Approval,
     ApprovalRound,
@@ -182,12 +183,18 @@ def _evaluation_candidate_capacity() -> ColumnElement[bool]:
     )
     return or_(
         EvaluationCaseTask.task_id.is_(None),
-        _evaluation_occupied(TemporalDispatchRecord.__table__),
         and_(
-            occupied < EVALUATION_DISPATCH_POLICY.maximum_in_flight,
-            ~_evaluation_unknown(EvaluationCaseTask.tenant_id, EvaluationCaseTask.run_id),
-            ~_evaluation_provider_unavailable(
-                EvaluationCaseTask.tenant_id, EvaluationCaseTask.run_id
+            EvaluationCaseTask.start_required.is_(True),
+            or_(
+                _evaluation_occupied(TemporalDispatchRecord.__table__),
+                and_(
+                    first_business_dispatch_allowed(),
+                    occupied < EVALUATION_DISPATCH_POLICY.maximum_in_flight,
+                    ~_evaluation_unknown(EvaluationCaseTask.tenant_id, EvaluationCaseTask.run_id),
+                    ~_evaluation_provider_unavailable(
+                        EvaluationCaseTask.tenant_id, EvaluationCaseTask.run_id
+                    ),
+                ),
             ),
         ),
     )
@@ -323,8 +330,9 @@ class SqlTemporalDispatchStore:
                 )
                 if locked is None:
                     return ()
+                # Pending Task filters must never hide another occupied slot in the same Run.
                 reservations[(scoped.tenant_id, scoped.run_id)] = await self._evaluation_in_flight(
-                    session, scoped
+                    session, EvaluationDispatchScope(scoped.tenant_id, scoped.run_id)
                 )
             records = (
                 await session.scalars(

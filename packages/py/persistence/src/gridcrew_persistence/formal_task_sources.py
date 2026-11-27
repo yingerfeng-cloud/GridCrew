@@ -25,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from gridcrew_persistence.assembly_models import EmployeeActivationEvent, EmployeeReleasePublication
 from gridcrew_persistence.employee_activations import SqlEmployeeActivations
 from gridcrew_persistence.employee_publications import SqlEmployeePublications
+from gridcrew_persistence.formal_schedule_models import FormalScheduleOccurrenceSource
 from gridcrew_persistence.formal_task_models import FormalTaskBinding
 from gridcrew_persistence.model_budget_accounts import PROFILE
 from gridcrew_persistence.model_budget_models import ModelBudgetAccount, ModelBudgetTaskBinding
@@ -41,9 +42,47 @@ from gridcrew_persistence.models import (
 
 
 async def read_formal_task_binding(session: AsyncSession, task: Task) -> FormalTaskBindingDocument:
-    row = await session.get(FormalTaskBinding, (task.tenant_id, task.id))
-    if row is None:
+    binding = FormalTaskBinding
+    source = (
+        await session.execute(
+            select(
+                binding,
+                ModelBudgetTaskBinding,
+                ModelBudgetAccount,
+                EmployeeActivationEvent,
+                EmployeeReleasePublication,
+                FormalScheduleOccurrenceSource,
+            )
+            .outerjoin(
+                ModelBudgetTaskBinding,
+                (ModelBudgetTaskBinding.tenant_id == binding.tenant_id)
+                & (ModelBudgetTaskBinding.task_id == binding.task_id),
+            )
+            .outerjoin(ModelBudgetAccount, ModelBudgetAccount.id == binding.round_account_id)
+            .outerjoin(
+                EmployeeActivationEvent,
+                (EmployeeActivationEvent.tenant_id == binding.tenant_id)
+                & (EmployeeActivationEvent.employee_id == binding.employee_id)
+                & (EmployeeActivationEvent.workspace_id == binding.workspace_id)
+                & (EmployeeActivationEvent.revision == binding.activation_revision),
+            )
+            .outerjoin(
+                EmployeeReleasePublication,
+                (EmployeeReleasePublication.tenant_id == binding.tenant_id)
+                & (EmployeeReleasePublication.employee_id == binding.employee_id)
+                & (EmployeeReleasePublication.release_id == binding.release_id),
+            )
+            .outerjoin(
+                FormalScheduleOccurrenceSource,
+                (FormalScheduleOccurrenceSource.tenant_id == binding.tenant_id)
+                & (FormalScheduleOccurrenceSource.task_id == binding.task_id),
+            )
+            .where(binding.tenant_id == task.tenant_id, binding.task_id == task.id)
+        )
+    ).one_or_none()
+    if source is None:
         raise InvalidMutation("Formal Task has no original atomic workspace binding")
+    row, budget, account, event, publication, occurrence = source
     try:
         doc = FormalTaskBindingDocument.model_validate(row.document)
     except ValueError:
@@ -124,8 +163,6 @@ async def read_formal_task_binding(session: AsyncSession, task: Task) -> FormalT
         or {(v.artifact_id, v.artifact_version, v.input_role) for v in inputs} != expected_inputs
     ):
         raise InvalidMutation("Formal Task input rows differ from its complete original manifest")
-    budget = await session.get(ModelBudgetTaskBinding, (task.tenant_id, task.id))
-    account = await session.get(ModelBudgetAccount, doc.round_account_id)
     if (
         budget is None
         or account is None
@@ -136,14 +173,6 @@ async def read_formal_task_binding(session: AsyncSession, task: Task) -> FormalT
         or not Decimal(0) < account.limit_amount <= Decimal(30)
     ):
         raise InvalidMutation("Formal Task has no original scoped funding round assignment")
-    event = await session.scalar(
-        select(EmployeeActivationEvent).where(
-            EmployeeActivationEvent.tenant_id == task.tenant_id,
-            EmployeeActivationEvent.employee_id == doc.employee_id,
-            EmployeeActivationEvent.workspace_id == task.workspace_id,
-            EmployeeActivationEvent.revision == r.activation_revision,
-        )
-    )
     if (
         event is None
         or event.id != doc.activation_event_id
@@ -171,13 +200,6 @@ async def read_formal_task_binding(session: AsyncSession, task: Task) -> FormalT
         original.updated_at,
     ) != (task.employee_release_id, r.activation_revision, True, event.occurred_at):
         raise InvalidMutation("Formal Task activation lacks its original atomic positive receipt")
-    publication = await session.scalar(
-        select(EmployeeReleasePublication).where(
-            EmployeeReleasePublication.tenant_id == task.tenant_id,
-            EmployeeReleasePublication.employee_id == doc.employee_id,
-            EmployeeReleasePublication.release_id == task.employee_release_id,
-        )
-    )
     if publication is None or (
         publication.id,
         publication.candidate_checksum,
@@ -239,13 +261,11 @@ async def read_formal_task_binding(session: AsyncSession, task: Task) -> FormalT
         or audits[0].reason != r.reason
     ):
         raise InvalidMutation("Formal Task binding, Audit and Outbox were not committed together")
-    from gridcrew_persistence.formal_schedule_models import FormalScheduleOccurrenceSource
-    from gridcrew_persistence.formal_schedule_occurrence_sources import (
-        read_formal_schedule_occurrence,
-    )
-
-    occurrence = await session.get(FormalScheduleOccurrenceSource, (task.tenant_id, task.id))
     if occurrence is not None or result.get("formal_schedule_origin_checksum") is not None:
+        from gridcrew_persistence.formal_schedule_occurrence_sources import (
+            read_formal_schedule_occurrence,
+        )
+
         if (
             occurrence is None
             or result.get("formal_schedule_origin_checksum") != occurrence.checksum
@@ -331,7 +351,6 @@ async def require_current_formal_task(
     """Current use keeps the original release but requires a live enabled workspace."""
     from gridcrew_persistence.execution import SqlExecutionFactStore
 
-    doc = await read_formal_task_binding(session, task)
     qualified = await SqlExecutionFactStore.qualify_in_session(
         session,
         task.tenant_id,
@@ -341,15 +360,16 @@ async def require_current_formal_task(
     )
     if (
         qualified is None
+        or qualified.formal_task_binding is None
         or qualified.facts.status != "executable"
         or not qualified.facts.published
         or qualified.facts.activated_workspace_id != task.workspace_id
-        or qualified.record.checksum != doc.request.release_checksum
+        or qualified.record.checksum != qualified.formal_task_binding.request.release_checksum
     ):
         raise InvalidMutation(
             "Formal Task current employee, workspace or original release is unavailable"
         )
-    return doc
+    return qualified.formal_task_binding
 
 
 async def require_formal_requester(

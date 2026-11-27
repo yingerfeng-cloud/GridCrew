@@ -4,17 +4,20 @@ This reads the original native/SQL/M1 sources. It neither dispatches Tasks nor w
 scores, settles budgets, publishes an employee or grants a release qualification.
 """
 
+from __future__ import annotations
+
 import asyncio
 import json
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from contextlib import AbstractAsyncContextManager, nullcontext
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 from uuid import UUID
 
 from gridcrew_contracts.evaluation_adjudications import (
     EvaluationCaseJudgment,
+    EvaluationJudgmentRun,
     EvaluationRoundJudgment,
     EvaluationRunJudgment,
     JudgmentStatus,
@@ -23,6 +26,7 @@ from gridcrew_contracts.evaluation_adjudications import (
 from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
 from gridcrew_contracts.evaluation_costs import EvaluationCaseCostSources
 from gridcrew_contracts.evaluation_deliveries import EvaluationCaseDeliverySources
+from gridcrew_contracts.evaluation_history_member_claims import HistoryMemberClaimsSummary
 from gridcrew_contracts.evaluation_history_member_sources import EvaluationCaseHistoryMemberSources
 from gridcrew_contracts.evaluation_journal_reconciliation import EvaluationJournalReconciliation
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
@@ -31,6 +35,8 @@ from gridcrew_contracts.evaluation_privacy_sources import (
     EvaluationCasePrivacySources,
     privacy_source_checksum,
 )
+from gridcrew_contracts.evaluation_results import ResultRoundChecksums
+from gridcrew_contracts.evaluation_runs import EvaluationCaseTaskReference
 from gridcrew_contracts.evaluation_suites import FrozenEvaluationRules
 from gridcrew_domain.assembly import payload_checksum
 
@@ -46,8 +52,16 @@ from gridcrew_application.evaluation_case_judgments import (
     case_judgment_verifier_checksum,
 )
 from gridcrew_application.evaluation_catalog import evaluation_preset
+from gridcrew_application.evaluation_cohorts import (
+    V58_DELIVERY_VERIFIER,
+    V58_JOURNAL_VERIFIER,
+    is_v58_supplement_source,
+    require_complete_cohort,
+    require_v58_reused_cases,
+    source_case_verifier,
+)
 from gridcrew_application.evaluation_content_sources import EvaluationContentSourceReader
-from gridcrew_application.evaluation_cost_sources import EvaluationCostReader, rollup_cost_cases
+from gridcrew_application.evaluation_cost_sources import EvaluationCostReader, rollup_cost_totals
 from gridcrew_application.evaluation_history_member_sources import (
     EvaluationHistoryMemberSourceService,
 )
@@ -66,6 +80,15 @@ from gridcrew_application.evaluation_privacy_witness import (
     VerifiedPrivacyCase,
     privacy_case_binding,
 )
+from gridcrew_application.evaluation_result_correction import rules_match
+from gridcrew_application.evaluation_result_segments import (
+    ArchivedRoundChanged,
+    ObservedResultSegment,
+    ScoredCase,
+    observe_result_segment,
+    round_assignments,
+)
+from gridcrew_application.evaluation_result_sources import EvaluationResultSources
 from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_application.evaluation_timings import observe_round_latency
@@ -74,6 +97,20 @@ from gridcrew_application.evaluation_usage_judgments import (
     test_budget_control,
 )
 from gridcrew_application.policy import AuthorizationSnapshot
+
+if TYPE_CHECKING:
+    from gridcrew_application.evaluation_result_segments import SavedRound
+
+
+class EvaluationSourceTimeout(InvalidMutation):
+    """Verification of the evaluation's original sources timed out."""
+
+
+@runtime_checkable
+class EvaluationJournalWindowReader(Protocol):
+    async def has_complete_window(
+        self, subject: AuthorizationSubject, run_id: UUID, collection_id: UUID
+    ) -> bool: ...
 
 
 class EvaluationJudgmentJournals(Protocol):
@@ -110,30 +147,33 @@ def aggregate_case_judgments(
     costs: tuple[EvaluationCaseCostSources, ...],
     *,
     allow_usage_based: bool = False,
+    source_records: Mapping[UUID, EvaluationRunReadRecord] | None = None,
 ) -> EvaluationRunJudgment:
     usage_based = record.snapshot.rules.uses_observed_usage
     if usage_based and allow_usage_based is not True:
         raise InvalidMutation("Usage-based evaluation judgment is disabled")
-    assignments = {(v.round, v.case_id, v.task_id) for v in record.receipt.tasks}
-    if (
-        len(cases) != 180
-        or len({v.task_id for v in cases}) != 180
-        or {(v.round_number, v.case_id, v.task_id) for v in cases} != assignments
-        or any(
-            (v.run_id, v.run_checksum, v.position_key, v.verifier_checksum)
-            != (
-                record.snapshot.run_id,
-                record.receipt.checksum,
-                record.snapshot.position_key,
-                case_judgment_verifier_checksum(usage_based=usage_based),
-            )
-            for v in cases
-        )
-        or any((v.profile == "gridcrew.evaluation.case-judgment.v2") != usage_based for v in cases)
+    require_complete_cohort(
+        record,
+        tuple((v.run_id, v.run_checksum, v.round_number, v.case_id, v.task_id) for v in cases),
+        source_records or {},
+    )
+    verifier = case_judgment_verifier_checksum(usage_based=usage_based)
+    if source_records and any(
+        is_v58_supplement_source(record.snapshot, identity) for identity in source_records
     ):
+        require_v58_reused_cases(
+            [v for v in cases if is_v58_supplement_source(record.snapshot, v.run_id)]
+        )
+    if any(
+        (v.position_key, v.verifier_checksum)
+        != (record.snapshot.position_key, source_case_verifier(record.snapshot, v.run_id, verifier))
+        for v in cases
+    ) or any((v.profile == "gridcrew.evaluation.case-judgment.v2") != usage_based for v in cases):
         raise InvalidMutation("Judgment aggregation requires every original case exactly once")
-    rollup = rollup_cost_cases(record, costs)
+    cost_rounds, total_cost = rollup_cost_totals(record, costs, source_records)
     cost_map = {v.models.task_id: v for v in costs}
+    if cost_map.keys() != {case.task_id for case in cases}:
+        raise InvalidMutation("Judgment and cost aggregation require the same original Tasks")
     specs = {v.case_id: v for v in evaluation_preset().cases}
     rounds = []
     for number in (1, 2, 3):
@@ -176,7 +216,7 @@ def aggregate_case_judgments(
         unknown = sum(v.routing_correct is None for v in normal)
         routing: JudgmentStatus = "failed" if incorrect > 1 else "unknown" if unknown else "passed"
         hard = judgment_status(tuple(v.hard_status for v in group))
-        cost = next(v for v in rollup.rounds if v.round_number == number)
+        cost = cost_rounds[number - 1]
         position_costs = [
             cost_map[v.task_id]
             for v in group
@@ -254,10 +294,16 @@ def aggregate_case_judgments(
         else "gridcrew.evaluation.run-judgment.v1",
         run_id=record.snapshot.run_id,
         run_checksum=record.receipt.checksum,
-        verifier_checksum=case_judgment_verifier_checksum(usage_based=usage_based),
+        verifier_checksum=verifier,
+        source_runs=tuple(
+            EvaluationJudgmentRun(run_id=identity, run_checksum=source.receipt.checksum)
+            for identity, source in sorted(source_records.items())
+        )
+        if source_records and len(source_records) > 1
+        else None,
         cases=tuple(sorted(cases, key=lambda v: (v.round_number, v.case_id))),
         rounds=tuple(rounds),
-        total_cost=rollup.total,
+        total_cost=total_cost,
         status=judgment_status(tuple(v.status for v in rounds)),
     )
 
@@ -271,6 +317,12 @@ class OriginalCaseSources:
     preparations: EvaluationCasePreparationSources | None = None
     history_members: EvaluationCaseHistoryMemberSources | None = None
     privacy: PrivacySupplementSources | None = None
+
+
+type SourceSession = Callable[
+    [AuthorizationSubject, EvaluationRunReadRecord, Callable[[], Awaitable[AuthorizationSnapshot]]],
+    AbstractAsyncContextManager[None],
+]
 
 
 class EvaluationAdjudicationService:
@@ -289,15 +341,8 @@ class EvaluationAdjudicationService:
         privacy: EvaluationPrivacyWitnessService | None = None,
         current_rules: EvaluationRuleReader,
         allow_usage_based: bool = False,
-        source_session: Callable[
-            [
-                AuthorizationSubject,
-                EvaluationRunReadRecord,
-                Callable[[], Awaitable[AuthorizationSnapshot]],
-            ],
-            AbstractAsyncContextManager[None],
-        ]
-        | None = None,
+        source_session: SourceSession | None = None,
+        run_source_session: SourceSession | None = None,
     ) -> None:
         self._native, self._contents, self._costs = native, contents, costs
         self._journals, self._authorization = journals, authorization
@@ -313,6 +358,29 @@ class EvaluationAdjudicationService:
         self._current_rules = current_rules
         self._allow_usage_based = allow_usage_based
         self._source_session = source_session
+        self._run_source_session = run_source_session
+
+    def _source_scope(
+        self, subject: AuthorizationSubject, record: EvaluationRunReadRecord, *, whole_run: bool
+    ) -> AbstractAsyncContextManager[None]:
+        session = (self._run_source_session if whole_run else None) or self._source_session
+        return (
+            session(subject, record, lambda: self._permissions(subject))
+            if session
+            else nullcontext()
+        )
+
+    async def _case_source_scope(
+        self, subject: AuthorizationSubject, record: EvaluationRunReadRecord, collection_id: UUID
+    ) -> AbstractAsyncContextManager[None]:
+        complete = (
+            self._run_source_session is not None
+            and isinstance(self._journals, EvaluationJournalWindowReader)
+            and await self._journals.has_complete_window(
+                subject, record.snapshot.run_id, collection_id
+            )
+        )
+        return self._source_scope(subject, record, whole_run=complete)
 
     async def _opening(
         self,
@@ -350,7 +418,7 @@ class EvaluationAdjudicationService:
             current = FrozenEvaluationRules.model_validate(current.model_dump())
         except ValueError as error:
             raise InvalidMutation("Current evaluation observer pin is malformed") from error
-        if current != record.snapshot.rules:
+        if not rules_match(record, current):
             raise InvalidMutation(
                 "Original evaluation observer implementation or runtime dependencies changed"
             )
@@ -403,7 +471,10 @@ class EvaluationAdjudicationService:
         record: EvaluationRunReadRecord,
         round_number: int,
         case_id: str,
-    ) -> "OriginalCaseSources":
+        *,
+        read_privacy: bool = True,
+        archived_claims: HistoryMemberClaimsSummary | None = None,
+    ) -> OriginalCaseSources:
         async with asyncio.timeout(420):
             native = await self._native.read_case(
                 subject, record.snapshot.run_id, round_number, case_id
@@ -430,6 +501,7 @@ class EvaluationAdjudicationService:
                     preparations,
                     delivery=delivery,
                     capabilities=contents.capabilities,
+                    **({"archived_claims": archived_claims} if archived_claims is not None else {}),
                 )
                 if self._history_members is not None and preparations is not None
                 else None
@@ -439,12 +511,11 @@ class EvaluationAdjudicationService:
             )
             if native_model_source_checksum(current) != stamp:
                 raise InvalidMutation("Original native case changed during judgment reads")
-            binding = privacy_case_binding(record, native, contents)
-            privacy = (
-                await self._privacy.read_sources(subject, binding)
-                if self._privacy is not None and binding is not None
-                else None
-            )
+            privacy = None
+            if self._privacy is not None and (read_privacy or members is None):
+                binding = privacy_case_binding(record, native, contents, delivery)
+                if binding is not None:
+                    privacy = await self._privacy.read_sources(subject, binding)
             return OriginalCaseSources(
                 native, contents, costs, delivery, preparations, members, privacy
             )
@@ -456,37 +527,34 @@ class EvaluationAdjudicationService:
         source: OriginalCaseSources,
         journal: EvaluationJournalReconciliation | JudgmentJournal | None,
     ) -> tuple[EvaluationCasePrivacySources | None, VerifiedPrivacyCase | None]:
-        if source.history_members is None:
+        members = source.history_members
+        if members is None:
             return None, None
-        facts = PrivacyCaseSourceFacts(
-            source.native,
-            source.contents,
-            source.delivery,
-            source.preparations,
-            source.history_members.inventories,
-            source.privacy.host if source.privacy else None,
-            source.privacy.objects if source.privacy else None,
-            source.privacy.accesses if source.privacy else None,
-        )
-        inventory = compile_case_privacy_sources(
-            record.snapshot,
-            record.receipt,
-            facts,
-            journal=journal.source if isinstance(journal, JudgmentJournal) else journal,
-        )
-        binding = privacy_case_binding(record, source.native, source.contents)
-        verified = (
-            await self._privacy.verify(
-                subject,
-                binding,
-                inventory,
-                source.history_members.claims,
-                expected_sources=source.privacy,
+
+        def inventory(privacy: PrivacySupplementSources | None) -> EvaluationCasePrivacySources:
+            facts = PrivacyCaseSourceFacts(
+                source.native,
+                source.contents,
+                source.delivery,
+                source.preparations,
+                members.inventories,
+                privacy.host if privacy else None,
+                privacy.objects if privacy else None,
+                privacy.accesses if privacy else None,
             )
-            if self._privacy is not None and source.privacy is not None and binding is not None
-            else None
-        )
-        return inventory, verified
+            return compile_case_privacy_sources(
+                record.snapshot,
+                record.receipt,
+                facts,
+                journal=journal.source if isinstance(journal, JudgmentJournal) else journal,
+            )
+
+        binding = privacy_case_binding(record, source.native, source.contents, source.delivery)
+        if self._privacy is not None and binding is not None:
+            return await self._privacy.verify_inventory(
+                subject, binding, inventory, members.claims, expected_sources=source.privacy
+            )
+        return inventory(source.privacy), None
 
     async def _case(
         self,
@@ -496,9 +564,12 @@ class EvaluationAdjudicationService:
         case_id: str,
         journal: EvaluationJournalReconciliation | JudgmentJournal,
         rules: FrozenEvaluationRules,
+        source_reads: EvaluationResultSources | None = None,
     ) -> tuple[EvaluationCaseJudgment, EvaluationCaseCostSources]:
         async with asyncio.timeout(420):
-            source = await self._case_sources(subject, record, round_number, case_id)
+            source = await self._case_sources(
+                subject, record, round_number, case_id, read_privacy=False
+            )
             inventory, witness = await self._privacy_case(subject, record, source, journal)
             result = adjudicate_original_case(
                 record,
@@ -516,6 +587,8 @@ class EvaluationAdjudicationService:
                 current_rules=rules,
                 allow_usage_based=self._allow_usage_based,
             )
+            if source_reads is not None:
+                source_reads.observe(result, witness)
             return result, source.costs
 
     async def _source_cohort(
@@ -523,11 +596,20 @@ class EvaluationAdjudicationService:
         subject: AuthorizationSubject,
         record: EvaluationRunReadRecord,
         journal: EvaluationJournalReconciliation | None = None,
-    ) -> tuple[str, ...]:
+        *,
+        retained: Mapping[UUID, EvaluationCaseJudgment] | None = None,
+    ) -> tuple[tuple[str, ...], tuple[ScoredCase, ...]]:
         checksums = []
+        observed = []
         size = 0
         for assignment in sorted(record.receipt.tasks, key=lambda v: (v.round, v.case_id)):
-            source = await self._case_sources(subject, record, assignment.round, assignment.case_id)
+            original = retained.get(assignment.task_id) if retained is not None else None
+            if retained is not None and original is None:
+                continue
+            source = await self._case_sources(
+                subject, record, assignment.round, assignment.case_id, read_privacy=False,
+                archived_claims=original.history_member_claims if original is not None else None,
+            )
             body = {
                 "native": native_model_source_checksum(source.native),
                 "contents": source.contents.model_dump(mode="json"),
@@ -538,6 +620,7 @@ class EvaluationAdjudicationService:
             }
             if source.preparations is not None:
                 body["preparations"] = source.preparations.model_dump(mode="json")
+            witness = None
             if source.history_members is not None:
                 body["history_members"] = source.history_members.model_dump(mode="json")
                 inventory, witness = await self._privacy_case(subject, record, source, journal)
@@ -552,6 +635,30 @@ class EvaluationAdjudicationService:
                     body["privacy_witness_checksum"] = privacy_source_checksum(
                         witness.witness.model_dump(mode="json")
                     )
+            if original is not None:
+                delivery = body["delivery"]
+                # Reproduce the archived wire fingerprint for comparison only. The current
+                # delivery inventory and its independently replayed IAM remain untouched.
+                historical_delivery = (
+                    payload_checksum({**delivery, "verifier_checksum": V58_DELIVERY_VERIFIER})
+                    if delivery is not None
+                    else None
+                )
+                if (
+                    original.status != "passed"
+                    or original.privacy_reference is None
+                    or witness is None
+                    or witness.witness.status != "passed"
+                    or witness.witness.binding != original.privacy_reference.binding
+                    or body["native"] != original.native_source_checksum
+                    or payload_checksum(body["contents"]) != original.content_source_checksum
+                    or payload_checksum(body["costs"]) != original.cost_source_checksum
+                    or historical_delivery != original.delivery_source_checksum
+                ):
+                    raise InvalidMutation(
+                        "Retained judgment differs from current authorized originals"
+                    )
+                observed.append((original, source.costs))
             # A frozen checksum, rather than aliasing the original mutable lookup
             # objects, detects changes during the second complete source read.
             length = len(source.native.model_dump_json().encode()) + len(
@@ -561,11 +668,18 @@ class EvaluationAdjudicationService:
             if length > 16777216 or size > 134217728:
                 raise InvalidMutation("Archived result source recheck exceeds its byte bound")
             checksums.append(payload_checksum(body))
-        return tuple(checksums)
+        if retained is not None and len(observed) != len(retained):
+            raise InvalidMutation("Retained judgment is outside the original cohort")
+        return tuple(checksums), tuple(observed)
 
     async def authorize_archived_sources(
-        self, subject: AuthorizationSubject, run_id: UUID, collection_id: UUID
-    ) -> None:
+        self,
+        subject: AuthorizationSubject,
+        run_id: UUID,
+        collection_id: UUID,
+        *,
+        retained: tuple[EvaluationCaseJudgment, ...] | None = None,
+    ) -> tuple[ScoredCase, ...]:
         """Reauthorize/read complete original graphs without running a different judger."""
         try:
             async with asyncio.timeout(4800):
@@ -573,15 +687,33 @@ class EvaluationAdjudicationService:
                 record = await self._native._queries._read(subject, run_id)
                 await self._opening(subject, record, archived=True)
                 current = self._installed_rules()
-                session = (
-                    self._source_session(subject, record, lambda: self._permissions(subject))
-                    if self._source_session is not None
-                    else nullcontext()
+                selection = None
+                if retained is not None:
+                    require_v58_reused_cases(retained)
+                    if any(v.run_id != run_id for v in retained):
+                        raise InvalidMutation("Retained judgments must keep their original Run")
+                    selection = {v.task_id: v for v in retained}
+                source_scope = (
+                    await self._case_source_scope(subject, record, collection_id)
+                    if retained is not None
+                    else self._source_scope(subject, record, whole_run=True)
                 )
-                async with session:
+                async with source_scope:
                     journal = await self._journals.reconcile(subject, run_id, collection_id)
-                    before = await self._source_cohort(subject, record, journal)
-                    if await self._source_cohort(subject, record, journal) != before:
+                    if retained is not None:
+                        archived_journal = journal.model_copy(
+                            update={"verifier_checksum": V58_JOURNAL_VERIFIER}
+                        )
+                        checksum = payload_checksum(archived_journal.model_dump(mode="json"))
+                        if any(v.journal_source_checksum != checksum for v in retained):
+                            raise InvalidMutation(
+                                "Original V58 service journal differs from its seal"
+                            )
+                    before = await self._source_cohort(subject, record, journal, retained=selection)
+                    if (
+                        await self._source_cohort(subject, record, journal, retained=selection)
+                        != before
+                    ):
                         raise InvalidMutation(
                             "Original sources changed during archived result recheck"
                         )
@@ -606,8 +738,9 @@ class EvaluationAdjudicationService:
                     raise AuthorizationDenied("Current IAM changed after archived source fence")
                 if self._installed_rules() != current:
                     raise InvalidMutation("Current reader changed after archived source fence")
+                return before[1]
         except TimeoutError:
-            raise InvalidMutation(
+            raise EvaluationSourceTimeout(
                 "Archived result source authorization exceeded its time bound"
             ) from None
 
@@ -625,17 +758,28 @@ class EvaluationAdjudicationService:
                 record = await self._native._queries._read(subject, run_id)
                 await self._opening(subject, record)
                 rules = self._rules(record)
-                journal = await self._journals.reconcile(subject, run_id, collection_id)
-                view = JudgmentJournal(journal)
-                before = await self._case(subject, record, round_number, case_id, view, rules)
-                if await self._case(subject, record, round_number, case_id, view, rules) != before:
-                    raise InvalidMutation("Original case sources changed during judgment")
-                if await self._journals.reconcile(subject, run_id, collection_id) != journal:
-                    raise InvalidMutation("Original journal sources changed during judgment")
+                async with await self._case_source_scope(subject, record, collection_id):
+                    journal = await self._journals.reconcile(subject, run_id, collection_id)
+                    if not any(
+                        (v.round_number, v.case_id) == (round_number, case_id)
+                        for v in journal.cases
+                    ):
+                        raise InvalidMutation("Case has no closed source in this journal window")
+                    view = JudgmentJournal(journal)
+                    before = await self._case(subject, record, round_number, case_id, view, rules)
+                    if (
+                        await self._case(subject, record, round_number, case_id, view, rules)
+                        != before
+                    ):
+                        raise InvalidMutation("Original case sources changed during judgment")
+                    if await self._journals.reconcile(subject, run_id, collection_id) != journal:
+                        raise InvalidMutation("Original journal sources changed during judgment")
                 await self._fence(subject, run_id, record, permissions)
                 return before[0]
         except TimeoutError:
-            raise InvalidMutation("Case judgment exceeded its full source time bound") from None
+            raise EvaluationSourceTimeout(
+                "Case judgment exceeded its full source time bound"
+            ) from None
 
     async def _cohort(
         self,
@@ -643,20 +787,150 @@ class EvaluationAdjudicationService:
         record: EvaluationRunReadRecord,
         journal: EvaluationJournalReconciliation,
         rules: FrozenEvaluationRules,
+        assignments: Sequence[EvaluationCaseTaskReference] | None = None,
+        *,
+        protected_cases: Mapping[UUID, EvaluationCaseJudgment] | None = None,
+        source_reads: EvaluationResultSources | None = None,
     ) -> tuple[tuple[EvaluationCaseJudgment, EvaluationCaseCostSources], ...]:
         result = []
         size = 0
         view = JudgmentJournal(journal)
-        for assignment in sorted(record.receipt.tasks, key=lambda v: (v.round, v.case_id)):
+        for assignment in sorted(
+            record.receipt.tasks if assignments is None else assignments,
+            key=lambda v: (v.round, v.case_id),
+        ):
             case = await self._case(
-                subject, record, assignment.round, assignment.case_id, view, rules
+                subject, record, assignment.round, assignment.case_id, view, rules, source_reads
             )
+            if protected_cases:
+                original = protected_cases.get(assignment.task_id)
+                if original is not None and original != case[0]:
+                    raise ArchivedRoundChanged(
+                        "Independent segment read differs from its protected original"
+                    )
             length = sum(len(v.model_dump_json().encode("utf-8")) for v in case)
             size += length
             if length > 2097152 or size > 134217728:
                 raise InvalidMutation("Judgment cohort exceeds its complete source byte bound")
             result.append(case)
         return tuple(result)
+
+    async def _round(
+        self,
+        subject: AuthorizationSubject,
+        record: EvaluationRunReadRecord,
+        journal: EvaluationJournalReconciliation,
+        rules: FrozenEvaluationRules,
+        number: int,
+        saved: SavedRound | None,
+        *,
+        recheck_changed: bool = False,
+        protected_cases: Mapping[UUID, EvaluationCaseJudgment] | None = None,
+        source_reads: EvaluationResultSources | None = None,
+        saved_source_checksum: str | None = None,
+    ) -> ObservedResultSegment:
+        assignments, _ = round_assignments(record, journal, number)
+        scores = await self._cohort(
+            subject,
+            record,
+            journal,
+            rules,
+            assignments,
+            protected_cases=protected_cases,
+            source_reads=source_reads,
+        )
+        observed = observe_result_segment(record, journal, number, scores)
+        material = (
+            source_reads.finish_round(number, [case for case, _ in scores])
+            if source_reads is not None
+            else None
+        )
+        if saved is not None:
+            try:
+                observed.require_same(saved)
+            except ArchivedRoundChanged:
+                if not recheck_changed:
+                    raise
+                if saved_source_checksum is not None and material == saved_source_checksum:
+                    return observed
+            else:
+                return observed
+        if (
+            await self._cohort(
+                subject, record, journal, rules, assignments, source_reads=source_reads
+            )
+            != scores
+        ):
+            raise InvalidMutation("Original sources changed during segment judgment")
+        return observed
+
+    async def read_segment(
+        self,
+        subject: AuthorizationSubject,
+        run_id: UUID,
+        collection_id: UUID,
+        number: int,
+        *,
+        archived: SavedRound | None = None,
+    ) -> ObservedResultSegment:
+        """Recompute every closed member of one preassigned round, including failed judgments."""
+        return (
+            await self.read_segments(
+                subject,
+                run_id,
+                collection_id,
+                (number,),
+                archived={number: archived} if archived is not None else None,
+            )
+        )[number]
+
+    async def read_segments(
+        self,
+        subject: AuthorizationSubject,
+        run_id: UUID,
+        collection_id: UUID,
+        numbers: tuple[int, ...],
+        *,
+        archived: Mapping[int, SavedRound] | None = None,
+        on_segment: Callable[[ObservedResultSegment], Awaitable[None]] | None = None,
+        source_timeout_seconds: float = 4800,
+    ) -> dict[int, ObservedResultSegment]:
+        """Share one authenticated source fence across the requested rounds."""
+        if not numbers or any(
+            type(number) is not int or not 1 <= number <= 3 for number in numbers
+        ) or tuple(sorted(set(numbers))) != numbers:
+            raise InvalidMutation("Segments require distinct registered rounds in order")
+        try:
+            async with asyncio.timeout(source_timeout_seconds):
+                permissions = await self._permissions(subject)
+                record = await self._native._queries._read(subject, run_id)
+                await self._opening(subject, record)
+                rules = self._rules(record)
+                async with await self._case_source_scope(subject, record, collection_id):
+                    journal = await self._journals.reconcile(subject, run_id, collection_id)
+                    if journal.closing.collection_id != collection_id:
+                        raise InvalidMutation("Segment journal differs from the requested closing")
+                    results = {}
+                    for number in numbers:
+                        observed = await self._round(
+                            subject,
+                            record,
+                            journal,
+                            rules,
+                            number,
+                            archived.get(number) if archived is not None else None,
+                        )
+                        results[number] = observed
+                        if on_segment is not None:
+                            await on_segment(observed)
+                    if await self._journals.reconcile(subject, run_id, collection_id) != journal:
+                        raise InvalidMutation("Original journal changed during segment judgment")
+                await self._fence(subject, run_id, record, permissions)
+                return results
+        except TimeoutError:
+            raise EvaluationSourceTimeout(
+                "Segment judgment exceeded its source time bound"
+            ) from None
 
     async def _fence(
         self,
@@ -677,33 +951,82 @@ class EvaluationAdjudicationService:
         subject: AuthorizationSubject,
         run_id: UUID,
         collection_id: UUID,
+        *,
+        on_segment: Callable[[ObservedResultSegment], Awaitable[None]] | None = None,
+        saved_rounds: Mapping[int, SavedRound] | None = None,
+        protected_cases: Mapping[UUID, EvaluationCaseJudgment] | None = None,
+        source_reads: EvaluationResultSources | None = None,
+        saved_source_checksums: ResultRoundChecksums | None = None,
+        source_timeout_seconds: float = 4800,
     ) -> EvaluationRunJudgment:
+        """Reobserve all assignments. Prior observations must come from the saved result
+        or this scoring Activity's native checkpoint and the corresponding protected M1 bytes.
+        The native collector supplies its scheduled source time. Interactive reads
+        keep their independent limit.
+        """
         try:
-            async with asyncio.timeout(4800):
+            async with asyncio.timeout(source_timeout_seconds):
                 permissions = await self._permissions(subject)
                 record = await self._native._queries._read(subject, run_id)
                 await self._opening(subject, record)
                 rules = self._rules(record)
-                session = (
-                    self._source_session(subject, record, lambda: self._permissions(subject))
-                    if self._source_session is not None
-                    else nullcontext()
-                )
-                async with session:
+                async with self._source_scope(subject, record, whole_run=True):
                     journal = await self._journals.reconcile(subject, run_id, collection_id)
-                    cases = await self._cohort(subject, record, journal, rules)
+                    if journal.unstarted_task_ids:
+                        raise InvalidMutation("A full Run judgment requires all 180 closed cases")
+                    if on_segment is None and not saved_rounds:
+                        cases = await self._cohort(subject, record, journal, rules)
+                        if await self._cohort(subject, record, journal, rules) != cases:
+                            raise InvalidMutation(
+                                "Original case sources changed during full judgment"
+                            )
+                    else:
+                        collected: list[ScoredCase] = []
+                        total_bytes = 0
+                        for number in (1, 2, 3):
+                            observation = await self._round(
+                                subject,
+                                record,
+                                journal,
+                                rules,
+                                number,
+                                saved_rounds.get(number) if saved_rounds else None,
+                                # A read can report a changed source after two current observations.
+                                # An activity resuming a write must honor its exact checkpoint.
+                                recheck_changed=on_segment is None,
+                                protected_cases=protected_cases,
+                                source_reads=source_reads,
+                                saved_source_checksum=(
+                                    saved_source_checksums[number - 1]
+                                    if saved_source_checksums
+                                    else None
+                                ),
+                            )
+                            total_bytes += sum(
+                                len(source.model_dump_json().encode())
+                                for pair in observation.scores
+                                for source in pair
+                            )
+                            if total_bytes > 134217728:
+                                raise InvalidMutation(
+                                    "Judgment cohort exceeds its complete source byte bound"
+                                )
+                            if on_segment is not None:
+                                await on_segment(observation)
+                            collected.extend(observation.scores)
+                        cases = tuple(collected)
                     result = aggregate_case_judgments(
                         record,
                         tuple(v[0] for v in cases),
                         tuple(v[1] for v in cases),
                         allow_usage_based=self._allow_usage_based,
                     )
-                    if await self._cohort(subject, record, journal, rules) != cases:
-                        raise InvalidMutation("Original case sources changed during full judgment")
                     if await self._journals.reconcile(subject, run_id, collection_id) != journal:
                         raise InvalidMutation("Original journal changed during full judgment")
                     await self._fence(subject, run_id, record, permissions)
                 await self._fence(subject, run_id, record, permissions)
                 return result
         except TimeoutError:
-            raise InvalidMutation("Run judgment exceeded its complete cohort time bound") from None
+            raise EvaluationSourceTimeout(
+                "Run judgment exceeded its complete cohort time bound"
+            ) from None

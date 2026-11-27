@@ -8,9 +8,29 @@ import json
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any, cast
-from uuid import UUID, uuid4
+from uuid import UUID, uuid4, uuid5
 
 import pytest
+from gridcrew_contracts.model_first_business import (
+    ACCESS_ID,
+    EVALUATION_SOURCES,
+    FAILED_FILE_RUN,
+    FILE_CHECKPOINT_RETRY,
+    FILE_CHECKPOINT_RUN,
+    FILE_CHECKPOINT_RUNS,
+    FILE_JUDGMENT_PILOT,
+    FILE_JUDGMENT_RUN,
+    FILE_SCOPE_PILOT,
+    FILE_SCOPE_RETEST,
+    FILE_SCOPE_RUN,
+    FILE_SCORING_RUN,
+    KIND,
+    PRIMARY,
+    PRIMARY_ID,
+    REPLACEMENT_FILE_RUN,
+    receipt_owner,
+    target_basis_id,
+)
 from gridcrew_persistence.dispatch import SqlTemporalDispatchStore
 from gridcrew_persistence.dispatch import _evaluation_candidate_capacity as capacity
 from gridcrew_persistence.evaluation_dispatch_scope import EvaluationDispatchScope
@@ -20,6 +40,18 @@ from gridcrew_persistence.models import TemporalDispatchRecord, WorkflowExecutio
 from gridcrew_persistence.task_commands import SqlTaskCommandStore
 from sqlalchemy import Connection, Select, and_, create_engine, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+INSERT_EVALUATION_MEMBER = (
+    "INSERT INTO evaluation_case_tasks (tenant_id,run_id,task_id) VALUES (?,?,?)"
+)
+
+EVALUATION_DISPATCH_TABLES = (
+    "CREATE TABLE evaluation_case_tasks (tenant_id TEXT,run_id TEXT,task_id TEXT,"
+    "round_number INTEGER NOT NULL DEFAULT 1,case_id TEXT NOT NULL DEFAULT 'file_verify-N01',"
+    "start_required BOOLEAN NOT NULL DEFAULT TRUE)",
+    "CREATE TABLE evidence (id TEXT,tenant_id TEXT,source_kind TEXT,request_id TEXT,"
+    "verification_status TEXT)",
+)
 
 
 class DriverUUID(UUID):
@@ -145,7 +177,7 @@ async def test_original_claim_and_close_queries_select_only_original_run_members
     try:
         with engine.begin() as c:
             for ddl in (
-                "CREATE TABLE evaluation_case_tasks (tenant_id TEXT, run_id TEXT, task_id TEXT)",
+                *EVALUATION_DISPATCH_TABLES,
                 "CREATE TABLE task_commands (tenant_id TEXT, task_id TEXT, command_id TEXT)",
                 "CREATE TABLE temporal_dispatch_records (id TEXT,tenant_id TEXT,kind TEXT,"
                 "target_id TEXT,command_id TEXT,status TEXT,available_at TEXT,created_at TEXT,"
@@ -170,7 +202,8 @@ async def test_original_claim_and_close_queries_select_only_original_run_members
                 c.exec_driver_sql(ddl)
             for t, r, task in ((tenant, run, current), (tenant, old_run, previous)):
                 c.exec_driver_sql(
-                    "INSERT INTO evaluation_case_tasks VALUES (?,?,?)", (t.hex, r.hex, task.hex)
+                    INSERT_EVALUATION_MEMBER,
+                    (t.hex, r.hex, task.hex),
                 )
             # Includes an approval command whose dispatch target is deliberately not a Task ID.
             for t, task, command in (
@@ -283,10 +316,114 @@ def test_full_evaluation_run_does_not_starve_other_run_or_ordinary_task(status: 
                 )
                 if run is not None:
                     c.exec_driver_sql(
-                        "INSERT INTO evaluation_case_tasks VALUES (?,?,?)",
+                        INSERT_EVALUATION_MEMBER,
                         (tenant.hex, run.hex, task.hex),
                     )
             assert set(c.execute(_pending_capacity()).scalars()) == {free, ordinary}
+    finally:
+        engine.dispose()
+
+
+def test_supplement_only_selects_cases_in_the_frozen_pending_set() -> None:
+    engine = create_engine("sqlite://")
+    tenant, run, retained, pending = (uuid4() for _ in range(4))
+    try:
+        with engine.begin() as connection:
+            _capacity_tables(connection)
+            for task in (retained, pending):
+                connection.exec_driver_sql(
+                    "INSERT INTO temporal_dispatch_records VALUES (?,?,'start',?,'pending')",
+                    (task.hex, tenant.hex, task.hex),
+                )
+                connection.exec_driver_sql(
+                    "INSERT INTO evaluation_case_tasks(tenant_id,run_id,task_id,start_required)"
+                    " VALUES (?,?,?,?)",
+                    (tenant.hex, run.hex, task.hex, task == pending),
+                )
+            assert set(connection.execute(_pending_capacity()).scalars()) == {pending}
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize(
+    "proof_tenant,proof_status,can_continue",
+    [("other", "verified", False), ("owner", "unverified", False), ("owner", "verified", True)],
+)
+@pytest.mark.parametrize("slot", [None, *EVALUATION_SOURCES])
+def test_first_business_dispatch_requires_its_tenants_verified_receipt(
+    proof_tenant: str, proof_status: str, can_continue: bool, slot: str | None
+) -> None:
+    engine = create_engine("sqlite://")
+    tenant, other, run, unrelated_run = (uuid4() for _ in range(4))
+    pilot, next_round, different_case, unrelated = (uuid4() for _ in range(4))
+    superseded = slot in {
+        "file_evaluation_replacement",
+        "file_scoring",
+        "file_case_checkpoint",
+        "file_case_checkpoint_retry",
+        "file_judgment_pilot",
+        "file_judgment_run",
+        "file_scope_pilot",
+        "file_scope_retest",
+        "file_scope_run",
+    }
+    if slot == "file_evaluation_replacement":
+        run, unrelated_run = REPLACEMENT_FILE_RUN, FAILED_FILE_RUN
+    elif slot == "file_scoring":
+        run, unrelated_run = FILE_SCORING_RUN, REPLACEMENT_FILE_RUN
+    elif slot == "file_case_checkpoint":
+        run, unrelated_run = FILE_CHECKPOINT_RUN, FILE_SCORING_RUN
+    elif slot == "file_case_checkpoint_retry":
+        run, unrelated_run = FILE_CHECKPOINT_RETRY, FILE_CHECKPOINT_RUN
+    elif slot == "file_judgment_pilot":
+        run, unrelated_run = FILE_JUDGMENT_PILOT, FILE_CHECKPOINT_RETRY
+    elif slot == "file_judgment_run":
+        run, unrelated_run = FILE_JUDGMENT_RUN, FILE_JUDGMENT_PILOT
+    elif slot == "file_scope_pilot":
+        run, unrelated_run = FILE_SCOPE_PILOT, FILE_JUDGMENT_RUN
+    elif slot == "file_scope_retest":
+        run, unrelated_run = FILE_SCOPE_RETEST, FILE_SCOPE_PILOT
+    elif slot == "file_scope_run":
+        run, unrelated_run = FILE_SCOPE_RUN, FILE_SCOPE_RETEST
+    try:
+        with engine.begin() as c:
+            _capacity_tables(c)
+            for task, member_run, round_number, case in (
+                (pilot, run, 1, "file_verify-N02"),
+                (next_round, run, 2, "file_verify-N02"),
+                (different_case, run, 1, "file_verify-N01"),
+                (unrelated, unrelated_run, 1, "file_verify-N01"),
+            ):
+                c.exec_driver_sql(
+                    "INSERT INTO evaluation_case_tasks "
+                    "(tenant_id,run_id,task_id,round_number,case_id) VALUES (?,?,?,?,?)",
+                    (tenant.hex, member_run.hex, task.hex, round_number, case),
+                )
+                c.exec_driver_sql(
+                    "INSERT INTO temporal_dispatch_records VALUES (?,?,'start',?,'pending')",
+                    (task.hex, tenant.hex, task.hex),
+                )
+            primary_id = target_basis_id(EVALUATION_SOURCES[slot], PRIMARY) if slot else PRIMARY_ID
+            access_id = uuid5(receipt_owner(primary_id), "provider-access")
+            c.exec_driver_sql(
+                "INSERT INTO evidence VALUES (?,?,?,?,'verified')",
+                (primary_id.hex, tenant.hex, KIND, run.hex),
+            )
+            if slot:
+                c.exec_driver_sql(
+                    "INSERT INTO evidence VALUES (?,?,'model_account_access_v1',NULL,'verified')",
+                    (ACCESS_ID.hex, tenant.hex),
+                )
+            query = _pending_capacity()
+            permitted = {pilot} if superseded else {pilot, unrelated}
+            assert set(c.execute(query).scalars()) == permitted
+            c.exec_driver_sql(
+                "INSERT INTO evidence VALUES (?,?,'model_account_access_v1',NULL,?)",
+                (access_id.hex, tenant.hex if proof_tenant == "owner" else other.hex, proof_status),
+            )
+            if can_continue and run not in FILE_CHECKPOINT_RUNS:
+                permitted.update((next_round, different_case))
+            assert set(c.execute(query).scalars()) == permitted
     finally:
         engine.dispose()
 
@@ -312,7 +449,8 @@ def test_model_or_attempt_unknown_is_exact_to_its_task_run_and_tenant(
                 (other_tenant_task, foreign, blocked_run),
             ):
                 c.exec_driver_sql(
-                    "INSERT INTO evaluation_case_tasks VALUES (?,?,?)", (t.hex, run.hex, task.hex)
+                    INSERT_EVALUATION_MEMBER,
+                    (t.hex, run.hex, task.hex),
                 )
                 c.exec_driver_sql(
                     "INSERT INTO temporal_dispatch_records VALUES (?,?,'start',?,'pending')",
@@ -377,7 +515,7 @@ def test_permanent_http_failure_stops_only_its_run_and_preserves_other_work(
                 )
                 if assigned_run is not None:
                     c.exec_driver_sql(
-                        "INSERT INTO evaluation_case_tasks VALUES (?,?,?)",
+                        INSERT_EVALUATION_MEMBER,
                         (t.hex, assigned_run.hex, task.hex),
                     )
             c.exec_driver_sql(
@@ -430,7 +568,7 @@ def _capacity_tables(c: Connection) -> None:
     for ddl in (
         "CREATE TABLE temporal_dispatch_records (id TEXT,tenant_id TEXT,kind TEXT,"
         "target_id TEXT,status TEXT)",
-        "CREATE TABLE evaluation_case_tasks (tenant_id TEXT,run_id TEXT,task_id TEXT)",
+        *EVALUATION_DISPATCH_TABLES,
         "CREATE TABLE workflow_execution_chains (tenant_id TEXT,task_id TEXT,namespace TEXT,"
         "workflow_id TEXT,current_run_id TEXT,current_generation INTEGER)",
         "CREATE TABLE workflow_execution_runs (tenant_id TEXT,task_id TEXT,run_id TEXT,"

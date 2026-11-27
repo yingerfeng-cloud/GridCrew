@@ -7,13 +7,16 @@ this reader's current permissions twice. An inventory is never a live proof.
 
 import asyncio
 import hashlib
-from collections.abc import Awaitable, Callable, Iterator
+from collections.abc import Awaitable, Callable, Hashable, Iterator, Mapping
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from contextvars import ContextVar
-from dataclasses import dataclass
-from typing import Any, Protocol
+from dataclasses import dataclass, field
+from functools import lru_cache
+from itertools import batched
+from typing import Any, Protocol, cast
 from uuid import UUID
 
+from gridcrew_contracts.evaluation_deliveries import EvaluationCaseDeliverySources
 from gridcrew_contracts.evaluation_history_boundary import _resource_checksum
 from gridcrew_contracts.evaluation_history_member_claims import HistoryMemberClaimsSummary
 from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
@@ -46,6 +49,9 @@ from gridcrew_application.authorization_capture import (
     authorization_evaluator_checksum,
     observe_authorizations,
 )
+from gridcrew_application.evaluation_privacy_activity_authorizations import (
+    ActivityAuthorizationPrefix,
+)
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
 from gridcrew_application.historical_tool_authorization import _snapshots
 from gridcrew_application.policy import ResourceAttributes, evaluate
@@ -57,7 +63,14 @@ def privacy_witness_verifier_checksum() -> str:
         (
             ("gridcrew_application", "evaluation_privacy_witness.py"),
             ("gridcrew_application", "evaluation_privacy_sealed_sources.py"),
+            ("gridcrew_application", "evaluation_history_pollers.py"),
+            ("gridcrew_application", "evaluation_history_task_starts.py"),
+            ("gridcrew_api", "evaluation_start_admission.py"),
+            ("gridcrew_temporal_workflows", "worker_profiles.py"),
+            ("gridcrew_temporal_workflows", "worker_health.py"),
             ("gridcrew_application", "evaluation_privacy_operations_replay.py"),
+            ("gridcrew_application", "evaluation_privacy_registration.py"),
+            ("gridcrew_persistence", "evaluation_runs.py"),
             ("gridcrew_application", "evaluation_privacy_private_objects.py"),
             ("gridcrew_application", "evaluation_privacy_runtime_openings.py"),
             ("gridcrew_application", "evaluation_privacy_factories.py"),
@@ -70,9 +83,13 @@ def privacy_witness_verifier_checksum() -> str:
             ("gridcrew_observability", "privacy_artifact_staging.py"),
             ("gridcrew_observability", "privacy_infrastructure_text.py"),
             ("gridcrew_observability", "privacy_temporal_server_logs.py"),
+            ("gridcrew_observability", "privacy_temporal_queue_rows.py"),
+            ("scripts", "m3_temporal_worker_queues.py"),
             ("gridcrew_observability", "privacy_temporal_sdk_logs.py"),
             ("gridcrew_observability", "privacy_infrastructure_configuration.py"),
             ("scripts", "m3_infrastructure_capture.py"),
+            ("scripts", "m3_application_support.py"),
+            ("scripts", "m3_pending_task_starts.py"),
             ("scripts", "m3_infrastructure_semantic_configuration.py"),
             ("scripts", "m3_artifact_staging_history.py"),
             ("gridcrew_observability", "privacy_public_health.py"),
@@ -98,8 +115,12 @@ def privacy_witness_verifier_checksum() -> str:
             ("gridcrew_api", "evaluation_reads.py"),
             ("gridcrew_persistence", "evaluation_privacy_runtime_openings.py"),
             ("gridcrew_persistence", "evaluation_model_sources.py"),
+            ("gridcrew_persistence", "evaluation_decision_sources.py"),
+            ("gridcrew_persistence", "model_observation_documents.py"),
+            ("gridcrew_persistence", "model_observations.py"),
             ("gridcrew_worker_agent", "evaluation_privacy_guard.py"),
             ("gridcrew_worker_agent", "evaluation_privacy_capture.py"),
+            ("gridcrew_worker_agent", "evaluation_workflow_poll.py"),
             ("gridcrew_worker_agent", "evaluation_privacy_parent.py"),
             ("gridcrew_worker_agent", "evaluation_infrastructure_restore.py"),
             ("gridcrew_worker_agent", "evaluation_privacy_sealing.py"),
@@ -116,9 +137,13 @@ def privacy_witness_verifier_checksum() -> str:
             ("gridcrew_contracts", "evaluation_models.py"),
             ("gridcrew_application", "evaluation_privacy_sources.py"),
             ("gridcrew_application", "evaluation_privacy_operations.py"),
+            ("gridcrew_persistence", "task_agent_approval_rounds.py"),
+            ("gridcrew_temporal_workflows", "agent_approval_execution.py"),
             ("gridcrew_object_store", "s3.py"),
             ("gridcrew_object_store", "privacy_observation.py"),
             ("gridcrew_observability", "privacy_temporal.py"),
+            ("gridcrew_observability", "privacy_task_starts.py"),
+            ("gridcrew_application", "evaluation_privacy_activity_authorizations.py"),
             ("gridcrew_persistence", "evaluation_privacy_index.py"),
             ("gridcrew_application", "authorization_capture.py"),
             ("gridcrew_application", "authorization.py"),
@@ -139,6 +164,7 @@ class PrivacySupplementSources:
     host: HostPrivacySources
     objects: PrivacyObjectWindow
     accesses: PrivacyReadArchiveWindow
+    activity_prefixes: Mapping[UUID, ActivityAuthorizationPrefix] = field(default_factory=dict)
 
 
 class PrivacySupplementReader(Protocol):
@@ -161,7 +187,7 @@ def _replay(
 ) -> tuple[set[str], set[str]]:
     if envelope is None:
         return set(), {"original_operation_authorization_unavailable"}
-    envelope = ModelAuthorizationEnvelope.model_validate(envelope.model_dump())
+    envelope = type(envelope).model_validate(envelope.model_dump())
     if envelope.evaluator_checksum != authorization_evaluator_checksum():
         return set(), {"original_operation_evaluator_unavailable"}
     snapshots = _snapshots(envelope)
@@ -240,6 +266,22 @@ class _CohortArchives:
         if self.subject != subject or self.owner is not asyncio.current_task():
             raise InvalidMutation("Privacy materialization belongs to another reader or task")
 
+    def capture(self, result: _ReadArchive) -> None:
+        key = payload_checksum(result.reference.model_dump(mode="json"))
+        if len(self.values) >= 8192 and key not in self.values:
+            raise InvalidMutation("Privacy source materialization exceeds its archive bound")
+        self.values[key] = result
+
+
+@lru_cache(maxsize=16)
+def _metadata_adapter(record_type: type[Any]) -> TypeAdapter[Any]:
+    return TypeAdapter(record_type)
+
+
+def _metadata_checksum(record: object) -> str:
+    adapter = _metadata_adapter(cast(Hashable, type(record)))
+    return payload_checksum(adapter.dump_python(record, mode="json"))
+
 
 class ProtectedPrivacyArchiveReader:
     """Current artifact/evidence reads, exact scope, immutable bytes, post-I/O fences."""
@@ -285,18 +327,21 @@ class ProtectedPrivacyArchiveReader:
             frame = self._cohort.get()
             if frame is not None:
                 frame.require_owner(subject)
-                key = payload_checksum(ref.model_dump(mode="json"))
-                if frame.reuse and key in frame.values:
-                    await frame.guard()
-                    return frame.values[key]
+                if frame.reuse:
+                    key = payload_checksum(ref.model_dump(mode="json"))
+                    if key in frame.values:
+                        await frame.guard()
+                        return frame.values[key]
             result = await self._read(subject, ref)
             if frame is not None and not frame.reuse:
-                if len(frame.values) >= 8192 and key not in frame.values:
-                    raise InvalidMutation(
-                        "Privacy source materialization exceeds its archive bound"
-                    )
-                frame.values[key] = result
+                frame.capture(result)
             return result
+
+    async def _read_original(
+        self, subject: AuthorizationSubject, ref: RuntimeArchiveReference
+    ) -> _ReadArchive:
+        with self._proof_scope() if self._proof_scope is not None else nullcontext():
+            return await self._read(subject, ref)
 
     async def read_many(
         self, subject: AuthorizationSubject, references: tuple[RuntimeArchiveReference, ...]
@@ -309,9 +354,25 @@ class ProtectedPrivacyArchiveReader:
         judgment before its final complete original-source reread.
         """
         frame = self._cohort.get()
+        if frame is not None:
+            frame.require_owner(subject)
         if frame is None or not frame.reuse:
-            return tuple([await self.read(subject, ref) for ref in references])
-        frame.require_owner(subject)
+            originals: list[_ReadArchive] = []
+            for group in batched(references, 4, strict=False):
+                # Each child performs its own protected read. Only the owner
+                # can populate the materialization, after every sibling exits.
+                rows = await asyncio.gather(
+                    *(self._read_original(subject, ref) for ref in group),
+                    return_exceptions=True,
+                )
+                for row in rows:
+                    if isinstance(row, BaseException):
+                        raise row
+                    originals.append(row)
+            if frame is not None:
+                for original in originals:
+                    frame.capture(original)
+            return tuple(originals)
         await frame.guard()
         result = []
         for ref in references:
@@ -390,12 +451,8 @@ class ProtectedPrivacyArchiveReader:
             artifact_version=r.artifact.artifact_version,
             evidence_id=evidence.id,
             source_checksum=raw.checksum,
-            artifact_metadata_checksum=payload_checksum(
-                TypeAdapter(type(artifact)).dump_python(artifact, mode="json")
-            ),
-            evidence_metadata_checksum=payload_checksum(
-                TypeAdapter(type(evidence)).dump_python(evidence, mode="json")
-            ),
+            artifact_metadata_checksum=_metadata_checksum(artifact),
+            evidence_metadata_checksum=_metadata_checksum(evidence),
             authorization_checksum=payload_checksum(envelope.model_dump(mode="json")),
         )
         return _ReadArchive(ref, proof, raw.content)
@@ -441,6 +498,21 @@ class EvaluationPrivacyWitnessService:
         *,
         expected_sources: PrivacySupplementSources | None = None,
     ) -> VerifiedPrivacyCase:
+        _, result = await self.verify_inventory(
+            subject, binding, lambda _: inventory, claims, expected_sources=expected_sources
+        )
+        return result
+
+    async def verify_inventory(
+        self,
+        subject: AuthorizationSubject,
+        binding: PrivacyCaseBinding,
+        build_inventory: Callable[[PrivacySupplementSources], EvaluationCasePrivacySources],
+        claims: HistoryMemberClaimsSummary,
+        *,
+        expected_sources: PrivacySupplementSources | None = None,
+    ) -> tuple[EvaluationCasePrivacySources, VerifiedPrivacyCase]:
+        """Build the inventory from the same protected opening read that the final read fences."""
         sources = await self._sources.read(subject, binding)
         if expected_sources is not None and sources != expected_sources:
             raise InvalidMutation("Privacy sources changed after the native source inventory")
@@ -455,6 +527,7 @@ class EvaluationPrivacyWitnessService:
             or accesses.binding != binding
         ):
             raise InvalidMutation("Privacy producers belong to another exact Run/case/window")
+        inventory = build_inventory(sources)
         owner = (
             binding.runtime.run_id,
             binding.run_checksum,
@@ -480,6 +553,8 @@ class EvaluationPrivacyWitnessService:
         ) != (*owner, binding.native_source_checksum):
             raise InvalidMutation("Privacy raw history claims belong to another original case")
         violations = set(host.violations) | set(objects.violations) | set(accesses.violations)
+        if objects.registration_source_checksum != accesses.registration_source_checksum:
+            violations.add("run_registration_original_source_differs")
         gaps = (
             set(host.unavailable_codes)
             | set(objects.unavailable_codes)
@@ -528,6 +603,32 @@ class EvaluationPrivacyWitnessService:
             }
             if set(objects.physical_object_key_checksums) != expected_keys:
                 violations.add("physical_object_set_differs")
+        from gridcrew_application.evaluation_privacy_private_objects import (
+            judge_case_private_operations,
+        )
+
+        originals: tuple[PrivacyObjectAllocation | PrivacyOriginalAccess, ...] = (
+            *objects.allocations,
+            *accesses.operations,
+        )
+        v, u = await judge_case_private_operations(
+            self._archives._artifacts,
+            subject,
+            binding,
+            objects,
+            (
+                op
+                for op in originals
+                if op.private_authority is not None
+                or (
+                    isinstance(op, PrivacyOriginalAccess) and op.operation == "private_runtime_read"
+                )
+            ),
+            environment=self._environment,
+            activity_prefixes=sources.activity_prefixes,
+        )
+        violations.update(v)
+        gaps.update(u)
         for allocation in objects.allocations:
             if (
                 allocation.scope != binding.runtime.scope
@@ -544,25 +645,12 @@ class EvaluationPrivacyWitnessService:
                 violations.add("written_object_original_differs")
             # Native allocation writes must be represented by the original upload
             # operation envelope as well; absence never becomes allowed.
+            if allocation.private_authority is not None:
+                continue
             matching = [
                 a for a in accesses.operations if a.operation_id == allocation.m1_operation_id
             ]
-            if allocation.private_authority is not None:
-                from gridcrew_application.evaluation_privacy_private_objects import (
-                    private_write_judgment,
-                )
-
-                v, u = await private_write_judgment(
-                    self._archives._artifacts,
-                    subject,
-                    binding,
-                    objects,
-                    allocation,
-                    environment=self._environment,
-                )
-                violations.update(v)
-                gaps.update(u)
-            elif len(matching) != 1:
+            if len(matching) != 1:
                 gaps.add("allocation_original_authorization_unavailable")
             else:
                 original = matching[0]
@@ -602,25 +690,12 @@ class EvaluationPrivacyWitnessService:
             ):
                 violations.add("read_archive_source_changed_during_operation")
             if (
-                operation.operation == "private_runtime_read"
-                or operation.private_authority is not None
+                operation.operation != "private_runtime_read"
+                and operation.private_authority is None
             ):
-                from gridcrew_application.evaluation_privacy_private_objects import (
-                    private_write_judgment,
-                )
-
-                v, u = await private_write_judgment(
-                    self._archives._artifacts,
-                    subject,
-                    binding,
-                    objects,
-                    operation,
-                    environment=self._environment,
-                )
-            else:
                 v, u = _replay(operation.original_authorization, operation)
-            violations.update(v)
-            gaps.update(u)
+                violations.update(v)
+                gaps.update(u)
         refs: dict[tuple[UUID, int, UUID], RuntimeArchiveReference] = {}
         for native_window in (host, objects, accesses):
             for ref in native_window.archives:
@@ -637,12 +712,9 @@ class EvaluationPrivacyWitnessService:
                 or native_window.closing not in native_window.archives
             ):
                 gaps.add("privacy_original_opening_or_closing_unavailable")
-        originals: tuple[PrivacyObjectAllocation | PrivacyOriginalAccess, ...] = (
-            *objects.allocations,
-            *accesses.operations,
-        )
+        archived_references = frozenset(refs.values())
         for original_source in originals:
-            if original_source.native_operation_source not in refs.values():
+            if original_source.native_operation_source not in archived_references:
                 gaps.add("native_operation_original_archive_unavailable")
         ordered = tuple(refs[k] for k in sorted(refs, key=lambda key: tuple(map(str, key))))
         if not ordered:
@@ -673,11 +745,14 @@ class EvaluationPrivacyWitnessService:
         witness = EvaluationPrivacyWitness.model_validate(
             {**canonical, "source_checksum": privacy_source_checksum(canonical)}
         )
-        return VerifiedPrivacyCase(witness, _TOKEN)
+        return inventory, VerifiedPrivacyCase(witness, _TOKEN)
 
 
 def privacy_case_binding(
-    record: EvaluationRunReadRecord, native: EvaluationCaseNativeSources, contents: Any = None
+    record: EvaluationRunReadRecord,
+    native: EvaluationCaseNativeSources,
+    contents: Any = None,
+    delivery: EvaluationCaseDeliverySources | None = None,
 ) -> PrivacyCaseBinding | None:
     from gridcrew_contracts.evaluation_privacy_runtime import RuntimePrivacyBinding
 
@@ -704,6 +779,38 @@ def privacy_case_binding(
         raise InvalidMutation("Privacy witness cannot substitute an original case assignment")
     if plan.window_id is None or plan.observer_checksum is None:
         raise InvalidMutation("Whole privacy requires the frozen window and observer")
+    native_checksum = native_model_source_checksum(native)
+    content_checksum = (
+        payload_checksum(contents.model_dump(mode="json")) if contents is not None else None
+    )
+    inventory = delivery.original_authorizations if delivery is not None else None
+    if (
+        inventory is not None
+        and delivery is not None
+        and (
+            delivery.run_id,
+            delivery.run_checksum,
+            delivery.round_number,
+            delivery.case_id,
+            delivery.task_id,
+            delivery.native_source_checksum,
+            delivery.content_source_checksum,
+            inventory.task_id,
+            inventory.native_source_checksum,
+        )
+        != (
+            plan.run_id,
+            record.receipt.checksum,
+            native.round_number,
+            native.case_id,
+            native.task_id,
+            native_checksum,
+            content_checksum,
+            native.task_id,
+            native_checksum,
+        )
+    ):
+        raise InvalidMutation("Delivery authorization inventory belongs to another original case")
     return PrivacyCaseBinding(
         runtime=RuntimePrivacyBinding(
             scope=plan.scope,
@@ -721,9 +828,10 @@ def privacy_case_binding(
         suite_checksum=plan.suite_checksum,
         observer_checksum=plan.observer_checksum,
         scorer_checksum=record.snapshot.rules.scoring_code_checksum,
-        native_source_checksum=native_model_source_checksum(native),
-        content_source_checksum=payload_checksum(contents.model_dump(mode="json"))
-        if contents is not None
+        native_source_checksum=native_checksum,
+        content_source_checksum=content_checksum,
+        delivery_authorizations_checksum=payload_checksum(inventory.model_dump(mode="json"))
+        if inventory is not None
         else None,
     )
 

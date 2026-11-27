@@ -6,6 +6,8 @@ import asyncio
 import json
 import socket
 import sys
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -295,7 +297,9 @@ async def test_agent_starts_only_after_both_receipts_and_never_reloads_or_retrie
     worker = AsyncMock()
     monkeypatch.setattr(runner, "prepared_reference_agent_worker", worker)
     if failure == "none":
-        await runner.run_agent(runtime_pack, connected_client_observer=connected)
+        await runner.run_agent(
+            runtime_pack, mode="calibration", connected_client_observer=connected
+        )
         assert len(sequence) == len(connections) == 2
         assert (
             worker.await_args is not None
@@ -303,7 +307,9 @@ async def test_agent_starts_only_after_both_receipts_and_never_reloads_or_retrie
         )
     else:
         with pytest.raises((InvalidMutation, asyncio.CancelledError)):
-            await runner.run_agent(runtime_pack, connected_client_observer=connected)
+            await runner.run_agent(
+                runtime_pack, mode="calibration", connected_client_observer=connected
+            )
         assert len(sequence) == len(connections) == 1
         worker.assert_not_awaited()
     engine.dispose.assert_awaited_once()
@@ -311,8 +317,70 @@ async def test_agent_starts_only_after_both_receipts_and_never_reloads_or_retrie
         call(client.identity, client.namespace) for client in connections
     ]
     with pytest.raises(ValueError, match="read_original_attempt_only"):
-        await runner.run_agent(runtime_pack)
+        await runner.run_agent(runtime_pack, mode="calibration")
     loader.assert_awaited_once()
+
+
+@pytest.mark.parametrize("mode", ["business", "model-off"])
+async def test_ordinary_agent_start_keeps_original_attempt_and_skips_diagnostics(
+    runtime_pack: package.ReferenceRuntimePackage, monkeypatch: Any, mode: runner.AgentMode
+) -> None:
+    attempt = runtime_pack.directory / "agent-attempt.json"
+    write_private(attempt, '{"original_attempt":"unknown"}')
+    configured = loaded(runtime_pack)
+    loader = AsyncMock(return_value=configured)
+    worker = AsyncMock()
+    diagnostics = AsyncMock(side_effect=AssertionError("unexpected calibration"))
+    monkeypatch.setattr(runner, "load_reference_agent_bindings", loader)
+    monkeypatch.setattr(runner, "prepared_reference_agent_worker", worker)
+    monkeypatch.setattr(runner, "_calibrated_bindings", diagnostics)
+    settings = package.service_settings(runtime_pack, "agent")
+    if mode == "business":
+        await runner.run_role(runtime_pack, "agent")
+    else:
+
+        @asynccontextmanager
+        async def scope(value: ReferenceAgentStartupBindings) -> AsyncIterator[None]:
+            assert value is configured
+            yield
+            worker.assert_awaited_once()
+
+        await runner.run_agent(runtime_pack, mode=mode, worker_scope=scope)
+    diagnostics.assert_not_awaited()
+    loader.assert_awaited_once_with(settings, enabled=True, models_off=mode == "model-off")
+    worker.assert_awaited_once_with(settings, configured=configured, enabled=True)
+    assert attempt.read_text() == '{"original_attempt":"unknown"}'
+
+
+async def test_agent_rejects_changed_role_before_loading_model_configuration(
+    runtime_pack: package.ReferenceRuntimePackage, monkeypatch: Any
+) -> None:
+    path = runtime_pack.directory / "agent-runtime.json"
+    path.write_text("{}")
+    loader = AsyncMock()
+    monkeypatch.setattr(runner, "load_reference_agent_bindings", loader)
+    with pytest.raises(ValueError):
+        await runner.run_agent(runtime_pack)
+    loader.assert_not_awaited()
+
+
+async def test_formal_business_worker_cannot_report_ready_with_model_calls_disabled(
+    runtime_pack: package.ReferenceRuntimePackage, monkeypatch: Any
+) -> None:
+    settings = package.service_settings(runtime_pack, "agent").model_copy(
+        update={"m3_formal_first_business_approval": "software-formal-opening"}
+    )
+    monkeypatch.setattr(runner, "service_settings", Mock(return_value=settings))
+    monkeypatch.setattr(
+        runner,
+        "load_reference_agent_bindings",
+        AsyncMock(return_value=loaded(runtime_pack, enabled=False)),
+    )
+    worker = AsyncMock()
+    monkeypatch.setattr(runner, "prepared_reference_agent_worker", worker)
+    with pytest.raises(ValueError, match="formal_first_business_requires_enabled_model_calls"):
+        await runner.run_agent(runtime_pack)
+    worker.assert_not_awaited()
 
 
 class Context:
@@ -539,8 +607,8 @@ def test_explicit_role_installs_owned_otlp_before_runtime_and_records_receiver_s
     inspect = Mock()
     monkeypatch.setattr(runner, "observe_infrastructure", inspect)
 
-    async def role(pack: Any, selected: Any) -> None:
-        assert pack is runtime_pack and selected == "tool"
+    async def role(pack: Any, selected: Any, *, agent_mode: runner.AgentMode) -> None:
+        assert pack is runtime_pack and selected == "tool" and agent_mode == "business"
         assert local_otlp_binding() is not None
         runtime = observation.configure_observability(package.service_settings(pack, selected))
         try:

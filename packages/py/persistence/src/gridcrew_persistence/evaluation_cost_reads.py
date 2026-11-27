@@ -25,11 +25,16 @@ from gridcrew_persistence.evaluation_model_sources import (
     _EvidenceReads,
     _value,
 )
+from gridcrew_persistence.evaluation_run_models import EvaluationCaseTask
 from gridcrew_persistence.model_budget_models import ModelBudgetAccount
 from gridcrew_persistence.models import Evidence
 
 
-def cost_rows_checksum(rows: tuple[Any, ...]) -> str:
+def cost_rows_checksum(rows: tuple[Any, ...], *, original_v58: bool = False) -> str:
+    if original_v58 and any(
+        isinstance(row, EvaluationCaseTask) and row.start_required is not True for row in rows
+    ):
+        raise InvalidMutation("Historical V58 cost source has a non-original assignment")
     return payload_checksum(
         [
             {
@@ -38,7 +43,10 @@ def cost_rows_checksum(rows: tuple[Any, ...]) -> str:
                 else _value(getattr(r, k))
                 for k in r.__mapper__.column_attrs.keys()
                 if not (
-                    isinstance(r, ModelBudgetAccount) and k in {"held_amount", "settled_amount"}
+                    (isinstance(r, ModelBudgetAccount) and k in {"held_amount", "settled_amount"})
+                    or (
+                        original_v58 and isinstance(r, EvaluationCaseTask) and k == "start_required"
+                    )
                 )
             }
             for r in rows
@@ -51,6 +59,7 @@ class CostReads:
     models: SqlEvaluationModelSources
     subject: AuthorizationSubject
     scope: AssetScopeContract
+    original_v58: bool = False
     watched: list[tuple[Select[Any], str]] = field(default_factory=list)
     targets: list[tuple[AuthorizationRequest, ResourceAttributes]] = field(default_factory=list)
     artifacts: dict[UUID, ArtifactRecord] = field(default_factory=dict)
@@ -64,7 +73,7 @@ class CostReads:
         rows = tuple(await session.scalars(query))
         if len(rows) > bound or len(self.watched) >= 8192:
             raise InvalidMutation("Historical cost facts exceed their complete bounded source")
-        self.watched.append((query, cost_rows_checksum(rows)))
+        self.watched.append((query, cost_rows_checksum(rows, original_v58=self.original_v58)))
         return rows
 
     async def one(self, session: AsyncSession, query: Select[Any], *, required: bool = True) -> Any:
@@ -137,7 +146,9 @@ class CostReads:
         for identity in tuple(self.artifacts):
             await self.artifact(identity)
         for query, checksum in self.watched:
-            if cost_rows_checksum(tuple(await session.scalars(query))) != checksum:
+            if cost_rows_checksum(
+                tuple(await session.scalars(query)), original_v58=self.original_v58
+            ) != checksum:
                 raise InvalidMutation("Historical cost facts changed after source I/O")
 
     def checksum(self) -> str:

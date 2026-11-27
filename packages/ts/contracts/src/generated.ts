@@ -4541,6 +4541,8 @@ export interface components {
       suite_id: string;
       /** Suite Version */
       suite_version: number;
+      /** Supplement Sources */
+      supplement_sources?: components["schemas"]["EvaluationSourceWindow"][] | null;
     };
     /** CreateEvaluationSuite */
     CreateEvaluationSuite: {
@@ -6406,6 +6408,16 @@ export interface components {
        */
       request_indices: number[];
     };
+    /** EvaluationJudgmentRun */
+    EvaluationJudgmentRun: {
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
+    };
     /** EvaluationLatencyStatistic */
     EvaluationLatencyStatistic: {
       /** Limit Ns */
@@ -6629,6 +6641,29 @@ export interface components {
       | components["schemas"]["EvaluationRequestManifest"]
       | components["schemas"]["EvaluationRequestManifestV2"]
       | components["schemas"]["EvaluationRequestManifestV3"];
+    /**
+     * EvaluationResultCorrection
+     * @description Both implementations behind a separately issued result on the original Run.
+     */
+    EvaluationResultCorrection: {
+      /**
+       * Authority
+       * @constant
+       */
+      authority: "ADR-016/V58/2026-11-24";
+      /** Original Case Verifier */
+      original_case_verifier: string;
+      /** Original Observer */
+      original_observer: string;
+      /** Original Privacy Verifier */
+      original_privacy_verifier: string;
+      /** Review Observer */
+      review_observer: string;
+      /** Review Privacy Verifier */
+      review_privacy_verifier: string;
+      /** Review Rules Checksum */
+      review_rules_checksum: string;
+    };
     /** EvaluationResultDocument */
     EvaluationResultDocument: {
       candidate: components["schemas"]["AssetVersionContract"];
@@ -6639,6 +6674,7 @@ export interface components {
       collection_started_at: string;
       /** Configuration Checksum */
       configuration_checksum: string;
+      correction?: components["schemas"]["EvaluationResultCorrection"] | null;
       /**
        * Created At
        * Format: date-time
@@ -6697,6 +6733,10 @@ export interface components {
        */
       run_id: string;
       scope: components["schemas"]["AssetScopeContract"];
+      segments?: components["schemas"]["ResultSegmentReferences"] | null;
+      source_round_checksums?: components["schemas"]["ResultRoundChecksums"] | null;
+      /** Source Windows */
+      source_windows?: components["schemas"]["EvaluationSourceWindow"][] | null;
       /**
        * Status
        * @enum {string}
@@ -6771,6 +6811,8 @@ export interface components {
        */
       freshness: "same_as_current_sources" | "changed_since_collection";
       judgment: components["schemas"]["EvaluationRunJudgment"];
+      /** Reader Proof Checksum */
+      reader_proof_checksum?: string | null;
       receipt: components["schemas"]["EvaluationResultReceipt"];
     };
     /** EvaluationRoundComparison */
@@ -6878,6 +6920,8 @@ export interface components {
        * Format: uuid
        */
       run_id: string;
+      /** Source Runs */
+      source_runs?: components["schemas"]["EvaluationJudgmentRun"][] | null;
       /**
        * Status
        * @enum {string}
@@ -6996,6 +7040,27 @@ export interface components {
       /** Locators */
       locators: string[];
       source: components["schemas"]["SyntheticFixtureReference"];
+    };
+    /** EvaluationSourceWindow */
+    EvaluationSourceWindow: {
+      /**
+       * Journal Collection Id
+       * Format: uuid
+       */
+      journal_collection_id: string;
+      /** Rounds */
+      rounds: [
+        components["schemas"]["JournalArchiveReference"],
+        components["schemas"]["JournalArchiveReference"],
+        components["schemas"]["JournalArchiveReference"],
+      ];
+      /** Run Checksum */
+      run_checksum: string;
+      /**
+       * Run Id
+       * Format: uuid
+       */
+      run_id: string;
     };
     /** EvaluationSuiteDefinition */
     EvaluationSuiteDefinition: {
@@ -9193,6 +9258,8 @@ export interface components {
       case_id: string;
       /** Content Source Checksum */
       content_source_checksum?: string | null;
+      /** Delivery Authorizations Checksum */
+      delivery_authorizations_checksum?: string | null;
       /** Input Digest */
       input_digest: string;
       /** Native Source Checksum */
@@ -9695,6 +9762,12 @@ export interface components {
       dependencies: components["schemas"]["DependencyContract"][];
       descriptor: components["schemas"]["DependencyContract"];
     };
+    ResultRoundChecksums: [string, string, string];
+    ResultSegmentReferences: [
+      components["schemas"]["JournalArchiveReference"],
+      components["schemas"]["JournalArchiveReference"],
+      components["schemas"]["JournalArchiveReference"],
+    ];
     /** ReviewContextValues */
     ReviewContextValues: {
       /** Review Context */
@@ -12325,6 +12398,7 @@ export interface operations {
       query?: {
         limit?: number;
         cursor?: string | null;
+        workspace_id?: string | null;
       };
       header?: never;
       path?: never;
@@ -19111,6 +19185,7 @@ export interface operations {
     parameters: {
       query?: {
         limit?: number;
+        workspace_id?: string | null;
       };
       header?: never;
       path?: never;

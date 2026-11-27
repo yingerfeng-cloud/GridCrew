@@ -19,6 +19,16 @@ from gridcrew_application import ArtifactService, AuthorizationSubject, InvalidM
 T = TypeVar("T", bound=FrozenContract)
 
 
+def journal_node_identity(collection: UUID, node: str) -> str:
+    if (
+        not node
+        or len(node) > 80
+        or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in node)
+    ):
+        raise InvalidMutation("Journal archive requires a bounded internal node identity")
+    return payload_checksum({"collection": str(collection), "node": node})
+
+
 class EvaluationJournalArchives:
     def __init__(self, artifacts: ArtifactService) -> None:
         self._artifacts = artifacts
@@ -30,18 +40,14 @@ class EvaluationJournalArchives:
         collection: UUID,
         node: str,
         document: T,
+        *,
+        immutable: bool = False,
     ) -> JournalArchiveReference:
         content = assembly_bytes(document.model_dump(mode="json"))
         if not 1 <= len(content) <= ARCHIVE_MAX_BYTES or scope.workspace_id is None:
             raise InvalidMutation("Journal archive node exceeds its bounded workspace profile")
-        if (
-            not node
-            or len(node) > 80
-            or any(c not in "abcdefghijklmnopqrstuvwxyz0123456789-" for c in node)
-        ):
-            raise InvalidMutation("Journal archive requires a bounded internal node identity")
         digest = hashlib.sha256(content).hexdigest()
-        identity = payload_checksum({"collection": str(collection), "node": node})
+        identity = journal_node_identity(collection, node)
         artifact = await self._artifacts.create_artifact(
             subject,
             workspace_id=scope.workspace_id,
@@ -53,8 +59,10 @@ class EvaluationJournalArchives:
         async def chunks() -> AsyncIterator[bytes]:
             yield content
 
-        upload_key = payload_checksum(
-            {"collection": str(collection), "node": node, "checksum": digest}
+        upload_key = (
+            identity
+            if immutable
+            else payload_checksum({"collection": str(collection), "node": node, "checksum": digest})
         )
         upload = await self._artifacts.upload_version(
             subject,

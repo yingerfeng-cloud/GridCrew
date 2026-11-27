@@ -14,6 +14,18 @@ import re
 from datetime import UTC, datetime
 from typing import Never, Protocol, cast
 
+from gridcrew_observability.privacy_artifact_staging import MAX_ROWS as MAX_STAGING_KEYS
+from gridcrew_observability.privacy_control_object_io import MAX_RECORDS as MAX_CONTROL_RECORDS
+
+# Each physical inventory uses the privacy source member limit. One native SDK
+# call can contribute two distinct keys for a copy. Staging and control I/O
+# retain their own limits.
+MAX_PHYSICAL_KEYS = 1_048_576
+MAX_NATIVE_SDK_OPERATIONS = 65_536
+MAX_LOG_OBJECT_KEYS = (
+    2 * MAX_PHYSICAL_KEYS + 2 * MAX_NATIVE_SDK_OPERATIONS + MAX_CONTROL_RECORDS + MAX_STAGING_KEYS
+)
+
 
 class TextLogContext(Protocol):
     @property
@@ -40,6 +52,7 @@ PUBLIC_SOURCES = (
     "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/s3api/auth_credentials_subscribe.go#L70",
     "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/s3api/bucket_size_metrics.go#L23",
     "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/filer/filer_conf.go#L26",
+    "https://github.com/seaweedfs/seaweedfs/blob/4.47/weed/topology/topology_vacuum.go#L358",
     "https://github.com/postgres/postgres/blob/REL_18_4/src/backend/utils/init/miscinit.c#L1198",
     "https://github.com/smallrye/smallrye-health/blob/4.3.0/implementation/src/main/java/"
     "io/smallrye/health/HealthLogging.java#L22",
@@ -403,7 +416,7 @@ def _subscription_prefix(value: str, context: TextLogContext) -> bool:
 
 def _object_keys(context: TextLogContext) -> tuple[str, ...]:
     keys = getattr(context, "seaweed_object_keys", ())
-    return keys if type(keys) is tuple and len(keys) <= 65536 else ()
+    return keys if type(keys) is tuple and len(keys) <= MAX_LOG_OBJECT_KEYS else ()
 
 
 def _cleanup_path(folder: str, trigger: str, context: TextLogContext) -> bool:
@@ -440,6 +453,10 @@ def _seaweed(text: str, context: TextLogContext) -> tuple[str, set[str]]:
     if not header or not _date("2000" + header[2] + " " + header[3], "%Y%m%d %H:%M:%S.%f"):
         return "seaweedfs.text", {"seaweed_text_header_unreviewed"}
     severity, site, body = header[1], (header[4], int(header[5])), header[6]
+    if severity == "W" and site == ("topology_vacuum.go", 358):
+        volume = re.fullmatch(r"skip vacuuming: not enough copies for volume:([0-9]{1,10})", body)
+        if volume and int(volume[1]) <= 4_294_967_295:
+            return "seaweedfs.vacuum_skipped_insufficient_copies", set()
     if severity == "I" and _FIXED.get(site) == body:
         return "seaweedfs.shutdown_literal", set()
     if severity == "I" and site in _NUMERIC and re.fullmatch(_NUMERIC[site], body):

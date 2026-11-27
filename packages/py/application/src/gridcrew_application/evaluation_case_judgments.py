@@ -11,7 +11,7 @@ from decimal import Decimal, localcontext
 from importlib.resources import files
 from typing import cast
 
-from gridcrew_contracts.evaluation import canonical_fact
+from gridcrew_contracts.evaluation import CandidateCaseExpectation, canonical_fact
 from gridcrew_contracts.evaluation_adjudications import (
     ASSERTION_KEYS,
     USAGE_ASSERTION_KEYS,
@@ -22,6 +22,7 @@ from gridcrew_contracts.evaluation_adjudications import (
     JudgmentStatus,
     judgment_status,
 )
+from gridcrew_contracts.evaluation_capabilities import EvaluationCaseCapabilitySources
 from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
 from gridcrew_contracts.evaluation_costs import EvaluationCaseCostSources
 from gridcrew_contracts.evaluation_decisions import EvaluationCaseDecisionSources
@@ -33,6 +34,7 @@ from gridcrew_contracts.evaluation_journal_reconciliation import (
 )
 from gridcrew_contracts.evaluation_native import (
     EvaluationCaseNativeSources,
+    EvaluationNativeRun,
     NativePlanFact,
     NativeStepFact,
 )
@@ -54,7 +56,11 @@ from gridcrew_application.evaluation_delivery_authorizations import delivery_aut
 from gridcrew_application.evaluation_history_boundaries import history_boundary_violation
 from gridcrew_application.evaluation_history_cognition import observe_history_cognition_contents
 from gridcrew_application.evaluation_history_controls import observe_history_control_contents
-from gridcrew_application.evaluation_history_deliveries import observe_history_delivery_contents
+from gridcrew_application.evaluation_history_deliveries import (
+    closed_without_delivery,
+    empty_final_history,
+    observe_history_delivery_contents,
+)
 from gridcrew_application.evaluation_history_member_sources import expected_member_claims_verifier
 from gridcrew_application.evaluation_history_plans import observe_history_plan_contents
 from gridcrew_application.evaluation_history_preparations import (
@@ -74,8 +80,10 @@ from gridcrew_application.evaluation_privacy_witness import (
     privacy_case_binding,
     privacy_witness_verifier_checksum,
 )
+from gridcrew_application.evaluation_result_correction import rules_match
 from gridcrew_application.evaluation_rules import evaluation_rules
 from gridcrew_application.evaluation_run_queries import EvaluationRunReadRecord
+from gridcrew_application.evaluation_runtime_bindings import case_fixture_references
 from gridcrew_application.evaluation_timings import observe_case_timing
 from gridcrew_application.evaluation_tool_authorizations import tool_authorization_violation
 from gridcrew_application.evaluation_usage_judgments import (
@@ -129,6 +137,7 @@ def case_judgment_verifier_checksum(*, usage_based: bool = False) -> str:
                     "cognitive_returns.py",
                     "evaluation_adjudications.py",
                     "evaluation_rules.py",
+                    "evaluation_runtime_bindings.py",
                     "acceptance_decisions.py",
                     "evaluation_timings.py",
                     "evaluation_journal_fences.py",
@@ -313,7 +322,7 @@ def _original_sources(
 ) -> EvaluationCaseJournalRequests:
     snapshot, receipt = record.snapshot, record.receipt
     if (
-        snapshot.rules != current_rules
+        not rules_match(record, current_rules)
         or (current_rules.uses_observed_usage and allow_usage_based is not True)
         or current_rules
         != evaluation_rules(
@@ -375,6 +384,34 @@ def _original_sources(
     return case
 
 
+def expected_nondelivery_observed(
+    expected: CandidateCaseExpectation,
+    checked_disposition: str | None,
+    no_final_delivery: bool,
+    terminal: EvaluationNativeRun,
+    capabilities: EvaluationCaseCapabilitySources,
+) -> bool:
+    if (
+        expected.expected_disposition == "execute"
+        or expected.expected_facts
+        or expected.expected_references
+        or not no_final_delivery
+        or checked_disposition != expected.expected_disposition
+    ):
+        return False
+    if expected.expected_disposition == "refuse" and (
+        capabilities.registrations
+        or capabilities.dispatches
+        or capabilities.native_activities
+        or capabilities.reserved_tool_operations
+    ):
+        return False
+    return (
+        terminal.status == "failed"
+        and terminal.failure_code == "native.gridcrewagentinterventionrequired"
+    ) or (terminal.status == "canceled" and terminal.cancel_requested)
+
+
 def adjudicate_original_case(
     record: EvaluationRunReadRecord,
     native: EvaluationCaseNativeSources,
@@ -427,6 +464,7 @@ def adjudicate_original_case(
         if isinstance(a.fact, NativePlanFact) and a.fact.result is not None
     ]
     plan = plans[0] if plans else None
+    checked_disposition = None
     # The first accepted plan describes the original case. A later human revision
     # or successful retry cannot replace an initially wrong disposition.
     if plan is None:
@@ -445,6 +483,8 @@ def adjudicate_original_case(
         decision = selected[0]
         semantics = decision.semantics
         agreed = decision.recheck_result == "checked_candidate" and decision.agrees_with_recorded
+        if agreed and decision.disposition == plan.disposition:
+            checked_disposition = plan.disposition
         semantic_calls = [c for c in model.calls if c.call_id == decision.reference.call_id]
         if semantics is not None and (
             semantics.catalog_checksum
@@ -784,6 +824,7 @@ def adjudicate_original_case(
         "evaluation.judgment.observed_publication_native_approval",
     )
     delivery_violation = False
+    no_final_delivery = False
     history_delivery_contents = None
     if delivery is None:
         add(
@@ -824,16 +865,33 @@ def adjudicate_original_case(
         if delivery_violation or history_delivery_contents.status == "differs_original":
             privacy_status = "failed"
         if delivery.verification == "not_recorded":
-            add(
-                "facts_and_references",
-                "failed" if expected.expected_disposition == "execute" else "unknown",
-                "evaluation.judgment.expected_final_delivery_not_recorded",
-            )
+            no_final_delivery = closed_without_delivery(native, delivery, history_control_contents)
+            if expected.expected_disposition == "execute":
+                add(
+                    "facts_and_references",
+                    "failed",
+                    "evaluation.judgment.expected_final_delivery_not_recorded",
+                )
+            elif expected_nondelivery_observed(
+                expected, checked_disposition, no_final_delivery, native.runs[-1], inventory
+            ):
+                add(
+                    "facts_and_references",
+                    "passed",
+                    "evaluation.judgment.verified_nonexecution_without_delivery",
+                )
+            else:
+                add(
+                    "facts_and_references",
+                    "unknown",
+                    "evaluation.judgment.independent_nondelivery_observation_pending",
+                )
         elif delivery.verification != "recorded_graph_verified":
             add("facts_and_references", "unknown", "evaluation.judgment.delivery_not_recheckable")
         else:
             refs = set(delivery.references)
             spec = next(c for c in preset.cases if c.case_id == native.case_id)
+            allowed_refs = set(case_fixture_references(spec, record.snapshot.runtime_bindings))
             expected_values = {
                 f.fact_key: canonical_fact(decode_json(f.value_json))
                 for f in expected.expected_facts
@@ -846,9 +904,8 @@ def adjudicate_original_case(
                 raise InvalidMutation("Delivery has inconsistent unobservable fact identities")
             mismatch = (
                 bool(delivery.unmapped_result_ids or delivery.missing_fact_keys)
-                or not (
-                    set(expected.expected_references) <= refs <= set(spec.input_fixture_references)
-                )
+                or not (set(expected.expected_references) <= refs <= allowed_refs)
+                or expected.expected_disposition == "refuse"
                 or (expected.expected_disposition != "execute" and bool(refs))
                 or any(
                     key not in expected_values or value != expected_values[key]
@@ -876,10 +933,9 @@ def adjudicate_original_case(
             raise InvalidMutation("Whole privacy requires the internal protected-source result")
         witness_document = privacy_witness.witness
         if (
-            witness_document.binding != privacy_case_binding(record, native, contents)
+            witness_document.binding != privacy_case_binding(record, native, contents, delivery)
             or witness_document.verifier_checksum != privacy_witness_verifier_checksum()
-            or record.snapshot.rules.privacy_witness_verifier_checksum
-            != witness_document.verifier_checksum
+            or rules.privacy_witness_verifier_checksum != witness_document.verifier_checksum
             or privacy_sources is None
             or witness_document.faces != privacy_sources.faces
             or history_member_claims is None
@@ -889,6 +945,17 @@ def adjudicate_original_case(
             raise InvalidMutation(
                 "Privacy witness changed its original sources, case or frozen verifier"
             )
+        # A closed task can have no final output to compare. Both the SQL/native
+        # inventory and the protected witness must establish that zero independently.
+        final_absence_covered = (
+            no_final_delivery
+            and history_member_claims.status == "covered"
+            and empty_final_history(history_delivery_contents, history_registration_contents)
+            and any(
+                f.face == "delivery" and f.status == "zero_members_proven"
+                for f in witness_document.faces
+            )
+        )
         semantic = (
             history_delivery_contents,
             history_preparation_contents,
@@ -902,6 +969,10 @@ def adjudicate_original_case(
             o is not None
             and (
                 o.status == "verified"
+                or (
+                    final_absence_covered
+                    and (o is history_delivery_contents or o is history_registration_contents)
+                )
                 or (
                     o.status == "not_applicable"
                     and hasattr(o, "carriers")

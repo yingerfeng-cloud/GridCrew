@@ -36,6 +36,7 @@ from gridcrew_application.runtime_policies import RuntimePolicyService
 from gridcrew_application.task_input_values import CheckedTaskAgentInputValues
 from gridcrew_config import Settings
 from gridcrew_config.model_targets import ModelTargetInventory
+from gridcrew_contracts.model_first_business import FormalFirstBusinessApproval
 from gridcrew_domain import ActorType
 from gridcrew_model_gateway.http_transport import HttpModelTransport, encode_chat_payload
 from gridcrew_model_gateway.input_estimates import (
@@ -296,13 +297,23 @@ def _compose_cognitive_activities(
             tuple(CompiledModelOutput(output.contract, output.schema_bytes) for output in outputs),
             agent_capabilities=deployed_agent_contracts(),
             compact_schema_annotations=True,
-            governance_profile="gridcrew.model.trusted-governance.v25",
+            governance_profile="gridcrew.model.trusted-governance.v30",
         )
         if reference_inputs
         else None
     )
+    formal_opening = None
+    if settings.m3_formal_first_business_approval:
+        if settings.env != "development" or not reference_inputs:
+            raise ValueError("Formal first use requires the controlled M3 development deployment")
+        formal_opening = FormalFirstBusinessApproval.model_validate_json(
+            settings.m3_formal_first_business_approval
+        )
     targets = SqlModelTargetProof(
-        bindings.inventory, estimated_inputs_enabled=reference_inputs, references=references
+        bindings.inventory,
+        estimated_inputs_enabled=reference_inputs,
+        references=references,
+        formal_opening=formal_opening,
     )
     authority = SqlModelCallAuthority(
         admission,

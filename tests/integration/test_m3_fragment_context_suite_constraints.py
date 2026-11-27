@@ -42,10 +42,43 @@ EARLIEST_USAGE_CODE = "d02c0020fcd332394c2ddde873889b7368faf0eb7989698c6a5e2d7c5
 LEGACY_CODE = "b8557f81b42451ae6f11e1b923705621a33f44021e9bb3487bcd5d692176ecb7"
 
 
+async def _use_0116_guards(connection: AsyncConnection) -> None:
+    """Restore the three predecessor functions once in this historical rollback probe."""
+    current = import_module("migrations.versions.0117_m3_historical_source_fields")
+    review_limits = import_module("migrations.versions.0118_m3_review_pair_limits")
+    file_locators = import_module("migrations.versions.0119_m3_file_byte_locators")
+    assert file_locators.down_revision == review_limits.revision
+    assert review_limits.down_revision == current.revision
+    if (
+        await connection.scalar(text("SELECT current_setting('gridcrew_test.using_0116',true)"))
+        == "yes"
+    ):
+        return
+    assert await connection.scalar(text("SELECT version_num FROM alembic_version")) == M3_HEAD
+    for scorer in (file_locators, review_limits):
+        await connection.exec_driver_sql(
+            HELPER.replacement_sql(scorer.FUNCTION, scorer.updated_body(), scorer.original_body())
+        )
+    for name in current.PRIOR.FUNCTIONS:
+        await connection.exec_driver_sql(
+            HELPER.replacement_sql(name, current.updated_body(name), current.original_body(name))
+        )
+    await connection.execute(text("SELECT set_config('gridcrew_test.using_0116','yes',true)"))
+
+
+async def _use_0115_guard(connection: AsyncConnection, name: str) -> None:
+    await _use_0116_guards(connection)
+    current = import_module("migrations.versions.0116_m3_repair_feedback")
+    if name == current.FUNCTION:
+        await connection.exec_driver_sql(
+            HELPER.replacement_sql(name, current.updated_body(), current.original_body())
+        )
+
+
 async def _use_0114_guard(connection: AsyncConnection, name: str) -> None:
     """Peel the exact Prompt31 observer inside an owned rollback transaction."""
+    await _use_0115_guard(connection, name)
     current = import_module("migrations.versions.0115_m3_review_plan_inputs")
-    assert M3_HEAD == current.revision
     if name == current.FUNCTION:
         await connection.exec_driver_sql(
             HELPER.replacement_sql(name, current.updated_body(), current.original_body())
@@ -158,6 +191,7 @@ async def _use_0089_guard(
     connection: AsyncConnection, name: str = "gridcrew_suite_version_guard"
 ) -> None:
     """Peel each exact Suite successor, then 0091, inside this rollback transaction."""
+    await _use_0116_guards(connection)
     current = import_module("migrations.versions.0091_m3_prior_fault_inputs")
     business = import_module("migrations.versions.0089_m3_business_request_manifest")
     ordered = import_module("migrations.versions.0092_m3_ordered_context_suite")
@@ -174,7 +208,6 @@ async def _use_0089_guard(
     newest = import_module("migrations.versions.0105_m3_bound_input_suite")
     diagnostic = import_module("migrations.versions.0106_m3_calibration_test_costs")
     native_arguments = import_module("migrations.versions.0107_m3_native_argument_suite")
-    assert M3_HEAD == "0115_m3_review_plan_inputs"
     assert native_arguments.down_revision == diagnostic.revision
     assert diagnostic.down_revision == newest.revision
     assert newest.down_revision == model_head.revision

@@ -6,8 +6,17 @@ from uuid import uuid4
 
 import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation
+from gridcrew_application.artifacts import ArtifactDownload
+from gridcrew_application.evaluation_history_deliveries import closed_without_delivery
+from gridcrew_application.model_input_exports import approved_model_payloads
+from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.evaluation_deliveries import EvaluationCaseDeliverySources
-from gridcrew_contracts.evaluation_native import NativeDeliveryFact
+from gridcrew_contracts.evaluation_history_controls import (
+    CARRIERS,
+    HistoryControlContentObservation,
+)
+from gridcrew_contracts.evaluation_native import NativeCompensationFact, NativeDeliveryFact
+from gridcrew_contracts.execution import CompensateTaskResult, TaskWorkflowInput
 from gridcrew_contracts.task_delivery_authorizations import task_delivery_authorization_identity
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_persistence.evaluation_dataset_models import DatasetFixture, DatasetVersion
@@ -22,6 +31,7 @@ from gridcrew_persistence.models import (
 )
 
 from tests.fixtures.m3_evaluation_deliveries import EvaluationDeliveryFixture
+from tests.fixtures.m3_model_messages import MessageFixture
 
 
 async def test_actual_published_graph_is_read_without_live_execution_or_collector_rights(
@@ -50,6 +60,43 @@ async def test_actual_published_graph_is_read_without_live_execution_or_collecto
     )
     for field in ("content_base64", "excerpt", "arguments_json", "object_key", "candidate_b64"):
         assert field not in value.model_dump_json()
+    assert all("inspected_file" not in v.model_dump() for v in value.result_sources)
+
+
+async def test_multi_source_graph_reports_the_file_from_its_downloaded_skill_output(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = MessageFixture.rebind
+
+    def include_second_file(messages: MessageFixture) -> None:
+        if len(messages.references) == 2:
+            source = next(
+                p
+                for p in approved_model_payloads()
+                if p.fixture is not None
+                and p.checksum not in {r.checksum for r in messages.references}
+            )
+            messages.sources += (
+                ArtifactDownload(
+                    "second.txt",
+                    source.media_type,
+                    source.checksum,
+                    len(source.content),
+                    source.content,
+                ),
+            )
+            messages.references += (
+                PayloadReference(artifact_id=uuid4(), artifact_version=1, checksum=source.checksum),
+            )
+        original(messages)
+
+    monkeypatch.setattr(MessageFixture, "rebind", include_second_file)
+    fixture = await EvaluationDeliveryFixture.create(monkeypatch, corpus=True)
+    observed = await fixture.collect()
+    source = fixture.d.request.decision.inputs.input_references
+    assert len(source) == 3
+    result = next(r for r in observed.result_sources if r.kind == "file_verification")
+    assert result.inspected_file == source[1]
 
 
 @pytest.mark.parametrize(
@@ -236,6 +283,12 @@ async def test_coherently_rehashed_final_summary_cannot_replace_actual_child_out
         await x.collect()
 
 
+def remove_final_output(x: EvaluationDeliveryFixture) -> None:
+    absent = {x.result.evidence_id, task_delivery_authorization_identity(x.result.operation_id)}
+    x.rows[Evidence] = [r for r in x.rows[Evidence] if r.id not in absent]
+    x.rows[TaskDeliverable] = []
+
+
 async def test_absent_final_delivery_is_preserved_without_fabricating_an_output(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -244,9 +297,7 @@ async def test_absent_final_delivery_is_preserved_without_fabricating_an_output(
         r for r in x.rows[ActivityOperation] if r.operation_type != "agent_delivery"
     ]
     # No final publication means neither its delivery Evidence nor its atomic sidecar exists.
-    absent = {x.result.evidence_id, task_delivery_authorization_identity(x.result.operation_id)}
-    x.rows[Evidence] = [r for r in x.rows[Evidence] if r.id not in absent]
-    x.rows[TaskDeliverable] = []
+    remove_final_output(x)
     run = x.native.runs[0]
     a = run.activities[0]
     f = a.fact
@@ -276,6 +327,88 @@ async def test_absent_final_delivery_is_preserved_without_fabricating_an_output(
     value = await x.collect()
     assert value.verification == "not_recorded" and value.output is None and not value.facts
     assert value.original_receipt is None and "original_receipt" not in value.model_dump()
+
+
+@pytest.mark.parametrize(
+    ("state", "attempts", "outcome", "expected"),
+    [
+        ("compensated", 0, "no_delivery", True),
+        ("compensated", 1, "no_delivery", False),
+        ("outcome_unknown", 0, "no_delivery", False),
+        ("compensated", 0, "abandoned", False),
+    ],
+)
+async def test_cancellation_requires_zero_attempts_and_verified_cleanup(
+    monkeypatch: pytest.MonkeyPatch, state: str, attempts: int, outcome: str, expected: bool
+) -> None:
+    x = await EvaluationDeliveryFixture.create(monkeypatch)
+    remove_final_output(x)
+    row = next(op for op in x.rows[ActivityOperation] if op.operation_type == "agent_delivery")
+    row.state, row.attempt_count = state, attempts
+    row.external_receipt = row.result_digest = row.completed_run_id = None
+    run = x.native.runs[0]
+    request = TaskWorkflowInput(
+        tenant_id=x.subject.tenant_id,
+        task_id=x.native.task_id,
+        correlation_id="cancel-before-delivery",
+        trace_id="1" * 32,
+    )
+    completion = CompensateTaskResult.model_validate(
+        {
+            "task_id": request.task_id,
+            "original_operation_id": row.operation_id,
+            "compensation_operation_id": uuid4(),
+            "outcome": outcome,
+            "output_artifact_id": uuid4() if outcome == "abandoned" else None,
+            "evidence_id": None,
+        }
+    )
+    cleanup = run.activities[0].model_copy(
+        update={
+            "activity_type": "gridcrew.task.agent.compensate.v1",
+            "fact": NativeCompensationFact(request=request, result=completion),
+            "result_checksum": payload_checksum(completion.model_dump(mode="json")),
+        }
+    )
+    x.native = x.native.model_copy(
+        update={
+            "runs": (
+                run.model_copy(
+                    update={
+                        "status": "canceled",
+                        "cancel_requested": True,
+                        "activities": (cleanup,),
+                        "result": None,
+                        "original_result": None,
+                    }
+                ),
+            )
+        }
+    )
+    x.refresh_native_stamp()
+    value = await x.collect()
+    controls = HistoryControlContentObservation.model_validate(
+        {
+            "run_id": value.run_id,
+            "run_checksum": value.run_checksum,
+            "round_number": value.round_number,
+            "case_id": value.case_id,
+            "task_id": value.task_id,
+            "native_source_checksum": value.native_source_checksum,
+            "control_source_checksum": "c" * 64,
+            "verifier_checksum": "d" * 64,
+            "status": "verified",
+            "carriers": [
+                {"carrier": name, "expected": count, "observed": count, "matched": count}
+                for name, count in zip(CARRIERS, (1, 1, 0, 0), strict=True)
+            ],
+        }
+    )
+    assert closed_without_delivery(x.native, value, controls) is expected
+    assert not closed_without_delivery(x.native, value)
+    assert not closed_without_delivery(
+        x.native, value, controls.model_copy(update={"native_source_checksum": "e" * 64})
+    )
 
 
 async def test_later_artifact_version_does_not_rebind_the_original_task_output(

@@ -12,7 +12,7 @@ import json
 import re
 from collections import Counter
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import UTC, datetime
 from importlib.metadata import version
 from importlib.resources import files
 from typing import Any, Literal, cast
@@ -37,9 +37,28 @@ from gridcrew_contracts.evaluation_history_members import (
     history_members_verifier_checksum,
     member_canonical_bytes,
 )
-from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources, EvaluationNativeRun
+from gridcrew_contracts.evaluation_native import (
+    EvaluationCaseNativeSources,
+    EvaluationNativeRun,
+    EvaluationNativeTarget,
+)
 from gridcrew_contracts.evaluation_preparations import EvaluationCasePreparationSources
+from gridcrew_contracts.task_agent import READ_EXECUTION_PROFILE, TaskAgentStepRequest
+from gridcrew_contracts.task_agent_approval import (
+    TaskAgentApprovalOpenRequest,
+    TaskAgentApprovalReference,
+)
+from gridcrew_contracts.task_agent_input_opening import TaskAgentInputOpenRequest
+from gridcrew_contracts.task_commands import OpenInputRequestInput
+from gridcrew_contracts.task_delivery_v3 import TASK_DELIVERY_V3_SOURCE
+from gridcrew_contracts.task_delivery_v4 import TASK_DELIVERY_V4_SOURCE
+from gridcrew_contracts.task_delivery_v5 import TASK_DELIVERY_V5_SOURCE
+from gridcrew_contracts.task_publication_previews import TaskPublicationPreviewRequest
 from gridcrew_domain.assembly import payload_checksum
+from temporalio.api.common.v1 import Payloads
+from temporalio.api.enums.v1 import TaskQueueKind
+from temporalio.api.history.v1 import HistoryEvent
+from temporalio.contrib.pydantic import pydantic_data_converter
 
 from gridcrew_application import InvalidMutation
 from gridcrew_application.evaluation_history_cognition import observe_history_cognition_contents
@@ -52,15 +71,58 @@ from gridcrew_application.evaluation_history_preparations import (
 from gridcrew_application.evaluation_history_registrations import (
     observe_history_registration_contents,
 )
+from gridcrew_application.evaluation_history_steps import (
+    StepPath,
+    checked_human_plan_paths,
+    verified_step_names,
+)
 from gridcrew_application.evaluation_history_task_inputs import observe_history_task_input_contents
+from gridcrew_application.evaluation_history_task_starts import matched_task_start
+from gridcrew_application.evaluation_history_withdrawals import (
+    CANCEL_ACTIVITY,
+    WithdrawalEvent,
+    withdrawal_events,
+)
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 
 _RESOURCES = (
     ("gridcrew_application", "evaluation_history_member_claims.py"),
+    ("gridcrew_application", "evaluation_history_withdrawals.py"),
+    ("gridcrew_persistence", "evaluation_task_withdrawals.py"),
+    ("gridcrew_persistence", "evaluation_preparation_sources.py"),
+    ("gridcrew_contracts", "task_agent_input_opening.py"),
+    ("gridcrew_contracts", "task_agent_approval.py"),
+    ("gridcrew_persistence", "task_lifecycle.py"),
+    ("gridcrew_persistence", "task_lifecycle_payloads.py"),
+    ("gridcrew_contracts", "task_commands.py"),
+    ("gridcrew_application", "evaluation_history_pollers.py"),
+    ("gridcrew_application", "evaluation_history_task_starts.py"),
+    ("gridcrew_observability", "privacy_task_starts.py"),
+    ("gridcrew_worker_agent", "evaluation_workflow_poll.py"),
+    ("scripts", "m3_pending_task_starts.py"),
+    ("gridcrew_application", "evaluation_history_steps.py"),
+    ("gridcrew_application", "position_blueprints.py"),
+    ("gridcrew_contracts", "task_publication_previews.py"),
+    ("gridcrew_contracts", "platform_skills.py"),
+    ("gridcrew_contracts", "file_inspection_v2.py"),
+    ("gridcrew_contracts", "file_inspection_v3.py"),
+    ("gridcrew_contracts", "document_facts.py"),
+    ("gridcrew_contracts", "delivery_review.py"),
+    ("gridcrew_application", "platform_skills.py"),
+    ("gridcrew_application", "document_facts.py"),
+    ("gridcrew_application", "delivery_review.py"),
+    ("gridcrew_observability", "privacy_infrastructure_replay.py"),
+    ("gridcrew_api", "evaluation_start_admission.py"),
+    ("gridcrew_temporal_workflows", "worker_profiles.py"),
+    ("gridcrew_temporal_workflows", "worker_health.py"),
     ("gridcrew_contracts", "evaluation_history_member_claims.py"),
     ("gridcrew_contracts", "evaluation_history_members.py"),
     ("gridcrew_contracts", "evaluation_preparations.py"),
     ("gridcrew_contracts", "evaluation_native.py"),
+    ("gridcrew_contracts", "task_agent.py"),
+    ("gridcrew_contracts", "task_delivery_v3.py"),
+    ("gridcrew_contracts", "task_delivery_v4.py"),
+    ("gridcrew_contracts", "task_delivery_v5.py"),
     ("gridcrew_application", "evaluation_history_preparations.py"),
     ("gridcrew_application", "evaluation_history_controls.py"),
     ("gridcrew_application", "evaluation_history_plans.py"),
@@ -71,6 +133,9 @@ _RESOURCES = (
     ("gridcrew_temporal_workflows", "evaluation_history_members.py"),
     ("gridcrew_temporal_workflows", "task.py"),
     ("gridcrew_temporal_workflows", "task_agent.py"),
+    ("gridcrew_temporal_workflows", "task_agent_reads.py"),
+    ("gridcrew_temporal_workflows", "approval.py"),
+    ("gridcrew_temporal_workflows", "activity_policy.py"),
     ("gridcrew_temporal_workflows", "constants.py"),
     ("gridcrew_temporal_workflows", "model_execution.py"),
     ("temporalio", "worker/_workflow_instance.py"),
@@ -148,6 +213,9 @@ _UUID_FIELDS = frozenset(
         "original_operation_id",
         "compensation_operation_id",
         "execution_id",
+        "command_id",
+        "assignee_principal_id",
+        "approval_id",
     }
 )
 _FIXED_VALUES = frozenset(
@@ -204,6 +272,9 @@ _NUMBER_FIELDS = frozenset(
         "input_revision",
         "run_generation",
         "projection_sequence",
+        "cancel_event_id",
+        "input_round",
+        "round",
         "input_count",
         "max_steps",
         "max_tool_operations",
@@ -221,7 +292,28 @@ _BOOL_FIELDS = frozenset(
     {"requires_approval", "require_approval", "approval_required", "review_context_required"}
 )
 _CONTROL_QUEUE = "gridcrew.execution.control.v1"
+_WORKFLOW_QUEUE = "gridcrew.execution.workflow.v1"
+_STANDARD_RETRY_ERRORS = (
+    "GridCrewAuthorizationDenied",
+    "GridCrewChecksumMismatch",
+    "GridCrewInvalidTaskFact",
+    "GridCrewUnsupportedMediaType",
+)
+_STANDARD_RETRY_ACTIVITIES = {
+    "gridcrew.execution.task.prepare.v1",
+    "gridcrew.task.agent.load_plan.v1",
+    "gridcrew.task.agent.execute_step.v1",
+    "gridcrew.task.agent.deliver.v1",
+    "gridcrew.task.agent.record_result.v1",
+    "gridcrew.task.agent.open_input.v1",
+    "gridcrew.task.agent.prepare_approval.v1",
+    CANCEL_ACTIVITY,
+}
 _ACTIVITY_QUEUES = {
+    "gridcrew.task.agent.publication_preview.v1": {"gridcrew.execution.tool.v1"},
+    "gridcrew.task.agent.open_input.v1": {_CONTROL_QUEUE},
+    "gridcrew.task.agent.prepare_approval.v1": {_CONTROL_QUEUE},
+    CANCEL_ACTIVITY: {_CONTROL_QUEUE},
     "gridcrew.execution.task.prepare.v1": {_CONTROL_QUEUE},
     "gridcrew.execution.task.record_result.v1": {_CONTROL_QUEUE},
     "gridcrew.execution.task.register_continued_run.v1": {_CONTROL_QUEUE},
@@ -300,7 +392,7 @@ def _semantic(value: Any, keys: tuple[str | int, ...]) -> MemberSemantic | None:
             return None
     if name.endswith(("checksum", "digest", "hash")) and re.fullmatch("[0-9a-f]{64}", value):
         return "reference_digest"
-    if name == "deadline":
+    if name in {"deadline", "deadline_at", "observed_at", "expires_at"}:
         try:
             parsed = datetime.fromisoformat(value)
             return "governed_deadline" if parsed.tzinfo is not None else None
@@ -316,7 +408,13 @@ def _semantic(value: Any, keys: tuple[str | int, ...]) -> MemberSemantic | None:
         return "typed_owned_reference"
     if name == "reason_code":
         return "fixed_business_literal" if value in _REASONS else None
-    literals = {
+    if names[-2:] == ["content_summary", "profile"] and value in {
+        TASK_DELIVERY_V3_SOURCE,
+        TASK_DELIVERY_V4_SOURCE,
+        TASK_DELIVERY_V5_SOURCE,
+    }:
+        return "fixed_business_literal"
+    literals: dict[str, set[str]] = {
         "owner_type": {"task"},
         "purpose": {"formal", "evaluation", "sandbox"},
         "operation": {"understand", "route", "plan", "explain", "repair"},
@@ -326,6 +424,7 @@ def _semantic(value: Any, keys: tuple[str | int, ...]) -> MemberSemantic | None:
             "skill",
             "tool",
             "connector",
+            "connector_environment",
             "workflow",
             "position",
         },
@@ -340,6 +439,7 @@ def _semantic(value: Any, keys: tuple[str | int, ...]) -> MemberSemantic | None:
             "gridcrew.agent.acceptance-decision.v3",
         },
         "profile": {"gridcrew.task.agent.delivery.v1", "gridcrew.task.agent.delivery.v2"},
+        "read_execution_profile": {READ_EXECUTION_PROFILE},
     }
     return "fixed_business_literal" if value in literals.get(name, set()) else None
 
@@ -351,12 +451,40 @@ class _Original:
     checksum: str
     profile: Literal["business", "patch", "patch_list", "trace", "startup_memo"] = "business"
     native_references: tuple[tuple[str, str], ...] = ()
+    step_paths: frozenset[StepPath] = frozenset()
+    exact_wire: bool = False
 
 
-def _patches() -> frozenset[str]:
+@dataclass(frozen=True, slots=True)
+class ApprovalMemberActivity:
+    scheduled_event_id: int
+    activity_id: str
+    activity_type: str
+    task_queue: str
+
+
+@dataclass(frozen=True, slots=True)
+class ApprovalMemberExecution:
+    """Private view of the exact child History already checked against Temporal Describe."""
+
+    target: EvaluationNativeTarget
+    started_at: datetime
+    closed_at: datetime
+    first_run_id: str
+    activities: tuple[ApprovalMemberActivity, ...]
+
+
+_APPROVAL_ACTIVITY_QUEUES = {
+    f"gridcrew.execution.approval.{phase}.v1": {_CONTROL_QUEUE}
+    for phase in ("begin", "decide", "timeout")
+}
+
+
+def _patches(*, approval: bool = False) -> frozenset[str]:
     """Literal patch identities in the actual pinned Task implementation only."""
     values: set[str] = set()
-    for name in ("task.py", "task_agent.py"):
+    names = ("approval.py",) if approval else ("task.py", "task_agent.py", "task_agent_reads.py")
+    for name in names:
         tree = ast.parse(files("gridcrew_temporal_workflows").joinpath(name).read_text())
         for node in ast.walk(tree):
             if (
@@ -413,6 +541,59 @@ def _payload_originals(
     result: dict[tuple[str, int, str], _Original] = {}
     for run in native.runs:
         run_id = run.target.run_id
+        for opening in sources.human_openings:
+            if opening.native_run_id != run_id:
+                continue
+            request = opening.request
+            scope = request.decision.inputs.context.scope
+            if (
+                scope.tenant_id,
+                scope.organization_id,
+                scope.workspace_id,
+                request.decision.task_id,
+            ) != (
+                run.target.tenant_id,
+                run.target.organization_id,
+                run.target.workspace_id,
+                run.target.task_id,
+            ):
+                raise InvalidMutation("Human opening belongs to another original Task")
+            context = request.decision.inputs.context
+            revision = context.input_revision
+            response: OpenInputRequestInput | TaskAgentApprovalReference
+            if isinstance(request, TaskAgentInputOpenRequest):
+                kind = "gridcrew.task.agent.open_input.v1"
+                identity = f"m3-input-open-{request.input_round}-{context.logical_step}"
+                response = request.opened_input()
+            else:
+                kind = "gridcrew.task.agent.prepare_approval.v1"
+                identity = f"m3-approval-prepare-{revision}"
+                frames = [
+                    f
+                    for f in sources.approval_frames
+                    if f.parent.run_id == run_id
+                    and f.preparation.document_checksum == opening.source_checksum
+                    and f.round == request.round
+                ]
+                if len(frames) != 1:
+                    continue
+                response = frames[0].preparation
+            for activity in run.activities:
+                if (activity.activity_type, activity.activity_id) != (kind, identity):
+                    continue
+                for suffix, carrier_value in (("input", request), ("result", response)):
+                    key = (run_id, activity.scheduled_event_id, suffix)
+                    if key in result:
+                        raise InvalidMutation("Human opening has more than one original owner")
+                    result[key] = _Original(
+                        carrier_value,
+                        "control",
+                        opening.source_checksum,
+                        step_paths=frozenset({("profile",)})
+                        if isinstance(request, TaskAgentApprovalOpenRequest) and suffix == "result"
+                        else frozenset(),
+                        exact_wire=True,
+                    )
         if checks["task_start"].status == "verified" and run.original_start_input is not None:
             result[run_id, 1, "input"] = _Original(
                 run.original_start_input, "task_start", sources.source_checksum
@@ -429,10 +610,10 @@ def _payload_originals(
                 if family == "delivery" and delivery
                 else sources.source_checksum
             )
-            request = getattr(fact, "request", None)
-            if request is not None:
+            fact_request = getattr(fact, "request", None)
+            if fact_request is not None:
                 result[run_id, activity.scheduled_event_id, "input"] = _Original(
-                    request, cast(MemberSourceFamily, family), source_sha
+                    fact_request, cast(MemberSourceFamily, family), source_sha
                 )
             if activity.state == "completed":
                 value = getattr(fact, "original_result", getattr(fact, "result", None))
@@ -512,7 +693,7 @@ def reconcile_history_member_claims(
 
 
 def _json_expected(
-    value: Any, keys: tuple[str | int, ...] = ()
+    value: Any, keys: tuple[str | int, ...] = (), *, step_paths: frozenset[StepPath] = frozenset()
 ) -> dict[tuple[tuple[str, int | None, str | None], ...], tuple[str, bytes, MemberSemantic | None]]:
     result: dict[
         tuple[tuple[str, int | None, str | None], ...], tuple[str, bytes, MemberSemantic | None]
@@ -548,7 +729,10 @@ def _json_expected(
             for index, item in enumerate(node):
                 walk(item, (*path, ("json_item", index, None)), (*names, index))
         else:
-            result[path] = ("json_scalar", member_canonical_bytes(node), _semantic(node, names))
+            meaning: MemberSemantic | None = (
+                "fixed_business_literal" if names in step_paths else _semantic(node, names)
+            )
+            result[path] = ("json_scalar", member_canonical_bytes(node), meaning)
 
     walk(value, (), keys)
     return result
@@ -564,7 +748,7 @@ def _payload_claims(
         if hasattr(original.value, "model_dump")
         else original.value
     )
-    expected = _json_expected(value)
+    expected = _json_expected(value, step_paths=original.step_paths)
     reference_values = dict(original.native_references)
     for key, (kind, raw, meaning) in list(expected.items()):
         if kind != "json_scalar" or meaning is not None or not key:
@@ -674,7 +858,7 @@ def _member_integer(member: NativeHistoryMember) -> int | None:
 
 
 def _carrier(
-    run: EvaluationNativeRun,
+    run: EvaluationNativeRun | ApprovalMemberExecution,
     inventory: NativeHistoryMemberInventory,
     payload: NativeHistoryMember,
     originals: dict[tuple[str, int, str], _Original],
@@ -719,6 +903,25 @@ def _carrier(
             ]
             if run.target.parent_run_id is not None:
                 references.append(("parent_run_id", run.target.parent_run_id))
+            if original.exact_wire:
+                event = HistoryEvent.FromString(
+                    base64.b64decode(
+                        inventory.events[payload.event_index].raw_event_base64, validate=True
+                    )
+                )
+                attr = event.WhichOneof("attributes")
+                wanted = Payloads(
+                    payloads=pydantic_data_converter.payload_converter.to_payloads([original.value])
+                )
+                if attr is None or getattr(getattr(event, attr), suffix, None) != wanted:
+                    return None
+                references.extend(
+                    (
+                        ("workflow_build_id", run.target.workflow_build_id),
+                        ("workflow_task_queue", _WORKFLOW_QUEUE),
+                        ("workflow_type", "DigitalEmployeeTaskWorkflow"),
+                    )
+                )
             return replace(original, native_references=tuple(references))
         return None
     # Exactly the four server-owned startup memo facts; arbitrary memo/search
@@ -730,7 +933,11 @@ def _carrier(
         "gridcrew_input_digest": run.target.input_digest,
     }
     for part in payload.path:
-        if part.kind == "map_value" and (part.field_descriptor or "").endswith("Memo.fields"):
+        if (
+            not isinstance(run, ApprovalMemberExecution)
+            and part.kind == "map_value"
+            and (part.field_descriptor or "").endswith("Memo.fields")
+        ):
             key = next((name for name in memo if _key(name) == part.key_checksum), None)
             if key is not None:
                 return _Original(
@@ -767,7 +974,7 @@ def _carrier(
             and part.key_checksum == _key("patch-data")
             and isinstance(decoded, dict)
             and set(decoded) == {"id", "deprecated"}
-            and decoded["id"] in _patches()
+            and decoded["id"] in _patches(approval=isinstance(run, ApprovalMemberExecution))
             and decoded["deprecated"] is False
         ):
             return _Original(
@@ -778,7 +985,11 @@ def _carrier(
             and part.key_checksum == _key("TemporalChangeVersion")
             and isinstance(decoded, list)
             and decoded
-            and all(isinstance(value, str) and value in _patches() for value in decoded)
+            and all(
+                isinstance(value, str)
+                and value in _patches(approval=isinstance(run, ApprovalMemberExecution))
+                for value in decoded
+            )
         ):
             return _Original(
                 decoded, "sdk_fixed", history_member_claims_verifier_checksum(), "patch_list"
@@ -797,19 +1008,160 @@ def _carrier(
     return None
 
 
+def _input_timer_sources(
+    run_id: str,
+    inventory: NativeHistoryMemberInventory,
+    originals: dict[tuple[str, int, str], _Original],
+) -> dict[int, str]:
+    inputs = {
+        scheduled: original
+        for (rid, scheduled, side), original in originals.items()
+        if rid == run_id and side == "result" and isinstance(original.value, OpenInputRequestInput)
+    }
+    if not inputs:
+        return {}
+    events = [
+        HistoryEvent.FromString(base64.b64decode(e.raw_event_base64, validate=True))
+        for e in inventory.events
+    ]
+    timers = [e for e in events if e.HasField("timer_started_event_attributes")]
+    if len(timers) != 1:
+        return {}
+    event = timers[0]
+    timer = event.timer_started_event_attributes
+    if timer.timer_id != "1" or not 1 <= timer.workflow_task_completed_event_id < event.event_id:
+        return {}
+    wft = events[
+        timer.workflow_task_completed_event_id - 1
+    ].workflow_task_completed_event_attributes
+    if not 1 <= wft.started_event_id < timer.workflow_task_completed_event_id:
+        return {}
+    tick = events[wft.started_event_id - 1]
+    if not tick.HasField("workflow_task_started_event_attributes"):
+        return {}
+    matched = []
+    for e in events[: wft.started_event_id - 1]:
+        result = e.activity_task_completed_event_attributes
+        opening = inputs.get(result.scheduled_event_id)
+        if opening and result.result == Payloads(
+            payloads=pydantic_data_converter.payload_converter.to_payloads([opening.value])
+        ):
+            matched.append(opening)
+    if len(matched) != 1:
+        return {}
+    original = matched[0]
+    clock = tick.event_time.ToNanoseconds() / 1e9
+    delay = max(
+        (original.value.deadline_at - datetime.fromtimestamp(clock, UTC)).total_seconds(), 0.0
+    )
+    duration = int(round((clock + delay) - clock, 3) * 1e9)
+    if timer.start_to_fire_timeout.ToNanoseconds() != duration:
+        return {}
+    bound = {event.event_id: original.checksum}
+    for e in events[event.event_id :]:
+        canceled = e.timer_canceled_event_attributes
+        if (canceled.started_event_id, canceled.timer_id) == (event.event_id, timer.timer_id):
+            bound[e.event_id] = original.checksum
+    return bound
+
+
+_WORKER_FIELDS = {
+    "temporal.api.common.v1.WorkerVersionStamp.build_id",
+    "temporal.api.taskqueue.v1.TaskQueue.name",
+    "temporal.api.taskqueue.v1.TaskQueue.normal_name",
+}
+
+
+def _registered_worker_field(
+    event: HistoryEvent,
+    run: EvaluationNativeRun | ApprovalMemberExecution,
+    runtime: HistoryRuntimeMemberSources,
+    descriptor: str,
+    text: str,
+) -> bool | None:
+    """Return None for normal queues, which follow the existing fixed queue contract."""
+    if descriptor.endswith("WorkerVersionStamp.build_id"):
+        slot = event.WhichOneof("attributes")
+        if slot in {
+            "workflow_task_started_event_attributes",
+            "workflow_task_completed_event_attributes",
+        }:
+            owner, queue, kind = getattr(event, slot).identity, _WORKFLOW_QUEUE, "workflow"
+        elif slot == "activity_task_started_event_attributes":
+            started = event.activity_task_started_event_attributes
+            activity = next(
+                (a for a in run.activities if a.scheduled_event_id == started.scheduled_event_id),
+                None,
+            )
+            queues = (
+                _APPROVAL_ACTIVITY_QUEUES
+                if isinstance(run, ApprovalMemberExecution)
+                else _ACTIVITY_QUEUES
+            )
+            if activity is None or activity.task_queue not in queues.get(
+                activity.activity_type, set()
+            ):
+                return False
+            owner, queue, kind = started.identity, activity.task_queue, "activity"
+        else:
+            return False
+        return any(
+            (p.identity, p.task_queue, p.queue_type, p.build_id) == (owner, queue, kind, text)
+            for p in runtime.pollers
+        )
+    sticky = event.workflow_task_scheduled_event_attributes.task_queue
+    if sticky.kind != TaskQueueKind.TASK_QUEUE_KIND_STICKY:
+        return None
+    identity, _, _suffix = sticky.name.rpartition("-")
+    return (
+        sticky.normal_name == _WORKFLOW_QUEUE
+        and sticky.name in runtime.sticky_queues
+        and text == getattr(sticky, descriptor.rsplit(".", 1)[-1])
+        and any(
+            (p.identity, p.task_queue, p.queue_type) == (identity, sticky.normal_name, "workflow")
+            for p in runtime.pollers
+        )
+    )
+
+
 def _framework_semantic(
     member: NativeHistoryMember,
-    run: EvaluationNativeRun,
+    run: EvaluationNativeRun | ApprovalMemberExecution,
     inventory: NativeHistoryMemberInventory,
     runtime: HistoryRuntimeMemberSources | None,
     originals: dict[tuple[str, int, str], _Original] | None = None,
+    withdrawal: WithdrawalEvent | None = None,
+    registered_event: bool = False,
 ) -> tuple[MemberSourceFamily, MemberSemantic, str] | None:
     event = inventory.events[member.event_index]
+    approval = isinstance(run, ApprovalMemberExecution)
+    events = (
+        _EVENTS | {"WORKFLOW_EXECUTION_CANCEL_REQUESTED", "WORKFLOW_EXECUTION_CANCELED"}
+        if approval
+        else _EVENTS
+    )
     if (
-        event.event_type_name is None
-        or event.event_type_name.removeprefix("EVENT_TYPE_") not in _EVENTS
+        not registered_event
+        and withdrawal is None
+        and (
+            event.event_type_name is None
+            or event.event_type_name.removeprefix("EVENT_TYPE_") not in events
+        )
     ):
         return None
+    if (
+        withdrawal is not None
+        and member.kind == "scalar"
+        and any(member.descriptor.endswith("." + field) for field in withdrawal.fields)
+    ):
+        semantic: MemberSemantic = (
+            "native_event_relation"
+            if member.descriptor.endswith("event_id")
+            else "fixed_runtime_protocol"
+            if member.descriptor.endswith("Input.name")
+            else "typed_owned_reference"
+        )
+        return "control", semantic, withdrawal.source.source_checksum
     pin = cast(str, inventory.verifier_checksum)
     target_sha = payload_checksum(run.target.model_dump(mode="json"))
     if member.kind in {"message", "presence", "oneof", "repeated", "map"}:
@@ -890,6 +1242,51 @@ def _framework_semantic(
         ):
             return "sdk_clock", "native_run_clock", target_sha
         return None
+    if originals and (
+        descriptor.endswith("RetryPolicy.non_retryable_error_types")
+        or (descriptor == "google.protobuf.Duration.seconds" and number == 600)
+    ):
+        cleanup = originals.get((run.target.run_id, event.event_id, "input"))
+        if (
+            cleanup
+            and cleanup.family == "control"
+            and event.event_type_name == "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED"
+        ):
+            native_event = HistoryEvent.FromString(
+                base64.b64decode(event.raw_event_base64, validate=True)
+            )
+            scheduled = native_event.activity_task_scheduled_event_attributes
+            if (
+                scheduled.activity_type.name
+                in {
+                    "gridcrew.task.agent.compensate.v1",
+                    "gridcrew.execution.task.compensate_result.v1",
+                }
+                and scheduled.task_queue.name == _CONTROL_QUEUE
+            ):
+                if (
+                    descriptor.endswith("RetryPolicy.non_retryable_error_types")
+                    and tuple(scheduled.retry_policy.non_retryable_error_types)
+                    == ("GridCrewInvalidTaskFact",)
+                    and member.path[-1].ordinal == 0
+                    and _text(member) == "GridCrewInvalidTaskFact"
+                ):
+                    return "control", "fixed_runtime_protocol", cleanup.checksum
+                if (
+                    number == 600
+                    and any(
+                        (p.field_descriptor or "").endswith(
+                            (
+                                "ActivityTaskScheduledEventAttributes.schedule_to_close_timeout",
+                                "ActivityTaskScheduledEventAttributes.schedule_to_start_timeout",
+                            )
+                        )
+                        for p in member.path
+                    )
+                    and scheduled.schedule_to_close_timeout.ToNanoseconds() == 600_000_000_000
+                    and scheduled.schedule_to_start_timeout == scheduled.schedule_to_close_timeout
+                ):
+                    return "control", "fixed_runtime_protocol", cleanup.checksum
     if descriptor.startswith("google.protobuf.Duration."):
         if number is not None and (
             (field == "seconds" and 0 <= number <= 300)
@@ -906,22 +1303,90 @@ def _framework_semantic(
     text = _text(member)
     if text is None:
         return None
+    if (
+        descriptor
+        in {
+            "temporal.api.history.v1.ActivityTaskStartedEventAttributes.request_id",
+            "temporal.api.history.v1.WorkflowTaskStartedEventAttributes.request_id",
+        }
+        and runtime is not None
+        and runtime.task_starts
+    ):
+        start = HistoryEvent.FromString(base64.b64decode(event.raw_event_base64, validate=True))
+        kind = start.WhichOneof("attributes")
+        if kind == "activity_task_started_event_attributes":
+            scheduled_id = start.activity_task_started_event_attributes.scheduled_event_id
+        elif kind == "workflow_task_started_event_attributes":
+            scheduled_id = start.workflow_task_started_event_attributes.scheduled_event_id
+        else:
+            return None
+        if not 1 <= scheduled_id < start.event_id:
+            return None
+        scheduling_event = HistoryEvent.FromString(
+            base64.b64decode(inventory.events[scheduled_id - 1].raw_event_base64, validate=True)
+        )
+        source = matched_task_start(start, text, runtime.task_starts, scheduling_event)
+        if source:
+            origin = next(
+                item.origin for item in runtime.task_starts if item.source_checksum == source
+            )
+            field = "pending_server_cache" if origin == "server_cache" else "pending_database_row"
+            return (
+                "sdk_identity",
+                "owned_runtime_identity",
+                payload_checksum({field: source, "worker_window": runtime.source_checksum}),
+            )
+        return None
     activity = next(
         (item for item in run.activities if item.scheduled_event_id == event.event_id), None
     )
+    queues = _APPROVAL_ACTIVITY_QUEUES if approval else _ACTIVITY_QUEUES
+    if descriptor == "temporal.api.common.v1.RetryPolicy.non_retryable_error_types":
+        if (
+            activity is None
+            or activity.activity_type not in (queues if approval else _STANDARD_RETRY_ACTIVITIES)
+            or event.event_type_name != "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED"
+        ):
+            return None
+        scheduled = HistoryEvent.FromString(
+            base64.b64decode(event.raw_event_base64, validate=True)
+        ).activity_task_scheduled_event_attributes
+        ordinal = member.path[-1].ordinal
+        if (
+            scheduled.activity_type.name == activity.activity_type
+            and tuple(scheduled.retry_policy.non_retryable_error_types) == _STANDARD_RETRY_ERRORS
+            and ordinal is not None
+            and 0 <= ordinal < len(_STANDARD_RETRY_ERRORS)
+            and text == _STANDARD_RETRY_ERRORS[ordinal]
+        ):
+            return "sdk_fixed", "fixed_runtime_protocol", history_member_claims_verifier_checksum()
+        return None
     if (
         descriptor.endswith("ActivityType.name")
         and activity is not None
-        and activity.activity_type in _ACTIVITY_QUEUES
+        and activity.activity_type in queues
         and text == activity.activity_type
     ):
         return "sdk_fixed", "fixed_runtime_protocol", target_sha
-    if descriptor.endswith("WorkflowType.name") and text == "DigitalEmployeeTaskWorkflow":
+    if descriptor.endswith("WorkflowType.name") and text == (
+        "HumanApprovalWorkflow" if approval else "DigitalEmployeeTaskWorkflow"
+    ):
         return "sdk_fixed", "fixed_runtime_protocol", target_sha
+    if runtime is not None and runtime.pollers and descriptor in _WORKER_FIELDS:
+        native_event = HistoryEvent.FromString(
+            base64.b64decode(event.raw_event_base64, validate=True)
+        )
+        matched = _registered_worker_field(native_event, run, runtime, descriptor, text)
+        if matched is not None:
+            return (
+                ("sdk_identity", "owned_runtime_identity", runtime.source_checksum)
+                if matched
+                else None
+            )
     if (
         descriptor.endswith("TaskQueue.name")
-        and text == (activity.task_queue if activity else "gridcrew.execution.workflow.v1")
-        and (activity is None or text in _ACTIVITY_QUEUES.get(activity.activity_type, set()))
+        and text == (activity.task_queue if activity else _WORKFLOW_QUEUE)
+        and (activity is None or text in queues.get(activity.activity_type, set()))
     ):
         return "sdk_fixed", "fixed_runtime_protocol", target_sha
     if field in {"build_id", "binary_checksum"} and text == run.target.workflow_build_id:
@@ -937,7 +1402,7 @@ def _framework_semantic(
         position = next(
             index for index, item in enumerate(run.activities, start=1) if item is activity
         )
-        if text == str(position) and activity.activity_type in _ACTIVITY_QUEUES:
+        if text == str(position) and activity.activity_type in queues:
             return "sdk_fixed", "typed_owned_reference", history_member_claims_verifier_checksum()
         original = (
             originals.get((run.target.run_id, activity.scheduled_event_id, "input"))
@@ -945,10 +1410,33 @@ def _framework_semantic(
             else None
         )
         value = original.value if original else None
+        if (
+            original
+            and isinstance(value, TaskPublicationPreviewRequest)
+            and activity.activity_type == "gridcrew.task.agent.publication_preview.v1"
+            and ("requirement", "step_key") in original.step_paths
+        ):
+            revision = value.opening.decision.inputs.context.input_revision
+            if text == f"m3-publication-preview-{revision}-{value.requirement.step_key}":
+                return original.family, "typed_owned_reference", original.checksum
+        if original is not None and isinstance(
+            value, (TaskAgentInputOpenRequest, TaskAgentApprovalOpenRequest)
+        ):
+            # The source was selected above by this exact persisted opening and activity ID.
+            return original.family, "typed_owned_reference", original.checksum
         inputs = getattr(value, "inputs", value)
         if value is not None and hasattr(value, "decision"):
             inputs = value.decision.inputs
         context = getattr(inputs, "context", None)
+        if (
+            original is not None
+            and isinstance(value, TaskAgentStepRequest)
+            and activity.activity_type == "gridcrew.task.agent.execute_step.v1"
+            and ("step", "step_key") in original.step_paths
+            and text
+            == f"m3-capability-{value.decision.inputs.context.input_revision}-{value.step.step_key}"
+        ):
+            return original.family, "typed_owned_reference", original.checksum
         prefix = {
             "gridcrew.agent.cognitive.model_step.v1": "m3-cognition",
             "gridcrew.task.agent.load_plan.v1": "m3-plan",
@@ -1029,6 +1517,31 @@ def observe_history_member_claims(
                             activity.scheduled_event_id,
                             "input" if suffix == "request" else "result",
                         ] = _Original(value, "capability", capabilities.sql_source_checksum)
+        for key, source in originals.items():
+            waiting = checked_human_plan_paths(source.value, capabilities.decisions)
+            if waiting:
+                originals[key] = replace(
+                    source,
+                    step_paths=source.step_paths | waiting,
+                    checksum=payload_checksum(
+                        {
+                            "original": source.checksum,
+                            "checked_decision": capabilities.decisions.rechecker_checksum,
+                            "capability": capabilities.sql_source_checksum,
+                        }
+                    ),
+                )
+        if delivery is not None and delivery.verification == "recorded_graph_verified":
+            names = verified_step_names(capabilities, delivery)
+            for key, source in originals.items():
+                if paths := names.paths(source.value):
+                    originals[key] = replace(
+                        source,
+                        step_paths=source.step_paths | paths,
+                        checksum=payload_checksum(
+                            {"original": source.checksum, "step_names": names.source_checksum}
+                        ),
+                    )
     collected: list[HistoryRunMemberClaims] = []
     missing: set[MemberUnverified] = set()
     expected_runs = {run.target.run_id for run in native.runs}
@@ -1081,12 +1594,39 @@ def observe_history_member_claims(
             == (target.namespace, target.workflow_id, target.run_id)
         ]
         claims: dict[str, HistoryMemberClaim] = {}
+        withdrawals = withdrawal_events(run, inventory, preparations.withdrawals)
+        input_timers = _input_timer_sources(run.target.run_id, inventory, originals)
         for payload in inventory.members:
             if payload.kind != "payload":
                 continue
-            original = _carrier(
-                run, inventory, payload, originals, runtime[0] if len(runtime) == 1 else None
-            )
+            withdrawal = withdrawals.get(payload.event_id)
+            original: _Original | None
+            if (
+                withdrawal
+                and withdrawal.value is not None
+                and any(p.field_descriptor == withdrawal.carrier for p in payload.path)
+            ):
+                # The full converter output matched the checked command/receipt. These
+                # are the only non-UUID scalars in its two fixed wire contracts.
+                original = _Original(
+                    withdrawal.value,
+                    "control",
+                    withdrawal.source.source_checksum,
+                    native_references=(("run_id", target.run_id),),
+                    step_paths=frozenset(
+                        {
+                            ("command_type",),
+                            ("phase",),
+                            ("result_code",),
+                            ("approval_outcome",),
+                            ("input_revision",),
+                        }
+                    ),
+                )
+            else:
+                original = _carrier(
+                    run, inventory, payload, originals, runtime[0] if len(runtime) == 1 else None
+                )
             if original is not None:
                 for claim in _payload_claims(payload, inventory.members, original):
                     if claim.member_id in claims:
@@ -1096,8 +1636,33 @@ def observe_history_member_claims(
             if member.member_id in claims:
                 continue
             proof = _framework_semantic(
-                member, run, inventory, runtime[0] if len(runtime) == 1 else None, originals
+                member,
+                run,
+                inventory,
+                runtime[0] if len(runtime) == 1 else None,
+                originals,
+                withdrawals.get(member.event_id),
             )
+            if (
+                proof is None
+                and member.kind == "scalar"
+                and member.event_id in input_timers
+                and (
+                    member.descriptor.endswith(
+                        (
+                            "TimerStartedEventAttributes.timer_id",
+                            "TimerCanceledEventAttributes.timer_id",
+                        )
+                    )
+                    or any(
+                        (p.field_descriptor or "").endswith(
+                            ".TimerStartedEventAttributes.start_to_fire_timeout"
+                        )
+                        for p in member.path
+                    )
+                )
+            ):
+                proof = ("control", "governed_deadline", input_timers[member.event_id])
             if proof is not None:
                 family, semantic, checksum = proof
                 claims[member.member_id] = HistoryMemberClaim(

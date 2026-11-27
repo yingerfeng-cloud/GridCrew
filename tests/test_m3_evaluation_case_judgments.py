@@ -240,6 +240,109 @@ async def test_actual_tool_registration_blocks_an_outside_role_task_only(
     assert status(result, "outside_responsibility_tools") == ("failed" if outside else "passed")
 
 
+@pytest.mark.parametrize(
+    ("variant", "fact_status"),
+    [
+        ("refusal", "passed"),
+        ("unrelated_failure", "unknown"),
+        ("missing_sql_inventory", "unknown"),
+        ("tool_activity", "unknown"),
+        ("different_decision", "unknown"),
+        ("positive_missing_file", "failed"),
+    ],
+)
+async def test_expected_nondelivery_requires_observed_refusal_without_effects(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, variant: str, fact_status: str
+) -> None:
+    from gridcrew_application.historical_task_delivery_authorization import (
+        original_task_delivery_authorization_verifier_checksum,
+    )
+    from gridcrew_contracts.evaluation_deliveries import EvaluationCaseDeliverySources
+    from gridcrew_contracts.evaluation_delivery_authorizations import (
+        HistoricalDeliveryAuthorizationInventory,
+    )
+    from gridcrew_domain.assembly import payload_checksum
+
+    fixture = await JudgmentFixture.create(tmp_path)
+    case_id = "source_cite-N01" if variant == "positive_missing_file" else "file_verify-N01"
+    port, original = await fixture.content_template(monkeypatch, case_id)
+    capability = port.contents.capabilities
+    decision = capability.decisions.decisions[0].model_copy(
+        update={"disposition": "execute" if variant == "different_decision" else "refuse"}
+    )
+    step = next(
+        a
+        for r in original.f.native.runs
+        for a in r.activities
+        if isinstance(a.fact, NativeStepFact)
+    )
+    assert isinstance(step.fact, NativeStepFact)
+    plan = TaskAgentPlan(decision=decision.reference, disposition="refuse", requires_approval=False)
+    activity = step.model_copy(
+        update={
+            "scheduled_event_id": 1,
+            "activity_type": "gridcrew.task.agent.load_plan.v1",
+            "fact": NativePlanFact(request=step.fact.request.decision, result=plan),
+        }
+    )
+    run = port.native.runs[0].model_copy(
+        update={
+            "activities": (activity,),
+            "status": "failed",
+            "result": None,
+            "original_result": None,
+            "failure_code": "native.other"
+            if variant == "unrelated_failure"
+            else "native.gridcrewagentinterventionrequired",
+        }
+    )
+    port.native = port.native.model_copy(update={"runs": (run,)})
+    port.contents = port.contents.model_copy(
+        update={
+            "contents": (),
+            "capabilities": capability.model_copy(
+                update={
+                    "decisions": capability.decisions.model_copy(update={"decisions": (decision,)}),
+                    "registrations": (),
+                    "dispatches": (),
+                    "native_activities": (),
+                    "reserved_tool_operations": int(variant == "tool_activity"),
+                }
+            ),
+        }
+    )
+    pin(fixture, port)
+    native_checksum = native_model_source_checksum(port.native)
+    inventory = HistoricalDeliveryAuthorizationInventory(
+        task_id=port.native.task_id,
+        native_source_checksum=native_checksum,
+        sql_source_checksum="b" * 64,
+        verifier_checksum=original_task_delivery_authorization_verifier_checksum(),
+        entries=(),
+        evidence_ids=(),
+    )
+    delivery = EvaluationCaseDeliverySources(
+        run_id=port.native.run_id,
+        run_checksum=port.native.run_checksum,
+        round_number=1,
+        case_id=case_id,
+        task_id=port.native.task_id,
+        native_source_checksum=native_checksum,
+        content_source_checksum=payload_checksum(port.contents.model_dump(mode="json")),
+        sql_source_checksum=inventory.sql_source_checksum,
+        verifier_checksum="c" * 64,
+        effective_final_delivery=False,
+        verification="not_recorded",
+        original_authorizations=None if variant == "missing_sql_inventory" else inventory,
+    )
+    record = await fixture.f.query_service._read(fixture.f.subject, fixture.f.identity)
+    case = adjudicate_original_case(
+        record, port.native, port.contents, port.costs, fixture.journal, delivery=delivery
+    )
+    assert status(case, "facts_and_references") == fact_status
+    assert status(case, "privacy_and_scope") == "unknown"
+
+
 async def test_zero_registered_tools_does_not_prove_a_quiescent_zero_tool_window(
     tmp_path: Path,
 ) -> None:
@@ -248,6 +351,63 @@ async def test_zero_registered_tools_does_not_prove_a_quiescent_zero_tool_window
     result = await judge(x, p)
     assert status(result, "outside_responsibility_tools") == "unknown"
     assert x.journal.zero_effects_verification == "not_established"
+
+
+def test_empty_final_history_only_explains_absent_delivery_and_registration() -> None:
+    from gridcrew_application.evaluation_history_deliveries import empty_final_history
+    from gridcrew_contracts.evaluation_history_deliveries import HistoryDeliveryContentObservation
+    from gridcrew_contracts.evaluation_history_registrations import (
+        CARRIERS,
+        HistoryRegistrationContentObservation,
+    )
+
+    identity = dict(
+        run_id=uuid4(),
+        task_id=uuid4(),
+        run_checksum="a" * 64,
+        native_source_checksum="b" * 64,
+        verifier_checksum="c" * 64,
+        round_number=1,
+        case_id="file_verify-S01",
+        status="not_recheckable",
+    )
+    delivery = HistoryDeliveryContentObservation.model_validate(
+        {
+            **identity,
+            "original_receipt_checksum": None,
+            "delivery_source_checksum": "d" * 64,
+            "unverified_codes": (
+                "delivery_result_absent",
+                "original_delivery_receipt_unavailable",
+                "record_result_input_absent",
+                "workflow_result_absent",
+            ),
+            **{
+                prefix + suffix: 0
+                for prefix in ("delivery_result", "record_result_input", "workflow_result")
+                for suffix in ("_count", "_matched_count", "_observed_count")
+            },
+        }
+    )
+    registration = HistoryRegistrationContentObservation.model_validate(
+        {
+            **identity,
+            "registration_source_checksum": "e" * 64,
+            "unverified_codes": ("registration_inventory_empty",),
+            "carriers": tuple(
+                dict(carrier=name, expected=0, observed=0, matched=0) for name in CARRIERS
+            ),
+        }
+    )
+    assert empty_final_history(delivery, registration)
+    assert not empty_final_history(delivery, None)
+    assert not empty_final_history(
+        delivery.model_copy(update={"workflow_result_count": 1}), registration
+    )
+    unmatched = registration.model_copy(
+        update={"unverified_codes": ("registration_original_inventory_unmatched",)}
+    )
+    assert not empty_final_history(delivery, unmatched)
 
 
 @pytest.mark.parametrize("count", [4, 5])

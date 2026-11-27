@@ -29,6 +29,21 @@ class ObservedDeliveryResult(FrozenContract):
         "document_facts",
         "delivery_review",
     ]
+    # For multi-source tasks, the inspected file comes from the downloaded Skill
+    # output. Older observations omit it and cannot prove an indexed step name.
+    inspected_file: PayloadReference | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+    @model_validator(mode="after")
+    def file_verification_result(self) -> Self:
+        if self.inspected_file is not None and self.kind not in {
+            "file_verification",
+            "file_verification_v2",
+            "file_verification_v3",
+        }:
+            raise ValueError("Only a file verification result can identify its inspected file")
+        return self
 
 
 class EvaluationCaseDeliverySources(FrozenContract):

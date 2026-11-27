@@ -1,6 +1,8 @@
 """Fake ASGI exchanges and in-memory originals only. No server/client/SQL/Key/process."""
 
+import asyncio
 import copy
+import inspect
 from contextlib import contextmanager
 from types import SimpleNamespace
 from typing import Any, cast
@@ -45,7 +47,9 @@ class FakeApp:
         if self.resolve:
             scope["route"] = self.routes[0]
         if self.inside:
-            self.inside()
+            observed = self.inside()
+            if inspect.isawaitable(observed):
+                await observed
         if self.consume:
             await receive()
         for message in self.messages:
@@ -120,6 +124,39 @@ async def exchange(
         send,
     )
     return sent
+
+
+async def test_server_exchange_follows_only_its_request_and_resets_after_failure() -> None:
+    first, app, events, _ = fixture()
+    second, other, other_events, _ = fixture()
+    barrier = asyncio.Barrier(2)
+    observations = []
+
+    async def run(server: Any, handler: Any, source: list[Any]) -> None:
+        assert m.current_native_http_exchange() is None
+
+        async def inside() -> None:
+            own = m.current_native_http_exchange()
+            await barrier.wait()
+            assert own == m.current_native_http_exchange()
+            assert own == next(
+                row["exchange_id"] for kind, row, _ in source if kind == "http_exchange_start"
+            )
+            observations.append(own)
+
+        handler.inside = inside
+        try:
+            if server is first:
+                with pytest.raises(RuntimeError):
+                    await exchange(server, headers=[(b"x-request-id", b"caller-id")])
+            else:
+                await exchange(server)
+        finally:
+            assert m.current_native_http_exchange() is None
+
+    app.error = RuntimeError("test failure")
+    await asyncio.gather(run(first, app, events), run(second, other, other_events))
+    assert len(set(observations)) == 2 and "caller-id" not in observations
 
 
 def test_disabled_before_route_enumeration_or_sink_or_observer() -> None:

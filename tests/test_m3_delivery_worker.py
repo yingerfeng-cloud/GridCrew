@@ -1,6 +1,7 @@
 """Bounded remote SDK adapters and actual service composition, with explicit host boundaries."""
 
 import asyncio
+from contextlib import nullcontext
 from dataclasses import replace
 from datetime import timedelta
 from types import SimpleNamespace
@@ -10,9 +11,11 @@ from uuid import uuid4
 
 import pytest
 from gridcrew_application import AuthorizationDenied, InvalidMutation, ResourceConflict
+from gridcrew_application.authorization_capture import observe_authorizations
 from gridcrew_application.connector_targets import ConnectorTargetCatalog
 from gridcrew_contracts.task_agent import TaskAgentDeliveryRequest
 from gridcrew_domain import ActorType
+from gridcrew_observability.privacy_temporal import ActivityAuthorizationInterceptor
 from gridcrew_persistence.capability_outputs import SqlTaskCapabilityOutputs
 from gridcrew_persistence.task_agent_controls import SqlTaskAgentControlStore
 from gridcrew_persistence.task_agent_delivery_publication import SqlTaskAgentDeliveryPublisher
@@ -377,10 +380,11 @@ async def test_legacy_delivery_refused_without_storage_or_model_io() -> None:
     assert not store.mock_calls
 
 
-@pytest.mark.parametrize("enabled", [False, True])
+@pytest.mark.parametrize(("enabled", "window"), [(False, False), (True, False), (True, True)])
 async def test_main_registers_delivery_on_same_existing_artifact_poller_and_closes_resources(
     monkeypatch: pytest.MonkeyPatch,
     enabled: bool,
+    window: bool,
 ) -> None:
     telemetry, engine, client = Mock(), Mock(dispose=AsyncMock()), Mock()
     monkeypatch.setattr(main, "configure_observability", lambda _: telemetry)
@@ -402,7 +406,12 @@ async def test_main_registers_delivery_on_same_existing_artifact_poller_and_clos
     bindings = (
         DeliveryBindings(f.collector, f.producer, ConnectorTargetCatalog(())) if enabled else None
     )
-    await main.run_worker(generated_settings(), delivery_bindings=bindings)
+    capture = ActivityAuthorizationInterceptor(Mock(), observe_authorizations, enabled=True)
+    with capture.install() if window else nullcontext():
+        await main.run_worker(generated_settings(), delivery_bindings=bindings)
+    for entry in registrations:
+        expected = window and entry["task_queue"] == TASK_ARTIFACT_TASK_QUEUE
+        assert list(entry["interceptors"][1:]) == ([capture] if expected else [])
     assert len(registrations) == 2
     owned = next(r for r in registrations if r["task_queue"] == TASK_ARTIFACT_TASK_QUEUE)
     assert len(owned["activities"]) == (4 if enabled else 3)

@@ -213,6 +213,12 @@ class _Read:
     count: int = 0
     publications: list[tuple[TaskAgentReceipt, ReadPublicationResult]] = field(default_factory=list)
 
+    def check_current_dependencies(self, original: TaskAgentStepRequest) -> None:
+        if original.step.step_key == self.request.step.step_key and set(
+            original.dependencies
+        ) != set(self.request.dependencies):
+            raise InvalidMutation("Current result dependencies differ from its registered receipts")
+
 
 @dataclass
 class _ResultReadScope:
@@ -387,14 +393,8 @@ class SqlTaskCapabilityOutputs:
             raise InvalidMutation(
                 "Document result environment is outside its actual pinned Release"
             )
-        environment = await self._environments.get_version(
+        environment, connector = await self._environments.get_version_with_connector(
             state.subject, sent.environment, writing=True
-        )
-        connector = await self._registry.get_object(
-            state.subject, AssetKind.CONNECTOR, sent.connector.reference.object_id
-        )
-        version = await self._registry.get_version(
-            state.subject, AssetKind.CONNECTOR, connector.id, sent.connector.reference.version
         )
         if (
             environment.reference != sent.environment
@@ -404,36 +404,32 @@ class SqlTaskCapabilityOutputs:
                 environment.snapshot.definition.connector,
                 environment.snapshot.definition.target,
                 environment.snapshot.definition.target_checksum,
-                version.descriptor().to_payload(),
             )
             != (
                 sent.connector,
                 sent.target,
                 sent.target_checksum,
-                sent.connector.model_dump(mode="json"),
             )
         ):
             raise InvalidMutation(
                 "Document result current environment, target or Connector differs"
             )
-        for obj in (environment.object, connector):
-            await self._actions(
-                session,
-                state,
+        await self._actions(
+            session,
+            state,
+            tuple(
                 (
-                    (
-                        AuthorizationRequest(
-                            Action.CONNECTOR_READ.value,
-                            "connector_environment"
-                            if obj.kind is AssetKind.CONNECTOR_ENVIRONMENT
-                            else "connector",
-                            obj.id,
-                            ResourceScope(obj.tenant_id, obj.organization_id, obj.workspace_id),
-                        ),
-                        ResourceAttributes(obj.owner_principal_id, obj.status),
+                    AuthorizationRequest(
+                        Action.CONNECTOR_READ.value,
+                        obj.kind.value,
+                        obj.id,
+                        ResourceScope(obj.tenant_id, obj.organization_id, obj.workspace_id),
                     ),
-                ),
-            )
+                    ResourceAttributes(obj.owner_principal_id, obj.status),
+                )
+                for obj in (environment.object, connector)
+            ),
+        )
 
     async def _document_transport(
         self,
@@ -680,7 +676,7 @@ class SqlTaskCapabilityOutputs:
             await require_current_actions(
                 self._registrations._authorization,
                 states[-1].subject,
-                tuple(target for state in states for target in state.targets),
+                tuple(dict.fromkeys(target for state in states for target in state.targets)),
             )
 
     async def read_result(
@@ -767,19 +763,12 @@ class SqlTaskCapabilityOutputs:
                 own, (receipts[step.step_key], None), _source=source, _states=states
             )
             result[step.step_key] = values[step.step_key]
-        async with self._sessions() as session:
-            if await reader.read_execution(request) != original:
-                raise InvalidMutation("Complete delivery source changed during its result reads")
-            for state in states:
-                await self._recheck_state(session, state)
-            await require_current_actions(
-                self._registrations._authorization,
-                states[-1].subject,
-                tuple(target for state in states for target in state.targets),
-            )
-            requirements = original[1].requirements
-            if requirements is not None:
-                require_delivered_observations(requirements, request.decision.inputs, result)
+        if await reader.read_execution(request) != original:
+            raise InvalidMutation("Complete delivery source changed during its result reads")
+        await self.recheck_read_states(states)
+        requirements = original[1].requirements
+        if requirements is not None:
+            require_delivered_observations(requirements, request.decision.inputs, result)
         return result
 
     async def _read(
@@ -849,13 +838,15 @@ class SqlTaskCapabilityOutputs:
                 ),
             )
             outputs = {}
-            for receipt in request.dependencies:
-                model = SkillRunResult if receipt.capability.kind == "skill" else ToolCallResult
-                _, output = await self._one(
-                    session, state, model, receipt.execution_id, receipt=receipt
-                )
-                outputs[receipt.step_key] = output
-            if current is not None:
+            if current is None:
+                for receipt in request.dependencies:
+                    model = SkillRunResult if receipt.capability.kind == "skill" else ToolCallResult
+                    _, output = await self._one(
+                        session, state, model, receipt.execution_id, receipt=receipt
+                    )
+                    outputs[receipt.step_key] = output
+            else:
+                # Reading the result walks the exact dependencies of its stored registration.
                 own, nested = current
                 model = SkillRunResult if own.capability.kind == "skill" else ToolCallResult
                 _, output = await self._one(
@@ -873,7 +864,7 @@ class SqlTaskCapabilityOutputs:
                 raise InvalidMutation("Output source changed during read")
             await self._recheck_state(session, state)
             await require_current_actions(
-                self._registrations._authorization, subject, tuple(state.targets)
+                self._registrations._authorization, subject, tuple(dict.fromkeys(state.targets))
             )
             if _states is not None:
                 _states.append(state)
@@ -904,7 +895,13 @@ class SqlTaskCapabilityOutputs:
             ) != (doc.output.artifact_id, doc.output.artifact_version, evidence_id, "active"):
                 raise InvalidMutation("Output link was revoked during read")
             await self._output_metadata(state, doc)
-        for sent in state.documents:
+        # Each HTTP receipt was checked against its own bytes. Refresh each distinct
+        # connector binding once for this subject, inside this final read fence.
+        bindings = {
+            (sent.environment, sent.connector, sent.target, sent.target_checksum): sent
+            for sent in state.documents
+        }
+        for sent in bindings.values():
             await self._document_environment(session, state, sent)
         for receipt, original in state.publications:
             if (
@@ -989,6 +986,7 @@ class SqlTaskCapabilityOutputs:
                     "Publication output requires its actual protected result reader"
                 )
             result = await self._publications.read(state.request, receipt, state.source_read)
+            state.check_current_dependencies(result.original)
             for dependency in result.original.dependencies:
                 previous_model = (
                     SkillRunResult if dependency.capability.kind == "skill" else ToolCallResult
@@ -1047,6 +1045,7 @@ class SqlTaskCapabilityOutputs:
                 capability_request_hash(original),
             )
             expected_snapshot = original.model_dump(mode="json")
+        state.check_current_dependencies(original)
         step = next(
             (
                 s

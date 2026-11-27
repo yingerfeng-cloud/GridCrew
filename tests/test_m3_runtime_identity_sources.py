@@ -10,7 +10,7 @@ import hashlib
 import json
 import os
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any, cast
 from uuid import UUID, uuid4
@@ -30,11 +30,14 @@ from gridcrew_contracts.evaluation_native import (
 )
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_observability import privacy_otlp
-from gridcrew_observability.privacy_sealed_host import decode_sealed_otlp
+from gridcrew_observability.privacy_sealed_host import decode_sealed_host
 from opentelemetry.exporter.otlp.proto.common.trace_encoder import encode_spans
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import ReadableSpan
 from opentelemetry.sdk.trace.export import SpanExporter, SpanExportResult
+from temporalio.api.enums.v1 import TaskQueueType
+from temporalio.api.taskqueue.v1 import PollerInfo
+from temporalio.api.workflowservice.v1 import DescribeTaskQueueResponse
 
 from tests import test_m3_privacy_sealed_sources as codec
 from tests.test_m3_privacy_otlp_producer import Wire
@@ -83,7 +86,7 @@ def test_connected_client_emitter_rejects_unavailable_identity_without_event(
     assert not sink.rows
 
 
-def native_case(x: Any) -> EvaluationCaseNativeSources:
+def native_case(x: Any, *, run_id: str = "software-native-run") -> EvaluationCaseNativeSources:
     """Typed native metadata memory port; never a real History observation."""
     task = x.record.receipt.tasks[0]
     s = x.record.snapshot.scope
@@ -96,7 +99,7 @@ def native_case(x: Any) -> EvaluationCaseNativeSources:
         execution_principal_id=x.record.receipt.created_by,
         namespace="software-native-port",
         workflow_id=task_workflow_id(s.tenant_id, task.task_id),
-        run_id="software-native-run",
+        run_id=run_id,
         run_generation=1,
         workflow_build_id="software-build",
         input_digest=task.input_digest,
@@ -169,11 +172,28 @@ def otlp_originals(x: Any, task_id: UUID, mode: str = "valid") -> tuple[list[Rec
         Exporter(), ledger, Resource({"service.name": "gridcrew-worker-agent"})
     )
     try:
-        with provider.get_tracer("gridcrew").start_as_current_span(
+        tracer = provider.get_tracer("gridcrew")
+        with tracer.start_as_current_span(
             "observation", attributes={"gridcrew.task_id": str(task_id)}
         ) as span:
             ctx = span.get_span_context()
             expected = f"00-{ctx.trace_id:032x}-{ctx.span_id:016x}-01"
+            if mode == "shared":
+                task, other = x.record.receipt.tasks[:2]
+                tenant = x.record.snapshot.scope.tenant_id
+                own_workflow = task_workflow_id(tenant, task.task_id)
+                for attrs in (
+                    {"gridcrew.task_id": str(other.task_id)},
+                    {"temporalWorkflowID": task_workflow_id(tenant, other.task_id)},
+                    {"temporalWorkflowID": own_workflow, "temporalRunID": str(uuid4())},
+                    {"temporalWorkflowID": own_workflow, "temporalNamespace": "other"},
+                    {},
+                    {"temporalWorkflowID": own_workflow},
+                ):
+                    with tracer.start_as_current_span("observation", attributes=attrs) as child:
+                        if attrs == {"temporalWorkflowID": own_workflow}:
+                            child_context = child.get_span_context()
+                            expected = f"00-{ctx.trace_id:032x}-{child_context.span_id:016x}-01"
     finally:
         provider.shutdown()
     from gridcrew_observability.metric_privacy import safe_metrics_data
@@ -278,10 +298,14 @@ def otlp_originals(x: Any, task_id: UUID, mode: str = "valid") -> tuple[list[Rec
 
 
 async def fixture(
-    *, mutation: str | None = None, trace_mode: str | None = None
+    *,
+    mutation: str | None = None,
+    trace_mode: str | None = None,
+    poller_mode: str | None = None,
+    start_mode: str | None = None,
 ) -> tuple[Any, EvaluationCaseNativeSources, Any, str | None]:
     x = await codec.prepare()
-    native = native_case(x)
+    native = native_case(x, run_id=str(uuid4())) if start_mode else native_case(x)
     rows = list(x.originals)
     roster = rows[0][3]["processes"]
     owner = next(row for row in roster if row["role"] == "agent")
@@ -302,6 +326,69 @@ async def fixture(
         client["identity"] = ""
     if mutation != "missing":
         rows.insert(-1, (producer, epoch, "runtime_native_client", client, raw))
+    if start_mode:
+        from tests.test_m3_pending_task_starts import original
+
+        target = native.runs[0].target
+        meta, db_row = original(
+            "workflow", target.workflow_id, target.run_id, target.namespace, client["identity"]
+        )
+        meta.update(run_id=str(native.run_id), task_id=str(native.task_id))
+        if start_mode == "foreign_run":
+            meta["run_id"] = str(uuid4())
+        elif start_mode == "foreign_task":
+            meta["task_id"] = str(uuid4())
+        elif start_mode == "different_producer":
+            producer, epoch = rows[0][0], rows[0][1]
+        elif start_mode == "wrong_native_execution":
+            meta["native_run_id"] = str(uuid4())
+        rows.insert(-1, (producer, epoch, "runtime_native_task_start", meta, db_row))
+    if poller_mode is not None:
+        api = next(row for row in roster if row["role"] == "api")
+        api_ids = (UUID(api["producer_instance_id"]), UUID(api["epoch_id"]))
+        api_client = {
+            **client,
+            "process_pid": api["identity"]["pid"],
+            "process_uid": api["identity"]["uid"],
+            "identity": "test-api",
+        }
+        rows.insert(-1, (*api_ids, "runtime_native_client", api_client, b""))
+        sink = Sink()
+        capture = OwnedM1OperationCapture(
+            sink,
+            TemporalOperationOwners(
+                cast(Any, SimpleNamespace(assignments=(), scope=SimpleNamespace()))
+            ),
+        )
+        worker = PollerInfo(identity=client["identity"])
+        worker.worker_version_capabilities.build_id = "observed-build"
+        worker.last_access_time.FromDatetime(
+            datetime.now(UTC) - timedelta(seconds=120 if poller_mode == "stale" else 0)
+        )
+        if poller_mode == "other_worker":
+            worker.identity = "unobserved-worker"
+        capture.runtime_pollers(
+            uuid4() if poller_mode == "other_run" else native.run_id,
+            "other-namespace" if poller_mode == "other_namespace" else client["namespace"],
+            "gridcrew.execution.workflow.v1",
+            TaskQueueType.TASK_QUEUE_TYPE_WORKFLOW,
+            DescribeTaskQueueResponse(pollers=[worker]).SerializeToString(deterministic=True),
+        )
+        p, e = (producer, epoch) if poller_mode == "not_api" else api_ids
+        kind, metadata, data = sink.rows[0]
+        rows.insert(-1, (p, e, kind, metadata, b"\xff" if poller_mode == "broken" else data))
+        if poller_mode == "ambiguous":
+            worker.worker_version_capabilities.build_id = "other-build"
+            rows.insert(
+                -1,
+                (
+                    p,
+                    e,
+                    kind,
+                    metadata,
+                    DescribeTaskQueueResponse(pollers=[worker]).SerializeToString(),
+                ),
+            )
     expected = None
     if trace_mode is not None:
         task_id = uuid4() if trace_mode == "foreign_task" else native.task_id
@@ -324,9 +411,7 @@ async def fixture(
         None,
         None,
         x.artifacts,
-        # Isolate the actual pure-host OTLP decoder in this component test;
-        # process/HTTP completeness and all-source privacy remain separate tests.
-        decode_sealed_otlp,
+        decode_sealed_host,
         environment="test",
     )
     return x, native, reader, expected
@@ -354,6 +439,55 @@ async def test_no_native_client_original_never_fills_identity_from_history() -> 
     assert await reader.history_runtime_sources(x.x.f.subject, native) == ()
 
 
+@pytest.mark.parametrize(
+    "mode",
+    [
+        "fresh",
+        "stale",
+        "other_worker",
+        "other_run",
+        "other_namespace",
+        "not_api",
+        "broken",
+        "ambiguous",
+    ],
+)
+async def test_registered_queue_response_needs_its_own_api_run_worker_and_clock(mode: str) -> None:
+    x, native, reader, _ = await fixture(poller_mode=mode)
+    if mode in {"other_run", "other_namespace", "not_api", "broken", "ambiguous"}:
+        with pytest.raises(InvalidMutation):
+            await reader.history_runtime_sources(x.x.f.subject, native)
+        return
+    (source,) = await reader.history_runtime_sources(x.x.f.subject, native)
+    assert [(p.identity, p.task_queue, p.queue_type, p.build_id) for p in source.pollers] == (
+        [
+            (
+                "actual-software-sdk-client",
+                "gridcrew.execution.workflow.v1",
+                "workflow",
+                "observed-build",
+            )
+        ]
+        if mode == "fresh"
+        else []
+    )
+
+
+@pytest.mark.parametrize(
+    "mode", ["valid", "foreign_run", "foreign_task", "different_producer", "wrong_native_execution"]
+)
+async def test_only_the_owned_original_window_supplies_a_pending_start(mode: str) -> None:
+    x, native, reader, _ = await fixture(start_mode=mode)
+    if mode != "valid":
+        with pytest.raises(InvalidMutation):
+            await reader.history_runtime_sources(x.x.f.subject, native)
+        return
+    (runtime,) = await reader.history_runtime_sources(x.x.f.subject, native)
+    assert len(runtime.task_starts) == 1
+    assert runtime.task_starts[0].worker == "actual-software-sdk-client"
+    assert runtime.task_starts[0].scheduled_event_id == 2
+
+
 async def test_another_run_or_native_checksum_cannot_reuse_source_selection() -> None:
     x, native, reader, _ = await fixture()
     with pytest.raises(ResourceNotFound):
@@ -368,6 +502,9 @@ async def test_another_run_or_native_checksum_cannot_reuse_source_selection() ->
 
 async def test_actual_published_sdk_span_task_attribute_supplies_traceparent() -> None:
     x, native, reader, expected = await fixture(trace_mode="valid")
+    snapshot = await reader._sealed.read_run(x.x.f.subject, x.record)
+    report = reader._sealed.decoded_host(snapshot, decode_sealed_host)
+    assert "http_native_window_unavailable" in report.unavailable_codes
     result = await reader.history_runtime_sources(x.x.f.subject, native)
     assert result[0].traceparents == (expected,)
 
@@ -376,6 +513,13 @@ async def test_published_trace_for_foreign_task_is_rejected() -> None:
     x, native, reader, _ = await fixture(trace_mode="foreign_task")
     with pytest.raises(InvalidMutation):
         await reader.history_runtime_sources(x.x.f.subject, native)
+
+
+async def test_shared_trace_limits_each_task_to_its_own_span_or_native_execution() -> None:
+    x, native, reader, expected = await fixture(trace_mode="shared")
+    (source,) = await reader.history_runtime_sources(x.x.f.subject, native)
+    assert expected in source.traceparents
+    assert len(source.traceparents) == 2
 
 
 @pytest.mark.parametrize("mode", ["bad_pb", "unknown_span"])

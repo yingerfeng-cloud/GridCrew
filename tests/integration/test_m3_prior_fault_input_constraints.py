@@ -10,14 +10,17 @@ from __future__ import annotations
 import hashlib
 import json
 from importlib import import_module
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 import pytest
 from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_dataset_inputs import case_input_for_dataset
 from gridcrew_application.evaluation_prior_fault_inputs import requires_prior_fault
-from gridcrew_application.evaluation_request_inputs import synthetic_request_manifest
+from gridcrew_application.evaluation_request_inputs import (
+    request_manifest_checksum,
+    synthetic_request_manifest,
+)
 from gridcrew_application.model_input_exports import ApprovedModelPayload
 from gridcrew_contracts.employee_assembly import assembly_bytes
 from gridcrew_contracts.evaluation_datasets import EvaluationDatasetSnapshot
@@ -120,6 +123,12 @@ async def assert_actual_sql_prior_goal(
     c: AsyncConnection, p: dict[str, Any], case_id: str, payload: ApprovedModelPayload
 ) -> None:
     """PG rebuilds the dynamic branch from the original stored receipt, independently of Python."""
+    snapshot = await dataset_snapshot(c, p)
+    assert snapshot.request_manifest is not None
+    templates = json.loads(migration_templates())
+    templates[case_id]["request_manifest_checksum"] = request_manifest_checksum(
+        snapshot.request_manifest
+    )
     result = await c.execute(
         text(
             "WITH source AS (SELECT snapshot AS r,record_checksum FROM public.prior_fault_receipts "
@@ -137,7 +146,7 @@ async def assert_actual_sql_prior_goal(
             "SELECT raw,encode(sha256(convert_to(raw,'UTF8')),'hex') AS sha,"
             "octet_length(convert_to(raw,'UTF8')) AS bytes FROM canonical"
         ),
-        {**p, "case": case_id, "templates": migration_templates()},
+        {**p, "case": case_id, "templates": json.dumps(templates)},
     )
     row = result.mappings().one()
     assert row["raw"].encode("utf-8") == payload.content
@@ -152,10 +161,11 @@ async def goal_metadata(c: AsyncConnection, ctx: Context, raw: bytes) -> tuple[U
 
 
 @pytest.mark.parametrize("case_id", PRIOR_CASES)
+@pytest.mark.parametrize("request_version", [3, 4])
 async def test_each_s05_dynamic_goal_reaches_formal_case_input_with_exact_pg_canonical_bytes(
-    context: Context, case_id: str
+    context: Context, case_id: str, request_version: Literal[3, 4]
 ) -> None:
-    async with record_scope(context, case_id=case_id) as (c, p):
+    async with record_scope(context, case_id=case_id, request_version=request_version) as (c, p):
         await insert_intent(c, p)
         await insert_receipt(c, p)
         payload = await python_prior_goal(c, p, case_id)
@@ -261,11 +271,15 @@ async def test_formal_s05_rejects_each_changed_finite_fault_fact(
         )
 
 
+@pytest.mark.parametrize("request_version", [3, 4])
 async def test_all_57_nonprior_v3_static_goals_insert_without_prior_binding(
     context: Context,
+    request_version: Literal[3, 4],
 ) -> None:
     async with dataset_statement_scope(context) as (c, p, body):
-        body["request_manifest"] = synthetic_request_manifest(version=3).model_dump(mode="json")
+        body["request_manifest"] = synthetic_request_manifest(version=request_version).model_dump(
+            mode="json"
+        )
         await insert_version(c, p, body)
         snapshot = EvaluationDatasetSnapshot.model_validate(body)
         cases = tuple(
@@ -274,8 +288,11 @@ async def test_all_57_nonprior_v3_static_goals_insert_without_prior_binding(
             if not requires_prior_fault(snapshot.request_manifest, case.case_id)
         )
         assert len(cases) == 57
+        migration = import_module("migrations.versions.0117_m3_historical_source_fields")
         frozen = json.loads(
-            str(import_module("migrations.versions.0091_m3_prior_fault_inputs").FROZEN_STATIC_JSON)
+            migration.PRIOR.FROZEN_STATIC_JSON
+            if request_version == 3
+            else migration.corrected_static_goals()
         )
         for case in cases:
             payload = case_input_for_dataset(snapshot, payload_checksum(body), case)

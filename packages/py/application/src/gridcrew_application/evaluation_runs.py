@@ -283,6 +283,7 @@ class EvaluationRunSource:
     owner_principal_id: UUID
     human_approval: TaskAgentHumanAssignment | None = None
     runtime_bindings: EvaluationRuntimeBindingPin | None = None
+    prospective_run_id: UUID | None = None
 
 
 class EvaluationRunAuthorizer:

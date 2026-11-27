@@ -1,10 +1,9 @@
+import type { ArtifactView } from "@gridcrew/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { Alert, Select, Space } from "antd";
 import { useEffect, useState } from "react";
 import { listArtifactVersions } from "./api";
-import type { loadFormalResources, InputReference } from "./formalTaskApi";
-
-type Resources = Awaited<ReturnType<typeof loadFormalResources>>;
+import type { InputReference } from "./formalTaskApi";
 
 export function InputVersion({
   label,
@@ -15,7 +14,7 @@ export function InputVersion({
   identity,
 }: {
   label: string;
-  artifacts: Resources["artifacts"];
+  artifacts: ArtifactView[];
   value: InputReference | undefined;
   onChange: (value: InputReference | undefined) => void;
   disabled: boolean;

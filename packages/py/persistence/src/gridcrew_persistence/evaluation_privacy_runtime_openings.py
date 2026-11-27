@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from typing import Any
-from uuid import UUID, uuid5
 
 from gridcrew_application import (
     AuthorizationRequest,
@@ -16,7 +15,11 @@ from gridcrew_application import (
     ResourceAttributes,
     ResourceScope,
 )
-from gridcrew_application.evaluation_privacy_runtime_openings import OPENING_KIND, OPENING_SOURCE
+from gridcrew_application.evaluation_privacy_runtime_openings import (
+    OPENING_KIND,
+    OPENING_SOURCE,
+    runtime_opening_evidence_id,
+)
 from gridcrew_application.policy import Action
 from gridcrew_contracts.evaluation_privacy_sources import EvaluationPrivacyPlan
 from gridcrew_domain.assembly import payload_checksum
@@ -26,8 +29,6 @@ from gridcrew_persistence.artifacts import _evidence_payload, _evidence_record
 from gridcrew_persistence.change_log import append_change, lock_idempotency
 from gridcrew_persistence.models import Evidence
 from gridcrew_persistence.selected_permissions import require_current_actions
-
-NAMESPACE = UUID("1fd5b086-eb1e-5ecf-8508-9469472a030a")
 
 
 class SqlRuntimeOpeningIndex:
@@ -66,7 +67,9 @@ class SqlRuntimeOpeningIndex:
         s = plan.scope
         if subject.tenant_id != s.tenant_id:
             raise InvalidMutation("Opening collector belongs to another tenant")
-        identity = uuid5(NAMESPACE, f"{s.tenant_id}:{plan.window_id}")
+        if plan.window_id is None:
+            raise InvalidMutation("Native opening requires a registered window")
+        identity = runtime_opening_evidence_id(s.tenant_id, plan.window_id)
         digest = payload_checksum(details)
         targets = (
             (

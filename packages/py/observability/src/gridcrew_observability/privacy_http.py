@@ -11,7 +11,8 @@ import hashlib
 import json
 import re
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
@@ -27,6 +28,7 @@ MAX_WINDOW_BYTES = 128 * 1024 * 1024
 MAX_CHUNKS = 8192
 MAX_EXCHANGES = 4096
 MAX_AUTH_BYTES = 4 * 1024 * 1024
+_EXCHANGE: ContextVar[str | None] = ContextVar("gridcrew_native_http_exchange", default=None)
 _SECRET_SEGMENTS = frozenset(
     {
         "auth",
@@ -51,6 +53,19 @@ _SECRET_SEGMENTS = frozenset(
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def current_native_http_exchange() -> str | None:
+    """The observer's server-generated identity for this executing ASGI request."""
+    return _EXCHANGE.get()
+
+
+def csrf_response_route(route: Mapping[str, Any]) -> bool:
+    """Older inventories omit the response-model marker on these two identity operations."""
+    return route.get("returns_csrf_token") is True or (route.get("method"), route.get("path")) in (
+        ("GET", "/api/v1/me"),
+        ("PUT", "/api/v1/me/selected-tenant"),
+    )
 
 
 def _raw(value: Any) -> bytes:
@@ -244,7 +259,11 @@ class PrivacyHTTP:
         if operation["operation_id"] is None or operation["response_schema_checksum"] is None:
             row["gaps"].add("route_response_schema_unavailable")
         segments = set(re.split(r"[/_.-]+", route["path"].lower()))
-        if segments & _SECRET_SEGMENTS or (route["path"], method) in self.sensitive_routes:
+        if (
+            csrf_response_route(resolved)
+            or segments & _SECRET_SEGMENTS
+            or (route["path"], method) in self.sensitive_routes
+        ):
             row["suppress_body"] = True
             row["gaps"].add("credential_route_body_excluded")
         return True
@@ -467,6 +486,7 @@ class PrivacyHTTP:
         manager: Any = None
         error: BaseException | None = None
         entered = False
+        token = _EXCHANGE.set(exchange)
         try:
             try:
                 manager = self.auth_factory()
@@ -480,6 +500,7 @@ class PrivacyHTTP:
             row["gaps"].add("ASGI_application_exception")
             row["exception_type"] = type(failure).__name__[:128]
         finally:
+            _EXCHANGE.reset(token)
             if entered:
                 try:
                     check_count = observer.check_count
