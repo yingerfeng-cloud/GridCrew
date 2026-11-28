@@ -32,7 +32,8 @@ from gridcrew_contracts.employee_publications import (
     publication_command_id,
     publication_dispatch_id,
 )
-from gridcrew_contracts.evaluation_results import EvaluationResultDocument
+from gridcrew_contracts.evaluation_comparisons import PublishedBaselineSource
+from gridcrew_contracts.evaluation_results import EvaluationResultDocument, EvaluationResultReceipt
 from gridcrew_contracts.model_budget_enrollment import FUNDING_PROFILE
 from gridcrew_domain import ActorType
 from gridcrew_domain.assembly import payload_checksum
@@ -552,6 +553,47 @@ class SqlEmployeePublications:
         async with self.sessions() as session:
             return await self._receipt(session, tenant, identity)
 
+    async def _verify_published_baseline(
+        self,
+        session: AsyncSession,
+        tenant: UUID,
+        employee: UUID,
+        source: PublishedBaselineSource,
+        baseline: EvaluationResultReceipt,
+    ) -> None:
+        receipt = await self._receipt(session, tenant, source.operation_id)
+        if (
+            receipt is None
+            or receipt.decision != "passed"
+            or receipt.employee_id != employee
+            or receipt.publication_id != source.publication_id
+            or receipt.proof_checksum != source.proof_checksum
+        ):
+            raise InvalidMutation("Historical baseline does not match its original publication")
+        gate = await session.scalar(
+            select(EvaluationGateDecision).where(
+                EvaluationGateDecision.tenant_id == tenant,
+                EvaluationGateDecision.id == receipt.gate_id,
+            )
+        )
+        latest = await self._latest(session, tenant, employee)
+        if (
+            gate is None
+            or EmployeePublicationProof.model_validate(gate.source).evaluation != baseline
+            or latest != PublicationAnchor(source.publication_id, receipt.reference.release_id)
+        ):
+            raise InvalidMutation("Historical baseline differs from the latest published result")
+
+    async def verify_published_baseline(
+        self,
+        tenant: UUID,
+        employee: UUID,
+        source: PublishedBaselineSource,
+        baseline: EvaluationResultReceipt,
+    ) -> None:
+        async with self.sessions() as session:
+            await self._verify_published_baseline(session, tenant, employee, source, baseline)
+
     async def commit(
         self,
         stored: StoredPublicationOperation,
@@ -659,6 +701,14 @@ class SqlEmployeePublications:
                 and previous.release_id != proof.comparison.baseline.document.candidate.object_id
             ):
                 raise ResourceConflict("Published baseline changed while verifying sources")
+            if proof.comparison is not None and proof.comparison.baseline_publication is not None:
+                await self._verify_published_baseline(
+                    session,
+                    ref.tenant_id,
+                    operation.employee_id,
+                    proof.comparison.baseline_publication,
+                    proof.comparison.baseline,
+                )
             already = await session.scalar(
                 select(EmployeeReleasePublication.id).where(
                     EmployeeReleasePublication.tenant_id == ref.tenant_id,

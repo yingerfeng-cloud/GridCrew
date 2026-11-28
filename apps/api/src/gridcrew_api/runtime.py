@@ -604,9 +604,8 @@ class InfrastructureRuntime:
         results = (await self.evaluation_read_queries())._results()
         permissions = await results._adjudications._permissions(subject)
         selection = await results.prepare_supplement(subject, target, sources)
-        if (
-            selection.sources != sources
-            or permissions != await results._adjudications._permissions(subject)
+        if selection.sources != sources or permissions != await results._adjudications._permissions(
+            subject
         ):
             raise InvalidMutation("Archive sources or permissions changed during preparation")
         self._prepared_supplement = _PreparedSupplement(

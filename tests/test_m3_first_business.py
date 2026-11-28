@@ -19,6 +19,7 @@ from gridcrew_contracts.model_first_business import (
     FILE_CAPTURE_RETEST,
     FILE_CHECKPOINT_RETRY,
     FILE_CHECKPOINT_RUN,
+    FILE_CHECKPOINT_RUNS,
     FILE_RELEASE_ACCEPTANCE,
     FILE_RELEASE_FINAL,
     FILE_RELEASE_QUALIFICATION,
@@ -69,13 +70,16 @@ from tests.fixtures.m3_model_sending import software_native_window
         (FILE_RELEASE_SUPPLEMENT_REPLACEMENT, "file_verify-N03"),
     ],
 )
-def test_first_case_delivery_uses_frozen_catalog_fields(monkeypatch, run_id, case_id) -> None:
+def test_first_case_delivery_uses_frozen_catalog_fields(
+    monkeypatch: pytest.MonkeyPatch, run_id: UUID, case_id: str
+) -> None:
     verifier = import_module("scripts.confirm_m3_first_business")
     case = next(item for item in evaluation_preset().cases if item.case_id == case_id)
     task_id = uuid4()
     elapsed = 65_999_000_000
     monkeypatch.setattr(
-        verifier, "observe_case_timing",
+        verifier,
+        "observe_case_timing",
         lambda native: SimpleNamespace(automatic_ns=elapsed, known_human_wait_ns=0),
     )
     identity = {"run_id": run_id, "task_id": task_id, "case_id": case_id, "round_number": 1}
@@ -235,7 +239,7 @@ def test_single_withdrawal_opening_binds_only_the_registered_first_round_task(
     tenant = "ad104a6e-62b5-5382-b8d9-68acd5bf958c"
     logical = payload_checksum({"actor": requester, "key": key})
     run = uuid5(EVALUATION_RUN_NAMESPACE, f"{tenant}:{logical}")
-    assert run == expected_run and run in first.FILE_CHECKPOINT_RUNS
+    assert run == expected_run and run in FILE_CHECKPOINT_RUNS
     decision = FirstBusinessApproval.model_validate(
         {**legacy.approval.model_dump(), "slot": migration.STAGE[1], "run_id": run}
     )

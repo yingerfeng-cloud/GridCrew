@@ -8,6 +8,7 @@ from gridcrew_application import InvalidMutation
 from gridcrew_application import evaluation_result_correction as correction
 from gridcrew_application.evaluation_observers import pinned_evaluation_rules
 from gridcrew_application.evaluation_results import validate_result_source
+from gridcrew_contracts.assembly import PayloadReference
 from gridcrew_contracts.evaluation_journal_closings import JournalArchiveReference
 from gridcrew_contracts.evaluation_observers import EvaluationObserverCodePin
 from gridcrew_domain.assembly import payload_checksum
@@ -17,8 +18,11 @@ from tests.fixtures import m3_employee_publications as fixtures
 from tests.fixtures.m3_evaluation_comparisons import rebuild_view
 
 
-async def test_single_correction_round_trips_through_publication(monkeypatch):
+async def test_single_correction_round_trips_through_publication(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     current = pinned_evaluation_rules(usage_based=True)
+    assert current.observer_code is not None
     original_pin = current.observer_code.model_dump(mode="json", exclude={"checksum"})
     original_pin["packages"][1]["source_checksum"] = "a" * 64
     original = current.model_copy(
@@ -60,7 +64,9 @@ async def test_single_correction_round_trips_through_publication(monkeypatch):
         assert not correction.matches_current(doc, current)
         refs = tuple(
             JournalArchiveReference(
-                artifact={"artifact_id": uuid4(), "artifact_version": 1, "checksum": "c" * 64},
+                artifact=PayloadReference(
+                    artifact_id=uuid4(), artifact_version=1, checksum="c" * 64
+                ),
                 upload_evidence_id=uuid4(),
                 uploaded_by=run.receipt.created_by,
                 size_bytes=16,

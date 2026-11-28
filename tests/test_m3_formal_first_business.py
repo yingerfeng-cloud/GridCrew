@@ -3,6 +3,7 @@
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
+from typing import Literal
 from uuid import uuid4
 
 import pytest
@@ -41,7 +42,7 @@ from tests.fixtures.m3_model_sending import software_native_window
 @pytest.mark.parametrize("slot", tuple(FORMAL_SOURCES))
 async def test_formal_opening_pins_original_business_task_and_is_consumed_by_its_only_native_send(
     monkeypatch: pytest.MonkeyPatch,
-    slot: str,
+    slot: Literal["file_formal", "file_formal_replacement"],
 ) -> None:
     f = FormalTaskFixture(monkeypatch)
     await f.activate()

@@ -6135,6 +6135,7 @@ export interface components {
        * @enum {string}
        */
       freshness: "same_as_current_sources" | "changed_since_collection";
+      publication_source?: components["schemas"]["PublishedBaselineSource"] | null;
       receipt: components["schemas"]["EvaluationResultReceipt"];
       /** Release Version */
       release_version: number;
@@ -9521,6 +9522,21 @@ export interface components {
        * Format: uuid
        */
       tenant_id: string;
+    };
+    /** PublishedBaselineSource */
+    PublishedBaselineSource: {
+      /**
+       * Operation Id
+       * Format: uuid
+       */
+      operation_id: string;
+      /** Proof Checksum */
+      proof_checksum: string;
+      /**
+       * Publication Id
+       * Format: uuid
+       */
+      publication_id: string;
     };
     /**
      * RegisterEvaluationCaseInputs

@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+import fcntl
 import hashlib
+import os
+import stat
 import sys
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from collections.abc import AsyncIterator, Iterator
+from contextlib import AsyncExitStack, asynccontextmanager, contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from html.parser import HTMLParser
@@ -123,6 +126,31 @@ def _human_binding(pack: ExecutorPreparation) -> str:
     ).hexdigest()
 
 
+@contextmanager
+def _original_session_access(pack: ExecutorPreparation, *, owner: bool) -> Iterator[None]:
+    # Each prepared reader has its own output directory, but the same original
+    # infrastructure plan protects all sessions that reach the captured API.
+    path = pack.application.infrastructure.directory / "plan.json"
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        info = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or info.st_nlink != 1
+            or info.st_uid != os.getuid()
+            or stat.S_IMODE(info.st_mode) != 0o600
+        ):
+            raise ValueError("the original session lock requires its private infrastructure plan")
+        mode = fcntl.LOCK_EX if owner else fcntl.LOCK_SH
+        try:
+            fcntl.flock(descriptor, mode | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError("the original API has an active control session") from None
+        yield
+    finally:
+        os.close(descriptor)
+
+
 @asynccontextmanager
 async def human_session(
     pack: ExecutorPreparation,
@@ -149,12 +177,16 @@ async def human_session(
     api, issuer = plan["api_base_url"], plan["oidc_issuer"]
     web = pack.application.infrastructure.host["GRIDCREW_WEB_BASE_URL"]
     private = pack.application.infrastructure.private
-    async with httpx.AsyncClient(
-        timeout=15,
-        trust_env=False,
-        follow_redirects=False,
-        transport=transport,
-    ) as client:
+    async with AsyncExitStack() as session_scope:
+        session_scope.enter_context(_original_session_access(pack, owner=reuse_nested))
+        client = await session_scope.enter_async_context(
+            httpx.AsyncClient(
+                timeout=15,
+                trust_env=False,
+                follow_redirects=False,
+                transport=transport,
+            )
+        )
         contract = await bounded(client, "GET", api + "/openapi.json", maximum=8 * 1024 * 1024)
         require_status(contract, 200)
         if (

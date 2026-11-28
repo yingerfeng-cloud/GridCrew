@@ -146,9 +146,12 @@ class CostReads:
         for identity in tuple(self.artifacts):
             await self.artifact(identity)
         for query, checksum in self.watched:
-            if cost_rows_checksum(
-                tuple(await session.scalars(query)), original_v58=self.original_v58
-            ) != checksum:
+            if (
+                cost_rows_checksum(
+                    tuple(await session.scalars(query)), original_v58=self.original_v58
+                )
+                != checksum
+            ):
                 raise InvalidMutation("Historical cost facts changed after source I/O")
 
     def checksum(self) -> str:

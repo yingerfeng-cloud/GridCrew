@@ -6,6 +6,7 @@ These prove composition/order, not database facts, sealed sources, or a live Run
 import os
 import socket
 from collections.abc import AsyncIterator
+from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -147,10 +148,17 @@ async def test_default_api_and_worker_construct_same_protected_sources_without_i
     assert worker._journals._requests._contents is worker._contents
     for service in (api._adjudications, worker):
         if usage_based:
-            sealed = service._privacy._sources._sealed
+            assert service._privacy is not None
+            privacy_sources = service._privacy._sources
+            assert isinstance(privacy_sources, SealedPrivacySupplementReader)
+            sealed = privacy_sources._sealed
             assert service._source_session == sealed.cohort
-            assert service._run_source_session.func == service._contents._materialization.cohort
-            assert service._run_source_session.keywords == {"sealed": sealed}
+            assert isinstance(service._contents, SqlEvaluationContentSources)
+            assert service._contents._materialization is not None
+            run_session = service._run_source_session
+            assert isinstance(run_session, partial)
+            assert run_session.func == service._contents._materialization.cohort
+            assert run_session.keywords == {"sealed": sealed}
         assert isinstance(service._journals, EvaluationJournalReconciliationService)
         assert isinstance(service._journals._requests, SqlEvaluationJournalRequests)
         for contents in (service._contents, service._journals._requests._contents):

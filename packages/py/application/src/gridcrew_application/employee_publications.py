@@ -50,6 +50,7 @@ from gridcrew_application.evaluation_catalog import evaluation_preset
 from gridcrew_application.evaluation_comparisons import (
     EvaluationComparisonReader,
     EvaluationComparisonService,
+    ScopedObserverComparison,
 )
 from gridcrew_application.evaluation_observers import EvaluationRuleReader
 from gridcrew_application.evaluation_results import validate_result_source
@@ -279,8 +280,10 @@ class EmployeePublicationService:
         current_rules: EvaluationRuleReader,
         *,
         allow_usage_based: bool = False,
+        observer_comparison: ScopedObserverComparison | None = None,
     ) -> None:
         self.assembly, self.funding, self.reader, self.store = assembly, funding, reader, store
+        self.observer_comparison = observer_comparison
         self.current_rules = current_rules
         self._allow_usage_based = allow_usage_based
         self.authority = EmployeePublicationAuthority(assembly, funding)
@@ -468,7 +471,9 @@ class EmployeePublicationService:
                         "An upgrade must compare against the latest published release"
                     )
                 value = await EvaluationComparisonService(
-                    self.reader, candidate_requirement=self._complete_result
+                    self.reader,
+                    candidate_requirement=self._complete_result,
+                    observer_comparison=self.observer_comparison,
                 ).compare(
                     subject,
                     request.baseline_run_id,
@@ -483,6 +488,7 @@ class EmployeePublicationService:
                     candidate=value.candidate.receipt,
                     baseline_freshness=value.baseline.freshness,
                     candidate_freshness=value.candidate.freshness,
+                    baseline_publication=value.baseline.publication_source,
                     comparison_status=value.comparison_status,
                     comparison_checksum=payload_checksum(
                         value.model_dump(mode="json", exclude={"observed_at"})

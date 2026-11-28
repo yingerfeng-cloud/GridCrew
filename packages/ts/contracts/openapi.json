@@ -6806,6 +6806,16 @@
             "title": "Freshness",
             "type": "string"
           },
+          "publication_source": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublishedBaselineSource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "receipt": {
             "$ref": "#/components/schemas/EvaluationResultReceipt"
           },
@@ -14479,6 +14489,33 @@
           "command_id"
         ],
         "title": "PublicationWorkflowReference",
+        "type": "object"
+      },
+      "PublishedBaselineSource": {
+        "additionalProperties": false,
+        "properties": {
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "proof_checksum": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Proof Checksum",
+            "type": "string"
+          },
+          "publication_id": {
+            "format": "uuid",
+            "title": "Publication Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "publication_id",
+          "operation_id",
+          "proof_checksum"
+        ],
+        "title": "PublishedBaselineSource",
         "type": "object"
       },
       "RegisterEvaluationCaseInputs": {

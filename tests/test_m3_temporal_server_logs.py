@@ -45,13 +45,16 @@ def test_queue_scanner_requires_exact_worker_site_and_fields(message: str, site:
     row = record(message, "service/worker/scanner/" + site, service="worker")
     assert inspect_server_record(row, ctx) == ("temporal.task_queue_scavenger", set())
     for change in ({"service": "frontend"}, {"logging-call-at": site}, {"extra": "value"}):
-        assert inspect_server_record({**row, **change}, ctx)[1]
+        result = inspect_server_record({**row, **change}, ctx)
+        assert result is not None and result[1]
     del row["service"]
-    assert inspect_server_record(row, ctx)[1]
+    result = inspect_server_record(row, ctx)
+    assert result is not None and result[1]
 
 
 def test_deleted_queue_requires_its_native_namespace_id_name_and_type() -> None:
     ctx = context("temporal")
+    assert ctx.temporal_namespace is not None
     current_id, other_id = str(uuid4()), str(uuid4())
     ctx = replace(
         ctx,
@@ -66,7 +69,7 @@ def test_deleted_queue_requires_its_native_namespace_id_name_and_type() -> None:
     }
     row = record("taskqueue deleted", "service/worker/scanner/taskqueue/handler.go:102", **fields)
     assert inspect_server_record(row, ctx) == ("temporal.task_queue_scavenger", set())
-    for change in (
+    changes: tuple[dict[str, object], ...] = (
         {"wf-namespace-id": other_id},
         {"wf-namespace-id": str(uuid4())},
         {"wf-namespace-id": []},
@@ -74,14 +77,20 @@ def test_deleted_queue_requires_its_native_namespace_id_name_and_type() -> None:
         {"wf-task-queue-type": []},
         {"service": "matching"},
         {"reason": "unreviewed"},
-    ):
-        assert inspect_server_record({**row, **change}, ctx)[1]
+    )
+    for change in changes:
+        result = inspect_server_record({**row, **change}, ctx)
+        assert result is not None and result[1]
     sticky = "a" * 12 + ":" + str(uuid4())
     host = replace(ctx, native_endpoint_addresses=("a" * 12 + ":7239",))
-    assert not inspect_server_record({**row, "wf-task-queue-name": sticky}, host)[1]
-    assert inspect_server_record(
+    assert inspect_server_record({**row, "wf-task-queue-name": sticky}, host) == (
+        "temporal.task_queue_scavenger",
+        set(),
+    )
+    result = inspect_server_record(
         {**row, "wf-task-queue-name": sticky, "wf-task-queue-type": "Activity"}, host
-    )[1]
+    )
+    assert result is not None and result[1]
 
 
 def test_metrics_trailer_requires_the_full_public_poll_stack_and_fixed_transport_error() -> None:

@@ -6,7 +6,7 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, Field, model_validator
 
-from gridcrew_contracts.assembly import Checksum, FrozenContract, PayloadReference
+from gridcrew_contracts.assembly import Checksum, FrozenContract, PayloadReference, non_nil_uuid
 from gridcrew_contracts.document_connector import OperationKey
 from gridcrew_contracts.evaluation import CaseId, PositionKey
 from gridcrew_contracts.evaluation_adjudications import (
@@ -23,10 +23,25 @@ ComparisonStatus = Literal[
 ]
 
 
+class PublishedBaselineSource(FrozenContract):
+    publication_id: UUID
+    operation_id: UUID
+    proof_checksum: Checksum
+
+    @model_validator(mode="after")
+    def original_publication(self) -> Self:
+        non_nil_uuid(self.publication_id, "publication_id")
+        non_nil_uuid(self.operation_id, "operation_id")
+        return self
+
+
 class EvaluationComparisonSide(FrozenContract):
     release_version: Annotated[int, Field(strict=True, ge=1)]
     receipt: EvaluationResultReceipt
     freshness: Literal["same_as_current_sources", "changed_since_collection"]
+    publication_source: PublishedBaselineSource | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class EvaluationCaseComparison(FrozenContract):
@@ -142,6 +157,11 @@ class EvaluationComparisonView(FrozenContract):
         if (
             a.candidate.object_id == b.candidate.object_id
             or a.run_id == b.run_id
+            or self.candidate.publication_source is not None
+            or (
+                self.baseline.publication_source is not None
+                and self.baseline.freshness != "changed_since_collection"
+            )
             or self.baseline.release_version == self.candidate.release_version
             or (a.scope.tenant_id, a.scope.organization_id)
             != (b.scope.tenant_id, b.scope.organization_id)

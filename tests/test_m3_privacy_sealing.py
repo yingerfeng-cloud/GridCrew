@@ -59,6 +59,15 @@ async def test_continuation_checks_the_actual_open_journal(
     source = {"http_opening": opening, "inventory_raw_sha256": hashlib.sha256(raw).hexdigest()}
     journal(path, records)
     assert require_clean_http_prefix(path, source) == 1
+    assert require_clean_http_prefix(path, source, require_complete_boundary=False) == 1
+
+    journal(path, records[:-1])
+    assert require_clean_http_prefix(path, source, require_complete_boundary=False) == 0
+    with pytest.raises(InvalidMutation, match="complete live API response boundary"):
+        require_clean_http_prefix(path, source)
+    journal(path, [])
+    with pytest.raises(InvalidMutation, match="missing its registered opening"):
+        require_clean_http_prefix(path, source, require_complete_boundary=False)
 
     for missing in ("http_exchange_end", "http_response_eof_sent", "http_original_authorizations"):
         journal(path, [row for row in records if row[0] != missing])
@@ -95,8 +104,12 @@ async def test_continuation_stops_at_a_protected_identity_response(tmp_path: Pat
     journal(path, records)
     _, opening, raw = records[0]
     source = {"http_opening": opening, "inventory_raw_sha256": hashlib.sha256(raw).hexdigest()}
+    for require_boundary in (True, False):
+        with pytest.raises(InvalidMutation, match="reported an evidence gap"):
+            require_clean_http_prefix(path, source, require_complete_boundary=require_boundary)
+    journal(path, [row for row in records if row[0] != "http_exchange_end"])
     with pytest.raises(InvalidMutation, match="reported an evidence gap"):
-        require_clean_http_prefix(path, source)
+        require_clean_http_prefix(path, source, require_complete_boundary=False)
 
 
 async def test_public_exchange_pre_dispatch_and_closed_checks_agree(tmp_path: Path) -> None:

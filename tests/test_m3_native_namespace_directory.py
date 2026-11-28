@@ -106,7 +106,8 @@ async def test_sdk_capture_reads_one_bounded_metadata_page_and_emits_only_names_
 def test_directory_is_bound_to_the_same_original_agent_client_and_roster(
     defect: str | None,
 ) -> None:
-    data = directory().model_dump(mode="json")
+    registration = directory()
+    data = registration.model_dump(mode="json")
     client = dict(
         identity="synthetic-connected-client",
         namespace=GOAL,
@@ -143,11 +144,11 @@ def test_directory_is_bound_to_the_same_original_agent_client_and_roster(
     else:
         result = _native_semantic_context(proof, files, records, {"namespace": GOAL})
         assert result["native_server_namespaces"] == tuple(
-            sorted(row.name for row in directory().entries)
+            sorted(row.name for row in registration.entries)
         )
         assert result["native_temporal_client_identities"] == (client["identity"],)
         assert dict(result["native_namespace_ids"]) == {
-            row["namespace_id"]: row["name"] for row in client["namespace_directory"]["entries"]
+            str(row.namespace_id): row.name for row in registration.entries
         }
 
 

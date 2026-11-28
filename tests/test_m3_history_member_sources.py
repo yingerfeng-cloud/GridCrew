@@ -311,10 +311,12 @@ async def test_archived_member_profile_requires_the_same_real_code_and_case(
 ) -> None:
     p = await ports(monkeypatch)
     observed = await p.service().read(p.subject, p.native, p.preparations)
-    claim = observed.claims.model_copy(update={
-        "status": "covered",
-        "verifier_checksum": failed_members_verifier_checksum(),
-    })
+    claim = observed.claims.model_copy(
+        update={
+            "status": "covered",
+            "verifier_checksum": failed_members_verifier_checksum(),
+        }
+    )
     assert source_module._archived_member_profile(claim, p.native)
     for change, message in (
         ({"verifier_checksum": "0" * 64}, "exact installed verifier"),

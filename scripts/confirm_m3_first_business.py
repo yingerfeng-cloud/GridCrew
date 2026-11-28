@@ -44,8 +44,10 @@ from scripts.m3_formal_first_delivery import verify_formal_delivery
 from scripts.m3_reference_runtime_package import load, service_settings
 
 
-def require_clean_http_prefix(path: Path, route_source: Mapping[str, Any]) -> int:
-    """Stop dispatch on a known capture loss. Only the closed-window verifier can score it."""
+def require_clean_http_prefix(
+    path: Path, route_source: Mapping[str, Any], *, require_complete_boundary: bool = True
+) -> int:
+    """Check recorded exchanges. A mid-run observation may include pending responses."""
     opening = route_source["http_opening"]
     binding_keys = ("epoch", "app_instance", "descriptor_checksum", "source_checksum")
     sequence = opening["opening_sequence"]
@@ -107,7 +109,9 @@ def require_clean_http_prefix(path: Path, route_source: Mapping[str, Any]) -> in
                 raise InvalidMutation("API exchange failed original checks: " + ", ".join(issues))
             eof.discard(exchange)
             ended.add(exchange)
-    if not seen_opening or active or not ended:
+    if not seen_opening:
+        raise InvalidMutation("API journal is missing its registered opening")
+    if require_complete_boundary and (active or not ended):
         raise InvalidMutation("Continuation requires a complete live API response boundary")
     return len(ended)
 

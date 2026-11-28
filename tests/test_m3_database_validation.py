@@ -437,7 +437,7 @@ def test_failed_start_records_drift_without_retry_or_cleanup(
 def test_required_database_scope_is_current_and_empty_upgrade_is_not_lost() -> None:
     from tests.integration.test_m3_registry_migrations import M3_HEAD
 
-    assert M3_HEAD == support.migration_head() == "0149_m3_v58_zero_send_retry"
+    assert M3_HEAD == support.migration_head() == "0151_m3_v59_requalification"
     assert support.EMPTY_UPGRADE.split("::")[0] in support.DATABASE_MODULES
     assert "tests/integration/test_m3_initial_local_authorization.py" in support.DATABASE_MODULES
     assert "tests/integration/test_m3_model_budget_enrollment_read.py" in support.DATABASE_MODULES

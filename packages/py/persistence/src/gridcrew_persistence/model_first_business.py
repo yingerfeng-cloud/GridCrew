@@ -15,6 +15,7 @@ from gridcrew_contracts.model_first_business import (
     FILE_RELEASE_SUPPLEMENTS,
     FORMAL_SOURCE,
     FORMAL_SOURCES,
+    INTERRUPTED_ROLLOUT_RUN,
     KIND,
     PRIMARY,
     PRIMARY_BASIS_IDS,
@@ -527,6 +528,7 @@ def first_business_dispatch_allowed() -> ColumnElement[bool]:
         )
         gates.append(or_(~registered, confirmed))
     eligible_run = and_(
+        member.run_id != INTERRUPTED_ROLLOUT_RUN,
         *(
             or_(member.run_id != run, ~recorded(proof))
             for run, proof in SUPERSEDED_FILE_RUNS.items()

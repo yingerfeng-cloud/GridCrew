@@ -12,7 +12,7 @@ import hashlib
 import json
 import re
 import zlib
-from typing import Any
+from typing import Any, cast
 from uuid import UUID
 
 PROFILE = "gridcrew.infrastructure.artifact-staging-history.v1"
@@ -82,7 +82,7 @@ def _unpack(archive: dict[str, Any]) -> dict[str, Any]:
     _need(type(original) is dict and original.get("profile") == PROFILE)
     _need(type(original.get("rows")) is list and len(original["rows"]) == count)
     _need(_canonical(original) == raw)
-    return original
+    return cast(dict[str, Any], original)
 
 
 def staging_history_keys(

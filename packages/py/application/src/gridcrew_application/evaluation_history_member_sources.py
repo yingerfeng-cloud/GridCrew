@@ -237,7 +237,11 @@ class EvaluationHistoryMemberSourceService:
         try:
             async with overall:
                 return await self._read(
-                    subject, native, preparations, delivery=delivery, capabilities=capabilities,
+                    subject,
+                    native,
+                    preparations,
+                    delivery=delivery,
+                    capabilities=capabilities,
                     archived_claims=archived_claims,
                 )
         except TimeoutError:

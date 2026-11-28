@@ -234,7 +234,7 @@ def test_sealed_queue_deletion_requires_exact_opening_original(source: str) -> N
     rows[original] = rows[original][0], rows[original][1], raw(header)
     checksums = basis_meta["original_checksums"]
     checksums["source-binding.json"] = digest(raw(header))
-    files = {
+    files: dict[str, Any] = {
         "inventory-before.json": {
             "networks": {"test-network": {"containers": {r["id"]: {} for r in container.values()}}}
         }

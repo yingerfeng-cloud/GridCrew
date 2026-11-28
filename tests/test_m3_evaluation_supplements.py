@@ -1,6 +1,6 @@
 """Store and read a complete cohort across two synthetic protected source windows."""
 
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from uuid import UUID, uuid4, uuid5
 
@@ -157,7 +157,7 @@ async def test_supplement_saves_and_rereads_original_tasks_with_the_same_gates(
         numbers: tuple[int, ...],
         *,
         archived: dict[int, SavedRound] | None = None,
-        on_segment=None,
+        on_segment: Callable[[ObservedResultSegment], Awaitable[None]] | None = None,
         source_timeout_seconds: float = 4800,
     ) -> dict[int, ObservedResultSegment]:
         assert source_timeout_seconds > 0

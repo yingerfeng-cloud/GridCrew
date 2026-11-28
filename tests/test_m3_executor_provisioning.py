@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import copy
 import json
 import subprocess
@@ -788,6 +789,87 @@ async def test_nested_control_readers_share_one_oidc_login_and_owner_logout(
     assert owner.revoked
     assert sum(r.url.path == "/auth/login" for r in port.requests) == 1
     assert sum(r.url.path == "/auth/logout" for r in port.requests) == 1
+
+
+@pytest.mark.parametrize("owner_first", [True, False])
+async def test_original_control_session_fences_other_process_before_http(
+    pack: support.ProvisioningPack, tmp_path: Path, owner_first: bool
+) -> None:
+    original = pack.intent
+    other_directory = tmp_path / "independent-reader"
+    preparation.prepare(
+        Path(original.plan["application_plan"]),
+        Path(original.plan["actual_prerequisite_references"]),
+        other_directory,
+    )
+    contender = """
+import asyncio
+from pathlib import Path
+import sys
+
+import httpx2 as httpx
+
+from scripts.m3_executor_preparation import load
+from scripts.m3_executor_sessions import human_session
+
+
+def never_request(_):
+    raise AssertionError("a competing session reached HTTP")
+
+
+async def run():
+    try:
+        async with human_session(
+            load(Path(sys.argv[1])),
+            transport=httpx.MockTransport(never_request),
+            reuse_nested=sys.argv[2] == "owner",
+        ):
+            raise AssertionError("a competing session entered the API")
+    except ValueError as error:
+        assert str(error) == "the original API has an active control session"
+
+
+asyncio.run(run())
+"""
+    original_http = ProvisioningHttp(original)
+    async with human_session(
+        original, transport=transport(original_http), reuse_nested=owner_first
+    ) as first:
+        competing_process = await asyncio.create_subprocess_exec(
+            sys.executable,
+            "-c",
+            contender,
+            str(other_directory / "plan.json"),
+            "reader" if owner_first else "owner",
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            _, errors = await asyncio.wait_for(competing_process.communicate(), timeout=15)
+        finally:
+            if competing_process.returncode is None:
+                competing_process.kill()
+                await competing_process.wait()
+        assert competing_process.returncode == 0, errors.decode()
+        assert not first.revoked
+        assert sum(r.url.path == "/auth/login" for r in original_http.requests) == 1
+    assert first.revoked
+
+    reader = preparation.load(other_directory / "plan.json")
+    reader_http = ProvisioningHttp(reader)
+    async with human_session(reader, transport=transport(reader_http)) as independent:
+        assert not independent.revoked
+    assert independent.revoked
+
+
+async def test_independent_readers_share_original_api_outside_owned_capture(
+    pack: support.ProvisioningPack,
+) -> None:
+    first, second = (ProvisioningHttp(pack.intent) for _ in range(2))
+    async with human_session(pack.intent, transport=transport(first)) as a:
+        async with human_session(pack.intent, transport=transport(second)) as b:
+            assert a is not b and not a.revoked and not b.revoked
+    assert a.revoked and b.revoked
 
 
 @pytest.mark.parametrize("defect", ["scope", "plan", "transport", "revoked"])

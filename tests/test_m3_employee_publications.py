@@ -21,11 +21,13 @@ from gridcrew_application.employee_publication_dispatch import (
     EmployeePublicationDispatchService,
     PublicationWorkflowStart,
 )
+from gridcrew_application.evaluation_comparisons import ScopedObserverComparison
 from gridcrew_contracts.employee_publications import (
     PublicationNativeObservation,
     RequestEmployeePublication,
 )
 from gridcrew_contracts.evaluation_adjudications import judgment_status
+from gridcrew_contracts.evaluation_comparisons import PublishedBaselineSource
 from gridcrew_observability import create_noop_observability
 from gridcrew_persistence.employee_publication_dispatch import SqlPublicationWorkflowIntents
 from gridcrew_persistence.evaluation_result_models import EvaluationResult
@@ -204,6 +206,65 @@ async def test_original_nine_of_ten_normal_routing_threshold_still_allows_public
         )
     receipt = await f.execute(await f.prepare())
     assert receipt.decision == "passed" and f.count("employee_release_publications") == 1
+
+
+@pytest.mark.parametrize("alter", ["none", "proof", "new_score", "unapproved"])
+async def test_historical_baseline_uses_exact_prior_native_publication(
+    monkeypatch: Any, alter: str
+) -> None:
+    f = PublicationFixture(monkeypatch, passed=True, pinned_rules=True)
+    left, right = (f.reader.views[s.run.snapshot.run_id] for s in (f.left, f.right))
+    request = RequestEmployeePublication(
+        candidate_checksum=f.left.candidate.receipt.checksum,
+        dependency_checksum=f.left.candidate.receipt.snapshot.dependency_checksum,
+        evaluation_run_id=left.receipt.document.run_id,
+        evaluation_result_id=left.receipt.document.result_id,
+    )
+    op = await f.service.request(f.subject, f.left.candidate.receipt.release_id, request, "first")
+    prior = await f.execute(op)
+    assert prior.publication_id is not None
+    source = PublishedBaselineSource(
+        publication_id=prior.publication_id,
+        operation_id=prior.reference.operation_id,
+        proof_checksum="0" * 64 if alter == "proof" else prior.proof_checksum,
+    )
+    f.reader.views[left.receipt.document.run_id] = left.model_copy(
+        update={"freshness": "changed_since_collection"}
+    )
+    if alter == "new_score":
+        f.reader.views[right.receipt.document.run_id] = right.model_copy(
+            update={"freshness": "changed_since_collection"}
+        )
+    if alter != "unapproved":
+        f.service.observer_comparison = ScopedObserverComparison(
+            (
+                left.receipt.document.run_id,
+                left.receipt.document.result_id,
+                f.left.run.receipt.checksum,
+            ),
+            (
+                right.receipt.document.run_id,
+                right.receipt.document.result_id,
+                f.right.run.receipt.checksum,
+            ),
+            baseline_publication=source,
+        )
+    upgrade = await f.prepare(comparison=True)
+    if alter in {"proof", "new_score"}:
+        with pytest.raises(InvalidMutation):
+            await f.execute(upgrade)
+        assert f.count("employee_release_publications") == 1
+    else:
+        result = await f.execute(upgrade)
+        if alter == "unapproved":
+            assert result.decision == "unknown" and f.count("employee_release_publications") == 1
+        else:
+            assert result.decision == "passed" and f.count("employee_release_publications") == 2
+            with f.sql.engine.connect() as db:
+                table = f.sql.schema.tables["evaluation_gate_decisions"]
+                gate = db.scalar(select(table.c.source).where(table.c.id == result.gate_id))
+            assert gate["comparison"]["baseline_publication"] == source.model_dump(mode="json")
+            assert gate["comparison"]["baseline_freshness"] == "changed_since_collection"
 
 
 @pytest.mark.parametrize("phase", ["before_request", "after_result", "before_commit"])

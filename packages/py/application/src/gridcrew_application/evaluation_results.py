@@ -4,6 +4,7 @@ import asyncio
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
+from operator import attrgetter
 from typing import Protocol
 from uuid import UUID, uuid5
 
@@ -410,21 +411,20 @@ class EvaluationResultService:
         await self._access.require(subject, record, write=False)
         return current
 
-    async def read_supplement(
+    async def _read_supplement_archives(
         self,
         subject: AuthorizationSubject,
-        run_id: UUID,
+        anchor: EvaluationRunReadRecord,
         windows: tuple[EvaluationSourceWindow, ...],
-        *,
-        captured_rounds: Mapping[int, ObservedResultSegment] | None = None,
-    ) -> EvaluationRunJudgment:
-        """Adjudicate the complete cohort from its protected physical windows."""
+    ) -> tuple[
+        dict[UUID, EvaluationRunReadRecord],
+        list[tuple[EvaluationSourceWindow, int, SavedRound]],
+    ]:
+        run_id = anchor.snapshot.run_id
         if len(windows) < 2 or len({window.run_id for window in windows}) != len(windows):
             raise InvalidMutation("A supplement requires distinct original Run windows")
         if run_id not in {window.run_id for window in windows}:
             raise InvalidMutation("A supplement requires its original target Run window")
-        permissions = await self._adjudications._permissions(subject)
-        anchor = await self._access.queries._read(subject, run_id)
         require_supplement_binding(anchor, windows)
         sources = {run_id: anchor}
         archives: list[tuple[EvaluationSourceWindow, int, SavedRound]] = []
@@ -440,6 +440,20 @@ class EvaluationResultService:
                     subject, record, window.journal_collection_id, number, reference
                 )
                 archives.append((window, number, archived))
+        return sources, archives
+
+    async def read_supplement(
+        self,
+        subject: AuthorizationSubject,
+        run_id: UUID,
+        windows: tuple[EvaluationSourceWindow, ...],
+        *,
+        captured_rounds: Mapping[int, ObservedResultSegment] | None = None,
+    ) -> EvaluationRunJudgment:
+        """Adjudicate the complete cohort from its protected physical windows."""
+        permissions = await self._adjudications._permissions(subject)
+        anchor = await self._access.queries._read(subject, run_id)
+        sources, archives = await self._read_supplement_archives(subject, anchor, windows)
         retained = self._v58_retained_cases(anchor.snapshot, archives)
         identities = tuple(
             (v.run_id, v.run_checksum, v.round_number, v.case_id, v.task_id)
@@ -842,6 +856,47 @@ class EvaluationResultService:
             record,
             stored,
             source_timeout_seconds=result_source_read_seconds(stored.receipt.document),
+        )
+
+    async def read_published_supplement(
+        self, subject: AuthorizationSubject, original: EvaluationResultReceipt
+    ) -> EvaluationResultView:
+        """Reauthorize the stored baseline; its caller verifies the original publication."""
+        document = original.document
+        windows = document.source_windows
+        if document.status != "passed" or windows is None:
+            raise InvalidMutation("Historical baseline requires a passing published supplement")
+        permissions = await self._adjudications._permissions(subject)
+        record = await self._access.queries._read(subject, document.run_id)
+        stored = await self._store.get(subject.tenant_id, document.result_id)
+        if stored is None or stored.receipt != original:
+            raise InvalidMutation("Historical baseline no longer matches its published receipt")
+        await self._access.require(subject, record, write=False)
+        validate_result_source(record, stored)
+        before = await self._evidence(subject, stored)
+        sources, archives = await self._read_supplement_archives(subject, record, windows)
+        judgments = [
+            case
+            for window, _, (_, cases) in archives
+            if not is_v58_supplement_source(record.snapshot, window.run_id)
+            for case in cases
+        ]
+        judgments.extend(self._v58_retained_cases(record.snapshot, archives))
+        key = attrgetter("round_number", "case_id")
+        if sorted(judgments, key=key) != sorted(stored.judgment.cases, key=key):
+            raise InvalidMutation("Protected original judgments differ from the published baseline")
+        for source in sources.values():
+            await self._access.require(subject, source, write=False)
+        for case in judgments:
+            await self._access.queries._tasks.get_task(subject, case.task_id)
+        if await self._evidence(subject, stored) != before or (
+            await self._adjudications._permissions(subject) != permissions
+        ):
+            raise AuthorizationDenied("Historical baseline Evidence or current IAM changed")
+        return EvaluationResultView(
+            receipt=stored.receipt,
+            judgment=stored.judgment,
+            freshness="changed_since_collection",
         )
 
     async def capture(

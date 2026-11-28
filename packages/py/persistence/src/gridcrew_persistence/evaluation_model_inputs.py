@@ -282,11 +282,13 @@ async def historical_input(
         else None
     )
     if original_v58 and boundary is not None:
-        boundary = boundary.model_copy(update={
-            "verifier_checksum": V58_ESTIMATE_VERIFIER
-            if isinstance(doc, EstimatedModelInputEnvelopeDocument)
-            else V58_COUNTED_INPUT_VERIFIER,
-        })
+        boundary = boundary.model_copy(
+            update={
+                "verifier_checksum": V58_ESTIMATE_VERIFIER
+                if isinstance(doc, EstimatedModelInputEnvelopeDocument)
+                else V58_COUNTED_INPUT_VERIFIER,
+            }
+        )
     # Counting may access local deployment assets. Recheck Evidence/IAM after it,
     # without reacquiring execution/export permission for this historical read.
     if (

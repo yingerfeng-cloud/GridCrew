@@ -607,16 +607,21 @@ class EvaluationAdjudicationService:
             if retained is not None and original is None:
                 continue
             source = await self._case_sources(
-                subject, record, assignment.round, assignment.case_id, read_privacy=False,
+                subject,
+                record,
+                assignment.round,
+                assignment.case_id,
+                read_privacy=False,
                 archived_claims=original.history_member_claims if original is not None else None,
+            )
+            delivery = (
+                source.delivery.model_dump(mode="json") if source.delivery is not None else None
             )
             body = {
                 "native": native_model_source_checksum(source.native),
                 "contents": source.contents.model_dump(mode="json"),
                 "costs": source.costs.model_dump(mode="json"),
-                "delivery": source.delivery.model_dump(mode="json")
-                if source.delivery is not None
-                else None,
+                "delivery": delivery,
             }
             if source.preparations is not None:
                 body["preparations"] = source.preparations.model_dump(mode="json")
@@ -636,7 +641,6 @@ class EvaluationAdjudicationService:
                         witness.witness.model_dump(mode="json")
                     )
             if original is not None:
-                delivery = body["delivery"]
                 # Reproduce the archived wire fingerprint for comparison only. The current
                 # delivery inventory and its independently replayed IAM remain untouched.
                 historical_delivery = (
@@ -896,9 +900,11 @@ class EvaluationAdjudicationService:
         source_timeout_seconds: float = 4800,
     ) -> dict[int, ObservedResultSegment]:
         """Share one authenticated source fence across the requested rounds."""
-        if not numbers or any(
-            type(number) is not int or not 1 <= number <= 3 for number in numbers
-        ) or tuple(sorted(set(numbers))) != numbers:
+        if (
+            not numbers
+            or any(type(number) is not int or not 1 <= number <= 3 for number in numbers)
+            or tuple(sorted(set(numbers))) != numbers
+        ):
             raise InvalidMutation("Segments require distinct registered rounds in order")
         try:
             async with asyncio.timeout(source_timeout_seconds):

@@ -1180,7 +1180,10 @@ def _replay_http_exchange(
                 else None
             )
             proof = response_proof(
-                route, response.get("status"), captured_body, header_raw,
+                route,
+                response.get("status"),
+                captured_body,
+                header_raw,
                 archived_verifier=archived_verifier,
             )
             meta, raw = public[0]

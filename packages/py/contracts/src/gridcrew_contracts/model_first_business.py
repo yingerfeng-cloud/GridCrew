@@ -30,6 +30,8 @@ USE_ID = uuid5(PRIMARY_ID, "first-send")
 EvaluationSlot = Literal[
     "file_evaluation",
     "rollout_evaluation",
+    "rollout_qualification",
+    "rollout_requalification",
     "file_evaluation_replacement",
     "file_scoring",
     "file_case_checkpoint",
@@ -55,6 +57,8 @@ EvaluationSlot = Literal[
 EVALUATION_SOURCES = {
     "file_evaluation": "gridcrew.server.m3.adr017.file-evaluation.v1",
     "rollout_evaluation": "gridcrew.server.m3.adr017.rollout-evaluation.v1",
+    "rollout_qualification": "gridcrew.server.m3.adr017.rollout-qualification.v1",
+    "rollout_requalification": "gridcrew.server.m3.adr017.rollout-requalification.v1",
     "file_evaluation_replacement": "gridcrew.server.m3.adr017.file-evaluation.replacement.v1",
     "file_scoring": "gridcrew.server.m3.adr017.file-scoring.v1",
     "file_case_checkpoint": "gridcrew.server.m3.adr016.file-case.v1",
@@ -105,6 +109,11 @@ FILE_RELEASE_SUPPLEMENT_KEY = "adr016-v58-targeted-supplement-20261127"
 FILE_RELEASE_SUPPLEMENT_REPLACEMENT = UUID("72f0dc5c-ba3c-54d6-8247-59b6f673dd2f")
 FILE_RELEASE_SUPPLEMENT_REPLACEMENT_KEY = "adr016-v58-targeted-supplement-repair-20261127"
 FILE_RELEASE_SUPPLEMENTS = frozenset({FILE_RELEASE_SUPPLEMENT, FILE_RELEASE_SUPPLEMENT_REPLACEMENT})
+INTERRUPTED_ROLLOUT_RUN = UUID("c7b9b4e1-e5ae-5980-b596-e6af600ad908")
+ROLLOUT_QUALIFICATION_RUN = UUID("a2f5dbd2-c50e-54b0-98c5-521c71143035")
+ROLLOUT_QUALIFICATION_KEY = "adr017-v59-complete-qualification-20261128"
+ROLLOUT_REQUALIFICATION_RUN = UUID("76eade9e-597f-56f8-9b67-e4a344d4e9b0")
+ROLLOUT_REQUALIFICATION_KEY = "adr017-v59-final-requalification-20261128"
 STAGED_FILE_RUNS = {
     FILE_STAGED_QUALIFICATION: "file_staged_qualification",
     FILE_RELEASE_QUALIFICATION: "file_release_qualification",
@@ -114,6 +123,8 @@ STAGED_FILE_RUNS = {
     FILE_RELEASE_FINAL: "file_release_final",
     FILE_RELEASE_SUPPLEMENT: "file_release_supplement",
     FILE_RELEASE_SUPPLEMENT_REPLACEMENT: "file_release_supplement_replacement",
+    ROLLOUT_QUALIFICATION_RUN: "rollout_qualification",
+    ROLLOUT_REQUALIFICATION_RUN: "rollout_requalification",
 }
 WITHDRAWAL_SLOTS = {
     FILE_APPROVAL_WITHDRAWAL: "file_approval_withdrawal",

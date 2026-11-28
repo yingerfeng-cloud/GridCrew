@@ -86,13 +86,14 @@ async def test_native_wait_source_capture_save_retry_and_strict_replay(
         intent: Any,
         request: Any,
         *,
-        confirmed_rounds: tuple[JournalArchiveReference, ...],
-        on_round_saved: Callable[[tuple[JournalArchiveReference, ...]], None],
-        source_timeout_seconds: float,
+        confirmed_rounds: tuple[JournalArchiveReference, ...] = (),
+        on_round_saved: Callable[[tuple[JournalArchiveReference, ...]], None] | None = None,
+        source_timeout_seconds: float = 4800,
     ) -> Any:
         attempt = activity.info().attempt
         assert source_timeout_seconds == SCORE_ATTEMPT_SECONDS - SCORE_WRITE_RESERVE_SECONDS
         before = w.f.x.content_reads
+        assert on_round_saved is not None
 
         def saved(refs: tuple[JournalArchiveReference, ...]) -> None:
             on_round_saved(refs)

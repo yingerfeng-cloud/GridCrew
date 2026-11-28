@@ -17,6 +17,7 @@ from gridcrew_contracts.evaluation_comparisons import (
     EvaluationComparisonView,
     EvaluationPriorComparisonProof,
     EvaluationRoundComparison,
+    PublishedBaselineSource,
 )
 from gridcrew_contracts.evaluation_datasets import EvaluationDatasetVersionView
 from gridcrew_contracts.evaluation_results import EvaluationResultView
@@ -116,7 +117,40 @@ class ComparisonSources:
     prior_inputs: CheckedComparisonPriorInputs | None = None
 
 
-def conditions(source: ComparisonSources) -> tuple[str, str, str]:
+@dataclass(frozen=True, slots=True)
+class ScopedObserverComparison:
+    """Server-side approval of two named immutable registrations and their results."""
+
+    baseline: tuple[UUID, UUID, str]
+    candidate: tuple[UUID, UUID, str]
+    baseline_publication: PublishedBaselineSource | None = None
+
+    def require(
+        self,
+        baseline: ComparisonSources,
+        candidate: ComparisonSources,
+        baseline_result: UUID,
+        candidate_result: UUID,
+    ) -> None:
+        if (
+            (baseline.run.snapshot.run_id, baseline_result, baseline.run.receipt.checksum),
+            (candidate.run.snapshot.run_id, candidate_result, candidate.run.receipt.checksum),
+        ) != (self.baseline, self.candidate) or any(
+            source.run.snapshot.rules.observer_code is None
+            or not source.run.snapshot.rules.privacy_witness_verifier_checksum
+            for source in (baseline, candidate)
+        ):
+            raise InvalidMutation("Comparison needs the two authorized, pinned original results")
+
+
+def _comparison_rules(source: ComparisonSources, *, separate_observers: bool) -> dict[str, object]:
+    omit = {"observer_code", "privacy_witness_verifier_checksum"} if separate_observers else set()
+    return source.run.snapshot.rules.model_dump(mode="json", exclude=omit)
+
+
+def conditions(
+    source: ComparisonSources, *, separate_observers: bool = False
+) -> tuple[str, str, str]:
     """Normalize separate registrations while preserving exact content and policy versions."""
     r, c, s, d = source.run.snapshot, source.candidate.receipt, source.suite, source.dataset
     if (
@@ -180,7 +214,7 @@ def conditions(source: ComparisonSources) -> tuple[str, str, str]:
             [v.model_dump(mode="json") for v in s.snapshot.definition.environments],
             key=lambda v: (str(v["object_id"]), int(v["version"])),
         ),
-        "rules": r.rules.model_dump(mode="json"),
+        "rules": _comparison_rules(source, separate_observers=separate_observers),
         "human_approval": r.human_approval.model_dump(mode="json") if r.human_approval else None,
     }
     if r.runtime_bindings is not None:
@@ -256,17 +290,37 @@ def compare_original_results(
     candidate: ComparisonSources,
     left: EvaluationResultView,
     right: EvaluationResultView,
+    *,
+    observer_comparison: ScopedObserverComparison | None = None,
 ) -> EvaluationComparisonView:
     r1, r2 = baseline.run.snapshot, candidate.run.snapshot
     validate_result_source(baseline.run, left)
     validate_result_source(candidate.run, right)
-    equivalent = conditions(baseline)
+    publication_source = (
+        observer_comparison.baseline_publication if observer_comparison is not None else None
+    )
+    baseline_freshness = (
+        "changed_since_collection" if publication_source is not None else "same_as_current_sources"
+    )
+    if observer_comparison is not None:
+        observer_comparison.require(
+            baseline, candidate, left.receipt.document.result_id, right.receipt.document.result_id
+        )
+        if (
+            left.freshness != baseline_freshness
+            or right.freshness != "same_as_current_sources"
+            or left.judgment.status != "passed"
+            or right.judgment.status != "passed"
+        ):
+            raise InvalidMutation("Comparison requires the approved passing result sources")
+    separate_observers = observer_comparison is not None
+    equivalent = conditions(baseline, separate_observers=separate_observers)
     if (
         (r1.employee_id, r1.scope.tenant_id, r1.scope.organization_id, r1.position_key)
         != (r2.employee_id, r2.scope.tenant_id, r2.scope.organization_id, r2.position_key)
         or r1.candidate.object_id == r2.candidate.object_id
         or r1.candidate.version == r2.candidate.version
-        or equivalent != conditions(candidate)
+        or equivalent != conditions(candidate, separate_observers=separate_observers)
         or left.receipt.document.verifier_checksum != right.receipt.document.verifier_checksum
     ):
         raise InvalidMutation("Version comparison requires equivalent dataset, rules and policies")
@@ -349,14 +403,18 @@ def compare_original_results(
         else "unknown"
         if unresolved
         or any(v.baseline.status == "unknown" or v.candidate.status == "unknown" for v in rounds)
-        or any(v.freshness != "same_as_current_sources" for v in (left, right))
+        or left.freshness != baseline_freshness
+        or right.freshness != "same_as_current_sources"
         else "no_observed_regression"
     )
     return EvaluationComparisonView(
         employee_id=r1.employee_id,
         position_key=r1.position_key,
         baseline=EvaluationComparisonSide(
-            release_version=r1.candidate.version, receipt=left.receipt, freshness=left.freshness
+            release_version=r1.candidate.version,
+            receipt=left.receipt,
+            freshness=left.freshness,
+            publication_source=publication_source,
         ),
         candidate=EvaluationComparisonSide(
             release_version=r2.candidate.version, receipt=right.receipt, freshness=right.freshness
@@ -364,7 +422,9 @@ def compare_original_results(
         dataset_equivalence_checksum=equivalent[0],
         suite_equivalence_checksum=equivalent[1],
         input_equivalence_checksum=equivalent[2],
-        rules_checksum=payload_checksum(r1.rules.model_dump(mode="json")),
+        rules_checksum=payload_checksum(
+            _comparison_rules(baseline, separate_observers=separate_observers)
+        ),
         cases=tuple(cases),
         rounds=tuple(rounds),
         new_failed_cases=sum(bool(v.new_failed_assertions) for v in cases),
@@ -400,9 +460,11 @@ class EvaluationComparisonService:
         reader: EvaluationComparisonReader,
         *,
         candidate_requirement: Callable[[EvaluationResultView], None] | None = None,
+        observer_comparison: ScopedObserverComparison | None = None,
     ) -> None:
         self.reader = reader
         self.candidate_requirement = candidate_requirement
+        self.observer_comparison = observer_comparison
 
     async def _sources(self, subject: AuthorizationSubject, run_id: UUID) -> ComparisonSources:
         record = await self.reader.run(subject, run_id)
@@ -438,14 +500,27 @@ class EvaluationComparisonService:
                 permissions = await self.reader.permissions(subject)
                 baseline = await self._sources(subject, baseline_run_id)
                 candidate = await self._sources(subject, candidate_run_id)
-                # Reject unequal conditions before doing two complete source graph reads.
-                if conditions(baseline) != conditions(candidate):
+                if self.observer_comparison is not None:
+                    self.observer_comparison.require(
+                        baseline, candidate, baseline_result_id, candidate_result_id
+                    )
+                separate = self.observer_comparison is not None
+                # Reject unequal scoring conditions before two complete source graph reads.
+                if conditions(baseline, separate_observers=separate) != conditions(
+                    candidate, separate_observers=separate
+                ):
                     raise InvalidMutation("Version comparison has different frozen conditions")
                 left = await self.reader.result(subject, baseline_run_id, baseline_result_id)
                 right = await self.reader.result(subject, candidate_run_id, candidate_result_id)
                 if self.candidate_requirement is not None:
                     self.candidate_requirement(right)
-                value = compare_original_results(baseline, candidate, left, right)
+                value = compare_original_results(
+                    baseline,
+                    candidate,
+                    left,
+                    right,
+                    observer_comparison=self.observer_comparison,
+                )
                 if (
                     await self._sources(subject, baseline_run_id) != baseline
                     or await self._sources(subject, candidate_run_id) != candidate

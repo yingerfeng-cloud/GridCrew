@@ -48,7 +48,7 @@ async def test_operation_windows_keep_exact_case_pages_and_reachable_inventory(
         archives=full,
         manifest=SimpleNamespace(opening=opening, closing=closing, indexes=(index,)),
     )
-    events = []
+    events: list[SealedNativeEvent] = []
     producer, epoch, other = uuid4(), uuid4(), uuid4()
 
     def event(kind: str, fields: dict[str, Any], pages: tuple[Any, ...], raw: bytes = b"") -> None:

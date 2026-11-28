@@ -352,6 +352,7 @@ def _withdrawal_receipt_rows(
         "scope-release-acceptance",
         "scope-release-final",
         "scope-release-supplement-replacement",
+        "scope-rollout-qualification",
     ],
 )
 async def test_scoring_opening_rechecks_the_predecessor_and_closed_cases(stage: str) -> None:
@@ -389,6 +390,7 @@ async def test_scoring_opening_rechecks_the_predecessor_and_closed_cases(stage: 
             "scope-release-acceptance": "0143_m3_release_acceptance",
             "scope-release-final": "0144_m3_release_final",
             "scope-release-supplement-replacement": "0147_m3_v58_supplement_retry",
+            "scope-rollout-qualification": "0150_m3_v59_qualification",
         }.get(stage, "0128_m3_judgment_pair")
         pair = import_module("migrations.versions." + module)
         if stage == "judgment-pilot":
@@ -408,8 +410,9 @@ async def test_scoring_opening_rechecks_the_predecessor_and_closed_cases(stage: 
             "scope-release-acceptance",
             "scope-release-final",
             "scope-release-supplement-replacement",
+            "scope-rollout-qualification",
         }:
-            if stage == "scope-staged-qualification":
+            if stage in {"scope-staged-qualification", "scope-rollout-qualification"}:
                 predecessor = pair.PREDECESSOR
             elif stage == "scope-release-supplement-replacement":
                 predecessor = pair.PREVIOUS.FIRST.STAGE
@@ -568,6 +571,7 @@ async def test_scoring_opening_rechecks_the_predecessor_and_closed_cases(stage: 
                 "scope-release-acceptance",
                 "scope-release-final",
                 "scope-release-supplement-replacement",
+                "scope-rollout-qualification",
             }:
                 definition = await db.scalar(
                     text(
@@ -585,6 +589,7 @@ async def test_scoring_opening_rechecks_the_predecessor_and_closed_cases(stage: 
                     "scope-release-acceptance",
                     "scope-release-final",
                     "scope-release-supplement-replacement",
+                    "scope-rollout-qualification",
                 }:
                     assert function in definition
             await _local_rows(db, tables)
@@ -625,6 +630,77 @@ async def test_scoring_opening_rechecks_the_predecessor_and_closed_cases(stage: 
                         await db.execute(insert, {"doc": json.dumps(successor)})
                     await attempt.rollback()
             await db.execute(insert, {"doc": json.dumps(successor)})
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.parametrize(
+    ("suffix", "trigger_function"),
+    [
+        ("0150_m3_v59_qualification", "gridcrew_m3_v59_full_registration"),
+        ("0151_m3_v59_requalification", "gridcrew_m3_v59_requalification_registration"),
+    ],
+)
+async def test_v59_registration_admits_only_the_approved_full_cohort(
+    suffix: str, trigger_function: str
+) -> None:
+    await asyncio.to_thread(migrate, owned_url(), M3_HEAD)
+    migration = import_module(f"migrations.versions.{suffix}")
+    scope = {
+        field: str(uuid4())
+        for field in (
+            "tenant_id",
+            "organization_id",
+            "workspace_id",
+            "employee_id",
+            "release_id",
+            "evaluation_context_id",
+            "suite_id",
+            "dataset_id",
+            "requested_by",
+        )
+    }
+    cases = [{"case_id": f"N{number:02}"} for number in range(60)]
+    snapshot = {
+        "complete_rounds": 3,
+        "candidate": {"checksum": "a" * 64},
+        "cases": cases,
+        "execution_model": {"primary_target": "openai.global.terra61.none.v1"},
+    }
+    original = {
+        **scope,
+        "id": migration.ORIGINAL,
+        "request_key": "old",
+        "suite_version": 6,
+        "dataset_version": 2,
+        "snapshot": snapshot,
+    }
+    approved = {**original, "id": migration.RUN, "request_key": migration.KEY}
+    engine = create_async_engine(owned_url())
+    try:
+        async with engine.begin() as db:
+            await _local_rows(db, {"evaluation_runs": [original]})
+            await db.execute(
+                text(
+                    "CREATE TRIGGER v59_gate BEFORE INSERT ON pg_temp.evaluation_runs "
+                    f"FOR EACH ROW EXECUTE FUNCTION {trigger_function}()"
+                )
+            )
+            insert = text(
+                "INSERT INTO pg_temp.evaluation_runs SELECT * FROM "
+                "jsonb_populate_record(NULL::public.evaluation_runs,CAST(:doc AS jsonb))"
+            )
+            for invalid in (
+                {**approved, "id": str(uuid4())},
+                {**approved, "workspace_id": str(uuid4())},
+                {**approved, "request_key": "outside-approval"},
+                {**approved, "snapshot": {**snapshot, "supplement": {"pending": []}}},
+                {**approved, "snapshot": {**snapshot, "cases": cases[:-1]}},
+            ):
+                with pytest.raises(DBAPIError, match="approved full cohort"):
+                    async with db.begin_nested():
+                        await db.execute(insert, {"doc": json.dumps(invalid)})
+            await db.execute(insert, {"doc": json.dumps(approved)})
     finally:
         await engine.dispose()
 

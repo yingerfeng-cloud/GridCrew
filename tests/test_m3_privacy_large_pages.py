@@ -262,7 +262,9 @@ async def test_record_references_point_to_every_original_fragment_page(
     reads = iter((snapshot, missing_page))
 
     async def observed(*_: object) -> sealed.SealedRuntimeSnapshot:
-        return next(reads)
+        value = next(reads)
+        assert isinstance(value, sealed.SealedRuntimeSnapshot)
+        return value
 
     monkeypatch.setattr(service, "_read", observed)
     with pytest.raises(InvalidMutation, match="complete reread"):

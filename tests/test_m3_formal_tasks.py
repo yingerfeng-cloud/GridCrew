@@ -55,6 +55,7 @@ from gridcrew_persistence.models import (
 )
 from gridcrew_persistence.tasks import SqlTaskStore
 from sqlalchemy import delete, func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from tests.fixtures.m3_formal_tasks import FormalTaskFixture
 
@@ -112,7 +113,7 @@ async def test_formal_release_qualification_reads_original_binding_once(
         assert task is not None
         expected = await read_formal_task_binding(session, task)
 
-        async def track_read(current_session, current_task):
+        async def track_read(current_session: AsyncSession, current_task: Task) -> Any:
             calls.append(current_task.id)
             return await read_formal_task_binding(current_session, current_task)
 

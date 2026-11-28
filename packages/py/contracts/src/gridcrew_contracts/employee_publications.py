@@ -7,7 +7,7 @@ from pydantic import AwareDatetime, Field, model_validator
 
 from gridcrew_contracts.assembly import Checksum, FrozenContract, non_nil_uuid
 from gridcrew_contracts.evaluation_adjudications import JudgmentStatus
-from gridcrew_contracts.evaluation_comparisons import ComparisonStatus
+from gridcrew_contracts.evaluation_comparisons import ComparisonStatus, PublishedBaselineSource
 from gridcrew_contracts.evaluation_results import EvaluationResultReceipt
 from gridcrew_contracts.publication_funding import PublicationFundingView
 
@@ -99,6 +99,9 @@ class PublicationComparisonProof(FrozenContract):
     dataset_equivalence_checksum: Checksum
     suite_equivalence_checksum: Checksum
     input_equivalence_checksum: Checksum
+    baseline_publication: PublishedBaselineSource | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 PublicationReason = Literal[
@@ -141,7 +144,10 @@ class EmployeePublicationProof(FrozenContract):
             reasons.append("comparison_required")
         if self.comparison is not None and (
             self.comparison.comparison_status != "no_observed_regression"
-            or self.comparison.baseline_freshness != "same_as_current_sources"
+            or (
+                self.comparison.baseline_freshness != "same_as_current_sources"
+                and self.comparison.baseline_publication is None
+            )
             or self.comparison.candidate_freshness != "same_as_current_sources"
         ):
             reasons.append("comparison_not_clear")
@@ -181,6 +187,13 @@ class EmployeePublicationProof(FrozenContract):
             b = self.comparison.baseline.document
             if b.scope.tenant_id != r.tenant_id or b.candidate.object_id == r.release_id:
                 raise ValueError("Publication baseline must be another version in the same tenant")
+            previous = self.comparison.baseline_publication
+            if previous is not None and (
+                previous.publication_id != self.previous_publication_id
+                or self.comparison.baseline_freshness != "changed_since_collection"
+                or b.status != "passed"
+            ):
+                raise ValueError("Historical baseline must be the exact prior passing publication")
         return self
 
 

@@ -18,10 +18,12 @@ from gridcrew_application.evaluation_comparisons import (
     ComparisonSources,
     CurrentEvaluationComparisonReader,
     EvaluationComparisonService,
+    ScopedObserverComparison,
     compare_original_results,
     conditions,
 )
 from gridcrew_application.evaluation_datasets import EvaluationDatasetService
+from gridcrew_application.evaluation_observers import pinned_evaluation_rules
 from gridcrew_application.evaluation_queries import EvaluationQueryService
 from gridcrew_application.evaluation_runtime_bindings import (
     resolve_runtime_case_sources,
@@ -32,6 +34,7 @@ from gridcrew_contracts.evaluation_adjudications import judgment_status
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_observability import create_noop_observability
 
+from tests.fixtures.m3_employee_publications import passed_vector
 from tests.fixtures.m3_evaluation_comparisons import (
     ComparisonReadPort,
     rebind,
@@ -39,6 +42,7 @@ from tests.fixtures.m3_evaluation_comparisons import (
     result_view,
     source_pair,
 )
+from tests.fixtures.m3_evaluation_observers import changed_pin
 from tests.fixtures.m3_evaluation_queries_read import QueryFixture
 
 
@@ -487,3 +491,70 @@ async def test_read_http_comparison_uses_default_adapter_and_cannot_publish() ->
         p.revoked = True
         response = await client.get(path, params=params)
         assert response.status_code == 403 and response.headers["cache-control"] == "no-store"
+
+
+@pytest.mark.parametrize(
+    "difference", ["observers", "stale", "criteria", "verifier", "wrong_result"]
+)
+async def test_scoped_comparison_preserves_frozen_scoring_and_source_requirements(
+    difference: str,
+) -> None:
+    rules = pinned_evaluation_rules()
+    assert rules.observer_code is not None
+    baseline, candidate, _ = source_pair(rules=rules)
+    changes = {
+        "observer_code": changed_pin(rules.observer_code),
+        "privacy_witness_verifier_checksum": "f" * 64,
+    }
+    if difference == "criteria":
+        changes["scoring_code_checksum"] = "a" * 64
+    staged = candidate.suite.snapshot.model_copy(update={"rules": rules.model_copy(update=changes)})
+    candidate = rebind(
+        replace(candidate, suite=candidate.suite.model_copy(update={"snapshot": staged}))
+    )
+    left, right = (passed_vector(result_view(s)) for s in (baseline, candidate))
+    scope = ScopedObserverComparison(
+        (
+            baseline.run.snapshot.run_id,
+            left.receipt.document.result_id,
+            baseline.run.receipt.checksum,
+        ),
+        (
+            candidate.run.snapshot.run_id,
+            right.receipt.document.result_id,
+            candidate.run.receipt.checksum,
+        ),
+    )
+    if difference in {"verifier", "wrong_result"}:
+        changed = right.model_dump(mode="json")
+        value = changed["receipt"]["document"]
+        key, update = (
+            ("verifier_checksum", "e" * 64)
+            if difference == "verifier"
+            else ("result_id", str(left.receipt.document.result_id))
+        )
+        value[key] = update
+        if difference == "verifier":
+            changed["judgment"]["verifier_checksum"] = update
+            for case in changed["judgment"]["cases"]:
+                case["verifier_checksum"] = update
+        right = rebuild_view(changed)
+    if difference == "stale":
+        right = right.model_copy(update={"freshness": "changed_since_collection"})
+    with pytest.raises(InvalidMutation, match="equivalent"):
+        compare_original_results(baseline, candidate, left, right)
+    if difference != "observers":
+        with pytest.raises(InvalidMutation):
+            compare_original_results(baseline, candidate, left, right, observer_comparison=scope)
+        return
+    report = compare_original_results(baseline, candidate, left, right, observer_comparison=scope)
+    assert report.comparison_status == "no_observed_regression" and len(report.cases) == 180
+    assert report.baseline.receipt == left.receipt and report.candidate.receipt == right.receipt
+    port = ComparisonReadPort(rules=rules)
+    port.sources = {v.run.snapshot.run_id: v for v in (baseline, candidate)}
+    port.views = {v.receipt.document.run_id: v for v in (left, right)}
+    actual = await EvaluationComparisonService(port, observer_comparison=scope).compare(
+        port.f.subject, *scope.baseline[:2], *scope.candidate[:2]
+    )
+    assert actual.comparison_status == report.comparison_status
+    assert set(port.reads) == set(port.sources)

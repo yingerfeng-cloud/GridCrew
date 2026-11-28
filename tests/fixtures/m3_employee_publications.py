@@ -267,10 +267,20 @@ class PublicationReadPort(ComparisonReadPort):
 
 class PublicationFixture:
     def __init__(
-        self, monkeypatch: Any, *, passed: bool = False, usage_based: bool = False
+        self,
+        monkeypatch: Any,
+        *,
+        passed: bool = False,
+        usage_based: bool = False,
+        pinned_rules: bool = False,
     ) -> None:
         self.iam = PublisherFixture()
-        rules = evaluation_rules(usage_based=True) if usage_based else None
+        if pinned_rules:
+            from gridcrew_application.evaluation_observers import pinned_evaluation_rules
+
+            rules = pinned_evaluation_rules(usage_based=usage_based)
+        else:
+            rules = evaluation_rules(usage_based=True) if usage_based else None
         self.reader = PublicationReadPort(self.iam, rules=rules)
         self.left, self.right = list(self.reader.sources.values())
         self.iam.history = self.right.candidate
