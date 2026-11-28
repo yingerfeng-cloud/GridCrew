@@ -31,6 +31,7 @@ from gridcrew_application.evaluation_runtime_bindings import (
 )
 from gridcrew_application.evaluation_suites import EvaluationSuiteService
 from gridcrew_contracts.evaluation_adjudications import judgment_status
+from gridcrew_contracts.evaluation_comparisons import PublishedBaselineSource
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_observability import create_noop_observability
 
@@ -558,3 +559,46 @@ async def test_scoped_comparison_preserves_frozen_scoring_and_source_requirement
     )
     assert actual.comparison_status == report.comparison_status
     assert set(port.reads) == set(port.sources)
+
+
+@pytest.mark.parametrize("approval", ["exact_pair", "wrong_verifier", "without_publication"])
+def test_published_comparison_requires_exact_approved_verifier_pair(approval: str) -> None:
+    baseline, candidate, _ = source_pair(rules=pinned_evaluation_rules())
+    left, right = (passed_vector(result_view(source)) for source in (baseline, candidate))
+    raw = right.model_dump(mode="json")
+    updated_verifier = "e" * 64
+    raw["receipt"]["document"]["verifier_checksum"] = updated_verifier
+    raw["judgment"]["verifier_checksum"] = updated_verifier
+    for case in raw["judgment"]["cases"]:
+        case["verifier_checksum"] = updated_verifier
+    right = rebuild_view(raw)
+    published = None
+    if approval != "without_publication":
+        published = PublishedBaselineSource(
+            publication_id=uuid4(), operation_id=uuid4(), proof_checksum="a" * 64
+        )
+        left = left.model_copy(update={"freshness": "changed_since_collection"})
+    scope = ScopedObserverComparison(
+        (
+            baseline.run.snapshot.run_id,
+            left.receipt.document.result_id,
+            baseline.run.receipt.checksum,
+        ),
+        (
+            candidate.run.snapshot.run_id,
+            right.receipt.document.result_id,
+            candidate.run.receipt.checksum,
+        ),
+        baseline_publication=published,
+        case_verifier_checksums=(
+            left.receipt.document.verifier_checksum,
+            "f" * 64 if approval == "wrong_verifier" else updated_verifier,
+        ),
+    )
+    if approval != "exact_pair":
+        with pytest.raises(InvalidMutation, match="equivalent"):
+            compare_original_results(baseline, candidate, left, right, observer_comparison=scope)
+        return
+    result = compare_original_results(baseline, candidate, left, right, observer_comparison=scope)
+    assert result.comparison_status == "no_observed_regression"
+    assert result.baseline.receipt == left.receipt and result.candidate.receipt == right.receipt

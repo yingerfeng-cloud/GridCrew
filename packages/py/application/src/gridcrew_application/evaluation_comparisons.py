@@ -124,6 +124,7 @@ class ScopedObserverComparison:
     baseline: tuple[UUID, UUID, str]
     candidate: tuple[UUID, UUID, str]
     baseline_publication: PublishedBaselineSource | None = None
+    case_verifier_checksums: tuple[str, str] | None = None
 
     def require(
         self,
@@ -315,13 +316,19 @@ def compare_original_results(
             raise InvalidMutation("Comparison requires the approved passing result sources")
     separate_observers = observer_comparison is not None
     equivalent = conditions(baseline, separate_observers=separate_observers)
+    verifiers = (left.receipt.document.verifier_checksum, right.receipt.document.verifier_checksum)
+    approved_verifiers = (
+        observer_comparison.case_verifier_checksums
+        if observer_comparison is not None and publication_source is not None
+        else None
+    )
     if (
         (r1.employee_id, r1.scope.tenant_id, r1.scope.organization_id, r1.position_key)
         != (r2.employee_id, r2.scope.tenant_id, r2.scope.organization_id, r2.position_key)
         or r1.candidate.object_id == r2.candidate.object_id
         or r1.candidate.version == r2.candidate.version
         or equivalent != conditions(candidate, separate_observers=separate_observers)
-        or left.receipt.document.verifier_checksum != right.receipt.document.verifier_checksum
+        or (verifiers[0] != verifiers[1] and verifiers != approved_verifiers)
     ):
         raise InvalidMutation("Version comparison requires equivalent dataset, rules and policies")
     cases = []
