@@ -2,6 +2,7 @@
 
 import ast
 from collections.abc import Callable
+from importlib import import_module
 from pathlib import Path
 from typing import Any, cast
 
@@ -80,6 +81,21 @@ def test_pending_history_is_preserved_and_passed_gates_require_scoped_original_s
     assert "a.held_amount<>0" in ddl
     assert "a.settled_amount>a.limit_amount" in ddl
     assert "CASE WHEN a.kind='total' THEN 500 ELSE 100 END" in ddl
+
+
+def test_retained_baseline_keeps_the_other_original_publication_gates() -> None:
+    repair = import_module("migrations.versions.0152_m3_published_baseline_gate")
+    before, after = repair.PRIOR.updated_body(), repair.updated_body()
+    earlier, later = before.split(repair.ORIGINAL)
+    assert after.startswith(earlier) and after.endswith(later)
+    condition = after[len(earlier) : -len(later)]
+    assert "IS DISTINCT FROM" in condition and "AND NOT COALESCE" in condition
+    assert "p.id=previous" in condition and "g.decision='passed'" in condition
+    assert (
+        "g.source_checksum=NEW.source#>>'{comparison,baseline_publication,proof_checksum}'"
+        in condition
+    )
+    assert "g.source->'evaluation'=NEW.source#>'{comparison,baseline}'" in condition
 
 
 def test_gate_publication_audit_and_outbox_are_deferred_atomic_and_history_refuses_downgrade() -> (
