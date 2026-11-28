@@ -17,6 +17,7 @@ from gridcrew_persistence.models import (
     TemporalDispatchRecord,
 )
 from gridcrew_persistence.task_commands import _digest
+from gridcrew_temporal_workflows.evaluation_history_wire import TemporalHistoryWire
 from temporalio.api.enums.v1 import EventType
 from temporalio.api.history.v1 import HistoryEvent
 from temporalio.contrib.pydantic import pydantic_data_converter
@@ -267,5 +268,10 @@ def test_cancel_requires_exact_request_result_and_native_event_links(damage: str
     elif damage == "extra":
         update.outcome.success.payloads[0].metadata["extra"] = b"private"
     native = cast(Any, SimpleNamespace(target=target(), status="canceled", event_count=len(events)))
-    proven = withdrawal_events(native, observe(events), () if damage == "unknown" else (w,))
+    proven = withdrawal_events(
+        native,
+        observe(events),
+        () if damage == "unknown" else (w,),
+        wire=TemporalHistoryWire(),
+    )
     assert set(proven) == ({5, 6, 7, 9, 10, 12} if damage is None else set())

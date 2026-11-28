@@ -33,6 +33,7 @@ from gridcrew_persistence.evaluation_run_models import (
 )
 from gridcrew_persistence.evaluation_suite_models import EvaluationSuite, SuiteVersion
 from gridcrew_persistence.models import Artifact, ArtifactVersion, EmployeeRelease, Task
+from sqlalchemy import Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from tests.fixtures.m3_evaluation_run_store import EvaluationRunSqlFixture
@@ -54,6 +55,73 @@ class RequestFixture(EvaluationRunSqlFixture):
         suite.model_policy_version = definition.model_policy.version
         suite.autonomy_policy_id = definition.autonomy_policy.object_id
         suite.autonomy_policy_version = definition.autonomy_policy.version
+
+    async def execute(self, *arguments: object) -> Any:
+        query: Any = arguments[0]
+        if not isinstance(query, Select):
+            return await super().execute(*arguments)
+        entities = tuple(column["entity"] for column in query.column_descriptions)
+        bindings = {
+            (clause.left.table.name, clause.left.key): clause.right.value
+            for clause in query._where_criteria
+        }
+
+        def bound(entity: Any, field: str) -> Any:
+            return bindings[(entity.__tablename__, field)]
+
+        if entities == (SuiteVersion, EvaluationSuite, EvaluationDataset):
+            suite_id = bound(SuiteVersion, "suite_id")
+            version = await self.get(
+                SuiteVersion,
+                (bound(SuiteVersion, "tenant_id"), suite_id, bound(SuiteVersion, "version")),
+            )
+            parent = await self.get(EvaluationSuite, suite_id)
+            dataset = await self.get(EvaluationDataset, bound(EvaluationDataset, "id"))
+            row = (version, parent, dataset)
+        elif entities == (
+            EmployeeRelease,
+            EmployeeEvaluationContext,
+            EmployeeReleaseEvaluationBinding,
+        ):
+            release = await self.get(EmployeeRelease, bound(EmployeeRelease, "id"))
+            context = await self.get(
+                EmployeeEvaluationContext, bound(EmployeeEvaluationContext, "id")
+            )
+            binding = await self.get(
+                EmployeeReleaseEvaluationBinding,
+                (
+                    bound(EmployeeReleaseEvaluationBinding, "tenant_id"),
+                    bound(EmployeeReleaseEvaluationBinding, "release_id"),
+                ),
+            )
+            row = (release, context, binding)
+        else:
+            assert entities == (EvaluationCaseInput, Artifact, ArtifactVersion)
+            tenant = bound(EvaluationCaseInput, "tenant_id")
+            registered = await self.get(
+                EvaluationCaseInput,
+                tuple(
+                    bound(EvaluationCaseInput, field)
+                    for field in (
+                        "tenant_id",
+                        "dataset_id",
+                        "dataset_version",
+                        "case_id",
+                    )
+                ),
+            )
+            artifact = await self.get(Artifact, registered.artifact_id) if registered else None
+            version = (
+                await self.get(
+                    ArtifactVersion, (tenant, registered.artifact_id, registered.artifact_version)
+                )
+                if registered
+                else None
+            )
+            row = (registered, artifact, version)
+        return SimpleNamespace(
+            one_or_none=lambda: None if any(row_part is None for row_part in row) else row
+        )
 
     async def scalars(self, query: Any) -> Any:
         cls = query.column_descriptions[0]["entity"]

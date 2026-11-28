@@ -153,6 +153,7 @@ def case_judgment_verifier_checksum(*, usage_based: bool = False) -> str:
                     "evaluation_history_cognition.py",
                     "evaluation_history_member_claims.py",
                     "evaluation_history_member_sources.py",
+                    "evaluation_history_wire.py",
                     "evaluation_privacy_sources.py",
                     "evaluation_privacy_witness.py",
                     "evaluation_run_registrations.py",
@@ -287,7 +288,7 @@ def case_judgment_verifier_checksum(*, usage_based: bool = False) -> str:
             ("gridcrew_tool_gateway", ("file_inspection_v2.py",)),
             ("gridcrew_tool_gateway", ("file_inspection_v3.py",)),
             ("gridcrew_worker_agent", ("cognition.py", "factory.py", "activity_boundary.py")),
-            ("gridcrew_temporal_workflows", ("model_execution.py",)),
+            ("gridcrew_temporal_workflows", ("model_execution.py", "evaluation_history_wire.py")),
             (
                 "gridcrew_worker_tool",
                 (

@@ -55,10 +55,6 @@ from gridcrew_contracts.task_delivery_v4 import TASK_DELIVERY_V4_SOURCE
 from gridcrew_contracts.task_delivery_v5 import TASK_DELIVERY_V5_SOURCE
 from gridcrew_contracts.task_publication_previews import TaskPublicationPreviewRequest
 from gridcrew_domain.assembly import payload_checksum
-from temporalio.api.common.v1 import Payloads
-from temporalio.api.enums.v1 import TaskQueueKind
-from temporalio.api.history.v1 import HistoryEvent
-from temporalio.contrib.pydantic import pydantic_data_converter
 
 from gridcrew_application import InvalidMutation
 from gridcrew_application.evaluation_history_cognition import observe_history_cognition_contents
@@ -78,6 +74,7 @@ from gridcrew_application.evaluation_history_steps import (
 )
 from gridcrew_application.evaluation_history_task_inputs import observe_history_task_input_contents
 from gridcrew_application.evaluation_history_task_starts import matched_task_start
+from gridcrew_application.evaluation_history_wire import EvaluationHistoryWire
 from gridcrew_application.evaluation_history_withdrawals import (
     CANCEL_ACTIVITY,
     WithdrawalEvent,
@@ -87,6 +84,8 @@ from gridcrew_application.evaluation_model_sources import native_model_source_ch
 
 _RESOURCES = (
     ("gridcrew_application", "evaluation_history_member_claims.py"),
+    ("gridcrew_application", "evaluation_history_wire.py"),
+    ("gridcrew_temporal_workflows", "evaluation_history_wire.py"),
     ("gridcrew_application", "evaluation_history_withdrawals.py"),
     ("gridcrew_persistence", "evaluation_task_withdrawals.py"),
     ("gridcrew_persistence", "evaluation_preparation_sources.py"),
@@ -863,6 +862,8 @@ def _carrier(
     payload: NativeHistoryMember,
     originals: dict[tuple[str, int, str], _Original],
     runtime: HistoryRuntimeMemberSources | None = None,
+    *,
+    wire: EvaluationHistoryWire,
 ) -> _Original | None:
     descriptors = [part.field_descriptor or "" for part in payload.path]
     name = next(
@@ -904,15 +905,13 @@ def _carrier(
             if run.target.parent_run_id is not None:
                 references.append(("parent_run_id", run.target.parent_run_id))
             if original.exact_wire:
-                event = HistoryEvent.FromString(
+                event = wire.event(
                     base64.b64decode(
                         inventory.events[payload.event_index].raw_event_base64, validate=True
                     )
                 )
                 attr = event.WhichOneof("attributes")
-                wanted = Payloads(
-                    payloads=pydantic_data_converter.payload_converter.to_payloads([original.value])
-                )
+                wanted = wire.payloads(original.value)
                 if attr is None or getattr(getattr(event, attr), suffix, None) != wanted:
                     return None
                 references.extend(
@@ -1012,6 +1011,8 @@ def _input_timer_sources(
     run_id: str,
     inventory: NativeHistoryMemberInventory,
     originals: dict[tuple[str, int, str], _Original],
+    *,
+    wire: EvaluationHistoryWire,
 ) -> dict[int, str]:
     inputs = {
         scheduled: original
@@ -1021,8 +1022,7 @@ def _input_timer_sources(
     if not inputs:
         return {}
     events = [
-        HistoryEvent.FromString(base64.b64decode(e.raw_event_base64, validate=True))
-        for e in inventory.events
+        wire.event(base64.b64decode(e.raw_event_base64, validate=True)) for e in inventory.events
     ]
     timers = [e for e in events if e.HasField("timer_started_event_attributes")]
     if len(timers) != 1:
@@ -1043,9 +1043,7 @@ def _input_timer_sources(
     for e in events[: wft.started_event_id - 1]:
         result = e.activity_task_completed_event_attributes
         opening = inputs.get(result.scheduled_event_id)
-        if opening and result.result == Payloads(
-            payloads=pydantic_data_converter.payload_converter.to_payloads([opening.value])
-        ):
+        if opening and result.result == wire.payloads(opening.value):
             matched.append(opening)
     if len(matched) != 1:
         return {}
@@ -1073,11 +1071,13 @@ _WORKER_FIELDS = {
 
 
 def _registered_worker_field(
-    event: HistoryEvent,
+    event: Any,
     run: EvaluationNativeRun | ApprovalMemberExecution,
     runtime: HistoryRuntimeMemberSources,
     descriptor: str,
     text: str,
+    *,
+    wire: EvaluationHistoryWire,
 ) -> bool | None:
     """Return None for normal queues, which follow the existing fixed queue contract."""
     if descriptor.endswith("WorkerVersionStamp.build_id"):
@@ -1110,7 +1110,7 @@ def _registered_worker_field(
             for p in runtime.pollers
         )
     sticky = event.workflow_task_scheduled_event_attributes.task_queue
-    if sticky.kind != TaskQueueKind.TASK_QUEUE_KIND_STICKY:
+    if not wire.is_sticky_queue(sticky.kind):
         return None
     identity, _, _suffix = sticky.name.rpartition("-")
     return (
@@ -1132,6 +1132,8 @@ def _framework_semantic(
     originals: dict[tuple[str, int, str], _Original] | None = None,
     withdrawal: WithdrawalEvent | None = None,
     registered_event: bool = False,
+    *,
+    wire: EvaluationHistoryWire,
 ) -> tuple[MemberSourceFamily, MemberSemantic, str] | None:
     event = inventory.events[member.event_index]
     approval = isinstance(run, ApprovalMemberExecution)
@@ -1252,9 +1254,7 @@ def _framework_semantic(
             and cleanup.family == "control"
             and event.event_type_name == "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED"
         ):
-            native_event = HistoryEvent.FromString(
-                base64.b64decode(event.raw_event_base64, validate=True)
-            )
+            native_event = wire.event(base64.b64decode(event.raw_event_base64, validate=True))
             scheduled = native_event.activity_task_scheduled_event_attributes
             if (
                 scheduled.activity_type.name
@@ -1312,7 +1312,7 @@ def _framework_semantic(
         and runtime is not None
         and runtime.task_starts
     ):
-        start = HistoryEvent.FromString(base64.b64decode(event.raw_event_base64, validate=True))
+        start = wire.event(base64.b64decode(event.raw_event_base64, validate=True))
         kind = start.WhichOneof("attributes")
         if kind == "activity_task_started_event_attributes":
             scheduled_id = start.activity_task_started_event_attributes.scheduled_event_id
@@ -1322,7 +1322,7 @@ def _framework_semantic(
             return None
         if not 1 <= scheduled_id < start.event_id:
             return None
-        scheduling_event = HistoryEvent.FromString(
+        scheduling_event = wire.event(
             base64.b64decode(inventory.events[scheduled_id - 1].raw_event_base64, validate=True)
         )
         source = matched_task_start(start, text, runtime.task_starts, scheduling_event)
@@ -1348,7 +1348,7 @@ def _framework_semantic(
             or event.event_type_name != "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED"
         ):
             return None
-        scheduled = HistoryEvent.FromString(
+        scheduled = wire.event(
             base64.b64decode(event.raw_event_base64, validate=True)
         ).activity_task_scheduled_event_attributes
         ordinal = member.path[-1].ordinal
@@ -1373,10 +1373,8 @@ def _framework_semantic(
     ):
         return "sdk_fixed", "fixed_runtime_protocol", target_sha
     if runtime is not None and runtime.pollers and descriptor in _WORKER_FIELDS:
-        native_event = HistoryEvent.FromString(
-            base64.b64decode(event.raw_event_base64, validate=True)
-        )
-        matched = _registered_worker_field(native_event, run, runtime, descriptor, text)
+        native_event = wire.event(base64.b64decode(event.raw_event_base64, validate=True))
+        matched = _registered_worker_field(native_event, run, runtime, descriptor, text, wire=wire)
         if matched is not None:
             return (
                 ("sdk_identity", "owned_runtime_identity", runtime.source_checksum)
@@ -1471,6 +1469,7 @@ def observe_history_member_claims(
     preparations: EvaluationCasePreparationSources,
     inventories: tuple[NativeHistoryMemberInventory, ...],
     *,
+    wire: EvaluationHistoryWire,
     delivery: EvaluationCaseDeliverySources | None = None,
     capabilities: EvaluationCaseCapabilitySources | None = None,
     runtime_sources: tuple[HistoryRuntimeMemberSources, ...] = (),
@@ -1594,8 +1593,8 @@ def observe_history_member_claims(
             == (target.namespace, target.workflow_id, target.run_id)
         ]
         claims: dict[str, HistoryMemberClaim] = {}
-        withdrawals = withdrawal_events(run, inventory, preparations.withdrawals)
-        input_timers = _input_timer_sources(run.target.run_id, inventory, originals)
+        withdrawals = withdrawal_events(run, inventory, preparations.withdrawals, wire=wire)
+        input_timers = _input_timer_sources(run.target.run_id, inventory, originals, wire=wire)
         for payload in inventory.members:
             if payload.kind != "payload":
                 continue
@@ -1625,7 +1624,12 @@ def observe_history_member_claims(
                 )
             else:
                 original = _carrier(
-                    run, inventory, payload, originals, runtime[0] if len(runtime) == 1 else None
+                    run,
+                    inventory,
+                    payload,
+                    originals,
+                    runtime[0] if len(runtime) == 1 else None,
+                    wire=wire,
                 )
             if original is not None:
                 for claim in _payload_claims(payload, inventory.members, original):
@@ -1642,6 +1646,7 @@ def observe_history_member_claims(
                 runtime[0] if len(runtime) == 1 else None,
                 originals,
                 withdrawals.get(member.event_id),
+                wire=wire,
             )
             if (
                 proof is None

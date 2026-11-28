@@ -73,6 +73,7 @@ from gridcrew_persistence.evaluation_privacy_runtime_openings import SqlRuntimeO
 from gridcrew_persistence.evaluation_results import SqlEvaluationResults
 from gridcrew_temporal_workflows.evaluation_approvals import TemporalHistoricalApprovalReader
 from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
+from gridcrew_temporal_workflows.evaluation_history_wire import TemporalHistoryWire
 from gridcrew_temporal_workflows.model_execution import TemporalModelExecutionVerifier
 from gridcrew_tool_gateway.agent_contracts import deployed_agent_contracts
 from gridcrew_tool_gateway.deployment_catalog import packaged_deployment_catalog
@@ -232,6 +233,7 @@ def _evaluation_result_reader(
         materialization=materialization,
     )
     deliveries = SqlEvaluationDeliverySources(contents)
+    wire = TemporalHistoryWire()
     privacy, _sealed = sealed_privacy_sources(
         artifacts=r.artifacts,
         index=SqlPrivacyWindowIndex(
@@ -242,6 +244,7 @@ def _evaluation_result_reader(
         contents=contents,
         deliveries=deliveries,
         host_decoder=decode_sealed_host,
+        wire=wire,
         environment=r.settings.env.value,
     )
     journals = EvaluationJournalReconciliationService(
@@ -272,6 +275,7 @@ def _evaluation_result_reader(
         history_members=EvaluationHistoryMemberSourceService(
             native,
             TemporalEvaluationHistoryReader(client),
+            wire=wire,
             runtime_sources=privacy._sources,
             run_queries=r.evaluation_run_queries,
         ),

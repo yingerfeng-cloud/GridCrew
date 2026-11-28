@@ -15,13 +15,11 @@ from gridcrew_contracts.evaluation_history_member_claims import (
 from gridcrew_contracts.evaluation_history_members import NativeHistoryMemberInventory
 from gridcrew_contracts.evaluation_native import EvaluationNativeRun
 from gridcrew_contracts.task_agent_approval_round import TaskAgentApprovalWorkflowInput
-from temporalio.api.common.v1 import Payloads, WorkflowExecution
-from temporalio.api.history.v1 import HistoryEvent
-from temporalio.contrib.pydantic import pydantic_data_converter
 
 from gridcrew_application import InvalidMutation
 from gridcrew_application import evaluation_history_member_claims as shared
 from gridcrew_application.evaluation_history_member_claims import reconcile_history_member_claims
+from gridcrew_application.evaluation_history_wire import EvaluationHistoryWire
 
 
 def approval_family_members(
@@ -33,9 +31,11 @@ def approval_family_members(
     runtime: HistoryRuntimeMemberSources | None,
     parent_runtime: HistoryRuntimeMemberSources | None,
     original_parent: HistoryRunMemberClaims,
+    *,
+    wire: EvaluationHistoryWire,
 ) -> tuple[HistoryRunMemberClaims, HistoryRunMemberClaims]:
     report = observe_approval_members(
-        root, child, parent, inventory, frame, runtime, parent_runtime
+        root, child, parent, inventory, frame, runtime, parent_runtime, wire=wire
     )
     if (
         report.status != "covered"
@@ -52,8 +52,7 @@ def approval_family_members(
     # The child verifier has checked its entire History and compared its startup
     # payload to the SQL preparation. Use those exact bytes to check the parent.
     child_events = [
-        HistoryEvent.FromString(base64.b64decode(e.raw_event_base64, validate=True))
-        for e in inventory.events
+        wire.event(base64.b64decode(e.raw_event_base64, validate=True)) for e in inventory.events
     ]
     start = child_events[0].workflow_execution_started_event_attributes
     cancel_requests = [
@@ -66,15 +65,14 @@ def approval_family_members(
     ):
         return original_parent, report
     request_id = cancel_requests[0].external_initiated_event_id
-    if cancel_requests[0].external_workflow_execution != WorkflowExecution(
+    if cancel_requests[0].external_workflow_execution != wire.execution(
         workflow_id=root.target.workflow_id, run_id=root.target.run_id
     ):
         return original_parent, report
-    execution = WorkflowExecution(workflow_id=child.workflow_id, run_id=child.run_id)
+    execution = wire.execution(workflow_id=child.workflow_id, run_id=child.run_id)
     start_id = child.initiated_event_id
     events = [
-        HistoryEvent.FromString(base64.b64decode(e.raw_event_base64, validate=True))
-        for e in parent.events
+        wire.event(base64.b64decode(e.raw_event_base64, validate=True)) for e in parent.events
     ]
     if not (0 < start_id < request_id <= len(events)):
         return original_parent, report
@@ -162,7 +160,7 @@ def approval_family_members(
             None,
         )
         proof = shared._framework_semantic(
-            member, root, parent, parent_runtime, registered_event=True
+            member, root, parent, parent_runtime, registered_event=True, wire=wire
         )
         if matched is not None:
             proof = (
@@ -199,6 +197,8 @@ def observe_approval_members(
     frame: TaskAgentApprovalWorkflowInput | None,
     runtime: HistoryRuntimeMemberSources | None,
     parent_runtime: HistoryRuntimeMemberSources | None = None,
+    *,
+    wire: EvaluationHistoryWire,
 ) -> HistoryRunMemberClaims:
     if frame is None or not inventory.events or child.initiated_event_id > len(parent.events):
         return reconcile_history_member_claims(inventory, ())
@@ -245,9 +245,9 @@ def observe_approval_members(
     ):
         return reconcile_history_member_claims(inventory, ())
 
-    expected = Payloads(payloads=pydantic_data_converter.payload_converter.to_payloads([frame]))
+    expected = wire.payloads(frame)
     parent_event = parent.events[child.initiated_event_id - 1]
-    initiated = HistoryEvent.FromString(base64.b64decode(parent_event.raw_event_base64))
+    initiated = wire.event(base64.b64decode(parent_event.raw_event_base64))
     link = initiated.start_child_workflow_execution_initiated_event_attributes
     if (
         link.workflow_id != child.workflow_id
@@ -258,9 +258,7 @@ def observe_approval_members(
             inventory, (), violation_codes=("independent_original_content_differs",)
         )
 
-    events = [
-        HistoryEvent.FromString(base64.b64decode(e.raw_event_base64)) for e in inventory.events
-    ]
+    events = [wire.event(base64.b64decode(e.raw_event_base64)) for e in inventory.events]
     start = events[0].workflow_execution_started_event_attributes
     if (
         start.parent_workflow_namespace != target.namespace
@@ -299,7 +297,7 @@ def observe_approval_members(
         root.history_checksum,
     )
     if start.root_workflow_execution == start.parent_workflow_execution:
-        parent_start = HistoryEvent.FromString(base64.b64decode(parent.events[0].raw_event_base64))
+        parent_start = wire.event(base64.b64decode(parent.events[0].raw_event_base64))
         root_start = parent_start.workflow_execution_started_event_attributes
         if parent_start.WhichOneof(
             "attributes"
@@ -355,15 +353,13 @@ def observe_approval_members(
             cancel = event.workflow_execution_cancel_requested_event_attributes
             index = cancel.external_initiated_event_id
             if 1 <= index <= len(parent.events):
-                other = HistoryEvent.FromString(
-                    base64.b64decode(parent.events[index - 1].raw_event_base64)
-                )
+                other = wire.event(base64.b64decode(parent.events[index - 1].raw_event_base64))
                 request = (
                     other.request_cancel_external_workflow_execution_initiated_event_attributes
                 )
                 if (
                     request.workflow_execution
-                    == WorkflowExecution(workflow_id=child.workflow_id, run_id=child.run_id)
+                    == wire.execution(workflow_id=child.workflow_id, run_id=child.run_id)
                     and request.namespace in {"", child.namespace}
                     and cancel.external_workflow_execution == start.parent_workflow_execution
                 ):
@@ -429,7 +425,7 @@ def observe_approval_members(
     claims = {}
     for payload in inventory.members:
         if payload.kind == "payload":
-            original = shared._carrier(execution, inventory, payload, {}, runtime)
+            original = shared._carrier(execution, inventory, payload, {}, runtime, wire=wire)
             if (
                 original is None
                 and payload.event_id == 1
@@ -440,7 +436,9 @@ def observe_approval_members(
                     for p in payload.path
                 )
             ):
-                original = shared._carrier(execution, inventory, payload, {}, parent_runtime)
+                original = shared._carrier(
+                    execution, inventory, payload, {}, parent_runtime, wire=wire
+                )
             if original is not None:
                 for claim in shared._payload_claims(payload, inventory.members, original):
                     if claim.member_id in claims:
@@ -484,7 +482,7 @@ def observe_approval_members(
             and (shared._text(member) or "").lower() in shared._PRIVATE_KEYS
         ):
             violations.add("private_business_text_in_history")
-        proof = shared._framework_semantic(member, execution, inventory, runtime)
+        proof = shared._framework_semantic(member, execution, inventory, runtime, wire=wire)
         if proof is not None:
             family, meaning, source = proof
             claims[member.member_id] = HistoryMemberClaim(

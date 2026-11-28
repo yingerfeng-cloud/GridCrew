@@ -59,7 +59,7 @@ async def test_native_evaluation_terminal_error_keeps_three_attempts_and_no_resu
     source.native_references_ready()
     attempts: list[int] = []
 
-    async def fail(*args: Any) -> Any:
+    async def fail(*args: Any, **kwargs: Any) -> Any:
         attempts.append(activity.info().attempt)
         raise RuntimeError(PRIVATE)
 

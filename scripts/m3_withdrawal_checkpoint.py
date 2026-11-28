@@ -20,6 +20,7 @@ from gridcrew_application.evaluation_privacy_activity_authorizations import (
     activity_authorization_prefixes,
     private_read_actor,
 )
+from gridcrew_temporal_workflows.evaluation_history_wire import TemporalHistoryWire
 from gridcrew_worker_agent.evaluation_privacy_sealing import iter_native_journal
 from temporalio.api.history.v1 import HistoryEvent
 
@@ -275,7 +276,10 @@ async def verify_withdrawal_checkpoint(
             raise InvalidMutation("S09 Task and approval must both be canceled")
         if owner.target == root.target and (
             len(preparations.withdrawals) != 1
-            or root.event_count not in withdrawal_events(root, inventory, preparations.withdrawals)
+            or root.event_count
+            not in withdrawal_events(
+                root, inventory, preparations.withdrawals, wire=TemporalHistoryWire()
+            )
         ):
             raise InvalidMutation(
                 "S09 requester withdrawal differs from the native command and receipts"

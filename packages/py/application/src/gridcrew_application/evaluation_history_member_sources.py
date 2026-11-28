@@ -38,6 +38,7 @@ from gridcrew_application.evaluation_history_member_claims import (
     observe_history_member_claims,
     reconcile_history_member_claims,
 )
+from gridcrew_application.evaluation_history_wire import EvaluationHistoryWire
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
 from gridcrew_application.evaluation_run_queries import EvaluationRunQueryService
@@ -216,10 +217,12 @@ class EvaluationHistoryMemberSourceService:
         native_service: EvaluationCaseNativeSourceService,
         raw_reader: EvaluationRawHistoryMemberReader,
         *,
+        wire: EvaluationHistoryWire,
         runtime_sources: EvaluationHistoryRuntimeSources | None = None,
         run_queries: EvaluationRunQueryService | None = None,
     ) -> None:
         self._native, self._raw = native_service, raw_reader
+        self._wire = wire
         self._runtime_sources = runtime_sources
         self._run_queries = run_queries
 
@@ -346,6 +349,7 @@ class EvaluationHistoryMemberSourceService:
                 native,
                 preparations,
                 root_inventories,
+                wire=self._wire,
                 source_profile=PROFILE,
                 expected_verifier_checksum=failed_members_verifier_checksum(),
                 delivery=delivery,
@@ -357,6 +361,7 @@ class EvaluationHistoryMemberSourceService:
                 native,
                 preparations,
                 root_inventories,
+                wire=self._wire,
                 delivery=delivery,
                 capabilities=capabilities,
                 runtime_sources=runtime_sources,
@@ -394,6 +399,7 @@ class EvaluationHistoryMemberSourceService:
                     runtime_by_owner.get(child_owner),
                     runtime_by_owner.get(parent_owner),
                     parents[root.target.run_id],
+                    wire=self._wire,
                 )
                 children.append(child_report)
         if children or incomplete_children:

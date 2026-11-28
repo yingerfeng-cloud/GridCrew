@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from gridcrew_application.evaluation_history_wire import EvaluationHistoryWire
 from gridcrew_application.evaluation_privacy_sealed_sources import (
     SealedPrivacySupplementReader,
     SealedRuntimeSourceReader,
@@ -28,6 +29,7 @@ def sealed_privacy_sources(
     contents: Any,
     deliveries: Any = None,
     host_decoder: Any,
+    wire: EvaluationHistoryWire,
     environment: str,
 ) -> tuple[EvaluationPrivacyWitnessService, SealedRuntimeSourceReader]:
     sealed = sealed_runtime_reader(artifacts, index)
@@ -38,6 +40,7 @@ def sealed_privacy_sources(
         contents,
         artifacts,
         host_decoder,
+        wire=wire,
         environment=environment,
         deliveries=deliveries,
     )

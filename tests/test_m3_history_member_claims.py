@@ -41,6 +41,7 @@ from gridcrew_contracts.task_agent import TaskAgentStepRequest
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_temporal_workflows.activity_policy import activity_options
 from gridcrew_temporal_workflows.evaluation_history_members import observe_history_members
+from gridcrew_temporal_workflows.evaluation_history_wire import TemporalHistoryWire
 from pydantic import ValidationError
 from temporalio.api.common.v1 import ActivityType, Header, Memo, Payload, Payloads, RetryPolicy
 from temporalio.api.enums.v1 import EventType, TaskQueueKind
@@ -91,7 +92,13 @@ def claims_for_example() -> tuple[NativeHistoryMemberInventory, tuple[HistoryMem
     for member in inventory.members:
         if member.member_id in claims:
             continue
-        proof = _framework_semantic(member, run, inventory, None)
+        proof = _framework_semantic(
+            member,
+            run,
+            inventory,
+            None,
+            wire=TemporalHistoryWire(),
+        )
         assert proof is not None, (member.kind, member.descriptor)
         family, semantic, source = proof
         claims[member.member_id] = HistoryMemberClaim(
@@ -181,7 +188,13 @@ def test_native_worker_fields_require_exact_independent_bindings(
     ]
     assert len(selected) == (2 if slot == "workflow_task_scheduled" else 1)
     for member in selected:
-        assert _framework_semantic(member, run, inventory, source) == (
+        assert _framework_semantic(
+            member,
+            run,
+            inventory,
+            source,
+            wire=TemporalHistoryWire(),
+        ) == (
             ("sdk_identity", "owned_runtime_identity", source.source_checksum)
             if damage is None
             else None
@@ -450,7 +463,13 @@ def test_startup_memo_scalar_requires_the_exact_independent_target(key: str, cha
         if member.kind == "payload"
         and any((part.field_descriptor or "").endswith("Memo.fields") for part in member.path)
     )
-    source = _carrier(run, inventory, payload, {})
+    source = _carrier(
+        run,
+        inventory,
+        payload,
+        {},
+        wire=TemporalHistoryWire(),
+    )
     assert source is not None
     claims = _payload_claims(payload, inventory.members, source)
     assert (payload.member_id in {claim.member_id for claim in claims}) is not changed
@@ -466,7 +485,16 @@ def test_raw_worker_identity_needs_independent_owned_process_source() -> None:
         for member in inventory.members
         if member.descriptor.endswith("EventAttributes.identity") and member.kind == "scalar"
     )
-    assert _framework_semantic(member, run, inventory, None) is None
+    assert (
+        _framework_semantic(
+            member,
+            run,
+            inventory,
+            None,
+            wire=TemporalHistoryWire(),
+        )
+        is None
+    )
     runtime = HistoryRuntimeMemberSources(
         namespace=target().namespace,
         workflow_id=target().workflow_id,
@@ -474,7 +502,13 @@ def test_raw_worker_identity_needs_independent_owned_process_source() -> None:
         source_checksum="c" * 64,
         worker_identities=("synthetic-worker-identity",),
     )
-    assert _framework_semantic(member, run, inventory, runtime) == (
+    assert _framework_semantic(
+        member,
+        run,
+        inventory,
+        runtime,
+        wire=TemporalHistoryWire(),
+    ) == (
         "sdk_identity",
         "owned_runtime_identity",
         "c" * 64,
@@ -511,7 +545,13 @@ def test_patch_payload_requires_a_literal_in_the_actual_installed_workflow(patch
     )
     inventory = observe([event])
     payload = next(member for member in inventory.members if member.kind == "payload")
-    original = _carrier(run, inventory, payload, {})
+    original = _carrier(
+        run,
+        inventory,
+        payload,
+        {},
+        wire=TemporalHistoryWire(),
+    )
     if patch == "synthetic-unregistered-patch":
         assert original is None
     else:
@@ -571,9 +611,16 @@ def test_retry_error_members_require_the_complete_scheduled_activity_policy(vari
     ]
     assert len(members) == len(codes)
     for member in members:
-        assert (_framework_semantic(member, run, inventory, None) is not None) == (
-            variation == "original"
-        )
+        assert (
+            _framework_semantic(
+                member,
+                run,
+                inventory,
+                None,
+                wire=TemporalHistoryWire(),
+            )
+            is not None
+        ) == (variation == "original")
 
 
 @pytest.mark.parametrize("owned", [False, True])
@@ -607,7 +654,14 @@ def test_trace_header_needs_the_actual_owned_generated_parent_not_a_shape_only_m
         source_checksum="c" * 64,
         traceparents=(parent,) if owned else (),
     )
-    original = _carrier(run, inventory, payload, {}, runtime)
+    original = _carrier(
+        run,
+        inventory,
+        payload,
+        {},
+        runtime,
+        wire=TemporalHistoryWire(),
+    )
     if owned:
         assert original is not None
         claims = _payload_claims(payload, inventory.members, original)
@@ -663,7 +717,12 @@ async def test_actual_original_reader_composition_binds_concrete_members_to_its_
     inventory = observe_history_members(
         events, target=run.target, history_checksum=checksum(events)
     )
-    report = observe_history_member_claims(fixture.native, sources, (inventory,))
+    report = observe_history_member_claims(
+        fixture.native,
+        sources,
+        (inventory,),
+        wire=TemporalHistoryWire(),
+    )
     assert report.runs and report.runs[0].claims
     assert report.status == "not_recheckable"  # Deliberate failure/unsupported carriers remain.
     assert report.runs[0].unclaimed_member_ids
@@ -672,7 +731,12 @@ async def test_actual_original_reader_composition_binds_concrete_members_to_its_
     other = inventory.model_copy(
         update={"owner": inventory.owner.model_copy(update={"run_id": "another-run"})}
     )
-    result = observe_history_member_claims(fixture.native, sources, (other,))
+    result = observe_history_member_claims(
+        fixture.native,
+        sources,
+        (other,),
+        wire=TemporalHistoryWire(),
+    )
     assert result.status == "not_recheckable" and not result.runs
     malformed = observe_history_member_claims(
         fixture.native,
@@ -682,6 +746,7 @@ async def test_actual_original_reader_composition_binds_concrete_members_to_its_
                 update={"owner": inventory.owner.model_copy(update={"target_checksum": "f" * 64})}
             ),
         ),
+        wire=TemporalHistoryWire(),
     )
     assert malformed.status == "not_recheckable"
     assert "native_member_inventory_invalid" in malformed.unverified_codes

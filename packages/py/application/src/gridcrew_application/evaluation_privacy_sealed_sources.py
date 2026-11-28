@@ -46,6 +46,7 @@ from gridcrew_domain.assembly import payload_checksum
 from pydantic import Field
 
 from gridcrew_application import AuthorizationDenied, AuthorizationSubject, InvalidMutation
+from gridcrew_application.evaluation_history_wire import EvaluationHistoryWire
 from gridcrew_application.evaluation_model_sources import native_model_source_checksum
 from gridcrew_application.evaluation_privacy_sources import compile_run_privacy_plan
 from gridcrew_application.evaluation_privacy_witness import (
@@ -1403,6 +1404,7 @@ class SealedPrivacySupplementReader:
         artifacts: Any,
         host_decoder: Any,
         *,
+        wire: EvaluationHistoryWire,
         environment: str,
         deliveries: Any = None,
     ) -> None:
@@ -1418,6 +1420,7 @@ class SealedPrivacySupplementReader:
             environment,
         )
         self._deliveries = deliveries
+        self._wire = wire
 
     async def history_runtime_sources(self, subject: AuthorizationSubject, native: Any) -> Any:
         from gridcrew_contracts.evaluation_history_member_claims import (
@@ -1490,7 +1493,7 @@ class SealedPrivacySupplementReader:
                 for ns, identity, role, _sha in clients
                 if ns == namespace and role in {"agent", "tool", "artifact"}
             }
-            for binding in registered_pollers(meta, event.raw, workers=workers):
+            for binding in registered_pollers(meta, event.raw, workers=workers, wire=self._wire):
                 key = (namespace, binding.task_queue, binding.queue_type, binding.identity)
                 if key in pollers and pollers[key] != binding:
                     raise InvalidMutation("Registered worker has ambiguous native build stamps")

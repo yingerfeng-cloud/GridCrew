@@ -16,6 +16,7 @@ from gridcrew_application.evaluation_privacy_sealed_sources import (
 )
 from gridcrew_application.evaluation_privacy_witness import ProtectedPrivacyArchiveReader
 from gridcrew_observability.privacy_sealed_host import decode_sealed_host
+from gridcrew_temporal_workflows.evaluation_history_wire import TemporalHistoryWire
 from pydantic import ValidationError
 
 from tests.test_m3_privacy_sealed_sources import encode, prepare, reader
@@ -162,7 +163,14 @@ async def test_complete_host_document_is_derived_once_and_is_deeply_immutable(
 ) -> None:
     x = await setup()
     source = SealedPrivacySupplementReader(
-        x.source, None, None, None, x.artifacts, decode_sealed_host, environment="test"
+        x.source,
+        None,
+        None,
+        None,
+        x.artifacts,
+        decode_sealed_host,
+        environment="test",
+        wire=TemporalHistoryWire(),
     )
     original = source._build_host_sources
     calls = []
@@ -198,7 +206,14 @@ async def test_complete_host_document_is_derived_once_and_is_deeply_immutable(
 async def test_host_derivation_rejects_foreign_runtime_and_inherited_child_context() -> None:
     x = await setup()
     source = SealedPrivacySupplementReader(
-        x.source, None, None, None, x.artifacts, decode_sealed_host, environment="test"
+        x.source,
+        None,
+        None,
+        None,
+        x.artifacts,
+        decode_sealed_host,
+        environment="test",
+        wire=TemporalHistoryWire(),
     )
     async with x.source.cohort(x.x.f.subject, x.record, x.permissions):
         snapshot = await x.source.read_run(x.x.f.subject, x.record)
@@ -315,7 +330,14 @@ async def test_complete_operation_indices_are_built_once_per_owned_window(
 
     x = await setup()
     supplement = SealedPrivacySupplementReader(
-        x.source, None, None, None, x.artifacts, decode_sealed_host, environment="test"
+        x.source,
+        None,
+        None,
+        None,
+        x.artifacts,
+        decode_sealed_host,
+        environment="test",
+        wire=TemporalHistoryWire(),
     )
     original = replay.build_operation_ledger
     calls = []

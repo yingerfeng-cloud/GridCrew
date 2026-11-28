@@ -7,11 +7,9 @@ from gridcrew_contracts.evaluation_history_members import NativeHistoryMemberInv
 from gridcrew_contracts.evaluation_native import EvaluationNativeRun
 from gridcrew_contracts.evaluation_preparations import HistoricalTaskWithdrawal
 from gridcrew_contracts.task_commands import CommandProcessingResult, TaskLifecycleCommandMessage
-from temporalio.api.common.v1 import Payloads
-from temporalio.api.history.v1 import HistoryEvent
-from temporalio.contrib.pydantic import pydantic_data_converter
 
 from gridcrew_application import InvalidMutation
+from gridcrew_application.evaluation_history_wire import EvaluationHistoryWire
 
 CANCEL_ACTIVITY = "gridcrew.execution.task.request_cancel.v1"
 
@@ -30,12 +28,14 @@ def withdrawal_events(
     run: EvaluationNativeRun,
     inventory: NativeHistoryMemberInventory,
     originals: tuple[HistoricalTaskWithdrawal, ...],
+    *,
+    wire: EvaluationHistoryWire,
 ) -> dict[int, WithdrawalEvent]:
     selected = [w for w in originals if w.native_run_id == run.target.run_id]
     if not selected or run.status != "canceled":
         return {}
     events = {
-        e.event_id: HistoryEvent.FromString(base64.b64decode(e.raw_event_base64, validate=True))
+        e.event_id: wire.event(base64.b64decode(e.raw_event_base64, validate=True))
         for e in inventory.events
     }
     result: dict[int, WithdrawalEvent] = {}
@@ -59,11 +59,7 @@ def withdrawal_events(
             raise InvalidMutation("Withdrawal belongs to a different original Task Run")
         command = str(w.command_id)
         message, outcome = w.message(), w.result()
-        encode = pydantic_data_converter.payload_converter.to_payloads
-        request_wire, response_wire = (
-            Payloads(payloads=encode([message])),
-            Payloads(payloads=encode([outcome])),
-        )
+        request_wire, response_wire = wire.payloads(message), wire.payloads(outcome)
         accepted = []
         scheduled = []
         for e in events.values():

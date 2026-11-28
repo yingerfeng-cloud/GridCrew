@@ -11,10 +11,9 @@ from uuid import UUID
 from google.protobuf import descriptor_pb2, descriptor_pool, message_factory
 from google.protobuf.message import DecodeError
 from gridcrew_contracts.evaluation_history_member_claims import HistoryTaskStart
-from temporalio.api.common.v1 import WorkflowExecution
-from temporalio.api.history.v1 import HistoryEvent
 
 from gridcrew_application import InvalidMutation
+from gridcrew_application.evaluation_history_wire import EvaluationHistoryWire
 
 # Temporal 1.31.2 uses this request ID only for a workflow task returned on completion.
 _INLINE_WORKFLOW_REQUEST_ID = "request-from-RespondWorkflowTaskCompleted"
@@ -86,8 +85,10 @@ def pending_child(
     )
 
 
-def describe_pending_workflow(namespace: str, workflow_id: str, run_id: str) -> bytes:
-    execution = WorkflowExecution(workflow_id=workflow_id, run_id=run_id)
+def describe_pending_workflow(
+    namespace: str, workflow_id: str, run_id: str, *, wire: EvaluationHistoryWire
+) -> bytes:
+    execution = wire.execution(workflow_id=workflow_id, run_id=run_id)
     return bytes(
         _state_type("describe")(
             namespace=namespace, execution=execution.SerializeToString(), skip_force_reload=True
@@ -195,10 +196,10 @@ def persisted_task_start(meta: Mapping[str, Any], raw: bytes) -> HistoryTaskStar
 
 
 def matched_task_start(
-    event: HistoryEvent,
+    event: Any,
     text: str,
     starts: tuple[HistoryTaskStart, ...],
-    scheduled: HistoryEvent,
+    scheduled: Any,
 ) -> str | None:
     """Only the same physical start, worker and actual request bytes can supply a claim."""
     field = event.WhichOneof("attributes")

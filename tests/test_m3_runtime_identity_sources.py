@@ -31,6 +31,7 @@ from gridcrew_contracts.evaluation_native import (
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_observability import privacy_otlp
 from gridcrew_observability.privacy_sealed_host import decode_sealed_host
+from gridcrew_temporal_workflows.evaluation_history_wire import TemporalHistoryWire
 from opentelemetry.exporter.otlp.proto.common.trace_encoder import encode_spans
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import ReadableSpan
@@ -413,6 +414,7 @@ async def fixture(
         x.artifacts,
         decode_sealed_host,
         environment="test",
+        wire=TemporalHistoryWire(),
     )
     return x, native, reader, expected
 

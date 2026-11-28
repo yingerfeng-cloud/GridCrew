@@ -31,6 +31,7 @@ from gridcrew_application.evaluation_history_task_starts import (
 from gridcrew_application.tasks import task_workflow_id
 from gridcrew_contracts.evaluation_privacy_sources import EvaluationPrivacyPlan
 from gridcrew_observability.privacy_task_starts import start_observer_socket
+from gridcrew_temporal_workflows.evaluation_history_wire import TemporalHistoryWire
 
 _ROW = """
     SELECT n.name, n.id, t.workflow_id, t.run_id, {schedule} AS schedule,
@@ -192,7 +193,8 @@ class PendingTaskCollector:
             describe = self.native_channel.unary_unary(
                 "/temporal.server.api.adminservice.v1.AdminService/DescribeMutableState"
             )
-            response = await describe(describe_pending_workflow(namespace, wf, run), timeout=0.35)
+            request = describe_pending_workflow(namespace, wf, run, wire=TemporalHistoryWire())
+            response = await describe(request, timeout=0.35)
             raw = cached_workflow_record(response, namespace, UUID(bytes=row["id"]), wf, run_uuid)
             originals.append((persisted_task_start(meta, raw), raw))
         if len(originals) == 1:

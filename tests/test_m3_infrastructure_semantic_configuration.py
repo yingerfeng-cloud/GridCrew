@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import subprocess
+import sys
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
@@ -80,6 +81,11 @@ class MemoryRun:
         self.calls: list[list[str]] = []
 
     def __call__(self, command: list[str], **options: Any) -> subprocess.CompletedProcess[bytes]:
+        if command[-2] == INSPECT:
+            assert options.pop("close_fds") is (sys.platform != "darwin")
+            if sys.platform == "darwin":
+                assert command[:4] == [sys.executable, "-I", "-S", "-c"]
+                command = command[5:]
         self.calls.append(command)
         assert options == dict(
             stdin=subprocess.DEVNULL,

@@ -27,6 +27,7 @@ from gridcrew_contracts.evaluation_native import EvaluationNativeTarget
 from gridcrew_contracts.task_agent import TaskAgentPlan
 from gridcrew_domain.assembly import payload_checksum
 from gridcrew_temporal_workflows.evaluation_history_members import observe_history_members
+from gridcrew_temporal_workflows.evaluation_history_wire import TemporalHistoryWire
 from temporalio.api.common.v1 import Payload
 from temporalio.api.enums.v1 import EventType, RetryState
 from temporalio.api.failure.v1 import ApplicationFailureInfo, Failure
@@ -171,7 +172,15 @@ def test_synthetic_failed_pb_all_fields_preserved_and_fixed_source_covered(
     assert {claim.member_id for claim in extra} == {member.member_id for member in failed}
     assert history.SerializeToString(deterministic=True) == before
     assert all(
-        legacy._framework_semantic(member, cast(Any, run), inv, None) is None for member in failed
+        legacy._framework_semantic(
+            member,
+            cast(Any, run),
+            inv,
+            None,
+            wire=TemporalHistoryWire(),
+        )
+        is None
+        for member in failed
     )
     assert history.events[-1].event_type == EventType.EVENT_TYPE_WORKFLOW_EXECUTION_FAILED
 

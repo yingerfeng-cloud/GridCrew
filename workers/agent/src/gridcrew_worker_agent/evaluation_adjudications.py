@@ -25,6 +25,7 @@ from gridcrew_persistence.evaluation_preparation_sources import SqlEvaluationPre
 from gridcrew_persistence.evaluation_privacy_index import SqlPrivacyWindowIndex
 from gridcrew_persistence.evaluation_privacy_runtime_openings import SqlRuntimeOpeningIndex
 from gridcrew_temporal_workflows.evaluation_history import TemporalEvaluationHistoryReader
+from gridcrew_temporal_workflows.evaluation_history_wire import TemporalHistoryWire
 from sqlalchemy.ext.asyncio import AsyncEngine
 from temporalio.client import Client
 
@@ -64,6 +65,7 @@ def _evaluation_adjudications(
     )
     queries = contents._native._queries
     deliveries = SqlEvaluationDeliverySources(reader)
+    wire = TemporalHistoryWire()
     privacy, _sealed = sealed_privacy_sources(
         artifacts=reader._inventory._artifacts,
         index=SqlPrivacyWindowIndex(
@@ -76,6 +78,7 @@ def _evaluation_adjudications(
         contents=reader,
         deliveries=deliveries,
         host_decoder=decode_sealed_host,
+        wire=wire,
         environment=settings.env.value,
     )
     assert isinstance(privacy._sources, SealedPrivacySupplementReader)
@@ -100,6 +103,7 @@ def _evaluation_adjudications(
         history_members=EvaluationHistoryMemberSourceService(
             contents._native,
             TemporalEvaluationHistoryReader(client),
+            wire=wire,
             runtime_sources=privacy._sources,
             run_queries=contents._native._queries,
         ),

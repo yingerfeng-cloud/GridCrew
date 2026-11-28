@@ -21,6 +21,7 @@ from gridcrew_application.evaluation_history_task_starts import (
     persisted_task_start,
 )
 from gridcrew_contracts.evaluation_history_member_claims import HistoryRuntimeMemberSources
+from gridcrew_temporal_workflows.evaluation_history_wire import TemporalHistoryWire
 from temporalio.api.enums.v1 import EventType
 from temporalio.api.history.v1 import HistoryEvent
 
@@ -258,13 +259,32 @@ def test_history_member_verifier_needs_the_pending_database_source(
         source_checksum="b" * 64,
         task_starts=(receipt,),
     )
-    proof = _framework_semantic(member, run, inventory, context)
+    proof = _framework_semantic(
+        member,
+        run,
+        inventory,
+        context,
+        wire=TemporalHistoryWire(),
+    )
     assert proof is not None and proof[:2] == ("sdk_identity", "owned_runtime_identity")
-    assert _framework_semantic(member, run, inventory, None) is None
+    assert (
+        _framework_semantic(
+            member,
+            run,
+            inventory,
+            None,
+            wire=TemporalHistoryWire(),
+        )
+        is None
+    )
     other = receipt.model_copy(update={"scheduled_event_id": 5, "started_event_id": 6})
     assert (
         _framework_semantic(
-            member, run, inventory, context.model_copy(update={"task_starts": (other,)})
+            member,
+            run,
+            inventory,
+            context.model_copy(update={"task_starts": (other,)}),
+            wire=TemporalHistoryWire(),
         )
         is None
     )

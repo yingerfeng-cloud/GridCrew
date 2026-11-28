@@ -42,6 +42,7 @@ from gridcrew_contracts.task_agent_approval import TaskAgentApprovalDocument
 from gridcrew_contracts.task_agent_approval_round import agent_approval_workflow_input
 from gridcrew_temporal_workflows.evaluation_history_boundary import observe_history_boundary
 from gridcrew_temporal_workflows.evaluation_history_members import observe_history_members
+from gridcrew_temporal_workflows.evaluation_history_wire import TemporalHistoryWire
 from temporalio.api.common.v1 import Payload
 from temporalio.api.enums.v1 import EventType
 from temporalio.api.history.v1 import HistoryEvent
@@ -88,6 +89,7 @@ class Ports:
         return EvaluationHistoryMemberSourceService(
             cast(EvaluationCaseNativeSourceService, SimpleNamespace(read_case=self.current)),
             self,
+            wire=TemporalHistoryWire(),
         )
 
 
@@ -250,7 +252,16 @@ async def test_approval_history_uses_exact_parent_and_original_prepared_payload(
             observation=observe_history_boundary(events, history_checksum=digest),
         )
         inventory = observe_history_members(events, target=child_target, history_checksum=digest)
-        return observe_approval_members(root, child, parent, inventory, preparation, None, sender)
+        return observe_approval_members(
+            root,
+            child,
+            parent,
+            inventory,
+            preparation,
+            None,
+            sender,
+            wire=TemporalHistoryWire(),
+        )
 
     report = reconcile(events, frame)
     assert not report.violation_codes

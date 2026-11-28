@@ -25,6 +25,7 @@ from gridcrew_domain.assembly import payload_checksum
 
 from gridcrew_application import InvalidMutation
 from gridcrew_application import evaluation_history_member_claims as legacy
+from gridcrew_application.evaluation_history_wire import EvaluationHistoryWire
 
 PROFILE = "gridcrew.evaluation.failed-history-members.v1"
 # Frozen wire values; the adapter test checks every name/value against the
@@ -349,6 +350,7 @@ def observe_history_failed_member_claims(
     preparations: Any,
     inventories: tuple[NativeHistoryMemberInventory, ...],
     *,
+    wire: EvaluationHistoryWire,
     source_profile: str,
     expected_verifier_checksum: str,
     delivery: Any = None,
@@ -370,6 +372,7 @@ def observe_history_failed_member_claims(
         native,
         preparations,
         inventories,
+        wire=wire,
         delivery=delivery,
         capabilities=capabilities,
         runtime_sources=runtime_sources,

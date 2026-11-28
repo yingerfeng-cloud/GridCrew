@@ -65,6 +65,8 @@ def privacy_witness_verifier_checksum() -> str:
             ("gridcrew_application", "evaluation_privacy_sealed_sources.py"),
             ("gridcrew_application", "evaluation_history_pollers.py"),
             ("gridcrew_application", "evaluation_history_task_starts.py"),
+            ("gridcrew_application", "evaluation_history_wire.py"),
+            ("gridcrew_temporal_workflows", "evaluation_history_wire.py"),
             ("gridcrew_api", "evaluation_start_admission.py"),
             ("gridcrew_temporal_workflows", "worker_profiles.py"),
             ("gridcrew_temporal_workflows", "worker_health.py"),
