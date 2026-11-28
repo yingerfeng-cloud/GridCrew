@@ -532,7 +532,7 @@ def first_business_dispatch_allowed() -> ColumnElement[bool]:
         *(
             or_(member.run_id != run, ~recorded(proof))
             for run, proof in SUPERSEDED_FILE_RUNS.items()
-        )
+        ),
     )
     first = aliased(EvaluationCaseTask)
     first_delivered = (
