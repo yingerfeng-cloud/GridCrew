@@ -263,6 +263,7 @@ async def test_historical_baseline_uses_exact_prior_native_publication(
             with f.sql.engine.connect() as db:
                 table = f.sql.schema.tables["evaluation_gate_decisions"]
                 gate = db.scalar(select(table.c.source).where(table.c.id == result.gate_id))
+            assert isinstance(gate, dict)
             assert gate["comparison"]["baseline_publication"] == source.model_dump(mode="json")
             assert gate["comparison"]["baseline_freshness"] == "changed_since_collection"
 

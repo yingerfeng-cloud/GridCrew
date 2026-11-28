@@ -1141,7 +1141,7 @@ async def test_withdrawal_dispatch_remains_single_after_primary_account_confirma
                     ),
                     dict(id=identity, t=tenant, r=str(run), k=kind),
                 )
-                assert (await db.execute(query)).all() == [(1, "file_verify-S09")]
+                assert (await db.execute(query)).tuples().all() == [(1, "file_verify-S09")]
     finally:
         await engine.dispose()
 

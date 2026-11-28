@@ -275,6 +275,7 @@ class PublicationFixture:
         pinned_rules: bool = False,
     ) -> None:
         self.iam = PublisherFixture()
+        rules: FrozenEvaluationRules | None
         if pinned_rules:
             from gridcrew_application.evaluation_observers import pinned_evaluation_rules
 

@@ -853,13 +853,13 @@ asyncio.run(run())
         assert competing_process.returncode == 0, errors.decode()
         assert not first.revoked
         assert sum(r.url.path == "/auth/login" for r in original_http.requests) == 1
-    assert first.revoked
+    assert bool(first.revoked)
 
     reader = preparation.load(other_directory / "plan.json")
     reader_http = ProvisioningHttp(reader)
     async with human_session(reader, transport=transport(reader_http)) as independent:
         assert not independent.revoked
-    assert independent.revoked
+    assert bool(independent.revoked)
 
 
 async def test_independent_readers_share_original_api_outside_owned_capture(
@@ -869,7 +869,7 @@ async def test_independent_readers_share_original_api_outside_owned_capture(
     async with human_session(pack.intent, transport=transport(first)) as a:
         async with human_session(pack.intent, transport=transport(second)) as b:
             assert a is not b and not a.revoked and not b.revoked
-    assert a.revoked and b.revoked
+    assert bool(a.revoked) and bool(b.revoked)
 
 
 @pytest.mark.parametrize("defect", ["scope", "plan", "transport", "revoked"])
