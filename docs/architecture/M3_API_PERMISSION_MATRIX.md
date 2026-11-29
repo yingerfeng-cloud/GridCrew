@@ -133,9 +133,9 @@ X：模型/工具服务journal、reservation/settlement、对象存储、Tempora
 | M3-API-103 | POST  | /api/v1/employee-releases/{id}/revocations                        | employee_release:revoke     | 租户+员工组织+Release             | 单向撤销/理由；旧Task不重绑                            | R0-R8；读Q；写W；调用/费用X  |
 | M3-API-104 | GET   | /api/v1/tasks/{id}/agent-runs                                     | execution:read              | 租户+原Task组织/空间+数据         | 逐决策/来源裁剪；无思维链/Prompt全文                   | R0-R8；读Q；写W；调用/费用X  |
 | M3-API-105 | GET   | /api/v1/tasks/{id}/skill-runs                                     | execution:read              | 租户+原Task组织/空间+数据         | Scope与Task一致，真实binding/call关联                  | R0-R8；读Q；写W；调用/费用X  |
-| M3-API-106 | GET   | /api/v1/tasks/{task_id}/model-calls                               | task:read + execution:read + model_call:read | 原 Task 的租户、组织、空间和所有者 | 只读同一 Task 的调用状态及分页 | R0-R8；读Q；调用/费用X |
+| M3-API-106 | GET   | /api/v1/model-calls/{id}                                          | model_call:read             | 租户+owner执行组织/空间+费用资格  | 脱敏回执；不能提供任意调用API                          | R0-R8；读Q；写W；调用/费用X  |
 | M3-API-107 | GET   | /api/v1/tool-calls/{id}                                           | tool_call:read              | 租户+owner执行组织/空间+数据      | 真实回执；目标/参数敏感字段裁剪                        | R0-R8；读Q；写W；调用/费用X  |
-| M3-API-108 | GET   | /api/v1/tasks/{task_id}/model-calls/{call_id}/receipts             | M3-API-106 所需权限 + model_cost:read | 原 Task 的租户、组织、空间和所有者 | 逐个授权读取同一调用的脱敏回执、用量和费用 | R0-R8；读Q；调用/费用X |
+| M3-API-108 | GET   | /api/v1/model-costs                                               | model_cost:read             | 租户+费用账户组织/空间+owner      | 按授权范围汇总；不泄漏他人cost/usage                   | R0-R8；读Q；写W；调用/费用X  |
 | M3-API-109 | POST  | /api/v1/model-calls/{id}/reconciliation-commands                  | model_call:reconcile        | 租户+受控operator+原执行组织/空间 | 202；提交可验证回执引用，不能改费用/强制重发           | R0-R8；读Q；写W；调用/费用X  |
 | M3-API-110 | POST  | /api/v1/tool-calls/{id}/reconciliation-commands                   | tool_call:reconcile         | 租户+受控operator+原执行组织/空间 | 202；复用Temporal接管与授权，不设置Task成功            | R0-R8；读Q；写W；调用/费用X  |
 
