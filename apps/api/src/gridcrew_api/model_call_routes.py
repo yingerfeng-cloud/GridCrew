@@ -1,4 +1,4 @@
-"""Content-free model call and receipt history under current Task/execution permissions."""
+"""Content-free model call and receipt history with separate cost access."""
 
 from collections.abc import Awaitable, Callable
 from typing import cast

@@ -1,5 +1,6 @@
 """Actual authorization calculation with explicit storage doubles, not native OIDC/PG."""
 
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import cast
 from uuid import UUID, uuid4
@@ -62,11 +63,13 @@ class Fixture:
         )
         actions = tuple(
             a
-            for a in ("task:read", "execution:read")
+            for a in ("task:read", "execution:read", "model_call:read", "model_cost:read")
             if a
             != {
                 "no_task_read": "task:read",
                 "no_execution_read": "execution:read",
+                "no_model_call_read": "model_call:read",
+                "no_model_cost_read": "model_cost:read",
             }.get(mode)
         )
         conditions = {"resource_owner": "actor"} if mode == "not_owner" else {}
@@ -74,7 +77,7 @@ class Fixture:
             ScopeType.TENANT
             if mode == "tenant"
             else ScopeType.ORGANIZATION
-            if mode == "org"
+            if mode in {"org", "other_org"}
             else ScopeType.WORKSPACE
         )
         self.grants: tuple[PolicyGrant, ...] = (
@@ -87,8 +90,9 @@ class Fixture:
                 1,
                 policy_checksum(effect="allow", actions=actions, conditions=conditions),
                 scope,
-                organization_scope=frozenset({org}),
-                workspace_scope=frozenset({uuid4() if mode == "outside" else space}),
+                organization_scope=frozenset({uuid4() if mode == "other_org" else org}),
+                workspace_scope=frozenset({uuid4() if mode in {"outside", "other_org"} else space}),
+                automatic_baseline=mode == "automatic_baseline",
             ),
         )
         self.subject = AuthorizationSubject(
@@ -148,16 +152,22 @@ class Fixture:
         "workspace",
         "no_task_read",
         "no_execution_read",
+        "no_model_call_read",
+        "no_model_cost_read",
         "outside",
+        "other_org",
         "other_tenant",
         "not_owner",
+        "automatic_baseline",
     ],
 )
-async def test_history_rechecks_both_actions_at_exact_task_scope_before_storage(
+async def test_history_rechecks_read_permissions_at_exact_task_scope_before_storage(
     method: str, mode: str
 ) -> None:
     fixture = Fixture(mode)
-    if mode in {"tenant", "org", "workspace"}:
+    if mode in {"tenant", "org", "workspace"} or (
+        mode == "no_model_cost_read" and method == "calls"
+    ):
         await fixture.read(method)
         assert fixture.queries == 1
     else:
@@ -174,6 +184,24 @@ async def test_current_revocation_hides_previously_visible_history(method: str) 
     with pytest.raises(AuthorizationDenied):
         await f.read(method)
     assert f.queries == 1
+
+
+async def test_cost_revocation_preserves_history_and_blocks_receipt_queries() -> None:
+    f = Fixture("workspace")
+    await f.read("receipts")
+    (grant,) = f.grants
+    actions = tuple(action for action in grant.actions if action != "model_cost:read")
+    f.grants = (
+        replace(
+            grant,
+            actions=actions,
+            checksum=policy_checksum(effect="allow", actions=actions, conditions={}),
+        ),
+    )
+    await f.read("calls")
+    with pytest.raises(AuthorizationDenied):
+        await f.read("receipts")
+    assert f.queries == 2
 
 
 @pytest.mark.parametrize("value", [True, 0, 51])

@@ -114,6 +114,8 @@ class Action(StrEnum):
     EVALUATION_READ = "evaluation:read"
     EVALUATION_MANAGE = "evaluation:manage"
     EVALUATION_RUN = "evaluation:run"
+    MODEL_CALL_READ = "model_call:read"
+    MODEL_COST_READ = "model_cost:read"
     MODEL_INPUT_EXPORT = "model_input:export"
 
 
@@ -136,6 +138,8 @@ M3_AUTHORING_ACTIONS = frozenset(
         "employee_assembly",
         "knowledge_snapshot",
         "evaluation",
+        "model_call",
+        "model_cost",
         "model_input",
     }
 ) | frozenset(
