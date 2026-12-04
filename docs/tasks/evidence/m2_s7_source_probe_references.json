@@ -1,0 +1,347 @@
+{
+  "schema_version": 1,
+  "stage": "S7-in-progress",
+  "candidate_commit": null,
+  "source_head": "614c130c3caf36dac795fa01da6d8f79d596f6fc",
+  "scope": "Current-worktree source subgate, not fresh-clone, unified verify-m2, restored-browser, or final acceptance",
+  "project": "gridcrew-m2-verify-407d65e3bbc1",
+  "private_media_directory": "/var/folders/c7/2hr808j95834qjhmhfxzqwtm0000gn/T/gridcrew-m2-verify-y6prmr51",
+  "machine_reports": [
+    {
+      "report": "execution-00-m2-migrations.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_migrations.py"
+      ],
+      "report_sha256": "88aa4e9b63ebff906af1a59e24e376438068dd5ad96914051053fa5e305de667"
+    },
+    {
+      "report": "execution-01-m2-cancel-update-probe.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_cancel_update_probe.py"
+      ],
+      "report_sha256": "60bb926873196657352e0f7b1da784f6e60ad7501649a4577a974e6e72f049ca"
+    },
+    {
+      "report": "execution-02-m2-continue-as-new.json",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_continue_as_new.py"
+      ],
+      "report_sha256": "6bcae575c970234d3e26c42e06d5eee84142c3e12c4204f7ed3b045fe3f4fbd2"
+    },
+    {
+      "report": "execution-03-m2-dispatch-quarantine-observation.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_dispatch_quarantine_observation.py"
+      ],
+      "report_sha256": "ffb65dd19a13d48354401a13086cb5e8344a2c64e14b932c3f83258885b93c4c"
+    },
+    {
+      "report": "execution-04-m2-dispatcher-lifecycle.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_dispatcher_lifecycle.py"
+      ],
+      "report_sha256": "88265376faa227f5877da6052a118604818f4508115e4969a5b6d38c4b7eb529"
+    },
+    {
+      "report": "execution-05-m2-dispatcher-observation.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_dispatcher_observation.py"
+      ],
+      "report_sha256": "a9d1d62fb254853c59f9a15ad23d4b829b4099155a4e6223ee0d975facba604f"
+    },
+    {
+      "report": "execution-06-m2-execution-facts.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_execution_facts.py"
+      ],
+      "report_sha256": "3348d02fddc16b36e004756bd52b0db257ebc78cbb8ab7667737025f6e258a95"
+    },
+    {
+      "report": "execution-07-m2-fault-trace-privacy.json",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_fault_trace_privacy.py"
+      ],
+      "report_sha256": "728e47e6b272c126fea628a507f6478621f9ecdd13d7b99dddb45c68d7cb4f50"
+    },
+    {
+      "report": "execution-08-m2-projection-order.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_projection_order.py"
+      ],
+      "report_sha256": "b36b5ea741545edfc0c982cd85b9eb76c33bed61b6ef64fa0f73c300fc5a52fe"
+    },
+    {
+      "report": "execution-09-m2-publisher-lifecycle.json",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_publisher_lifecycle.py"
+      ],
+      "report_sha256": "c43803f7ccc13e4cfc67d79b0ba20299d02059242b079c2b83351e4f7a86e6b8"
+    },
+    {
+      "report": "execution-10-m2-reconcile-fairness.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_reconcile_fairness.py"
+      ],
+      "report_sha256": "d752c6740eaacc0f6166419b3f096e2aaab851f292f75fda2e0164bf076d7d76"
+    },
+    {
+      "report": "execution-11-m2-s5-legacy-replay.json",
+      "coverage_boundary": "Historical pass is invalid as pre-S5 coverage: outer JSON missed base64 patch IDs. Superseded by m2_s7_legacy_probe_references.json; original report retained.",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_s5_legacy_replay.py"
+      ],
+      "report_sha256": "6215005067a5cf827ce73432939d73a9bcfdefdd9015e4dbbbe8771ce1cf3c1a"
+    },
+    {
+      "report": "execution-12-m2-s6-migrations.json",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_s6_migrations.py"
+      ],
+      "report_sha256": "d7de23439a36e54de8c2318e8ba5d22e0dd1b22f79ccec8e646e543e36973fce"
+    },
+    {
+      "report": "execution-13-m2-schedule-sdk-probe.json",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_schedule_sdk_probe.py"
+      ],
+      "report_sha256": "c5510e53d2a7d8ebc69b9dcbc20dd7019b5d1bcc70d45c4f4d076657503ef89b"
+    },
+    {
+      "report": "execution-14-m2-sdk-runtime-fatal.json",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_sdk_runtime_fatal.py"
+      ],
+      "report_sha256": "464b380516833d11cc61d92a3c75d45ec85ed9adefab326227aa5119536fc84b"
+    },
+    {
+      "report": "execution-15-m2-task-compensation.json",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_task_compensation.py"
+      ],
+      "report_sha256": "f103ab19b16eeb450d53f4b342638ab60b0d84031f3b1a64e39a933b34c5041b"
+    },
+    {
+      "report": "execution-16-m2-task-delivery.json",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_task_delivery.py"
+      ],
+      "report_sha256": "4bc1accad28e5f45360bee226eadedbd0b98cf0b79f562d8e3a0d0c7b5d71cf3"
+    },
+    {
+      "report": "execution-17-m2-trace-delivery.json",
+      "passed": 1,
+      "failed": 4,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 1,
+      "required_files": [
+        "tests/integration/test_m2_trace_delivery.py"
+      ],
+      "report_sha256": "1e3ad3a79313b2153594b76df9f8f74038d04bb8179b378e79fec3c217309f04"
+    },
+    {
+      "report": "trace-file-retry.json",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m2_trace_delivery.py"
+      ],
+      "report_sha256": "16abb86d59dd9506eb55b2dc4c2aa6165c373ca648da8dd8cf389cc4348133f9"
+    },
+    {
+      "report": "platform-integration-retry.json",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "required_files": [
+        "tests/integration/test_m1_artifact_failures.py",
+        "tests/integration/test_m1_artifact_pipeline.py",
+        "tests/integration/test_m1_audit_atomicity.py",
+        "tests/integration/test_m1_audit_read.py",
+        "tests/integration/test_m1_database_constraints.py",
+        "tests/integration/test_m1_evidence_authorization.py",
+        "tests/integration/test_m1_identity_management.py",
+        "tests/integration/test_m1_migrations.py",
+        "tests/integration/test_m1_observability.py",
+        "tests/integration/test_m1_outbox_delivery.py",
+        "tests/integration/test_m1_privilege_escalation.py",
+        "tests/integration/test_m1_role_matrix.py",
+        "tests/integration/test_m1_tenant_isolation.py",
+        "tests/integration/test_m1_workforce.py",
+        "tests/integration/test_migrations.py",
+        "tests/integration/test_oidc_human_login.py",
+        "tests/integration/test_oidc_service_identity.py",
+        "tests/integration/test_platform_smoke.py"
+      ],
+      "report_sha256": "07fda27020a2c1c8b8d7398b9168c928fb5d1095049e7ed533cdefc278157caa"
+    }
+  ],
+  "platform_browser": {
+    "report": "platform-browser-chrome.json",
+    "report_sha256": "01f347c7724e8adbdba49fd83908a5153dd994c9ff670d341a96dd2c24c78e5e",
+    "passed": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "code_at_trace_retry_audit_sha256": {
+    "scripts/m2_verification_core.py": "7c4f5c13b9083cd154dc8751773b6c0c30faf4284d99349511ad2845d087c214",
+    "scripts/m2_verification_runner.py": "6c6ed6b630396c54e8293145dba97c4a8a52d8274d3ebc5996923de6884cb948",
+    "scripts/m2_verification_results.py": "f6001b841d97ea1b76889cc312c93e8a44e14e3ec6a45a8f42e19ef62ae8fd48",
+    "tests/integration/test_m2_approval_delivery.py": "3f266ec988480d942b4d556389b27ada35a7f80fd1140c401c2322c9d6f13ed6",
+    "tests/integration/test_m2_schedule_create.py": "7b28897ef6e5a339967102cff1231717ef487250f2e3ef3b687c8761771df0b0"
+  },
+  "failure_and_decision_history": [
+    {
+      "gate": "source startup",
+      "reason": "Pinned Temporal UI image pull had a Docker Hub TLS failure",
+      "decision": "Use only an already approved local mirror alias retaining the locked image digest; no version change"
+    },
+    {
+      "gate": "platform role matrix",
+      "reason": "Old M1 fixture created a service Principal/membership but no active ServiceIdentity required by the S4 authorization reader",
+      "decision": "Create the real active ServiceIdentity only in the test fixture; product permission checks unchanged"
+    },
+    {
+      "gate": "platform browser",
+      "reason": "Default downloaded Chromium executable was absent",
+      "decision": "Use the existing real Chrome channel explicitly with the locked Playwright; browser assertions unchanged"
+    },
+    {
+      "gate": "shared M2 migration roundtrip",
+      "reason": "Earlier tests left protected native Worker build evidence, so downgrade was correctly refused",
+      "decision": "Roundtrip a newly minted database owned by the exact current source; retain on failure, drop only after pass"
+    },
+    {
+      "gate": "legacy history",
+      "reason": "A fresh empty source cannot contain old static date-filtered task rows",
+      "decision": "Initially replayed existing S5 archive; later invalidated as pre-S5 coverage because native patch IDs are encoded. Exact S4 three-path replacement and failures are recorded in m2_s7_legacy_probe_references.json"
+    },
+    {
+      "gate": "grouped compensation",
+      "reason": "A process-scoped OTel alert observation failed in a multi-file process; the unchanged compensation file passed all six cases when isolated",
+      "decision": "Run every execution test file in its own process; no exclusions, assertion weakening, retries, or skipped files"
+    },
+    {
+      "gate": "execution-17-m2-trace-delivery",
+      "reason": "Browser report parser attempted to parse process stdout mixed with startup/wrapper output",
+      "actual_failed": 1,
+      "not_executed_after_first_failure": 3,
+      "decision": "Approval and schedule helpers use a dedicated JSON report file, direct locked Playwright, no retry, forbid-only, and strict report parser"
+    },
+    {
+      "gate": "trace-file-retry",
+      "result": "Five actual cases passed with zero exceptions after report isolation"
+    }
+  ],
+  "resource_scope": {
+    "containers": 18,
+    "support_running_healthy": 7,
+    "app_stopped": 7,
+    "initializers_exited_zero": 4,
+    "volumes": 2,
+    "networks": 1,
+    "web_exit_code": 137,
+    "web_oom_killed": false,
+    "web_boundary": "Compose forced Vite preview stop after TERM; never a claim of graceful web shutdown, and never accepted for SDK Workers, API, dispatcher, or publisher",
+    "preexisting_before_snapshot": "Not captured for this development probe; cannot claim the full final before/after inventory gate",
+    "retention": "Retain this exact source, isolated databases, and original failures while S7 proceeds; no other stack was restarted or removed by this probe"
+  },
+  "remaining": [
+    "Worker tail 12 and execution-browser 18 cases later passed at then-current code. Wire correction separately proved by 20 cases in m2_s7_legacy_probe_references.json, not a final full-source claim",
+    "Unified verify-m2 entry and exact fresh clone with locked install",
+    "All platform and Temporal persistence/business restore plus restored browser paths",
+    "Resource before/after comparison including volumes and networks, precise successful-resource cleanup",
+    "M2-01 through M2-20 evidence mapping, human report, S7 stage commit and candidate freeze"
+  ]
+}

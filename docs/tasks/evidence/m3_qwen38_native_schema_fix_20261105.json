@@ -1,0 +1,81 @@
+{
+  "status": "offline_strict_schema_fix_not_M3_accepted",
+  "source_sha256": "0e4beb478de46dc26b11b37260665579b6a19ff86128babe292d9966800afbab",
+  "failed_run": "c8b16b94-ddcb-5421-aa84-94cce3bb4aa5",
+  "failed_Task": "8d9397a8-835b-5ada-bf79-c18ca0ad7945",
+  "physical_model_attempts": 2,
+  "unstarted": 179,
+  "first_response": {
+    "target": "bailian.cn.qwen38flash.v1",
+    "input_tokens": 5566,
+    "output_tokens": 1021,
+    "finish_reason": "stop",
+    "offline_validation_errors": [
+      "position_reference.scope missing",
+      "selected_skill.scope missing",
+      "plan[0].capability.scope missing",
+      "uncertainty string_type"
+    ],
+    "original": {
+      "path": ".tools/m3-owned-business-host-20261102/domestic4096-first-response-business-523.json",
+      "sha256": "6fdb7145d262266a4dba63290f0bd88b946d43bf7793e38dc1cc282893c1b9a2"
+    }
+  },
+  "second_attempt": {
+    "outcome": "unknown",
+    "reason": "model.timeout",
+    "held_budget_preserved": true,
+    "resend": false
+  },
+  "history_backup": {
+    "path": ".tools/m3-owned-business-host-20261102/domestic4096-partial-native-backup-1/result.json",
+    "sha256": "1a2e764b1a028238ac0158d3c5307ef61ad07788d930f3db10f2623fe36cd4f8"
+  },
+  "same_workspace_existing_read_roles": {
+    "path": ".tools/m3-owned-business-host-20261102/domestic4096-two-existing-read-associations-1/execution-1/result.json",
+    "sha256": "81326c5d68d2fc49e1ff07803ec364e9e9dcae93a112a7dba952ed7eb081f593"
+  },
+  "fix": {
+    "governance_profile": "gridcrew.model.trusted-governance.v13",
+    "target": "bailian.cn.qwen38flash.v1",
+    "response_format": "json_schema",
+    "strict": true,
+    "same_compiled_contract_and_catalog": true,
+    "old_V1_through_V12_preserved": true,
+    "server_validation_unchanged": true,
+    "schema_reference_scope_required": true,
+    "structural_repair_reasons": 6
+  },
+  "official_source": "https://help.aliyun.com/zh/model-studio/qwen-structured-output",
+  "limits": {
+    "input_tokens": 8000,
+    "output_tokens": 4096,
+    "physical_attempts_per_Task": 2,
+    "transport_window_seconds": 60,
+    "CNY_total": 500,
+    "CNY_daily": 100,
+    "CNY_round": 30,
+    "CNY_Task": 1
+  },
+  "real_runtime_state": {
+    "old_controller_exited": true,
+    "model_workers_stopped": true,
+    "model_off_API52_stopped_for_source_update": true,
+    "existing_infrastructure_preserved": true
+  },
+  "next": "fresh runtime53 and Suite2 for same candidate, one actual N02; expand only if native completion and original server validation pass",
+  "formal_scores": 0,
+  "formal_total": 720,
+  "validation": {
+    "tests": 215,
+    "failed": 0,
+    "skipped": 0,
+    "junit": {
+      "path": ".tools/m3-qwen38-strict-schema-20261105-final2.xml",
+      "sha256": "7f003bd0edf8ee6d455a9b18706c8275486d55e63727e5c8917943e54978ffd8"
+    },
+    "mypy_strict_source_files": 5,
+    "ruff_check_and_format": "passed",
+    "paid_model_requests": 0
+  }
+}

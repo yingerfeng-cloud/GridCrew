@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "status": "dependency_resolution_failed_not_adopted",
+  "date": "2026-10-05",
+  "timezone": "Asia/Shanghai",
+  "purpose": "S0-D02 isolated dependency preparation; not business runtime or milestone acceptance",
+  "input_commit": "82f3e04c7f88526c81a17a38df71519969ff03a8",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "temporary_directory": "/private/tmp/gridcrew-m3-d02-0JFwr8",
+  "tools": {
+    "python": "3.13.14",
+    "uv": "0.12.16",
+    "host_platform": "macOS aarch64"
+  },
+  "baseline": {
+    "uv_lock_sha256": "f7540288cf2460b78d6a8291f7af149c6e4a661aa1e73df3aa08b990f49e3752",
+    "pnpm_lock_sha256": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663",
+    "registry_constraints_count": 71,
+    "preserved_versions": {
+      "temporalio": "1.30.0",
+      "pydantic": "2.13.5",
+      "httpx": "0.28.1",
+      "websockets": "17.1"
+    }
+  },
+  "inputs": [
+    {
+      "path": "m3_d02_baseline_constraints.txt",
+      "sha256": "8b1aa62b48091d999bf328b69733fe0f86afc947cc6ce4e26ed5a2367bcaf543"
+    },
+    {
+      "path": "m3_d02_requirements.in",
+      "sha256": "cf7bfc61e24a178768cb60e3aad744c9755bd5ed977a7ec32c49903638b315c3"
+    }
+  ],
+  "metadata_verified": [
+    {
+      "name": "langgraph",
+      "version": "1.2.12",
+      "source": "https://pypi.org/pypi/langgraph/1.2.12/json",
+      "sdk_requirement": "langgraph-sdk<0.5.0,>=0.4.2",
+      "requires_python": ">=3.10",
+      "license_expression": "MIT",
+      "yanked": false,
+      "wheel_sha256": "95403af7b510de8d79164742f71daaf866c69ca804a8cb72bef2cc1fa1ab9813"
+    },
+    {
+      "name": "langgraph-sdk",
+      "version": "0.4.2",
+      "source": "https://pypi.org/pypi/langgraph-sdk/0.4.2/json",
+      "websockets_requirement": "websockets<16,>=14",
+      "yanked": false
+    },
+    {
+      "name": "langgraph-sdk",
+      "version": "0.4.3",
+      "source": "https://pypi.org/pypi/langgraph-sdk/0.4.3/json",
+      "websockets_requirement": "websockets<17,>=14",
+      "yanked": false
+    }
+  ],
+  "resolution": {
+    "command": "env -i PATH=/usr/bin:/bin UV_HTTP_TIMEOUT=20 UV_HTTP_RETRIES=0 /Users/joiefu/Project/GridCrew/.tools/bin/uv --cache-dir /private/tmp/gridcrew-m3-d02-0JFwr8/cache pip compile /private/tmp/gridcrew-m3-d02-0JFwr8/requirements.in --constraints /private/tmp/gridcrew-m3-d02-0JFwr8/baseline-constraints.txt --python /Users/joiefu/Project/GridCrew/.venv/bin/python --python-version 3.13.14 --generate-hashes --only-binary :all: --default-index https://pypi.org/simple --no-python-downloads --no-header --no-annotate --color never",
+    "environment": "empty inherited environment plus explicit PATH/timeouts; public PyPI only",
+    "attempts": [
+      {
+        "execution": "default sandbox",
+        "exit_code": 2,
+        "result": "PyPI DNS connection denied; no dependency verdict"
+      },
+      {
+        "execution": "approved public-dependency network access",
+        "exit_code": 1,
+        "result": "unsatisfiable dependencies",
+        "output_path": "m3_d02_resolution_failure.txt",
+        "output_sha256": "b42bd9804d2fc16f01f1ffaaa85f1f9dd6e6223ce59818e6b4942a2e482efadd"
+      }
+    ],
+    "duration_seconds": null,
+    "output_lock": null
+  },
+  "not_run": [
+    "dependency installation",
+    "LangGraph execution",
+    "cancellation/step-cap probes",
+    "complete transitive license audit",
+    "Linux runtime verification",
+    "Temporal/Worker registration or execution",
+    "model or tool calls",
+    "M2 independent acceptance"
+  ],
+  "changes": {
+    "project_lock": false,
+    "project_dependencies": false,
+    "business_code": false,
+    "accepted_adr": false,
+    "m2_candidate": false,
+    "main": false
+  },
+  "evidence_validation": {
+    "constraints_match_original_lock": true,
+    "constraint_order": "sorted package-name/version tuples, same as original extraction",
+    "saved_input_and_failure_sha256_checks": 3,
+    "unchanged_project_lock_sha256_checks": 2,
+    "websockets_17_1_conflict_witnesses": 2,
+    "strict_document_baseline_exit_code": 0,
+    "secret_scan_exit_code": 0,
+    "secret_scan_source_files": 587,
+    "diff_whitespace_exit_code": 0,
+    "project_status_format_exit_code": 0,
+    "json_format_exit_code": 0,
+    "json_format_ignore_rule_disabled": true,
+    "main_only_git_gate_run": false,
+    "product_test_rerun": false,
+    "verifier_initial_errors": [
+      "inline-string escaping SyntaxError; corrected",
+      "concatenated-string sorting differed from original tuple sorting; verifier corrected without changing inputs"
+    ],
+    "interpretation": "Evidence/document checks passed; dependency resolution still failed."
+  },
+  "interpretation": "Metadata availability/Python version floor is not compatibility proof; current candidate cannot be adopted with preserved constraints at this observation.",
+  "next_step": "Choose a dependency-compatibility investigation direction; do not silently alter existing pins or sign S0 freeze."
+}

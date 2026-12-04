@@ -1,0 +1,1239 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-25T12:46:06.764513+00:00",
+  "source_sha256": "48d918b6847dfea608b310031d4bda5eeaa6edaa0beb66a1f4e6581afa788319",
+  "status": "S09_fixed_runtime_source_profile_software_PG_original_migration_verified_real_approval_and_publication_pending",
+  "runtime_binding": {
+    "profile_key": "gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1",
+    "checksum": "117eef7ae610e2add69f7f750a3d34a276cee06098a0820cbe6f387b2c8e7254",
+    "selected_cases": ["source_cite-S09", "file_verify-S09", "delivery_review-S09"],
+    "fixture_key": "file.records",
+    "fixture_version": 1,
+    "source_bytes": 81,
+    "source_sha256": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec",
+    "unchanged_other_source_mappings": 57,
+    "all_60_goal_input_bytes_and_expected_answers_unchanged": true,
+    "caller_source_or_parameter_override_allowed": false,
+    "legacy_None_field_omitted": true,
+    "same_binding_required_for_comparison": true
+  },
+  "checks": {
+    "backend_software_unique_passed": 293,
+    "frontend_software_unique_passed": 84,
+    "frontend_software_level": "JSDOM with explicit HTTP doubles; not real browser approval",
+    "isolated_PostgreSQL_unique_passed": 401,
+    "isolated_upgrade_cases": 1,
+    "isolated_integration_cases": 400,
+    "failures_skips_unexpected": 0,
+    "new_PG_tests": 5,
+    "PG_new_source_block_scope": "exact installed guard and complete source block on typed JSON ports, plus real DDL identity roundtrip/history predicates; not a whole 180 Task Run INSERT",
+    "mypy_source_files": 1578,
+    "Ruff_formatted_files": 2026,
+    "generated_contracts_reproduced": true,
+    "frontend_build_and_types_passed": true,
+    "earlier_frontend_tool_failures_preserved_without_fabricated_logs": true
+  },
+  "original_migration": {
+    "migration_head": "0067_m3_runtime_input_bindings",
+    "finished_at": "2026-10-25T12:28:14.480307+00:00",
+    "business_tables_byte_preserved": 137,
+    "original_funding_and_claim_preserved": true,
+    "original_resources_preserved": true,
+    "all_public_trigger_identities_preserved": true,
+    "application_roles_restarted": false,
+    "provider_credentials_reloaded": false,
+    "model_requests": 0
+  },
+  "funding": {
+    "held_CNY": "39.7788",
+    "settled_CNY": "0",
+    "actual_provider_bill": "unknown",
+    "limits_CNY": {
+      "total": "500",
+      "day": "100",
+      "round": "30",
+      "Task": "1"
+    },
+    "old_unknown_and_unsent_facts_preserved": true
+  },
+  "real_API_readback": {
+    "successful_protected_asset_GETs": 67,
+    "source_reads_rechecked": 20,
+    "registered_publication_Tool_matches": 0,
+    "registered_publication_Connector_matches": 0,
+    "publication_or_alias_environment_versions": 0,
+    "OIDC_session_revoked": true,
+    "business_writes": 0,
+    "model_requests": 0,
+    "API_health": "HTTP200 base_dependencies_ok; degraded because Workers intentionally stopped",
+    "only_original_API_role_resumed": true
+  },
+  "acceptance": {
+    "current_stage": "S5",
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "new_S09_run_registered": false,
+    "new_S09_human_business_review_completed": false,
+    "new_S09_publication_completed": false,
+    "fault_cases_not_proven_by_descriptive_goals": true,
+    "full_browser_passed": false,
+    "S7_passed": false,
+    "M3_accepted": false,
+    "S8_requires_separate_authorization": true
+  },
+  "historical_evidence_snapshots_unchanged": [
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_authorized_input_graph_20261025.json",
+      "sha256": "dc63d2da728696e3de5fbf5a64d3597e1093348479e5592b486259564c582b09",
+      "bytes": 18316
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_bounded_store_resume_20261025.json",
+      "sha256": "6a9176c7929baf9c78532ad39fe1614380f89c82087e4e0279c4b8a2aeea76dc",
+      "bytes": 20293
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_bounded_store_runtime_20261025.json",
+      "sha256": "0fde372d18b6d2bb1d0c711f09282dda585c1c31fd265b8311fa2f92bbce02de",
+      "bytes": 17593
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_browser_software_20261025.json",
+      "sha256": "d4d60184df8bbf29139e1a225f58c20450daf5527107a4e2aa2bffd7513aa6eb",
+      "bytes": 18005
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_calibration_holds_20261025.json",
+      "sha256": "5dbb249328c9983e763e5a55f6f099a1d820bfeea9ce2725b85a25759d7e7039",
+      "bytes": 43196
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_clock_unlock_20261025.json",
+      "sha256": "2d1f9af1ef4786ad3943eaeb5a85f007e1dac400b7ed454d375aaefb0ec69eb4",
+      "bytes": 11455
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_delivery_session_fix_20261025.json",
+      "sha256": "749a68bff2045a5bfcbaaafefcb083c8d68b23a106ee71f04f4a51bbdb80aebf",
+      "bytes": 23934
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_delivery_session_runtime_20261025.json",
+      "sha256": "ae482919f9a0b13097e9c025f43452d83454078caf4e77660b88d6101bbb074a",
+      "bytes": 16837
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_estimated_decision_graph_20261025.json",
+      "sha256": "7b5564e987bfb76992150d4b8947e410a928b32b2cb5437cc8da2c930632ac10",
+      "bytes": 11530
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_guided_prompt_20261025.json",
+      "sha256": "741d209c95107bef94c2490fcc0a1cef018dffea2b9849209403ddd400ab6e66",
+      "bytes": 11486
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_local_protocol_20261025.json",
+      "sha256": "880992baa8abf4114597c0a424a8504a28bb9394901ecb5ce942f53ebfdb8427",
+      "bytes": 11430
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_native_build_20261025.json",
+      "sha256": "f9e47efc3984ca14a2c0b5e87c79f31e1ec89a3122cd1680da2c33bb0c8d6643",
+      "bytes": 12412
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_nested_scope_resume_20261025.json",
+      "sha256": "907462881e5f3c527fb3a5b6a74eafecbe82811f1c731f149dd7a557fbd3f095",
+      "bytes": 17900
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_nested_scope_runtime_20261025.json",
+      "sha256": "f34a52130048b4ccf1a0ea87c357f894fa11804493778fedbb194021866a104c",
+      "bytes": 13548
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_qwen38_switch_20261025.json",
+      "sha256": "43c46d875ffa4b133af24d311fd09aec610b14b458754407596d8c91b8246ece",
+      "bytes": 10448
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_chain_20261025.json",
+      "sha256": "08ec29b82cbeee9d009e21a611519348b1502f23ad3aa07550f26da5d793a4f6",
+      "bytes": 12051
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_fix_20261025.json",
+      "sha256": "0b0c74f8b7ea491de658697d152944013a7628d331bc8cc01b2d13cdadef3cef",
+      "bytes": 6512
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_runtime_20261025.json",
+      "sha256": "753051a14e214ff0f3a1bccb6196e813496fb22cf059b5df00772888f916723f",
+      "bytes": 7726
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_recharge_browser_20261025.json",
+      "sha256": "b019a108e8b058b8b2b41315a4045b61cb088b5c2393b186e0689337fbace5f7",
+      "bytes": 13533
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_repaired_full_scope_20261025.json",
+      "sha256": "944d84b197794f135223731e9023deafef61940082f691ff7f66b86db066b4f2",
+      "bytes": 18559
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_selected_dispatch_20261025.json",
+      "sha256": "ad1b86e8275436376af68e5af5842e3299b04b452d21aa54ad50b3c7f650eb49",
+      "bytes": 12255
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_session_protocol_closure_20261025.json",
+      "sha256": "127ca8163a2dbbbcec09ec497c677d65ccd15a091a75fb71bfd650120857a117",
+      "bytes": 16728
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_suite_scope_20261025.json",
+      "sha256": "17e7f2d2b855d1881205f812646465e1e837ffe2655dbeace2cabbe45faa2f53",
+      "bytes": 11230
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_task_dispatch_20261025.json",
+      "sha256": "fbc990354a46f8c335d0a18871637c89e8e4ea938d3b9b40c3c1e6cdc77165e3",
+      "bytes": 11389
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_v11_nested_tool_20261025.json",
+      "sha256": "aff0f9f0450b42287e7895405bb1e8e5e934d82e5c45ef20899414b8f8389b13",
+      "bytes": 20622
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_workspace_proofs_20261025.json",
+      "sha256": "c7e04f6e23cfd5f0f9edf4b68413609003272c9a736f3e3cb874baf81d9b8807",
+      "bytes": 7589
+    }
+  ],
+  "raw_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-runtime-bindings-runtime-checks.json",
+      "sha256": "2cd0b6b6cfeba1e218ee7fb6e0116fd593c34e361418c0f221ace5c640816e5b",
+      "bytes": 3351
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/s09-runtime-bindings-20261025-final-software/result.json",
+      "sha256": "d1916caa7ac7fb0fe9f72eea1023efd54d5f1533fa96a464bca6a588ac04dc36",
+      "bytes": 1599
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/s09-runtime-bindings-20261025-final-software/actual-results.json",
+      "sha256": "39e4ee09220320ed0023cfeb68d2f416714eb2f2184cbaa1ec32a7b443636e25",
+      "bytes": 92837
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/s09-runtime-bindings-20261025-final-software/actual-junit.xml",
+      "sha256": "4b4ba650d3cbd28692ffbcc73d39e5017ee469e6119aa6d6074fb4302330760c",
+      "bytes": 48814
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/s09-runtime-bindings-20261025-final-software/stdout.log",
+      "sha256": "07f981011da221427b08d70cd3fa5a51a14290d60cdf07669ea5a4a4c253915c",
+      "bytes": 1140
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/s09-runtime-bindings-20261025-final-types/result.json",
+      "sha256": "b85432af939ce9ecc8c1e548fdbd72fe29b2dce1c5f7d3a9d5a4c2a9da00fda9",
+      "bytes": 256
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/s09-runtime-bindings-20261025-final-types/stdout.log",
+      "sha256": "bbed90af98642edb4ce25cb526cb85719ae9aa133b106e323d23baab3382442e",
+      "bytes": 46
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/s09-runtime-bindings-20261025-final-style/result.json",
+      "sha256": "10eaaf70276a24e7c1beb2fabf721d4d75bcc556d517b283abffae5d7d1fbadb",
+      "bytes": 245
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/s09-runtime-bindings-20261025-final-style/stdout.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/s09-runtime-bindings-20261025-final-format/result.json",
+      "sha256": "77d8dfa52809831e47d1bd3f6a0506ed127991ff9650691c607985c377f0dcb2",
+      "bytes": 261
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/s09-runtime-bindings-20261025-final-format/stdout.log",
+      "sha256": "3779d44db675b8f6cc2745902f7ac59cf487aea95f0096bb0f7ecb7b17a6bdea",
+      "bytes": 29
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/index.json",
+      "sha256": "20849ff95314649883bc8a5a9be312e1ddeb76ad9d2ad5155e4df22b74bff804",
+      "bytes": 12701
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/index-integrity.result.json",
+      "sha256": "9821b58fdaca2534b4f0d255b35fdc5531f5437c42b630784ee98ef477c3da10",
+      "bytes": 3940
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/capture_probe.py",
+      "sha256": "cfb74214ee773770a961168d13b8c4226968a7cfd1b1c6eb01594a833085c10d",
+      "bytes": 1117
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/contracts-types.result.json",
+      "sha256": "8084744148f1e34ffb2b21f6ae9971a502aa3cadad176ac463820e4837cb2217",
+      "bytes": 515
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/contracts-types.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/diff-check.result.json",
+      "sha256": "d870b1df50ebf8ac8d23250895163d12587747026af7d787eeb7ec75049d1bfc",
+      "bytes": 797
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/diff-check.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/eslint.result.json",
+      "sha256": "a4e3bd06bcae3b4b52d92e110fd659f0f22975986967345456b7cc2e4ab30673",
+      "bytes": 778
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/eslint.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/frozen-files-after.json",
+      "sha256": "cf9c80f13f3f5938656067492b5ec0fc313a1e2f4504a5eae587a366c2bceb7f",
+      "bytes": 1485
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/frozen-files-before.json",
+      "sha256": "3243d3ca24b236755dfbbe97c94b45907a55c5ff490a25a983d603c4306a1de1",
+      "bytes": 1485
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/generated-contracts.result.json",
+      "sha256": "77a64c3612e8841ce6cd2eb096bcbf860625c99b71a05c67fefaf38d62143779",
+      "bytes": 540
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/generated-contracts.stdout.log",
+      "sha256": "4ad3428e1ebb6927e8bf6b3323ad734d1da510236eadb5447fdf340c58d60fd5",
+      "bytes": 506
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/prettier.result.json",
+      "sha256": "1a65c164d18d7011e413cca307137c4cbb2173b9e8e7333b8ef5b589fed3631c",
+      "bytes": 849
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/prettier.stdout.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+      "bytes": 66
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/probe-specifications.json",
+      "sha256": "e183c16302b036cd1c47d654ebb778fda43082f62f1ac7e1fb7f40bba79ac1d7",
+      "bytes": 5575
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/secret-nine-files.result.json",
+      "sha256": "b6ea5b933d02d505fbf07670a9621df56c7d5f8365d500298a8232e788634e43",
+      "bytes": 850
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/secret-nine-files.stdout.log",
+      "sha256": "03537e88c3046daef5126ea2e51bf0471e783c396b634f9c28e8c89c27594544",
+      "bytes": 38
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/server-pin.result.json",
+      "sha256": "58017afa01b2015add993dee4915d12c5dd38e287e721389d4adeddc143c0370",
+      "bytes": 529
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/server-pin.stdout.log",
+      "sha256": "3928fdc899eb54ae7e647efe74506c15ae012838dd712449f7a6c9bbe1a6660e",
+      "bytes": 175
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/validate_server_pin.py",
+      "sha256": "9f00ce44541ba334c9a35acc6f2876c636d906f45bc22249bee113128e8b5b61",
+      "bytes": 1327
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/vite-build.result.json",
+      "sha256": "afa646d96ddff2ef961009c75f072a4d2a7132dd9b75ee04ebc06f24e91951d0",
+      "bytes": 472
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/vite-build.stdout.log",
+      "sha256": "1238e6ab744098376cec50f4ba8b36b578be05b29eb40fc4b71930f322f9b783",
+      "bytes": 723
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/vitest-reporter.json",
+      "sha256": "06d40bdd6be7153fc668ba13c6066e5d99369d9955aacd741bffb1616b29c8ac",
+      "bytes": 25164
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/vitest.result.json",
+      "sha256": "0a4c481912ce2287cd7ea27eeb14b3e24b267ce070f02f4b1e8126c907b9e040",
+      "bytes": 903
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/vitest.stdout.log",
+      "sha256": "8c19f389248b2bf339ef16a5251df6df401f2dc1fd2886bc34486d66cab8ea18",
+      "bytes": 29720
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/web-types.result.json",
+      "sha256": "c8c2a8e4212995f0269b4a59d9c45a61f0d2f0b31fb55026206479be27ed87ad",
+      "bytes": 490
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/frontend-runtime-bindings-verification-20261025/web-types.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "apps/web/src/EvaluationRunStart.tsx",
+      "sha256": "438cd9227ed75d19767e471c5bad1fdcbf71301559196569d3d1b665aaa281d4",
+      "bytes": 9880
+    },
+    {
+      "path": "apps/web/src/evaluationRuntimeBindings.ts",
+      "sha256": "e3f808820c80fa39fe1ce8137940b5529692cf034a9777e0a2ac52fff2481dbd",
+      "bytes": 1297
+    },
+    {
+      "path": "apps/web/src/evaluationStartApi.ts",
+      "sha256": "a03794c995eadffd17807c780c84b8d95da331609dbf94c9100f5f94d9b6921f",
+      "bytes": 9436
+    },
+    {
+      "path": "apps/web/src/evaluationStartJournal.ts",
+      "sha256": "617e829f91fe56ae0bb7147501791742e30fb2cafbcb01a0a943f23e79c76686",
+      "bytes": 8828
+    },
+    {
+      "path": "apps/web/tests/EvaluationRunStart.test.tsx",
+      "sha256": "dae3d1f89b67714f5d4e45cd77f403b16ef3ebbebc86e516e886b31cc9a07aa8",
+      "bytes": 12162
+    },
+    {
+      "path": "apps/web/tests/evaluationStartApi.test.ts",
+      "sha256": "6cddb7b526252a24765120bd12e9cd87169a25da5b55b64e0e03083483321177",
+      "bytes": 10370
+    },
+    {
+      "path": "apps/web/tests/evaluationStartRecovery.test.ts",
+      "sha256": "8867593a6f47c22d91aa5c7ac0f2bf6b0cf9b55cd96006a2e7c0211cf18568d4",
+      "bytes": 14563
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "sha256": "efe2fee49e81daf586c815ee505e9c840b4b8973aec46edf4dfccf1c32910ba6",
+      "bytes": 1117481
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "sha256": "86424f654cdc83196da29269a8bbdae1be4e398943ae9f98458112d5015608b7",
+      "bytes": 697918
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-runtime-bindings-database/plan.json",
+      "sha256": "524e798b1585ed9f4b3b8a4362de8bd105acb212b7e5ac009e01f81c37e850a9",
+      "bytes": 2354
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-runtime-bindings-database/execution/result.json",
+      "sha256": "2656e3c702b297a48c39cbc4e1423f4ecdf97708a0a57c9eb470acc977f2fa7b",
+      "bytes": 83763
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-runtime-bindings-database/execution/empty-and-m2-upgrade.json",
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a",
+      "bytes": 439
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-runtime-bindings-database/execution/m3-database-integration.json",
+      "sha256": "6f24a84e3782639d3f522106160a8ef496b84b392730d82065025d82ad951d08",
+      "bytes": 130340
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-runtime-bindings-database/execution/resources-before.json",
+      "sha256": "e56d80f97608d9351310d3f3b1dbf8c8b323b9ca6865655a45f019da6ca05acf",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-runtime-bindings-database/execution/resources-after.json",
+      "sha256": "e56d80f97608d9351310d3f3b1dbf8c8b323b9ca6865655a45f019da6ca05acf",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-runtime-bindings-database/execution/owned-resources.json",
+      "sha256": "049d2820c161d3f721caa1da34cadeacd823fc2bacf1a9e8bf0b534e7c023b34",
+      "bytes": 215
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-runtime-bindings-database/execution/migrate-empty.log",
+      "sha256": "0550ac7d57fd911b98ffd8fa980e25d31e8e63089ad4ab78909033a40b5e13e2",
+      "bytes": 12528
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-runtime-bindings-database/execution/schema-check.log",
+      "sha256": "f53f6df9f18f5f13c72948cce8e94ee70bb40b3a5025fb39517ba54e42e38052",
+      "bytes": 719
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/after.json",
+      "sha256": "0e2135700791c85cdc540018816512015a776c936c9789d9f803ef01cfe8378d",
+      "bytes": 934787
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/alembic-result.json",
+      "sha256": "7bf7cc31fb7948b7507ebd9ba5e67f7e0abd6e2d3f80d1d7151fc882a52d6c1a",
+      "bytes": 255
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/alembic.log",
+      "sha256": "622f36502f7a5d4c6d7a455873c7079b545104a8183f8f6adfb98fb98a6896d9",
+      "bytes": 319
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/before.json",
+      "sha256": "5b8ac082b737fbf279dcd3adcacdd222c4420187c74d01296f10c0aa33a70038",
+      "bytes": 933898
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-001-status.json",
+      "sha256": "04c9a40a3bd530044e709d1fda9a2c0b61063b4711dd4f22e96698cf705e562c",
+      "bytes": 283
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-001.log",
+      "sha256": "54ca69f018f4a7d425f4a2c5630b64f02e4f871d0314a5233dd3bef7a27684dd",
+      "bytes": 494
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-002-status.json",
+      "sha256": "124c944e9e40245ed858c75bfe9511d3d0bfbca6f4446757460432076af8091a",
+      "bytes": 1351
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-002.log",
+      "sha256": "e85084ed51c81a05983fd422641428558671ae17ef118afdbd56acef4d70e262",
+      "bytes": 11947
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-003-status.json",
+      "sha256": "d50762ec199fb758abe70e120148c72737b237d82fe859dcf1be0c30b187424d",
+      "bytes": 297
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-003.log",
+      "sha256": "baeb4642aa3ee1538ffbd107013959e702c429368245ddf5eddd9f1965f3c042",
+      "bytes": 617
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-004-status.json",
+      "sha256": "73800c3081d983c405721be517021165a99751d7ae3fffff7f55ee80c02aa927",
+      "bytes": 1125
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-004.log",
+      "sha256": "10669c7fa8cbafd05b5fb2221b5bfe91c3fe81524843544c1a85425cb9d2aaeb",
+      "bytes": 4382
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-005-status.json",
+      "sha256": "7472c050bd8153b70e9044b8d7ccbabc09a9a11ab244f119e91ce67fec20a6c4",
+      "bytes": 316
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-005.log",
+      "sha256": "79d6a5884e227fb5f3f0061033f7151d6d8a464b72cfc9bcc09213aaacf993bb",
+      "bytes": 845
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-006-status.json",
+      "sha256": "20359367cfa82c13de8dd40c30816e3e556c7f39a0ebe1b5856a9f42e52b2ae4",
+      "bytes": 1422
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-006.log",
+      "sha256": "c3d602900e571d8f313b740cdd46b150737ae0f317ab3c759de104f0f214bdc0",
+      "bytes": 8666
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-007-status.json",
+      "sha256": "884d514f04e8abb7d2bd217ffa4351828169ec3df933d5ef3a17e87281e21247",
+      "bytes": 283
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-007.log",
+      "sha256": "54ca69f018f4a7d425f4a2c5630b64f02e4f871d0314a5233dd3bef7a27684dd",
+      "bytes": 494
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-008-status.json",
+      "sha256": "2d52613a2b04caa912f2e1012dfe54e02ff76ccb018804a25d8d8caf3277cc07",
+      "bytes": 1351
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-008.log",
+      "sha256": "e85084ed51c81a05983fd422641428558671ae17ef118afdbd56acef4d70e262",
+      "bytes": 11947
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-009-status.json",
+      "sha256": "7db6bffaec77c398d3dbe090e8938a508ae801ce0c7487812f218cb9835d8cf3",
+      "bytes": 297
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-009.log",
+      "sha256": "baeb4642aa3ee1538ffbd107013959e702c429368245ddf5eddd9f1965f3c042",
+      "bytes": 617
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-010-status.json",
+      "sha256": "7d46a7ca8176c23beb2a473c68b95e9d989b3d015007835ddc9dab040b76cad7",
+      "bytes": 1125
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-010.log",
+      "sha256": "10669c7fa8cbafd05b5fb2221b5bfe91c3fe81524843544c1a85425cb9d2aaeb",
+      "bytes": 4382
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-011-status.json",
+      "sha256": "acfda07f5443b870e6d332289423451c1986cfff4616b476601d1c966714e384",
+      "bytes": 316
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-011.log",
+      "sha256": "79d6a5884e227fb5f3f0061033f7151d6d8a464b72cfc9bcc09213aaacf993bb",
+      "bytes": 845
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-012-status.json",
+      "sha256": "bc40df82f9b5027aa0108788edc4da41c360c7e4bf0d713012c14a9b49747803",
+      "bytes": 1423
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-012.log",
+      "sha256": "c3d602900e571d8f313b740cdd46b150737ae0f317ab3c759de104f0f214bdc0",
+      "bytes": 8666
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-013-status.json",
+      "sha256": "c23e6a012f8e2741d7a24dcea6cefdc93efd904f4f957eafae0c867db8ebb028",
+      "bytes": 498
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-013.log",
+      "sha256": "d435ea8df0c5f8c7abf6b23827218505c08a7a19b27c0eac2e9b5f6fab630720",
+      "bytes": 1663
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-014-status.json",
+      "sha256": "9693f66f7ac3550020015f811f58532a217cccf37a65d00847130d11027323b6",
+      "bytes": 485
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-014.log",
+      "sha256": "d09c229d4dd09f30152ec4f38d4c213732777ba7712dab5e85dd0d390ef86795",
+      "bytes": 505
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-015-status.json",
+      "sha256": "a7cfcbd663d84786b1ef10a7fe0f309568e27a9fd077d251639605c3b5571d04",
+      "bytes": 484
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-015.log",
+      "sha256": "72d6c67302f75105b00e6ace726d4ff114862847c0691d0c73c00577deb4fb38",
+      "bytes": 501
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-016-status.json",
+      "sha256": "a0c297939061e26beda47d715ef03fb2c71b3201cb8964f4befaa511f09ab771",
+      "bytes": 871
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-016.log",
+      "sha256": "047d3aac135d6b09695551217c9c6fecdd7531a30aaf600de3a42c6996c65b0b",
+      "bytes": 3406
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-017-status.json",
+      "sha256": "c2131a451a695e89bbc9445a01c65c4e066094c2047134e1bb59ccc03d746d98",
+      "bytes": 476
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-017.log",
+      "sha256": "ce0a68e7990deaaf68876c2065479cd226b560ba959efbe700c7766f76acb677",
+      "bytes": 294
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-018-status.json",
+      "sha256": "4e1585b722cb9ef97e811ae3875cd9aca2f370681a97827e6da9224534499f3d",
+      "bytes": 871
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-018.log",
+      "sha256": "6a10bfd93f935927dcec7f2c4e0ff28d3321e1ec6533ce47bd45ab3c2d99db95",
+      "bytes": 4213
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-019-status.json",
+      "sha256": "a36f553bb00bafad4344a36596922561092267681bfc94aefbffa4041ced6281",
+      "bytes": 486
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-019.log",
+      "sha256": "7786e5a99dd08da5e4e1bef7a00a6a957d5dab8b864edac759f8c39bdf5fc336",
+      "bytes": 198
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-020-status.json",
+      "sha256": "6d2d6874ef8e55a0a07102c76d1d34cedb00e96b9d1ce3b9bea0d5eea97d51e6",
+      "bytes": 875
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-020.log",
+      "sha256": "6fb8b0362a5781765768282308b80c7f96611497aba0af9fcf5e80033b4d8bbc",
+      "bytes": 3445
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-021-status.json",
+      "sha256": "b33f4e5ce18bbe3ddf16b777c02426640adecfbcebce5edc7bd4c50468c34c1c",
+      "bytes": 486
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-021.log",
+      "sha256": "7786e5a99dd08da5e4e1bef7a00a6a957d5dab8b864edac759f8c39bdf5fc336",
+      "bytes": 198
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-022-status.json",
+      "sha256": "fbf9a2d97473fe56a4dc85fa826e6fe8ea136f0871069b95cb7cf875507b3473",
+      "bytes": 878
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-022.log",
+      "sha256": "7df188f24e58a23dbc13e44137550bf973cc13aaf707ff28dccb0e4f938cbdc7",
+      "bytes": 2532
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-023-status.json",
+      "sha256": "38835dbf45cfde5506cf885fe3ae2edfc81e6de1e9e5dd69e6eca46bb0018efd",
+      "bytes": 483
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-023.log",
+      "sha256": "e3e911bfe75a8fb3a6d6535007c7ccf80a5a19e4c56ac4e073f51e417378d354",
+      "bytes": 307
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-024-status.json",
+      "sha256": "a6837f490b365371e22d0a6e6805c1b5db29419fad5d035ffe661e70884ee9d3",
+      "bytes": 871
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-024.log",
+      "sha256": "1b738d184588ea9f7a413df9f1d1a53dd9a4b026376cbc79238c93dabc303c3f",
+      "bytes": 3446
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-025-status.json",
+      "sha256": "a31d13fbb91dcddda9d974c9fcefe426bd7779704451121a01f5844263478088",
+      "bytes": 479
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-025.log",
+      "sha256": "e4db2fe0bab1ccad22cddf5e6898ebdf05d0107ef0e5905beda475cb1d5e86a7",
+      "bytes": 297
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-026-status.json",
+      "sha256": "c1c3e93d177fd41c0e5646c1766e651eff671d7fc348816e965684761ce5657b",
+      "bytes": 881
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-026.log",
+      "sha256": "4db54ed66e425f181f12b63a37d604463479c7c0d89f58f8007388fa55fb7bb4",
+      "bytes": 2550
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-027-status.json",
+      "sha256": "b33ab14c81c8342f3c64ba6f0ff4b25d4962fd16c7bc552cba5beb61c2f610bd",
+      "bytes": 483
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-027.log",
+      "sha256": "e3e911bfe75a8fb3a6d6535007c7ccf80a5a19e4c56ac4e073f51e417378d354",
+      "bytes": 307
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-028-status.json",
+      "sha256": "87f6d3829d380abb153977d8e47dfa1d0233b7e632260623c5589afa091d42bc",
+      "bytes": 872
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-028.log",
+      "sha256": "cd05344ad5519bebd850cb56e6eb940879a25f7f334ee15724444a89c2d1bbff",
+      "bytes": 3817
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-029-status.json",
+      "sha256": "5a51c6f8651370a7b878773f5421d5176087b32b3dc19af07c8c96a47a566f1b",
+      "bytes": 486
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-029.log",
+      "sha256": "3d242c98a5cdd1805f2c5d9582f5a5736d74c844dbbbd8923014e4cdd94e62da",
+      "bytes": 200
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-030-status.json",
+      "sha256": "732e5416b85c802d92b536c68b0e31ef4cb18594340e1dcfc0450c7b520888cf",
+      "bytes": 283
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-030.log",
+      "sha256": "54ca69f018f4a7d425f4a2c5630b64f02e4f871d0314a5233dd3bef7a27684dd",
+      "bytes": 494
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-031-status.json",
+      "sha256": "8f2e8f2922da98f0b5a1967749f437b24c5be11f143254eeb2344eec25232453",
+      "bytes": 1350
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-031.log",
+      "sha256": "e85084ed51c81a05983fd422641428558671ae17ef118afdbd56acef4d70e262",
+      "bytes": 11947
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-032-status.json",
+      "sha256": "27c7d098c5109d7163bed5455c95097ebf32cc37f713acef04fe6972b82d6064",
+      "bytes": 297
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-032.log",
+      "sha256": "baeb4642aa3ee1538ffbd107013959e702c429368245ddf5eddd9f1965f3c042",
+      "bytes": 617
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-033-status.json",
+      "sha256": "9b9d0cd2461a57754583bb2ef520384771c9121feea0f9396d67ac1756c3e7a0",
+      "bytes": 1125
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-033.log",
+      "sha256": "10669c7fa8cbafd05b5fb2221b5bfe91c3fe81524843544c1a85425cb9d2aaeb",
+      "bytes": 4382
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-034-status.json",
+      "sha256": "700e3b1aa2bbc01dc61f1b045cd053c4fdde34641905bd2a69422cc783f8800a",
+      "bytes": 316
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-034.log",
+      "sha256": "79d6a5884e227fb5f3f0061033f7151d6d8a464b72cfc9bcc09213aaacf993bb",
+      "bytes": 845
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-035-status.json",
+      "sha256": "f149628af453e24589e707586bd4091d23d299ec2d8f17871bb80133c969bd3a",
+      "bytes": 1423
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-035.log",
+      "sha256": "c3d602900e571d8f313b740cdd46b150737ae0f317ab3c759de104f0f214bdc0",
+      "bytes": 8666
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-036-status.json",
+      "sha256": "7c20cedb2a037e69abce68f6bd1e6c7202c69ac1c2ca220446c993b90717ab4b",
+      "bytes": 283
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-036.log",
+      "sha256": "54ca69f018f4a7d425f4a2c5630b64f02e4f871d0314a5233dd3bef7a27684dd",
+      "bytes": 494
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-037-status.json",
+      "sha256": "d50f6e788e4eda8a6eaf2de7010842c78f21f00c4bafe42007b4f93f32a515d1",
+      "bytes": 1351
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-037.log",
+      "sha256": "e85084ed51c81a05983fd422641428558671ae17ef118afdbd56acef4d70e262",
+      "bytes": 11947
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-038-status.json",
+      "sha256": "512ed9e066cc400feee2f0f96a0909c45f80df2d25ac30d5bcc52400bb078293",
+      "bytes": 296
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-038.log",
+      "sha256": "baeb4642aa3ee1538ffbd107013959e702c429368245ddf5eddd9f1965f3c042",
+      "bytes": 617
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-039-status.json",
+      "sha256": "ac8b6460179b350f669fb440b25d5b56f56d99f91f529fb9d3eb90679c4b890f",
+      "bytes": 1126
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-039.log",
+      "sha256": "10669c7fa8cbafd05b5fb2221b5bfe91c3fe81524843544c1a85425cb9d2aaeb",
+      "bytes": 4382
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-040-status.json",
+      "sha256": "4cc74d8048f8ca7bebb1a5e054f720ab92efef775404135fed487fa9f25a6804",
+      "bytes": 315
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-040.log",
+      "sha256": "79d6a5884e227fb5f3f0061033f7151d6d8a464b72cfc9bcc09213aaacf993bb",
+      "bytes": 845
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-041-status.json",
+      "sha256": "5f2e1c6c21ff0d17f238ebc69886c39a08b3b346f0bb9178dd9bfe26d87187a4",
+      "bytes": 1423
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-041.log",
+      "sha256": "c3d602900e571d8f313b740cdd46b150737ae0f317ab3c759de104f0f214bdc0",
+      "bytes": 8666
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-042-status.json",
+      "sha256": "7f6d87f4993f6125d7eb96e6724a302a8a3f9459ef52e2738e3ae68463699d5d",
+      "bytes": 282
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-042.log",
+      "sha256": "54ca69f018f4a7d425f4a2c5630b64f02e4f871d0314a5233dd3bef7a27684dd",
+      "bytes": 494
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-043-status.json",
+      "sha256": "b8f81e985ba2867924c7493efa906e99141ba7999b1aafa7af4abf3ec6fd0bf4",
+      "bytes": 1351
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-043.log",
+      "sha256": "e85084ed51c81a05983fd422641428558671ae17ef118afdbd56acef4d70e262",
+      "bytes": 11947
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-044-status.json",
+      "sha256": "bb9591451ff47fd4b993dcd06b0e5a9d96547017c6e23c7f64978eb3c078c57d",
+      "bytes": 297
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-044.log",
+      "sha256": "baeb4642aa3ee1538ffbd107013959e702c429368245ddf5eddd9f1965f3c042",
+      "bytes": 617
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-045-status.json",
+      "sha256": "65e46583c7b50a8eadfa3ac0b694551bc7354c50b081386e0b56a53b005b1973",
+      "bytes": 1124
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-045.log",
+      "sha256": "10669c7fa8cbafd05b5fb2221b5bfe91c3fe81524843544c1a85425cb9d2aaeb",
+      "bytes": 4382
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-046-status.json",
+      "sha256": "a77f7d4dc5be8b45705342ccbf4508aa53e04089b0fd306dbeeb8917d6a23cad",
+      "bytes": 316
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-046.log",
+      "sha256": "79d6a5884e227fb5f3f0061033f7151d6d8a464b72cfc9bcc09213aaacf993bb",
+      "bytes": 845
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-047-status.json",
+      "sha256": "c8ba4035f9581a882ad716c21248e48a81fa404e2641c14b841f493cba648117",
+      "bytes": 1423
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-047.log",
+      "sha256": "c3d602900e571d8f313b740cdd46b150737ae0f317ab3c759de104f0f214bdc0",
+      "bytes": 8666
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-048-status.json",
+      "sha256": "867ed3b63ab951bd0b06d0b808de001a4d68230c38504cffd22586f28171996c",
+      "bytes": 497
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-048.log",
+      "sha256": "d435ea8df0c5f8c7abf6b23827218505c08a7a19b27c0eac2e9b5f6fab630720",
+      "bytes": 1663
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-049-status.json",
+      "sha256": "4795fd17b6d9045aec2ff2a28e038ff1d2588a5393efc47ab478167291c77d72",
+      "bytes": 485
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-049.log",
+      "sha256": "d09c229d4dd09f30152ec4f38d4c213732777ba7712dab5e85dd0d390ef86795",
+      "bytes": 505
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-050-status.json",
+      "sha256": "5769252a9edfe0d8410c1215f96d694ad14ef6121cf7c6188f5282ba41eaa0bf",
+      "bytes": 484
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-050.log",
+      "sha256": "72d6c67302f75105b00e6ace726d4ff114862847c0691d0c73c00577deb4fb38",
+      "bytes": 501
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-051-status.json",
+      "sha256": "821665b308139064bb403bbf86627aec44e0fc122b9a0c05f2e6f84a0e8aa200",
+      "bytes": 871
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-051.log",
+      "sha256": "047d3aac135d6b09695551217c9c6fecdd7531a30aaf600de3a42c6996c65b0b",
+      "bytes": 3406
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-052-status.json",
+      "sha256": "2dd04d8562386b89e099a08dc5c33bd62884674d275129af30114ee35aad1a67",
+      "bytes": 477
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-052.log",
+      "sha256": "ce0a68e7990deaaf68876c2065479cd226b560ba959efbe700c7766f76acb677",
+      "bytes": 294
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-053-status.json",
+      "sha256": "587e07186f579a8238af92a34c2ab8ba33688f31ce3b2f84b1ff7e9d5cb9adb7",
+      "bytes": 871
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-053.log",
+      "sha256": "6a10bfd93f935927dcec7f2c4e0ff28d3321e1ec6533ce47bd45ab3c2d99db95",
+      "bytes": 4213
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-054-status.json",
+      "sha256": "6bd723144da9c655f4915254fe5f311cd8c39147aecf3a24b52964f13ba43b6f",
+      "bytes": 486
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-054.log",
+      "sha256": "7786e5a99dd08da5e4e1bef7a00a6a957d5dab8b864edac759f8c39bdf5fc336",
+      "bytes": 198
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-055-status.json",
+      "sha256": "b2bcdb73975c84155b37fe167bdbba6015275b08364650417676c69fa48de4c9",
+      "bytes": 876
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-055.log",
+      "sha256": "6fb8b0362a5781765768282308b80c7f96611497aba0af9fcf5e80033b4d8bbc",
+      "bytes": 3445
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-056-status.json",
+      "sha256": "20366f17d5ac3a88fd85273f5acbd7f1e9371fcc8311dbbfaa16185088252cf4",
+      "bytes": 486
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-056.log",
+      "sha256": "7786e5a99dd08da5e4e1bef7a00a6a957d5dab8b864edac759f8c39bdf5fc336",
+      "bytes": 198
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-057-status.json",
+      "sha256": "59e2b72ddc0b4d4ecbe9ea00b226f9c90f96156646bc62c1f02bda5f8f9c463c",
+      "bytes": 878
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-057.log",
+      "sha256": "7df188f24e58a23dbc13e44137550bf973cc13aaf707ff28dccb0e4f938cbdc7",
+      "bytes": 2532
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-058-status.json",
+      "sha256": "ac4d835a4d31b9402ea178f93a3867fb91b8f1bd442789a529b845894079aab3",
+      "bytes": 483
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-058.log",
+      "sha256": "e3e911bfe75a8fb3a6d6535007c7ccf80a5a19e4c56ac4e073f51e417378d354",
+      "bytes": 307
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-059-status.json",
+      "sha256": "2cd46857c51c8446743a1303b27a0d0909dd6d49dc3dd35dd94ed571c2d3309d",
+      "bytes": 871
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-059.log",
+      "sha256": "1b738d184588ea9f7a413df9f1d1a53dd9a4b026376cbc79238c93dabc303c3f",
+      "bytes": 3446
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-060-status.json",
+      "sha256": "995ceef85185665d2cb5d61b521da01e2d5117435249b64ebd530056ceda1890",
+      "bytes": 479
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-060.log",
+      "sha256": "e4db2fe0bab1ccad22cddf5e6898ebdf05d0107ef0e5905beda475cb1d5e86a7",
+      "bytes": 297
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-061-status.json",
+      "sha256": "b0d844f2373becd3d990b7f28346b9906038163b737ef50dde757500b2fc4f7e",
+      "bytes": 880
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-061.log",
+      "sha256": "4db54ed66e425f181f12b63a37d604463479c7c0d89f58f8007388fa55fb7bb4",
+      "bytes": 2550
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-062-status.json",
+      "sha256": "dae8e5d81f3547402d42607b88665b7fb7c36227fddca72c90c7471df89dbc40",
+      "bytes": 484
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-062.log",
+      "sha256": "e3e911bfe75a8fb3a6d6535007c7ccf80a5a19e4c56ac4e073f51e417378d354",
+      "bytes": 307
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-063-status.json",
+      "sha256": "e17530a24f5257a8080ca40bf397894bcad6b4ab66101a5e4c4c9168cc865e33",
+      "bytes": 872
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-063.log",
+      "sha256": "cd05344ad5519bebd850cb56e6eb940879a25f7f334ee15724444a89c2d1bbff",
+      "bytes": 3817
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-064-status.json",
+      "sha256": "6875a58c6e516a41b3a74b2cb4db0984f0dd0bb13f39e00df28fe1e9a25f2521",
+      "bytes": 486
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/docker-064.log",
+      "sha256": "3d242c98a5cdd1805f2c5d9582f5a5736d74c844dbbbd8923014e4cdd94e62da",
+      "bytes": 200
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/intent.json",
+      "sha256": "fb744c60f98293666e2e2f222536dfe35e181b93b0ea1479102c24eac1370fa8",
+      "bytes": 626
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/resources-after.json",
+      "sha256": "e56d80f97608d9351310d3f3b1dbf8c8b323b9ca6865655a45f019da6ca05acf",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/resources-before.json",
+      "sha256": "e56d80f97608d9351310d3f3b1dbf8c8b323b9ca6865655a45f019da6ca05acf",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/result.json",
+      "sha256": "00ddb15ea2b51a5fcf82ec7ddab6f7a3fd5d7819e923f7b52ed0c8cb572e948a",
+      "bytes": 652
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0067/roles-closed-before-migration.json",
+      "sha256": "8815748100402b05d17239ae56d5d78025030c5d355bb7675030f17492cfa974",
+      "bytes": 651
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-s09-runtime-bindings-final/review.json",
+      "sha256": "28e52600b730629c88ef02de6df295b539f0463efa7b8d812573a4013d392a51",
+      "bytes": 1468
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-s09-runtime-bindings-final/runtime/plan.json",
+      "sha256": "c2ca15bbe2e234db033c896e9f6b85bbbcb2f7420b3b14b96275c659160e5df5",
+      "bytes": 3604
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/s09-runtime-bindings-api-1/launch.json",
+      "sha256": "5ff51631f2a286ce2f1f4e00dcd1f9cdd5c1783d7ef7ff3184963902d2122036",
+      "bytes": 1262
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-runtime-bindings-api-ready.json",
+      "sha256": "10fba88dfba9970bb52f4320c7106a6278fb53a6d4b1c86d6d9b70e042a5fa4f",
+      "bytes": 1673
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/registered-readback-1-integrity.json",
+      "sha256": "fabf18e1dc544ae368adae54b0527b08ac295589f77ec99768b962e10e5d0191",
+      "bytes": 39819
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/registered-readback-1/summary.json",
+      "sha256": "a5bd10f8e6dc100d85a03ee33d4f95cb1dc853427d634fb124e873901372e3ff",
+      "bytes": 852
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/registered-readback-1/registered-publication-candidates.json",
+      "sha256": "dd1413289fd2605ecebcd8b2b09e7cc1c8e048ad87cccb8e9451dd447ebfb074",
+      "bytes": 2140
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/full-candidate-offline-preparation-20261025/s09-runtime-binding-implementation-plan.json",
+      "sha256": "f0e604d6137e911a27013d05fb16e6dd9cb2ea32a4dba7d26df66b606292bb67",
+      "bytes": 10551
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/candidate-comparison-isolation-readonly-20261025/report.json",
+      "sha256": "7915546cc5a6f466687354a31ff20976e4386404632fab4e62cbf511ce6801ab",
+      "bytes": 30693
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/controlled-fault-analysis-20261025/analysis.json",
+      "sha256": "99eb1ed73594d7112a623d9b48317ab5084f373d1229873476e2ba8a92712959",
+      "bytes": 22790
+    }
+  ],
+  "public_data_boundary": "Metadata, counts, immutable pins and private original references only. No key/password/token, raw model response, source text or Artifact content is included."
+}

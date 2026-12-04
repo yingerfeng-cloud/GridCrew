@@ -1,0 +1,34 @@
+{
+  "status": "exact_0107_isolated_database_validation_passed_original_adoption_pending",
+  "source_sha256": "7f081425b5da9914c9025349764708937e54b826e944ed74c03699ddd9333838",
+  "migration_head": "0107_m3_native_argument_suite",
+  "frozen_new_scorer": "f35fb9c12179f473249b285bd1955889d5aa4d91797a005e398251f656b12474",
+  "reason": "Previous original Suite append was HTTP409 because the database only admitted old exact scorer sources. No new model Run was created.",
+  "database": {
+    "modules": 59,
+    "main_passed": 1045,
+    "empty_and_M2_upgrade_passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_resources_cleaned": true,
+    "plan": "/Users/joiefu/Project/GridCrew/.tools/m3-native-arguments-postgresql-20261111-1/plan.json",
+    "result_sha256": "687024861da8e07c55c441f2b1835d1e989a35a449cbe71142f1e84c94efffa6"
+  },
+  "software_passed": 199,
+  "mypy_files_passed": 26,
+  "capacity": {
+    "Goals": 240,
+    "cells": 960,
+    "maximum": 7986,
+    "over_limit": 0,
+    "V3_body_hashes_unchanged_after_migration": true,
+    "old_V2_960_hashes_unchanged": true
+  },
+  "API_contracts": "current OpenAPI and TypeScript byte-exact with locked compiler dependencies",
+  "models": 0,
+  "new_IAM_or_funding": 0,
+  "original_database_adopted": false,
+  "unchanged_numeric_gates": true,
+  "remaining": "Apply the tested guard to the original idle database with row counts/function OID/owner/ACL checks; append existing Suite source versions and run one N02. M3 remainsS5/0of720."
+}

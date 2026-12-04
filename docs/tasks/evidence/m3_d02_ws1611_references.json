@@ -1,0 +1,693 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-05",
+  "timezone": "Asia/Shanghai",
+  "status": "isolated_resolution_install_runtime_passed_license_gate_failed_not_adopted",
+  "authorization": "User allowed a single WebSocket change in isolated constraints; preserve other 70 pins, do not change formal locks or start business execution.",
+  "input_commit": "d377b2263553dd0f7e267d519a023c3be66a7135",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "temporary_directory": "/private/tmp/gridcrew-m3-d02-ws16-yNNvYd",
+  "candidate": {
+    "langgraph": "1.2.12",
+    "langgraph-sdk": "0.4.5",
+    "websockets": "16.1.1"
+  },
+  "baseline": {
+    "registry_package_count": 71,
+    "changed_existing_pin": {
+      "name": "websockets",
+      "old": "17.1",
+      "candidate": "16.1.1"
+    },
+    "unchanged_existing_pin_count": 70,
+    "uv_lock_sha256": "f7540288cf2460b78d6a8291f7af149c6e4a661aa1e73df3aa08b990f49e3752",
+    "pnpm_lock_sha256": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663"
+  },
+  "resolution": {
+    "macos": {
+      "exit_code": 0,
+      "command": "env -i PATH=/usr/bin:/bin UV_HTTP_TIMEOUT=20 UV_HTTP_RETRIES=0 /Users/joiefu/Project/GridCrew/.tools/bin/uv --cache-dir /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/cache pip compile /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/candidate.in /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/constraints-ws1611.txt --constraints /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/constraints-ws1611.txt --python /Users/joiefu/Project/GridCrew/.venv/bin/python --python-version 3.13.14 --generate-hashes --only-binary :all: --default-index https://pypi.org/simple --no-python-downloads --no-header --no-annotate --color never --quiet --output-file /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/macos-ws1611-requirements.txt"
+    },
+    "linux_aarch64": {
+      "exit_code": 0,
+      "command": "env -i PATH=/usr/bin:/bin UV_HTTP_TIMEOUT=20 UV_HTTP_RETRIES=0 /Users/joiefu/Project/GridCrew/.tools/bin/uv --cache-dir /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/cache pip compile /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/candidate.in /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/constraints-ws1611.txt --constraints /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/constraints-ws1611.txt --python /Users/joiefu/Project/GridCrew/.venv/bin/python --python-version 3.13.14 --generate-hashes --only-binary :all: --default-index https://pypi.org/simple --no-python-downloads --no-header --no-annotate --color never --quiet --python-platform aarch64-unknown-linux-gnu --output-file /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/linux-aarch64-ws1611-requirements.txt",
+      "installation_or_execution": false
+    },
+    "count": 91,
+    "full_hash_receipt": "m3_d02_ws1611_resolution_ISOLATED_NOT_ADOPTED.txt",
+    "both_platforms_receipt_sha256": "004243abd99aa14c30f4cf6ac956037b196595b9aa88f0b5c22890e24451c650",
+    "constraints_sha256": "55702c40fc26c4811c751e986542f6e96c83d896d94f2045923c0925d37fa2b8",
+    "added_exact_packages": [
+      ["charset-normalizer", "3.5.2"],
+      ["distro", "1.9.0"],
+      ["jsonpatch", "1.33"],
+      ["jsonpointer", "3.1.1"],
+      ["langchain-core", "1.6.6"],
+      ["langchain-protocol", "0.0.19"],
+      ["langgraph", "1.2.12"],
+      ["langgraph-checkpoint", "4.2.0"],
+      ["langgraph-prebuilt", "1.1.0"],
+      ["langgraph-sdk", "0.4.5"],
+      ["langsmith", "0.14.4"],
+      ["orjson", "3.12.0"],
+      ["ormsgpack", "1.12.2"],
+      ["requests", "2.34.2"],
+      ["requests-toolbelt", "1.0.0"],
+      ["sniffio", "1.3.1"],
+      ["tenacity", "9.1.4"],
+      ["uuid-utils", "0.17.1"],
+      ["xxhash", "4.0.1"],
+      ["zstandard", "0.25.0"]
+    ]
+  },
+  "exploratory_websockets_16_0": {
+    "exit_code": 0,
+    "installed": false,
+    "adopted": false,
+    "temporary_receipt_sha256": "1401b39e471520a9ef2d0b831f85f3d14f0012d782f2714571d22e740f0e0306"
+  },
+  "installation": {
+    "cold_attempt": {
+      "exit_code": 130,
+      "reason": "Actively interrupted due to slow but progressing cold-cache downloads; no successful installation recorded."
+    },
+    "warm_attempt": {
+      "exit_code": 0,
+      "resolved_count": 91,
+      "resolution_duration_reported": "2m 10s",
+      "installed_count": 91,
+      "installation_duration_reported": "127ms",
+      "scope": "Copied official wheel caches, isolated venv, require-hashes, not cold-cache acceptance",
+      "command": "env -i PATH=/usr/bin:/bin UV_HTTP_TIMEOUT=20 UV_HTTP_RETRIES=0 /Users/joiefu/Project/GridCrew/.tools/bin/uv --cache-dir /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/warm-cache pip sync --python /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/.venv/bin/python --require-hashes --only-binary :all: --default-index https://pypi.org/simple --no-python-downloads /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/macos-ws1611-requirements.txt",
+      "original_project_cache_modified": false
+    },
+    "installed_inventory": [
+      {
+        "name": "alembic",
+        "version": "1.20.0"
+      },
+      {
+        "name": "annotated-doc",
+        "version": "0.0.5"
+      },
+      {
+        "name": "annotated-types",
+        "version": "0.8.0"
+      },
+      {
+        "name": "anyio",
+        "version": "4.15.1"
+      },
+      {
+        "name": "asyncpg",
+        "version": "0.31.0"
+      },
+      {
+        "name": "authlib",
+        "version": "1.8.0"
+      },
+      {
+        "name": "boto3",
+        "version": "1.43.98"
+      },
+      {
+        "name": "botocore",
+        "version": "1.43.98"
+      },
+      {
+        "name": "certifi",
+        "version": "2026.7.22"
+      },
+      {
+        "name": "cffi",
+        "version": "2.1.1"
+      },
+      {
+        "name": "charset-normalizer",
+        "version": "3.5.2"
+      },
+      {
+        "name": "click",
+        "version": "8.5.0"
+      },
+      {
+        "name": "colorama",
+        "version": "0.4.6"
+      },
+      {
+        "name": "cryptography",
+        "version": "50.0.1"
+      },
+      {
+        "name": "distro",
+        "version": "1.9.0"
+      },
+      {
+        "name": "fastapi",
+        "version": "0.140.13"
+      },
+      {
+        "name": "googleapis-common-protos",
+        "version": "1.75.3"
+      },
+      {
+        "name": "greenlet",
+        "version": "3.5.6"
+      },
+      {
+        "name": "grpcio",
+        "version": "1.84.0"
+      },
+      {
+        "name": "h11",
+        "version": "0.16.0"
+      },
+      {
+        "name": "httpcore",
+        "version": "1.0.9"
+      },
+      {
+        "name": "httpcore2",
+        "version": "2.13.0"
+      },
+      {
+        "name": "httptools",
+        "version": "0.8.0"
+      },
+      {
+        "name": "httpx",
+        "version": "0.28.1"
+      },
+      {
+        "name": "httpx2",
+        "version": "2.13.0"
+      },
+      {
+        "name": "httpx2-jsfetch",
+        "version": "1.0"
+      },
+      {
+        "name": "idna",
+        "version": "3.20"
+      },
+      {
+        "name": "iniconfig",
+        "version": "2.3.0"
+      },
+      {
+        "name": "jmespath",
+        "version": "1.1.0"
+      },
+      {
+        "name": "joserfc",
+        "version": "1.7.5"
+      },
+      {
+        "name": "jsonpatch",
+        "version": "1.33"
+      },
+      {
+        "name": "jsonpointer",
+        "version": "3.1.1"
+      },
+      {
+        "name": "langchain-core",
+        "version": "1.6.6"
+      },
+      {
+        "name": "langchain-protocol",
+        "version": "0.0.19"
+      },
+      {
+        "name": "langgraph",
+        "version": "1.2.12"
+      },
+      {
+        "name": "langgraph-checkpoint",
+        "version": "4.2.0"
+      },
+      {
+        "name": "langgraph-prebuilt",
+        "version": "1.1.0"
+      },
+      {
+        "name": "langgraph-sdk",
+        "version": "0.4.5"
+      },
+      {
+        "name": "langsmith",
+        "version": "0.14.4"
+      },
+      {
+        "name": "librt",
+        "version": "0.15.0"
+      },
+      {
+        "name": "mako",
+        "version": "1.4.1"
+      },
+      {
+        "name": "markupsafe",
+        "version": "3.0.3"
+      },
+      {
+        "name": "mypy",
+        "version": "1.20.2"
+      },
+      {
+        "name": "mypy-extensions",
+        "version": "1.1.0"
+      },
+      {
+        "name": "nexus-rpc",
+        "version": "1.4.0"
+      },
+      {
+        "name": "opentelemetry-api",
+        "version": "1.44.0"
+      },
+      {
+        "name": "opentelemetry-exporter-otlp-proto-common",
+        "version": "1.44.0"
+      },
+      {
+        "name": "opentelemetry-exporter-otlp-proto-grpc",
+        "version": "1.44.0"
+      },
+      {
+        "name": "opentelemetry-proto",
+        "version": "1.44.0"
+      },
+      {
+        "name": "opentelemetry-sdk",
+        "version": "1.44.0"
+      },
+      {
+        "name": "opentelemetry-semantic-conventions",
+        "version": "0.65b0"
+      },
+      {
+        "name": "orjson",
+        "version": "3.12.0"
+      },
+      {
+        "name": "ormsgpack",
+        "version": "1.12.2"
+      },
+      {
+        "name": "packaging",
+        "version": "26.3"
+      },
+      {
+        "name": "pathspec",
+        "version": "1.1.1"
+      },
+      {
+        "name": "pluggy",
+        "version": "1.6.0"
+      },
+      {
+        "name": "protobuf",
+        "version": "7.36.2"
+      },
+      {
+        "name": "pycparser",
+        "version": "3.0"
+      },
+      {
+        "name": "pydantic",
+        "version": "2.13.5"
+      },
+      {
+        "name": "pydantic-core",
+        "version": "2.46.5"
+      },
+      {
+        "name": "pydantic-settings",
+        "version": "2.15.0"
+      },
+      {
+        "name": "pygments",
+        "version": "2.21.0"
+      },
+      {
+        "name": "pytest",
+        "version": "8.4.2"
+      },
+      {
+        "name": "pytest-asyncio",
+        "version": "1.4.0"
+      },
+      {
+        "name": "python-dateutil",
+        "version": "2.9.0.post0"
+      },
+      {
+        "name": "python-dotenv",
+        "version": "1.2.3"
+      },
+      {
+        "name": "python-multipart",
+        "version": "0.0.32"
+      },
+      {
+        "name": "pyyaml",
+        "version": "6.0.3"
+      },
+      {
+        "name": "requests",
+        "version": "2.34.2"
+      },
+      {
+        "name": "requests-toolbelt",
+        "version": "1.0.0"
+      },
+      {
+        "name": "ruff",
+        "version": "0.16.0"
+      },
+      {
+        "name": "s3transfer",
+        "version": "0.19.2"
+      },
+      {
+        "name": "six",
+        "version": "1.17.0"
+      },
+      {
+        "name": "sniffio",
+        "version": "1.3.1"
+      },
+      {
+        "name": "sqlalchemy",
+        "version": "2.0.54"
+      },
+      {
+        "name": "starlette",
+        "version": "1.6.0"
+      },
+      {
+        "name": "structlog",
+        "version": "25.5.0"
+      },
+      {
+        "name": "temporalio",
+        "version": "1.30.0"
+      },
+      {
+        "name": "tenacity",
+        "version": "9.1.4"
+      },
+      {
+        "name": "truststore",
+        "version": "0.10.4"
+      },
+      {
+        "name": "types-protobuf",
+        "version": "7.35.1.20260906"
+      },
+      {
+        "name": "typing-extensions",
+        "version": "4.16.0"
+      },
+      {
+        "name": "typing-inspection",
+        "version": "0.4.4"
+      },
+      {
+        "name": "urllib3",
+        "version": "2.8.0"
+      },
+      {
+        "name": "uuid-utils",
+        "version": "0.17.1"
+      },
+      {
+        "name": "uvicorn",
+        "version": "0.35.0"
+      },
+      {
+        "name": "uvloop",
+        "version": "0.22.1"
+      },
+      {
+        "name": "watchfiles",
+        "version": "1.2.0"
+      },
+      {
+        "name": "websockets",
+        "version": "16.1.1"
+      },
+      {
+        "name": "xxhash",
+        "version": "4.0.1"
+      },
+      {
+        "name": "zstandard",
+        "version": "0.25.0"
+      }
+    ],
+    "exact_inventory_matches_resolution": true
+  },
+  "commands": {
+    "pipcheck": {
+      "command": "env -i PATH=/usr/bin:/bin /Users/joiefu/Project/GridCrew/.tools/bin/uv --offline --cache-dir /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/warm-cache pip check --python /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/.venv/bin/python",
+      "exit_code": 0,
+      "final_output": "Using Python 3.13.14 environment at: /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/.venv\nChecked 91 packages in 7ms\nAll installed packages are compatible\n"
+    },
+    "license": {
+      "command": "env -i PATH=/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1 LANGSMITH_TRACING=false LANGSMITH_TRACING_V2=false LANGCHAIN_TRACING=false LANGCHAIN_TRACING_V2=false /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/.venv/bin/python /Users/joiefu/Project/GridCrew/scripts/license_gate.py --output /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/license-report.json",
+      "exit_code": 1,
+      "final_output": "License gate failed:\n- python:orjson@3.12.0 (MPL-2.0 AND (Apache-2.0 OR MIT))\n- python:ormsgpack@1.12.2 (Apache-2.0 OR MIT)\n"
+    },
+    "graph_asyncio": {
+      "command": "env -i PATH=/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1 LANGSMITH_TRACING=false LANGSMITH_TRACING_V2=false LANGCHAIN_TRACING=false LANGCHAIN_TRACING_V2=false /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/.venv/bin/python docs/tasks/evidence/m3_d02_ws1611_runtime_probe.py --mode graph --event-loop asyncio",
+      "exit_code": 0,
+      "final_output": "{\n  \"scope\": \"isolated_synthetic_dependency_probe_not_business_acceptance\",\n  \"versions\": {\n    \"langgraph\": \"1.2.12\",\n    \"langgraph-sdk\": \"0.4.5\",\n    \"websockets\": \"16.1.1\",\n    \"temporalio\": \"1.30.0\",\n    \"pydantic\": \"2.13.5\",\n    \"httpx\": \"0.28.1\",\n    \"uvicorn\": \"0.35.0\"\n  },\n  \"event_loop\": \"_UnixSelectorEventLoop\",\n  \"mode\": \"graph\",\n  \"checks\": {\n    \"linear_graph\": \"pass\",\n    \"bounded_loop\": \"pass\",\n    \"bounded_node_executions\": 4,\n    \"cancellation_propagated\": true,\n    \"post_cancel_node_executions\": 0,\n    \"python_observed_network_attempts\": 0,\n    \"tracing_enabled\": false,\n    \"checkpointer\": null,\n    \"model_or_tool_calls\": 0\n  },\n  \"warnings\": []\n}\n",
+      "result": {
+        "scope": "isolated_synthetic_dependency_probe_not_business_acceptance",
+        "versions": {
+          "langgraph": "1.2.12",
+          "langgraph-sdk": "0.4.5",
+          "websockets": "16.1.1",
+          "temporalio": "1.30.0",
+          "pydantic": "2.13.5",
+          "httpx": "0.28.1",
+          "uvicorn": "0.35.0"
+        },
+        "event_loop": "_UnixSelectorEventLoop",
+        "mode": "graph",
+        "checks": {
+          "linear_graph": "pass",
+          "bounded_loop": "pass",
+          "bounded_node_executions": 4,
+          "cancellation_propagated": true,
+          "post_cancel_node_executions": 0,
+          "python_observed_network_attempts": 0,
+          "tracing_enabled": false,
+          "checkpointer": null,
+          "model_or_tool_calls": 0
+        },
+        "warnings": []
+      }
+    },
+    "graph_uvloop": {
+      "command": "env -i PATH=/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1 LANGSMITH_TRACING=false LANGSMITH_TRACING_V2=false LANGCHAIN_TRACING=false LANGCHAIN_TRACING_V2=false /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/.venv/bin/python docs/tasks/evidence/m3_d02_ws1611_runtime_probe.py --mode graph --event-loop uvloop",
+      "exit_code": 0,
+      "final_output": "{\n  \"scope\": \"isolated_synthetic_dependency_probe_not_business_acceptance\",\n  \"versions\": {\n    \"langgraph\": \"1.2.12\",\n    \"langgraph-sdk\": \"0.4.5\",\n    \"websockets\": \"16.1.1\",\n    \"temporalio\": \"1.30.0\",\n    \"pydantic\": \"2.13.5\",\n    \"httpx\": \"0.28.1\",\n    \"uvicorn\": \"0.35.0\"\n  },\n  \"event_loop\": \"Loop\",\n  \"mode\": \"graph\",\n  \"checks\": {\n    \"linear_graph\": \"pass\",\n    \"bounded_loop\": \"pass\",\n    \"bounded_node_executions\": 4,\n    \"cancellation_propagated\": true,\n    \"post_cancel_node_executions\": 0,\n    \"python_observed_network_attempts\": 0,\n    \"tracing_enabled\": false,\n    \"checkpointer\": null,\n    \"model_or_tool_calls\": 0\n  },\n  \"warnings\": []\n}\n",
+      "result": {
+        "scope": "isolated_synthetic_dependency_probe_not_business_acceptance",
+        "versions": {
+          "langgraph": "1.2.12",
+          "langgraph-sdk": "0.4.5",
+          "websockets": "16.1.1",
+          "temporalio": "1.30.0",
+          "pydantic": "2.13.5",
+          "httpx": "0.28.1",
+          "uvicorn": "0.35.0"
+        },
+        "event_loop": "Loop",
+        "mode": "graph",
+        "checks": {
+          "linear_graph": "pass",
+          "bounded_loop": "pass",
+          "bounded_node_executions": 4,
+          "cancellation_propagated": true,
+          "post_cancel_node_executions": 0,
+          "python_observed_network_attempts": 0,
+          "tracing_enabled": false,
+          "checkpointer": null,
+          "model_or_tool_calls": 0
+        },
+        "warnings": []
+      }
+    },
+    "transport_sandbox": {
+      "command": "env -i PATH=/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1 LANGSMITH_TRACING=false LANGSMITH_TRACING_V2=false LANGCHAIN_TRACING=false LANGCHAIN_TRACING_V2=false /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/.venv/bin/python docs/tasks/evidence/m3_d02_ws1611_runtime_probe.py --mode transport --event-loop asyncio",
+      "exit_code": 1,
+      "final_output": "Traceback (most recent call last):\n  File \"/Users/joiefu/Project/GridCrew/docs/tasks/evidence/m3_d02_ws1611_runtime_probe.py\", line 293, in <module>\n    asyncio.run(main(arguments.mode))\n    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/joiefu/Project/GridCrew/.tools/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/asyncio/runners.py\", line 196, in run\n    return runner.run(main)\n           ~~~~~~~~~~^^^^^^\n  File \"/Users/joiefu/Project/GridCrew/.tools/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/asyncio/runners.py\", line 119, in run\n    return self._loop.run_until_complete(task)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^\n  File \"/Users/joiefu/Project/GridCrew/.tools/python/cpython-3.13.14-macos-aarch64-none/lib/python3.13/asyncio/base_events.py\", line 725, in run_until_complete\n    return future.result()\n           ~~~~~~~~~~~~~^^\n  File \"/Users/joiefu/Project/GridCrew/docs/tasks/evidence/m3_d02_ws1611_runtime_probe.py\", line 278, in main\n    result[\"checks\"] = await (graph_checks() if mode == \"graph\" else transport_checks())\n                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/joiefu/Project/GridCrew/docs/tasks/evidence/m3_d02_ws1611_runtime_probe.py\", line 179, in transport_checks\n    listener.bind((\"127.0.0.1\", 0))\n    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 1] Operation not permitted\n"
+    },
+    "transport_asyncio": {
+      "command": "env -i PATH=/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1 LANGSMITH_TRACING=false LANGSMITH_TRACING_V2=false LANGCHAIN_TRACING=false LANGCHAIN_TRACING_V2=false /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/.venv/bin/python docs/tasks/evidence/m3_d02_ws1611_runtime_probe.py --mode transport --event-loop asyncio",
+      "exit_code": 0,
+      "final_output": "{\n  \"scope\": \"isolated_synthetic_dependency_probe_not_business_acceptance\",\n  \"versions\": {\n    \"langgraph\": \"1.2.12\",\n    \"langgraph-sdk\": \"0.4.5\",\n    \"websockets\": \"16.1.1\",\n    \"temporalio\": \"1.30.0\",\n    \"pydantic\": \"2.13.5\",\n    \"httpx\": \"0.28.1\",\n    \"uvicorn\": \"0.35.0\"\n  },\n  \"event_loop\": \"_UnixSelectorEventLoop\",\n  \"mode\": \"transport\",\n  \"checks\": {\n    \"synthetic_uvicorn_transports\": [\n      {\n        \"ws_configuration\": \"auto\",\n        \"http_status\": 200,\n        \"text_echo\": \"pass\",\n        \"binary_echo\": \"pass\",\n        \"ping_pong\": \"pass\",\n        \"close\": \"pass\"\n      },\n      {\n        \"ws_configuration\": \"websockets-sansio\",\n        \"http_status\": 200,\n        \"text_echo\": \"pass\",\n        \"binary_echo\": \"pass\",\n        \"ping_pong\": \"pass\",\n        \"close\": \"pass\"\n      }\n    ],\n    \"python_guard_loopback_connections\": 4,\n    \"python_audit_loopback_connections\": 4,\n    \"non_loopback_connection_count\": 0,\n    \"servers_closed\": true,\n    \"guard_scope\": \"Python socket and audit observations, not OS-level isolation\"\n  },\n  \"warnings\": [\n    \"remove second argument of ws_handler\",\n    \"websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions\",\n    \"websockets.server.WebSocketServerProtocol is deprecated\"\n  ]\n}\n",
+      "result": {
+        "scope": "isolated_synthetic_dependency_probe_not_business_acceptance",
+        "versions": {
+          "langgraph": "1.2.12",
+          "langgraph-sdk": "0.4.5",
+          "websockets": "16.1.1",
+          "temporalio": "1.30.0",
+          "pydantic": "2.13.5",
+          "httpx": "0.28.1",
+          "uvicorn": "0.35.0"
+        },
+        "event_loop": "_UnixSelectorEventLoop",
+        "mode": "transport",
+        "checks": {
+          "synthetic_uvicorn_transports": [
+            {
+              "ws_configuration": "auto",
+              "http_status": 200,
+              "text_echo": "pass",
+              "binary_echo": "pass",
+              "ping_pong": "pass",
+              "close": "pass"
+            },
+            {
+              "ws_configuration": "websockets-sansio",
+              "http_status": 200,
+              "text_echo": "pass",
+              "binary_echo": "pass",
+              "ping_pong": "pass",
+              "close": "pass"
+            }
+          ],
+          "python_guard_loopback_connections": 4,
+          "python_audit_loopback_connections": 4,
+          "non_loopback_connection_count": 0,
+          "servers_closed": true,
+          "guard_scope": "Python socket and audit observations, not OS-level isolation"
+        },
+        "warnings": [
+          "remove second argument of ws_handler",
+          "websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions",
+          "websockets.server.WebSocketServerProtocol is deprecated"
+        ]
+      }
+    },
+    "transport_uvloop": {
+      "command": "env -i PATH=/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1 LANGSMITH_TRACING=false LANGSMITH_TRACING_V2=false LANGCHAIN_TRACING=false LANGCHAIN_TRACING_V2=false /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/.venv/bin/python docs/tasks/evidence/m3_d02_ws1611_runtime_probe.py --mode transport --event-loop uvloop",
+      "exit_code": 0,
+      "final_output": "{\n  \"scope\": \"isolated_synthetic_dependency_probe_not_business_acceptance\",\n  \"versions\": {\n    \"langgraph\": \"1.2.12\",\n    \"langgraph-sdk\": \"0.4.5\",\n    \"websockets\": \"16.1.1\",\n    \"temporalio\": \"1.30.0\",\n    \"pydantic\": \"2.13.5\",\n    \"httpx\": \"0.28.1\",\n    \"uvicorn\": \"0.35.0\"\n  },\n  \"event_loop\": \"Loop\",\n  \"mode\": \"transport\",\n  \"checks\": {\n    \"synthetic_uvicorn_transports\": [\n      {\n        \"ws_configuration\": \"auto\",\n        \"http_status\": 200,\n        \"text_echo\": \"pass\",\n        \"binary_echo\": \"pass\",\n        \"ping_pong\": \"pass\",\n        \"close\": \"pass\"\n      },\n      {\n        \"ws_configuration\": \"websockets-sansio\",\n        \"http_status\": 200,\n        \"text_echo\": \"pass\",\n        \"binary_echo\": \"pass\",\n        \"ping_pong\": \"pass\",\n        \"close\": \"pass\"\n      }\n    ],\n    \"python_guard_loopback_connections\": 0,\n    \"python_audit_loopback_connections\": 0,\n    \"non_loopback_connection_count\": 0,\n    \"servers_closed\": true,\n    \"guard_scope\": \"Python socket and audit observations, not OS-level isolation\"\n  },\n  \"warnings\": [\n    \"remove second argument of ws_handler\",\n    \"websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions\",\n    \"websockets.server.WebSocketServerProtocol is deprecated\"\n  ]\n}\n",
+      "result": {
+        "scope": "isolated_synthetic_dependency_probe_not_business_acceptance",
+        "versions": {
+          "langgraph": "1.2.12",
+          "langgraph-sdk": "0.4.5",
+          "websockets": "16.1.1",
+          "temporalio": "1.30.0",
+          "pydantic": "2.13.5",
+          "httpx": "0.28.1",
+          "uvicorn": "0.35.0"
+        },
+        "event_loop": "Loop",
+        "mode": "transport",
+        "checks": {
+          "synthetic_uvicorn_transports": [
+            {
+              "ws_configuration": "auto",
+              "http_status": 200,
+              "text_echo": "pass",
+              "binary_echo": "pass",
+              "ping_pong": "pass",
+              "close": "pass"
+            },
+            {
+              "ws_configuration": "websockets-sansio",
+              "http_status": 200,
+              "text_echo": "pass",
+              "binary_echo": "pass",
+              "ping_pong": "pass",
+              "close": "pass"
+            }
+          ],
+          "python_guard_loopback_connections": 0,
+          "python_audit_loopback_connections": 0,
+          "non_loopback_connection_count": 0,
+          "servers_closed": true,
+          "guard_scope": "Python socket and audit observations, not OS-level isolation"
+        },
+        "warnings": [
+          "remove second argument of ws_handler",
+          "websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions",
+          "websockets.server.WebSocketServerProtocol is deprecated"
+        ]
+      }
+    },
+    "software": {
+      "command": "env -i PATH=/usr/bin:/bin PYTHONDONTWRITEBYTECODE=1 LANGSMITH_TRACING=false LANGSMITH_TRACING_V2=false LANGCHAIN_TRACING=false LANGCHAIN_TRACING_V2=false PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=/Users/joiefu/Project/GridCrew/packages/py/domain/src:/Users/joiefu/Project/GridCrew/packages/py/contracts/src:/Users/joiefu/Project/GridCrew/packages/py/application/src /private/tmp/gridcrew-m3-d02-ws16-yNNvYd/.venv/bin/python -m pytest -p pytest_asyncio.plugin -p no:cacheprovider packages/py/domain/tests/test_m3_assembly.py packages/py/contracts/tests/test_m3_gateway_contracts.py packages/py/application/tests/test_m3_assembly_contracts.py packages/py/application/tests/test_m3_structured_output.py packages/py/application/tests/test_m3_evaluation_preparation.py -q --tb=short",
+      "exit_code": 0,
+      "final_output": "........................................................................ [ 73%]\n..........................                                               [100%]\n98 passed in 0.32s\n"
+    }
+  },
+  "license_gate": {
+    "exit_code": 1,
+    "node_count": 380,
+    "python_count": 91,
+    "report": "m3_d02_ws1611_license_report.json",
+    "rejected": [
+      {
+        "name": "orjson",
+        "version": "3.12.0",
+        "expression": "MPL-2.0 AND (Apache-2.0 OR MIT)"
+      },
+      {
+        "name": "ormsgpack",
+        "version": "1.12.2",
+        "expression": "Apache-2.0 OR MIT"
+      }
+    ],
+    "gate_or_allowlist_changed": false,
+    "scope": "Exact-expression allowlist refusal, not proof of product vulnerability or legal inadmissibility; no risk exception authorized."
+  },
+  "boundaries": {
+    "network_guards": "Python socket and audit hooks; uvloop transport observed zero Python hook events despite local I/O, not OS isolation proof",
+    "tracing": false,
+    "persistent_checkpointer": false,
+    "real_models_or_tools": false,
+    "temporal_or_workers": false,
+    "business_implementation": false,
+    "fees": false,
+    "docker_operations": false,
+    "m2_permissions_review": false,
+    "formal_lock_changes": false,
+    "formal_adoption": false,
+    "s0_freeze": false,
+    "full_milestone_acceptance": false,
+    "remote_ci": false
+  },
+  "protected": {
+    "main": "b7688ca66e45bab30940a2e53b13479adc6487a6",
+    "m2_tag_object": "6076b24ff7107c355eba0ee7f6875d02c1e8dcaa",
+    "m2_candidate": "f760b29495c85ced3139e5da41c81c38d8ba1738",
+    "m2_tree": "7ecba391d9878e6c61de931a25b52877fa3f0289",
+    "independent_checkout": "/private/tmp/gridcrew-m2-s8-20261001-4ylZs9/candidate",
+    "independent_checkout_status": "clean"
+  },
+  "remaining": [
+    "Explicit license/distribution impact review for the two expressions, no silent allowlist additions",
+    "Separate formal dependency adoption authorization and affected engineering/integration tests",
+    "Linux actual installation/execution",
+    "M2-13/20, M3 D01/D04 and S0 formal freeze"
+  ],
+  "evidence_sha256": {
+    "m3_d02_ws1611_candidate.in": "9d13a6afc713a13a5bfa287e19af413ea2f74b66cfa26635a1fbad5ab823c6c0",
+    "m3_d02_ws1611_candidate_metadata.json": "63b7823331646a075bd4027deb4a78bb48855866a783756768c1725618cbd72b",
+    "m3_d02_ws1611_constraints.txt": "55702c40fc26c4811c751e986542f6e96c83d896d94f2045923c0925d37fa2b8",
+    "m3_d02_ws1611_license_report.json": "02f1f623978a84013c312c871650220520fde0935558d82bb0421ac3e3b8e2db",
+    "m3_d02_ws1611_resolution_ISOLATED_NOT_ADOPTED.txt": "004243abd99aa14c30f4cf6ac956037b196595b9aa88f0b5c22890e24451c650",
+    "m3_d02_ws1611_runtime_probe.py": "beee4a05bb91c3e377ac0689b4d20b7f5df5c5e26875d04353641a85fcf830b3",
+    "m3_d02_ws1611_transitive_metadata.json": "bdd3204fd253d6bcdfbfa79459ad7d4f188281826067b5ebd7b13371b2909f2c"
+  }
+}

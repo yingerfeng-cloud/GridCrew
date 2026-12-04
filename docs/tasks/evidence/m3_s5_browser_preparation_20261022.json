@@ -1,0 +1,890 @@
+{
+  "schema_version": 1,
+  "milestone": "M3",
+  "phase": "S5 browser entry preparation; real browser unexecuted",
+  "input_commit": "a4a6190bddff407026762d6873aba3ee324d3d85",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "recorded_at": "2026-10-21T19:39:58.708309+00:00",
+  "code": [
+    {
+      "path": "playwright.m3.config.ts",
+      "sha256": "b50f61f6d6a2feca9b030ed17520280c7022b3b57dc7a070fb9cb198105c861d",
+      "bytes": 916
+    },
+    {
+      "path": "tests/e2e-m3/assembly.spec.ts",
+      "sha256": "69c507a44c482143a81e14c15bb24c23e26e6c2e4b4863b0dba117ef026cd469",
+      "bytes": 17366
+    },
+    {
+      "path": "tests/e2e-m3/profile.mts",
+      "sha256": "bb8cb39cdd124424e116238c6911a0545ab3318fbc33343a13e31471536568a8",
+      "bytes": 8291
+    },
+    {
+      "path": "tests/e2e-m3/profile.node-test.mts",
+      "sha256": "319ea373b78b18655661a3d3078828746261532e2668aef358cb4f25198bd480",
+      "bytes": 7429
+    },
+    {
+      "path": "tests/e2e-m3/tsconfig.json",
+      "sha256": "e81faa04a579bced389649d49b450a150919243eb9276327ef127ecf059e1e5f",
+      "bytes": 382
+    }
+  ],
+  "code_unchanged_since_final_snapshot": true,
+  "checks": {
+    "node-first": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "--test",
+        "tests/e2e-m3/profile.node-test.mts"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:06:21.490556+00:00",
+      "duration_seconds": 0.18889224994927645,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/node-first-status.json",
+        "sha256": "70e302896bfc40b1c2b17553ae97109d5b3f1a9e79b0b9d72020c3c6cf3a76dc",
+        "bytes": 241
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/node-first.log",
+        "sha256": "e59772edb669d070b900a3344fc095a70a95449841fdcfbb91150e112188ba20",
+        "bytes": 1257
+      }
+    },
+    "types-first": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "apps/web/node_modules/typescript/bin/tsc",
+        "-p",
+        "tests/e2e-m3/tsconfig.json"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:06:21.490725+00:00",
+      "duration_seconds": 0.5319864579942077,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/types-first-status.json",
+        "sha256": "80264c2a843991e85af9b36a7d0e717c080d87a6b47c9f5b18ce92fb73da2332",
+        "bytes": 276
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/types-first.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "list-first": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "apps/web/node_modules/@playwright/test/cli.js",
+        "test",
+        "-c",
+        "playwright.m3.config.ts",
+        "--list"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:06:21.490696+00:00",
+      "duration_seconds": 0.4562573750736192,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/list-first-status.json",
+        "sha256": "a767a7d57df39205f82d932b854648984c4febb510fa71021905fc14d406e740",
+        "bytes": 304
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/list-first.log",
+        "sha256": "a2f283734014859afe325999a12e380994f1c28cfbe61d5e2a54bf6e88699b15",
+        "bytes": 377
+      }
+    },
+    "node-final": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "--test",
+        "--test-reporter=junit",
+        "--test-reporter-destination=.tools/m3-browser-preparation-20261022/node-final.xml",
+        "tests/e2e-m3/profile.node-test.mts"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:12:39.128829+00:00",
+      "duration_seconds": 0.13955166598316282,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/node-final-status.json",
+        "sha256": "fa283490adfc4e7c76e7a84942640d576578bcb7e5a349037c3e0df051b31838",
+        "bytes": 359
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/node-final.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "junit": {
+        "path": ".tools/m3-browser-preparation-20261022/node-final.xml",
+        "sha256": "3e452084ee81b313d8eac4fe943e5f8488403f5ed09d31e40db3f44ffbad11aa",
+        "bytes": 3529,
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "types-final": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "apps/web/node_modules/typescript/bin/tsc",
+        "-p",
+        "tests/e2e-m3/tsconfig.json"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:12:39.126774+00:00",
+      "duration_seconds": 0.5363757919985801,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/types-final-status.json",
+        "sha256": "bdd51566c6105e7fefc8a9cc1e2372aad5f9ffa18fed3cba9cd6e1e10050ad12",
+        "bytes": 276
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/types-final.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "list-final": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "apps/web/node_modules/@playwright/test/cli.js",
+        "test",
+        "-c",
+        "playwright.m3.config.ts",
+        "--list"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:12:39.127190+00:00",
+      "duration_seconds": 0.41030674998182803,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/list-final-status.json",
+        "sha256": "fa157cb13d4ceb0ed54bc5f5e58bc5b02e813d48d76d8fec150e9423a109f30e",
+        "bytes": 305
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/list-final.log",
+        "sha256": "ac3060d50759d7c819880a5e723e9f8c9edfe113de70ccd9258fa1c43edac9ca",
+        "bytes": 377
+      }
+    },
+    "lint-first": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/eslint/bin/eslint.js",
+        "--parser-options",
+        "{\"projectService\":false,\"project\":\"./tests/e2e-m3/tsconfig.json\"}",
+        "playwright.m3.config.ts",
+        "tests/e2e-m3/assembly.spec.ts",
+        "tests/e2e-m3/profile.mts",
+        "tests/e2e-m3/profile.node-test.mts"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T19:12:39.130811+00:00",
+      "duration_seconds": 1.14464933401905,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/lint-first-status.json",
+        "sha256": "9ab565bd0fb23637a461d5d091def0e3f4381d1a40c75ad4d351eac896ff32b2",
+        "bytes": 468
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/lint-first.log",
+        "sha256": "891a2245aacb36473dd005694fe5fc5273373da3adb1f44669ea4c7590ccb627",
+        "bytes": 1833
+      }
+    },
+    "node-complete": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "--test",
+        "--test-reporter=junit",
+        "--test-reporter-destination=.tools/m3-browser-preparation-20261022/node-complete.xml",
+        "tests/e2e-m3/profile.node-test.mts"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:17:05.113265+00:00",
+      "duration_seconds": 0.19501875003334135,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/node-complete-status.json",
+        "sha256": "cfdb41e842d8f6b1b82521d7cc5510c4f4662fc2bc19d896d34b8f38bddb8054",
+        "bytes": 362
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/node-complete.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "junit": {
+        "path": ".tools/m3-browser-preparation-20261022/node-complete.xml",
+        "sha256": "717e8297960bcf22930fed2ce9c0dc41c71f99d43d7850f369451a26febb256b",
+        "bytes": 3529,
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "types-complete": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "apps/web/node_modules/typescript/bin/tsc",
+        "-p",
+        "tests/e2e-m3/tsconfig.json"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:17:05.110232+00:00",
+      "duration_seconds": 0.5710877500241622,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/types-complete-status.json",
+        "sha256": "5a8f4b109a7d706f1085ed4a6e9db29f358a0f85aae5b41544e76e1a1e07a0f9",
+        "bytes": 276
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/types-complete.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "list-complete": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "apps/web/node_modules/@playwright/test/cli.js",
+        "test",
+        "-c",
+        "playwright.m3.config.ts",
+        "--list"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:17:05.110474+00:00",
+      "duration_seconds": 0.4652110410388559,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/list-complete-status.json",
+        "sha256": "9cd8b4b1b7f4ff5a9129020a04ac55cd96250b192b8c69a50cbc5c0de890831e",
+        "bytes": 304
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/list-complete.log",
+        "sha256": "ac3060d50759d7c819880a5e723e9f8c9edfe113de70ccd9258fa1c43edac9ca",
+        "bytes": 377
+      }
+    },
+    "lint-complete": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/eslint/bin/eslint.js",
+        "--parser-options",
+        "{\"projectService\":false,\"project\":\"./tests/e2e-m3/tsconfig.json\"}",
+        "playwright.m3.config.ts",
+        "tests/e2e-m3/assembly.spec.ts",
+        "tests/e2e-m3/profile.mts",
+        "tests/e2e-m3/profile.node-test.mts"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:17:05.110140+00:00",
+      "duration_seconds": 0.9992877499898896,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/lint-complete-status.json",
+        "sha256": "71811a54132a36dcf5969a9b79c9e90e30fad99f71ebbcb90b104ed0917ea3a7",
+        "bytes": 470
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/lint-complete.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "types-closure": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "apps/web/node_modules/typescript/bin/tsc",
+        "-p",
+        "tests/e2e-m3/tsconfig.json"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:23:19.704802+00:00",
+      "duration_seconds": 0.5711657500360161,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/types-closure-status.json",
+        "sha256": "afe0017e02ea2e98f9d7574dc6273a34f873c8ae344016ac49231df936afd45f",
+        "bytes": 276
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/types-closure.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "lint-closure": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/eslint/bin/eslint.js",
+        "--parser-options",
+        "{\"projectService\":false,\"project\":\"./tests/e2e-m3/tsconfig.json\"}",
+        "playwright.m3.config.ts",
+        "tests/e2e-m3/assembly.spec.ts",
+        "tests/e2e-m3/profile.mts",
+        "tests/e2e-m3/profile.node-test.mts"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:23:19.701356+00:00",
+      "duration_seconds": 1.0312789580784738,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/lint-closure-status.json",
+        "sha256": "1856c1b92606b38044ac06a23af9fed9c7ba84916ae62e46fc103198cd7aa42c",
+        "bytes": 470
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/lint-closure.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "list-closure": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "apps/web/node_modules/@playwright/test/cli.js",
+        "test",
+        "-c",
+        "playwright.m3.config.ts",
+        "--list"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:23:19.703572+00:00",
+      "duration_seconds": 0.4016404580324888,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/list-closure-status.json",
+        "sha256": "c98af2f6b4c2ce856d03f8affb6778446e8c40264538215f8cf6b72b1c94b77d",
+        "bytes": 304
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/list-closure.log",
+        "sha256": "40c6023c064e871eb5c2ded56783064a640cd199ed978ff02715e0b78260322e",
+        "bytes": 377
+      }
+    },
+    "node-verified": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "--test",
+        "--test-reporter=junit",
+        "--test-reporter-destination=.tools/m3-browser-preparation-20261022/node-verified.xml",
+        "tests/e2e-m3/profile.node-test.mts"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:35:08.647621+00:00",
+      "duration_seconds": 0.13575187500100583,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/node-verified-status.json",
+        "sha256": "c5e540000114a35bd9f71adbd957beecdbd0d0157ed1451cd0ad40f5a04a1901",
+        "bytes": 362
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/node-verified.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "junit": {
+        "path": ".tools/m3-browser-preparation-20261022/node-verified.xml",
+        "sha256": "62332b28ea460d25868a95add73dd126ef8be65e48b4cf149bff2e9be4320edb",
+        "bytes": 3529,
+        "tests": 19,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "types-verified": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "apps/web/node_modules/typescript/bin/tsc",
+        "-p",
+        "tests/e2e-m3/tsconfig.json"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:35:08.647978+00:00",
+      "duration_seconds": 0.5425497079268098,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/types-verified-status.json",
+        "sha256": "d544098f49e60ab72d351111c2444acbcf4d0786896df48ecdf8678f22904684",
+        "bytes": 276
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/types-verified.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "lint-verified": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/eslint/bin/eslint.js",
+        "--parser-options",
+        "{\"projectService\":false,\"project\":\"./tests/e2e-m3/tsconfig.json\"}",
+        "playwright.m3.config.ts",
+        "tests/e2e-m3/assembly.spec.ts",
+        "tests/e2e-m3/profile.mts",
+        "tests/e2e-m3/profile.node-test.mts"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:35:08.648815+00:00",
+      "duration_seconds": 1.1566984159871936,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/lint-verified-status.json",
+        "sha256": "1f671a3d7c8d254d0f28bbd6e7fb078685ea0db9677ed53c38df443fe9236cfc",
+        "bytes": 470
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/lint-verified.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "list-verified": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "apps/web/node_modules/@playwright/test/cli.js",
+        "test",
+        "-c",
+        "playwright.m3.config.ts",
+        "--list"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:35:08.654804+00:00",
+      "duration_seconds": 0.35466337495017797,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/list-verified-status.json",
+        "sha256": "2d5e7800a3b2298993656360dee73ff49f8804547eb051ac1fe87e8e4a6c98e6",
+        "bytes": 305
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/list-verified.log",
+        "sha256": "40c6023c064e871eb5c2ded56783064a640cd199ed978ff02715e0b78260322e",
+        "bytes": 377
+      }
+    },
+    "s0": {
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:23:19.704123+00:00",
+      "duration_seconds": 2.747085625072941,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/s0-status.json",
+        "sha256": "7af1e1d273a274c080eb63309c1add3f1cf23e0b52c9b45b488fb9c277454f0a",
+        "bytes": 197
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/s0.log",
+        "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+        "bytes": 74
+      }
+    },
+    "format": {
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/prettier/bin/prettier.cjs",
+        "--check",
+        "--ignore-path",
+        "/dev/null",
+        "playwright.m3.config.ts",
+        "tests/e2e-m3/assembly.spec.ts",
+        "tests/e2e-m3/profile.mts",
+        "tests/e2e-m3/profile.node-test.mts",
+        "tests/e2e-m3/tsconfig.json",
+        "docs/runbooks/M3_BROWSER_ASSEMBLY_VALIDATION.md",
+        "docs/tasks/GridCrew_M3_S5_浏览器装配验收入口准备记录.md"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:37:03.209114+00:00",
+      "duration_seconds": 0.2554095000959933,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/format-status.json",
+        "sha256": "8f6e51782aae67924d129e73a5aece99595007f7b50ddbabf59e6dc61af2004e",
+        "bytes": 629
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/format.log",
+        "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+        "bytes": 66
+      }
+    },
+    "security": {
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:37:03.208972+00:00",
+      "duration_seconds": 1.3935844999505207,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/security-status.json",
+        "sha256": "531a8656885256b5b5ce2a487432f6c48f7d5be45cc13d486e955262c8557ef7",
+        "bytes": 185
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/security.log",
+        "sha256": "ecd98fb3b1b92c404255538e2301fd418dc3f844109921e44109347166fdde90",
+        "bytes": 41
+      }
+    },
+    "baseline": {
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:37:03.214593+00:00",
+      "duration_seconds": 23.582691416027956,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/baseline-status.json",
+        "sha256": "2db2ca555a34461495b4201c20147a155b8c6bfb2cd56af6f340387387c3895d",
+        "bytes": 279
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/baseline.log",
+        "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+        "bytes": 145
+      }
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T19:37:03.210290+00:00",
+      "duration_seconds": 0.025846666074357927,
+      "status_file": {
+        "path": ".tools/m3-browser-preparation-20261022/diff-status.json",
+        "sha256": "3d344a726bb1baf9896157513a3253c8c37877e11c3549411a64ee92bf548c30",
+        "bytes": 169
+      },
+      "log_file": {
+        "path": ".tools/m3-browser-preparation-20261022/diff.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    }
+  },
+  "supporting_files": [
+    {
+      "path": ".tools/m3-browser-preparation-20261022/node-first-status.json",
+      "sha256": "70e302896bfc40b1c2b17553ae97109d5b3f1a9e79b0b9d72020c3c6cf3a76dc",
+      "bytes": 241
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/node-first.log",
+      "sha256": "e59772edb669d070b900a3344fc095a70a95449841fdcfbb91150e112188ba20",
+      "bytes": 1257
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/types-first-status.json",
+      "sha256": "80264c2a843991e85af9b36a7d0e717c080d87a6b47c9f5b18ce92fb73da2332",
+      "bytes": 276
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/types-first.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/list-first-status.json",
+      "sha256": "a767a7d57df39205f82d932b854648984c4febb510fa71021905fc14d406e740",
+      "bytes": 304
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/list-first.log",
+      "sha256": "a2f283734014859afe325999a12e380994f1c28cfbe61d5e2a54bf6e88699b15",
+      "bytes": 377
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/node-final-status.json",
+      "sha256": "fa283490adfc4e7c76e7a84942640d576578bcb7e5a349037c3e0df051b31838",
+      "bytes": 359
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/node-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/node-final.xml",
+      "sha256": "3e452084ee81b313d8eac4fe943e5f8488403f5ed09d31e40db3f44ffbad11aa",
+      "bytes": 3529
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/types-final-status.json",
+      "sha256": "bdd51566c6105e7fefc8a9cc1e2372aad5f9ffa18fed3cba9cd6e1e10050ad12",
+      "bytes": 276
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/types-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/list-final-status.json",
+      "sha256": "fa157cb13d4ceb0ed54bc5f5e58bc5b02e813d48d76d8fec150e9423a109f30e",
+      "bytes": 305
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/list-final.log",
+      "sha256": "ac3060d50759d7c819880a5e723e9f8c9edfe113de70ccd9258fa1c43edac9ca",
+      "bytes": 377
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/lint-first-status.json",
+      "sha256": "9ab565bd0fb23637a461d5d091def0e3f4381d1a40c75ad4d351eac896ff32b2",
+      "bytes": 468
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/lint-first.log",
+      "sha256": "891a2245aacb36473dd005694fe5fc5273373da3adb1f44669ea4c7590ccb627",
+      "bytes": 1833
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/node-complete-status.json",
+      "sha256": "cfdb41e842d8f6b1b82521d7cc5510c4f4662fc2bc19d896d34b8f38bddb8054",
+      "bytes": 362
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/node-complete.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/node-complete.xml",
+      "sha256": "717e8297960bcf22930fed2ce9c0dc41c71f99d43d7850f369451a26febb256b",
+      "bytes": 3529
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/types-complete-status.json",
+      "sha256": "5a8f4b109a7d706f1085ed4a6e9db29f358a0f85aae5b41544e76e1a1e07a0f9",
+      "bytes": 276
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/types-complete.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/list-complete-status.json",
+      "sha256": "9cd8b4b1b7f4ff5a9129020a04ac55cd96250b192b8c69a50cbc5c0de890831e",
+      "bytes": 304
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/list-complete.log",
+      "sha256": "ac3060d50759d7c819880a5e723e9f8c9edfe113de70ccd9258fa1c43edac9ca",
+      "bytes": 377
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/lint-complete-status.json",
+      "sha256": "71811a54132a36dcf5969a9b79c9e90e30fad99f71ebbcb90b104ed0917ea3a7",
+      "bytes": 470
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/lint-complete.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/types-closure-status.json",
+      "sha256": "afe0017e02ea2e98f9d7574dc6273a34f873c8ae344016ac49231df936afd45f",
+      "bytes": 276
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/types-closure.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/lint-closure-status.json",
+      "sha256": "1856c1b92606b38044ac06a23af9fed9c7ba84916ae62e46fc103198cd7aa42c",
+      "bytes": 470
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/lint-closure.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/list-closure-status.json",
+      "sha256": "c98af2f6b4c2ce856d03f8affb6778446e8c40264538215f8cf6b72b1c94b77d",
+      "bytes": 304
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/list-closure.log",
+      "sha256": "40c6023c064e871eb5c2ded56783064a640cd199ed978ff02715e0b78260322e",
+      "bytes": 377
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/node-verified-status.json",
+      "sha256": "c5e540000114a35bd9f71adbd957beecdbd0d0157ed1451cd0ad40f5a04a1901",
+      "bytes": 362
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/node-verified.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/node-verified.xml",
+      "sha256": "62332b28ea460d25868a95add73dd126ef8be65e48b4cf149bff2e9be4320edb",
+      "bytes": 3529
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/types-verified-status.json",
+      "sha256": "d544098f49e60ab72d351111c2444acbcf4d0786896df48ecdf8678f22904684",
+      "bytes": 276
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/types-verified.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/lint-verified-status.json",
+      "sha256": "1f671a3d7c8d254d0f28bbd6e7fb078685ea0db9677ed53c38df443fe9236cfc",
+      "bytes": 470
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/lint-verified.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/list-verified-status.json",
+      "sha256": "2d5e7800a3b2298993656360dee73ff49f8804547eb051ac1fe87e8e4a6c98e6",
+      "bytes": 305
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/list-verified.log",
+      "sha256": "40c6023c064e871eb5c2ded56783064a640cd199ed978ff02715e0b78260322e",
+      "bytes": 377
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/s0-status.json",
+      "sha256": "7af1e1d273a274c080eb63309c1add3f1cf23e0b52c9b45b488fb9c277454f0a",
+      "bytes": 197
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/s0.log",
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+      "bytes": 74
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/format-status.json",
+      "sha256": "8f6e51782aae67924d129e73a5aece99595007f7b50ddbabf59e6dc61af2004e",
+      "bytes": 629
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/format.log",
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+      "bytes": 66
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/security-status.json",
+      "sha256": "531a8656885256b5b5ce2a487432f6c48f7d5be45cc13d486e955262c8557ef7",
+      "bytes": 185
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/security.log",
+      "sha256": "ecd98fb3b1b92c404255538e2301fd418dc3f844109921e44109347166fdde90",
+      "bytes": 41
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/baseline-status.json",
+      "sha256": "2db2ca555a34461495b4201c20147a155b8c6bfb2cd56af6f340387387c3895d",
+      "bytes": 279
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/baseline.log",
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+      "bytes": 145
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/diff-status.json",
+      "sha256": "3d344a726bb1baf9896157513a3253c8c37877e11c3549411a64ee92bf548c30",
+      "bytes": 169
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/diff.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/code-snapshot.json",
+      "sha256": "2a0260a5a2877421f2b6425d0551a7df2d9d449dfe8c80743eb7526ccfbfc218",
+      "bytes": 763
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/code-before-lineage.json",
+      "sha256": "0b6cc7e045fa942acd5e72a911107aeaf6ef1707d8b7c5437ba642bb5b83ba99",
+      "bytes": 763
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/code-before-placeholder-marker.json",
+      "sha256": "027e65bc45b3022b28e60840bba014e1d94b866f0fa428897469ec26a6090fe8",
+      "bytes": 763
+    },
+    {
+      "path": ".tools/m3-browser-preparation-20261022/run.py",
+      "sha256": "2268995cd34bc0a9d38cd4f3e6d1b826d02e554c8ed2d74a3d616fbbca6e5c45",
+      "bytes": 520
+    }
+  ],
+  "verification_index_complete": true,
+  "scope": {
+    "configuration_software_tests": 19,
+    "declared_and_discovered_live_browser_cases": 3,
+    "actual_browser_cases_executed": 0,
+    "actual_browser_cases_passed": null,
+    "default_legacy_browser_config_modified": false,
+    "new_config_starts_services": false,
+    "new_config_retries": 0,
+    "new_config_workers": 1,
+    "node_configuration_vectors_are_software_only": true,
+    "runtime_profile_or_authentication_state_generated": false,
+    "actual_env_or_session_credentials_read_or_hashed": false,
+    "supporting_files_are_explicitly_allowlisted_excluding_runtime_inputs": true,
+    "frontend_or_docker_started": false,
+    "real_models_or_billing_called": false,
+    "real_oidc_or_business_api_called": false,
+    "remote_ci_run": false,
+    "frontend_unit_suite_rerun": false,
+    "live_dom_and_business_semantics_verified": false,
+    "m3_06_19_23_or_stage_passed": false,
+    "planned_live_assertions": [
+      "three ordinary platform template imports",
+      "actual position/employee/draft IDs and scope",
+      "eight step configuration",
+      "CSRF/idempotency/If-Match",
+      "exact dependency pins and reload truth",
+      "file-role two-page version conflict and retained local edit",
+      "source draft checksum and immutable candidate reread",
+      "no evaluation or publication request"
+    ]
+  },
+  "remaining": [
+    "actual authorized local runtime and current OIDC session",
+    "real profile identities and asset versions",
+    "execute and repair the three live browser cases",
+    "complete evaluation/publication/activation/formal Task/artifact browser chain",
+    "complete runtime CLI and exact fixed-model chat counters",
+    "pending first calibration decision",
+    "real primary/fallback/budget/bills and 720 case-runs",
+    "S6-S7 full gates and separately authorized S8"
+  ]
+}

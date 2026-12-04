@@ -1,0 +1,165 @@
+{
+  "recorded_at": "2026-11-10T11:31:37.314022+00:00",
+  "status": "generation_syntax_fix_verified_and_selected_not_yet_real_retested",
+  "stage": "S5_not_accepted",
+  "formal_scored_case_runs": 0,
+  "required_case_runs": 720,
+  "parent_HEAD": "8077bfd3fc686cfe3c3befa124597a29f37029ea",
+  "current_source_sha256": "2434c75ea4c38b833adb7f872450d879d845726ec6e490fd7112190adc0f4a41",
+  "latest_real_Run": {
+    "id": "47148b61-b035-5ce8-9f7b-b3faa73d0fe2",
+    "source_commit": "8077bfd3fc686cfe3c3befa124597a29f37029ea",
+    "source_sha256": "add349118e29b8d157c30364d28c05febb0fa309de777166713a48ce933ff6ea",
+    "closed": 28,
+    "unstarted": 152,
+    "root_status_counts": {
+      "COMPLETED": 3,
+      "FAILED": 23,
+      "CANCELED": 2
+    },
+    "N02_round1_seconds": 65.816836294,
+    "N07_round1_seconds": 84.290194011,
+    "N07_round3_seconds": 155.856331795,
+    "round3_fails_original_90s_limit": true,
+    "all28_native_histories": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/single-statement-paused-all-terminal-histories-20261110-1/result.json",
+      "sha256": "3162d08b669d6a2e566bbfb11c1418df83bfa57a565940e723636076bb5045de"
+    },
+    "original_namespace_idle": true,
+    "ten_business_apps_closed": true,
+    "controller_normal_logout_exit": 0,
+    "controller_exec_session": 8634
+  },
+  "real_diagnosis": {
+    "N07_round3_cognition_seconds": 61.355497,
+    "actual_model_requests": 2,
+    "first_candidate": "invalid nested arguments_json: extra quote in third step locator",
+    "tool_activities_seconds": [
+      55.602118,
+      58.113666,
+      75.882998
+    ],
+    "one_tool_start_to_close_timeout_seconds": 60,
+    "one_tool_recovered_on_attempt": 2,
+    "delivery_seconds": 17.315661,
+    "metadata": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/single-statement-N07-call-metadata-20261110-1.json",
+      "sha256": "adf47616cf260a1e104b6658ae8638de4e6cdc73b84271527f9a704dcf867d26"
+    },
+    "original_structural_evidence": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/single-statement-N07-repair-structure-20261110-2.json",
+      "sha256": "6d34e25900486234e915ddc93c53a31afc0aaaa6e1846d23b16681028ad30ada"
+    }
+  },
+  "implementation": {
+    "profile": "gridcrew.model.trusted-governance.v26",
+    "default_worker_selected": true,
+    "changes": "Only provider generation constrains JSON-string lexemes; no response is repaired, filled or rewritten. Complete original JSON/semantic/IAM/Gateway checks stay authoritative. Acyclic single-use output-schema definitions are inlined without losing used constraints. Domestic provider schemas retain previous behavior.",
+    "canonical_AgentDecision_contract_unchanged": true,
+    "old_profiles_1_through25_wire_bytes_retained": true,
+    "new_dependencies_migrations_IAM_funding_changes": 0,
+    "official_pattern_documentation": "https://developers.openai.com/api/docs/guides/structured-outputs",
+    "actual_old_invalid_and_good_response_proof": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/v26-actual-immutable-N07-structure-proof-20261110-1/result.json",
+      "sha256": "b92e4c0aa63ed22d772417baa49508c459ceb6d20cfddda5db5726208eb3e290"
+    }
+  },
+  "validation": {
+    "related": {
+      "tests": 746,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/v26-related-20261110-1.xml",
+        "sha256": "974dc510853dfb89fc00e83a9fa11cd069c30f6b0ba2bd22480b89e24e5fb1ee"
+      }
+    },
+    "final_binding": {
+      "tests": 47,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/v26-final-binding-checks-20261110-1.xml",
+        "sha256": "168f99cf3373bf93d7f8e02fc2b6db8abcb34f3be6ede1d52d6acbaeb881b52b"
+      }
+    },
+    "real_IAM_output_actions": {
+      "tests": 81,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/single-statement-output-actions-regression-20261110-2.xml",
+        "sha256": "dc363d954e171d85d940a9e5aa480a806a281c6b129fbacd76ad276883cf1438"
+      }
+    },
+    "mypy": {
+      "sources": 6,
+      "errors": 0
+    },
+    "ruff": "passed",
+    "all240_original_Goals_capacity": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt27-gov26-all240-capacity-20261110-2/result.json",
+      "sha256": "938a9833ab9ef14f71b6ddc2f55ce02d7fe9ce5b19a86d9418844d835de5c505"
+    },
+    "capacity_cells": 960,
+    "capacity_maximum": 7941,
+    "capacity_over8000": 0,
+    "old960_wire_hashes_unchanged": true,
+    "new960_business_and_original_schema_values_preserved": true,
+    "new_real_model_requests": 0,
+    "earlier_failed_checks_retained": [
+      "first new syntax selection12failed126passed: dereferencing an inline field incorrectly; fixed",
+      "initial type check6 annotation errors; fixed",
+      "first capacity5over8000 maximum8024; not adopted; acyclic definition inlining solved all5",
+      "initial capacity import path failure before runtime IO; fixed",
+      "loop-binding Ruff errors fixed"
+    ]
+  },
+  "fresh_clone_supporting_gates": {
+    "source": "8077bfd3/add349118e29",
+    "frozen_dependencies": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-s7-candidate-8077bfd3-20261110/frozen-dependencies-2/result.json",
+      "sha256": "81a6a340115d66dcc4eba5c27177495d40d32bad4cb034ccf2dc992e0ddd4a78"
+    },
+    "SDK_fresh_official_asset_RPC_shutdown": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-s7-candidate-8077bfd3-20261110/sdk-official-fresh-asset-api-2/result.json",
+      "sha256": "035c29fc127dda2b28144e543162416c29bf50673ee0185b02b1330fdb961225"
+    },
+    "CLI_fresh_official_pins": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-s7-candidate-8077bfd3-20261110/cli-official-fresh-asset-api-1/result.json",
+      "sha256": "b128d5f5441c85ceb269ae4f4a0017be6ec41c95e6fe1ffa7033d5471dea7b5e"
+    },
+    "frontend566_and_static": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-s7-candidate-8077bfd3-20261110/frontend-quality-1/result.json",
+      "sha256": "eaa74c58d4eec0034e2ef42af71abd2ea7a055deaa397fad6f6fe8ccf28ef7f4"
+    },
+    "HTTP62_all9modules": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-s7-candidate-8077bfd3-20261110/http-protocol-integration-1-result.json",
+      "sha256": "b4e89d127618ebb2d7d2500801daa0ac5c01cc0c6aeb8d0c7d8cde17e3677a64"
+    },
+    "complete_Python": "15638 selected; running, one stale six-versus-two query assertion failure; original failure retained; assertion fixed in current source and81 focused checks passed; NOT fullS7",
+    "API_model_requests": 0
+  },
+  "preview": {
+    "URL": "http://127.0.0.1:52219/account?view=employees",
+    "existing_Vite_PID": 78037,
+    "model_off_API_PID": 60194,
+    "API_exec": 91894,
+    "normal_OIDC_read_and_logout": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/frontend-screenshots-20261110-1/result.json",
+      "sha256": "0799eaeeecd1e60d73f6963269c70603a66647e97df06277bcb62d870ff86aa1"
+    },
+    "assembly_screenshot": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/frontend-screenshots-20261110-1/assembly-workspace.png",
+      "sha256": "0047f0d1a75f46548ac4d3271ddee822d77f8214d222d3159c3e4a802cd9cd42"
+    },
+    "roster_screenshot": "captured during follow-up loading; not selected as completed UI proof",
+    "full_browser_publish_business_loop": "not_complete",
+    "new_frontend_start_failed_existing_port_preserved": true
+  },
+  "remaining": "Original720 formal evaluation, same-browser assembly/publish/onboard/formalTask/artifact/evidence/version governance, real same-Call failover and approved isolated write, remainingS6, unified new-clone/empty-volume M0-M3 S7 entry and24mapping; S8 separately authorized.",
+  "next": "Freeze verified V26; refresh four existing Suite observer versions and current-source packages; retain same three employees/four candidates/240 Goals/12 real priors and original limits. No duplicate funding or IAM. Real one-case latch then same180 and full720; no blind retry of failed Run."
+}

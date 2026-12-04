@@ -1,0 +1,12 @@
+{
+  "extends": "../../packages/ts/config/tsconfig.base.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "types": ["node"],
+    "typeRoots": ["../../node_modules/.pnpm/node_modules/@types"],
+    "paths": {
+      "@playwright/test": ["../../apps/web/node_modules/@playwright/test"]
+    }
+  },
+  "include": ["*.ts", "*.mts", "../../playwright.m3.config.ts"]
+}

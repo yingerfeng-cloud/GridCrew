@@ -1,0 +1,603 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "timezone": "Asia/Shanghai",
+  "recorded_at_utc": "2026-10-17T21:54:41.084036+00:00",
+  "input_head": "00119b75c1f3be56c87b58b1d2608633ab80c066",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "status": "protocol_increment_verified_production_Task_write_not_enabled_goal_active",
+  "sources": [
+    {
+      "path": "docs/architecture/M3_隔离写入协议与回执恢复增量_20261018.md",
+      "bytes": 4705,
+      "sha256": "2176c43d3007d6f943de56ba252912720b82e67aff91712e3cf6beb62081352b"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 10767,
+      "sha256": "82aa4c7ab4d8af54381b950ead14c1835263f3327ad53c20b8562068b0886be4"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_隔离写入协议与回执恢复执行记录.md",
+      "bytes": 5645,
+      "sha256": "0495c918e34fb65e4e1afb364ec5b30e1c2660dd5515c3a15b1bfaeb7d5c06d9"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 38230,
+      "sha256": "b2c2d7949dcac605d6f1ff5b494de7d566af4eebacc7bf839e5223214d2f95f2"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 36171,
+      "sha256": "f29fe859ef258166f09d70cabb2d95e096fd2d9d2b396019b0c5abad7aa68e5f"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/document_publications.py",
+      "bytes": 3017,
+      "sha256": "790658d40351adffb9890605b86bc42c435180f46b15cf6a237241761b9fc56d"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/document_publications.py",
+      "bytes": 6822,
+      "sha256": "c237dafe5c475baa01be9fb3e5a447e82c341b7d76cd9308a0eee9afc5bfe964"
+    },
+    {
+      "path": "packages/py/contracts/tests/test_document_publications.py",
+      "bytes": 3300,
+      "sha256": "60b694bf63cee8a48c76bc779e7520381cfa453c3f34f267249ee48eb49615e5"
+    },
+    {
+      "path": "packages/py/testing/src/gridcrew_testing/m3_documents.py",
+      "bytes": 18547,
+      "sha256": "e8156885049515e0aa0db17938adb2b3175bfcd26b74d45f5b42052f815bc8ec"
+    },
+    {
+      "path": "packages/py/testing/src/gridcrew_testing/m3_publications.py",
+      "bytes": 20527,
+      "sha256": "cf23f5c73101e10796e2b27d01f06b2b59a7576bd1ef1383d52a7c33a1944414"
+    },
+    {
+      "path": "packages/py/testing/tests/test_m3_publications.py",
+      "bytes": 12081,
+      "sha256": "1466b8056298ef98e2a641ae68584b9c7e686eeec63a597f714733cb54dafbfa"
+    },
+    {
+      "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/document_publications.py",
+      "bytes": 19032,
+      "sha256": "0a39105d9be39105e8f7b11d1c8d02f5f0533ceed894edcbe307f523aac60007"
+    },
+    {
+      "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/publication_bindings.py",
+      "bytes": 2452,
+      "sha256": "447381d417ae230a0a64ae8eedb7af18a290e5e9a366f05b7cf7a9543e23a2e7"
+    },
+    {
+      "path": "tests/fixtures/m3_publications.py",
+      "bytes": 9886,
+      "sha256": "243f99b35bd6822488866daede5f25f3d9bd84a53eccd30f4e54a11e008a22a1"
+    },
+    {
+      "path": "tests/integration/test_m3_persistent_document_service.py",
+      "bytes": 9018,
+      "sha256": "ffa374167c0057a48da6589f4e47bee8ee5d88bfe70de75ed80c9a8fdb5aa09d"
+    },
+    {
+      "path": "tests/integration/test_m3_publication_protocol.py",
+      "bytes": 14799,
+      "sha256": "ff572a44b7cbedbdfd5b022b99e3d73486512c3a0d96b419246fb8264ac4d58d"
+    }
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-publication-20261018/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/build-application.log",
+      "bytes": 263,
+      "sha256": "2aaee0df663b006c72a26949df9923b6d60216e8180b50ff7bea56de6d15800c"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/build-contracts.log",
+      "bytes": 259,
+      "sha256": "fee85575b3b42911d0ccb641e166659a707f58543d24f288c43daa311ab844e6"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/build-gateway.log",
+      "bytes": 265,
+      "sha256": "4a2e195d77ece65f5d5e510baca22a21ecdf997c05585f24f7a731d6f3b843d9"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/build-testing-final.log",
+      "bytes": 255,
+      "sha256": "b04adac25c4ef8f3682a5737acdb776c385f8e3124f1a257bc5192fdb54e38f6"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/build-testing.log",
+      "bytes": 255,
+      "sha256": "b04adac25c4ef8f3682a5737acdb776c385f8e3124f1a257bc5192fdb54e38f6"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/contracts-final.log",
+      "bytes": 587,
+      "sha256": "2d14eff50214dd43915ef9ba029392c2e4dcabce6e511215c64a580ee2bac7b1"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/diagnostic-import-root.log",
+      "bytes": 257,
+      "sha256": "5d0a57c13d6051847d6bc3e3cfafb406100df6c538b3c403e6582019244b3ae3"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/format-final.log",
+      "bytes": 29,
+      "sha256": "5c4ebd1da4a1d08308b156fca32c8b8343b82160c363ab5d631e2a0023a52b8d"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/freeze-final.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/http-before-preview-recheck.log",
+      "bytes": 200,
+      "sha256": "0ab102565699d5aa43e484818161b1a7c071043ef31b69011cbfbef1cb77374f"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/http-final.log",
+      "bytes": 200,
+      "sha256": "78155ce4981ff076115800039d22b2985586493038682e441af8b809d5926a4f"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/http-first.log",
+      "bytes": 200,
+      "sha256": "03fa5f7a578bf93b4c759c28133b3088c1aceea543f27641c485de33fb24a5da"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/lint-current.log",
+      "bytes": 33793,
+      "sha256": "c8500f4b110d858eae7001fe96217ae285ab9a092acb1cfa8843ab9892442168"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/lint-first.log",
+      "bytes": 49322,
+      "sha256": "c1d5393001e8184a0981909492fff6c9d1f9e540880921a04baaa17b3b529f60"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/lint-tests-before-format.log",
+      "bytes": 2280,
+      "sha256": "f27fd32169e63d5f7b4ee4f9f7b0c7d0ca38d579cd9055940306c86b26d9816a"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/lock-final.log",
+      "bytes": 29,
+      "sha256": "8f5c6d78cce37d9132f81b99d19cb33b892afc87fe7f3fe895527fa83dc6f184"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/mypy-current.log",
+      "bytes": 1855,
+      "sha256": "affcb406d08e83270a0b528f398fd914b55e05a43e4baad66ff9ba6a7c1bcdbf"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/mypy-final.log",
+      "bytes": 45,
+      "sha256": "fec0ed4b0ce6aeb66bad4a774dc9052df5ec9bee8fc264afdf605006a85525f9"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/mypy-first.log",
+      "bytes": 4114,
+      "sha256": "0773e5dfd505b5cdb3d049f9eadff0cec2500e34494e00e8eee71a866dfb537c"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/prettier-final.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/prettier-write-current.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/prettier-write-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/prettier-write.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/preview-reuse-counterexample.log",
+      "bytes": 920,
+      "sha256": "f5bf80a92438d0cf185f4f9b50279cd8bc2a3beb3c922b28c7266a03807ea8ad"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/preview-reuse-fixed.log",
+      "bytes": 85,
+      "sha256": "1caf5a0030aee0d1b97bd43f63340b8cf5b2b8d2e37de95c18f7b3a1d5633113"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/ruff-current.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/secrets-final.log",
+      "bytes": 41,
+      "sha256": "0afb676755c41c623fc065ca8ac285a9dc601d83a9f73654c416e27ee180b716"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/software-before-preview-recheck.log",
+      "bytes": 5241,
+      "sha256": "48b6e24be42f6728ba038ff8458b795faf8efa12f17153d299ed33bdcea53cde"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/software-final.log",
+      "bytes": 5241,
+      "sha256": "0e937d23fca0a2d4bbe0558c128d624ecee12f2558f80f339793e7e0da37cfc1"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/software-first.log",
+      "bytes": 204,
+      "sha256": "aeac3b5078a1fb5926aa1e3a7e8519fd8b2db4d9f4d363350c76a4d9d3fcae9a"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/software-focused-final.log",
+      "bytes": 212,
+      "sha256": "5759b51ca7eb8b5ed879b024114a069689cfecdebe726f3a212d233a0cc5d61f"
+    }
+  ],
+  "junit": [
+    {
+      "path": ".tools/m3-publication-20261018/http-before-preview-recheck.xml",
+      "bytes": 4850,
+      "sha256": "9d9a0e35bd930e96060f494abb2c7db15e6b6e9ae25543423191f441403a37d0"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/http-final.xml",
+      "bytes": 4850,
+      "sha256": "0ab9c3f467043a12fd42a8ec2aa400a7d7a36ea1cae6d559bd8411e5822e8da8"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/http-first.xml",
+      "bytes": 3234,
+      "sha256": "1e111c254b2d7ee20d097c3059e0f263c1bd320fd18db95c4afacbd8c8c9ae95"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/software-before-preview-recheck.xml",
+      "bytes": 1226753,
+      "sha256": "3b24e4525d6774431f67d5b4c4c284f2bec5f5d85f88bb0f7de3417e17c08fcb"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/software-final.xml",
+      "bytes": 1226753,
+      "sha256": "995f9d791e372bd48c07f8a163309a6272469d85744ecfa3577ea6f2f0e85dc1"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/software-first.xml",
+      "bytes": 5431,
+      "sha256": "60f163ca8a4cd9382a5dcc9e40131ede047a00affa1d6c46ab87958d44081139"
+    },
+    {
+      "path": ".tools/m3-publication-20261018/software-focused-final.xml",
+      "bytes": 6070,
+      "sha256": "685341c825a8fc9c1b7bc401b06227c9ec3b0b809efdca06d7ab8d2d08ef536f"
+    }
+  ],
+  "wheels": [
+    {
+      "wheel": ".tools/m3-publication-20261018/dist/gridcrew_application-0.0.0-py3-none-any.whl",
+      "sha256": "2bd3b7e7a9b55c7aad53b7ed10cbef8bea9f7b7afa6be7e6dc470de7eb7948bc",
+      "exact_modules": [
+        {
+          "path": "packages/py/application/src/gridcrew_application/document_publications.py",
+          "sha256": "790658d40351adffb9890605b86bc42c435180f46b15cf6a237241761b9fc56d"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-publication-20261018/dist/gridcrew_contracts-0.0.0-py3-none-any.whl",
+      "sha256": "094c6e958a60a9b0fa26454ff89886c74674ee53853d340c323a0ae9d51103f9",
+      "exact_modules": [
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/document_publications.py",
+          "sha256": "c237dafe5c475baa01be9fb3e5a447e82c341b7d76cd9308a0eee9afc5bfe964"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-publication-20261018/dist/gridcrew_testing-0.0.0-py3-none-any.whl",
+      "sha256": "8c8f5e0f9751072d713ef0be3ed4f9e964d83860b7c1dddc3505a8895aadce0e",
+      "exact_modules": [
+        {
+          "path": "packages/py/testing/src/gridcrew_testing/m3_documents.py",
+          "sha256": "e8156885049515e0aa0db17938adb2b3175bfcd26b74d45f5b42052f815bc8ec"
+        },
+        {
+          "path": "packages/py/testing/src/gridcrew_testing/m3_publications.py",
+          "sha256": "cf23f5c73101e10796e2b27d01f06b2b59a7576bd1ef1383d52a7c33a1944414"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-publication-20261018/dist/gridcrew_tool_gateway-0.0.0-py3-none-any.whl",
+      "sha256": "ced45ebf40e58c0dacea4fb473ba4edbb4a5f8f21c9bf9492e6d79da9e9099e1",
+      "exact_modules": [
+        {
+          "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/document_publications.py",
+          "sha256": "0a39105d9be39105e8f7b11d1c8d02f5f0533ceed894edcbe307f523aac60007"
+        },
+        {
+          "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/publication_bindings.py",
+          "sha256": "447381d417ae230a0a64ae8eedb7af18a290e5e9a366f05b7cf7a9543e23a2e7"
+        }
+      ]
+    }
+  ],
+  "counterexample_script": {
+    "path": ".tools/m3-publication-20261018/reproduce_preview.py",
+    "bytes": 2089,
+    "sha256": "735d8c45dcb9c008356f81dd7623bef95372fee8608acf7dbc7d3029f2e546b7"
+  },
+  "checks": {
+    "software": {
+      "exit_code": 0,
+      "passed": 4061,
+      "deselected": 437,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 346.3,
+      "new_net": 36,
+      "new_cases": [
+        "packages.py.contracts.tests.test_document_publications::test_stable_operation_conflicts_on_changed_parameters_target_or_expiry",
+        "packages.py.contracts.tests.test_document_publications::test_caller_cannot_add_authority_or_random_attempt_keys[approved]",
+        "packages.py.contracts.tests.test_document_publications::test_caller_cannot_add_authority_or_random_attempt_keys[run_id]",
+        "packages.py.contracts.tests.test_document_publications::test_caller_cannot_add_authority_or_random_attempt_keys[attempt]",
+        "packages.py.contracts.tests.test_document_publications::test_caller_cannot_add_authority_or_random_attempt_keys[url]",
+        "packages.py.contracts.tests.test_document_publications::test_caller_cannot_add_authority_or_random_attempt_keys[secret]",
+        "packages.py.contracts.tests.test_document_publications::test_publication_target_has_no_arbitrary_egress[http://localhost:18329]",
+        "packages.py.contracts.tests.test_document_publications::test_publication_target_has_no_arbitrary_egress[https://127.0.0.1:18329]",
+        "packages.py.contracts.tests.test_document_publications::test_publication_target_has_no_arbitrary_egress[http://192.168.1.1:18329]",
+        "packages.py.contracts.tests.test_document_publications::test_publication_target_has_no_arbitrary_egress[http://127.0.0.1:18329/path]",
+        "packages.py.contracts.tests.test_document_publications::test_missing_real_approval_is_blocked_before_artifact_or_network_io",
+        "packages.py.contracts.tests.test_document_publications::test_optional_write_binding_is_not_prematurely_enabled",
+        "packages.py.contracts.tests.test_document_publications::test_publication_http_deadline_cannot_exceed_frozen_thirty_seconds[31]",
+        "packages.py.contracts.tests.test_document_publications::test_publication_http_deadline_cannot_exceed_frozen_thirty_seconds[60]",
+        "packages.py.testing.tests.test_m3_publications::test_preview_is_read_only_and_same_persisted_receipt_survives_reopen",
+        "packages.py.testing.tests.test_m3_publications::test_concurrent_duplicate_writes_have_one_actual_effect_and_durable_exact_receipt",
+        "packages.py.testing.tests.test_m3_publications::test_changed_parameters_or_approval_cannot_replace_a_completed_operation",
+        "packages.py.testing.tests.test_m3_publications::test_old_preview_loses_to_actual_target_change_and_new_operation_previews_real_version",
+        "packages.py.testing.tests.test_m3_publications::test_invalid_or_unpreviewed_writes_have_zero_effects[no_preview]",
+        "packages.py.testing.tests.test_m3_publications::test_invalid_or_unpreviewed_writes_have_zero_effects[wrong_preview]",
+        "packages.py.testing.tests.test_m3_publications::test_invalid_or_unpreviewed_writes_have_zero_effects[wrong_content]",
+        "packages.py.testing.tests.test_m3_publications::test_invalid_or_unpreviewed_writes_have_zero_effects[boolean_version]",
+        "packages.py.testing.tests.test_m3_publications::test_invalid_or_unpreviewed_writes_have_zero_effects[extra]",
+        "packages.py.testing.tests.test_m3_publications::test_invalid_or_unpreviewed_writes_have_zero_effects[duplicate]",
+        "packages.py.testing.tests.test_m3_publications::test_expiry_blocks_new_write_but_completed_physical_receipt_remains_queryable",
+        "packages.py.testing.tests.test_m3_publications::test_publication_facts_are_immutable[UPDATE-publication_previews]",
+        "packages.py.testing.tests.test_m3_publications::test_publication_facts_are_immutable[UPDATE-publications]",
+        "packages.py.testing.tests.test_m3_publications::test_publication_facts_are_immutable[UPDATE-publication_receipts]",
+        "packages.py.testing.tests.test_m3_publications::test_publication_facts_are_immutable[UPDATE-publication_journal]",
+        "packages.py.testing.tests.test_m3_publications::test_publication_facts_are_immutable[DELETE-publication_previews]",
+        "packages.py.testing.tests.test_m3_publications::test_publication_facts_are_immutable[DELETE-publications]",
+        "packages.py.testing.tests.test_m3_publications::test_publication_facts_are_immutable[DELETE-publication_receipts]",
+        "packages.py.testing.tests.test_m3_publications::test_publication_facts_are_immutable[DELETE-publication_journal]",
+        "packages.py.testing.tests.test_m3_publications::test_corrupt_physical_bytes_do_not_return_a_success_receipt",
+        "packages.py.testing.tests.test_m3_publications::test_preview_identity_conflict_is_not_a_false_absence",
+        "packages.py.testing.tests.test_m3_publications::test_missing_receipt_with_physical_bytes_is_unknown_not_absent"
+      ]
+    },
+    "real_HTTP_process": {
+      "exit_code": 0,
+      "passed": 29,
+      "skipped": 0,
+      "seconds": 2.8,
+      "new_cases": [
+        "tests.integration.test_m3_publication_protocol::test_real_preview_zero_writes_then_exact_pinned_bytes_and_idempotent_receipt",
+        "tests.integration.test_m3_publication_protocol::test_current_authority_revoked_during_io_sends_nothing[artifact]",
+        "tests.integration.test_m3_publication_protocol::test_current_authority_revoked_during_io_sends_nothing[credential]",
+        "tests.integration.test_m3_publication_protocol::test_changed_intent_cannot_reuse_original_authority[parameters]",
+        "tests.integration.test_m3_publication_protocol::test_changed_intent_cannot_reuse_original_authority[target_checksum]",
+        "tests.integration.test_m3_publication_protocol::test_changed_intent_cannot_reuse_original_authority[environment]",
+        "tests.integration.test_m3_publication_protocol::test_changed_intent_cannot_reuse_original_authority[tool]",
+        "tests.integration.test_m3_publication_protocol::test_changed_intent_cannot_reuse_original_authority[input_digest]",
+        "tests.integration.test_m3_publication_protocol::test_changed_intent_cannot_reuse_original_authority[input_revision]",
+        "tests.integration.test_m3_publication_protocol::test_copied_or_changed_approval_facts_never_reach_write[missing]",
+        "tests.integration.test_m3_publication_protocol::test_copied_or_changed_approval_facts_never_reach_write[subject]",
+        "tests.integration.test_m3_publication_protocol::test_copied_or_changed_approval_facts_never_reach_write[parameters]",
+        "tests.integration.test_m3_publication_protocol::test_copied_or_changed_approval_facts_never_reach_write[preview]",
+        "tests.integration.test_m3_publication_protocol::test_copied_or_changed_approval_facts_never_reach_write[condition]",
+        "tests.integration.test_m3_publication_protocol::test_copied_or_changed_approval_facts_never_reach_write[source_condition]",
+        "tests.integration.test_m3_publication_protocol::test_real_wire_response_lost_after_commit_is_queried_without_second_put",
+        "tests.integration.test_m3_publication_protocol::test_bad_absence_response_cannot_license_a_put",
+        "tests.integration.test_m3_publication_protocol::test_real_parallel_retries_still_have_one_physical_write",
+        "tests.integration.test_m3_publication_protocol::test_preview_and_written_receipt_survive_two_real_process_restarts",
+        "tests.integration.test_m3_publication_protocol::test_bounded_transport_refuses_bad_real_responses_without_writes[redirect]",
+        "tests.integration.test_m3_publication_protocol::test_bounded_transport_refuses_bad_real_responses_without_writes[encoding]",
+        "tests.integration.test_m3_publication_protocol::test_bounded_transport_refuses_bad_real_responses_without_writes[type]",
+        "tests.integration.test_m3_publication_protocol::test_bounded_transport_refuses_bad_real_responses_without_writes[large]",
+        "tests.integration.test_m3_publication_protocol::test_bounded_transport_refuses_bad_real_responses_without_writes[duplicate]",
+        "tests.integration.test_m3_publication_protocol::test_default_read_only_service_has_no_publication_write_endpoint",
+        "tests.integration.test_m3_publication_protocol::test_actual_artifact_bytes_are_rechecked_before_preview",
+        "tests.integration.test_m3_publication_protocol::test_expired_automatic_approval_credit_blocks_before_a_put"
+      ],
+      "compatibility_cases": [
+        "tests.integration.test_m3_persistent_document_service::test_real_gateway_bytes_two_versions_and_receipt_survive_process_restart",
+        "tests.integration.test_m3_persistent_document_service::test_source_refuses_credentials_bad_paths_missing_versions_and_writes"
+      ],
+      "actual_HTTP_SQLite_bytes_journal": true,
+      "wire_disconnect_after_actual_commit": true,
+      "three_owned_processes_two_restarts_same_target_port": true
+    },
+    "other_integration_e2e_not_run": 408,
+    "earlier_32_software_19_HTTP_not_extra_unique_cases": true,
+    "pre_hardening_4061_and_29_preserved_not_current_acceptance": true,
+    "final_focused_software": {
+      "exit_code": 0,
+      "passed": 36,
+      "seconds": 1.89,
+      "not_extra_unique_cases": true
+    },
+    "mypy": {
+      "exit_code": 0,
+      "sources": 901
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "format": {
+      "exit_code": 0,
+      "sources": 1142
+    },
+    "offline_wheels": {
+      "exit_code": 0,
+      "packages": 4,
+      "exact_modules": 6
+    },
+    "generated_contracts": {
+      "exit_code": 0,
+      "changed": false,
+      "byte_reproducible": true
+    },
+    "design_freeze": {
+      "exit_code": 0,
+      "sources": 20,
+      "changed": false
+    },
+    "lock": {
+      "exit_code": 0,
+      "packages": 110,
+      "changed": false
+    },
+    "strict_baseline": {
+      "exit_code": 0,
+      "Word_prototype_archive_links": true,
+      "main_only_Git_check_not_applicable": true
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "candidate_sources": 1526,
+      "ignored_actual_credentials_read": false
+    },
+    "implementation_plan": {
+      "one_progress_paragraph_only": true,
+      "prior_bytes_preserved": true
+    },
+    "Temporal_frontend_tests": {
+      "source_changed": false,
+      "not_repeated_this_increment": true,
+      "prior_record": {
+        "path": "docs/tasks/evidence/m3_s4_handoff_approval_composition_20261018.json",
+        "bytes": 23533,
+        "sha256": "fd62d4422f8333b7a0781ae40f1388e044dc24425b4fd0e015bd9c02af8b85b2"
+      },
+      "real_browser": false
+    }
+  },
+  "verified_invariants": [
+    "explicit_opt_in_same_owned_synthetic_service_default_read_only_and_old_read_wire_preserved",
+    "no_Task_or_approval_lifecycle_state_in_fixture_SQLite",
+    "stable_operation_Task_Release_input_revision_logical_step_no_random_attempt_key",
+    "different_intent_or_write_body_same_operation_conflicts",
+    "actual_target_preview_no_publication_effect_exact_current_version_and_checksum",
+    "atomic_pinned_source_bytes_target_version_preview_receipt_write_and_durable_receipt",
+    "immutable_preview_publication_receipt_journal",
+    "fresh_server_port_witness_exact_binding_environment_target_scope_actor_parameters",
+    "actual_source_bytes_and_authorization_after_artifact_and_credential_IO",
+    "protected_approval_document_preview_evidence_parameters_source_and_remaining_credit_checked",
+    "unsupported_tighter_output_condition_rejected_before_write",
+    "lookup_before_each_PUT_valid_absence_only_unknown_query_does_not_send",
+    "physical_content_without_receipt_is_unknown_not_absent",
+    "wire_loss_after_commit_and_process_restart_lookup_same_receipt_no_second_PUT",
+    "parallel_same_operation_one_actual_effect",
+    "loopback_only_auth_required_30_second_deadline_no_proxy_retry_redirect_bounded_JSON",
+    "write_not_registered_in_default_Registry_Agent_or_Task_path"
+  ],
+  "explicit_test_boundaries": [
+    "PublicationAuthority_SQL_native_claim_Registry_IAM_approval_egress_and_Artifact_services_are_explicit_doubles",
+    "manufactured_transport_approval_facts_do_not_prove_real_completed_human_approval",
+    "no_real_GridCrew_PostgreSQL_OIDC_S3_Temporal_Task_write_or_model_generation",
+    "normal_protocol_HTTP_SQLite_bytes_journal_and_subprocesses_are_actual",
+    "fault_injection_only_owned_case_handler_after_actual_commit_or_bad_response",
+    "formal_preview_Evidence_production_budget_sending_receipt_publication_compensation_not_yet_connected"
+  ],
+  "failure_history": [
+    {
+      "observed": "initial_Ruff_format_and_23_mypy_errors_then_11_fixture_narrowing_errors",
+      "repair": "actual_literal_adapter_SQL_scalar_JSON_media_and_optional_types_no_validation_weakened"
+    },
+    {
+      "observed": "actual_SQLite_counterexample_repeated_preview_returned_200_version_0_while_target_was_version_1",
+      "repair": "final_reuse_rechecks_current_target_returns_409_and_corrupt_bytes_refuse_preview"
+    },
+    {
+      "observed": "file_diagnostic_missing_workspace_import_root",
+      "repair": "explicit_PYTHONPATH_owned_workspace_no_protocol_validation_change"
+    }
+  ],
+  "M2_handoff": {
+    "document": {
+      "path": "docs/baseline/M2_M3_BASELINE_HANDOFF.md",
+      "bytes": 4279,
+      "sha256": "07ccb14ace77ecd2cf87bf0cc658fc05719d8672fb09d776eeafa7549c3dd6b5"
+    },
+    "product": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+    "content_import": "e9304f5eda64a1480dfd97a53d8a6d392d6b84d0",
+    "closeout": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "accepted_tag_preserved": true,
+    "restored_documents_exact": [
+      {
+        "path": "docs/tasks/GridCrew_M2_S8_整改与复验记录.md",
+        "bytes": 20319,
+        "sha256": "65c10af4273c6957b3aa3fc6c70db29032528f8ba7b4d9c424c601852a3ccb7f"
+      },
+      {
+        "path": "docs/tasks/evidence/m2_s8_remediation_references.json",
+        "bytes": 12977,
+        "sha256": "d76f21ab28a7e9ce5dbc11c93b17a220ffec6d904ff9772a6b141290fa2a4716"
+      },
+      {
+        "path": "docs/architecture/M2_API_PERMISSION_MATRIX.md",
+        "bytes": 9861,
+        "sha256": "6c1b87bb1a4a57366b9e91d535684b5c7aef84b6e0cdd5f23e22c61cf2ecba6f"
+      }
+    ],
+    "history_rewrite_or_M2_worktree_mutation": false
+  },
+  "remaining": [
+    "original_Task_Tool_queue_native_preview_Activity_and_independent_Artifact_Evidence",
+    "production_current_SQL_native_claim_egress_authority_and_approval_producer_reader",
+    "formal_write_dispatch_sending_receipts_cancel_unknown_reconciliation_and_compensation",
+    "real_primary_fallback_metering_quote_billing_fixtures",
+    "three_round_evaluation_scoring_publication_gray_rollback",
+    "native_database_deployment_recovery_S7_24_final_gates",
+    "S8_separate_authorization"
+  ],
+  "authorizations_preserved": {
+    "synthetic_non_sensitive_only": true,
+    "currency": "CNY",
+    "limits": {
+      "total": "500",
+      "day": "100",
+      "round": "30",
+      "task": "1"
+    },
+    "Docker_PostgreSQL_validation": "paused",
+    "frontend_preview_backend": "paused",
+    "provider_calls_this_increment": 0,
+    "real_generations_this_increment": 0,
+    "real_generations_cumulative": 0,
+    "actual_credentials_read": false,
+    "pushed": false,
+    "remote_CI_run": false,
+    "goal_status": "active"
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "checkpoint": "2026-10-30_File12_N04_original_delivery_verified",
+  "commit": "207f7e6",
+  "source_sha256": "9303ae10f8c8ab812c2f96b0b02dfc71c6faeb206f260eac3013a8ee3f90d563",
+  "implementation": {
+    "Tool_private_witness_V2": "lossless unique checks plus original ordered indices; replay each position",
+    "encoded_IAM_bytes_max": 524288,
+    "logical_check_positions_max": 2048,
+    "private_envelope_bytes_max": 1048576,
+    "expanded_V1_representation_may_exceed_V1_wire_bound": true,
+    "old_V1_bytes_and_missing_profile_default_readable": true,
+    "model_File_shared_capture_defaults_unchanged": true,
+    "fresh_IAM_queries_service": "5->3",
+    "fresh_IAM_queries_human": "4->3",
+    "cache_or_check_removal": false,
+    "ten_capability_bindings_unchanged": true
+  },
+  "validation": {
+    "combined_main_tests_passed": 219,
+    "subsequent_legacy_delta_tests_passed_overlap": 21,
+    "mypy_ruff_format_main_files": 10,
+    "final_two_modified_delta_files_rechecked": true,
+    "original_PG_three_principals_three_paired_snapshots_all_equal": true,
+    "PG_readonly_no_writes": true,
+    "initial_comparison_helper_service_identity_vs_principal_ID_error_corrected_and_preserved": true
+  },
+  "live_roles": {
+    "tool": 9142,
+    "artifact": 9235,
+    "api": 9333,
+    "Agent_A7_retained": 2541,
+    "new_account_probe": false,
+    "source_owner_1375": 9603
+  },
+  "task": {
+    "task_id": "1375d640-b856-5566-b57c-cb7960ac6c90",
+    "native_run_id": "01a18870-9d2c-7edf-a2d0-5b34e217692a",
+    "native_status": "COMPLETED",
+    "event_count": 65,
+    "pending_activities": 0,
+    "usage": [
+      {
+        "call_id": "8123adbb-1616-4aa6-b5cf-7cda44c38ce6",
+        "attempt": 1,
+        "provider_key": "openai_global_chat_v1",
+        "actual_model": "gpt-6.1-terra",
+        "usage": {
+          "input_tokens": 5252,
+          "output_tokens": 1091,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 31
+        },
+        "outcome": "failed",
+        "error": {
+          "category": "validation",
+          "reason_code": "model.semantic_validation_required"
+        }
+      }
+    ],
+    "skill_runs": 2,
+    "tool_calls": 2,
+    "deliverables": 1
+  },
+  "delivery": {
+    "status": "original_delivery_bytes_verified",
+    "task_id": "1375d640-b856-5566-b57c-cb7960ac6c90",
+    "deliveries": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-file12-witness-v2-20261030/live/task-1375d640b8565566b57ccb7960ac6c90/observation-1/delivery-verification/deliverable-1.bin",
+        "artifact_id": "b3893971-0937-4a5a-89fd-03907fc7385d",
+        "version": 1,
+        "bytes": 5041,
+        "sha256": "39545e8f0a05b6a47df55c9f567de1697dfe7b70fb3295eaed398f4ab1197ab6",
+        "delivery_status": "delivered",
+        "required_facts": {
+          "verified": true,
+          "matching_document_outputs": 1,
+          "observed_values": {
+            "$sha256": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec",
+            "$byte_length": 81,
+            "$record_count": 2,
+            "record_count": 2,
+            "records.0.name": "甲",
+            "records.0.value": 12,
+            "records.1.name": "乙",
+            "records.1.value": 8
+          },
+          "missing": [],
+          "mismatches": [],
+          "conflicts": []
+        }
+      }
+    ],
+    "required_facts_verified": true,
+    "formal_case_score_claimed": false,
+    "OIDC_session_revoked": true
+  },
+  "native_timing": {
+    "total_seconds": 179.58361,
+    "File_step_seconds": 34.375689,
+    "document_schedule_to_completion_seconds": 100.07644,
+    "document_last_attempt_seconds": 39.065563,
+    "document_activity_attempts": 2,
+    "first_document_attempt_timed_out_at_original_60_second_limit": true,
+    "delivery_seconds": 19.099784,
+    "observer_elapsed_seconds_is_not_total_native_duration": true,
+    "P95_pass_claimed": false,
+    "formal_round_with_this_N04_would_fail_90s_gate": true,
+    "normal_slice_size": 10,
+    "nearest_rank_p95_rank": 10
+  },
+  "browser": {
+    "actual_Task_completed_visible": true,
+    "actual_download_SHA_verified_visible": true,
+    "url": "http://127.0.0.1:52219/account?view=employees"
+  },
+  "acceptance": {
+    "single_case_functional_chain_completed": true,
+    "counts_toward_formal_evaluation": false,
+    "full720_passed": false,
+    "S5_complete": false,
+    "S7_passed": false,
+    "S8_passed": false,
+    "M3_accepted": false
+  },
+  "references": {
+    ".tools/m3-file12-witness-v2-20261030/live/task-1375d640b8565566b57ccb7960ac6c90/observation-1/summary.json": "b63349dc3cb0d6f727afaaf3ddd6bed85b6f9d43cb455164d134b5ba287d85b3",
+    ".tools/m3-file12-witness-v2-20261030/live/task-1375d640b8565566b57ccb7960ac6c90/observation-1/database.json": "0fee7b680bc256fc187366db1e643c78b524a3b270f3ee926f8834fe9f815a33",
+    ".tools/m3-file12-witness-v2-20261030/live/task-1375d640b8565566b57ccb7960ac6c90/observation-1/history.json": "a2bf4b7444d23071383d9c28bd5161c85c249ef69abf4a7d4f990472e14e7629",
+    ".tools/m3-file12-witness-v2-20261030/live/task-1375d640b8565566b57ccb7960ac6c90/observation-1/describe.json": "29c1ede1047a6708a87e4d8bd641a686e507d0ca48d79b1a1c31077e64735979",
+    ".tools/m3-file12-witness-v2-20261030/live/task-1375d640b8565566b57ccb7960ac6c90/observation-1/tool-safe-errors.json": "cbc0e16a3f9564fc62462e7e305021e98506a462206db608a0c8360fd80df33d",
+    ".tools/m3-file12-witness-v2-20261030/live/task-1375d640b8565566b57ccb7960ac6c90/reconciliation.json": "9228a2515ac5575ea1aa29ec5a31fd893afeebb099b4f478a32d10a6390fb09a",
+    ".tools/m3-file12-witness-v2-20261030/live/task-1375d640b8565566b57ccb7960ac6c90/dispatch-1/after.json": "c40abab8b0fc008d365f3de3392a9146f2cf60004af5c07e1710c58269e9a7c6",
+    ".tools/m3-file12-witness-v2-20261030/live/task-1375d640b8565566b57ccb7960ac6c90/observation-1/delivery-verification/summary.json": "29f0247731d87e1c14c4e399ac52391dc7d6cc97c338fce6454ab5e37198b545",
+    ".tools/m3-file12-witness-v2-20261030/live/task-1375d640b8565566b57ccb7960ac6c90/observation-1/delivery-verification/deliverable-1.bin": "39545e8f0a05b6a47df55c9f567de1697dfe7b70fb3295eaed398f4ab1197ab6",
+    ".tools/m3-combined-witness-sql-20261029/main-result.json": "e14d70db7e9ab679f6196c9a0a9947d116b550b32e101a3f95aaac48e6952996",
+    ".tools/m3-iam-query-live-readonly-20261029/result.json": "e589382bfc6ed78e1fef53ae02d12105efbf1a56051e76304d36f95e1657b9a2",
+    ".tools/m3-iam-query-live-readonly-20261029/failure-1.json": "2f1c4122faca95e4f4dbea0510a3af99322f06247e6e17c459a384637992be9e",
+    ".tools/m3-tool-witness-codec-20261029/codec-semantics.json": "139fbd381447db864f09b159a9d53cea9ff1bdc99de36c6f368ee448f1b414d7",
+    ".tools/m3-witness-v2-runtime-20261029/prepared-9303/adoption-health.json": "c3a293c0883099d48589be5a971f363ce010b70428df651d331e81f76742a810",
+    ".tools/m3-file12-witness-v2-20261030/browser/real-completed-delivery.png": "145d4acb274a678a4aa4595843d0307700ec7917b01554f67cbbb2d70f798a3c",
+    ".tools/m3-file12-witness-v2-20261030/browser/completed-delivery-ax.txt": "3953d575200966da49200f94be072797983dcc2663fa0711e887eb9d9ce739f9"
+  }
+}

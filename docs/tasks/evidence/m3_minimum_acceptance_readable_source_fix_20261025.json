@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-25",
+  "source_sha256": "7caec42aa15f25d8445581d52c3f58160c462d644c9cdb0f715246d3d4de1e07",
+  "status": "minimal_readable_source_fix_software_verified_runtime_revalidation_pending",
+  "production_changes": [
+    {
+      "file": "packages/py/application/src/gridcrew_application/agent_decisions.py",
+      "method": "AgentDecisionChecker.check source lookup",
+      "before": "v.scan_status == clean",
+      "after": "v.scan_status in {not_scanned, clean}"
+    },
+    {
+      "file": "packages/py/application/src/gridcrew_application/task_input_values.py",
+      "method": "CheckedTaskAgentInputValues._artifact",
+      "before": "v.scan_status == clean",
+      "after": "v.scan_status in {not_scanned, clean}",
+      "error_message": "version unavailable or not readable; does not claim clean"
+    }
+  ],
+  "scan_status_policy": {
+    "allowed_for_bounded_nonexecuting_Artifact_read": [
+      "clean",
+      "not_scanned"
+    ],
+    "blocked_failed_pending_unknown_rejected": true,
+    "scan_status_metadata_mutated": false,
+    "unscanned_does_not_mean_clean_or_safe_for_execution": true,
+    "uploaded_content_execution_authorized": false
+  },
+  "other_checks_preserved": {
+    "tenant_organization_workspace_and_exact_version": true,
+    "checksum_storage_size_and_current_authorization": true,
+    "Artifact_download_final_boundary": true,
+    "knowledge_and_bill_clean_only_rules": true,
+    "Schema_prompt_budget_and_maximums": true
+  },
+  "verification": {
+    "software_passed": 389,
+    "unique_collected_nodeids": 389,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "mypy_source_files": 1568,
+    "ruff_changed_files": 4,
+    "formatted_changed_files": 4,
+    "first_nonexistent_path_collection_failure_retained": true
+  },
+  "changed_files": {
+    "packages/py/application/src/gridcrew_application/agent_decisions.py": "cfb830fd0200a3e2ea0922e5146597785448b76a417a7c5f8ea0df98bbe3f8e7",
+    "packages/py/application/src/gridcrew_application/task_input_values.py": "94b608323559d5949057344da82d87805043dbe3cf4b4c6edb71cf68d66411c5",
+    "packages/py/application/tests/test_agent_decisions.py": "9a6eaa71f932ea4024ba28ca488d30002041b66502f4e144555a56ca92c19636",
+    "packages/py/application/tests/test_checked_task_input_values.py": "c3f6a38f83f6c33c43a61b5a306b59bc57a550f3803a1f9ae10293bf6cbefabd"
+  },
+  "baseline_mapping": [
+    {
+      "path": "docs/runbooks/ARTIFACT_EVIDENCE.md",
+      "scope": "M1 upload records not_scanned; download reauthorizes available versions and refuses blocked/failed; read does not execute uploaded content"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md",
+      "scope": "unscanned content must not be called virus free or passed to executors"
+    },
+    {
+      "path": "docs/architecture/M3_隐私与范围完整取证实施设计_20261022.md",
+      "scope": "M3 preserves not_scanned download semantics and final current-scope authorization"
+    }
+  ],
+  "new_migration": false,
+  "Artifact_business_metadata_or_scan_state_rewritten": false,
+  "model_requests_by_software_checks": 0,
+  "PG_or_provider_runtime_acceptance_claimed": false,
+  "new_normal_Task_pass_claimed": false,
+  "old_execution_and_32_raw_references_unchanged": {
+    "path": "docs/tasks/evidence/m3_minimum_acceptance_recharge_browser_20261025.json",
+    "sha256": "b019a108e8b058b8b2b41315a4045b61cb088b5c2393b186e0689337fbace5f7",
+    "bytes": 13533
+  },
+  "runtime_status_at_record": "new_fixed_package_prepared_and_exact_role_reload_in_progress; no_new_Task_result_claimed",
+  "acceptance": {
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "M3_accepted": false,
+    "S8_separate_authorization_required": true
+  },
+  "raw_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-source-runtime-checks.json",
+      "sha256": "04f54c3f646c2f954625aae7810335fd9cbf5df830fa1d85ff29b4c7520ecc74",
+      "bytes": 4931
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-source-software/result.json",
+      "sha256": "4914573b415884cdfbd344a88ffaffa312f39464d189db5d5a575262b7b812e1",
+      "bytes": 1132
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-source-software/actual-results.json",
+      "sha256": "0d6a2841b83bff46c971e12ce868427da2ac9d8534be3f3d9577904caefcd1f5",
+      "bytes": 97029
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-source-revisions/result.json",
+      "sha256": "93514cdff2a76f5d65f4cc74fb9d3c8187d2a7bbaf12b7b95354584a7bb07ca1",
+      "bytes": 1072
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-source-revisions/actual-results.json",
+      "sha256": "8e33c867d73ceee8d3348d7841093862c60719b7936da6c9c8f12e281127d820",
+      "bytes": 29673
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-source-types/result.json",
+      "sha256": "c3e580af48f496a10824ff32aa00fa5c9d68c792af5c2596e86c5c0a36567d82",
+      "bytes": 256
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-source-style/result.json",
+      "sha256": "ab337373ce8030ece682dcf4544a7f8bd9585b168e7c995d2706a6ab3c1b964e",
+      "bytes": 544
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-source-format/result.json",
+      "sha256": "3169472623baae9fd04675300d81eed2394a77d3bc11ed0144fb596273b84347",
+      "bytes": 560
+    },
+    {
+      "path": "docs/runbooks/ARTIFACT_EVIDENCE.md",
+      "sha256": "a3d44c1fae4cf0d30ee35cb237025e8dc10a6448f12beb2ad86646836fcb42a7",
+      "bytes": 3797
+    },
+    {
+      "path": "docs/tasks/GridCrew_M1_平台基础与核心领域模型正式任务书.md",
+      "sha256": "ed328acddd3f383a842a11a0a66b00c327a4ece3b0f25f774ca9c81bd34d3965",
+      "bytes": 33647
+    },
+    {
+      "path": "docs/architecture/M3_隐私与范围完整取证实施设计_20261022.md",
+      "sha256": "dc76fc1057fde7c4a873a52ddff55a9f9643c8320d4ac9ad0a324b8608485ff1",
+      "bytes": 41230
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-readable-source-regression/result.json",
+      "sha256": "1bcb59571b94b83fca1ce58bb2aea3f7926c98ab66edfbbe7d69d04420d08a9d",
+      "bytes": 1177
+    }
+  ]
+}

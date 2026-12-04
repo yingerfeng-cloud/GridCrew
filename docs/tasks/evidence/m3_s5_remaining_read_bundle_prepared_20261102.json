@@ -1,0 +1,139 @@
+{
+  "status": "prepared_revised_bundle_and_actual_readonly_preflight_verified_new_grants_blocked_by_auto_review",
+  "source_sha256": "b6288a059a6fe7f60225b7dd3ec59029ff063a1bb49cd0125a289808fe0556f0",
+  "maximum_IAM_POSTs": 9,
+  "metadata_actions": [
+    "skill:read",
+    "tool:read",
+    "connector:read"
+  ],
+  "approval_actions": [
+    "approval:read"
+  ],
+  "scope": "original organization metadata and four original isolated evaluation workspaces",
+  "approval_scope_basis": [
+    {
+      "role": "file_verify",
+      "position": "file_verify",
+      "workspace_id": "888c8d18-6a9e-4ec4-8d23-9b6456105f68",
+      "case_id": "file_verify-S09",
+      "expected_disposition": "request_approval"
+    },
+    {
+      "role": "source_cite",
+      "position": "source_cite",
+      "workspace_id": "532ef283-9395-4178-b71b-2d64aefdb36a",
+      "case_id": "source_cite-S09",
+      "expected_disposition": "request_approval"
+    },
+    {
+      "role": "delivery_review",
+      "position": "delivery_review",
+      "workspace_id": "5f10137d-5b1b-4f7f-8741-9e29e1313f29",
+      "case_id": "delivery_review-S09",
+      "expected_disposition": "request_approval"
+    },
+    {
+      "role": "file_verify_second_version",
+      "position": "file_verify",
+      "workspace_id": "e30fcbdb-5bcd-4dcf-84d6-65cb671ef038",
+      "case_id": "file_verify-S09",
+      "expected_disposition": "request_approval"
+    }
+  ],
+  "new_payload_and_policy_tests": {
+    "passed": 10,
+    "skipped": 0,
+    "real_IAM_claimed": false
+  },
+  "static_checks": {
+    "mypy_strict_files": 2,
+    "ruff": true,
+    "format": true
+  },
+  "new_9_IAM_POSTs": 0,
+  "new_model_requests": 0,
+  "provider_credentials_read": false,
+  "references": [
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-source-read-2/bundle.json",
+      "sha256": "cf2eb3a5f974fe7aa6d3d9a2ada0907661d47bc9e7875c2105b168eb4057d755"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining_source_read_iam.py",
+      "sha256": "4bdd6d7a9502edc26eec70a81cb4b16d8c3895510b22b9f0a3a74e645463255d"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/test_remaining_source_read_iam.py",
+      "sha256": "bac7e6b4703d217af06407f9799aae31f882426a73292820cdc7c0fa30acc076"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining_source_read_iam_v1_before_role_conditions.py",
+      "sha256": "05ec4a75418046658fc79d0683ccef71f637cfd3697a99086799de564d740c11"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-source-read-1/prepared-evidence-v1.json",
+      "sha256": "c95df6d72752c082635bbfe58248155676d6db27749c1c570596bfd669485d45"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-source-read-1/bundle.json",
+      "sha256": "351894bd62d8575c5d27c0a591a04cee680b2fc3bcdda8737c43519223da5983"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-source-read-1/metadata/runtime-metadata-iam-preflight-1/result.json",
+      "sha256": "0f0b49387f42e60f498db27f81352ed8b6e3292e4c2db1f06af58c6ed44aa7d6"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-source-read-2/metadata/runtime-metadata-iam-preflight-1/result.json",
+      "sha256": "3c7deaecaffdc731c665274b3746983c0f8ade86c92b94e7a5833652feecaa1b"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-api-launch-1.json",
+      "sha256": "fca13db01199971a82da357ae25bb28e09ec00a2152d5e4cafc18c629f4d0b73"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-api-stop-1.json",
+      "sha256": "9f12526a0d7234e093da2ea7de1113722c4b420ad1b40f92fecbec0911d845e2"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/remaining-api-stopped-1.json",
+      "sha256": "69e0d2c6bc992aaf60e2a1489bf72f39f5d6f0a444dceed6b546e1972fb1a62e"
+    }
+  ],
+  "preparation_failures_preserved": [
+    "missing root module import path before any plan/POST",
+    "empty directory O_EXCL rejection; original empty directory renamed and retained"
+  ],
+  "runtime_preflight": {
+    "result": "actual_authenticated_organization_scope_and_existing_IAM_verified_no_IAM_POST",
+    "GET_requests": 30,
+    "IAM_POSTs": 0,
+    "OIDC_session_revoked": true,
+    "protected13_unknown_unchanged": true,
+    "unexpected_table_changes": []
+  },
+  "old_six_and_three_grants_not_repeated": true,
+  "full_evaluation_or_privacy_claimed": false,
+  "automatic_approval": {
+    "result": "rejected_before_execution",
+    "blocked_action": "3POST organization Skill/Tool/Connector read policy role and assignment",
+    "reason": "new organization scope exceeds specifically approved Prompt/Autonomy supplement; specific user approval needed",
+    "approval_phase_not_attempted": true,
+    "new_IAM_POST_intents": 0,
+    "do_not_retry_without_new_authorization": true
+  },
+  "role_match_fix": {
+    "prior_result": "failed_or_unknown",
+    "reason": "human-only same-action role incorrectly treated as reusable by service identity",
+    "role_id": "59ccacbf-b477-4a14-975c-ce47086fd3ce",
+    "fixed_conditions": "effect allow + schema1 + exact service actor and organization assignment conditions",
+    "original_failure_retained": true,
+    "current_preflight_passed": true
+  },
+  "api_stopped": {
+    "pid": 92274,
+    "exit": 143,
+    "expected": true,
+    "port_36556_listener": false
+  }
+}

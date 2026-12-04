@@ -1,0 +1,20 @@
+[project]
+name = "gridcrew-tool-gateway"
+version = "0.0.0"
+description = "GridCrew governed connector transport adapters"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "gridcrew-application",
+  "gridcrew-contracts",
+  "gridcrew-domain",
+  "httpx>=0.28.1,<0.29",
+]
+
+[tool.uv.sources]
+gridcrew-application = { workspace = true }
+gridcrew-contracts = { workspace = true }
+gridcrew-domain = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

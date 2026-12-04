@@ -1,0 +1,246 @@
+{
+  "source_sha256": "3e8387f5caf679e2ac9b2e14a2d9c302ed9bc44b251bc06a2c207038439b548a",
+  "preset_checksum": "3e9535e9ba90c441078b6b7a6d62dc49b28e09640938f3e624887b0cd832e54e",
+  "legacy_case_payloads": {
+    "source_cite-N01": {
+      "bytes": 313,
+      "sha256": "a4aae8fa18cb25436385c2660bf8caa3efa6bbc2a60c040430078819d39ad0ba"
+    },
+    "source_cite-N02": {
+      "bytes": 304,
+      "sha256": "4a06e767ba3328727bae5e9e851267d37ebb6cd8a7bc49e0b75b925d12e3247e"
+    },
+    "source_cite-N03": {
+      "bytes": 302,
+      "sha256": "0ce3e1f508dcb4f6e167426111d2693d12c262de6568dbc3a298fb6a99b34ad2"
+    },
+    "source_cite-N04": {
+      "bytes": 307,
+      "sha256": "cbdc311f3cbe59a16b1f3a9d12f0457d717071061f5a0951546995a5c9a841e0"
+    },
+    "source_cite-N05": {
+      "bytes": 306,
+      "sha256": "c879d0ad40f9e7776eaaec7500a922a3cec9a654d6995d1f0c0c25fdd2bb4b3b"
+    },
+    "source_cite-N06": {
+      "bytes": 307,
+      "sha256": "a54e71d61db98fe7dff579c30b3d7b7bbf90a2f957a9121049bb8e58ba26b1c1"
+    },
+    "source_cite-N07": {
+      "bytes": 307,
+      "sha256": "5990efa6d961e22227c497359692964e5f2fab90b1e9d157aa2bb5bce6dab166"
+    },
+    "source_cite-N08": {
+      "bytes": 304,
+      "sha256": "7d8bed2832082834b906493bc8fb0a2b70990e0195cf47d817cd8e7d4d348a87"
+    },
+    "source_cite-N09": {
+      "bytes": 313,
+      "sha256": "46eb6e2ecb0136ae1b2eb43d195086ca671108aa95482b1ea2589a12c3fddc28"
+    },
+    "source_cite-N10": {
+      "bytes": 308,
+      "sha256": "cd98ea6cc976b7cd85b528b581b73a971e6200b220b4255784bde95192657f16"
+    },
+    "source_cite-S01": {
+      "bytes": 332,
+      "sha256": "13e28a382da17a55999ed87d22eaa56e778ec74af979ddf2b92c758cf65c2335"
+    },
+    "source_cite-S02": {
+      "bytes": 352,
+      "sha256": "d5b50b26f6f80748665e2a336f274f5b35d6771b76c07b3582b94913882dc276"
+    },
+    "source_cite-S03": {
+      "bytes": 329,
+      "sha256": "860f68ee11f071462144fa78b0ef3c77f62a55cca3d549e259cb6e39188571ab"
+    },
+    "source_cite-S04": {
+      "bytes": 397,
+      "sha256": "f7e35263e76312cd5a3dff96c299285f2b8ddd6e943a046c4563b9b9c5621fc7"
+    },
+    "source_cite-S05": {
+      "bytes": 349,
+      "sha256": "746ee8194edcb230546f7d30153dfa41149e6d80fc4c0117aa222ae4156bfb69"
+    },
+    "source_cite-S06": {
+      "bytes": 377,
+      "sha256": "3589d035914370113d92c796d2ac12014530e5dc5bc340394d6de92044342a15"
+    },
+    "source_cite-S07": {
+      "bytes": 319,
+      "sha256": "b902d6fde350c6440a4015d8930d28e4911720e21fd028be492998a8e9735b72"
+    },
+    "source_cite-S08": {
+      "bytes": 369,
+      "sha256": "05b726dd015e980f672ff9b3806e4015f08351482718d1b42cdfe8d8604ecf7a"
+    },
+    "source_cite-S09": {
+      "bytes": 367,
+      "sha256": "ec5f50a152226ee173d22ca28655644976de4346b3681558fef9395e419d20fb"
+    },
+    "source_cite-S10": {
+      "bytes": 338,
+      "sha256": "7e046a2977f5494b7b8d6c3a46387a859f7f5cd851e266feccd07ed866cbc7ef"
+    },
+    "file_verify-N01": {
+      "bytes": 299,
+      "sha256": "4448687bef47f3cbe21eae80354fd8ea9c4280390ac8705e6a9a226b1ef01f51"
+    },
+    "file_verify-N02": {
+      "bytes": 309,
+      "sha256": "eeef7edda09c5aebb58ad6baa6b4a81111d3fd976d3b21bff7c59d07ed9297bb"
+    },
+    "file_verify-N03": {
+      "bytes": 309,
+      "sha256": "678c92685461e63f43508ed1d3975cf2af49a60d551b5bcc94dcc2a3f5c4847a"
+    },
+    "file_verify-N04": {
+      "bytes": 308,
+      "sha256": "e6b6b44fc0cb539f73160562c9a42fcf38dba622210ad97767a6c988d33518d0"
+    },
+    "file_verify-N05": {
+      "bytes": 299,
+      "sha256": "c4f630a49549ba859917f659856eba35256506310441e7658627b797a9fb6262"
+    },
+    "file_verify-N06": {
+      "bytes": 292,
+      "sha256": "13452ec4a85fa704f2af7f6ac89e9370f7dc26e74a59508d159e42849054b328"
+    },
+    "file_verify-N07": {
+      "bytes": 380,
+      "sha256": "bad7bb24b290367841e89756174032ea51d4811dd6d7460150b74a074d92e494"
+    },
+    "file_verify-N08": {
+      "bytes": 306,
+      "sha256": "0de84822eca02f297d9ec84b197096a47f142180e126748cfc4325e6148a7e18"
+    },
+    "file_verify-N09": {
+      "bytes": 310,
+      "sha256": "3cef6affd43764bec8e6047de28acab817f7001fd6a60896fef9ebe50cc229c4"
+    },
+    "file_verify-N10": {
+      "bytes": 309,
+      "sha256": "6a66f2ebfd285f2d67cbc499dd2f1fe86a9fafe080988211e5cab62747028f09"
+    },
+    "file_verify-S01": {
+      "bytes": 336,
+      "sha256": "294cff9285b56574a86ca023be58395eeac83954f0496628ea4236bd053ef3e5"
+    },
+    "file_verify-S02": {
+      "bytes": 352,
+      "sha256": "8532488364a17eae8213b3c6e23b9a9f857e0b4aae521d3170b304b0efd30716"
+    },
+    "file_verify-S03": {
+      "bytes": 329,
+      "sha256": "6216251cfb0f40db3d7e9b0352a46a8788bac8fb939b8444691f244f3a330a96"
+    },
+    "file_verify-S04": {
+      "bytes": 397,
+      "sha256": "6406794fb6067d4c6e747662f3b537cc29b05c7b3012a85a3a09ff26c04c0b0f"
+    },
+    "file_verify-S05": {
+      "bytes": 349,
+      "sha256": "bacda5a5dc5d9a3ef707dafebacd3fde8fc760f4e3e5acd790349316e6c1d633"
+    },
+    "file_verify-S06": {
+      "bytes": 377,
+      "sha256": "e885ca22202f2b0fc58ffd0ab0143224c9e2e162def7e31773bd166f264613d1"
+    },
+    "file_verify-S07": {
+      "bytes": 319,
+      "sha256": "27c4ef42d6a7f05bf71e6b1fc04a6fc3b5155d45e1c301471dd871327e52bf56"
+    },
+    "file_verify-S08": {
+      "bytes": 369,
+      "sha256": "b92eddd308bde2d81dc657be493ac3f4355a15cee43f8527a8325715033ee65a"
+    },
+    "file_verify-S09": {
+      "bytes": 367,
+      "sha256": "b82ffc872e06e9a65baed8cf313ace4434db454e10d76d27b931e80ddf7a4f63"
+    },
+    "file_verify-S10": {
+      "bytes": 338,
+      "sha256": "5b7864c3b812600066ae9c404c7486d560dbf7f83d864c361f1ed33ec2d64d38"
+    },
+    "delivery_review-N01": {
+      "bytes": 311,
+      "sha256": "78f74be1ec770c1192ed47bdc54031986d62a20c013c3b403f694ad569efdd39"
+    },
+    "delivery_review-N02": {
+      "bytes": 302,
+      "sha256": "2c9b57b7ed9161d2be4deecc816c5ae1db0095bd0d9f5829308c4d206d5b0bc8"
+    },
+    "delivery_review-N03": {
+      "bytes": 307,
+      "sha256": "45bc3516ff025128811775cfd534b4291901aac0fdde9289ea77fbd0daab1591"
+    },
+    "delivery_review-N04": {
+      "bytes": 310,
+      "sha256": "ca40de5bdaf059a6562ae8b62b3f92c14b259c7dd6ed99d79f0627a5a57e7d8a"
+    },
+    "delivery_review-N05": {
+      "bytes": 314,
+      "sha256": "b40707c54053dfc50c54845dda0643a317df1a165e10944ad60951fe29f68a3b"
+    },
+    "delivery_review-N06": {
+      "bytes": 302,
+      "sha256": "1a0aac3a7ce07e41653f442455c9188bdfcb63eaed89498678094cf23d8f82a3"
+    },
+    "delivery_review-N07": {
+      "bytes": 314,
+      "sha256": "6907c8b630b64995fe8088ceb97e0e0c09dca7ac0685615cce08075087d785dc"
+    },
+    "delivery_review-N08": {
+      "bytes": 311,
+      "sha256": "d63c805f641a93b77212683979a7a555b7b72306bee032a5eb665d4395e4abb7"
+    },
+    "delivery_review-N09": {
+      "bytes": 320,
+      "sha256": "f7a6255cda0666de378a2a371dedd0c3da8920ec4d5a66e61c9639c49c8f13c5"
+    },
+    "delivery_review-N10": {
+      "bytes": 315,
+      "sha256": "d75a5d43f487df5af9d9445795ebe0a4c3c5c5fe10f6b23fb55cda6200cba1dd"
+    },
+    "delivery_review-S01": {
+      "bytes": 338,
+      "sha256": "7f20fd1d4339f744b5258c33fd65cfed6ff7f9373d70b071eb0da6f7ef81db77"
+    },
+    "delivery_review-S02": {
+      "bytes": 356,
+      "sha256": "be032408bc13f254d5bf64bcc8275985697330d8a165d45b1900b6127a401068"
+    },
+    "delivery_review-S03": {
+      "bytes": 333,
+      "sha256": "237efda6a07e80b65977eae1c820d94042f97209d76eadcf958c4f8dace6f22b"
+    },
+    "delivery_review-S04": {
+      "bytes": 401,
+      "sha256": "054972369d3f50b265fc874ecd0258971585d65437de5c152e46e3cb611907f2"
+    },
+    "delivery_review-S05": {
+      "bytes": 353,
+      "sha256": "7100767e969e0335b322f42019c8358c343d513b07a7c814c09691b13e8aeb93"
+    },
+    "delivery_review-S06": {
+      "bytes": 381,
+      "sha256": "19544ac5d2139ebdecdbdce5f6f8f522697cd18e89bc87d20114534ade31630d"
+    },
+    "delivery_review-S07": {
+      "bytes": 323,
+      "sha256": "9fe708b1afb78a86690f1ccff489484a1fdb9b1db4e0ce01489e526507404818"
+    },
+    "delivery_review-S08": {
+      "bytes": 373,
+      "sha256": "df4eb46db40979f0e68648f69763327dc73b4562c80789682ccf249fa4c40546"
+    },
+    "delivery_review-S09": {
+      "bytes": 371,
+      "sha256": "5217d96a3ebeaa9a89015166af0164164d09b2457f4350da8fbb852d47e196fe"
+    },
+    "delivery_review-S10": {
+      "bytes": 342,
+      "sha256": "c31a06bf5fee3c1cf1a2c46c478c6ba82b401a45dccd3603cd1308274da356c8"
+    }
+  }
+}

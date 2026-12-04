@@ -1,0 +1,415 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-25T09:27:10.495080+00:00",
+  "status": "0066_verified_single_normal_Task_running_not_passed",
+  "source_sha256": "bb3e9336c6d802c4d8d4511b530b2b5c0d9fcefcec8ef246c06da0235981d442",
+  "checkpoint_scope": "initial_readback_only_later_Task_result_not_asserted",
+  "software": {
+    "current_passed": 108,
+    "mypy_source_files": 1573,
+    "Ruff_and_format_files": 2021,
+    "previous_2373_broad_pass_is_not_new_current_whole_suite": true,
+    "software_or_startup_is_not_case_acceptance": true
+  },
+  "isolated_PostgreSQL": {
+    "passed": 393,
+    "unique_cases": 393,
+    "empty_and_M2_upgrade_passed": 1,
+    "integration_passed": 392,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_resources_cleaned": true,
+    "protected_original_resources_preserved": true,
+    "prior_389_not_added_to_current_393": true
+  },
+  "original_database_0066": {
+    "status": "verified",
+    "head": "0066_m3_nested_tool_scope",
+    "finished_at": "2026-10-25T09:16:59.283542+00:00",
+    "only_change": "one exact JSON tenant path in gridcrew_capability_registration_graph: snapshot.tool.tenant_id to snapshot.tool.scope.tenant_id",
+    "business_tables_byte_preserved": 137,
+    "original_held_CNY": "33.5664",
+    "original_funding_and_claim_preserved": true,
+    "old_claimed_unsent_call_preserved": true,
+    "function_OID_owner_ACL_security_and_trigger_identities_preserved": true,
+    "Docker_inventory_before_after_equal": true,
+    "migration_model_requests": 0,
+    "migration_did_not_restart_roles_or_reload_provider_credentials": true
+  },
+  "new_runtime": {
+    "plan": "prepared-nested-scope-final/runtime/plan.json",
+    "plan_sha256": "ac1c74adae77a05f7d940e66de545222761a27eebb41aca2df9f9ec7cebaf457",
+    "source_sha256": "bb3e9336c6d802c4d8d4511b530b2b5c0d9fcefcec8ef246c06da0235981d442",
+    "same_four_core_roles_ready": true,
+    "startup_receipts": [
+      {
+        "target_key": "bailian.cn.qwen38flash.v1",
+        "actual_model": "qwen3.8-flash",
+        "usage": {
+          "input_tokens": 36,
+          "output_tokens": 5,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": null
+        },
+        "evidence_id": "d5fcf154-d32a-5e11-ae92-7ac1f215e320",
+        "metering_status": "unverified",
+        "actual_cost_status": "unknown",
+        "hold_released": false
+      },
+      {
+        "target_key": "ark.cn.lite.260915",
+        "actual_model": "doubao-seed-2-1-lite-260915",
+        "usage": {
+          "input_tokens": 181,
+          "output_tokens": 5,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "evidence_id": "5b357612-8677-5bf7-8672-ab2cf8930e16",
+        "metering_status": "unverified",
+        "actual_cost_status": "unknown",
+        "hold_released": false
+      }
+    ],
+    "startup_requests": 2,
+    "bootstrap_additional_hold_cap_CNY": "2",
+    "full_model_failover_proven": false
+  },
+  "configuration_reuse": {
+    "candidate_id": "2b37d7a7-5d5f-4d17-9733-07c3855a3072",
+    "candidate_version": 11,
+    "candidate_reused": true,
+    "dataset_reused": true,
+    "suite_reused": true,
+    "suite_version": 1,
+    "observer_code_unchanged": true,
+    "observer_checksum": "fc4ed15dd24389d6285db2c1a65fe4afb6c70c502c838c6f4e6d84b21bfddef5",
+    "new_candidate": false,
+    "fixture_uploads": 0,
+    "case_input_registrations": 0,
+    "permission_writes": 0
+  },
+  "current_run": {
+    "run_id": "640fb574-ee7b-5124-9028-1df2dd3d213c",
+    "registered_Task_intents": 180,
+    "rounds": 3,
+    "cases_per_round": 60,
+    "first_case_id": "file_verify-N02",
+    "first_round": 1,
+    "first_Task_id": "449ad536-3b9e-5f8f-b862-78b3df09a281",
+    "native_status_at_initial_readback": "RUNNING",
+    "native_closed_at": null,
+    "acknowledged_Task_starts": 1,
+    "pending_unstarted_Task_intents": 179,
+    "initial_Task_model_operations": [
+      {
+        "state": "claimed",
+        "count": 1
+      }
+    ],
+    "initial_original_pool_held_CNY": "35.6372",
+    "initial_settled_CNY": "0",
+    "old_failed_runs_preserved": 12,
+    "normal_Task_passed": false,
+    "qualified_case_runs": 0
+  },
+  "full_suite_reachability": {
+    "private_preparation": {
+      "path": ".tools/m3-minimum-acceptance-20261024/full-evaluation-reachability-readonly.json",
+      "sha256": "402f998af504efbea98a2e0d0b45524da72c0d442d09582e5793030254abeed8",
+      "bytes": 20637
+    },
+    "preparation_only_not_runtime_proof": true,
+    "current_v11_complete_180_Task_qualified": false,
+    "blind_dispatch_remaining_179_allowed": false,
+    "frozen_design_requires_publication_capability_before_request_approval": true,
+    "current_v11_top_level_tools_empty_and_autonomy_L1": true,
+    "next_complete_candidate_needs_publication_Tool_Connector_Environment_and_L3_with_actual_human_approval": true,
+    "S09_actual_document_and_publication_parameter_binding_gap": true,
+    "S05_S06_real_fault_evidence_gap": true,
+    "separate_Operator_input_and_Member_approval_paths_needed": true,
+    "human_business_review_completed": false
+  },
+  "acceptance": {
+    "current_stage": "S5",
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "complete_browser_acceptance_passed": false,
+    "S7_passed": false,
+    "M3_accepted": false,
+    "S8_requires_separate_authorization": true,
+    "provider_bill": "unknown",
+    "retained_holds_are_not_confirmed_provider_spend": true
+  },
+  "historical_evidence_snapshots_unchanged": [
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_recharge_browser_20261025.json",
+      "sha256": "b019a108e8b058b8b2b41315a4045b61cb088b5c2393b186e0689337fbace5f7",
+      "bytes": 13533
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_fix_20261025.json",
+      "sha256": "0b0c74f8b7ea491de658697d152944013a7628d331bc8cc01b2d13cdadef3cef",
+      "bytes": 6512
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_runtime_20261025.json",
+      "sha256": "753051a14e214ff0f3a1bccb6196e813496fb22cf059b5df00772888f916723f",
+      "bytes": 7726
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_chain_20261025.json",
+      "sha256": "08ec29b82cbeee9d009e21a611519348b1502f23ad3aa07550f26da5d793a4f6",
+      "bytes": 12051
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_v11_nested_tool_20261025.json",
+      "sha256": "aff0f9f0450b42287e7895405bb1e8e5e934d82e5c45ef20899414b8f8389b13",
+      "bytes": 20622
+    }
+  ],
+  "raw_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-runtime-checks.json",
+      "sha256": "2b18827e2be990f8d673c8a2fa39a82da69daa37022a6600b3c1f10ee51e9d02",
+      "bytes": 2592
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-database/plan.json",
+      "sha256": "3499f0016aee289ee7d086f0ce9d70efdd954956a6b2a0c4b201de2b6f882cd8",
+      "bytes": 2349
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-database/execution/result.json",
+      "sha256": "eafa2ca9cd4daccc1d308a094aeab71052c119b7c45a2d1e80939441777c3b6e",
+      "bytes": 82083
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-database/execution/empty-and-m2-upgrade.json",
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a",
+      "bytes": 439
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-database/execution/m3-database-integration.json",
+      "sha256": "82de03880d9d32c5ec0c8d256cd641ef24b60ade922a0b60988723a38f485569",
+      "bytes": 127644
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-database/execution/resources-before.json",
+      "sha256": "f0b559b07e92b44c646654b3ff184ee145ec21b217cf05514569f22053258a7e",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-database/execution/resources-after.json",
+      "sha256": "f0b559b07e92b44c646654b3ff184ee145ec21b217cf05514569f22053258a7e",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0066/result.json",
+      "sha256": "2ea843feb17037728151c703e72435bb49e25164f559f19c40fa7b35e1e3a765",
+      "bytes": 647
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0066/intent.json",
+      "sha256": "400fad7ceba9040d28313e0d0a091bfe056cd4d1b80b4a04b7e4b9b93c7e84f7",
+      "bytes": 602
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0066/before.json",
+      "sha256": "0d1c3270697e3067bcc5fd338ec5d867b7300d08e097461dac16de39f7dd1116",
+      "bytes": 901203
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0066/after.json",
+      "sha256": "0b056a62df673e9b1d0f4b16225b6e98dae5d968617e09f9384f706e239c50f6",
+      "bytes": 901206
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0066/alembic-result.json",
+      "sha256": "3f0cfb427c3aa8c9f3294496dedee730c56412e25c6106f92688c62806ad2cfd",
+      "bytes": 250
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0066/alembic.log",
+      "sha256": "9d8bcd82487667967307fc1072bfbe76991e44b4653bc3c528d56bc6af8be244",
+      "bytes": 307
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0066/resources-before.json",
+      "sha256": "f0b559b07e92b44c646654b3ff184ee145ec21b217cf05514569f22053258a7e",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0066/resources-after.json",
+      "sha256": "f0b559b07e92b44c646654b3ff184ee145ec21b217cf05514569f22053258a7e",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0066/roles-closed-before-migration.json",
+      "sha256": "f35e5058b762ce8e76df2fd0abd78ba75499ecde3996b24829d50b997120872a",
+      "bytes": 651
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-nested-scope-final/review.json",
+      "sha256": "4c9cd59ab3c20cc8a408c3cc0807b6c6895619da23cc0afe358410c88039be43",
+      "bytes": 1432
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-nested-scope-final/runtime/plan.json",
+      "sha256": "ac1c74adae77a05f7d940e66de545222761a27eebb41aca2df9f9ec7cebaf457",
+      "bytes": 3580
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-runtime-inputs-ready.json",
+      "sha256": "4d5cd1b8f16f6f3fe2c7929cea342065346e153219ff78867aa3e059ecfdc48e",
+      "bytes": 3670
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-nested-scope-run-plan.json",
+      "sha256": "133e5faca2a22811dde101c1fbcc417ef04fba4d4619fd37908232b21243a8a5",
+      "bytes": 3086
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-nested-scope-evaluation/summary.json",
+      "sha256": "b8d9786e2b2716f7b77bb84785b50b455e2ca1554897f78e76c2e0ec6be4e962",
+      "bytes": 77275
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-nested-scope-evaluation/nested-scope-candidate-existing.response.json",
+      "sha256": "66449d8d3e974a8b6f4f0699b3b5aff30b52614341236df9766dc8be2d7bb1a8",
+      "bytes": 29615
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-nested-scope-evaluation/nested-scope-dataset-existing.response.json",
+      "sha256": "1ec02fa65e151464c1e644bea9445db1105b8d168ce47a80b2ce3c6235255c8d",
+      "bytes": 16331
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-nested-scope-evaluation/nested-scope-suite-existing.response.json",
+      "sha256": "301ad8b14c2030462bde2c3290974445c9ba0997f22dc709b69e3daebc2a7548",
+      "bytes": 15231
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-nested-scope-evaluation-start/summary.json",
+      "sha256": "43693995a28479b0f02bc95eb0770ac412a43cd9bd9f15dd05313aad03e0c58c",
+      "bytes": 1002
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-nested-scope-evaluation-start/exact-run-request.json",
+      "sha256": "11317f1412f4289ccc25cd562e1c9ca0a598ddfbe2d4bf70dd74c177fd8684ca",
+      "bytes": 697
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-nested-scope-evaluation-start/file-evaluation-nested-scope-start.response.json",
+      "sha256": "43c4384155cfbb5b10131f94f87f42c4bbabf578019c59ff6161d84cc6352a03",
+      "bytes": 41146
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-nested-scope-evaluation-start/accepted-readback.json",
+      "sha256": "3acbf4adc3d6b4c728e9c3fc6513acc640b3cda090aa236b4448217b62a69f44",
+      "bytes": 11019
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/nested-scope-first-normal-dispatcher-1/launch.json",
+      "sha256": "e67e19aa9e6d1cdb529f01824776a90850c88e946e7a3fb2e130ef064f9f340e",
+      "bytes": 825
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/nested-scope-first-normal-dispatcher-1/selection-proof.json",
+      "sha256": "820f8e41d76938828425865e23084155ba5ec6280f97c9c0e382965fb134e06a",
+      "bytes": 610
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/nested-scope-first-normal-dispatcher-1/ready-to-drive.json",
+      "sha256": "16c01ebfc4b0dae8116ed75ed49d74303d6618d31fb27cb6f720f0872ebb73a8",
+      "bytes": 288
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-first-normal-observations/initial/summary.json",
+      "sha256": "14fa68c2a23faa0b74df609a57a863b5aaf5aeb56b071bbc939ba17df3a32317",
+      "bytes": 1087
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/nested-scope-first-normal-observations/initial/history.json",
+      "sha256": "2d56237c416d0b656477c0496c461ccef59160fc9d5f0f3038ed1712041befa3",
+      "bytes": 48271
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/full-evaluation-reachability-readonly.json",
+      "sha256": "402f998af504efbea98a2e0d0b45524da72c0d442d09582e5793030254abeed8",
+      "bytes": 20637
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-nested-scope-software/result.json",
+      "sha256": "11428b481d3a0fd5cdcc22209a1ae736b56dd4cfa2d0b8478683bcac1bc48596",
+      "bytes": 1040
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-nested-scope-software/stdout.log",
+      "sha256": "b17be4e8a28bcf0461b85272ec30e3c8850afd9680fdeb5933eca07fda6fcf89",
+      "bytes": 869
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-nested-scope-types/result.json",
+      "sha256": "2d7ebd99972f24ef07d3042bd7467651b9a3b15aa152b8184ac013c13865b0b8",
+      "bytes": 256
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-nested-scope-types/stdout.log",
+      "sha256": "d1a9ad7c2835bcbd90aeffc49fe94a8c1faee7582cf59ddb15135df0167b988a",
+      "bytes": 46
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-nested-scope-style/result.json",
+      "sha256": "b753a5795105459802548bf8ff4c41ac6b2d57988221b323d67bdba42ed1635f",
+      "bytes": 245
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-nested-scope-style/stdout.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-nested-scope-format/result.json",
+      "sha256": "6994885ec6f0a165e06a0ec1d77c1dc1422b0abeaa2c1e2148ba74176312193c",
+      "bytes": 261
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-nested-scope-format/stdout.log",
+      "sha256": "d0e890f5f54015a2815446d0dd24c413f7fb4d75cfd6acdf218957407f6dc949",
+      "bytes": 29
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-nested-scope-final/runtime/bootstrap-bailian.cn.qwen38flash.v1.access.json",
+      "sha256": "4f0bb1504dfeed2a7e2f5822602d2f1cdb510ca1cac3138c742d7dfa961a9d7d",
+      "bytes": 410
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-nested-scope-final/runtime/bootstrap-bailian.cn.qwen38flash.v1.result.json",
+      "sha256": "93be97ee932ae5a2dd3b3a3b39c31d4c069dcac417cd1ea08383c28dd6053f67",
+      "bytes": 1531
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-nested-scope-final/runtime/bootstrap-bailian.cn.qwen38flash.v1.history.json",
+      "sha256": "73c720685c60a2c59955dfa115030317ef78956b1674c8a3e4d471e83dafe087",
+      "bytes": 17753
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-nested-scope-final/runtime/bootstrap-ark.cn.lite.260915.access.json",
+      "sha256": "f75d435b877798877d62aba504778638f46aaf9c13656eccaff0bc3113c90e3d",
+      "bytes": 410
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-nested-scope-final/runtime/bootstrap-ark.cn.lite.260915.result.json",
+      "sha256": "4edaf92f8c1421fa3227c8daa3fcc3c3d38eefa27bc16c4c04d8e84bb6a298ff",
+      "bytes": 1561
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-nested-scope-final/runtime/bootstrap-ark.cn.lite.260915.history.json",
+      "sha256": "e02d04eee3d8b428a5a20969ee65c1546252de2d4eb51526500cd5a15c81a470",
+      "bytes": 17785
+    }
+  ],
+  "public_data_boundary": "identifiers_counts_status_usage_and_hash_metadata_only_no_private_model_or_file_bodies_or_credentials"
+}

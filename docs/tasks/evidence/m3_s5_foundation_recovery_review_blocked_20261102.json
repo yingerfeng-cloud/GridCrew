@@ -1,0 +1,50 @@
+{
+  "status": "automatic_review_rejected_before_process_creation_user_decision_required",
+  "recorded_at": "2026-11-02T04:42:05.816067+00:00",
+  "plan_sha256": "0f903e9d7a90aa0936cb5e501d208a81c020fef8c17cb3733fb485fbc9d2bd38",
+  "blocked_command": "foundation_recovery_probe.py --execute-reviewed with exact frozen plan",
+  "automatic_review_reason": "Actual stop of PostgreSQL, SeaweedFS, Keycloak and Temporal plus later restoration risks service interruption and data/workflow effects; existing authorization not explicit for this precise operation.",
+  "original_service_stops_or_starts_by_this_attempt": 0,
+  "execute_intent_present": false,
+  "execution_directory_present": false,
+  "nine_IAM_user_reply": "asked purpose before deciding; explanation provided; no approval",
+  "nine_IAM_POST_intents": 0,
+  "GridCrew_model_requests": 0,
+  "new_Task_Run_Suite_or_funding_writes": 0,
+  "no_retry_or_indirect_workaround": true,
+  "authorized_bounded_independent_work": "software candidates/tests, actual readonly idle and four log snapshots, measured capacity fix, public-source-only diagnostic completed; real EOF/restoration and same-Run proof require authorized execution",
+  "same_nine_item_authorization_blocker_goal_turn_audit": [
+    {
+      "turn": "original user-approved three-item completion turn",
+      "observation": "new nine-item group rejected and specific authorization requested; no POST"
+    },
+    {
+      "turn": "following goal continuation and purpose clarification",
+      "observation": "no nine-item approval; independent implementation and actual readonly evidence progressed"
+    },
+    {
+      "turn": "current goal continuation",
+      "observation": "nine-item decision still absent; exact recovery action also rejected; finite independent preparation closed"
+    }
+  ],
+  "M3_complete": false,
+  "stage": "S5 incomplete",
+  "references": [
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation-recovery-plan-1.json",
+      "sha256": "0f903e9d7a90aa0936cb5e501d208a81c020fef8c17cb3733fb485fbc9d2bd38"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation-recovery-manifest-1.json",
+      "sha256": "c22e3585c35657978a311706640cb6d2085b8f8f9c5b6def8e340351fead2464"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_s5_foundation_recovery_prepared_20261102.json",
+      "sha256": "478a1008537fa71cdf7261a3f5f84083b1bdd71eeac7f3c337209a3c7db65bd8"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_s5_infra_capture_preparation_20261102.json",
+      "sha256": "7297cd3407c162ef48add86282ee44b1937cfb6970475a446ce4da5788b0221a"
+    }
+  ]
+}

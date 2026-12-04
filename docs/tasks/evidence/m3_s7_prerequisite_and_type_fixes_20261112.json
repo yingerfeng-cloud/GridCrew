@@ -1,0 +1,63 @@
+{
+  "observed_at": "2026-11-12T07:09:07.742881+00:00",
+  "status": "S7_prerequisite_fixed_existing_test_typing_fixed_full_gate_pending",
+  "source_sha256": "558ea9a1d7c5fd0d930e90afeae21d4a8daee452028f5cd485240c8c22bf98ea",
+  "formal_scores": 0,
+  "required720": 720,
+  "M3_complete": false,
+  "upstream_connection_component": {
+    "actual_official_endpoint_requests": 2,
+    "method": "unauthenticated HEAD /v1/models",
+    "first_connection_seconds": 1.529,
+    "second_reused_connection_seconds": 0.228,
+    "second_new_TCP_or_TLS": false,
+    "actual_model_requests": 0,
+    "not_a_business_model_Task_proof": true
+  },
+  "fresh_clone9903048f": {
+    "fresh_git_clone_and_locked_pnpm_uv_installs": "passed",
+    "first_stop": "official Temporal SDK test-server direct download timeout",
+    "download_repair": "same clone, same official locked SDK1.30.0/default downloader, existingloopbackproxy; no borrowed cache",
+    "downloaded_binary_sha256": "3a9cd757fc118c0cf134c6fa16d5cf901a02985d02782a11029f7c2833e95cb6",
+    "real_test_server_start_RPC_shutdown": true,
+    "second_stop": "full mypy found8 issues in4 existing testfiles",
+    "frontend_quality_format_lint": "passed",
+    "full_engineering_gate": "not_passed"
+  },
+  "test_fixes": {
+    "generic_containers": "explicit type parameters for synthetic staging fixtures",
+    "stdlib_imports": "patch asyncio directly; derive test cwd from test path",
+    "variable_collision": "separate raw dict step and checked domain step variables",
+    "test_assertions_or_business_rules_weakened": false,
+    "affected_tests_passed": 253,
+    "full_mypy_source_files_passed": 2052,
+    "privacy_witness_code_pin_changed_again": false
+  },
+  "proofs": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-openai-metadata-TLS-pool-qualification-20261112-1/result.json",
+      "sha256": "517b1c4e4e5f30f7fb4810f54ac4bcbc2eafb26afcc89a3fd982840fc5ae8d7c"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/S7-official-download-route-repair-20261112-1/result.json",
+      "sha256": "c89b535f3f8f42a3c1cd29ea999d44aef6754192dde30d622415b94e9f7644a3"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/S7-official-download-route-repair-20261112-1/output.log",
+      "sha256": "6d1a9bb9211a5f94ce3edf9b72601d2058f1402dcb7715b1b319997622373220"
+    },
+    {
+      "path": "/private/var/folders/c7/2hr808j95834qjhmhfxzqwtm0000gn/T/gridcrew-m3-engineering-z7dqsq75/failed-stage.json",
+      "sha256": "20a179094da0b43a02c2720696da320ab55fdd62e08a9b9230f9dd4fbc68521f"
+    },
+    {
+      "path": "/private/var/folders/c7/2hr808j95834qjhmhfxzqwtm0000gn/T/gridcrew-m3-engineering-resumed-89u45hg4/failed-stage.json",
+      "sha256": "8776006c69affe2e06239f9cdcea0d740aef2ef5cd474185f111fe093ae1cd5b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/S7-global-type-fix-regressions-20261112-1.xml",
+      "sha256": "daa6f52ca686fd84b2b61698278b99dd0ef45c77e61751770311507b60be956d"
+    }
+  ],
+  "next": "exact newly committed fresh clone; official dependency download via observed proxy BEFORE original installed-stage gate; no skip, alternative binary or borrowed cache; source Run bindings deferred until full engineering checks succeed"
+}

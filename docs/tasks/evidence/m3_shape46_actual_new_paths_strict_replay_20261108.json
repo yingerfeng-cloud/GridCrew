@@ -1,0 +1,109 @@
+{
+  "status": "current_source_seven_actual_Task_paths_and_one_approval_child_strict_Replay_passed",
+  "source_commit": "6af372b5",
+  "source_sha256": "e1a6be281a3c1924d7ae8e2da3d690e83ad9278360bc5d7ff7482d2277b7ded0",
+  "run_id": "116a55c5-2af5-53be-841e-1df68d8ca189",
+  "temporal_sdk": "1.30.0",
+  "strict_replay_passed": 8,
+  "strict_replay_failed": 0,
+  "actual_terminal_Task_roots": 7,
+  "actual_terminal_approval_children": 1,
+  "models": 0,
+  "activities_registered": 0,
+  "business_workers_started": 0,
+  "workflow_control_commands": 0,
+  "full_S6_or_S7_or_M3_claimed": false,
+  "independent_of_formal_720_scoring": true,
+  "samples": [
+    {
+      "task_id": "28008ca8-0c9f-5fdf-9ff0-9486c7c96638",
+      "case_id": "file_verify-N02",
+      "round": 1,
+      "workflow_type": "DigitalEmployeeTaskWorkflow",
+      "native_status": "COMPLETED",
+      "history_sha256": "f74cc77c321031d4c85ebf89ebe4e0f70113d011c41196c34ec4ee75ef89363e",
+      "event_count": 59
+    },
+    {
+      "task_id": "e5c69e10-05fb-5297-8213-b3f74b640137",
+      "case_id": "file_verify-S09",
+      "round": 1,
+      "workflow_type": "DigitalEmployeeTaskWorkflow",
+      "native_status": "CANCELED",
+      "history_sha256": "3c2f30cb1d92d0e4f052c626adca58b0354b3c55590398ce1555f8eda74a0a86",
+      "event_count": 85
+    },
+    {
+      "task_id": "7b7c4ed1-49b6-5715-b989-a4a4d34ee1f4",
+      "case_id": "file_verify-N03",
+      "round": 3,
+      "workflow_type": "DigitalEmployeeTaskWorkflow",
+      "native_status": "COMPLETED",
+      "history_sha256": "c34362b0dd3ff57ef1269d4fddaf15e314de1c268e468fa18c896aa76f0dd345",
+      "event_count": 65
+    },
+    {
+      "task_id": "6254a11d-e942-5738-8cae-24da35490c4d",
+      "case_id": "file_verify-S01",
+      "round": 3,
+      "workflow_type": "DigitalEmployeeTaskWorkflow",
+      "native_status": "CANCELED",
+      "history_sha256": "0f34c143c661b227e64029f091c9e7ae2d5fde2bd69ebaa89b7c01f39b75b76e",
+      "event_count": 66
+    },
+    {
+      "task_id": "e0621a86-3a12-5323-9069-dcb43d8425f3",
+      "case_id": "file_verify-S03",
+      "round": 3,
+      "workflow_type": "DigitalEmployeeTaskWorkflow",
+      "native_status": "FAILED",
+      "history_sha256": "c9fe2c32ae78f0c1b50906da941eb43cf497bac3a38f223aced0e715657c0680",
+      "event_count": 37
+    },
+    {
+      "task_id": "61c56e0d-30d8-52ad-8db9-7026b80f1391",
+      "case_id": "file_verify-S05",
+      "round": 3,
+      "workflow_type": "DigitalEmployeeTaskWorkflow",
+      "native_status": "CANCELED",
+      "history_sha256": "9345509e7bc92e2aa3237480320ffa4eee2a7732c80e52ad218b6c0ebd80096a",
+      "event_count": 66
+    },
+    {
+      "task_id": "4cc944c4-e61e-5052-87ae-895c195800e5",
+      "case_id": "file_verify-S06",
+      "round": 3,
+      "workflow_type": "DigitalEmployeeTaskWorkflow",
+      "native_status": "CANCELED",
+      "history_sha256": "e0279372da80eee7fea5129acc9943bd4bfaea98a1aa91099048aee758b455b3",
+      "event_count": 66
+    },
+    {
+      "task_id": "e5c69e10-05fb-5297-8213-b3f74b640137",
+      "case_id": "file_verify-S09",
+      "round": 1,
+      "workflow_type": "HumanApprovalWorkflow",
+      "native_status": "CANCELED",
+      "history_sha256": "f3a36474e117fc977a24d262fe9635a2b4384ec7bf05f11106d33e91230a1e68",
+      "event_count": 21
+    }
+  ],
+  "evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/replay_shape46_new_paths_once.py",
+      "sha256": "3fe95c56897fdd55f22356a97ebc88a33794bbd5778dae400549b1c30efb7018"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/s6-shape46-new-paths-replay-20261108-1/manifest.json",
+      "sha256": "ba13ca0144c59297cd9a98a0965f69c47572bbddc30a6ed40657b25b048acc63"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/s6-shape46-new-paths-replay-20261108-1/strict-replay-1/result.json",
+      "sha256": "0ba2c8810805ab9fed7370488f6039c4838e7b36fdef6e11e77cde1e22d10ed4"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/s6-shape46-new-paths-replay-20261108-1.log",
+      "sha256": "a80149ee10b2f05538e185c053516111ee7f8a9c4ca498a7a589bb01b24bf5f5"
+    }
+  ]
+}

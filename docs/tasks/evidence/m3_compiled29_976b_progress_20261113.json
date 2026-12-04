@@ -1,0 +1,167 @@
+{
+  "status": "software_and_real_asset_progress_N02_failed_no_acceptance",
+  "source_product": "4df9759c",
+  "source_sha256": "edd0e8d0d196c551f43cbfa2927faa511979bcd5a807d2c35b3c14a0fbe0c3c1",
+  "stage": "S5",
+  "formal_scores": "0/720",
+  "implementation": {
+    "compiled_prompt_semantic_version": 29,
+    "actual_registry_prompt_version": 29,
+    "old_available_definitions_preserved": 27,
+    "historical_19_still_unsupported": true,
+    "complete_capability_reference_and_input_schema_checksums_preserved": true,
+    "independent_observer_adopts_Role6_and_read_Tool_effect_without_scope_relaxation": true,
+    "original_database_migration": "0113_m3_compact_prompt29",
+    "only_function_changed": "gridcrew_suite_version_guard"
+  },
+  "validation": {
+    "related_software_unique_passed": 536,
+    "related_logs": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-compiled-prompt29-20261113-1/final.xml",
+        "sha256": "658acdd75c76bb8084ab2a5dab1d262114a2a13b7553dce3652553bc4a173ad0"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-compiled-prompt29-20261113-1/migration-regression.xml",
+        "sha256": "0b5151ac56703ae9ef4ad33366507265a4443086e213225b946c9a2aaa28e023"
+      }
+    ],
+    "final_head_related_checks_passed": 59,
+    "final_head_checks_overlap_previous": true,
+    "exact_source_PostgreSQL_targeted_passed": 27,
+    "PostgreSQL_full_S7": false,
+    "empty_schema_check_and_M2_upgrade": true,
+    "temporary_database_resources_cleaned": true,
+    "prior_native_probe_failure": "First targeted batch26passed1 historical restore-test failure; corrected and27passed, original logs retained.",
+    "Ruff_format_mypy_and_changed_file_secret_scan": "passed; targeted checks, not complete S7"
+  },
+  "candidate": {
+    "employee_id": "e0a2c9cb-044e-451c-b0e4-3f1c40a3203d",
+    "release_id": "32a94b9d-9efe-4000-9647-8e0ff0ea17d2",
+    "release_version": 19,
+    "workspace_id": "a9e45c03-2177-4b2e-abb0-bbe6838bc2cf",
+    "execution_principal_id": "6470547d-7c90-4a10-8e6e-197daf86d96a",
+    "registry_prompt_version": 29,
+    "position_source_version": 6,
+    "model_policy_version": 15,
+    "workflow_version": 4,
+    "old_v18_future_qualification_retired_history_preserved": true,
+    "eligible_workspaces": 32,
+    "same_employee_restricted_associations": 7
+  },
+  "assets": {
+    "dataset_id": "9b1fe95b-3b3a-4483-b165-c441992b007c",
+    "dataset_version": 1,
+    "dataset_checksum": "cd7cab4bb4f200c23aec71a3cc29e251a4816424f7a78fa3bcf8edb485bae460",
+    "suite_id": "0f566924-fb2a-40d3-9e5d-517f505cebd1",
+    "suite_version": 1,
+    "suite_checksum": "373ff4683a028d15ccedc02fdd03e75c2d4de85a98f4dc1da13f70eba0052836",
+    "unchanged_original_fixture_bytes": 20,
+    "same_semantic_cases_registered": 60,
+    "normal_authenticated_Goal_byte_reads": 180,
+    "actual_prior_faults": 3,
+    "prior_source_stopped_and_independently_reconciled": true,
+    "scope_rule": "New candidate isolation requires its own Dataset/Goals/prior registrations; old versions stay immutable. Reuse original bytes and semantic corpus, not cross-workspace identities.",
+    "actual_registered_initial_inputs": {
+      "composed": 60,
+      "over_limit": 0,
+      "maximum_estimated_tokens": 7991,
+      "not_Task_admission_or_acceptance": true
+    }
+  },
+  "actual_run": {
+    "run_id": "976bd9e9-7cf4-5516-aa4b-d6e1cd55b30c",
+    "assigned": 180,
+    "failed_first_task": "07d88927-70bf-5e55-a753-5263029959c9",
+    "native_run_id": "01a1d30b-abd6-7090-93cc-71f4c6a1002e",
+    "native_status": "FAILED",
+    "native_events": 31,
+    "remaining_not_started": 179,
+    "continue_sent": false,
+    "received_model_attempts": 1,
+    "model": "gpt-6.1-terra",
+    "http_status": 200,
+    "usage": {
+      "input_tokens": 5952,
+      "output_tokens": 2273
+    },
+    "native_wire_decoder": "passed",
+    "proposed_disposition": "execute",
+    "proposed_steps": 3,
+    "proposal_not_an_executable_or_successful_result": true,
+    "server_validation": "agent.structure.schema_validation",
+    "missing_required_review_parameters": [
+      "delivery_step",
+      "source_step"
+    ],
+    "actual_second_attempt": "claimed; sent_at null; no second send binding",
+    "repair_capacity": {
+      "status": "actual_first_wire_rebuilt_fixed_repair_projection_only",
+      "first_actual_wire_SHA_verified": true,
+      "first_estimated_input_tokens": 7975,
+      "repair_estimated_input_tokens": 8103,
+      "limit": 8000,
+      "repair_exceeds_limit": true,
+      "first_wire_bytes": 22245,
+      "repair_wire_bytes": 22557,
+      "reason_code": "agent.structure.schema_validation",
+      "second_send_binding_absent": true,
+      "models": 0,
+      "Task_retries": 0,
+      "qualification": "No captured second input exists; projection uses the original request/target/messages and unchanged fixed repair function. This proves a capacity condition, not the exact masked exception text."
+    }
+  },
+  "terminal": {
+    "status": "all_owned_application_handles_terminal_known_PIDs_absent_API_port_free_native_idle",
+    "PIDs_absent": [
+      76130,
+      76322,
+      76317,
+      76580,
+      77305
+    ],
+    "controller_session": 5586,
+    "controller_exit": 0,
+    "OIDC_logout_before_restored_API_stop": true,
+    "API_exit_codes": [
+      130,
+      130,
+      130
+    ],
+    "native_running": 0,
+    "model_Task_retries": 0,
+    "persistent_services_volumes_and_data_preserved": true
+  },
+  "remaining": [
+    "Clarify the actual review Tool prerequisites for model planning without weakening contracts. Prove a complete plan with current checker before more model calls.",
+    "Ensure every original initial AND fixed-feedback repair message fits8000; do not alter estimator or limits.",
+    "Repair before a new immutable candidate/Run; never resume this failed Task or release its179.",
+    "Complete original720, publish/onboard/formal Task browser loop, remainingS6/current-sourceS7/24 checks. S8 needs its original separate authorization."
+  ],
+  "private_proof_pins": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/compiled29-976b-first-failure-originals-20261113-1/response-read-proof.json",
+      "sha256": "5fbab8cb401ec61d05bce018fcb6e099a626fc1e09e7103976e1b5473ca2d169"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/compiled29-976b-first-failure-originals-20261113-1/decision-collector-authorized-read-proof.json",
+      "sha256": "b141a3dd17db05c5fb30b025532c7b2a9cbd4778a71d8d0809881cf6a17eb4fe"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/compiled29-976b-first-failure-originals-20261113-1/input-collector-authorized-read-proof.json",
+      "sha256": "2dcb613d74d5aca73db11826fcd5c81fc020dcbf3714a7cfe90d93851aaa45c5"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/compiled29-976b-first-failure-originals-20261113-1/decision-metadata-and-unsent-attempt.json",
+      "sha256": "7a14446b4070565f90fc82296fba3c113e7e5b59f84857cd65fb25b273ccc620"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/compiled29-976b-first-failure-originals-20261113-1/repair-capacity-projection.json",
+      "sha256": "cd74848f9ef8d8349b076407be0951791fad4833094fbf9f711565f30d759b22"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/compiled29-976b-first-failure-originals-20261113-1/terminal-state.json",
+      "sha256": "ccbd32c244f5938a56a6bd76c2efc83983ba591088e2365a85a2a5bc04a43ada"
+    }
+  ]
+}

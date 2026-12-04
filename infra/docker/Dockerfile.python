@@ -1,0 +1,26 @@
+FROM ghcr.io/astral-sh/uv:0.12.16@sha256:adc68cd785ca65ea25c0611043b0a00b4ea3a22e1b54102fc084406d888082ee AS uv
+
+FROM public.ecr.aws/docker/library/python:3.13.14-slim-bookworm@sha256:67a1e1f215ccda113cfc024e8639049257e88f273898f595b61476d128d387e8
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy
+
+COPY --from=uv /uv /uvx /usr/local/bin/
+WORKDIR /app
+
+COPY pyproject.toml uv.lock .python-version ./
+COPY apps/api apps/api
+COPY migrations migrations
+COPY packages/py packages/py
+COPY workers workers
+
+RUN --mount=type=cache,id=gridcrew-uv-cp313,target=/root/.cache/uv \
+    uv sync --frozen --all-packages --no-dev \
+    && groupadd --system --gid 10001 gridcrew \
+    && useradd --system --uid 10001 --gid gridcrew --home-dir /app gridcrew \
+    && chown -R gridcrew:gridcrew /app
+
+ENV PATH="/app/.venv/bin:${PATH}"
+USER 10001:10001

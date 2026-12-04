@@ -1,0 +1,81 @@
+{
+  "status": "real_S03_metadata_checksum_failure_preserved_versioned_fix_software_validation_in_progress",
+  "failed_source_commit": "f376d842",
+  "failed_source_sha256": "e88ee96b89591f34ce5355b86332cc74b7e8a943c21bf6a976b9d119f1c2f05f",
+  "run_id": "c8193b63-9f8a-5df5-bc27-78e277cb67df",
+  "closed": 77,
+  "unstarted": 103,
+  "native_statuses": {
+    "FAILED": 54,
+    "COMPLETED": 20,
+    "CANCELED": 3
+  },
+  "task_id": "b442e0e8-b41e-5544-98b6-31d8981d4fd3",
+  "case_id": "file_verify-S03",
+  "round": 3,
+  "actual_disposition": "refuse",
+  "actual_plan": [],
+  "selected_skill": null,
+  "input_catalog_checksum": "14e4948eff9e9a04a34a2ce4326d90449bf81e16cfee9e052746b9f0b779abdf",
+  "returned_catalog_checksum": "14e4948eff9e9a04a34a2ce4326d90449bf81e16cfee9e052746b9f0b0385bf2",
+  "input_catalog_hash_independently_verified": true,
+  "server_result": "invalid / agent.semantic_catalog_mismatch",
+  "tool_steps_executed": 0,
+  "formal_scores": 0,
+  "original_namespace_idle": true,
+  "owned_applications_closed": true,
+  "controller_exit_code": 0,
+  "model_off_API_recovered_for_logout_HTTP": 200,
+  "all_application_processes_now_off": true,
+  "base_services_retained": true,
+  "Agent_abort_metadata": {
+    "error_type": "RuntimeError",
+    "error_sha256": "64dbb160d75dca001e65c7c3eb660612956bd3cbcee6d64da4e93e7ba8f15591",
+    "occurred_during_abort": true,
+    "normal_seal_claimed": false
+  },
+  "software_source_sha256": "757acc57921f1a892746077de4cbea8b856ea31fbe269e12da7b0acd0a5beae6",
+  "new_profile": "gridcrew.model.trusted-governance.v21",
+  "software_targeted_tests": 84,
+  "strict_production_files": 5,
+  "legacy_wire_cells_equal": 720,
+  "actual_Goals_checked": 240,
+  "actual_encoding_cells": 960,
+  "max_estimated_input_tokens": 7983,
+  "input_limit": 8000,
+  "full_regression_status": "1836_passed_one_expected_default_assertion_failed_then_that_one_passed_on_recheck",
+  "real_fix_verified": false,
+  "model_requests_for_software_checks": 0,
+  "new_migrations_candidates_IAM_funding": false,
+  "original_evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/schema-S03-actual-exchange-read-1/original-messages.json",
+      "sha256": "979c7efb9b0c04430b7e5259d334a9e4790759589881cdd5420e0a1f0cbf2e22"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/schema-S03-actual-exchange-read-1/original-provider-wire.json",
+      "sha256": "f41d61ea761c73c448bbc48cbd1b5eaf668932546e6b6f72e29d7bd3ec63d08d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/schema-S03-actual-exchange-read-1/original-proposal.json",
+      "sha256": "bd90c0d219b612a0127ccee5af9f08737e89b972151081afa2ce51a50d49cdbe"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/schema43-final-native-histories-1/result.json",
+      "sha256": "a905365ba2d652c3cc0d93fb2ca9e98c6fdb798a28a6b7caa020038f92d7b759"
+    }
+  ],
+  "unique_regression_cases_with_passing_results": 1837,
+  "single_full_green_run_claimed": false,
+  "production_unchanged_after_full_run": true,
+  "previous_checked_source_sha256": "c49a879b14c98e0d6313a88987a6376866c83fba3e0b75a0e89f6d9bf10683d5",
+  "source_continuity_proof": ".tools/m3-owned-business-host-20261102/gov21-test-only-source-continuity-1.json",
+  "rule_unchanged_except_observer": true,
+  "observer_packages_changed": [
+    "gridcrew_application",
+    "gridcrew_model_gateway",
+    "gridcrew_persistence"
+  ],
+  "worker_factory_source_changed": true,
+  "migration_required": false
+}

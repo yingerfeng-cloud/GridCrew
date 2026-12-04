@@ -1,0 +1,727 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-09-29",
+  "scope": "S6 publisher physical lifecycle and running SDK executor fatal subgates only",
+  "baseline_commit": "701b19b9de2f285a0f81d0720f77795bb6c5af4f",
+  "source_sha256": {
+    "packages/py/observability/src/gridcrew_observability/process.py": "86db6107099512ba15cbf67de873be14b4adf3af8cc05134f4ec119a9e2a0ed1",
+    "packages/py/observability/src/gridcrew_observability/privacy.py": "b488c56557ce56343316d220ab5584ba912151ee22701f06da7057be71ee0419",
+    "packages/py/observability/tests/test_process.py": "453a01423a6a0a1df679ebdcad9ce2ec0cc097b1b34877f6256c7d3a08e692b3",
+    "packages/py/observability/tests/test_privacy.py": "26b5aac8aecdf0ebeffd496b8bf578f138490f56409c2e81aa1919424c9cb964",
+    "workers/event_publisher/src/gridcrew_event_publisher/main.py": "9da2b573317c5e2f84484adb777c13f2e127799d0ec50acc57e9c911e30c0a8e",
+    "workers/event_publisher/tests/test_lifecycle.py": "38156d0a0077de95b5ef0f1cbc6d0cf9fbe98bf86c3d7a2328b7c43f92cd7273",
+    "workers/dispatcher/src/gridcrew_dispatcher/main.py": "bc651f87fe45e3cc4b06aad501c6aacb53efa17966fc8b6cbb7129ac15acc8fb",
+    "infra/compose/compose.yaml": "f061bf7272cd53c2f74583c8e75c3659cdf22b6e8a6d1c5effe37a39ea80c8ee",
+    "tests/architecture/test_compose_baseline.py": "f14a58461278509fa3a4e3e29dce726e6afff0629b80e2db0ffa69e2399f1c51",
+    "tests/integration/m2_execution_observation.py": "d0148ab1532de2a11fe1ab52af95e0605d0d319484eafe1bf89d6dfc7c1b411d",
+    "tests/integration/test_m2_publisher_lifecycle.py": "053f8f28e1a35a1d4bfb098256423e60fdbfa3788c77ed9debb2dc773ff925fb",
+    "tests/integration/m2_worker_lifecycle_probe.py": "3bae7b8872f8c685daf4fafef420848659d4957bcd51b41e9f6f707b18f6ee71",
+    "tests/integration/m2_sdk_fatal_process.py": "c2261a84722e5bd58a8a57b5494728fbbe92faf13857883017cc09b42fc85b15",
+    "tests/integration/test_m2_sdk_runtime_fatal.py": "3145376d2d3fe09150df010d5489d5dee64497090e13c29d37ae340c96404fe3"
+  },
+  "verification": {
+    "entrypoint": "scripts/verify_m2_s5_existing_project.py",
+    "project": "gridcrew-m1-m2s3",
+    "preserved_regression_database": "gridcrew_test_s4_regression_20260927",
+    "pytest_addopts": "-rP -x",
+    "otlp_endpoint": "http://127.0.0.1:14317",
+    "metrics_url": "http://127.0.0.1:18889/metrics",
+    "final_files": [
+      "tests/integration/test_m2_worker_health.py",
+      "tests/integration/test_m2_publisher_lifecycle.py",
+      "tests/integration/test_m2_sdk_runtime_fatal.py",
+      "tests/integration/test_m2_dispatcher_observation.py"
+    ],
+    "final_result": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "exit_code": 0,
+      "seconds": 79.94
+    },
+    "publisher_first_complete_pass": {
+      "passed": 2,
+      "skipped": 0,
+      "exit_code": 0,
+      "seconds": 5.42
+    },
+    "sdk_fatal_first_complete_pass": {
+      "passed": 1,
+      "skipped": 0,
+      "exit_code": 0,
+      "seconds": 10.98
+    },
+    "targeted_software": {
+      "passed": 80,
+      "exit_code": 0,
+      "seconds": 0.58
+    },
+    "full_check": {
+      "exit_code": 0,
+      "python_passed": 406,
+      "integration_e2e_deselected": 113,
+      "python_seconds": 9.2,
+      "frontend_passed": 15,
+      "ruff_files": 360,
+      "mypy_sources": 272,
+      "security_sources_before_evidence_file": 482,
+      "node_licenses": 382,
+      "python_licenses": 69,
+      "strict_document_archive_prototype_source_baseline": true,
+      "uv_cache_dir": ".tools/uv-cache",
+      "remote_ci_ran": false
+    }
+  },
+  "first_failures": [
+    {
+      "scope": "software signal/cleanup tests",
+      "passed": 7,
+      "exit_code": 2,
+      "seconds": 268.59,
+      "cause": "Unit telemetry double lacked Span context manager and test awaited unbounded started Event",
+      "action": "Only exact verified own pytest PID 16163 interrupted with SIGINT; MagicMock and bounded finally corrected",
+      "business_service_stopped": false
+    },
+    {
+      "scope": "software privacy boundary",
+      "passed": 79,
+      "failed": 1,
+      "exit_code": 1,
+      "seconds": 0.68,
+      "cause": "Assertion incorrectly allowed arbitrary concurrent.futures module prefix",
+      "action": "Retain strict prefix policy and allow only finite bare BrokenThreadPool type"
+    },
+    {
+      "scope": "publisher fixture startup",
+      "failed": 1,
+      "exit_code": 1,
+      "seconds": 16.52,
+      "database": "gridcrew_test_s6_publisher_8ce7e1d6e17048faad72ac2555cccc04",
+      "cause": "Unused Worker health port incorrectly set to 0 and Settings rejected it",
+      "action": "Omit unrelated Worker port; retain original accepted Task and pending event"
+    },
+    {
+      "scope": "publisher physical lock assertion",
+      "failed": 1,
+      "exit_code": 1,
+      "seconds": 16.71,
+      "database": "gridcrew_test_s6_publisher_db0a7b4d20b94f0f877d1f733d18fa3e",
+      "cause": "Migration role cannot read another role's pg_stat_activity detailed wait/query fields",
+      "action": "Read actual pg_locks and exact blocking PID without extra privilege; cleanup released actual consumer lock and original event delivered naturally",
+      "business_task_executed": false
+    },
+    {
+      "scope": "running SDK fatal fixture",
+      "failed": 1,
+      "exit_code": 1,
+      "seconds": 21.2,
+      "namespace": "s6-sdk-fatal-4c6d086b04b04749a688f3222b699791",
+      "cause": "Fixture expected BrokenExecutor directly; locked SDK actually wraps RuntimeError with BrokenThreadPool cause",
+      "action": "Correct only expected actual causal chain and callback; original failed probes remain TERMINATED, not successful business/replay samples"
+    },
+    {
+      "scope": "full engineering check",
+      "exit_code": 2,
+      "cause": "Default uv cache outside sandbox denied after successful frontend checks",
+      "action": "Use project-owned UV_CACHE_DIR and approved local health sockets; full exact code check passed"
+    },
+    {
+      "scope": "read-only audit diagnostics",
+      "cause": "Initial diagnostic used nonexistent schedule_definitions rather than existing schedule_bindings; its result was not printed after an orchestration store rejected undefined",
+      "action": "Correct read-only table lookup and bounded namespace pagination; actual audit completed exit0",
+      "business_mutations": 0
+    }
+  ],
+  "publisher_physical_references": [
+    {
+      "database": "gridcrew_test_s6_publisher_0d3b1f08c04d41ca863c5623e0614446",
+      "mode": "sigterm-drain",
+      "first_returncode": 0,
+      "restart_returncode": null,
+      "event_immutable_sha256": "61ad324521a11f87d4904cef46ed2fdc9e8dd2f0821425dfa8a58bc9ad00cd66",
+      "task_facts_sha256": "3e2bd55ea12059cdd36663b42fd5049f4e8cafc0e68e1009bd47fae60a43fa18",
+      "instance_id": "20f2425b-1c7b-48c3-adc2-7633369b5d3a",
+      "tasks": [
+        "40a804c6-1960-45bc-ad5f-4867e5e11b24",
+        "725b7391-805d-4124-be19-41f721d9582e"
+      ],
+      "events": [
+        {
+          "attempt_count": 1,
+          "event_id": "e03199b5-838a-4dd4-95e5-604363a905ca",
+          "inbox_count": 1,
+          "status": "delivered",
+          "task_id": "40a804c6-1960-45bc-ad5f-4867e5e11b24"
+        },
+        {
+          "attempt_count": 0,
+          "event_id": "32446b79-2ba1-458c-b3e1-390564b485c7",
+          "inbox_count": 0,
+          "status": "pending",
+          "task_id": "725b7391-805d-4124-be19-41f721d9582e"
+        }
+      ],
+      "current_process_metric": {
+        "sample": "gridcrew_events_delivery_outcomes_total",
+        "outcome": "delivered",
+        "value": 1,
+        "instance_id": "20f2425b-1c7b-48c3-adc2-7633369b5d3a"
+      },
+      "checkpoint_version": 1,
+      "unchanged_task_and_event": true,
+      "business_task_executed": false
+    },
+    {
+      "database": "gridcrew_test_s6_publisher_1e5638394b7f40f7b8db42a1ab20a556",
+      "mode": "sigkill-after-inbox-restart",
+      "first_returncode": -9,
+      "restart_returncode": 0,
+      "event_immutable_sha256": "d7255a0bbcb0c8211c0e95b479d7fc2a1be7af7bccfe0bb43ca8b31f7641abd9",
+      "task_facts_sha256": "a16811ebec49f19ad929c64d454a2b75300c6381b5836a0416d4abdbe18c23c4",
+      "instance_id": "67d6589e-aa5a-45aa-9735-843500bc6f86",
+      "tasks": [
+        "aa820658-ab5c-457a-927a-bf6f27f8b640"
+      ],
+      "events": [
+        {
+          "attempt_count": 2,
+          "event_id": "81d01634-ad35-412b-83a9-9e99df098691",
+          "inbox_count": 1,
+          "status": "delivered",
+          "task_id": "aa820658-ab5c-457a-927a-bf6f27f8b640"
+        }
+      ],
+      "current_process_metric": {
+        "sample": "gridcrew_events_delivery_outcomes_total",
+        "outcome": "delivered",
+        "value": 1,
+        "instance_id": "67d6589e-aa5a-45aa-9735-843500bc6f86"
+      },
+      "checkpoint_version": 1,
+      "unchanged_task_and_event": true,
+      "business_task_executed": false
+    },
+    {
+      "database": "gridcrew_test_s6_publisher_1ec30a1985da414fa89177344b2521c1",
+      "mode": "sigterm-drain",
+      "first_returncode": 0,
+      "restart_returncode": null,
+      "event_immutable_sha256": "89d383699c15721f7a153c1fd10e8327d099aa790adc4c6481f8ef8e10dadbcd",
+      "task_facts_sha256": "a9af3f24974f76f61fa71db30dcc5ebc07eb886fa89874a9e0544dc87bbbc148",
+      "instance_id": "9d066384-ba97-4f50-89b8-7c0e2c444318",
+      "tasks": [
+        "2b0ea145-f9fe-4657-bffb-2d3d1f58f8ac",
+        "4ddf2513-dafe-41bc-a075-85e3275e8daa"
+      ],
+      "events": [
+        {
+          "attempt_count": 0,
+          "event_id": "a26dcc8c-af2f-4aee-a7f1-6d4dc37efd14",
+          "inbox_count": 0,
+          "status": "pending",
+          "task_id": "2b0ea145-f9fe-4657-bffb-2d3d1f58f8ac"
+        },
+        {
+          "attempt_count": 1,
+          "event_id": "0bd12eb1-3d9c-4008-add3-6eb46cdab805",
+          "inbox_count": 1,
+          "status": "delivered",
+          "task_id": "4ddf2513-dafe-41bc-a075-85e3275e8daa"
+        }
+      ],
+      "current_process_metric": {
+        "sample": "gridcrew_events_delivery_outcomes_total",
+        "outcome": "delivered",
+        "value": 1,
+        "instance_id": "9d066384-ba97-4f50-89b8-7c0e2c444318"
+      },
+      "checkpoint_version": 1,
+      "unchanged_task_and_event": true,
+      "business_task_executed": false
+    },
+    {
+      "database": "gridcrew_test_s6_publisher_28c0d93d732748a5a1410ab57f383929",
+      "mode": "sigkill-after-inbox-restart",
+      "first_returncode": -9,
+      "restart_returncode": 0,
+      "event_immutable_sha256": "3311c3e3c86b1ea0449c88087678d62fbea4539ff063cd56a7805cee1f8c30d5",
+      "task_facts_sha256": "6239abdcb3cddc14b0cab97ee6fa0392cc5f222157016baf8375cc5dc30ee117",
+      "instance_id": "4c106916-e99b-4f89-bd11-6027dcfbc225",
+      "tasks": [
+        "b18e5f0b-7ec0-4737-b4e5-d27c19f55393"
+      ],
+      "events": [
+        {
+          "attempt_count": 2,
+          "event_id": "9e688725-8e21-4929-bd87-578f04cedecf",
+          "inbox_count": 1,
+          "status": "delivered",
+          "task_id": "b18e5f0b-7ec0-4737-b4e5-d27c19f55393"
+        }
+      ],
+      "current_process_metric": {
+        "sample": "gridcrew_events_delivery_outcomes_total",
+        "outcome": "delivered",
+        "value": 1,
+        "instance_id": "4c106916-e99b-4f89-bd11-6027dcfbc225"
+      },
+      "checkpoint_version": 1,
+      "unchanged_task_and_event": true,
+      "business_task_executed": false
+    }
+  ],
+  "sdk_runtime_fatal_references": [
+    {
+      "namespace": "s6-sdk-fatal-2b25861b582b4f609bf561d304d4ab01",
+      "instance_id": "7cf35e6d-57af-44a2-b46a-d388477bf2a1",
+      "executions": [
+        {
+          "run_id": "01a0eae7-1338-7028-b4b4-f12a2fbdc7db",
+          "status": "COMPLETED",
+          "workflow_id": "s6-sdk-inflight-sibling-cf720ee9b9454f9f9fb3f39ed6136fbf",
+          "workflow_type": "GridCrewS6OwnedDrainProbe"
+        },
+        {
+          "run_id": "01a0eae7-137d-7346-9ab3-45347bc7fc7b",
+          "status": "FAILED",
+          "workflow_id": "s6-sdk-runtime-fatal-fbd8d449677b47f3b656fab625af428c",
+          "workflow_type": "GridCrewS6OwnedExecutorFatalProbe"
+        }
+      ],
+      "process_returncode": 1,
+      "readiness_metric": [
+        1,
+        0
+      ],
+      "sdk_fatal": {
+        "error_type": "RuntimeError",
+        "cause_type": "BrokenThreadPool",
+        "original_error_identity_preserved": true,
+        "primary_shutdown": true,
+        "sibling_shutdown": true,
+        "primary_running": false,
+        "sibling_running": false,
+        "health_phase": "failed",
+        "health_ready": false,
+        "stop_signal_requested": false,
+        "initializer_called": true,
+        "activity_body_called": false,
+        "sibling_activity_started": true,
+        "sibling_activity_completed": true
+      },
+      "strict_replay": true,
+      "business_task_evidence": false
+    },
+    {
+      "namespace": "s6-sdk-fatal-e9d15244cd8a42088d318093dcd4a9e7",
+      "instance_id": "a8c94874-1f81-4f03-8c5f-4aa3f0b5e349",
+      "executions": [
+        {
+          "run_id": "01a0eaea-4271-7980-9ea0-9eb249b7ed3c",
+          "status": "COMPLETED",
+          "workflow_id": "s6-sdk-inflight-sibling-c85564fa0ec8402b9ccd714749290f7c",
+          "workflow_type": "GridCrewS6OwnedDrainProbe"
+        },
+        {
+          "run_id": "01a0eaea-42b6-71f7-97fe-1982dd254bcb",
+          "status": "FAILED",
+          "workflow_id": "s6-sdk-runtime-fatal-81ebdb4ff3d144809af31c8690080377",
+          "workflow_type": "GridCrewS6OwnedExecutorFatalProbe"
+        }
+      ],
+      "process_returncode": 1,
+      "readiness_metric": [
+        1,
+        0
+      ],
+      "sdk_fatal": {
+        "error_type": "RuntimeError",
+        "cause_type": "BrokenThreadPool",
+        "original_error_identity_preserved": true,
+        "primary_shutdown": true,
+        "sibling_shutdown": true,
+        "primary_running": false,
+        "sibling_running": false,
+        "health_phase": "failed",
+        "health_ready": false,
+        "stop_signal_requested": false,
+        "initializer_called": true,
+        "activity_body_called": false,
+        "sibling_activity_started": true,
+        "sibling_activity_completed": true
+      },
+      "strict_replay": true,
+      "business_task_evidence": false
+    }
+  ],
+  "dispatcher_observation_reference": {
+    "database": "gridcrew_test_s6_observation_d0f0594d6ca8458a864787f42d17a14a",
+    "namespace": "s6-observation-71403addbd2e472d85995bff871a5431",
+    "tasks": 0,
+    "sql_read_only": [
+      "on"
+    ],
+    "observed_components": [
+      "transport",
+      "native",
+      "projection",
+      "schedule"
+    ],
+    "natural_exit_code": 0,
+    "stopped_available": 0,
+    "not_inflight_business_delivery_proof": true
+  },
+  "read_only_resource_audit": {
+    "all_resources_preserved": true,
+    "publisher_and_observation_databases": [
+      {
+        "database": "gridcrew_test_s6_publisher_0d3b1f08c04d41ca863c5623e0614446",
+        "dispatch": [
+          {
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "40a804c6-1960-45bc-ad5f-4867e5e11b24"
+          },
+          {
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "725b7391-805d-4124-be19-41f721d9582e"
+          }
+        ],
+        "events": [
+          {
+            "attempt_count": 1,
+            "event_id": "e03199b5-838a-4dd4-95e5-604363a905ca",
+            "inbox_count": 1,
+            "status": "delivered",
+            "task_id": "40a804c6-1960-45bc-ad5f-4867e5e11b24"
+          },
+          {
+            "attempt_count": 0,
+            "event_id": "32446b79-2ba1-458c-b3e1-390564b485c7",
+            "inbox_count": 0,
+            "status": "pending",
+            "task_id": "725b7391-805d-4124-be19-41f721d9582e"
+          }
+        ],
+        "execution_counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "execution_projections": 0,
+          "runs": 0,
+          "schedules": 0
+        },
+        "tasks": [
+          "40a804c6-1960-45bc-ad5f-4867e5e11b24",
+          "725b7391-805d-4124-be19-41f721d9582e"
+        ]
+      },
+      {
+        "database": "gridcrew_test_s6_publisher_1e5638394b7f40f7b8db42a1ab20a556",
+        "dispatch": [
+          {
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "aa820658-ab5c-457a-927a-bf6f27f8b640"
+          }
+        ],
+        "events": [
+          {
+            "attempt_count": 2,
+            "event_id": "81d01634-ad35-412b-83a9-9e99df098691",
+            "inbox_count": 1,
+            "status": "delivered",
+            "task_id": "aa820658-ab5c-457a-927a-bf6f27f8b640"
+          }
+        ],
+        "execution_counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "execution_projections": 0,
+          "runs": 0,
+          "schedules": 0
+        },
+        "tasks": [
+          "aa820658-ab5c-457a-927a-bf6f27f8b640"
+        ]
+      },
+      {
+        "database": "gridcrew_test_s6_publisher_1ec30a1985da414fa89177344b2521c1",
+        "dispatch": [
+          {
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "2b0ea145-f9fe-4657-bffb-2d3d1f58f8ac"
+          },
+          {
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "4ddf2513-dafe-41bc-a075-85e3275e8daa"
+          }
+        ],
+        "events": [
+          {
+            "attempt_count": 0,
+            "event_id": "a26dcc8c-af2f-4aee-a7f1-6d4dc37efd14",
+            "inbox_count": 0,
+            "status": "pending",
+            "task_id": "2b0ea145-f9fe-4657-bffb-2d3d1f58f8ac"
+          },
+          {
+            "attempt_count": 1,
+            "event_id": "0bd12eb1-3d9c-4008-add3-6eb46cdab805",
+            "inbox_count": 1,
+            "status": "delivered",
+            "task_id": "4ddf2513-dafe-41bc-a075-85e3275e8daa"
+          }
+        ],
+        "execution_counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "execution_projections": 0,
+          "runs": 0,
+          "schedules": 0
+        },
+        "tasks": [
+          "2b0ea145-f9fe-4657-bffb-2d3d1f58f8ac",
+          "4ddf2513-dafe-41bc-a075-85e3275e8daa"
+        ]
+      },
+      {
+        "database": "gridcrew_test_s6_publisher_28c0d93d732748a5a1410ab57f383929",
+        "dispatch": [
+          {
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "b18e5f0b-7ec0-4737-b4e5-d27c19f55393"
+          }
+        ],
+        "events": [
+          {
+            "attempt_count": 2,
+            "event_id": "9e688725-8e21-4929-bd87-578f04cedecf",
+            "inbox_count": 1,
+            "status": "delivered",
+            "task_id": "b18e5f0b-7ec0-4737-b4e5-d27c19f55393"
+          }
+        ],
+        "execution_counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "execution_projections": 0,
+          "runs": 0,
+          "schedules": 0
+        },
+        "tasks": [
+          "b18e5f0b-7ec0-4737-b4e5-d27c19f55393"
+        ]
+      },
+      {
+        "database": "gridcrew_test_s6_publisher_8ce7e1d6e17048faad72ac2555cccc04",
+        "dispatch": [
+          {
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "ddf50ade-6e9e-4595-9079-981c096d506a"
+          }
+        ],
+        "events": [
+          {
+            "attempt_count": 0,
+            "event_id": "b644205e-7043-4bf5-aa23-c5bb6f47fd72",
+            "inbox_count": 0,
+            "status": "pending",
+            "task_id": "ddf50ade-6e9e-4595-9079-981c096d506a"
+          }
+        ],
+        "execution_counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "execution_projections": 0,
+          "runs": 0,
+          "schedules": 0
+        },
+        "tasks": [
+          "ddf50ade-6e9e-4595-9079-981c096d506a"
+        ]
+      },
+      {
+        "database": "gridcrew_test_s6_publisher_db0a7b4d20b94f0f877d1f733d18fa3e",
+        "dispatch": [
+          {
+            "attempt_count": 0,
+            "status": "pending",
+            "task_id": "6bfe7290-4777-4e39-9d08-e597f3b70f33"
+          }
+        ],
+        "events": [
+          {
+            "attempt_count": 1,
+            "event_id": "e18a4036-3afa-4f14-81cd-1c82060c8322",
+            "inbox_count": 1,
+            "status": "delivered",
+            "task_id": "6bfe7290-4777-4e39-9d08-e597f3b70f33"
+          }
+        ],
+        "execution_counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "execution_projections": 0,
+          "runs": 0,
+          "schedules": 0
+        },
+        "tasks": [
+          "6bfe7290-4777-4e39-9d08-e597f3b70f33"
+        ]
+      },
+      {
+        "database": "gridcrew_test_s6_observation_d0f0594d6ca8458a864787f42d17a14a",
+        "dispatch": [],
+        "events": [],
+        "execution_counts": {
+          "activity_operations": 0,
+          "chains": 0,
+          "deliverables": 0,
+          "execution_projections": 0,
+          "runs": 0,
+          "schedules": 0
+        },
+        "tasks": []
+      }
+    ],
+    "runtime_fatal_namespaces": [
+      {
+        "executions": [
+          {
+            "run_id": "01a0eae7-1338-7028-b4b4-f12a2fbdc7db",
+            "status": "COMPLETED",
+            "workflow_id": "s6-sdk-inflight-sibling-cf720ee9b9454f9f9fb3f39ed6136fbf",
+            "workflow_type": "GridCrewS6OwnedDrainProbe"
+          },
+          {
+            "run_id": "01a0eae7-137d-7346-9ab3-45347bc7fc7b",
+            "status": "FAILED",
+            "workflow_id": "s6-sdk-runtime-fatal-fbd8d449677b47f3b656fab625af428c",
+            "workflow_type": "GridCrewS6OwnedExecutorFatalProbe"
+          }
+        ],
+        "namespace": "s6-sdk-fatal-2b25861b582b4f609bf561d304d4ab01"
+      },
+      {
+        "executions": [
+          {
+            "run_id": "01a0eae5-58c6-79c9-89af-65381f74d29c",
+            "status": "TERMINATED",
+            "workflow_id": "s6-sdk-runtime-fatal-e94a361279c34af7aa410f80e19dca36",
+            "workflow_type": "GridCrewS6OwnedExecutorFatalProbe"
+          },
+          {
+            "run_id": "01a0eae5-587f-7f15-b625-c1e16b145009",
+            "status": "TERMINATED",
+            "workflow_id": "s6-sdk-inflight-sibling-411cb6f2670f4c819d082cba1dd1ba6f",
+            "workflow_type": "GridCrewS6OwnedDrainProbe"
+          }
+        ],
+        "namespace": "s6-sdk-fatal-4c6d086b04b04749a688f3222b699791"
+      },
+      {
+        "executions": [
+          {
+            "run_id": "01a0eaea-4271-7980-9ea0-9eb249b7ed3c",
+            "status": "COMPLETED",
+            "workflow_id": "s6-sdk-inflight-sibling-c85564fa0ec8402b9ccd714749290f7c",
+            "workflow_type": "GridCrewS6OwnedDrainProbe"
+          },
+          {
+            "run_id": "01a0eaea-42b6-71f7-97fe-1982dd254bcb",
+            "status": "FAILED",
+            "workflow_id": "s6-sdk-runtime-fatal-81ebdb4ff3d144809af31c8690080377",
+            "workflow_type": "GridCrewS6OwnedExecutorFatalProbe"
+          }
+        ],
+        "namespace": "s6-sdk-fatal-e9d15244cd8a42088d318093dcd4a9e7"
+      }
+    ],
+    "services": [
+      {
+        "health": "healthy",
+        "name": "gridcrew-m1-m2s3-postgres-1",
+        "paused": false,
+        "project": "gridcrew-m1-m2s3",
+        "running": true,
+        "service": "postgres"
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m1-m2s3-temporal-1",
+        "paused": false,
+        "project": "gridcrew-m1-m2s3",
+        "running": true,
+        "service": "temporal"
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m1-m2s3-seaweedfs-1",
+        "paused": false,
+        "project": "gridcrew-m1-m2s3",
+        "running": true,
+        "service": "seaweedfs"
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m1-m2s3-keycloak-1",
+        "paused": false,
+        "project": "gridcrew-m1-m2s3",
+        "running": true,
+        "service": "keycloak"
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m2-s6-observability-jaeger-1",
+        "paused": false,
+        "project": "gridcrew-m2-s6-observability",
+        "running": true,
+        "service": "jaeger"
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m2-s6-observability-otel-collector-1",
+        "paused": false,
+        "project": "gridcrew-m2-s6-observability",
+        "running": true,
+        "service": "otel-collector"
+      }
+    ],
+    "verification_processes": 0
+  },
+  "limitations": [
+    "SDK executor fatal is a real runtime SDK event, not production Core transport failure or three-role business completion",
+    "Publisher Tasks deliberately have pending unclaimed start transports and zero execution chains/results",
+    "70-second Compose hard stop is not graceful completion; retained containers were not recreated",
+    "Publisher and dispatcher share only process-signal plumbing, not business execution authority",
+    "Historical source SHA snapshots remain immutable; new registered publisher database prefix changes current helper SHA",
+    "No Temporal main/Visibility coordinated backup/empty-target restore/RTO proof in this artifact"
+  ],
+  "remaining": [
+    "Actual inflight dispatcher formal delivery graceful-stop proof",
+    "Coordinated write stop and backup of GridCrew/Keycloak/S3/Temporal main and Visibility at one measured cut",
+    "Empty isolated restore of original completed/waiting-input/waiting-approval/compensation-pending Tasks and paused Schedule without double run",
+    "S6 conjunctive gate and separate stage commit; then authorized S7 full fresh-clone verification and candidate freeze"
+  ],
+  "stage": {
+    "s6_gate_passed": false,
+    "s6_committed": false,
+    "candidate_commit": null,
+    "history_archive": false,
+    "s7_started": false,
+    "s8_executed": false,
+    "m3_entered": false
+  }
+}

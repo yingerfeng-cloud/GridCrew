@@ -1,0 +1,572 @@
+{
+  "schema_version": 1,
+  "milestone": "M2",
+  "stage": "S6",
+  "recorded_date": "2026-09-29",
+  "implementation_baseline_commit": "701b19b9de2f285a0f81d0720f77795bb6c5af4f",
+  "candidate_commit": null,
+  "s6_passed": true,
+  "s7_started": false,
+  "s8_executed": false,
+  "m3_started": false,
+  "business_recovery_gate_passed": true,
+  "successful_business_restore": {
+    "backup_id": "033ea902-dcac-441b-b107-205eaf557e81",
+    "source_project": "gridcrew-m2-s6-dr-64bb0fde79d4-source",
+    "target_project": "gridcrew-m2-s6-dr-64bb0fde79d4-restore",
+    "tasks": {
+      "compensation_pending": {
+        "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+        "final_state": "cancelled",
+        "run_id": "01a0ecde-d5b2-71bf-a49b-286a9567c1fb",
+        "task_id": "836cba81-b7d7-40c6-a84e-603b4fafedb3",
+        "workflow_id": "gc-task-v1-d6b1cf146c784da09ff54fe8cabd43c9-836cba81b7d740c6a84e603b4fafedb3"
+      },
+      "completed": {
+        "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+        "final_state": "completed",
+        "run_id": "01a0ecde-d417-7777-84c2-b255d3ed8398",
+        "task_id": "9deba304-e849-42a1-aefc-2925542d3719",
+        "workflow_id": "gc-task-v1-d6b1cf146c784da09ff54fe8cabd43c9-9deba304e84942a1aefc2925542d3719"
+      },
+      "scheduled_completed": {
+        "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+        "final_state": "completed",
+        "run_id": "01a0ecdf-4f24-7301-89ad-ef605b102e69",
+        "task_id": "80297278-f7a6-4708-bc83-07b8e09dcd99",
+        "workflow_id": "gc-task-v1-d6b1cf146c784da09ff54fe8cabd43c9-80297278f7a64708bc8307b8e09dcd99"
+      },
+      "waiting_approval": {
+        "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+        "final_state": "completed",
+        "run_id": "01a0ecde-d523-7412-aa38-cd1f696812c1",
+        "task_id": "ab13ccae-bb0e-4a55-b6b5-7a8ebd675769",
+        "workflow_id": "gc-task-v1-d6b1cf146c784da09ff54fe8cabd43c9-ab13ccaebb0e4a55b6b57a8ebd675769"
+      },
+      "waiting_input": {
+        "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+        "final_state": "completed",
+        "run_id": "01a0ecde-d4cc-7f3c-b50d-37e6eafaf0ef",
+        "task_id": "cc21c6dc-8e8d-472d-a459-9724ef7d8e43",
+        "workflow_id": "gc-task-v1-d6b1cf146c784da09ff54fe8cabd43c9-cc21c6dc8e8d472da4599724ef7d8e43"
+      }
+    },
+    "schedule_id": "gc-schedule-v1-d6b1cf146c784da09ff54fe8cabd43c9-f3384e8364394ed0b47b21e882e4cd95",
+    "schedule_paused": true,
+    "schedule_actions": 1,
+    "strict_native_replayed_runs": 9,
+    "source_unchanged": true,
+    "target_server_restart_count": 0,
+    "fresh_human_oidc_original_principals": true,
+    "owner_approval_and_recovery_denied": true,
+    "original_compensation_recovered_and_duplicate_no_effect": true,
+    "gridcrew_tasks": 5,
+    "lost_original_tasks": 0,
+    "duplicate_business_tasks": 0,
+    "lost_original_deliverables": 0,
+    "duplicate_deliverables": 0,
+    "original_immutable_fact_rows_preserved": {
+      "approval_decisions": 1,
+      "approvals": 2,
+      "artifact_versions": 4,
+      "audit_events": 33,
+      "employee_release_policy_references": 1,
+      "employee_releases": 1,
+      "evidence": 3,
+      "input_revision_artifacts": 0,
+      "input_revisions": 0,
+      "task_deliverables": 3,
+      "task_input_artifacts": 5,
+      "tasks": 5
+    },
+    "original_parent_runs_unchanged": true,
+    "denied_and_duplicate_commands_no_fact_effect": true,
+    "target_keycloak_restart_count": 0,
+    "cut_index_sha256": "7b5a6d6d17d726cd40f4855cc238adc439b675fc5701913d603f5fe629875a41",
+    "restored_original_native_protobuf_sha256": {
+      "01a0ecde-d417-7777-84c2-b255d3ed8398": "3fde8eb6069af0e25395576524526b0128272cbd2c71d05cb5fbbf7a823c22ff",
+      "01a0ecde-d4cc-7f3c-b50d-37e6eafaf0ef": "badaf658ff94996ddecd0075327dc533ca473493b2d8d8466c4a2b6b30bc96db",
+      "01a0ecde-d523-7412-aa38-cd1f696812c1": "0e44394f3dfd04f6b852c2902b8d72d2c9cd4ed5f0846c699ed983be4cd513d9",
+      "01a0ecde-d5b2-71bf-a49b-286a9567c1fb": "8ac417551e6a36b833485ef81e9779980c7e752aa5650522ce845da4a100e030",
+      "01a0ecde-d63b-7162-ac01-c62c582ce1c9": "e584260a80ccdbbaa27d9c877737f84f713c89a8d95240de85c8f7c684b6e280",
+      "01a0ecde-d6ae-759a-98f4-2dd822e82198": "c8c7ed0c36dabd4bbc7e22cbc00cf8940cfb9a6221512e15dba69c01b275491d",
+      "01a0ecdf-4db8-70d1-aee3-f5965e10a31b": "09e1e660c93579b806419799b5501c3709b6b783803d90bcc6be800e2aea8c70",
+      "01a0ecdf-4f24-7301-89ad-ef605b102e69": "244fc1fa67fe376fe3f10cb8359f218a33dde1ee75480e914b76159758ccce0d"
+    },
+    "cut_seconds": 3.874417,
+    "persistent_restore_seconds": 14.52948,
+    "business_recovery_seconds": 53.36119233397767,
+    "browser_e2e_proof": false,
+    "pytest_passed": 1,
+    "pytest_failed": 0,
+    "pytest_skipped": 0,
+    "pytest_seconds": 108.29,
+    "exit_code": 0,
+    "prepared_source_reinitialized": false,
+    "target_subnet": "10.250.0.0/24"
+  },
+  "browser_e2e_proof": false,
+  "worker_deployment": "Three actual SDK Workers from locked host installation, not three container processes",
+  "authorized_cleanup": {
+    "user_approved": true,
+    "projects": [
+      "gridcrew-m2-s6-dr-b3578202fe29-source",
+      "gridcrew-m2-s6-dr-db87561b10dd-source",
+      "gridcrew-m2-s6-dr-28d3cf44e15f-source",
+      "gridcrew-m2-s6-dr-2f3a5a5cfa60-source"
+    ],
+    "business_databases_verified_empty_before_stop": true,
+    "all_selected_containers_stopped_before_removal": true,
+    "all_selected_networks_unattached_before_removal": true,
+    "removed_containers": 26,
+    "removed_networks": 4,
+    "full_timestamped_log_archives": 26,
+    "private_archive_directory_name": "gridcrew-m2-s6-dr-cleanup-0bhm2khy",
+    "private_archive_directory_mode": "0700",
+    "private_archive_file_mode": "0600",
+    "private_receipt_sha256": "2b6c00b3da90fa3191a0af65c59cb8d9e69f82715dd1373de3d5a467bdba8931",
+    "volumes_deleted": 0,
+    "all_preexisting_volumes_preserved": true,
+    "other_containers_checked": 135,
+    "other_container_identities_running_started_restarts_unchanged": true,
+    "current_source_and_restore_retained": true,
+    "docker_networks_after": 29,
+    "global_prune_performed": false,
+    "recoverability": "Named data volumes, original private environments, locked image references, inspection metadata and full logs retained for reconstruction; removed container and network identities are retired."
+  },
+  "attempts": [
+    {
+      "source_project": "gridcrew-m2-s6-dr-7a5ea7dad942-source",
+      "target_project": "gridcrew-m2-s6-dr-7a5ea7dad942-restore",
+      "private_directory_name": "gridcrew-m2-s6-dr-business-aunj6la3",
+      "exit_code": 1,
+      "pytest_failed": 1,
+      "pytest_seconds": 72.58,
+      "backup_started": false,
+      "human_oidc_actual_login": true,
+      "business_tasks_created": 4,
+      "failure": "Fixture omitted formal close reconciliation; native Completed remained result_recorded projection. Held record_result Task expired real Activity retry/timeout before native Cancel was submitted.",
+      "original_runs": [
+        {
+          "task_id": "2d18f432-ed61-4a37-a8a7-da6cd839d72a",
+          "run_id": "01a0ebfa-22de-7984-a8c7-d083bde20f82",
+          "native_status": "Completed"
+        },
+        {
+          "task_id": "de72f442-a043-416e-a5f9-2ecc7729dde8",
+          "run_id": "01a0ebfa-23dd-741a-abc6-78348e2295a4",
+          "native_status": "Running"
+        },
+        {
+          "task_id": "39ab040a-d978-4afa-b51c-ac3529e1ee52",
+          "run_id": "01a0ebfa-2389-762c-a94d-3420f23b661c",
+          "native_status": "Running"
+        },
+        {
+          "task_id": "ca957f6e-6573-434b-8200-5b4d4a616e02",
+          "run_id": "01a0ebfa-242c-7885-8ec3-215be034d5b9",
+          "native_status": "Failed"
+        }
+      ],
+      "waiting_approval_child_runs": [
+        "01a0ebfa-249c-7742-9d1e-f0bf35467003",
+        "01a0ebfa-27ff-73de-85f4-606f90c330c8"
+      ],
+      "original_tasks_and_history_preserved": true,
+      "not_counted_as_restoration_success": true
+    },
+    {
+      "source_project": "gridcrew-m2-s6-dr-b3578202fe29-source",
+      "private_directory_name": "gridcrew-m2-s6-dr-business-f8bum4tr",
+      "exit_code": 1,
+      "failure": "Prerequisite Compose startup reported Keycloak unhealthy; supervisor subsequently restarted it three times.",
+      "business_test_started": false,
+      "target_containers_created": false,
+      "keycloak_restart_count": 3,
+      "java_killed_log_entries_observed": 2,
+      "current_oom_killed": false,
+      "current_cgroup_oom_kill": 0,
+      "historical_docker_events_available": false,
+      "oom_root_cause_confirmed": false,
+      "original_container_memory_limit_bytes": 0,
+      "not_counted_as_startup_success": true
+    },
+    {
+      "source_project": "gridcrew-m2-s6-dr-5bb0f4c30a06-source",
+      "target_project": "gridcrew-m2-s6-dr-5bb0f4c30a06-restore",
+      "private_directory_name": "gridcrew-m2-s6-dr-business-hslxyzg0",
+      "exit_code": 1,
+      "pytest_failed": 1,
+      "pytest_seconds": 44.42,
+      "backup_started": false,
+      "failure": "Formal Schedule creation returned 403: fixture service_subject baseline deliberately lacks task:create. No production policy weakened.",
+      "source_keycloak_subsequent_restart_count_observed": 1,
+      "original_runs": [
+        {
+          "task_id": "17867343-090b-4ce7-ba1e-c74284849eaa",
+          "run_id": "01a0ec04-9f75-789b-8efe-5b51c8dc0f85",
+          "native_status": "Completed"
+        },
+        {
+          "task_id": "d20d3641-6a95-40f2-97fd-85854903ff35",
+          "run_id": "01a0ec04-9fdf-7cc0-97a5-7ee809948d98",
+          "native_status": "Running",
+          "last_live_query_phase": "waiting_input"
+        },
+        {
+          "task_id": "86221ccd-03ce-47b5-be72-466519ec8e40",
+          "run_id": "01a0ec04-a07a-737b-b95c-01186fc24ee8",
+          "native_status": "Running",
+          "last_live_query_phase": "waiting_approval"
+        },
+        {
+          "task_id": "8a45ff84-facf-49e9-ad6e-ef9aae639661",
+          "run_id": "01a0ec04-a0de-778f-9a5a-21280cc06a73",
+          "native_status": "Running",
+          "last_live_query_phase": "compensation_pending"
+        }
+      ],
+      "read_only_projection_counts": { "completed": 1, "validated": 2, "compensation_pending": 1 },
+      "formal_schedules_created": 0,
+      "original_facts_and_history_preserved": true,
+      "not_counted_as_restoration_success": true
+    },
+    {
+      "source_project": "gridcrew-m2-s6-dr-db87561b10dd-source",
+      "private_directory_name": "gridcrew-m2-s6-dr-business-zgtulb24",
+      "exit_code": 1,
+      "failure": "Startup guard rejected Keycloak restart_count=1, even though later healthy.",
+      "business_test_started": false,
+      "gridcrew_database_empty_verified": true
+    },
+    {
+      "source_project": "gridcrew-m2-s6-dr-28d3cf44e15f-source",
+      "private_directory_name": "gridcrew-m2-s6-dr-business-pd61qgwm",
+      "exit_code": 1,
+      "failure": "Startup guard again rejected Keycloak restart_count=1, memory limit 1073741824; current cgroup oom_kill=0.",
+      "business_test_started": false,
+      "temporal_restart_count": 0,
+      "shared_vm_mem_available_kib": 489552,
+      "oom_root_cause_confirmed": false
+    },
+    {
+      "source_project": "gridcrew-m2-s6-dr-2e44f63db59f-source",
+      "target_project": "gridcrew-m2-s6-dr-2e44f63db59f-restore",
+      "private_directory_name": "gridcrew-m2-s6-dr-business-_34h3uly",
+      "exit_code": 1,
+      "pytest_failed": 1,
+      "pytest_seconds": 52.87,
+      "backup_started": false,
+      "failure": "Cancel was accepted before the held record_result Activity actually began, so pending compensation had no delivered Artifact/Evidence. Fixture now waits for real post-delivery Activity start before native Cancel.",
+      "original_parent_runs": [
+        {
+          "task_id": "0f64b21f-8acf-4ba7-88a9-0fcdeb63f03a",
+          "run_id": "01a0ec12-a2c5-726e-af60-cef84657dce2"
+        },
+        {
+          "task_id": "124d3bbf-f0db-4fa2-8425-9f3b8fe23a88",
+          "run_id": "01a0ec12-a372-71ed-8185-9a817c89c543"
+        },
+        {
+          "task_id": "5ff5f455-eded-4ce7-ae2c-c4749d271fec",
+          "run_id": "01a0ec12-a3cc-7b70-96d4-94a62bcc6bd2"
+        },
+        {
+          "task_id": "2f34a9b5-3482-49ce-a79e-ab2c8e5b3a76",
+          "run_id": "01a0ec12-a432-7877-bab6-454f82447b9f"
+        }
+      ],
+      "not_counted_as_post_delivery_restoration_success": true
+    },
+    {
+      "source_project": "gridcrew-m2-s6-dr-9f56880977d0-source",
+      "target_project": "gridcrew-m2-s6-dr-9f56880977d0-restore",
+      "private_directory_name": "gridcrew-m2-s6-dr-business-b72wnny0",
+      "exit_code": 1,
+      "pytest_failed": 1,
+      "pytest_seconds": 79.6,
+      "backup_id": "87eec99e-5fec-4eb2-9516-27595098aa07",
+      "namespace_id": "49ece8e6-52ee-4854-8897-fe46bf4780d7",
+      "cut_seconds": 3.643129,
+      "persistent_restore_seconds": 8.229063,
+      "business_tasks_at_cut": 5,
+      "original_native_runs": 8,
+      "failure": "Raw SDK JSON re-export digest differed. Read-only diagnosis verified all eight full protobuf event sequences exactly equal, same counts, no appended events; SDK MessageToJson map ordering is not canonical.",
+      "business_resumption_started": false,
+      "business_rto_verified": false,
+      "original_full_native_events_equal_read_only": true,
+      "not_counted_as_complete_business_restoration_success": true
+    },
+    {
+      "source_project": "gridcrew-m2-s6-dr-2f3a5a5cfa60-source",
+      "private_directory_name": "gridcrew-m2-s6-dr-business-7wztl5j9",
+      "exit_code": 1,
+      "failure": "Startup guard rejected another Keycloak restart_count=1; no business pytest started.",
+      "business_test_started": false,
+      "gridcrew_database_empty_verified": true,
+      "shared_vm_mem_available_kib": 450840
+    },
+    {
+      "source_project": "gridcrew-m2-s6-dr-64bb0fde79d4-source",
+      "target_project": "gridcrew-m2-s6-dr-64bb0fde79d4-restore",
+      "private_directory_name": "gridcrew-m2-s6-dr-business-79fjaw4g",
+      "exit_code": 1,
+      "failure": "Docker refused empty target network creation: all predefined address pools have been fully subnetted.",
+      "source_temporal_restart_count": 0,
+      "source_keycloak_restart_count": 0,
+      "source_gridcrew_schema_empty_verified": true,
+      "target_containers": 0,
+      "business_test_started": false,
+      "resources_and_private_prerequisites_preserved": true
+    }
+  ],
+  "owned_idle_identity_resource_release": {
+    "deletion_performed": false,
+    "all_containers_volumes_logs_preserved": true,
+    "user_services_stopped": false,
+    "source_business_services_stopped": false,
+    "empty_failed_source_keycloak": [
+      {
+        "project": "gridcrew-m2-s6-dr-b3578202fe29-source",
+        "container_id": "24b0e9d018020e2d11ea059764a109114500955d8650139ca64ba6f3195981aa",
+        "empty_business_database_verified": true,
+        "exit_code": 143,
+        "restart_count_at_stop": 4
+      },
+      {
+        "project": "gridcrew-m2-s6-dr-db87561b10dd-source",
+        "container_id": "08bcb725b73a2c45298c6c564ab4fc430630bb2ea27c2a054cd53595629cc463",
+        "empty_business_database_verified": true,
+        "exit_code": 143,
+        "restart_count_at_stop": 1
+      }
+    ],
+    "completed_technical_target_keycloak": [
+      {
+        "project": "gridcrew-m2-s6-dr-d7a28d101b6c-restore-fixed",
+        "container_id": "43fb0f29d7e94b2d6817180cdabcaa2912a66d83ca3955598d00a6259c390f78",
+        "exit_code": 143
+      },
+      {
+        "project": "gridcrew-m2-s6-dr-fd9f6ae89b97-restore",
+        "container_id": "c4844ab54785ec4bca076484a7f12045b994dce74586b777a5f24348c6e20cd5",
+        "exit_code": 143
+      },
+      {
+        "project": "gridcrew-m2-s6-dr-bb7182d738bc-restore",
+        "container_id": "be0992e66adaae809bf0d30421f5a882bc1dcb7c05d0642043eeaa7c1e32dd07",
+        "exit_code": 143
+      },
+      {
+        "project": "gridcrew-m2-s6-dr-505d920253e7-restore",
+        "container_id": "fa67be9c2775b2bdcbd3f945cdf764cc394ed7cabd5913cfc79d530c5926851b",
+        "exit_code": 143
+      }
+    ],
+    "pre_stop_audit_all_four_targets": {
+      "business_tasks": 0,
+      "task_commands": 0,
+      "formal_schedules": 0,
+      "technical_schedules_paused": true,
+      "technical_schedule_actions": 0
+    },
+    "shared_vm_mem_available_kib_after_release": 2309604,
+    "prior_resource_audits_are_historical_not_current": true,
+    "additional_empty_fifth_source_keycloak_stopped": {
+      "project": "gridcrew-m2-s6-dr-28d3cf44e15f-source",
+      "container_id": "c6e053ee36c3e465360afbd0248b03215bd28d572978dc526363fad23cc64e3e",
+      "empty_business_database_verified": true,
+      "volumes_and_logs_preserved": true
+    }
+  },
+  "software_validation": {
+    "maintenance_tests": { "passed": 9, "seconds": 1.07 },
+    "maintenance_api_csrf_settings": { "passed": 68, "seconds": 4.41 },
+    "full_check_before_latest_heap_and_restart_guards": {
+      "exit_code": 0,
+      "python_passed": 446,
+      "python_integration_e2e_deselected": 117,
+      "typescript_passed": 15,
+      "ruff_files": 374,
+      "mypy_sources": 285,
+      "security_sources": 500,
+      "node_licenses": 382,
+      "python_licenses": 69
+    },
+    "architecture_and_maintenance_after_heap_bound": { "passed": 22, "seconds": 1.33 }
+  },
+  "new_verification_environment_only": {
+    "keycloak_memory_limit": "1g",
+    "keycloak_heap": "-Xms128m -Xmx384m",
+    "source_startup_restart_count_required": 0,
+    "preserved_user_services_recreated": false
+  },
+  "latest_engineering_check": {
+    "exit_code": 0,
+    "failure_stops_immediately": true,
+    "python_passed": 469,
+    "python_seconds": 10.61,
+    "python_integration_e2e_deselected": 117,
+    "typescript_passed": 15,
+    "ruff_files": 378,
+    "mypy_sources": 289,
+    "security_sources": 506,
+    "node_licenses": 382,
+    "python_licenses": 69,
+    "strict_authority_baseline_passed": true,
+    "preceding_sandbox_denial": {
+      "python_passed": 444,
+      "python_failed": 7,
+      "seconds": 16.8,
+      "cause": "Local loopback bind and locked ephemeral Temporal test server startup denied by sandbox; no tests skipped or softened"
+    },
+    "scope_note": "Latest full engineering check ran after the approved target-only network guard, prepared-source reuse guard and successful four-state business recovery. Regular integration/e2e are explicitly deselected here; the separate current-source 12-file live S6 aggregate subsequently passed 41 cases without skips (432.34 seconds), see m2_s6_final_gate_references.json. S6 self-test gate passed; stage commit pending, S7/S8/M3 not started."
+  },
+  "current_source_sha256": {
+    "apps/api/src/gridcrew_api/app.py": "e3eb1cef43cfa569f379982e583e0091f7434aa2e811f10ca1136b97f26360de",
+    "packages/py/config/src/gridcrew_config/settings.py": "f9a39c4eea6e26992086e3d22054873bbe41a8479f6fc4efba4c6ea4df7617cd",
+    "scripts/verify_m2_business_restore.py": "d9e40eb4ae36a81cb14317ed2e023b9b7bddfe7dd3c31d0525e82b081ac8fa94",
+    "scripts/verify_m2_persistence_restore.py": "cfbb55e307bc6081c8cd0fc7dcf6accbaf18254e20de44399ecfd1a03ce6c955",
+    "infra/compose/disaster-recovery-network.yaml": "2dc35dda684e65732f4f1496eea6181f452a31780a44ff89b85e589d4d11d334",
+    "tests/test_m2_dr_network.py": "97b6e62694ac0812e57b3ebb0b1206652b309cbac99c5d0a788bee36542c1ef5",
+    "tests/test_m2_business_prerequisites.py": "8105ceff824b8dd78f57abf5ac92c61b225ed69cfd073e8523c8b2b234b39407",
+    "tests/integration/m2_business_dr_support.py": "0d2714f42c80564e1e1e442dcface46d156139ffb5339b5d9d01b1aeac1f2ea9",
+    "tests/integration/test_m2_business_restore.py": "691470ddb563b0dc18586ff7d7c29670946886507e591a1b484476e0fc8d9b9b",
+    "tests/integration/m2_native_history_equivalence.py": "6d47383dedbff6f3cab26a2fbe867ee500bcd5b76096d73e9237e5fc10a76959",
+    "tests/test_m2_business_history.py": "a8779a856ea0940e2e390c1f5a548b19ba1c5f94a65fec3a52ab0685dfc5d29f",
+    "apps/api/tests/test_maintenance.py": "35a626c9923c818f0b1ae9b95d8da7667b8b8e73cb4460fb080083d23266816c",
+    "infra/compose/disaster-recovery-test.yaml": "1f1ff17e33f5c74719170ac44072e7d35ca5501b44ba104a2a7ac331b939f3e9",
+    "infra/compose/compose.yaml": "040ad358b4c76606d49787507ade45b064ccb7b63b796f5aeee3df53a22c323b",
+    ".env.example": "b4ef2f46290ab9abe70e8cd560b45bdfbf23255a4e288da0ceb5c2bf0fd18c25"
+  },
+  "network_permission_boundary": {
+    "snapshot_scope": "Original unapproved network blocker; later approval and resumption are recorded below without rewriting earlier audits",
+    "first_occurrence_this_continuation": true,
+    "first_occurrence_scope": "Historical initial implementation turn; not the subsequent read-only continuation audit",
+    "docker_networks": 32,
+    "owned_dr_networks": 22,
+    "network_removal_performed": false,
+    "explicit_extra_subnet_configured": false,
+    "global_docker_config_changed": false,
+    "new_environment_creation_stopped": true,
+    "confirmation_required": "Historical request, resolved by the subsequent explicit user approval recorded in authorized_resumption",
+    "authorized_resumption": {
+      "user_approved": true,
+      "target_project": "gridcrew-m2-s6-dr-64bb0fde79d4-restore",
+      "explicit_target_subnet": "10.250.0.0/24",
+      "docker_network_inventory_checked": true,
+      "host_ipv4_routes_checked": true,
+      "conflict_checks_repeated_before_target_compose": true,
+      "source_subnet_changed": false,
+      "global_docker_config_changed": false,
+      "cleanup_permitted_for_unneeded_test_containers_if_required": true,
+      "cleanup_performed": true,
+      "prepared_source_reinitialized": false,
+      "prerequisite_guard_tests_and_existing_backup_boundaries_passed": 53,
+      "software_test_seconds": 0.38,
+      "strict_mypy_sources": 289,
+      "goal_status_on_resumption": "active",
+      "business_gate_status": "passed",
+      "business_gate_passed": true
+    },
+    "continuation_audit": {
+      "consecutive_goal_turns_observed": 2,
+      "explicit_confirmation_received": false,
+      "continuation_message_treated_as_authorization": false,
+      "read_only_audit_exit_code": 0,
+      "source_project": "gridcrew-m2-s6-dr-64bb0fde79d4-source",
+      "source_gridcrew_database_empty": true,
+      "source_support_services_running_healthy": 4,
+      "source_support_services_restart_counts": {
+        "postgres": 0,
+        "seaweedfs": 0,
+        "keycloak": 0,
+        "temporal": 0
+      },
+      "target_project": "gridcrew-m2-s6-dr-64bb0fde79d4-restore",
+      "target_containers": 0,
+      "docker_networks": 32,
+      "owned_dr_networks": 22,
+      "new_business_attempts": 0,
+      "implementation_changes": false,
+      "external_mutations_performed": false,
+      "goal_status": "active",
+      "blocked_status_threshold_reached": false,
+      "remaining_gate": "Explicit network authority is still required before continuing the incomplete four-state business restore gate. S6 remains unpassed and uncommitted; S7/S8/M3 remain unopened."
+    },
+    "third_goal_turn_audit": {
+      "recorded_date": "2026-09-29",
+      "consecutive_goal_turns_observed": 3,
+      "previous_goal_turn_classification": "no_progress",
+      "verified_live_wait": false,
+      "explicit_confirmation_received": false,
+      "container_questions_treated_as_cleanup_authorization": false,
+      "read_only_audit_exit_code": 0,
+      "source_project": "gridcrew-m2-s6-dr-64bb0fde79d4-source",
+      "source_gridcrew_database_empty": true,
+      "source_support_services_running_healthy": 4,
+      "source_support_services_restart_counts": {
+        "postgres": 0,
+        "seaweedfs": 0,
+        "keycloak": 0,
+        "temporal": 0
+      },
+      "target_project": "gridcrew-m2-s6-dr-64bb0fde79d4-restore",
+      "target_containers": 0,
+      "docker_networks": 32,
+      "owned_dr_networks": 22,
+      "implementation_changes": false,
+      "new_business_attempts": 0,
+      "external_mutations_performed": false,
+      "blocked_status_threshold_reached": true,
+      "goal_status_returned_by_update_goal": "blocked",
+      "record_validation": {
+        "strict_baseline_exit_code": 0,
+        "secret_scan_exit_code": 0,
+        "secret_scan_sources": 503,
+        "current_source_sha256_matches": 11,
+        "reference_state_assertions_passed": true,
+        "explicit_three_file_format_check_passed": true,
+        "git_diff_check_passed": true,
+        "business_gate_rerun": false,
+        "scope": "Documentation, safe references and unchanged source hashes only; no new business recovery result"
+      },
+      "remaining_gate": "Approval for a conflict-checked local subnet scoped only to the named owned restore target is still missing. No cleanup, new restore attempt, S6 commit or S7/S8/M3 advancement occurred."
+    }
+  },
+  "additional_empty_source_support_services_stopped": {
+    "pre_stop_verified": {
+      "gridcrew_schema_empty": true,
+      "non_system_native_executions": 0,
+      "non_system_native_schedules": 0
+    },
+    "container_ids": [
+      "f555c25393e6b69f745bb9a548166cc78aad5d11411c7c82212636ad2a152c3e",
+      "0920cbd49c8e3f812369a79fbdf2e4c636be8aea6f951e3d3961a84a64d49432",
+      "be6c63062d18b526a44576f61c97a2579f170b0e91d6a6bf1184e6399cabee81",
+      "16ad97d001dc6e675d6b5aa1ebeb36b5fb4d18bc93e011a267d230fe92e0f784",
+      "f1b54f9635da5e3b4056c6721ad662687632392116ac5b85532162d9d9c04a2b",
+      "e8c7700a2324bc180c940567f7085b6ac874d642f1882aba0e1467a66a88a913",
+      "5abaeabbd15b0038ef992a96c86729da8275de53830d992f584c261518f656c7",
+      "09f806fddd21d3659a4f6410c03a503440b0b7c2086ea2ef84279850f27ed20e",
+      "86b7287f5d160e44e8f2c9bbb16cdbd90069e849933582652940e159f5f0f973",
+      "1fce782152fa5a1e85f87d90138b6ddddf9dde6d6eb25fdb21d49634254f44c2",
+      "80f5074971d0c69fcc008e81f928d27e907e9a3a8ef91801edf0c60d6b460241",
+      "06b217fc8351c77a484b2e840c0136b41e14f3ae62305f087c1d7e617e3d9ec4",
+      "4f55fbd540d7730dd86fa2aae909790b79b8886e25c0fe8dbb0f98150a100155"
+    ],
+    "scope": "four empty failed sources only: b3578202fe29/db87561b10dd/28d3cf44e15f/2f3a5a5cfa60",
+    "containers_volumes_logs_preserved": true,
+    "network_removal_performed": false,
+    "shared_vm_mem_available_kib_after_stop": 1875416,
+    "original_six_services_and_user_round3a_healthy": true
+  },
+  "remaining": [
+    "Complete actual four-state original business Task restoration",
+    "Original Run, immutable facts, Audit and permission-no-side-effect verification",
+    "Paused formal Schedule no duplicate occurrence",
+    "Measured business recovery, lost and duplicate result counts",
+    "Latest full engineering check and conjunctive S6 gate",
+    "Separate S6 commit before S7; freeze only after S7 and stop for independent S8"
+  ]
+}

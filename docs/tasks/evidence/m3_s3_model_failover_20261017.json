@@ -1,0 +1,488 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-17",
+  "recorded_at_utc": "2026-10-17T05:53:58.088585+00:00",
+  "input_head": "fb2873abc8d897cc29283a22be03f6ad01e5b081",
+  "scope": "verified_unaccepted_primary_request_to_fixed_fallback_with_original_funds_held",
+  "status": "software_verified_real_accounts_models_metering_billing_and_runtime_pending",
+  "sources": [
+    {
+      "path": "docs/architecture/M3_明确拒绝与主备切换增量_20261017.md",
+      "bytes": 4048,
+      "sha256": "65bde7b9b84f13d89a8204fb6e93f0f1bb329718427ff171b97552a903752650"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 6316,
+      "sha256": "c9c8d835dc669e5678616d2f65d121ac452c9ce2325e565c61adf75017b1dc6a"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S3_明确拒绝与主备切换执行记录.md",
+      "bytes": 3655,
+      "sha256": "52d98c2589987f78f93171c6f4cc9bbb430692979b04a3b4630127c72c813eb0"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 29098,
+      "sha256": "e200fa2d78ff166eb48c298b2749d51e3da33c2921d79c089c3a7a987a89dd25"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 31088,
+      "sha256": "48731441ab62745acea6e41daaf91771e4af14952b0b356f4f3e121753c065ba"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_invocation.py",
+      "bytes": 2816,
+      "sha256": "953cc1df7a02238b1c61b8eb1c0836f586e78bd5882af12bb28bcf35b7bc9870"
+    },
+    {
+      "path": "packages/py/model_gateway/src/gridcrew_model_gateway/rejection.py",
+      "bytes": 1679,
+      "sha256": "9ab291970499e039a5470542a177e80880b615518de26fbb3438b42e7135441a"
+    },
+    {
+      "path": "packages/py/model_gateway/tests/test_rejection.py",
+      "bytes": 2407,
+      "sha256": "0870c49828cb0995eca944f7bb5e97b4438c26da7d7979d95ae9dfc61cace7db"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_call_authority.py",
+      "bytes": 8838,
+      "sha256": "ce2bdf22da51c2272f689d8fb6e97630bcfbc64c33f8705d8282f3e8c80c5fb9"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_calls.py",
+      "bytes": 26788,
+      "sha256": "f1037ed5cf23e69280451c145cd25ae1306cfe148ba969acc6cc89b76ef6c682"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_invocation.py",
+      "bytes": 9898,
+      "sha256": "29739608b3d8441b6d2d915e6beef5a6bc4b74dc850f75d1e4a967a3403614f5"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_observations.py",
+      "bytes": 24681,
+      "sha256": "30b22a19cc57031bcb8f44274197ce5185009665a80295ab2b8fb03d7899227b"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_call_authority.py",
+      "bytes": 9383,
+      "sha256": "3771c38c8aa6ae7aa434aec75d2b51f6f891945a38444a42183f5a71be482290"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_send_preparation.py",
+      "bytes": 12389,
+      "sha256": "b2878dccdd00f178f218cfd138e1f502f4f86a646df22e9d6c38054cd4a9626f"
+    },
+    {
+      "path": "tests/fixtures/m3_model_failover.py",
+      "bytes": 7874,
+      "sha256": "5d27435a8767e580ef4d13e82164826eb0f7311bb0fc30b990387235f4cce16d"
+    },
+    {
+      "path": "tests/test_m3_cognitive_factory.py",
+      "bytes": 9408,
+      "sha256": "096c09bb98d36af3f7a3f7cf10c0c7a05396e25a6609df65c1a0722392ef22d2"
+    },
+    {
+      "path": "tests/test_m3_model_failover.py",
+      "bytes": 15525,
+      "sha256": "54375c2dac99bbd6289edc163a086a0ccdca2d39beb2218d10852fd299161394"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/factory.py",
+      "bytes": 9564,
+      "sha256": "9cfd331ed06b85a1caad8e67bae7942d3066904ebabf5e977f2d0d31ad942021"
+    }
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-model-failover-20261017/baseline-docs.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/baseline-initial.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/build-application.log",
+      "bytes": 269,
+      "sha256": "02e511d5e77f95ba505df23f7b89614feb81d4de46d3245ecff94cba5e04ab93"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/build-model-gateway.log",
+      "bytes": 273,
+      "sha256": "7112171716d6896629ff468d05911a7d4be7a427c409fbbc9ba16e70e0cb8251"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/build-persistence.log",
+      "bytes": 269,
+      "sha256": "67ce4b6fd69aa6a5165f408e00b0b97c2ccae67012ee68825eaf685a17368356"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/build-worker-agent.log",
+      "bytes": 271,
+      "sha256": "6b9565a910667f43b8f5710b2f9f4392b72dc403ea79e0a9e7c9b51367799c40"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/diff-check-initial.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/diff-check.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/docs-check.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/docs-final-check.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/docs-format-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/docs-format.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/focused-final-v2.log",
+      "bytes": 180,
+      "sha256": "f1de25ff97f15661c0109b4baa900fb2668ffff5cfa9894c78a7061e1770d610"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/focused-final.log",
+      "bytes": 180,
+      "sha256": "0459526dbb1438880630e0deed9fd9d8cea5b9f10a7f635eeaa8d4f6c38dfd8b"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/focused-fourth.log",
+      "bytes": 180,
+      "sha256": "49cf04a2677d7f5fb161d049b815050006494325b3206d3bc5e285e2cdbfbf65"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/focused-initial.log",
+      "bytes": 79719,
+      "sha256": "25779af60559f1afafdd04b2182e580625db20b6d6393fefc249006166be91df"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/focused-second.log",
+      "bytes": 44259,
+      "sha256": "a8db17f1fecdfc2b6e3cb5760d339df733b923469bac2f61244c58f6f4f3f480"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/focused-third.log",
+      "bytes": 99,
+      "sha256": "40672637e4b8186493bf3fddbbedceade73a40ed9034ef5fa1e073d918cd9537"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/focused.log",
+      "bytes": 3960,
+      "sha256": "fc18979198f067e9ef43f91d91bea30e49eef1d35274ef14f2d5ca739ff2f839"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/format-final.log",
+      "bytes": 28,
+      "sha256": "d2a675e071f3166e4b693db7710be947374793a70440faec9d101c38472b51be"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/format.log",
+      "bytes": 28,
+      "sha256": "d7fb19af93b4a682d9d16da71ac1700bc6260c1885ec64c6e5e44e76d532b5c0"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/freeze-final.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/generated.log",
+      "bytes": 506,
+      "sha256": "0c0143835a3b9ce8e42442e73cdec8b597f73347a80cfbfac38d197921bef58a"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/lock.log",
+      "bytes": 30,
+      "sha256": "b0a05f9792ba15bbfa5a1ffe8e7c58102587662277a765d57e8f9039c5b42447"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/mypy-final.log",
+      "bytes": 45,
+      "sha256": "3c3721e8380f9160b8a10303d2229853a8ae82f48df47d48f570be0948c39911"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/mypy-initial.log",
+      "bytes": 45,
+      "sha256": "3c3721e8380f9160b8a10303d2229853a8ae82f48df47d48f570be0948c39911"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/mypy.log",
+      "bytes": 45,
+      "sha256": "3c3721e8380f9160b8a10303d2229853a8ae82f48df47d48f570be0948c39911"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/ruff-initial.log",
+      "bytes": 2151,
+      "sha256": "ea7f4b9ea34e6087a8cd9d5b9be485c7d93c5ff312e1ee01f6f9cffcbb209c00"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/ruff.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/security-final.log",
+      "bytes": 41,
+      "sha256": "7d90ebf73e8b93dbd6d07550219b292218b49789cfaa31327c7aa0bd59a9f294"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/security-initial.log",
+      "bytes": 41,
+      "sha256": "7d90ebf73e8b93dbd6d07550219b292218b49789cfaa31327c7aa0bd59a9f294"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/software-final.log",
+      "bytes": 3856,
+      "sha256": "0e996aa845b03430d4d6ca4a5293ea6e21366bb1d908834c57dcb8724107a8e7"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/software.log",
+      "bytes": 7653,
+      "sha256": "c66ffc5dd016c6d1097c532ba621bef4450d7839affd7d5d1aa075dff9a2b7fc"
+    }
+  ],
+  "verification": {
+    "software": {
+      "passed": 2948,
+      "deselected": 369,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 261.57
+    },
+    "focused": {
+      "passed": 126,
+      "seconds": 3.53
+    },
+    "new_software_cases": 55,
+    "mypy_sources": 750,
+    "ruff": "passed",
+    "formatted_files": 950,
+    "generated_OpenAPI_TS": "reproducible",
+    "S0_frozen_sources": 20,
+    "offline_lock_reproduction": "passed",
+    "strict_baseline_docx_prototype_archive": "passed",
+    "security_source_files": 1300,
+    "builds": {
+      "wheel_modules_byte_matched": 7,
+      "modules": [
+        {
+          "path": "packages/py/application/src/gridcrew_application/model_invocation.py",
+          "sha256": "953cc1df7a02238b1c61b8eb1c0836f586e78bd5882af12bb28bcf35b7bc9870",
+          "bytes": 2816,
+          "wheel": ".tools/m3-model-failover-20261017/dist/gridcrew_application-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/model_gateway/src/gridcrew_model_gateway/rejection.py",
+          "sha256": "9ab291970499e039a5470542a177e80880b615518de26fbb3438b42e7135441a",
+          "bytes": 1679,
+          "wheel": ".tools/m3-model-failover-20261017/dist/gridcrew_model_gateway-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/model_call_authority.py",
+          "sha256": "ce2bdf22da51c2272f689d8fb6e97630bcfbc64c33f8705d8282f3e8c80c5fb9",
+          "bytes": 8838,
+          "wheel": ".tools/m3-model-failover-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/model_calls.py",
+          "sha256": "f1037ed5cf23e69280451c145cd25ae1306cfe148ba969acc6cc89b76ef6c682",
+          "bytes": 26788,
+          "wheel": ".tools/m3-model-failover-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/model_invocation.py",
+          "sha256": "29739608b3d8441b6d2d915e6beef5a6bc4b74dc850f75d1e4a967a3403614f5",
+          "bytes": 9898,
+          "wheel": ".tools/m3-model-failover-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/model_observations.py",
+          "sha256": "30b22a19cc57031bcb8f44274197ce5185009665a80295ab2b8fb03d7899227b",
+          "bytes": 24681,
+          "wheel": ".tools/m3-model-failover-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl"
+        },
+        {
+          "path": "workers/agent/src/gridcrew_worker_agent/factory.py",
+          "sha256": "9cfd331ed06b85a1caad8e67bae7942d3066904ebabf5e977f2d0d31ad942021",
+          "bytes": 9564,
+          "wheel": ".tools/m3-model-failover-20261017/dist/gridcrew_worker_agent-0.0.0-py3-none-any.whl"
+        }
+      ],
+      "locks": [
+        {
+          "path": "uv.lock",
+          "unchanged": true,
+          "sha256": "a3766b2b56a8589bd65ec8be670a17262df359481c271f42af7a05d7c6496ba6"
+        },
+        {
+          "path": "pnpm-lock.yaml",
+          "unchanged": true,
+          "sha256": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663"
+        }
+      ],
+      "third_party_packages": 91,
+      "M2_accepted_commit": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86"
+    },
+    "final_software_command": ".venv/bin/python -m pytest -q -m 'not integration and not e2e'",
+    "full_software_exit_code": 0
+  },
+  "wheels": [
+    {
+      "path": ".tools/m3-model-failover-20261017/dist/gridcrew_application-0.0.0-py3-none-any.whl",
+      "bytes": 161541,
+      "sha256": "1f39b4e2e2aa4960d447de4d4423f4d51482571c831621114cdebce763a62394"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/dist/gridcrew_model_gateway-0.0.0-py3-none-any.whl",
+      "bytes": 9384,
+      "sha256": "2f335b739fb5d78a82c2f2aefb7f01ec599b791516cb1378fa6ad3eef0523606"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/dist/gridcrew_persistence-0.0.0-py3-none-any.whl",
+      "bytes": 307967,
+      "sha256": "895c5e70e2252a86393c916991efc601be81c484bbed8e094d87103ac2c904bb"
+    },
+    {
+      "path": ".tools/m3-model-failover-20261017/dist/gridcrew_worker_agent-0.0.0-py3-none-any.whl",
+      "bytes": 7947,
+      "sha256": "b23c78c37b0bab521f55f2eef594113466f63dac5ce9116bf5cc5f480c496300"
+    }
+  ],
+  "covered_invariants": [
+    "exact_documented_primary_frequency_rejection_codes_only",
+    "original_send_independent_collector_stored_bytes_and_receipts_reverified",
+    "unknown_exchange_never_reprepares_or_falls_back",
+    "one_way_primary_to_fixed_fallback_with_same_call_request_task_release_and_reservation",
+    "current_native_execution_permission_egress_target_and_budget_day_rechecked",
+    "contradictory_late_receipts_block_claim_and_send_after_input_reads",
+    "same_task_six_attempt_cap_includes_other_calls_and_abandoned_unsent_claims",
+    "fallback_uses_own_payload_local_token_count_credential_and_input_evidence",
+    "expired_unsent_fallback_claim_recovers_same_target_with_new_fence",
+    "late_or_expired_proof_prevents_post",
+    "known_rejection_does_not_infer_zero_cost_or_release_original_funds",
+    "fallback_failure_or_unknown_never_bounces_or_resends",
+    "actual_factory_classifier_wired_with_closed_inventory_still_closed",
+    "receipt_normalization_and_historical_candidate_decoder_unchanged"
+  ],
+  "failure_history": [
+    {
+      "run": "focused-initial",
+      "failed": 28,
+      "passed": 34,
+      "cause": "software multi-attempt SQL fixture treated limit parameter as a row field; fixture corrected"
+    },
+    {
+      "run": "focused-second",
+      "failed": 20,
+      "passed": 42,
+      "cause": "tests incorrectly expected held rather than the original pending state for unknown cost; actual funds still held"
+    },
+    {
+      "run": "focused",
+      "failed": 1,
+      "passed": 103,
+      "cause": "test expected native exception instead of existing controlled InvalidMutation; assertion corrected"
+    },
+    {
+      "run": "software",
+      "failed": 1,
+      "passed": 2945,
+      "deselected": 369,
+      "seconds": 266.61,
+      "cause": "full collection preceded that test assertion correction and two additional tests; final full rerun completed"
+    },
+    {
+      "run": "format",
+      "cause": "initial import ordering and long test lines repaired before final checks"
+    }
+  ],
+  "source_basis": {
+    "sources": [
+      "https://help.aliyun.com/en/model-studio/rate-limit",
+      "https://help.aliyun.com/en/model-studio/error-code"
+    ],
+    "inference": "only explicitly documented request-frequency admission rejections qualify; generic 429, billing/quota, 5xx and unavailable outcomes do not prove nonacceptance",
+    "real_account_error_shape": "not_run"
+  },
+  "runtime_boundary": {
+    "actual_components": [
+      "SqlModelCallAuthority",
+      "SqlModelCallJournal",
+      "SqlModelInvocationStore",
+      "SqlModelTransportObservations",
+      "JournaledModelGateway",
+      "JournaledModelSender",
+      "HttpModelTransport_and_codecs",
+      "SqlModelInputEnvelopes",
+      "BoundedCognitiveRuntime",
+      "SqlAgentDecisionEvidence",
+      "SqlModelSendPreparer_fallback_binding"
+    ],
+    "explicit_doubles": [
+      "SQL_transactions_and_concurrency",
+      "IAM_native_execution_and_current_target_price_sources",
+      "object_storage",
+      "complete_local_token_assets",
+      "HTTP_MockTransport"
+    ],
+    "actual_model_calls": 0,
+    "actual_model_fees_CNY": "0",
+    "private_env_read_print_copy_or_hash": false,
+    "Docker_PostgreSQL": "paused_not_run",
+    "frontend_preview": "deferred_not_started",
+    "new_tables_or_migrations": 0,
+    "locks_changed": false,
+    "remote_CI": "not_run",
+    "original_receipt_cost": "unknown",
+    "original_reservation": "pending_with_all_funds_still_held"
+  },
+  "remaining": [
+    "actual_account_access_price_and_statement_producers",
+    "complete_exact_model_chat_token_assets",
+    "default_runtime_asset_loading_and_real_primary_fallback_validation",
+    "bounded_structured_repair_and_complete_task_controls",
+    "three_round_evaluations_employee_release_comparison_and_rollback",
+    "native_database_browser_recovery_and_24_final_criteria",
+    "S8_separate_authorization"
+  ],
+  "goal_status": "active_not_complete",
+  "evidence_self_hash": "excluded; final local Git commit identifies record"
+}

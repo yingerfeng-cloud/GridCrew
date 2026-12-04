@@ -1,0 +1,637 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "milestone": "M3",
+  "kind": "authorized_postgresql_validation_and_original_infrastructure_first_initialization",
+  "input_commit": "e6b5da0f3a73ef9ec19c341cacadcea6428f20a9",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "authorization": {
+    "user_reply": "允许本次复验和基础服务初始化（推荐）",
+    "scope": "147 PostgreSQL cases, seven dedicated infrastructure services, first local initialization",
+    "models_calibration_api_application_workers_frontend_enabled": false,
+    "s8_granted": false
+  },
+  "database": {
+    "source_sha256": "b0b8ab8d4dd0f494dcafef630d4238549ff8c50caf886acdf40c6c986dacafee",
+    "migration": "0052_m3_model_calibration",
+    "modules": 21,
+    "passed": 147,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "empty_m2_upgrade": 1,
+    "remainder": 146,
+    "independent_scope_exact_match": true,
+    "owned_test_resources_cleaned": true,
+    "first_attempt": {
+      "source_sha256": "c50cbc760ad843df3d90b0395f07cb088b943c1c36cabbacc940da75a9bdaad6",
+      "passed": 131,
+      "setup_errors": 16,
+      "cause": "initializer fixture omitted required explicit synthetic S3 settings",
+      "old_failure_retained": true,
+      "old_test_resources_proven_and_cleaned_before_new_plan": true
+    }
+  },
+  "infrastructure": {
+    "project": "gridcrew-m3-runtime-04e90872ff46",
+    "plan_sha256": "af952e6dec3789111ac01f9b2f054b9e542cc0877ba2898b530be5fc12dcfedf",
+    "long_services_healthy": 4,
+    "one_shot_jobs_exited_zero": 3,
+    "volumes_retained": 2,
+    "original_native_ids_preserved": true,
+    "preexisting_inventory_unchanged": true,
+    "original_compose_exit": 1,
+    "original_start_result_remains": "failed",
+    "failure": "Compose --wait treated completed namespace job exit 0 as failure; exact Desktop host mount namespace and absent Health member also required inspector compatibility",
+    "original_native_readiness_independently_observed": true,
+    "original_resources_restarted_or_recreated": false,
+    "new_two_phase_start_executed": false
+  },
+  "initialization": {
+    "source_sha256": "b0b8ab8d4dd0f494dcafef630d4238549ff8c50caf886acdf40c6c986dacafee",
+    "status": "initialized",
+    "method": "same original bootstrap host commands after independent exact native readiness proof; original failed controller receipt unchanged",
+    "migrate_exit": 0,
+    "schema_check_exit": 0,
+    "bootstrap_exit": 0,
+    "actual_identity": {
+      "schema_version": 1,
+      "status": "initialized",
+      "plan_checksum": "af952e6dec3789111ac01f9b2f054b9e542cc0877ba2898b530be5fc12dcfedf",
+      "request_id": "52576e82-2807-47d3-9ca6-fe31eadb7600",
+      "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+      "human_principal_id": "6c9c884b-a46a-5f69-b290-c8a293b48b86",
+      "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+      "workspace_id": "d7699eac-b217-5fec-aa0a-df4ea6dd789e",
+      "service_identity_id": "73007709-baa4-590f-9687-b37da9b591d2",
+      "service_principal_id": "c7f3a4dd-3712-5705-8112-795990e385e2",
+      "service_version": 1,
+      "current_initial_scope_available": true,
+      "oidc_login_verified": false,
+      "model_run_ready": false,
+      "independent_collector_bound": false,
+      "existing_release_bound": false,
+      "original_funding_verified": false
+    },
+    "model_requests": 0,
+    "funding_enrolled": false,
+    "canonical_original_funding_proven": false
+  },
+  "final_software": {
+    "source_fingerprint": "11d03144fc8696f3d2f38fe65570827e3e8b5824bf96c9f1221f523890174854",
+    "passed": 165,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "per_file_counts": {
+      "tests/test_m3_runtime_package.py": 41,
+      "tests/test_m3_runtime_lifecycle.py": 19,
+      "tests/test_m3_database_validation.py": 50,
+      "tests/test_m3_initial_local_authorization.py": 55
+    },
+    "mypy_sources": 1304,
+    "checks": {
+      "unit": {
+        "label": "unit",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+              "-m",
+              "pytest",
+              "tests/test_m3_runtime_package.py",
+              "tests/test_m3_runtime_lifecycle.py",
+              "tests/test_m3_database_validation.py",
+              "tests/test_m3_initial_local_authorization.py",
+              "-q",
+              "-p",
+              "scripts.pytest_m2_results",
+              "--m2-result-file",
+              "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/actual-results.json",
+              "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/actual-junit.xml",
+              "--basetemp",
+              "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/temporary"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 31.54005304200109
+      },
+      "mypy": {
+        "label": "mypy",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/mypy",
+              "."
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 1.3563057919964194
+      },
+      "lint": {
+        "label": "lint",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/ruff",
+              "check",
+              "scripts/m3_runtime_support.py",
+              "scripts/prepare_m3_runtime.py",
+              "scripts/m3_runtime_resources.py",
+              "scripts/m3_runtime_identity.py",
+              "scripts/manage_m3_runtime.py",
+              "scripts/collect_m3_database.py",
+              "tests/fixtures/m3_runtime_package.py",
+              "tests/test_m3_runtime_package.py",
+              "tests/test_m3_runtime_lifecycle.py",
+              "tests/integration/test_m3_initial_local_authorization.py"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.12208541599102318
+      },
+      "format": {
+        "label": "format",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/ruff",
+              "format",
+              "--check",
+              "scripts/m3_runtime_support.py",
+              "scripts/prepare_m3_runtime.py",
+              "scripts/m3_runtime_resources.py",
+              "scripts/m3_runtime_identity.py",
+              "scripts/manage_m3_runtime.py",
+              "scripts/collect_m3_database.py",
+              "tests/fixtures/m3_runtime_package.py",
+              "tests/test_m3_runtime_package.py",
+              "tests/test_m3_runtime_lifecycle.py",
+              "tests/integration/test_m3_initial_local_authorization.py"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.07162933296058327
+      },
+      "collect": {
+        "label": "collect",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+              "-m",
+              "scripts.collect_m3_database",
+              "--output",
+              "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/database-collection.json"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 2.324047458008863
+      },
+      "freeze": {
+        "label": "freeze",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+              "scripts/verify_m3_s0_design_freeze.py"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 3.2395676670130342
+      },
+      "final_documents": {
+        "baseline": {
+          "label": "baseline",
+          "parts": [
+            {
+              "command": [
+                "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+                "scripts/verify_project_baseline.py",
+                "--strict",
+                "--check-docx",
+                "--check-prototype",
+                "--check-archive"
+              ],
+              "exit_code": 0
+            }
+          ],
+          "exit_code": 0,
+          "duration_seconds": 28.866929915966466
+        },
+        "secrets": {
+          "label": "secrets",
+          "parts": [
+            {
+              "command": [
+                "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+                "scripts/security_scan.py"
+              ],
+              "exit_code": 0
+            }
+          ],
+          "exit_code": 0,
+          "duration_seconds": 1.7536664999788627
+        },
+        "doc-format": {
+          "label": "doc-format",
+          "parts": [
+            {
+              "command": [
+                "pnpm",
+                "exec",
+                "prettier",
+                "--check",
+                "PROJECT_STATUS.md"
+              ],
+              "exit_code": 0
+            }
+          ],
+          "exit_code": 0,
+          "duration_seconds": 0.6116907501127571
+        },
+        "freeze": {
+          "label": "freeze",
+          "parts": [
+            {
+              "command": [
+                "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+                "scripts/verify_m3_s0_design_freeze.py"
+              ],
+              "exit_code": 0
+            }
+          ],
+          "exit_code": 0,
+          "duration_seconds": 3.0452613750239834
+        }
+      }
+    },
+    "new_job_and_mount_boundary_cases": 5,
+    "native_readback": {
+      "status": "native_resource_and_original_sql_readback_passed",
+      "checker_source_sha256": "11d03144fc8696f3d2f38fe65570827e3e8b5824bf96c9f1221f523890174854",
+      "initialization_source_sha256": "b0b8ab8d4dd0f494dcafef630d4238549ff8c50caf886acdf40c6c986dacafee",
+      "plan_checksum": "af952e6dec3789111ac01f9b2f054b9e542cc0877ba2898b530be5fc12dcfedf",
+      "original_native_resources_unchanged": true,
+      "preexisting_inventory_unchanged": true,
+      "long_services_healthy": 4,
+      "one_shot_jobs_exited_zero": 3,
+      "actual_initial_scope_available": true,
+      "docker_mutations": 0,
+      "database_mutations": 0,
+      "model_calls": 0,
+      "two_phase_new_start_not_executed": true
+    },
+    "all_147_rerun_after_final_script_fixes": false,
+    "complete_6113_rerun": false
+  },
+  "preservation": {
+    "status": "current_archives_and_locks_rehashed_and_preserved",
+    "archived_sources": [
+      {
+        "path": "tests/fixtures/m3_history/approval_result_20261019/child.json",
+        "bytes": 27808,
+        "sha256": "2c8e9700af4ff1eff2a9cba0eccbc4cf7f7d8e2099b2cbdc32b1b1250998a276"
+      },
+      {
+        "path": "tests/fixtures/m3_history/approval_result_20261019/native.json",
+        "bytes": 62095,
+        "sha256": "2a57bd5e03c85daa3da46bb24c05f99b773fb5e39a2278aca09e343fa544f748"
+      },
+      {
+        "path": "tests/fixtures/m3_history/approval_result_20261019/parent.json",
+        "bytes": 118192,
+        "sha256": "6d1ab39b8a02be42850221f9660ae9a7fb59a3f49739d1f65f0b0e67fe3d5e95"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_patch_receipts/continued-native-results.json",
+        "bytes": 4355,
+        "sha256": "90e0c7007ae12899c8b94d0d486d612145bd0d407d39536579c3ba1b13b1a3e7"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_patch_receipts/continued-native-system-0.json",
+        "bytes": 18951,
+        "sha256": "a35d644d636845fdc0b9db66c1009aeac3329e532ae9cf503fd65907a87dc0bc"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_patch_receipts/continued-native-system-1.json",
+        "bytes": 25044,
+        "sha256": "0dbffd3cff03e013148918d2d024f13edce5df184ce1c2591241a083e6dbed5c"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_patch_receipts/direct-native-results.json",
+        "bytes": 4229,
+        "sha256": "b2befb6e5d811731533cc16e89ffb6d26315b5d421020bb7def4e4f89ce539d1"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_patch_receipts/direct-native-system-0.json",
+        "bytes": 18668,
+        "sha256": "051bf6611c8c411e097a7500eabc9830e727705b4b4c3b86fb025513834f7844"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_stop_native/native-stopped-occurrence.json",
+        "bytes": 13842,
+        "sha256": "310c355eeeb7466462fcbf0146602be4598e9146c6ac2c680e02e6259f34e019"
+      },
+      {
+        "path": "tests/fixtures/m3_history/approval_result_20261019/manifest.json",
+        "bytes": 3239,
+        "sha256": "e6b3ebac20029fb9522215b21cec1f78d32f14c2a452a060925423354d98810f"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_patch_receipts/fixture-index.json",
+        "bytes": 2780,
+        "sha256": "c797dd9dad5aafdb17f41db42042d409ca8df68a42c31567598e11cd353eb6ac"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_stop_native/fixture-index.json",
+        "bytes": 2058,
+        "sha256": "ddd49fa03aae508b86c95cec357dd94ada03c13db146694fdd71a465f6fa8d5e"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_stop_native/native-results.json",
+        "bytes": 1129,
+        "sha256": "d5e8fc12927f2bf67587a30fc8de8fd04ff924829d2dcf7c191d6b1c88abee19"
+      }
+    ],
+    "locks": [
+      {
+        "path": "uv.lock",
+        "bytes": 192896,
+        "sha256": "350467cc750f7bbca54d9b9004c9096f6a094e42eb07952cfa611f922cf2eed6"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "bytes": 142628,
+        "sha256": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663"
+      }
+    ]
+  },
+  "remaining": [
+    "new two-phase startup must be proven in a future fresh environment",
+    "real OIDC, independent collectors, protected storage, existing Release and canonical original funding",
+    "governed application/runtime package and separately scoped model calibration",
+    "complete model chat metering/account/billing, primary/fallback,720 case-runs,business browser,recovery,new-clone/empty-volume and separately authorized S8"
+  ],
+  "full_m3_or_s7_passed": false,
+  "private_raw_artifact_count": 1090,
+  "private_artifacts": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/execution-artifact-manifest.json",
+      "bytes": 292459,
+      "sha256": "bf45e7f815d4ed5b188b1abde32d535f8b1263e847f77e36b3808e156ec42a6b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/authorized-runtime-preflight/authorization.json",
+      "bytes": 304,
+      "sha256": "babb709bcd8fea278268e94b574ed6d5a7a4a63b47e7c79971dc518c1803f7db"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/authorized-runtime-preflight/docker-001-status.json",
+      "bytes": 476,
+      "sha256": "8b645861354b8edbb24feccd9d5998ffff2bbf1e2b892627971e2820357c1daf"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/authorized-engine-preparation/docker-001-status.json",
+      "bytes": 374,
+      "sha256": "dd9ed094122a90f2b35af52828e45f24506926e80854fbe2316815ce553fe65b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/fixture-correction/original-test-resource-cleanup/result.json",
+      "bytes": 528,
+      "sha256": "f98f94e4fdf99e4081d90d1c92ba123a01df09124449e5d0df26dc4fa80e9a90"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/fixture-correction/new-package.json",
+      "bytes": 649,
+      "sha256": "e0b0ecfdaa81e46e67fff00f5936078f8901b66ce62c36d049b386c97ff0c17a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/fixture-correction/database-gate-status.json",
+      "bytes": 330,
+      "sha256": "dc7254159422433d1e42640084e83df43b3bad3937789e8d300338fbb41463eb"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources/database-validation/execution/result.json",
+      "bytes": 199,
+      "sha256": "c011937f297c74ff04372171031bb1070ae3bdfd24b0e66677a4f0589fa7f4de"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources/database-validation/execution/m3-database-integration.json",
+      "bytes": 45205,
+      "sha256": "a760f89f0e6dbf50025e80dcf9aa340c5df0ffa30cb378a7f2a9f88b85a86891"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources-corrected/database-validation/execution/result.json",
+      "bytes": 30583,
+      "sha256": "9a0c42ef1809b6cade4c42a698774a8c52555cf2ed434a3bc081de0c7b4fad8a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources-corrected/database-validation/execution/empty-and-m2-upgrade.json",
+      "bytes": 439,
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources-corrected/database-validation/execution/m3-database-integration.json",
+      "bytes": 45204,
+      "sha256": "b3157e19dd61b7499a69a4cdf0782833d083171336ec0146456ebb489c6c407a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources-corrected/database-validation/execution/resources-before.json",
+      "bytes": 20579,
+      "sha256": "a2495f502d62c2921faa9a1535413d45beefa6a88f6c1eccee11303f3ba723b6"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources-corrected/database-validation/execution/resources-after.json",
+      "bytes": 20579,
+      "sha256": "a2495f502d62c2921faa9a1535413d45beefa6a88f6c1eccee11303f3ba723b6"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources-corrected/plan.json",
+      "bytes": 3158,
+      "sha256": "af952e6dec3789111ac01f9b2f054b9e542cc0877ba2898b530be5fc12dcfedf"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources-corrected/start/result.json",
+      "bytes": 278,
+      "sha256": "fc6fe0e5ac7cfeacee34fc355d2c654e24169b6a2bdb8d3927180e0264c74752"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources-corrected/start/docker-007-status.json",
+      "bytes": 866,
+      "sha256": "65319543c99da5ad73d155bccba383cbe599edb3506725b765542795caab5997"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources-corrected/start/docker-007.log",
+      "bytes": 4746,
+      "sha256": "ff1e4c208f50bbb92dd014735fbedf5949b765392817caccc9cb33b55d7313ef"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources-corrected/actual-start-observation/failure.json",
+      "bytes": 170,
+      "sha256": "2b97b47618ea4261f639043771f4db5aecdf1fcc6240a2c7fda4091b4a8cdc19"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources-corrected/actual-start-observation-2/result.json",
+      "bytes": 550,
+      "sha256": "951f6351904c8a461facc256e23a31f3c17b77b09c95f2cfb494d5bb31f6c932"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources-corrected/native-initialization/result.json",
+      "bytes": 580,
+      "sha256": "a98fa74135540dcb91851c220f6eb4cf101e260719a81919bb667c4493ae102a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/resources-corrected/native-initialization/actual-identity.json",
+      "bytes": 805,
+      "sha256": "823b74ab7873ca6999e0e5408b753f3ff5023dd09242ee5aea92d15ccd44d1e5"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/source-before.json",
+      "bytes": 885,
+      "sha256": "cc4b95a751a0bfd3a021f0a22010f644778536606186ae4c8d2e9a542553c9d9"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/source-after.json",
+      "bytes": 885,
+      "sha256": "cc4b95a751a0bfd3a021f0a22010f644778536606186ae4c8d2e9a542553c9d9"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/actual-results.json",
+      "bytes": 180927,
+      "sha256": "ab86db770367a571e4ed40d2f327ac5ea017ee328c9276a6b0996ab2d1e4436e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/actual-junit.xml",
+      "bytes": 91942,
+      "sha256": "60e7083f33ae5bb1530dca018b45461afce09c8d4ce4d1d6082725a7643bd484"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/database-collection.json",
+      "bytes": 18997,
+      "sha256": "23aad6bb4a7ff776ef55e8595e8329a6740de03efcf23845085add4de09c0c63"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/native-readback/result.json",
+      "bytes": 663,
+      "sha256": "466817e923180dbd197eee7e99cbc8d802c0628c8028d0bf8e38fe4c4294b0c8"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/preservation.json",
+      "bytes": 3016,
+      "sha256": "629f1f3bdd0b97c413a7c3901ac623363217b49b22a65bb4ccf20918628ccc34"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/unit-result.json",
+      "bytes": 929,
+      "sha256": "1b1ee511660682959a3675119b426f7a44e9aea4eb19d2602e95dfe4e7d0047b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/unit.log",
+      "bytes": 395,
+      "sha256": "c002d1f097b3e700dba35e1c9559d75f2a2456b16851096c82daab66f9fdf43f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/mypy-result.json",
+      "bytes": 230,
+      "sha256": "3628a6e78c75b0e45e05d41e44403c216e953f99f75f617483c7139e86c85583"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/mypy.log",
+      "bytes": 46,
+      "sha256": "c0be10b959179cd5232ed7d670df3856dd12a00996138ce51f6b2f637031286b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/lint-result.json",
+      "bytes": 690,
+      "sha256": "a82db2f547f4a6934c2fa79af544dd7a1a06990dc6b604ecf61b76fb3b8ac148"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/lint.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/format-result.json",
+      "bytes": 712,
+      "sha256": "43af8f5125527ccb5a106c65c734e37613b23956bfc2eed092aa7d74f6db43d5"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/format.log",
+      "bytes": 27,
+      "sha256": "5b9f70ad96522f492ef846065642c069b5627379aff2ab3f74acd2e3b9ecfe34"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/collect-result.json",
+      "bytes": 423,
+      "sha256": "f077fc01dc745039cde23081284393d9e9bf56be9fb20234e87aa0bcb6676706"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/collect.log",
+      "bytes": 17921,
+      "sha256": "aff02e96339159696d8012186456dda053f3e5258313a6204350da9399390b4f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/freeze-result.json",
+      "bytes": 270,
+      "sha256": "2dc68223e6678ffe286ddef1ef4f829058cb50009ed321f5d0ed33089b075c1d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/compatibility-fixes/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/execution-document-checks/baseline-result.json",
+      "bytes": 369,
+      "sha256": "f8d3f2786188bebaf8bb27aba1172ebe0d8deb114ee3054a06fb93b6ee3b5f3d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/execution-document-checks/baseline.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/execution-document-checks/secrets-result.json",
+      "bytes": 258,
+      "sha256": "a95d5afb3ad7a8d52bc30fc176c248622d7a76ba813ac9a64e12ae7f3ab0f80f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/execution-document-checks/secrets.log",
+      "bytes": 41,
+      "sha256": "77db814e8eb2836ee511c180b47022f325c9502c434c12e7d47169f4a6d04338"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/execution-document-checks/doc-format-result.json",
+      "bytes": 266,
+      "sha256": "cd566443fd83bfb26ed1f2129d08b70dd7c906bd0b8d26e0dcbe18581dd61ab0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/execution-document-checks/doc-format.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/execution-document-checks/freeze-result.json",
+      "bytes": 270,
+      "sha256": "d6ce659852bc561f271f9af6b3c362383e48b4f705e1ee53b5358edc3f05384c"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-runtime-implementation-20261022/execution-document-checks/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "status": "current_code_56_preserved_real_histories_strict_replay_passed_not_full_S6",
+  "created_at": "2026-11-08T13:21:46.735978+00:00",
+  "source_commit": "aa20b960",
+  "source_sha256": "a3510092b7b622dd173f16f9bd42f505487a0f25f6837ce5529b348ec88bffc3",
+  "sdk_version": "1.30.0",
+  "passed": 56,
+  "failed": 0,
+  "previous_preserved_histories": 29,
+  "new_failed_window_root_histories": 27,
+  "models": 0,
+  "activities_registered": 0,
+  "workers_started": 0,
+  "workflow_commands": 0,
+  "live_capture_during_replay": false,
+  "pydantic_core_sandbox_import_warnings": 3,
+  "S6_or_S7_or_M3_pass_claimed": false,
+  "evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/s6-gov22-preserved-replay-20261108-1/manifest.json",
+      "sha256": "3967878070bb030c0cf48f194ce2386b053763799985df058cf1cb0f36572baf"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/s6-gov22-preserved-replay-20261108-1/strict-replay-1/result.json",
+      "sha256": "d60691c34b6fa6a7919272d711d0d53254bf782d0352723f5149e41cc9410f22"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov2144-final-native-histories-1/result.json",
+      "sha256": "a7b9a3d9d9d63eb637855de7fad2facd0204863757ed592ba3d5209fdf979959"
+    }
+  ]
+}

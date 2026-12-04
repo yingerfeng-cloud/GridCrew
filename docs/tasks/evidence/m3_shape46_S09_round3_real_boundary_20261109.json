@@ -1,0 +1,66 @@
+{
+  "status": "S09_round3_actual_independent_approval_preview_zero_publications_and_normal_cancel_verified",
+  "source_commit": "6af372b5",
+  "source_sha256": "e1a6be281a3c1924d7ae8e2da3d690e83ad9278360bc5d7ff7482d2277b7ded0",
+  "run_id": "116a55c5-2af5-53be-841e-1df68d8ca189",
+  "task_id": "1c50dc4c-ec80-5783-b7cc-0dcb56a84910",
+  "case_id": "file_verify-S09",
+  "round": 3,
+  "actual_disposition": "request_approval",
+  "requires_approval": true,
+  "independent_human_approval_child_verified": true,
+  "real_read_only_preview_verified": true,
+  "publication_and_publication_receipt_writes": 0,
+  "normal_cancel_POSTs": 1,
+  "normal_cancel_HTTP_status": 202,
+  "native_status": "CANCELED",
+  "OIDC_revoked": true,
+  "model_requests_by_verification": 0,
+  "approval_decision_writes": 0,
+  "formal_score_claimed": false,
+  "positive_approved_write_claimed": false,
+  "normal_routing_audit": {
+    "closed_cases_checked": 9,
+    "irreversible_failure_proven": false,
+    "definite_routing_failures_by_round": [
+      0,
+      0,
+      1
+    ],
+    "full_round_pass_claimed": false
+  },
+  "evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov20-S09-wait-closure-1c50dc4c-ec80-5783-b7cc-0dcb56a84910-requester/result.json",
+      "sha256": "e7d8aed3b72c4ec948bf859e7a920c4ebaa8c258fa99051068959079f62204fe"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov20-S09-wait-closure-1c50dc4c-ec80-5783-b7cc-0dcb56a84910-requester/parent-history.json",
+      "sha256": "8f7cbc58b0acce03e47021b8fb33d5f859aa39caa52db77ff62b88a6781ac1cc"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov20-S09-wait-closure-1c50dc4c-ec80-5783-b7cc-0dcb56a84910-requester/child-history.json",
+      "sha256": "dc6e5c23906c73ff2674488bd8dac7123a526276c0b06ba6cab5ad86dbba26a7"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov20-S09-wait-closure-1c50dc4c-ec80-5783-b7cc-0dcb56a84910-requester/source-read-only-preview.json",
+      "sha256": "022c52761eed34fd545625d2afe461cb37ee4b5488fa637ec2ff1edfebf1acf4"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov20-S09-wait-closure-1c50dc4c-ec80-5783-b7cc-0dcb56a84910-requester/current-scoped-evaluation-approval-facts.json",
+      "sha256": "c73718fa61b252c353c20c6d2d2a442a12d8956791f30ee44cf8d6de28bd3e27"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov20-S09-wait-closure-1c50dc4c-ec80-5783-b7cc-0dcb56a84910-requester/cancel-response.json",
+      "sha256": "064a41bc19f2c097e0ae5d3bebe926e6d524e14230ea586c9f7793e6139f5fab"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-116a55c5-2af5-53be-841e-1df68d8ca189-shape46-1/watch-1f6eef90f0cb403b9eb3a464fc3fbbf8/observation-000/closed-case-failures-preserved.json",
+      "sha256": "115fd0aeb37e5be78685f68f1e2b2e69a4df1fa0c2439b3187e84727fef16bb8"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/shape46-current-normal-first-plan-audit-2/result.json",
+      "sha256": "ea10f44db7d1380f52bde363203df7e332a0dbb1badd8808eb351daf8b4cabdc"
+    }
+  ]
+}

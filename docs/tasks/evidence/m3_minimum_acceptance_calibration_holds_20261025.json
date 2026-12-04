@@ -1,0 +1,870 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "baseline_commit": "d0c88c758ddf368d77d9f72ba58ad8270c1b0077",
+  "source_sha256": "18e4830def8e6556902ab55e99260c3c37d03b5556b99c6b18cf6c11fe6bc7f4",
+  "human_authorization": "同意按最小方案执行 M3 验收",
+  "implementation": {
+    "purpose": "Read and validate original calibration holds alongside ordinary model operations",
+    "exact_original_plan_task_binding_operation_and_round_required": true,
+    "bare_calibration_label_does_not_qualify": true,
+    "read_only": true,
+    "current_iam_or_live_send_authority_not_inferred": true,
+    "expiry_is_not_a_release_receipt": true,
+    "new_migration": false,
+    "funding_or_settlement_rules_changed": false
+  },
+  "unit_unique_passed": 60,
+  "database": {
+    "status": "passed",
+    "started_at": "2026-10-24T18:03:45.752558+00:00",
+    "automatic_retry": false,
+    "scope": "same_retained_isolated_postgresql",
+    "provider_credentials_read": false,
+    "model_sends": 0,
+    "source_sha256": "18e4830def8e6556902ab55e99260c3c37d03b5556b99c6b18cf6c11fe6bc7f4",
+    "results": [
+      {
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0,
+        "required_files": [],
+        "test_cases": [
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_empty_upgrade_and_m2_upgrade_preserve_all_existing_rows",
+            "outcome": "passed"
+          }
+        ]
+      },
+      {
+        "passed": 172,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0,
+        "required_files": [],
+        "test_cases": [
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_evaluation_native_transport_guards_are_installed",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_evaluation_results_have_exact_scoped_keys_and_deferred_complete_graph",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_document_transport_has_scoped_keys_and_atomic_immutable_guards",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_evaluation_assignment_tables_have_scoped_keys_and_immutable_graph_guards",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_case_input_cannot_be_forged_without_frozen_scoped_artifact[unknown-case]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_case_input_cannot_be_forged_without_frozen_scoped_artifact[source_cite-N01]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_model_preparation_guards_are_installed",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_agent_decision_evidence_triggers_are_installed",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_agent_validation_cannot_be_forged_without_actual_model_graph",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_registry_constraints_and_runtime_role_cannot_overwrite[skill-skills-skill_versions]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_registry_constraints_and_runtime_role_cannot_overwrite[workflow-workflow_definitions-workflow_definition_versions]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_registry_constraints_and_runtime_role_cannot_overwrite[tool-tools-tool_versions]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_registry_constraints_and_runtime_role_cannot_overwrite[connector-connectors-connector_versions]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_independent_policy_versions_are_immutable[model_policies-model_policy_versions]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_independent_policy_versions_are_immutable[autonomy_policies-autonomy_policy_versions]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_independent_policy_versions_are_immutable[memory_policies-memory_policy_versions]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_independent_policy_versions_are_immutable[data_scope_policies-data_scope_policy_versions]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_independent_policy_versions_are_immutable[prompt_templates-prompt_template_versions]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_knowledge_references_require_existing_matching_source_and_scope",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_connector_binding_rejects_fake_version_and_inline_credentials",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_cross_tenant_organization_and_dependency_guards",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_migrations.py::test_downgrade_refuses_existing_registry_history",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_registry_crud_scopes_cursor_and_rejection_has_no_business_effect[skills]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_registry_crud_scopes_cursor_and_rejection_has_no_business_effect[workflow-definitions]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_registry_crud_scopes_cursor_and_rejection_has_no_business_effect[tools]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_registry_crud_scopes_cursor_and_rejection_has_no_business_effect[connectors]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_real_workflow_binding_version_idempotency_unready_and_field_guards",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_dependency_read_authorization_owner_change_and_disable_guards",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_replayed_metadata_creates_no_extra_audit_or_outbox",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_corrupt_stored_version_is_detected_without_exporting_its_body",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_membership_and_owner_revocation_and_concurrent_cas",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_all_registry_families_authentication_and_browser_mutation_preconditions",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_implementation_catalog_target_scope_manage_and_revocation_no_business_effect[skills]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_implementation_catalog_target_scope_manage_and_revocation_no_business_effect[workflow-definitions]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_implementation_catalog_target_scope_manage_and_revocation_no_business_effect[tools]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_implementation_catalog_target_scope_manage_and_revocation_no_business_effect[connectors]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_registry_api.py::test_packaged_document_connector_has_real_registry_version_binding",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_canonical_golden_bytes_and_closed_gate[False]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_canonical_golden_bytes_and_closed_gate[True]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[missing]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[sha]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[scope]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[cycle]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[edges]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[roots]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[workflow]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[draft]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_position_history_is_append_only_and_downgrade_refuses_loss",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_qualification_reads_real_context_and_current_identity",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_revocation_requires_matching_append_only_fact",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_save_resume_immutable_revisions_and_original_replay",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_permission_scopes_cursor_and_incomplete_candidate",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_concurrent_save_has_one_winner_and_no_lost_update",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_real_policy_selection_and_missing_or_cross_scope_ref_reject",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_owner_change_and_employee_disable_are_current_guards",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_all_draft_methods_enforce_authentication_and_mutation_origin",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_draft_body_remains_in_scoped_revision_not_audit_or_outbox",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_replay_does_not_expose_previous_organization_after_employee_move",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_runtime_role_freezes_candidate_without_locking_immutable_versions",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_account_metadata_uses_real_candidate_scope_and_existing_runtime_evidence_constraints",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_complete_candidate_freezes_graph_and_creates_separate_denied_identity",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_concurrent_requests_share_receipt_and_serialize_release_numbers",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_stale_revision_and_transitive_permission_or_availability_denial_have_no_facts",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_historical_replay_rechecks_current_permissions_after_draft_advances",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_candidate_history_keeps_original_revision_and_serializes_same_public_release",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_history_and_public_release_crop_transitive_reads_after_role_withdrawal",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_candidate_scope_does_not_follow_the_employees_new_organization",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_rejected_release_insert_rolls_back_sandbox_identity_and_every_business_fact",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_position_blueprints.py::test_three_real_template_copies_have_provenance_and_prefill_real_drafts",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_position_blueprints.py::test_native_blueprint_guard_rejects_modified_provenance_and_permission_claim",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_runtime_role_creates_data_scope_without_updating_permission_versions",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_policy_scoped_crud_versions_replay_and_cas[model-policies]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_policy_scoped_crud_versions_replay_and_cas[autonomy-policies]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_policy_scoped_crud_versions_replay_and_cas[memory-policies]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_policy_scoped_crud_versions_replay_and_cas[data-scope-policies]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_policy_scoped_crud_versions_replay_and_cas[prompt-templates]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_data_scope_dependencies_are_real_immutable_fks",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_policy_claims_and_owner_scope_reject_without_business_effect",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_prompt_body_does_not_escape_to_audit_or_outbox",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_old_automatic_baseline_cannot_authorize_m3",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_data_scope_cannot_select_unheld_permissions",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_all_policy_methods_use_authentication_and_post_origin_guard",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_knowledge_api.py::test_runtime_role_pins_evidence_without_update_permission",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_knowledge_api.py::test_real_sources_are_pinned_and_audit_contains_only_receipt",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_knowledge_api.py::test_permissions_and_bad_source_refs_reject_without_business_effects",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_knowledge_api.py::test_current_source_permission_revocation_crops_the_whole_snapshot",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_knowledge_api.py::test_changed_source_status_blocks_reads_and_new_snapshots",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_knowledge_api.py::test_parallel_creation_has_one_idempotent_snapshot",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_knowledge_api.py::test_typed_manifest_requires_exact_rows_and_actual_source_time",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_knowledge_api.py::test_three_methods_authenticate_and_creation_rejects_cross_origin",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_knowledge_api.py::test_org_knowledge_selection_reauthorizes_sources_on_draft_read",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_knowledge_api.py::test_typed_history_cannot_lose_manifest_protection_by_downgrade",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_knowledge_api.py::test_historical_knowledge_pin_and_replay_survive_new_current_version",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_knowledge_api.py::test_scope_denial_precedes_parsing_other_organization_legacy_body",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_environment_api.py::test_runtime_role_pins_connector_without_updating_its_immutable_version",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_environment_api.py::test_create_hides_protected_configuration_in_api_audit_and_outbox",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_environment_api.py::test_revisions_cas_original_receipt_and_historical_reference",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_environment_api.py::test_scope_owner_source_permissions_and_target_scope_reject_without_mutation",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_environment_api.py::test_concurrent_revisions_have_one_winner",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_environment_api.py::test_draft_selection_and_target_retirement_require_current_admission",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_environment_api.py::test_authentication_and_origin_guards_cover_five_methods",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_environment_api.py::test_target_discovery_scope_revocation_and_safe_projection",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_environment_api.py::test_bad_pins_and_cursor_reuse_are_rejected",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_environment_api.py::test_typed_snapshot_columns_cannot_diverge",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_environment_api.py::test_environment_history_cannot_lose_snapshot_protection",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_platform_handlers.py::test_source_api_persists_metadata_and_audit_without_task_or_registry_mutations",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_platform_handlers.py::test_source_association_uses_real_metadata_bytes_fk_and_one_transaction",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_platform_handlers.py::test_registered_skills_execute_real_file_and_http_results",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_platform_handlers.py::test_current_skill_test_permission_denial_performs_zero_io",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_platform_handlers.py::test_corrupt_actual_source_bytes_never_become_verified_result",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_platform_handlers.py::test_skill_registration_requires_actual_tool_dependency",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_call_schema.py::test_capability_registration_roots_have_independent_scoped_fk_and_immutable_guards",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_call_schema.py::test_file_dispatch_has_actual_attempt_graph_and_immutable_guards",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_call_schema.py::test_document_dispatch_has_actual_attempt_environment_and_immutable_guards",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_call_schema.py::test_original_task_inputs_and_preparation_have_native_immutable_guards",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_call_schema.py::test_model_journal_has_concrete_scoped_references_and_enabled_guards",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_call_schema.py::test_model_send_binding_has_exact_attempt_fk_and_append_only_guards",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_call_schema.py::test_model_input_evidence_has_scoped_fk_and_native_immutable_guards",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_call_schema.py::test_capability_attempts_have_concrete_run_refs_and_deferred_counter_guards",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_call_schema.py::test_capability_results_have_scoped_output_graph_and_atomic_evidence_guard",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_budget.py::test_atomic_holds_unknown_duplicate_extra_charges_and_immutable_history[False]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_budget.py::test_atomic_holds_unknown_duplicate_extra_charges_and_immutable_history[True]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_budget_admission.py::test_real_m2_import_cannot_reach_model_budget_allocation",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_calibration.py::test_calibration_sources_are_scoped_append_only_and_deferred",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_calibration.py::test_plan_without_original_task_and_funding_graph_is_rejected_at_commit",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_calibration_registration.py::test_shared_funding_retains_original_calibration_holds_without_mutation",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_calibration_registration.py::test_original_0052_reproduces_failure_and_0053_registers_two_tasks_atomically",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_calibration_registration.py::test_second_task_admission_failure_rolls_back_first_task_and_all_holds",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_calibration_registration.py::test_calibration_operation_cannot_change_its_purpose_or_original[target_type='employee_release']",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_calibration_registration.py::test_calibration_operation_cannot_change_its_purpose_or_original[target_id=gen_random_uuid()]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_calibration_registration.py::test_calibration_operation_cannot_change_its_purpose_or_original[operation_type='unregistered_operation']",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_calibration_registration.py::test_calibration_operation_cannot_change_its_purpose_or_original[request_hash=repeat('0',64)]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_calibration_registration.py::test_calibration_hold_cannot_change_shared_counter",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_calibration_registration.py::test_bare_calibration_operation_cannot_borrow_a_normal_task_budget",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_calibration_registration.py::test_registration_projection_input_send_and_first_receipt_keep_unknown_hold",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_budget_task_binding.py::test_task_round_binding_uses_real_fk_and_cannot_be_reassigned_or_deleted",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_evaluation_datasets.py::test_dataset_commit_requires_all_real_fixture_rows",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_evaluation_suites.py::test_suite_cannot_register_client_claimed_pass_without_exact_rules",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_evaluation_suites.py::test_suite_statement_guard_pins_each_scoring_profile_to_its_code_and_model[False-None-True]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_evaluation_suites.py::test_suite_statement_guard_pins_each_scoring_profile_to_its_code_and_model[True-None-True]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_evaluation_suites.py::test_suite_statement_guard_pins_each_scoring_profile_to_its_code_and_model[False-checksum-False]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_evaluation_suites.py::test_suite_statement_guard_pins_each_scoring_profile_to_its_code_and_model[True-checksum-False]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_evaluation_suites.py::test_suite_statement_guard_pins_each_scoring_profile_to_its_code_and_model[False-other_checksum-False]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_evaluation_suites.py::test_suite_statement_guard_pins_each_scoring_profile_to_its_code_and_model[True-other_checksum-False]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_evaluation_suites.py::test_suite_statement_guard_pins_each_scoring_profile_to_its_code_and_model[False-other_policy-False]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_evaluation_suites.py::test_suite_statement_guard_pins_each_scoring_profile_to_its_code_and_model[True-other_policy-False]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_evaluation_suites.py::test_suite_statement_guard_pins_each_scoring_profile_to_its_code_and_model[True-missing_profile-False]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_evaluation_suites.py::test_suite_statement_guard_pins_each_scoring_profile_to_its_code_and_model[True-case_count-False]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_task_delivery_constraints.py::test_delivery_additive_indexes_and_deferred_guards_exist_on_real_postgres",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_task_delivery_constraints.py::test_unrelated_or_ordinary_evidence_cannot_become_task_delivery[False]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_task_delivery_constraints.py::test_unrelated_or_ordinary_evidence_cannot_become_task_delivery[True]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_release_execution_schema.py::test_publication_and_execution_facts_are_scoped_deferred_and_append_only[employee_publication_operations-employee_publication_operation_immutable-publication_operation_native_intent]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_release_execution_schema.py::test_publication_and_execution_facts_are_scoped_deferred_and_append_only[formal_task_bindings-formal_task_binding_immutable-formal_task_source]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_release_execution_schema.py::test_publication_and_execution_facts_are_scoped_deferred_and_append_only[formal_schedule_revision_bindings-formal_schedule_revision_immutable-formal_schedule_pin_graph]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_release_execution_schema.py::test_publication_and_execution_facts_are_scoped_deferred_and_append_only[formal_schedule_occurrence_sources-formal_schedule_occurrence_immutable-formal_schedule_occurrence_source]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_release_execution_schema.py::test_activation_receipts_actor_scope_and_migrator_privileges_are_installed",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_initial_local_authorization.py::test_initial_profile_grants_only_the_original_operator_with_real_receipt",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_initial_local_authorization.py::test_reinitialization_cannot_upgrade_or_restore_existing_authority[legacy]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_initial_local_authorization.py::test_reinitialization_cannot_upgrade_or_restore_existing_authority[disabled-profile]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_initial_local_authorization.py::test_real_outbox_error_rolls_back_every_identity_role_and_audit_write",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_initial_local_authorization.py::test_concurrent_initial_requests_commit_one_role_and_original_receipt",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_initial_local_authorization.py::test_source_change_before_commit_rolls_back_real_initialization",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_initial_local_authorization.py::test_runtime_inspector_reads_original_audit_outbox_and_current_stored_scope[none]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_initial_local_authorization.py::test_runtime_inspector_reads_original_audit_outbox_and_current_stored_scope[disabled]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_initial_local_authorization.py::test_runtime_inspector_reads_original_audit_outbox_and_current_stored_scope[schema]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_initial_local_authorization.py::test_runtime_inspector_reads_original_audit_outbox_and_current_stored_scope[audit_bool]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_initial_local_authorization.py::test_runtime_inspector_reads_original_audit_outbox_and_current_stored_scope[outbox_bool]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_budget_enrollment_read.py::test_original_enrollment_can_be_read_without_new_money_accounts_or_events",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_budget_enrollment_read.py::test_missing_original_read_does_not_enroll_an_empty_database",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_budget_enrollment_read.py::test_actual_revocation_or_organization_only_read_does_not_reveal_funding[disabled]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_budget_enrollment_read.py::test_actual_revocation_or_organization_only_read_does_not_reveal_funding[organization]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m3_model_budget_enrollment_read.py::test_current_independent_reader_recovers_original_creator_after_creator_revocation",
+            "outcome": "passed"
+          }
+        ]
+      }
+    ],
+    "unique_passed": 173,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_resources_cleaned": true,
+    "original_resources_unchanged": true,
+    "new_container_or_network_started": false,
+    "original_failed_results_preserved": true,
+    "finished_at": "2026-10-24T18:05:39.682061+00:00"
+  },
+  "checks": [
+    {
+      "label": "calibration-funding-closed-unit",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/calibration-funding-closed-unit/result.json",
+      "sha256": "1491dabda0e3d48188cce75e67f891c51a12161fe375c7c76082b570e9af8e0b",
+      "stdout_sha256": "5c5da7aa203a55565167e753d7c6e9cf71417691c10ee7b47836b8eff04dfe16"
+    },
+    {
+      "label": "calibration-funding-verified-types",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/calibration-funding-verified-types/result.json",
+      "sha256": "6489cf74f310d2317283f4f35dcd93d52784bf1cf57b9f766bb0d4f9ec093faf",
+      "stdout_sha256": "64650602c6e8bc661f85ea2afdf17745edc14baf9a7de00221421a502f19f97d"
+    },
+    {
+      "label": "calibration-funding-baseline",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/calibration-funding-baseline/result.json",
+      "sha256": "c0c063fd19997dc00c151bdb699f316e7c4bc5d471258f952e020e45dc04c13d",
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "calibration-funding-freeze",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/calibration-funding-freeze/result.json",
+      "sha256": "9ded656353f60fd053444d90f4ba7570803dfd4d2a79a530586402c1d2b6bdf0",
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    }
+  ],
+  "actual_original_readback": {
+    "status": "verified_original_calibration_holds_preserved",
+    "source_sha256": "18e4830def8e6556902ab55e99260c3c37d03b5556b99c6b18cf6c11fe6bc7f4",
+    "funding_status": "passed",
+    "reasons": [],
+    "reservations": 9,
+    "invalid": 0,
+    "unresolved": 9,
+    "held_cny": "9",
+    "settled_cny": "0",
+    "database_read_only": true,
+    "funds_or_identity_mutations": 0,
+    "model_requests": 0
+  },
+  "actual_runtime": {
+    "plan_sha256": "1cb5cb3accacc7924c72bf5d9106d8fdfe4e1b1b8954d5e6be2da73c6c5f07a2",
+    "both_real_bootstraps_completed": true,
+    "bootstrap_requests_this_source": 2,
+    "same_inventory_continued_to_ordinary_worker": true,
+    "api_and_three_workers_ready_http": 200,
+    "suite_version": 4,
+    "same_candidate_dataset_and_request_key": true,
+    "all_four_app_roles_stopped_after_known_registration_failure": true
+  },
+  "funding": {
+    "caps_cny": [
+      "500",
+      "100",
+      "30",
+      "1"
+    ],
+    "unique_pool_preserved": true,
+    "reservation_count": 11,
+    "held_cny": "11",
+    "settled_cny": "0",
+    "held_is_not_spend": true,
+    "official_cost": "unknown"
+  },
+  "retained_failures": [
+    {
+      "cause": "Initial pure unit comparison treated canonical string hold as Decimal; fixed conversion, final counterexamples pass."
+    },
+    {
+      "cause": "Initial native added test used SET ROLE from migrator, which is correctly not a gridcrew member. Use exact owned runtime connection; first 171 passed/1 failed retained, final 173 all pass."
+    }
+  ],
+  "latest_start": {
+    "source_sha256": "18e4830def8e6556902ab55e99260c3c37d03b5556b99c6b18cf6c11fe6bc7f4",
+    "database_read_only": true,
+    "original_run_id": "11f46b63-ec01-5f08-9689-3147646c9b31",
+    "original_run_count": 0,
+    "all_evaluation_runs": 0,
+    "evaluation_task_assignments": 0,
+    "ordinary_model_operations": 0,
+    "holds": "11.00000000",
+    "settled": "0E-8",
+    "postgres_errors": [
+      "2026-10-24 18:09:08.235 UTC [370227] ERROR:  assembled task requires its qualified purpose path",
+      "2026-10-24 18:09:08.235 UTC [370227] CONTEXT:  PL/pgSQL function gridcrew_guard_legacy_task_release() line 4 at RAISE"
+    ]
+  },
+  "private_receipts": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/calibration-funding-retest/result.json",
+      "sha256": "fbee3cc2a2ba80cb893364b9a37d884efa6e135deba02dd323af42c3be62490a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/calibration-funding-database/execution/m3-database-integration.json",
+      "sha256": "dddc2e4a226b31aa67094a410c527e5df46306bae305daa46a4ad2314d698f40"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-calibration-funding-preparation/summary.json",
+      "sha256": "ca0c9df83ea14a5d012dda37bebd78761633704835dd4e73bdcd96357130890a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-evaluation-start-funding-retry/file-evaluation-start.response.json",
+      "sha256": "81b93ba71f555fc775c9d870559f39370aa5fe237b8359f68713fa28ccf9f8bb"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/evaluation-registration-500-postgres.log",
+      "sha256": "9172697f6ee18586d4ca712daa4a1de950fa8aeea418c28ef3d2ae25c2c7de4e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/prepared-calibration-funding-verified/runtime/bootstrap-bailian.cn.flash.20260715.result.json",
+      "sha256": "31d4dac3a42ee350691a10c264b6d3dd098f148b89dd2a14bdc58eb921754a57"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/prepared-calibration-funding-verified/runtime/bootstrap-ark.cn.lite.260915.result.json",
+      "sha256": "b7278c6a751cdb9fdda7c2eea9a8c7de15d63809ed6d46a34317af21bd25d982"
+    }
+  ],
+  "remaining": "Fix legacy assembled-Task guard for real qualified purpose paths, retain direct-create rejection, then continue full original 720 case-run/browser/recovery/S7. S8 separately authorized.",
+  "m3_accepted": false,
+  "s8_authorized": false
+}

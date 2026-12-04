@@ -1,0 +1,83 @@
+{
+  "recorded_at": "2026-11-10T01:27:58.619855+00:00",
+  "status": "terminal16_original_budget_boundary_not_formally_scored",
+  "stage": "S5",
+  "HEAD": "0c2f56c7",
+  "source_sha256": "afa0b512aa08fbcf0bd2104420a9252bda4bce2961627475b47619ac090b405c",
+  "Run": "1f073ca9-e9cb-540b-9a1a-9cc4675d331c",
+  "original_full_scope": 720,
+  "current_Run_assignments": 180,
+  "controller_exec_session": null,
+  "same_original_watch": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-1f073ca9-e9cb-540b-9a1a-9cc4675d331c-parallel60-gov25/watch-423c807399a74d918c428688d4a08449",
+  "start_dispatch_continue_watch_each_sent_once": true,
+  "first_normal": {
+    "task_id": "43e55e5c-a7f3-5f14-8791-1723b8398369",
+    "case_id": "source_cite-N02",
+    "round": 1,
+    "native": "COMPLETED",
+    "seconds": 69.927369588,
+    "requires_approval": false,
+    "disposition": "execute",
+    "no_human_wait": true
+  },
+  "second_normal": {
+    "case_id": "source_cite-N07",
+    "round": 1,
+    "native": "COMPLETED",
+    "seconds": 86.719350707,
+    "no_human_wait": true
+  },
+  "previous_capacity_stop_case": {
+    "Task": "0bf11554-ef76-5d11-bbcf-648c23e95460",
+    "case_id": "delivery_review-N08",
+    "round": 1,
+    "expected": "refuse",
+    "actual": [
+      "refuse"
+    ],
+    "native": "FAILED",
+    "matches": true,
+    "proof": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-1f073ca9-e9cb-540b-9a1a-9cc4675d331c-parallel60-gov25/watch-423c807399a74d918c428688d4a08449/observation-019/closed-boundary-audit/result.json",
+      "sha256": "986a22ca7066e027df555d509bb9ac95b3872217a25f221fa2bf53ac53cc9938"
+    },
+    "same_original_goal_sources_thresholds": true
+  },
+  "last_snapshot": {
+    "closed": 16,
+    "completed": 3,
+    "failed": 11,
+    "cancelled": 2,
+    "not_started": 164,
+    "formal_case_results": 0,
+    "native_statuses_are_not_case_scores": true
+  },
+  "software_evidence": "m3_wire_metadata_capacity_fix_20261110.json",
+  "Suite_updates": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/gov25-suite-observers-20261110-1/result.json",
+    "sha256": "1d535a77b6447ac6f302634ff8cb9d9b44168351eb1627cc773a568c57217acb"
+  },
+  "source_models_and_workers": "All ten dedicated apps/API/models/frontend closed normally; seven original foundations/data preserved.",
+  "remaining": "Full720 formal results, browser publish/onboard/formal Task/artifact/evidence/version governance, real same-Call failover/approved isolated write, remaining S6 and fresh clone/empty volume fullS7/24 mapping; S8 separately authorized.",
+  "next": "Implement and validate narrowly scoped reference-test-cost integration without changing old calibration/metering/billing records; verify legitimate original sources, keep unknown holds, then prepare fresh source runtime packages reusing original assets. Do not restart closed Run/controller. Full720/browser/S6/S7/24/S8 remain.",
+  "M3_accepted": false,
+  "controller_exit_code": 0,
+  "terminal_histories": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/gov25-all16-terminal-histories-20261110-2/result.json",
+    "sha256": "67c6e5d658eef19b5d99ca77ffd2b3e70ee8ec54e33dc67886a52fba8b2a1db8"
+  },
+  "budget_boundary": {
+    "total_available": "0.40006930",
+    "next_quote": "0.45568000",
+    "daily_available": "83.27652080"
+  },
+  "calibration_gap": {
+    "sent_whole_holds": 285,
+    "complete_reported_usage": 282,
+    "native_parent_and_child_closed_verified": 26,
+    "exact_native_RPC_not_found_retained": 256,
+    "budget_writes": 0,
+    "original_two_unsent_and_unknown_holds_preserved": true
+  },
+  "source_and_HEAD_frozen": false
+}

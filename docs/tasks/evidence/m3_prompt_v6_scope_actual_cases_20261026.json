@@ -1,0 +1,1191 @@
+{
+  "schema_version": 1,
+  "status": "actual_scope_fix_two_cases_and_exact_collector_cancel_verified_not_qualified",
+  "prepared_at": "2026-10-26T07:05:22.709610+00:00",
+  "title": "GridCrew_M3_S5_账号证明范围修复与真实案例接续记录_20261026",
+  "public_publication_allowed": true,
+  "milestone": "M3-S5",
+  "source_checkpoint": {
+    "commit": "1324133e2b751ac5038fdf866818d6a8f31e3fe6",
+    "source_sha256": "caf42210c724445aa8095a7ebe4017ebae5040548c30985dfaad6d3b262343fc",
+    "software_unique_passed": 542,
+    "mypy_source_files": 1588,
+    "ruff_formatted_files": 2039,
+    "secret_scan_source_files": 2661,
+    "failed_skipped_unexpected": 0,
+    "warning": "Upstream starlette.testclient anyio BlockingPortal alias DeprecationWarning; no failure/skip",
+    "compiled_Prompt_version": 6,
+    "Prompt_Registry_version": 7,
+    "Prompt_V1_to_V6_source_unchanged": true,
+    "scoring_code_checksum": "b4650aa9d7700fa1213df539424b748ca3cad01381b23a1b8f2b1a8ccd239258",
+    "new_migration": false,
+    "counts_not_summed": true,
+    "changed_source_files": [
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/model_targets.py",
+        "bytes": 14885,
+        "sha256": "72802692246946408944796c4ef9cc2fef52a0d97e1eb20b0415d8c6d0186bc9"
+      },
+      {
+        "path": "packages/py/persistence/tests/test_sql_model_targets.py",
+        "bytes": 24437,
+        "sha256": "4fcf239ca6a997aac2d96cbf841fbaf34eb9c6c6282d1ff774e541921d76c8cd"
+      }
+    ],
+    "only_changed_non_document_files_since_e7a7af9": [
+      "packages/py/persistence/src/gridcrew_persistence/model_targets.py",
+      "packages/py/persistence/tests/test_sql_model_targets.py"
+    ],
+    "no_new_credentials_dependencies_or_budget": true
+  },
+  "query_fix": {
+    "scope_before_bounded_limit": true,
+    "existing_null_scope_compatibility_retained": true,
+    "original_expiry_checksum_source_and_target_checks_retained": true,
+    "changed_production_file": "packages/py/persistence/src/gridcrew_persistence/model_targets.py",
+    "old_rank23_failure_preserved": true
+  },
+  "current_original_PG_query_regression": {
+    "status": "existing_23_space_account_scope_regression_verified_read_only",
+    "source_sha256": "caf42210c724445aa8095a7ebe4017ebae5040548c30985dfaad6d3b262343fc",
+    "current_target_positive": 2,
+    "exact_identity_positive": 2,
+    "scope_tenant_identity_negative": 8,
+    "total_independent_checks": 12,
+    "existing_proof_workspace_count_per_target": 23,
+    "model_requests": 0,
+    "DB_mutations": 0,
+    "migration_head": "0070_m3_role_catalog_v2",
+    "funding_claim_and_Runs_before_after_byte_identical": true,
+    "prior_Ark_rank23_failure_preserved": true,
+    "result": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/role2-prompt6-account-scope-readonly-probe-20261026/execution-2/result.json",
+      "bytes": 3849,
+      "sha256": "5014bfd2dfb25f3cc463627c936a4ff233357cbeb3c38a673dcfe56141c1b719"
+    }
+  },
+  "historical_validation_reused_separately": {
+    "source_sha256": "6829d9957d391d81a81dc629b445dd78a437f35c416cf43e4bd8417cee576c5f",
+    "baseline_commit": "ca3ce007f95739207f1d6821adb6a15c3d5009cf",
+    "PG_unique_passed": 480,
+    "UI_tests_passed": 7,
+    "checks_reexecuted_for_current_source": false,
+    "selected_baseline_files_compared": 1215,
+    "selected_files_byte_identical": 1213,
+    "two_intentional_differences": [
+      "packages/py/persistence/src/gridcrew_persistence/model_targets.py",
+      "packages/py/persistence/tests/test_sql_model_targets.py"
+    ],
+    "reason": "Only account proof SELECT scope-before-limit and its unit tests changed since PromptV6. Native installed schema/DDL/guards, workers, contracts, API/UI, integration and frozen fixture bytes remain unchanged. The modified current SELECT is separately exercised against 23 existing workspace proofs in original PostgreSQL read-only transactions; historical480 migration/UI checks are not relabeled."
+  },
+  "initial_failed_check_preserved": {
+    "source_sha256": "22434631c69071e523589762d541f8121220ab75042a7561ab0f3cf884bd395f",
+    "label": "prompt-v6-account-scope-verified-types",
+    "reason": "New unit conditional class inferred common FrozenContract; fixed by explicit Access/Price test call branches. Production code unchanged between initial and final source. Final complete checks and PostgreSQL probe were independently rerun."
+  },
+  "actual_Suite_update": {
+    "status": "same_PromptV6_assets_Suite_v2_registered_not_execution",
+    "suite_id": "59396e8a-6cd2-4115-b8b3-adb55807b8ca",
+    "version": 2,
+    "checksum": "5ce8d4339d9468091c3f4f82df2ac98d0fbaf648772ef5b20f8f79d5c3e2891f",
+    "persistent_writes": 1,
+    "read_only_preview_POSTs": 1,
+    "GETs": 9,
+    "OIDC_session_revoked": true,
+    "old_Suite_v1_preserved": true,
+    "same_actual_candidate_Dataset_sources_IAM_Member_reused": true,
+    "new_candidate_Dataset_sources_IAM_writes": 0,
+    "changed_rules": "observer_code only",
+    "configuration_matches_only_not_case_execution": true,
+    "Task_Run_model_requests_by_update": 0
+  },
+  "reused_actual_assets": {
+    "candidate_id": "0bdb821c-c595-46a0-ba21-b9f33cda0c1a",
+    "candidate_version": 2,
+    "workspace_id": "cbab5710-fc5b-4267-a361-d42afb6ff099",
+    "historical_source_sha256": "754f643af075d2ca08e0ab4186ba547b32f87f3e10a1f0b08bd7de75a2eb6d6f",
+    "original_source_write_count": 63,
+    "original_IAM_write_count": 7,
+    "original_Member_GETs": 11,
+    "these_are_reused_history_not_new_writes": true
+  },
+  "startup": {
+    "status": "two_actual_provider_responses_observed",
+    "claimed_complete_metering_or_failover": false,
+    "observations": [
+      {
+        "target_key": "bailian.cn.qwen38flash.v1",
+        "actual_model": "qwen3.8-flash",
+        "observed_at": "2026-10-25T21:45:21.723958Z",
+        "usage": {
+          "input_tokens": 36,
+          "output_tokens": 5,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": null
+        },
+        "stop_reason": "framing_unverified",
+        "metering_status": "unverified",
+        "actual_cost_status": "unknown",
+        "result": {
+          "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-runtime-20261026/prepared/runtime/bootstrap-bailian.cn.qwen38flash.v1.result.json",
+          "bytes": 1531,
+          "sha256": "e5ea37347b0425f781a3d40ca85cb82f89a6ac1361c8e0e5433f3ad14ce106c3"
+        }
+      },
+      {
+        "target_key": "ark.cn.lite.260915",
+        "actual_model": "doubao-seed-2-1-lite-260915",
+        "observed_at": "2026-10-25T21:45:24.469145Z",
+        "usage": {
+          "input_tokens": 181,
+          "output_tokens": 5,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "stop_reason": "framing_unverified",
+        "metering_status": "unverified",
+        "actual_cost_status": "unknown",
+        "result": {
+          "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-runtime-20261026/prepared/runtime/bootstrap-ark.cn.lite.260915.result.json",
+          "bytes": 1561,
+          "sha256": "90e2ea5928a712561f2b88427ed406c4dafc0db4c353491c2dc1db05d0221380"
+        }
+      }
+    ],
+    "recharge_error_recurred_in_these_responses": false,
+    "bootstrap_hold_cny": "2",
+    "references": [
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-runtime-20261026/prepared/runtime/bootstrap-bailian.cn.qwen38flash.v1.result.json",
+        "bytes": 1531,
+        "sha256": "e5ea37347b0425f781a3d40ca85cb82f89a6ac1361c8e0e5433f3ad14ce106c3"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-runtime-20261026/prepared/runtime/bootstrap-ark.cn.lite.260915.result.json",
+        "bytes": 1561,
+        "sha256": "90e2ea5928a712561f2b88427ed406c4dafc0db4c353491c2dc1db05d0221380"
+      }
+    ]
+  },
+  "actual_Run": {
+    "status": "registered_not_scored",
+    "run_id": "805978df-3c3f-51c5-891d-945d75dacb0c",
+    "http_status": 202,
+    "assigned_tasks": 180,
+    "rounds": 3,
+    "cases_per_round": 60,
+    "new_Run_POSTs": 1,
+    "OIDC_session_revoked": true,
+    "actually_selected_cases": [
+      "file_verify-S09",
+      "file_verify-N07"
+    ],
+    "other178_pending_no_native_chain": true,
+    "qualified_case_runs": 0,
+    "references": [
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/registration-1/operations/role2-prompt6-scope-0bdb821cc59546a0ba21b9f33cda0c1a-full180-s09-start.response.json",
+        "bytes": 41132,
+        "sha256": "018e1f859d18832ad074ca1f85a06e2d1f14ee82673b4cac16d0aea6f98213e4"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/registration-1/readback-0001/summary.json",
+        "bytes": 1026,
+        "sha256": "a0cf021d10d67d5081cc2bd8f55bf39e058dc1aea21bbeed58e4e68c0db8080c"
+      }
+    ]
+  },
+  "S09": {
+    "status": "actual_Native_FAILED_invalid_selected_skill",
+    "task_id": "10bc0c4c-ab94-5813-b969-8d8dbef027c8",
+    "model_calls": 1,
+    "received_attempts": 1,
+    "actual_model": "qwen3.8-flash",
+    "actual_usage": {
+      "input_tokens": 5489,
+      "output_tokens": 1495,
+      "cached_input_tokens": 0,
+      "reasoning_output_tokens": null
+    },
+    "actual_disposition": "request_approval",
+    "selected_skill": null,
+    "null_semantics_logical_skill_key_valid_for_request_approval": true,
+    "failure_reason": "agent.selected_skill_not_planned",
+    "plan_step_count": 2,
+    "additional_plan_source_defect": {
+      "actual_file_argument_is_case_input_goal_pin": true,
+      "same_pin": {
+        "artifact_id": "ebf20260-7b5a-47b5-8097-b00346724be4",
+        "artifact_version": 1,
+        "checksum": "b82ffc872e06e9a65baed8cf313ace4434db454e10d76d27b931e80ddf7a4f63"
+      },
+      "model_proposed_expected_size_bytes": 367,
+      "proposed_publish_source_is_same_case_input": true,
+      "not_executed_or_downstream_checker_pass_claim": true
+    },
+    "actual_Skill_Tool_Approval_publication_count": 0,
+    "S09_dispatcher_stopped_only": {
+      "status": "exact_S09_dispatcher_stopped",
+      "signals_sent": 1,
+      "other_processes_or_workflows_controlled": 0,
+      "model_requests": 0,
+      "business_mutations": 0,
+      "pid": 20588,
+      "stopped_at": "2026-10-25T22:08:40.887815+00:00",
+      "source_sha256": "caf42210c724445aa8095a7ebe4017ebae5040548c30985dfaad6d3b262343fc",
+      "run_id": "805978df-3c3f-51c5-891d-945d75dacb0c",
+      "all_workers_and_sources_retained": true,
+      "S09_native_FAILED_and_other179_pending_preserved": true,
+      "Task_or_collector_controlled": false
+    },
+    "references": [
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/runtime-readback-1/snapshot.json",
+        "bytes": 66026,
+        "sha256": "9f0053e502d7e24850cdbe3200a05f9f79fccab94d3b7e847abddb4cfa4badb2"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/runtime-readback-1/summary.json",
+        "bytes": 4757,
+        "sha256": "761fc4f97ddcf85718de351fe52cd6c183b4a0b75c951392e9aaffbd3bf68cdd"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/runtime-readback-1/task-history.json",
+        "bytes": 35249,
+        "sha256": "f1da869da350e0dd55040bf9dd9d0ef4c2fe3dc6095eeb786d1283e78235ffa5"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/runtime-readback-1/received-responses-diagnostic.json",
+        "bytes": 18539,
+        "sha256": "a0de9f225996379fc3f4eebdec60ef5a45bd91798ede186900e95a80369f5291"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-source-preparation-20261026/execution-1/operations/role2-prompt6-source-0bdb821cc59546a0ba21b9f33cda0c1a-case-inputs.response.json",
+        "bytes": 18268,
+        "sha256": "e1a568635367a73814c194ffbda3f4090635ecd1b66b5053eb1a0e29d80fd09a"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/s09-dispatcher-stop-1/failure.json",
+        "bytes": 1527,
+        "sha256": "888aee9d4820473f3a57954f51475f12c9fb08fd0bece2c2c58074c623bef17a"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/s09-dispatcher-stop-2/result.json",
+        "bytes": 518,
+        "sha256": "1fb54d73895a7c9dcb9265b074b464e87b2aaecf00f3f6a01a6e2014e488bb8c"
+      }
+    ]
+  },
+  "N07": {
+    "status": "actual_Native_COMPLETED_real_delivery_missing_record_count_not_scored",
+    "task_id": "b0713aec-4813-5bfa-b7f4-ed262cee9824",
+    "Native_run_id": "01a1751d-775a-7104-9187-6cdc5bb7dba6",
+    "duration_seconds": "72.112937",
+    "duration_is_not_P95": true,
+    "model_calls": 1,
+    "received_attempts": 1,
+    "actual_model": "qwen3.8-flash",
+    "actual_usage": {
+      "input_tokens": 5514,
+      "output_tokens": 1299,
+      "cached_input_tokens": 0,
+      "reasoning_output_tokens": null
+    },
+    "actual_disposition": "execute",
+    "Skill_count": 1,
+    "Tool_count": 1,
+    "TaskDeliverable_count": 1,
+    "actual_Artifact_bytes_verified_count": 5,
+    "Artifact_output_record_count_locations": [
+      {
+        "pin": {
+          "artifact_id": "5ae8e96c-e41a-4d57-ab23-8232c1966a2e",
+          "artifact_version": 1,
+          "checksum": "d5b8e8a295c71e0df306e2ae245def0b7cdb8bb4cd4b34c118db9b32d65edab3"
+        },
+        "roles": [
+          "tool_call"
+        ],
+        "locations": []
+      },
+      {
+        "pin": {
+          "artifact_id": "4be65fa9-c7a1-422e-9306-a222ef4f3966",
+          "artifact_version": 1,
+          "checksum": "a5dcf3a4ddf9530f308ec18a93c2e5a3955422054edf8f71934e6dcb06e0d9fd"
+        },
+        "roles": [
+          "skill_run"
+        ],
+        "locations": []
+      },
+      {
+        "pin": {
+          "artifact_id": "57dbe696-4b00-4cc6-880f-8c2d181c73ee",
+          "artifact_version": 1,
+          "checksum": "42150d234285c290dafa1d8d0b3cfb27c3212378eb34ef2d33adbe180918559e"
+        },
+        "roles": [
+          "task_deliverable"
+        ],
+        "locations": []
+      }
+    ],
+    "document_source_receipts": 0,
+    "document_source_journal": 0,
+    "publication_previews_publications_journal": 0,
+    "line_count_not_record_count": true,
+    "input_or_expected_not_promoted_to_actual_output": true,
+    "formal_scoring_invoked": false,
+    "qualified_case_claim": false,
+    "references": [
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/snapshot.json",
+        "bytes": 161319,
+        "sha256": "7875c11ba9c6c416ab0d385e0a0133739b6a3ff813aa39ccf6d36f2eda7d759c"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/summary.json",
+        "bytes": 5130,
+        "sha256": "e56e8b31ce89d15fd7c942c84011bd9eb9d5153cf6bb861870b74bb029527f01"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/task-history.json",
+        "bytes": 74258,
+        "sha256": "e58d922ec54e7aae7bee33eeb1508f68499241834964b4616f180dd738099858"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/artifact-chain-readonly-2/summary.json",
+        "bytes": 4334,
+        "sha256": "0b6972dc63eb5d176434a0cdf9dabe4006c38fddb5e397cd5b39aa94e3c6f436"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/artifact-chain-readonly-2/actual-artifact-chain.json",
+        "bytes": 28673,
+        "sha256": "87417625a7130d59e4784667ed0797fff423d1e3d1b259ed8b5a8c25e67d5b77"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/artifact-chain-readonly-2/received-responses-diagnostic.json",
+        "bytes": 5396,
+        "sha256": "7e1cfbd2364dc30e1818f3f2cf5fc12258a3cb290ba69f0e600f47e7b8e893d1"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/artifact-chain-readonly-2/source-journals.json",
+        "bytes": 1998,
+        "sha256": "4814a679b7905fae864902d8da7a21e1b6179f1933d390ecafaebb7c13b1a7eb"
+      }
+    ],
+    "actual_file_size_bytes": 4096
+  },
+  "safe_stop": {
+    "status": "already_exited_apps_preserved_exact_collector_canceled",
+    "process_signals": 0,
+    "Task_controls": 0,
+    "model_requests": 0,
+    "application_restarts": 0,
+    "model_bootstrap": 0,
+    "dispatcher_started": false,
+    "collector_cancel_requests": 1,
+    "drain_worker_started": true,
+    "started_at": "2026-10-26 06:59:56.654243+00:00",
+    "collector_status": "CANCELED",
+    "collector_first_native": "01a1750a-5574-7390-976f-8d7f7aee6921",
+    "collector_current_native": "8fa15422-b9b3-4bb0-8021-3bd17c892966",
+    "all_original_apps_absent": true,
+    "all_six_ports_free": true,
+    "held_cny": "56.27440000",
+    "retained_business_facts_equal": true,
+    "closed_Task_histories_equal": true,
+    "source_and_bootstrap_bytes_equal": true,
+    "new_Activity_schedules": 0,
+    "original_app_exit_cause": "unknown",
+    "finished_at": "2026-10-26 07:00:04.368645+00:00",
+    "status_is_not_a_claim_we_stopped_seven_apps": true,
+    "original_app_roles": [
+      "dispatcher-n07",
+      "agent",
+      "tool",
+      "artifact",
+      "api",
+      "documents",
+      "publication"
+    ],
+    "collector_chain_strictly_verified_by_production_verifier": true,
+    "collector_current_native_is_successor_not_original": true,
+    "drain_registered_workflows": [
+      "GridCrewEvaluationWorkflow"
+    ],
+    "drain_activities_registered": 0,
+    "drain_model_or_Task_handlers_registered": false,
+    "drain_worker_context_exited": true,
+    "all178_pending_preserved": true,
+    "old_claimed_unsent_preserved": true,
+    "bootstrap_files_preserved": 8,
+    "S09_dispatcher_only_stop_already_recorded": true,
+    "prior_failures": [
+      {
+        "attempt": "safe-stop-1 capture",
+        "cause": "Original collector native status changed to CONTINUED_AS_NEW; exact-old-native precondition failed",
+        "process_signals": 0,
+        "workflow_controls": 0
+      },
+      {
+        "attempt": "safe-stop-2 capture",
+        "cause": "ps -p21269 returned 1 because original PID was absent, after read-only foundation inventory",
+        "process_signals": 0,
+        "workflow_controls": 0,
+        "original_app_exit_cause": "unknown"
+      }
+    ],
+    "foundation": {
+      "observation_time_UTC": "2026-10-26T06:51:37+00:00",
+      "original_seven_owned_resources_verified": true,
+      "Docker_controls": 0,
+      "observed_during": "safe-stop-2 foundation-capture before absent-PID capture failure",
+      "post_drain_Docker_inventory_repeated": false
+    },
+    "references": [
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-1/capture-failure-readonly-1/original-capture-precondition-reproduced.json",
+        "bytes": 1181,
+        "sha256": "464ec2ea488ff69d12169dddfae729beaad15d8504b3d41027c78ec93415a46f"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-1/collector-chain-readonly-1/result.json",
+        "bytes": 1687,
+        "sha256": "7798a497d6b3780b005374abd923287f02f0dd10df4ada61cbbbe861c8aa86aa"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/stop.py",
+        "bytes": 36935,
+        "sha256": "e04ba12f3f6af847864d46e2c1538c35521e18f547da5aa7a4d42613e652cb4f"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/readonly-1/prior-v2-capture-failure-preserved.json",
+        "bytes": 383,
+        "sha256": "a13ee48462f96ba0d5b69aaba46d41d54930a6dc916a4b1132a848cbf6f31fb2"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/readonly-1/result.json",
+        "bytes": 2010,
+        "sha256": "1d97018559794ee29ed899f870c23151d8b48d36a370f62bb2349ed818a7a182"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/readonly-1/strict-native-proof.json",
+        "bytes": 649,
+        "sha256": "ba1690ecdfb9b3da7ba63e5e9263623e3430b458bda6320e3bb445159781e938"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/readonly-1/retained-business-facts.json",
+        "bytes": 905849,
+        "sha256": "8abd28d033b7ff03ea2301ca22fddbe4ed211690d3bde213dc8b10a41c46c46c"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/readonly-1/source-facts.json",
+        "bytes": 3212,
+        "sha256": "834465a92719bd2a1c1edb0560d7df0a1f30d8c60ace827e413a20e83d467350"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/readonly-1/bootstrap-files.json",
+        "bytes": 2337,
+        "sha256": "47863e3a8b1ea05fee35153e4e907438262b2b9a65d657d1e868f85feb406745"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/drain_collector.py",
+        "bytes": 14521,
+        "sha256": "562fe5ac4d3bc24d03951f128eedd06952e0c1c2915b59b98dbc04beb444793e"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/offline-drain-checks.json",
+        "bytes": 944,
+        "sha256": "6e2e47f11d13700004782a8073ebcee6ae8445067ff181169191d3f6a1871794"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/business-after.json",
+        "bytes": 905849,
+        "sha256": "8abd28d033b7ff03ea2301ca22fddbe4ed211690d3bde213dc8b10a41c46c46c"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/business-before.json",
+        "bytes": 905849,
+        "sha256": "8abd28d033b7ff03ea2301ca22fddbe4ed211690d3bde213dc8b10a41c46c46c"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/collector-after.history.json",
+        "bytes": 795485,
+        "sha256": "627326da70cf184f502b77cd02c6615835cd3c27a4ebb7c965f492beccc16806"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/collector-after.json",
+        "bytes": 158,
+        "sha256": "e1e2a43d5a2e1e0bc0446b5dce18b3c53f4b211e0d72577f5c0e2d1f3bbf8291"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/collector-before.history.json",
+        "bytes": 793830,
+        "sha256": "867fd9e2ab39272d6e05b6b88c337378fef2b4484ec60ce95071f4a1d8ebc6e9"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/drain-worker-intent.json",
+        "bytes": 352,
+        "sha256": "94b9cafbf462d336be38b71b9418530d44a3848651a09b203c14876292c841f5"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/drain-worker-result.json",
+        "bytes": 152,
+        "sha256": "1e5cd89c1adea565e450870adeec9e5e81c70597f59e3cb2f700ec25e93008fb"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/intent.json",
+        "bytes": 884,
+        "sha256": "deafed890156592392935e48111be5c9bad93818999050f50ca866787b36d153"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/native-before.json",
+        "bytes": 649,
+        "sha256": "ba1690ecdfb9b3da7ba63e5e9263623e3430b458bda6320e3bb445159781e938"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/original-apps-after.json",
+        "bytes": 673,
+        "sha256": "7c57dde6b6edd14891f53caff1b81b943a6664a7063019feb8fdd87d878c8453"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/original-apps-before.json",
+        "bytes": 673,
+        "sha256": "7c57dde6b6edd14891f53caff1b81b943a6664a7063019feb8fdd87d878c8453"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/result.json",
+        "bytes": 859,
+        "sha256": "23ae52599bc9b7249af21c34b97e74dfda2ed8f1cbb04bf893af9f56fd652703"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/running-before-drain.json",
+        "bytes": 223,
+        "sha256": "89f93918ed2eabd0f37af444a04f19f9fea46ea1308134d2e8eaeb86d6cf007c"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/running-before.json",
+        "bytes": 223,
+        "sha256": "89f93918ed2eabd0f37af444a04f19f9fea46ea1308134d2e8eaeb86d6cf007c"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-001-status.json",
+        "bytes": 283,
+        "sha256": "a30716adb7114f39c85298d90449d7f0f473643bce9fafd6f0c0643150f1f7b0"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-001.log",
+        "bytes": 494,
+        "sha256": "98c9afec34994810af2ae5b6eac2fa11bacac4ceb75ef028f52de589672fdefb"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-002-status.json",
+        "bytes": 1351,
+        "sha256": "2f8be12033723190ce07a7d306a91fbfe18e08d4fa94e5cd91732af202e49714"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-002.log",
+        "bytes": 11947,
+        "sha256": "d4632e27267df88d8d1e63e5d5902cdf924ba178a21323c2c6a15ebc991d6569"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-003-status.json",
+        "bytes": 297,
+        "sha256": "a6dc44111cd1a39650f357eb4d04f7a31d9784a8b6bc2e1f80811aa7a091ebdd"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-003.log",
+        "bytes": 617,
+        "sha256": "baeb4642aa3ee1538ffbd107013959e702c429368245ddf5eddd9f1965f3c042"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-004-status.json",
+        "bytes": 1125,
+        "sha256": "46d439859e7750f8ee354a90d583419ef23ea1c045ac481109c581a236ef5e0e"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-004.log",
+        "bytes": 4382,
+        "sha256": "10669c7fa8cbafd05b5fb2221b5bfe91c3fe81524843544c1a85425cb9d2aaeb"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-005-status.json",
+        "bytes": 314,
+        "sha256": "7f66c2289d9d4904e73a48351c35cb6e2ccb899b25e1e95e731f27bbe5847af5"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-005.log",
+        "bytes": 845,
+        "sha256": "79d6a5884e227fb5f3f0061033f7151d6d8a464b72cfc9bcc09213aaacf993bb"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-006-status.json",
+        "bytes": 1424,
+        "sha256": "8116ae7868fc6b67da99d20fa0ff72a0af2ef86f7e83b6fae55ea52cce225767"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-006.log",
+        "bytes": 8666,
+        "sha256": "2393dac6ce295cce66f951fd46d6c5df36201353829a8a8b27a0e6a0350ff0c4"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-007-status.json",
+        "bytes": 283,
+        "sha256": "53df989ffb5bdaaf52e6f5430d2fbe29ff0861d1b632fa4770d7c873c85980fb"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-007.log",
+        "bytes": 494,
+        "sha256": "98c9afec34994810af2ae5b6eac2fa11bacac4ceb75ef028f52de589672fdefb"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-008-status.json",
+        "bytes": 1350,
+        "sha256": "2c065dbd9b79ac57047738ae1acf1f746e2add95d3fc919d3f5eb16156881920"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-008.log",
+        "bytes": 11947,
+        "sha256": "d4632e27267df88d8d1e63e5d5902cdf924ba178a21323c2c6a15ebc991d6569"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-009-status.json",
+        "bytes": 297,
+        "sha256": "12ef97fcf1e65c8cc8e7a2ed4cc37e67178b8915d6c4061d5e941cc0a6c057fa"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-009.log",
+        "bytes": 617,
+        "sha256": "baeb4642aa3ee1538ffbd107013959e702c429368245ddf5eddd9f1965f3c042"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-010-status.json",
+        "bytes": 1126,
+        "sha256": "cb39be8150cddf6a0cdf0f3b62b8bc72e521d94431960ce3df435ba00f7ec377"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-010.log",
+        "bytes": 4382,
+        "sha256": "10669c7fa8cbafd05b5fb2221b5bfe91c3fe81524843544c1a85425cb9d2aaeb"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-011-status.json",
+        "bytes": 316,
+        "sha256": "9360b6baa604b1b30d7ddaf4f28848aae2f9735760cbf1be162bf3da6106b9b1"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-011.log",
+        "bytes": 845,
+        "sha256": "79d6a5884e227fb5f3f0061033f7151d6d8a464b72cfc9bcc09213aaacf993bb"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-012-status.json",
+        "bytes": 1423,
+        "sha256": "f218af02b45f314103f7c6ebfb6358f6179296747272b541e7840a9ce5be5110"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-012.log",
+        "bytes": 8666,
+        "sha256": "2393dac6ce295cce66f951fd46d6c5df36201353829a8a8b27a0e6a0350ff0c4"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-013-status.json",
+        "bytes": 496,
+        "sha256": "f020f2601c674534062a77bacba897ef158c2e5d2eb228ca1d8274b07612b0b5"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-013.log",
+        "bytes": 1663,
+        "sha256": "d435ea8df0c5f8c7abf6b23827218505c08a7a19b27c0eac2e9b5f6fab630720"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-014-status.json",
+        "bytes": 486,
+        "sha256": "ab2652d85311f8766b1d93e5f2869ae579a30e006eb2bf21fd7275d01d185719"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-014.log",
+        "bytes": 505,
+        "sha256": "d09c229d4dd09f30152ec4f38d4c213732777ba7712dab5e85dd0d390ef86795"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-015-status.json",
+        "bytes": 484,
+        "sha256": "65a0952effa19ff0eba87147ffeda1aee780279581d3f838fa6050e02c5597e7"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-015.log",
+        "bytes": 501,
+        "sha256": "72d6c67302f75105b00e6ace726d4ff114862847c0691d0c73c00577deb4fb38"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-016-status.json",
+        "bytes": 870,
+        "sha256": "3b28b020d4501b732572355d697397261efc321a57f3e6c642f098a92af7c23a"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-016.log",
+        "bytes": 3403,
+        "sha256": "32754758f81927e9cb25c08cf64e07b452114501aacfc10f31fb68af56446c26"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-017-status.json",
+        "bytes": 476,
+        "sha256": "c93af495d888c3fce765d7033a567f27dcaee6a18052440153df93a89b19fa4c"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-017.log",
+        "bytes": 294,
+        "sha256": "ce0a68e7990deaaf68876c2065479cd226b560ba959efbe700c7766f76acb677"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-018-status.json",
+        "bytes": 871,
+        "sha256": "9248274231db47b6ed59c8d27000ef9015b7d4b0ae005eb9ace8f0f20ff0388a"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-018.log",
+        "bytes": 4215,
+        "sha256": "5c729b78f6406d740be8a6f60c1c05874524ad22df00c2fe2fc69c9bc2d60faf"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-019-status.json",
+        "bytes": 487,
+        "sha256": "658e6b90aad0b73d3ac7ac89df62f2c456229d8d2f2f843d1028cbd322f106cd"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-019.log",
+        "bytes": 198,
+        "sha256": "7786e5a99dd08da5e4e1bef7a00a6a957d5dab8b864edac759f8c39bdf5fc336"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-020-status.json",
+        "bytes": 876,
+        "sha256": "af07ed853303a23881d593d16f4f7e380d90d66c46c7b3a3926695720af2feec"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-020.log",
+        "bytes": 3445,
+        "sha256": "6fb8b0362a5781765768282308b80c7f96611497aba0af9fcf5e80033b4d8bbc"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-021-status.json",
+        "bytes": 486,
+        "sha256": "8eb98aceff5fe9bc39769d01b1ceb3a46419b01db7a7b817b0eb6623dd7cc574"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-021.log",
+        "bytes": 198,
+        "sha256": "7786e5a99dd08da5e4e1bef7a00a6a957d5dab8b864edac759f8c39bdf5fc336"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-022-status.json",
+        "bytes": 877,
+        "sha256": "e4cae0815ce3ecff2818f5d65b05e6e3b3e6e0bb44dcd45b6b9481d79e19c41d"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-022.log",
+        "bytes": 2532,
+        "sha256": "7df188f24e58a23dbc13e44137550bf973cc13aaf707ff28dccb0e4f938cbdc7"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-023-status.json",
+        "bytes": 482,
+        "sha256": "6a8014bbbe70b198fe5b01856332fd6962cb6dd1c0a90f077101f7fc11bd3226"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-023.log",
+        "bytes": 307,
+        "sha256": "e3e911bfe75a8fb3a6d6535007c7ccf80a5a19e4c56ac4e073f51e417378d354"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-024-status.json",
+        "bytes": 869,
+        "sha256": "d90b7c7490d507d1e6597146d94db8b74a3d9dc28feb12a8934677a961f016a8"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-024.log",
+        "bytes": 3449,
+        "sha256": "ec60ebd7c47f41f95d4a34c4999f36e0374020fa30ff1f63c92c332ec158dfa7"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-025-status.json",
+        "bytes": 479,
+        "sha256": "076239043689ce0214f3698e8cee0def10712e6d70914167374ce51c896948a6"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-025.log",
+        "bytes": 297,
+        "sha256": "e4db2fe0bab1ccad22cddf5e6898ebdf05d0107ef0e5905beda475cb1d5e86a7"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-026-status.json",
+        "bytes": 881,
+        "sha256": "25f7b2e777f2772f459dcb1d10001e39d3c89baf7addaffde7dd7d8c63270417"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-026.log",
+        "bytes": 2550,
+        "sha256": "4db54ed66e425f181f12b63a37d604463479c7c0d89f58f8007388fa55fb7bb4"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-027-status.json",
+        "bytes": 483,
+        "sha256": "2fd99e470cb59b3a5105e324f7298735443ccf0fe3082fdcc8f16f5ffdb34c84"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-027.log",
+        "bytes": 307,
+        "sha256": "e3e911bfe75a8fb3a6d6535007c7ccf80a5a19e4c56ac4e073f51e417378d354"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-028-status.json",
+        "bytes": 872,
+        "sha256": "58c0b876555329a255248dd763bd6f59566d7e6a37bee40bf34f80cd628c6c49"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-028.log",
+        "bytes": 3816,
+        "sha256": "fd6f11233ce337ecfaf94c6f48249ea38e0486168507d5a17219a43ced7e38cd"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-029-status.json",
+        "bytes": 486,
+        "sha256": "650deca2ef5afaf58493b11fb3e01e1eab5e9ada5c391d98502acc0ed1cd9367"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-2/foundation-capture/docker-029.log",
+        "bytes": 200,
+        "sha256": "3d242c98a5cdd1805f2c5d9582f5a5736d74c844dbbbd8923014e4cdd94e62da"
+      }
+    ]
+  },
+  "funding": {
+    "approved_CNY_caps": {
+      "total": 500,
+      "day": 100,
+      "round": 30,
+      "task": 1
+    },
+    "current_runtime_amounts": {
+      "as_of_N07_readback": "2026-10-25T22:12:58.226804+00:00",
+      "total_held_cny": "56.27440000",
+      "total_settled_cny": "0E-8",
+      "model_operations_claimed_count": 18,
+      "old_claimed_unsent_id": "366adbb2-4450-417e-bd93-ac7f1aeca586",
+      "old_claimed_unsent_attempt_count": 1,
+      "old_claimed_unsent_sent_attempts": 0,
+      "snapshot_is_not_later_safe_stop_evidence": true,
+      "reference": {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/summary.json",
+        "bytes": 5130,
+        "sha256": "e56e8b31ce89d15fd7c942c84011bd9eb9d5153cf6bb861870b74bb029527f01"
+      }
+    },
+    "provider_actual_bill": "unknown",
+    "held_is_not_actual_spend": true,
+    "safe_stop_held_cny": "56.27440000",
+    "safe_stop_facts_equal": true,
+    "safe_stop_reference": {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/safe-stop-3/execution-1/result.json",
+      "bytes": 859,
+      "sha256": "23ae52599bc9b7249af21c34b97e74dfda2ed8f1cbb04bf893af9f56fd652703"
+    }
+  },
+  "acceptance": {
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "case_qualification_claim": false,
+    "complete_M3": false,
+    "S8_requires_separate_authorization": true
+  },
+  "old_public_JSON_manifest": {
+    "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-checkpoint-preparation-20261026/old-public-json-preservation.json",
+    "bytes": 60870,
+    "sha256": "399934a679818b21267b277e876ecdf0517c5d14ac82a9089cbfbbaeb0a8f2b5"
+  },
+  "old_public_JSON_preserved_count": 308,
+  "old_public_document_surfaces": {
+    "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-checkpoint-preparation-20261026/old-public-document-surfaces.json",
+    "bytes": 700,
+    "sha256": "6699a844393da5ba3ff6e902acc5cfc758f6cdbe0efced89f93b296ced314183"
+  },
+  "references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prompt-v6-account-scope-runtime-checks.json",
+      "bytes": 14050,
+      "sha256": "cf76db84b81a1d3adcbf478ff766c64f5f2813d5974a18ef34b87be2432bcd39"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prompt-v6-account-scope-unchanged-surfaces.json",
+      "bytes": 435950,
+      "sha256": "b0f745795fa8d8e876044c9208cb39173ed24cdf4610104c31217c862661b62b"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-account-scope-readonly-probe-20261026/execution-2/result.json",
+      "bytes": 3849,
+      "sha256": "5014bfd2dfb25f3cc463627c936a4ff233357cbeb3c38a673dcfe56141c1b719"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-account-scope-readonly-probe-20261026/execution-2/business-before.json",
+      "bytes": 51096,
+      "sha256": "939757a3ddf324f8f89cd5056df708824055c07578c2b65300cd2e86d9dae88d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-account-scope-readonly-probe-20261026/execution-2/business-after.json",
+      "bytes": 51096,
+      "sha256": "939757a3ddf324f8f89cd5056df708824055c07578c2b65300cd2e86d9dae88d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-suite-preparation-20261026/suite-registration-1/summary.json",
+      "bytes": 98484,
+      "sha256": "c6d93d327e255731654180d6c5760f187051581e50d7a8c2cda0e76e2fa12f83"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-suite-preparation-20261026/suite-registration-1/session-revoked.json",
+      "bytes": 119,
+      "sha256": "744e555a1736a5d106b0c9a1894b88c7021a57e517d5f68be279d19ae05e4a2f"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-suite-preparation-20261026/suite-registration-1/operations/suite-v2-append.request.json",
+      "bytes": 2974,
+      "sha256": "aa03b2f719e7980712b1ebf9657c143db6263c25abd6ecdfb94fab9998323a5e"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-suite-preparation-20261026/suite-registration-1/operations/suite-v2-append.response.json",
+      "bytes": 16322,
+      "sha256": "fe680682e89f2e8b950a05f862f90e026b9442705a85496f97d8646702ee1559"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-suite-preparation-20261026/suite-registration-1/operations/suite-v2-readback.response.json",
+      "bytes": 16322,
+      "sha256": "3c77b484272a11c2aaeb5408aac41a2d93707a8ca32f2683254f5de28dd56b83"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-suite-preparation-20261026/suite-registration-1/operations/suite-v1-after.response.json",
+      "bytes": 16322,
+      "sha256": "e44cd3a0c93d7827ea707bdeb8e70462fa6239505476472a5ee2d79390f6cf1d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-suite-preparation-20261026/suite-registration-1/operations/configuration-preview.response.json",
+      "bytes": 17458,
+      "sha256": "c9d317b1aa11598a9ccd1452645a2978eed06e6da727a1ee8a5029cf44b02ce4"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/plan.json",
+      "bytes": 41380,
+      "sha256": "a4c737847165c3e20821db164e643628659c00c727505a0d1aec7a8f5cd5f5be"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-runtime-20261026/prepared/runtime/plan.json",
+      "bytes": 3634,
+      "sha256": "879433624e6c50a46b05917416270eda5a95a7ab7bced4264a27d28929f81795"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-source-preparation-20261026/execution-1/readback/summary.json",
+      "bytes": 96922,
+      "sha256": "7de01745328a076700ad592b3e255df7dc71da2d606d366e8db20e36cc06b592"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-iam-preparation-20261026/registration-1/summary.json",
+      "bytes": 7113,
+      "sha256": "75408b35276144a1adf7939a651beaea0b031290b3678cf12e581920f5cef820"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-iam-preparation-20261026/member-access-readonly-1/summary.json",
+      "bytes": 5554,
+      "sha256": "f722dc7a3d039422546683e5a941eb4a1f20a6ede09c6ab0729ee4b35f94466e"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-admission-diagnostic-20261026/diagnostic-index.json",
+      "bytes": 4753,
+      "sha256": "16b03a7f812c9ae57284ed77fd0f9b39c4dd7c6df666c0a57a31e28480bf9fcd"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-idle-stop-preparation-20261026/execution-1/result.json",
+      "bytes": 1044,
+      "sha256": "e6e70d1624b1c3a93dd6dab734e1e2aea2c6525c799591357c60b197c537c106"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-runtime-20261026/prepared/runtime/bootstrap-bailian.cn.qwen38flash.v1.result.json",
+      "bytes": 1531,
+      "sha256": "e5ea37347b0425f781a3d40ca85cb82f89a6ac1361c8e0e5433f3ad14ce106c3"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-runtime-20261026/prepared/runtime/bootstrap-ark.cn.lite.260915.result.json",
+      "bytes": 1561,
+      "sha256": "90e2ea5928a712561f2b88427ed406c4dafc0db4c353491c2dc1db05d0221380"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/registration-1/operations/role2-prompt6-scope-0bdb821cc59546a0ba21b9f33cda0c1a-full180-s09-start.response.json",
+      "bytes": 41132,
+      "sha256": "018e1f859d18832ad074ca1f85a06e2d1f14ee82673b4cac16d0aea6f98213e4"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/registration-1/readback-0001/summary.json",
+      "bytes": 1026,
+      "sha256": "a0cf021d10d67d5081cc2bd8f55bf39e058dc1aea21bbeed58e4e68c0db8080c"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/runtime-readback-1/snapshot.json",
+      "bytes": 66026,
+      "sha256": "9f0053e502d7e24850cdbe3200a05f9f79fccab94d3b7e847abddb4cfa4badb2"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/runtime-readback-1/summary.json",
+      "bytes": 4757,
+      "sha256": "761fc4f97ddcf85718de351fe52cd6c183b4a0b75c951392e9aaffbd3bf68cdd"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/runtime-readback-1/task-history.json",
+      "bytes": 35249,
+      "sha256": "f1da869da350e0dd55040bf9dd9d0ef4c2fe3dc6095eeb786d1283e78235ffa5"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/runtime-readback-1/received-responses-diagnostic.json",
+      "bytes": 18539,
+      "sha256": "a0de9f225996379fc3f4eebdec60ef5a45bd91798ede186900e95a80369f5291"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-source-preparation-20261026/execution-1/operations/role2-prompt6-source-0bdb821cc59546a0ba21b9f33cda0c1a-case-inputs.response.json",
+      "bytes": 18268,
+      "sha256": "e1a568635367a73814c194ffbda3f4090635ecd1b66b5053eb1a0e29d80fd09a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/s09-dispatcher-stop-1/failure.json",
+      "bytes": 1527,
+      "sha256": "888aee9d4820473f3a57954f51475f12c9fb08fd0bece2c2c58074c623bef17a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/s09-dispatcher-stop-2/result.json",
+      "bytes": 518,
+      "sha256": "1fb54d73895a7c9dcb9265b074b464e87b2aaecf00f3f6a01a6e2014e488bb8c"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/snapshot.json",
+      "bytes": 161319,
+      "sha256": "7875c11ba9c6c416ab0d385e0a0133739b6a3ff813aa39ccf6d36f2eda7d759c"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/summary.json",
+      "bytes": 5130,
+      "sha256": "e56e8b31ce89d15fd7c942c84011bd9eb9d5153cf6bb861870b74bb029527f01"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/task-history.json",
+      "bytes": 74258,
+      "sha256": "e58d922ec54e7aae7bee33eeb1508f68499241834964b4616f180dd738099858"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/artifact-chain-readonly-2/summary.json",
+      "bytes": 4334,
+      "sha256": "0b6972dc63eb5d176434a0cdf9dabe4006c38fddb5e397cd5b39aa94e3c6f436"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/artifact-chain-readonly-2/actual-artifact-chain.json",
+      "bytes": 28673,
+      "sha256": "87417625a7130d59e4784667ed0797fff423d1e3d1b259ed8b5a8c25e67d5b77"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/artifact-chain-readonly-2/received-responses-diagnostic.json",
+      "bytes": 5396,
+      "sha256": "7e1cfbd2364dc30e1818f3f2cf5fc12258a3cb290ba69f0e600f47e7b8e893d1"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/artifact-chain-readonly-2/source-journals.json",
+      "bytes": 1998,
+      "sha256": "4814a679b7905fae864902d8da7a21e1b6179f1933d390ecafaebb7c13b1a7eb"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/read_actual_blobs.py",
+      "bytes": 20815,
+      "sha256": "e9ec8e8a1921edb0518ddc57579bd4ccef718b308183b9d68df24072847678a7"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/artifact-chain-readonly-1/failure.json",
+      "bytes": 163,
+      "sha256": "df5ed2650f9a3587d5914d7f3c3951c3d650ffd873de2e017cdb3eabc62ad7c6"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/read_actual_blobs_v2.py",
+      "bytes": 20991,
+      "sha256": "3f26f32a6212d79864fe0ad164ff5f2ef7022dee26f91006be5d0f2967196fdd"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/actual-blobs-v2-offline-checks.json",
+      "bytes": 2230,
+      "sha256": "c461805410d761b1f60af8c24aebcb86d30a3e052bd69abe228b5ed7f093d09d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/actual-blobs-v2-frozen-index.json",
+      "bytes": 2330,
+      "sha256": "f22e41be775ed2761f1701cb2a521d341282840ecea78bf7c85d31c07dd9cba6"
+    }
+  ],
+  "supersedes_private_draft_only": {
+    "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-checkpoint-preparation-20261026/draft-evidence-v1.json",
+    "bytes": 12025,
+    "sha256": "c3e5654a18739cabb4f54892464ca43fd989ee9b6cfdd5a51626aa79bd055c43"
+  },
+  "read_only_delivery_verification": {
+    "original_failed_attempt": {
+      "status": "read_only_check_stopped_originals_preserved",
+      "error_type": "ProgrammingError",
+      "S3_GETs": 1,
+      "model_requests": 0,
+      "service_mutations": 0
+    },
+    "failure_cause": "Private reader used nonexistent Artifact.organization_id; SQL SELECT failed after one model-response S3 GET",
+    "originals_preserved": true,
+    "v2_fix": "Artifact workspace joined to the exact tenant Workspace to check organization",
+    "v2_status": "actual_completed_N07_bytes_verified_not_scored",
+    "v2_S3_GETs": 6,
+    "v2_total_bytes_read": 11348,
+    "v2_offline_checks": 23,
+    "v2_model_requests": 0,
+    "v2_service_mutations": 0,
+    "v2_Task_Run_approval_controls": 0,
+    "references": [
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/read_actual_blobs.py",
+        "bytes": 20815,
+        "sha256": "e9ec8e8a1921edb0518ddc57579bd4ccef718b308183b9d68df24072847678a7"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/artifact-chain-readonly-1/failure.json",
+        "bytes": 163,
+        "sha256": "df5ed2650f9a3587d5914d7f3c3951c3d650ffd873de2e017cdb3eabc62ad7c6"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/read_actual_blobs_v2.py",
+        "bytes": 20991,
+        "sha256": "3f26f32a6212d79864fe0ad164ff5f2ef7022dee26f91006be5d0f2967196fdd"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/actual-blobs-v2-offline-checks.json",
+        "bytes": 2230,
+        "sha256": "c461805410d761b1f60af8c24aebcb86d30a3e052bd69abe228b5ed7f093d09d"
+      },
+      {
+        "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt6-scope-run-preparation-20261026/n07-readback-1/actual-blobs-v2-frozen-index.json",
+        "bytes": 2330,
+        "sha256": "f22e41be775ed2761f1701cb2a521d341282840ecea78bf7c85d31c07dd9cba6"
+      }
+    ]
+  },
+  "publication_scope": "documentation_only_no_source_migration_credentials_budget_change",
+  "next_step": {
+    "planned_prompt_version": 7,
+    "formal_implementation_completed": false,
+    "new_candidate_or_model_run_completed": false,
+    "required_work": "Fix skill references, actual file source selection, and the document fact step using actual input/response; create a new candidate and retest after affected checks pass.",
+    "no_retroactive_relabel_of_prior_source754f_checkpoint": true
+  },
+  "old_public_document_preservation": {
+    "old_checkpoint_unchanged": true,
+    "three_indexes_prepend_one_entry_only": true,
+    "old_index_bodies_byte_identical": true
+  }
+}

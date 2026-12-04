@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "stage": "S7-in-progress",
+  "candidate_commit": null,
+  "source_head": "614c130c3caf36dac795fa01da6d8f79d596f6fc",
+  "scope": "Current-worktree pre-S5 native Replay and wire regression; not unified verify-m2, fresh clone, restore, final S7, or S8",
+  "project": "gridcrew-m2-verify-407d65e3bbc1",
+  "private_media_directory": "/var/folders/c7/2hr808j95834qjhmhfxzqwtm0000gn/T/gridcrew-m2-verify-y6prmr51",
+  "legacy_corpus": {
+    "manifest": "tests/fixtures/m2_legacy_history/manifest.json",
+    "manifest_sha256": "cf00190bc87c4f85fde86626422179ae8548d0e96bc457feb88ed05ce061a8f5",
+    "exact_archived_source_commit": "109483418c92474df6153ac6e4c3c0f4134aaed6",
+    "native_build": "gridcrew-m2-s4-1094834",
+    "cases": [
+      "success",
+      "approval",
+      "cancel"
+    ],
+    "native_histories": 4,
+    "native_event_counts": [
+      23,
+      38,
+      24,
+      11
+    ],
+    "original_capture_report": "legacy-exact-s4-retry2.json",
+    "original_capture_report_sha256": "6215005067a5cf827ce73432939d73a9bcfdefdd9015e4dbbbe8771ce1cf3c1a",
+    "capture_database": "gridcrew_test",
+    "capture_boundary": "Successful initial capture predates dedicated-database fix; valid exported histories are unchanged. Future reproductions use a fresh owned UUID database.",
+    "provenance_boundary": "New histories from exact old Git source, not an original retained Task resumed or a restore. S4 native Cancel is not the later S5 business Update.",
+    "strict_replay": true,
+    "native_patch_payloads_decoded": true,
+    "s5_budget_and_order_markers_absent": true,
+    "original_s5_s6_corpus_preserved": true
+  },
+  "code_at_isolated_wire_probe_sha256": {
+    "packages/py/contracts/src/gridcrew_contracts/execution.py": "b514b37fa112b0327fcf16aae789ad6514394790edef603da01bf348c962805e",
+    "tests/integration/m2_legacy_history_producer.py": "28443fb7a70acb1599accaa8285fb8698b5c073fffde12acf5d00ecf42c56585",
+    "tests/integration/test_m2_s5_legacy_replay.py": "c742d7698368827d42f2de33af06643539a874aceddd4da91cd16688c2be1863",
+    "tests/integration/m2_execution_observation.py": "b38391d198c82de5a1276e5928386f9c0fbc7714e5e25abeddac17490ae0e84c",
+    "tests/m2_history_archive.py": "436142e8b069934ff337fbd8e02d79c0c5b03bbcc5378ce7af831461da1c7242",
+    "tests/m2_legacy_history_archive.py": "f957494a2d7b30598f2945820af1060abc1af41f8c424cc15894cb8508920110"
+  },
+  "wire_change": {
+    "behavior": "Omit projection_sequence only when None; explicit positive sequence is retained on the actual wire",
+    "boundary": "No permission, public API, dependency version, architecture, or native History rewrite"
+  },
+  "machine_reports": [
+    {
+      "report": "isolated-wire-m2-s5-legacy-replay.json",
+      "required_file": "tests/integration/test_m2_s5_legacy_replay.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "report_sha256": "6215005067a5cf827ce73432939d73a9bcfdefdd9015e4dbbbe8771ce1cf3c1a",
+      "private_log_sha256": "4a2f3faefe766f99f8755d58158ac85443fea2c36ec28d6b2f45991d72e2e299"
+    },
+    {
+      "report": "isolated-wire-m2-task-delivery.json",
+      "required_file": "tests/integration/test_m2_task_delivery.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "report_sha256": "4bc1accad28e5f45360bee226eadedbd0b98cf0b79f562d8e3a0d0c7b5d71cf3",
+      "private_log_sha256": "be583e44b44a245a78e11c72f1f024a35b54407cd2cec3a97efe9dd35f220753"
+    },
+    {
+      "report": "isolated-wire-m2-task-compensation.json",
+      "required_file": "tests/integration/test_m2_task_compensation.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "report_sha256": "f103ab19b16eeb450d53f4b342638ab60b0d84031f3b1a64e39a933b34c5041b",
+      "private_log_sha256": "18efcf89888542e8954dca8f017834eada5859c32708e0269c3886053e67a7b6"
+    },
+    {
+      "report": "isolated-wire-m2-worker-upgrade.json",
+      "required_file": "tests/integration/test_m2_worker_upgrade.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "report_sha256": "ef9734ba4cd6787a6965105ad9d430a0c084088a2bc7850ff0fbbfc9e61150f3",
+      "private_log_sha256": "c936004e79c35f8eb1ab9c090ccaf87da8bdf56f482a402433121b9c20168b0c"
+    },
+    {
+      "report": "isolated-wire-m2-continue-as-new.json",
+      "required_file": "tests/integration/test_m2_continue_as_new.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 0,
+      "report_sha256": "6bcae575c970234d3e26c42e06d5eee84142c3e12c4204f7ed3b045fe3f4fbd2",
+      "private_log_sha256": "42767b9195ae8008a165206dde09d96c87d1404b50a1310b1425ce9248bfa4f7"
+    }
+  ],
+  "failure_and_decision_history": [
+    {
+      "gate": "initial empty-source fallback",
+      "reason": "Outer JSON substring absence missed base64 S5 patches and covered only the existing success corpus",
+      "decision": "Invalidate pre-budget coverage; preserve old corpus and decode patch payloads, reproducing all three paths from exact S4"
+    },
+    {
+      "gate": "retained source lookup",
+      "reason": "Wrong default DB first. Correct original regression DB had all three SQL cases but native Describe returned NOT_FOUND; original private env missing",
+      "decision": "Read-only only. No synthetic recovery. NOT_FOUND does not prove the exact disappearance cause"
+    },
+    {
+      "gate": "legacy-exact-s4-probe",
+      "actual_failed": 1,
+      "reason": "Native WorkflowTaskFailed: strict old DTO refused projection_sequence=None",
+      "decision": "Typed serialization omits unset optional field, retaining failed native Task",
+      "private_log_sha256": "fd30518863caa7d78360e3f28d8d59d54902fe7b561670bfa8f7a5c80eb499f2"
+    },
+    {
+      "gate": "legacy-exact-s4-retry",
+      "actual_failed": 1,
+      "reason": "Invalid cancellation projection version 0; S4 lacks the later S5 cancellation Update",
+      "decision": "Native S4 Cancel only; current business cancellation remains separately verified",
+      "private_log_sha256": "2a2f229200f83cef3cf93e5a92d9dd74dac59039711178c4570af391489a174f"
+    },
+    {
+      "gate": "wire-compat-m2-task-delivery",
+      "passed_before_failure": 3,
+      "actual_failed": 1,
+      "not_executed": 4,
+      "reason": "Legacy namespace shared regression DB; retained failed Run correctly violated default-client namespace guard",
+      "decision": "Dedicated UUID DB per legacy/current regression. No guard weakening, state rewrite, or failed-fact deletion",
+      "report_sha256": "1e5843dfe2845055272afadf4a2a674809021909adfe8d249a7cf289ff66b811",
+      "private_log_sha256": "deee716fd7e365862b3341a944761817840c45f7cc26c9be0c0a4d636d4d2048"
+    }
+  ],
+  "resource_boundary": "Same 18 containers/2 volumes/1 network reused; owned UUID databases and original failures retained. No old-stack restart or cleanup. Original global creation-before snapshot remains absent.",
+  "remaining": [
+    "Unified verify-m2 and exact fresh-clone locked installation",
+    "All mandatory platform/Temporal persistence/four-state restoration and restored browser gates",
+    "Actual complete before/after resource evidence and precise successful cleanup",
+    "Final source full gate, M2-01 through M2-20 mapping, report, S7 commit and freeze"
+  ]
+}

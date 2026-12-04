@@ -1,0 +1,137 @@
+{
+  "run_id": "d6c6ec0d-7bea-52fd-860c-62ca7dc532da",
+  "task_id": "00ca9a79-20f5-54aa-bb13-b09e80695ffc",
+  "source_media_type": "text/plain",
+  "original_response_sha256": "26cf27f509f72ce70243ce10ad422c7e1207109f47fe929495566cfbf9361cc4",
+  "actual_rejection": "agent.claim_value_mismatch",
+  "proposal": {
+    "schema_version": 2,
+    "identity": {
+      "context_checksum": "1058be4c5b7a30ec5866776ffe3b4fad70a9b9ba7c66c755d2e956ed09ad356e",
+      "release_checksum": "2dde20ffa6e8d751f4b1698f48004c200d755073b48b0876fd2ec84fdfb9ec35",
+      "input_digest": "c5cba3457f5bc73e1ecdd63a24102a8c97d90f4b4931407ba9b02e9d0209ab44",
+      "input_revision": 1,
+      "run_generation": 1
+    },
+    "goal_summary": "核验指定文件的真实字节、SHA-256、UTF-8中文文本结构、媒体类型、字节长度，并按$sha256与$byte_length定位证据。",
+    "position_reference": {
+      "kind": "position",
+      "scope": {
+        "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+        "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+        "workspace_id": null
+      },
+      "object_id": "96bb7797-41d8-46c4-a6ef-4216d9a646f2",
+      "version": 1,
+      "checksum": "a37b868f79774869297f5544ca46c967a9192e41582fb2899c98232f898340cf",
+      "schema_version": 1
+    },
+    "selected_skill": {
+      "kind": "skill",
+      "scope": {
+        "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+        "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+        "workspace_id": null
+      },
+      "object_id": "040aa2e0-25d0-4da7-9ca5-8d5d96ff214e",
+      "version": 1,
+      "checksum": "dc2bd0f9431146034430e86bb752b1877dcc66d8110773b4db5627ad9fa31d8e",
+      "schema_version": 1
+    },
+    "disposition": "execute",
+    "plan": [
+      {
+        "step_key": "verify_plain_utf8_file",
+        "capability": {
+          "kind": "skill",
+          "scope": {
+            "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+            "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+            "workspace_id": null
+          },
+          "object_id": "040aa2e0-25d0-4da7-9ca5-8d5d96ff214e",
+          "version": 1,
+          "checksum": "dc2bd0f9431146034430e86bb752b1877dcc66d8110773b4db5627ad9fa31d8e",
+          "schema_version": 1
+        },
+        "arguments_json": "{\"artifact\":{\"artifact_id\":\"3c4d528f-652e-4d87-b27b-5c0c4cf8e0f9\",\"artifact_version\":1,\"checksum\":\"a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952\"},\"expected_media_type\":\"text/plain\",\"expected_size_bytes\":37,\"locators\":[\"$sha256\",\"$byte_length\"]}",
+        "input_references": [],
+        "depends_on": []
+      }
+    ],
+    "missing_inputs": [],
+    "proposed_actions": [],
+    "evidence_references": [
+      {
+        "kind": "json_field",
+        "evidence_key": "source_artifact_ref",
+        "source": {
+          "artifact_id": "3c4d528f-652e-4d87-b27b-5c0c4cf8e0f9",
+          "artifact_version": 1,
+          "checksum": "a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952"
+        },
+        "path": ["artifact"],
+        "value_json": "{\"artifact_id\":\"3c4d528f-652e-4d87-b27b-5c0c4cf8e0f9\",\"artifact_version\":1,\"checksum\":\"a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952\"}"
+      },
+      {
+        "kind": "json_field",
+        "evidence_key": "source_expected_media_type",
+        "source": {
+          "artifact_id": "3c4d528f-652e-4d87-b27b-5c0c4cf8e0f9",
+          "artifact_version": 1,
+          "checksum": "a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952"
+        },
+        "path": ["media_type"],
+        "value_json": "\"text/plain\""
+      },
+      {
+        "kind": "json_field",
+        "evidence_key": "source_expected_size",
+        "source": {
+          "artifact_id": "3c4d528f-652e-4d87-b27b-5c0c4cf8e0f9",
+          "artifact_version": 1,
+          "checksum": "a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952"
+        },
+        "path": ["size_bytes"],
+        "value_json": "37"
+      },
+      {
+        "kind": "json_field",
+        "evidence_key": "source_locators",
+        "source": {
+          "artifact_id": "3c4d528f-652e-4d87-b27b-5c0c4cf8e0f9",
+          "artifact_version": 1,
+          "checksum": "a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952"
+        },
+        "path": ["facts", "locators"],
+        "value_json": "[\"$sha256\",\"$byte_length\"]"
+      }
+    ],
+    "claims": [
+      {
+        "claim_key": "source_artifact_ref",
+        "evidence_key": "source_artifact_ref"
+      },
+      {
+        "claim_key": "source_expected_media_type",
+        "evidence_key": "source_expected_media_type"
+      },
+      {
+        "claim_key": "source_expected_size",
+        "evidence_key": "source_expected_size"
+      },
+      {
+        "claim_key": "source_locators",
+        "evidence_key": "source_locators"
+      }
+    ],
+    "rationale": "用户要求基于已提供的文件引用进行字节级核验，并输出SHA-256、真实字节数、UTF-8中文文本结构与指定定位。已提供artifact_id、artifact_version、checksum、预期media_type、预期size_bytes和locators，能够直接调用file.verify.skill.v3完成核验。该技能覆盖sha256、size、media_type、utf8/json检查及locators定位，无需额外输入或发布审批。",
+    "uncertainty": "",
+    "semantics": {
+      "profile": "gridcrew.platform.acceptance-semantics.v1",
+      "catalog_checksum": "14e4948eff9e9a04a34a2ce4326d90449bf81e16cfee9e052746b9f0b779abdf",
+      "logical_skill_key": "file_verify",
+      "missing_input_keys": []
+    }
+  }
+}

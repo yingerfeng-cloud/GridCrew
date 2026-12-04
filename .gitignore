@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+!.env.m3.example
 *.pem
 *.key
 *.p12
@@ -22,11 +23,15 @@ venv/
 
 # Node.js
 node_modules/
+.pnpm-store/
 dist/
 build/
 coverage/
 .vite/
 artifacts/
+playwright-report/
+test-results/
+.tools/
 
 # Docker and local runtime data
 .docker-data/

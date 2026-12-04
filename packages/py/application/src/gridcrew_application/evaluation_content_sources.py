@@ -1,0 +1,59 @@
+"""Closed native history fences around actual historical content reads."""
+
+import asyncio
+from typing import Protocol
+from uuid import UUID
+
+from gridcrew_contracts.evaluation_contents import EvaluationCaseContentSources
+from gridcrew_contracts.evaluation_native import EvaluationCaseNativeSources
+
+from gridcrew_application import AuthorizationSubject, InvalidMutation
+from gridcrew_application.evaluation_model_sources import native_model_source_checksum
+from gridcrew_application.evaluation_native_sources import EvaluationCaseNativeSourceService
+
+
+class EvaluationContentSourceReader(Protocol):
+    async def read(
+        self, subject: AuthorizationSubject, source: EvaluationCaseNativeSources
+    ) -> EvaluationCaseContentSources: ...
+
+
+class EvaluationCaseContentSourceService:
+    def __init__(
+        self, native: EvaluationCaseNativeSourceService, contents: EvaluationContentSourceReader
+    ) -> None:
+        self._native, self._contents = native, contents
+
+    async def read_case(
+        self, subject: AuthorizationSubject, run_id: UUID, round_number: int, case_id: str
+    ) -> EvaluationCaseContentSources:
+        try:
+            async with asyncio.timeout(150):
+                native = await self._native.read_case(subject, run_id, round_number, case_id)
+                if native.runs[-1].status in {"running", "continued_as_new"}:
+                    raise InvalidMutation("Content sources require a closed native Task chain")
+                checksum = native_model_source_checksum(native)
+                result = await self._contents.read(subject, native)
+                m = result.capabilities.decisions.models
+                if (
+                    m.run_id,
+                    m.run_checksum,
+                    m.round_number,
+                    m.case_id,
+                    m.task_id,
+                    m.native_source_checksum,
+                ) != (
+                    native.run_id,
+                    native.run_checksum,
+                    native.round_number,
+                    native.case_id,
+                    native.task_id,
+                    checksum,
+                ):
+                    raise InvalidMutation("Content sources belong to another native case")
+                current = await self._native.read_case(subject, run_id, round_number, case_id)
+                if native_model_source_checksum(current) != checksum:
+                    raise InvalidMutation("Native sources changed during content reads")
+                return result
+        except TimeoutError:
+            raise InvalidMutation("Historical content collection exceeded its time bound") from None

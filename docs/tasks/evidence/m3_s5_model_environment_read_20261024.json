@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "0beba6440a2b950014c76e96c136d28bd744a404",
+  "source_sha256": "51ca076b97ec50a9b1466a955ba2430093a3150ea81b1d9c1ff4f674491c4a06",
+  "python_unique_passed": 130,
+  "frontend_tests_run": 0,
+  "scope": "explicit synthetic local configuration files and unchanged worker composition; not provider tokenization or runtime acceptance",
+  "production_chat_counter_backends": 0,
+  "three_m3_workers_ready": false,
+  "new_real_model_sends": 0,
+  "original_database_runs": 0,
+  "new_native_server_runs": 0,
+  "docker_runs": 0,
+  "frontend_preview_runs": 0,
+  "external_lock_packages_unchanged": true,
+  "phase": "S5 implementation; real models, complete privacy and S3-S7 acceptance remain incomplete",
+  "checks": [
+    {
+      "label": "envfix-final-tests",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "packages/py/config/tests",
+        "tests/test_m3_worker_runtime_startup.py",
+        "tests/test_m3_worker_runtime_unsupported.py",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/envfix-final-tests/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/envfix-final-tests/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/envfix-final-tests/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "51ca076b97ec50a9b1466a955ba2430093a3150ea81b1d9c1ff4f674491c4a06",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.784,
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/envfix-final-tests/result.json",
+      "stdout_sha256": "605a63e47bc2ad9c4f9c6b237b79e7579a85b5e1c6734deaae33e43e4faafa0e",
+      "passed": 130,
+      "actual_results_sha256": "fb883f34b51178ef0ea1eddeb850eb78cc8902b5d210c2b0a1c1abd1f27e6a0e",
+      "actual_junit_sha256": "80c1f1714b150425ddaa1d80615fbf9e2eae1395d72514c71d083ebcd762326e"
+    },
+    {
+      "label": "envfix-final-types",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "51ca076b97ec50a9b1466a955ba2430093a3150ea81b1d9c1ff4f674491c4a06",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.065,
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/envfix-final-types/result.json",
+      "stdout_sha256": "ee48a0b165487f99070ae59ebdf07fe9b3655c5e6bbae2f41ec3c0a79a84bd73"
+    },
+    {
+      "label": "envfix-final-ruff",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "51ca076b97ec50a9b1466a955ba2430093a3150ea81b1d9c1ff4f674491c4a06",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.238,
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/envfix-final-ruff/result.json",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "envfix-final-format",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "51ca076b97ec50a9b1466a955ba2430093a3150ea81b1d9c1ff4f674491c4a06",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.169,
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/envfix-final-format/result.json",
+      "stdout_sha256": "5bb979550cdbca1bed66e9052204dfd17e1345471c33b3565f4de57b37770db6"
+    },
+    {
+      "label": "envfix-final-freeze",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "51ca076b97ec50a9b1466a955ba2430093a3150ea81b1d9c1ff4f674491c4a06",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 5.966,
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/envfix-final-freeze/result.json",
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "label": "envfix-final-baseline",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit_code": 0,
+      "source_sha256": "51ca076b97ec50a9b1466a955ba2430093a3150ea81b1d9c1ff4f674491c4a06",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 34.843,
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/envfix-final-baseline/result.json",
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "envfix-final-security",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "51ca076b97ec50a9b1466a955ba2430093a3150ea81b1d9c1ff4f674491c4a06",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.829,
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/envfix-final-security/result.json",
+      "stdout_sha256": "148b5bf9d5224b3d4223dbb353bae33454c8d168ee50ab66c82dd158a28e0e55"
+    }
+  ],
+  "changed_files": {
+    "PROJECT_STATUS.md": "312cd9474101912e76046c782010ea73cfe2da80a5600202da7bf054d99beaf1",
+    "docs/index.md": "143bcdbf66927984bb76cf310ee61da8fd91dceb63d733ff81bdccef8b67ed86",
+    "docs/tasks/GridCrew_M3_S3_计量与费用实现约束来源核对_20261024.md": "625c78f62505fe31cdc7f7874fca3b4a9b75058dc7970f9e8e7aa1f30741c459",
+    "docs/tasks/GridCrew_M3_S5_模型配置有界读取修复执行记录.md": "29694f9838bfa17218766a96447eb53b898482bb2676b124a14d82188a7f6a4b",
+    "docs/tasks/index.md": "0918f4682cc4e46d426b1753034c7ed8247f8a624ba396b3ae272fb9838bd64b",
+    "packages/py/config/src/gridcrew_config/model_gateway.py": "2e9399541c2c35ee1c0328d53157a7e9da22bc3710eeb2d12fc6aa1d146d4a37",
+    "packages/py/config/tests/test_model_gateway_settings.py": "b779259615c6ab2db4dc4a88432c646381465d131b22dcb4160884e8de80a97b"
+  }
+}

@@ -1,0 +1,35 @@
+[project]
+name = "gridcrew-worker-tool"
+version = "0.0.0"
+description = "GridCrew platform tool activity worker"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "gridcrew-application",
+  "gridcrew-config",
+  "gridcrew-contracts",
+  "gridcrew-model-gateway",
+  "gridcrew-observability",
+  "gridcrew-object-store",
+  "gridcrew-persistence",
+  "gridcrew-tool-gateway",
+  "gridcrew-temporal-workflows",
+  "temporalio==1.30.0",
+]
+
+[tool.uv.sources]
+gridcrew-application = { workspace = true }
+gridcrew-config = { workspace = true }
+gridcrew-contracts = { workspace = true }
+gridcrew-model-gateway = { workspace = true }
+gridcrew-observability = { workspace = true }
+gridcrew-object-store = { workspace = true }
+gridcrew-persistence = { workspace = true }
+gridcrew-tool-gateway = { workspace = true }
+gridcrew-temporal-workflows = { workspace = true }
+
+[project.scripts]
+gridcrew-worker-tool = "gridcrew_worker_tool.main:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

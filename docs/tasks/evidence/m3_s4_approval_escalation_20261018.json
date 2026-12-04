@@ -1,0 +1,1106 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "timezone": "Asia/Shanghai",
+  "recorded_at_utc": "2026-10-17T20:05:29.346577+00:00",
+  "input_head": "c1ed7996732fa54c50fd7653746301a4fbe83b91",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "status": "increment_verified_goal_active_M3_not_signed",
+  "scope": "S4_original_Task_first_timeout_to_original_preassigned_escalation_same_plan_same_human_wait_credit",
+  "sources": [
+    {
+      "path": "apps/api/src/gridcrew_api/execution_inspector.py",
+      "bytes": 3500,
+      "sha256": "361c9905c5446a1a1da8cc0bffff6b8f09ad9625d5eb0b081db1dea6f61b4c33"
+    },
+    {
+      "path": "apps/api/tests/test_execution_inspector.py",
+      "bytes": 6073,
+      "sha256": "354bfca708b7cc98b7ec3ef1bb2edaab0f297fae6c9a5a0d7cdf115e93f501ae"
+    },
+    {
+      "path": "docs/architecture/M3_Agent审批超时升级增量_20261018.md",
+      "bytes": 6192,
+      "sha256": "91f8aa43fdbb439218c1f6bdbe496eb2c50b391811419a243c0e0be2e397c660"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 10045,
+      "sha256": "04311065bc09a9fd03f80e351c8f0e98b62f47eaae32cbf5b6e7ab4ef0d53316"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_Agent审批超时升级执行记录.md",
+      "bytes": 5552,
+      "sha256": "4aa7f8ba9b4883ad8655696582883569aa4b787c8a63ba12167ef0959802293a"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 36756,
+      "sha256": "390c925d1c333cf12def6fe2ab59f527f75304899b8928c4300c93dd6870067a"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 35403,
+      "sha256": "5543b523be7bf5d86671b16ddf1ffb1be7e990d08fb80d7d7b56af4fdf8a3865"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/approval_escalation.py",
+      "bytes": 441,
+      "sha256": "9189d4b2b3a0821176a2330b0b6b7f9164df3521d260a4afb10712f3615c5d5b"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_approval.py",
+      "bytes": 11761,
+      "sha256": "6a2362f37c79a88d23a8fd362759a774e7f611e909bef200077a2f9942e1f2f9"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_approval_execution.py",
+      "bytes": 3298,
+      "sha256": "af01a836dd26e5afd2f32c95926bc1323ae36282d23d3473759ca6d5426d5603"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_escalation.py",
+      "bytes": 2973,
+      "sha256": "65144674deabce756e6ddeb5b04cd968026b5752ac309b58ff34171e152c55e5"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_escalation_origin.py",
+      "bytes": 1836,
+      "sha256": "2defa8a63f7a6a568daead25168ca5157e7965899f86db94267de31359ce7422"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/approval_activities.py",
+      "bytes": 36779,
+      "sha256": "3f956d0848685fa52438c7f9ed883690cb50ed1f3a891c09050489c8fcca172a"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/approval_facts.py",
+      "bytes": 1127,
+      "sha256": "b8742926a9dc707d34f462a930eefdba0f713ad0a06e6da4670956ee805e2fec"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/approval_timeout_facts.py",
+      "bytes": 5070,
+      "sha256": "9a96c4c40eff321ddf0937001159129359be008aa43420f5c244c987af800171"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_assignments.py",
+      "bytes": 718,
+      "sha256": "87f6c7c08c15f0ed205e2cbd407ce38f0477ad2c331f6b2c60ae6d77cc9522e5"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_documents.py",
+      "bytes": 5238,
+      "sha256": "80d682652d2761008092489909640ccf20c668cd991470718d40c70b4af69cfb"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_escalation.py",
+      "bytes": 16385,
+      "sha256": "2af57cd7a798b6367d706da295c3b7b7a1c8acac448417c87ed35664049c531b"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_rounds.py",
+      "bytes": 24880,
+      "sha256": "5d8bbc9f77ffb3809707d7a6d8931645896908b4582d56ab48380f3d073bb972"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approved_plans.py",
+      "bytes": 13107,
+      "sha256": "e8adfa108268c63860c0fb958efc40a4759a9e59ef0c11ece82827af37a45ea0"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_review_inputs.py",
+      "bytes": 20413,
+      "sha256": "68b3400dcd4a4b4d191f600377c49e980985593cb9067c19172c80e333e487d7"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_approval_reviews.py",
+      "bytes": 17078,
+      "sha256": "cfe00ec026888f9da826f39239056a9bd56b4993707b228052a3d1c360fb1923"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_approval_escalation.py",
+      "bytes": 12045,
+      "sha256": "52308860a89cf8efde13992c32ecaac297fc9ed057e2b836aad2836ec349f59b"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/approval_escalation.py",
+      "bytes": 7340,
+      "sha256": "79601c2fa4411bfa195e40e8770d5dba83e21ad18efc8d4e9bd8a7f66497c83a"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/approval_escalation_history.py",
+      "bytes": 8341,
+      "sha256": "580dca3d9030eb09552a8589848a07091109ead0a02269ac36cef53153ded458"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/approved_agent_execution.py",
+      "bytes": 7913,
+      "sha256": "000a87a49d497cc1c8b65d387f93ab5a03149e1b2697a44b966c579361716a57"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/review_agent_execution.py",
+      "bytes": 12190,
+      "sha256": "a06e4ab6a34e2a7774bfb319b34539ed1c6043ec22cd5150220c72c690f899a1"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task.py",
+      "bytes": 69576,
+      "sha256": "92b9ef812d1423db6979c8dd8f6d51f3bc87e4ce96697b8d5c19c2500b380797"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent.py",
+      "bytes": 17323,
+      "sha256": "2e547e60ab5a631ddc7fd239ea884624b55bf9da16076b6fe8f2f5d710d1396c"
+    },
+    {
+      "path": "packages/py/temporal_workflows/tests/test_approval_escalation_proof.py",
+      "bytes": 11498,
+      "sha256": "82a47b911d99d71ae39a35f7d5863427b362cf428ceb20db0a3b56685396901d"
+    },
+    {
+      "path": "tests/fixtures/m3_approval_escalation.py",
+      "bytes": 4263,
+      "sha256": "7d2d235730963c0909363db5dcb69c90432ae1796e44b1d70edf314f16c7e328"
+    },
+    {
+      "path": "tests/fixtures/m3_approval_replan.py",
+      "bytes": 13643,
+      "sha256": "f4f733e18eb5f188e0d9f46dd17c38878fb7a3c7e12725956a4459a7916f33dd"
+    },
+    {
+      "path": "tests/fixtures/m3_approval_round.py",
+      "bytes": 9172,
+      "sha256": "cadd8b36ddaffcdc93e10b6f43e2a8b31bad0e482adf806da5fcf0a57eed8f85"
+    },
+    {
+      "path": "tests/fixtures/m3_approval_subject.py",
+      "bytes": 11430,
+      "sha256": "5fbe638fbfdf0e7908c21d2c8d1a43499e5cd90ab27eb61564ba67df4901c203"
+    },
+    {
+      "path": "tests/fixtures/m3_escalation_workflow.py",
+      "bytes": 908,
+      "sha256": "f8b4aa7aab5c58666c27803301d38df8399ddeb8f1c407eb90f5eb218e1a505e"
+    },
+    {
+      "path": "tests/test_m3_capability_worker.py",
+      "bytes": 11645,
+      "sha256": "891bd76d848713a603df6fd81ecc5db002fdbfea0307c094ba4df51bf910548a"
+    },
+    {
+      "path": "workers/agent/tests/test_task_approval_escalation_native.py",
+      "bytes": 14854,
+      "sha256": "67cbcbd67d86c5a09cb9fae9e9659fbf3a35018ec86c57043b9807846235c5a8"
+    },
+    {
+      "path": "workers/agent/tests/test_task_approval_replan_native.py",
+      "bytes": 14970,
+      "sha256": "1ea8f2e98c585cb9e029913483dd443deb06c886e5db493c98677471991bd65e"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/capability_factory.py",
+      "bytes": 11390,
+      "sha256": "df02d3dccbba551e5015e406c7ef04bc82afafd53d4c08cc79d1354b28cceba7"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/main.py",
+      "bytes": 8942,
+      "sha256": "4c89b3265e71d66e62db8487147557d82ce53bbe4b9c4b8af750f3e88b083c92"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/task_agent_approval_escalation.py",
+      "bytes": 2369,
+      "sha256": "ff1dfd6392ad4dc92835bcddd34766dc515433c31c3ba58d037f70ebedbb5335"
+    }
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-approval-escalation-20261018/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/build-api.log",
+      "bytes": 263,
+      "sha256": "2f1a5af5a4241cacf8d5f02a820c828bda1ccffa53a468d0643d34969cd10e04"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/build-application.log",
+      "bytes": 279,
+      "sha256": "9bf34c37913182b697e8db44e3a85d5865cb3b7e68d148b1f2c0ad0e91aa675a"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/build-contracts.log",
+      "bytes": 275,
+      "sha256": "27ae96851fc1ecd34bb6bc7f0f1339dc5d738efa9764c1b64d5d3ed6f1aa2327"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/build-persistence.log",
+      "bytes": 279,
+      "sha256": "37959fc4f1e574e25108fdba02bd1d06ddd0a8047a813885364577d0cb8199bc"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/build-temporal.log",
+      "bytes": 293,
+      "sha256": "0e76f39440bf3ee777c083c1a4d681f9c73e6d4948d7dfe2ed8c35e0f6e8766d"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/build-tool.log",
+      "bytes": 279,
+      "sha256": "5c95b7b8695d96aa7cdb5e2c2761441ecc4a97dbf5139a3794faeaae92abd9b7"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/contracts-final.log",
+      "bytes": 585,
+      "sha256": "c8393a46c1dc1cb5e694b4b02d35098edbca3b45e7b55ed1dad7c3910463eece"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/escalation-initial.log",
+      "bytes": 99,
+      "sha256": "0404981df53d9bcb137e87df1b731a43fa847fa69c8f9fdbc6ad7613b661d788"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/focused-current.log",
+      "bytes": 294,
+      "sha256": "cbb240e629dd1b9ef2a0785a5bd24562551502c27dc808efc42ac6f3bd3fd0ad"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/format-final.log",
+      "bytes": 29,
+      "sha256": "38203432f5cf31ef9309c2172a27c30edf955d753945051df1a3b2e2648b11fb"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/freeze-final.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/lock-final.log",
+      "bytes": 29,
+      "sha256": "8f5c6d78cce37d9132f81b99d19cb33b892afc87fe7f3fe895527fa83dc6f184"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/mypy-current.log",
+      "bytes": 45,
+      "sha256": "5833dbe2b63935c370d9a3230d9d2020ead6c31b35639bfd65d3ddb88eab5997"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/mypy-final.log",
+      "bytes": 45,
+      "sha256": "35a8eed535cde50e7b5fa668fe70c95cfdb5c201c9a33b7ba8ec8ff041de9905"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/mypy-initial.log",
+      "bytes": 45,
+      "sha256": "29ad49af690965d799c5d849640533fdc47efb17f847dc0cd1d54ee0ec559b4d"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/mypy-middle.log",
+      "bytes": 45,
+      "sha256": "bb78c5dfb4ab5b1c3daf4721e2b0f39480c8aa5221381bb451617bfd5d99ecf0"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/mypy-native-initial.log",
+      "bytes": 2637,
+      "sha256": "a5fef40b0f6ec8bc5ab3297a41f76b01d75c77b999980299f7e994d850646db5"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/mypy-native-isolation.log",
+      "bytes": 45,
+      "sha256": "5833dbe2b63935c370d9a3230d9d2020ead6c31b35639bfd65d3ddb88eab5997"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/mypy-native-second.log",
+      "bytes": 213,
+      "sha256": "0ad108d4a657547f045582733dc47603e30035649c8597b31d332b5e67768fba"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/mypy-wire-initial.log",
+      "bytes": 45,
+      "sha256": "6f530ddb07fe2064981433c67cc7da30be3b0b080ffed79ac177f2d1038cf6ea"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/native-all-initial.log",
+      "bytes": 217,
+      "sha256": "0bda81a08fd8cdcb9e4661b0e9618c74cdc9fc617b7cdc15a256bffab3ad7882"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/native-compat.log",
+      "bytes": 8314,
+      "sha256": "f5999baaf2dc774436aa7101f86d9eb440f8dbc1dfc3a1e148ba92aa467c1d3c"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/native-final-combined.log",
+      "bytes": 245,
+      "sha256": "c5ce65b44c201bd84e119d316b8f56b4012b0435b960684965ff238dc4482a66"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/native-final.log",
+      "bytes": 211,
+      "sha256": "1d9b91bf288f336993f2dd64b8ee1c080daf30274f847e623634841c4b70d917"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/native-first.log",
+      "bytes": 20560,
+      "sha256": "718cf272da442f7714659f1f8495c5bba519bbc86b10731a6eeaa3c94d5b65fc"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/native-second.log",
+      "bytes": 20702,
+      "sha256": "a7049b8b53730f4c886a803ece87e735a5b03a4e600ff77b2e39918395e23d65"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/native-third.log",
+      "bytes": 223,
+      "sha256": "4f62c7065d205aee4829f002a5842e002467ae50b29efb498f4c3defbcd3f90a"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/old-source-initial.log",
+      "bytes": 179,
+      "sha256": "dd99fcbbc2000e75922cbab8244b296aa6076cdb75427ef0955900f25f889762"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/prettier-final.log",
+      "bytes": 87,
+      "sha256": "1d66faad74f5e8709353f7288592866bd3a9095da1174a916e7aa632949971e2"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/prettier-written.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/proof-current.log",
+      "bytes": 291,
+      "sha256": "d70baea8eaa1428c2ac3a3be42f5804de52905edd47caab18fccafc6e0043e34"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/restart-current.log",
+      "bytes": 212,
+      "sha256": "1ce168c76acc6bd1f2a4d14de886858f3a8ebcbdd982960665699b10e64087bf"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/ruff-current.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/ruff-fixture-wire.log",
+      "bytes": 90,
+      "sha256": "7702a8c8ab2709b349038541d55e3a2d906e805cf6f88b36bd60d587dfcec73f"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/ruff-initial.log",
+      "bytes": 2263,
+      "sha256": "6c3e38802588374134be8aeb2878403c3c40900fc0e1806fc107ce043116a61b"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/ruff-middle.log",
+      "bytes": 14519,
+      "sha256": "6a1e79aaa40e2f99d36b910652323c1bd47d6118f4a848cd12e4bbf216dd8990"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/ruff-native-initial.log",
+      "bytes": 3542,
+      "sha256": "3a77878cc1a780c55a8403f618d60c526567e9f2389d4b5a15d57a0941974500"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/ruff-native-isolation.log",
+      "bytes": 39,
+      "sha256": "dfb07b12748aa872177e357c267d123773c61020a9a3de883985df0de5913666"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/ruff-native-second.log",
+      "bytes": 119,
+      "sha256": "d394b247409c12a6ede5e99ada188f2e7c3418cd9f3658f09aad5dfa23fdc668"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/ruff-proof-initial.log",
+      "bytes": 5912,
+      "sha256": "fbc550dcdc22a3d5caf3ccb43ac8051f05ae7674576ff6134b0d130024a7876a"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/ruff-tests-initial.log",
+      "bytes": 5466,
+      "sha256": "e3c2be04bad11e619856ed5a993d6c41b228795af3cedcc9cca4fb893854a7b0"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/ruff-wire-initial.log",
+      "bytes": 670,
+      "sha256": "de3bc545f1227998b0e687fd9a30468ccaf703f95427c121be3236f0711043b3"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/secrets-final.log",
+      "bytes": 41,
+      "sha256": "2149be081d5489d12abe63e1f0fca9b44f385a51c159ed0a00963234269a33a3"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/software-final.log",
+      "bytes": 5169,
+      "sha256": "8e0084d8e676eaa2a5103f4c24699db8cd6b0bc1835e1ac3379f592278e62e0f"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/software-source.log",
+      "bytes": 293,
+      "sha256": "825bc680c978e7b7e218b8ae031216c81a79ec5ac434cf5ff834a7d024c2c8dc"
+    }
+  ],
+  "junit": [
+    {
+      "path": ".tools/m3-approval-escalation-20261018/focused-current.xml",
+      "bytes": 25583,
+      "sha256": "7f11d765ccd89f1bb0e38890efc92491e6a241c9c3ce661b956bc6f23db04d15"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/native-all-initial.xml",
+      "bytes": 2265,
+      "sha256": "f039dfe7186668d933cd93f4395e8ec16223cebe0ea2f497c74ba3a101050b56"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/native-compat.xml",
+      "bytes": 10641,
+      "sha256": "6dd0a57f6b985db5bc1624ac3f97ed3c53cdb71e471d6e5190e37e188266c925"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/native-final-combined.xml",
+      "bytes": 5340,
+      "sha256": "96d781856e5b977a1a9c7f0189e7d91b576b4d0a481b995d717fe10e48ce2713"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/native-final.xml",
+      "bytes": 2265,
+      "sha256": "a6b7325466213815a6ab6799cbaa480d7907f4027b99bdc49e35063bbffac383"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/native-first.xml",
+      "bytes": 19647,
+      "sha256": "580069cc6a16f82e5b11ffe2bdd7ef09992335070db5dac2fea08f068ca07e19"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/native-second.xml",
+      "bytes": 15667,
+      "sha256": "d320b077fb9a03499316192e94162dd919182ea6b268508042a421faacdeda0a"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/native-third.xml",
+      "bytes": 458,
+      "sha256": "2d1f6efd3d826a26c974b7ac28cefe8a8fd96a3e571342d2436a39354c69bc68"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/proof-current.xml",
+      "bytes": 17096,
+      "sha256": "6703d1300feaff7f7d7d0349d4885dbcae87405fa0c3f87740b2f473f989597b"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/restart-current.xml",
+      "bytes": 433,
+      "sha256": "3a5d9b5da741281fcfa1fbdc712608153588f85c050695e9a98012683c6c0000"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/software-final.xml",
+      "bytes": 1215371,
+      "sha256": "db57f6e0bd0e2479d18313698c128b8b4b83d2e50776445db3df7976738ce0ad"
+    },
+    {
+      "path": ".tools/m3-approval-escalation-20261018/software-source.xml",
+      "bytes": 14534,
+      "sha256": "ec0f94cde588ed9539114185e888c3156ee6057fe12a8e090a621d87e699b6ec"
+    }
+  ],
+  "wheels": [
+    {
+      "wheel": ".tools/m3-approval-escalation-20261018/dist/gridcrew_contracts-0.0.0-py3-none-any.whl",
+      "sha256": "554af4152a938963658b2576aa9d2d056668c657f5e7b48a3168e78ef2924185",
+      "exact_modules": [
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_approval.py",
+          "sha256": "6a2362f37c79a88d23a8fd362759a774e7f611e909bef200077a2f9942e1f2f9"
+        },
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_approval_execution.py",
+          "sha256": "af01a836dd26e5afd2f32c95926bc1323ae36282d23d3473759ca6d5426d5603"
+        },
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_escalation.py",
+          "sha256": "65144674deabce756e6ddeb5b04cd968026b5752ac309b58ff34171e152c55e5"
+        },
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_escalation_origin.py",
+          "sha256": "2defa8a63f7a6a568daead25168ca5157e7965899f86db94267de31359ce7422"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-approval-escalation-20261018/dist/gridcrew_application-0.0.0-py3-none-any.whl",
+      "sha256": "7f86260d9d903a0dc7dcab351913ed988335c530e3e755a33f3fa1395b2243de",
+      "exact_modules": [
+        {
+          "path": "packages/py/application/src/gridcrew_application/approval_escalation.py",
+          "sha256": "9189d4b2b3a0821176a2330b0b6b7f9164df3521d260a4afb10712f3615c5d5b"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-approval-escalation-20261018/dist/gridcrew_persistence-0.0.0-py3-none-any.whl",
+      "sha256": "0364e577387232c6be379f884703a03e4ee5c465df5aa0a14e07487e52f1bf5a",
+      "exact_modules": [
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/approval_activities.py",
+          "sha256": "3f956d0848685fa52438c7f9ed883690cb50ed1f3a891c09050489c8fcca172a"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/approval_facts.py",
+          "sha256": "b8742926a9dc707d34f462a930eefdba0f713ad0a06e6da4670956ee805e2fec"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/approval_timeout_facts.py",
+          "sha256": "9a96c4c40eff321ddf0937001159129359be008aa43420f5c244c987af800171"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_assignments.py",
+          "sha256": "87f6c7c08c15f0ed205e2cbd407ce38f0477ad2c331f6b2c60ae6d77cc9522e5"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_documents.py",
+          "sha256": "80d682652d2761008092489909640ccf20c668cd991470718d40c70b4af69cfb"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_escalation.py",
+          "sha256": "2af57cd7a798b6367d706da295c3b7b7a1c8acac448417c87ed35664049c531b"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_rounds.py",
+          "sha256": "5d8bbc9f77ffb3809707d7a6d8931645896908b4582d56ab48380f3d073bb972"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approved_plans.py",
+          "sha256": "e8adfa108268c63860c0fb958efc40a4759a9e59ef0c11ece82827af37a45ea0"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_review_inputs.py",
+          "sha256": "68b3400dcd4a4b4d191f600377c49e980985593cb9067c19172c80e333e487d7"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_approval_reviews.py",
+          "sha256": "cfe00ec026888f9da826f39239056a9bd56b4993707b228052a3d1c360fb1923"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-approval-escalation-20261018/dist/gridcrew_temporal_workflows-0.0.0-py3-none-any.whl",
+      "sha256": "3a64bcc3f87dd51ce5de2b070db91db53b15554385721110c4fec7e55f0321fa",
+      "exact_modules": [
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/approval_escalation.py",
+          "sha256": "79601c2fa4411bfa195e40e8770d5dba83e21ad18efc8d4e9bd8a7f66497c83a"
+        },
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/approval_escalation_history.py",
+          "sha256": "580dca3d9030eb09552a8589848a07091109ead0a02269ac36cef53153ded458"
+        },
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/approved_agent_execution.py",
+          "sha256": "000a87a49d497cc1c8b65d387f93ab5a03149e1b2697a44b966c579361716a57"
+        },
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/review_agent_execution.py",
+          "sha256": "a06e4ab6a34e2a7774bfb319b34539ed1c6043ec22cd5150220c72c690f899a1"
+        },
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task.py",
+          "sha256": "92b9ef812d1423db6979c8dd8f6d51f3bc87e4ce96697b8d5c19c2500b380797"
+        },
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent.py",
+          "sha256": "2e547e60ab5a631ddc7fd239ea884624b55bf9da16076b6fe8f2f5d710d1396c"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-approval-escalation-20261018/dist/gridcrew_worker_tool-0.0.0-py3-none-any.whl",
+      "sha256": "62fc3d56caa40170061d17fab7f0021b3bfdc0fa80a8174e171706495def4201",
+      "exact_modules": [
+        {
+          "path": "workers/tool/src/gridcrew_worker_tool/capability_factory.py",
+          "sha256": "df02d3dccbba551e5015e406c7ef04bc82afafd53d4c08cc79d1354b28cceba7"
+        },
+        {
+          "path": "workers/tool/src/gridcrew_worker_tool/main.py",
+          "sha256": "4c89b3265e71d66e62db8487147557d82ce53bbe4b9c4b8af750f3e88b083c92"
+        },
+        {
+          "path": "workers/tool/src/gridcrew_worker_tool/task_agent_approval_escalation.py",
+          "sha256": "ff1dfd6392ad4dc92835bcddd34766dc515433c31c3ba58d037f70ebedbb5335"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-approval-escalation-20261018/dist/gridcrew_api-0.0.0-py3-none-any.whl",
+      "sha256": "27d07d1f12d86a88dfdca72fce226cb2410040ae3f0791298712d07188079761",
+      "exact_modules": [
+        {
+          "path": "apps/api/src/gridcrew_api/execution_inspector.py",
+          "sha256": "361c9905c5446a1a1da8cc0bffff6b8f09ad9625d5eb0b081db1dea6f61b4c33"
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "software": {
+      "exit_code": 0,
+      "passed": 3994,
+      "deselected": 396,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 355.65,
+      "selection": "not integration and not e2e",
+      "added_checks_net": 77,
+      "new_source_and_native_proof_cases": [
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_reuses_actual_original_plan_without_new_model_or_approval_decision",
+        "packages.py.persistence.tests.test_approval_escalation::test_preassigned_escalation_can_start_after_original_primary_is_disabled",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[winner]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[receipt]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[receipt_run]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[receipt_generation]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[command]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[command_hash]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[source_doc]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[primary]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[escalation]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[actor]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[permission]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[native]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[late_native]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[input_digest]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[scope]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[risk]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_operation_and_audit_outbox_rollback_together[ActivityOperation]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_operation_and_audit_outbox_rollback_together[AuditEvent]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_operation_and_audit_outbox_rollback_together[OutboxEvent]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_request_cannot_convert_other_outcomes_or_chain[source_round]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_request_cannot_convert_other_outcomes_or_chain[source_repeated]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_request_cannot_convert_other_outcomes_or_chain[positive]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_request_cannot_convert_other_outcomes_or_chain[deadline]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_request_cannot_convert_other_outcomes_or_chain[selected]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_request_cannot_convert_other_outcomes_or_chain[nil_command]",
+        "packages.py.persistence.tests.test_approval_escalation::test_reuse_and_read_revalidate_actual_origin_and_complete_graph[original_timeout]",
+        "packages.py.persistence.tests.test_approval_escalation::test_reuse_and_read_revalidate_actual_origin_and_complete_graph[original_command]",
+        "packages.py.persistence.tests.test_approval_escalation::test_reuse_and_read_revalidate_actual_origin_and_complete_graph[document_origin]",
+        "packages.py.persistence.tests.test_approval_escalation::test_reuse_and_read_revalidate_actual_origin_and_complete_graph[audit]",
+        "packages.py.persistence.tests.test_approval_escalation::test_reuse_and_read_revalidate_actual_origin_and_complete_graph[event]",
+        "packages.py.persistence.tests.test_approval_escalation::test_reuse_and_read_revalidate_actual_origin_and_complete_graph[audit_actor]",
+        "packages.py.persistence.tests.test_approval_escalation::test_reuse_and_read_revalidate_actual_origin_and_complete_graph[event_scope]",
+        "packages.py.persistence.tests.test_approval_escalation::test_assigned_escalation_human_reads_current_recorded_plan_under_current_rights",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[none]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[no_activity]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[local]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[cancel]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[shutdown]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[attempt]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[run]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[queue]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[type]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[timeout]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[retry]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[query_hash]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[query_generation]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[query_cancel]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[query_deadline]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[parent_closed]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[pending_missing]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[pending_attempt]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[pending_paused]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[worker_build]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[first_build]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[scheduled_queue]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[scheduled_payload]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[source_meta]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[duplicate]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[history_bytes]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[history_count]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[child_running]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[child_parent]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[child_run]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[child_type]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[child_queue]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[missing_completion]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[child_input]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[wrong_outcome]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[outcome_hash]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[pause_time]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[selected_time]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[unavailable]"
+      ],
+      "expanded_existing_inspector_cases_net": 3
+    },
+    "focused": {
+      "exit_code": 0,
+      "passed": 139,
+      "seconds": 9.27,
+      "cases": [
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_reuses_actual_original_plan_without_new_model_or_approval_decision",
+        "packages.py.persistence.tests.test_approval_escalation::test_preassigned_escalation_can_start_after_original_primary_is_disabled",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[winner]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[receipt]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[receipt_run]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[receipt_generation]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[command]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[command_hash]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[source_doc]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[primary]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[escalation]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[actor]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[permission]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[native]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[late_native]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[input_digest]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[scope]",
+        "packages.py.persistence.tests.test_approval_escalation::test_invalid_escalation_cannot_write_preparation_audit_or_model_facts[risk]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_operation_and_audit_outbox_rollback_together[ActivityOperation]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_operation_and_audit_outbox_rollback_together[AuditEvent]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_operation_and_audit_outbox_rollback_together[OutboxEvent]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_request_cannot_convert_other_outcomes_or_chain[source_round]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_request_cannot_convert_other_outcomes_or_chain[source_repeated]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_request_cannot_convert_other_outcomes_or_chain[positive]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_request_cannot_convert_other_outcomes_or_chain[deadline]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_request_cannot_convert_other_outcomes_or_chain[selected]",
+        "packages.py.persistence.tests.test_approval_escalation::test_escalation_request_cannot_convert_other_outcomes_or_chain[nil_command]",
+        "packages.py.persistence.tests.test_approval_escalation::test_reuse_and_read_revalidate_actual_origin_and_complete_graph[original_timeout]",
+        "packages.py.persistence.tests.test_approval_escalation::test_reuse_and_read_revalidate_actual_origin_and_complete_graph[original_command]",
+        "packages.py.persistence.tests.test_approval_escalation::test_reuse_and_read_revalidate_actual_origin_and_complete_graph[document_origin]",
+        "packages.py.persistence.tests.test_approval_escalation::test_reuse_and_read_revalidate_actual_origin_and_complete_graph[audit]",
+        "packages.py.persistence.tests.test_approval_escalation::test_reuse_and_read_revalidate_actual_origin_and_complete_graph[event]",
+        "packages.py.persistence.tests.test_approval_escalation::test_reuse_and_read_revalidate_actual_origin_and_complete_graph[audit_actor]",
+        "packages.py.persistence.tests.test_approval_escalation::test_reuse_and_read_revalidate_actual_origin_and_complete_graph[event_scope]",
+        "packages.py.persistence.tests.test_approval_escalation::test_assigned_escalation_human_reads_current_recorded_plan_under_current_rights",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[none]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[no_activity]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[local]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[cancel]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[shutdown]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[attempt]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[run]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[queue]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[type]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[timeout]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[retry]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[query_hash]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[query_generation]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[query_cancel]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[query_deadline]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[parent_closed]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[pending_missing]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[pending_attempt]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[pending_paused]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[worker_build]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[first_build]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[scheduled_queue]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[scheduled_payload]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[source_meta]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[duplicate]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[history_bytes]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[history_count]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[child_running]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[child_parent]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[child_run]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[child_type]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[child_queue]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[missing_completion]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[child_input]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[wrong_outcome]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[outcome_hash]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[pause_time]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[selected_time]",
+        "packages.py.temporal_workflows.tests.test_approval_escalation_proof::test_escalation_requires_actual_first_timeout_current_pending_activity_and_exact_history[unavailable]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[task_queue-gridcrew.execution.control.v1]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[is_local-True]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[attempt-4]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[task_token-]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[activity_type-other]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[heartbeat_timeout-None]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[start_to_close_timeout-value6]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[schedule_to_close_timeout-value7]",
+        "tests.test_m3_capability_worker::test_host_returns_finite_errors_without_private_exception_text[error0-GridCrewAuthorizationDenied-False]",
+        "tests.test_m3_capability_worker::test_host_returns_finite_errors_without_private_exception_text[error1-GridCrewInvalidTaskFact-False]",
+        "tests.test_m3_capability_worker::test_host_returns_finite_errors_without_private_exception_text[error2-GridCrewToolOutcomeUnresolved-False]",
+        "tests.test_m3_capability_worker::test_host_returns_finite_errors_without_private_exception_text[error3-GridCrewCapabilityDependency-True]",
+        "tests.test_m3_capability_worker::test_actual_factory_wires_shared_stores_source_checks_and_four_governed_handlers",
+        "tests.test_m3_capability_worker::test_legacy_control_queue_step_is_refused_without_executing_tools",
+        "tests.test_m3_capability_worker::test_host_cancellation_stops_its_owned_heartbeat",
+        "tests.test_m3_capability_worker::test_missing_or_mismatched_process_assets_cannot_enable_factory[collector]",
+        "tests.test_m3_capability_worker::test_missing_or_mismatched_process_assets_cannot_enable_factory[tenant]",
+        "tests.test_m3_capability_worker::test_missing_or_mismatched_process_assets_cannot_enable_factory[target_catalog]",
+        "tests.test_m3_capability_worker::test_missing_or_mismatched_process_assets_cannot_enable_factory[environment]",
+        "tests.test_m3_capability_worker::test_model_and_tool_collectors_can_be_distinct_without_granting_permissions",
+        "tests.test_m3_capability_worker::test_main_registers_capabilities_in_separate_bounded_worker_and_closes_resources[False]",
+        "tests.test_m3_capability_worker::test_main_registers_capabilities_in_separate_bounded_worker_and_closes_resources[True]",
+        "tests.test_m3_capability_worker::test_input_source_validation_leaves_time_for_original_activity_transaction",
+        "apps.api.tests.test_execution_inspector::test_query_pins_current_run_and_does_not_expose_issued_projection_sequence[waiting_approval]",
+        "apps.api.tests.test_execution_inspector::test_query_pins_current_run_and_does_not_expose_issued_projection_sequence[waiting_agent_approval]",
+        "apps.api.tests.test_execution_inspector::test_query_pins_current_run_and_does_not_expose_issued_projection_sequence[preparing_agent_escalation]",
+        "apps.api.tests.test_execution_inspector::test_query_pins_current_run_and_does_not_expose_issued_projection_sequence[blocked_escalation_unavailable]",
+        "apps.api.tests.test_execution_inspector::test_reference_mismatch_is_unavailable_without_query[namespace]",
+        "apps.api.tests.test_execution_inspector::test_reference_mismatch_is_unavailable_without_query[workflow_type]",
+        "apps.api.tests.test_execution_inspector::test_reference_mismatch_is_unavailable_without_query[task_queue]",
+        "apps.api.tests.test_execution_inspector::test_reference_mismatch_is_unavailable_without_query[runs]",
+        "apps.api.tests.test_execution_inspector::test_reference_mismatch_is_unavailable_without_query[generation]",
+        "apps.api.tests.test_execution_inspector::test_unconnected_and_stored_closed_runs_do_not_query",
+        "apps.api.tests.test_execution_inspector::test_invalid_query_is_not_a_live_success[None]",
+        "apps.api.tests.test_execution_inspector::test_invalid_query_is_not_a_live_success[state1]",
+        "apps.api.tests.test_execution_inspector::test_invalid_query_is_not_a_live_success[state2]",
+        "apps.api.tests.test_execution_inspector::test_invalid_query_is_not_a_live_success[state3]",
+        "apps.api.tests.test_execution_inspector::test_invalid_query_is_not_a_live_success[state4]",
+        "apps.api.tests.test_execution_inspector::test_invalid_query_is_not_a_live_success[state5]",
+        "apps.api.tests.test_execution_inspector::test_query_failure_never_returns_or_logs_exception_content",
+        "apps.api.tests.test_execution_inspector::test_query_deadline_is_bounded",
+        "apps.api.tests.test_execution_inspector::test_request_cancellation_is_not_swallowed_as_dependency_failure",
+        "packages.py.persistence.tests.test_approval_review_sources::test_human_can_review_exact_recorded_parameters_and_source_versions_without_execution",
+        "packages.py.persistence.tests.test_approval_review_sources::test_current_read_revocation_does_not_disclose_parameters_or_create_a_command[approval:read]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_current_read_revocation_does_not_disclose_parameters_or_create_a_command[task:read]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_current_read_revocation_does_not_disclose_parameters_or_create_a_command[employee_release:read]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_current_read_revocation_does_not_disclose_parameters_or_create_a_command[skill:read]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_current_read_revocation_does_not_disclose_parameters_or_create_a_command[tool:read]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_current_read_revocation_does_not_disclose_parameters_or_create_a_command[artifact:read]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_current_read_revocation_does_not_disclose_parameters_or_create_a_command[artifact:download]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_current_read_revocation_does_not_disclose_parameters_or_create_a_command[evidence:read]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_non_assignee_does_not_read_protected_document",
+        "packages.py.persistence.tests.test_approval_review_sources::test_review_requires_the_assigned_human_not_a_service_actor[service]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_review_requires_the_assigned_human_not_a_service_actor[digital_employee]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_historical_subject_read_is_independent_of_native_or_provider_availability",
+        "packages.py.persistence.tests.test_approval_review_sources::test_new_input_is_reported_as_superseded_without_rewriting_recorded_subject",
+        "packages.py.persistence.tests.test_approval_review_sources::test_review_fails_closed_for_changed_protected_facts[round_digest]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_review_fails_closed_for_changed_protected_facts[parameters]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_review_fails_closed_for_changed_protected_facts[operation_state]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_review_fails_closed_for_changed_protected_facts[input_assignment]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_review_fails_closed_for_changed_protected_facts[source_scope]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_review_fails_closed_for_changed_protected_facts[source_scan]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_review_fails_closed_for_changed_protected_facts[evidence]",
+        "packages.py.persistence.tests.test_approval_review_sources::test_permission_revoked_during_dependency_lookup_is_rechecked_before_return",
+        "packages.py.persistence.tests.test_approval_review_sources::test_disabled_transitive_tool_blocks_approval_of_an_active_selected_skill"
+      ]
+    },
+    "native": {
+      "exit_code": 0,
+      "passed": 27,
+      "deselected": 9,
+      "seconds": 121.56,
+      "unique_cases": 27,
+      "new_cases": [
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[approved]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[conditions]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[primary_revoked]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[restart]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[cancel]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[late]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[changes]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[no_escalation]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[expired]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[revoked]"
+      ],
+      "compat_cases": [
+        "workers.agent.tests.test_agent_approval_round_native::test_original_human_child_consumes_real_subject_sources_and_strictly_replays[restart]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[approved]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[cancel_after_replan]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[late_return]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[restart]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[sensitive]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[approved]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[cancel]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[cancel_pending]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[conditions]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[late_approval]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[rejected]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[restart]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[revoked]",
+        "workers.agent.tests.test_task_input_wait_native::test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_runs[cancel-registration]",
+        "workers.agent.tests.test_task_input_wait_native::test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_runs[complete]",
+        "workers.agent.tests.test_task_input_wait_native::test_original_Task_input_wait_update_resume_and_strict_replay[cancel]"
+      ],
+      "strict_parent_child_Replay_and_no_duplicate_effects": true,
+      "CLI_pin": {
+        "path": "docs/tasks/evidence/m3_s4_temporal_cli_1_8_3_20261015.json",
+        "bytes": 1248,
+        "sha256": "036a2fd8326575689de615e7ca042480d85d7c6a9b2cfba702b74523d4f1215f"
+      },
+      "cli_version": "1.8.3",
+      "server_version": "1.31.2",
+      "binary_sha256": "b5855c2f9fa9f44c9ab6a84cf41f0278c58f90bd781e1467736ce3d197697f37",
+      "downloaded": false,
+      "UI_enabled": false,
+      "storage": "per_case_ephemeral_local_memory",
+      "test_human_windows_seconds": [2, 8],
+      "production_human_window_seconds": 86400
+    },
+    "other_integration_e2e_not_run": 369,
+    "mypy": {
+      "exit_code": 0,
+      "sources": 881
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "format": {
+      "exit_code": 0,
+      "sources": 1114
+    },
+    "generated_OpenAPI_TypeScript": {
+      "exit_code": 0,
+      "changed": false,
+      "byte_reproducible": true
+    },
+    "offline_wheels": {
+      "exit_code": 0,
+      "packages": 6,
+      "exact_changed_modules": 25
+    },
+    "lock": {
+      "exit_code": 0,
+      "packages": 110,
+      "changed": false
+    },
+    "design_freeze": {
+      "exit_code": 0,
+      "sources": 20,
+      "changed": false
+    },
+    "strict_baseline": {
+      "exit_code": 0,
+      "Word_prototype_archive_links": true,
+      "check_git_main_only_not_applicable": true
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "candidate_sources": 1497,
+      "ignored_actual_credentials_read": false
+    },
+    "frontend": {
+      "sources_changed": false,
+      "tests_rerun": false,
+      "preview_started": false,
+      "prior_increment_offline_passed": 298,
+      "prior_increment_record": "docs/tasks/evidence/m3_s4_approval_replan_20261018.json"
+    },
+    "implementation_plan": {
+      "only_one_progress_paragraph_prepended": true,
+      "previous_bytes_preserved": true
+    }
+  },
+  "verified_invariants": [
+    "Temporal_is_only_Task_and_human_lifecycle_authority_with_new_patch_for_old_History",
+    "only_actual_first_completed_timed_out_can_select_original_preassigned_human_once",
+    "round_2_keeps_approval_Task_input_model_request_plan_parameters_capabilities_and_budget_identity",
+    "no_model_or_Tool_call_in_escalation_no_fabricated_approval_or_changed_negative_winner",
+    "actual_parent_Query_Describe_pending_Activity_input_build_and_completed_physical_child_required",
+    "History_4096_events_4MiB_proof_5s_RPC_2s_and_control_10_30_5s_three_attempt_budget",
+    "one_human_wait_P1_to_final_result_original_automatic_credit_never_reset",
+    "first_timeout_and_escalation_selection_match_actual_WorkflowTaskStarted_event_times",
+    "actual_escalation_Activity_completed_reference_required_before_round_2_approval_or_review",
+    "current_executor_and_selected_human_permissions_source_release_risk_scope_and_input_revalidated",
+    "disabled_primary_does_not_block_current_independent_preassigned_escalation",
+    "original_timeout_winner_command_SHA_timer_negative_authorization_child_receipt_and_generation_rechecked",
+    "single_origin_layer_Task_lock_stable_operation_Audit_Outbox_atomic_complete_graph_idempotence",
+    "positive_conditions_and_step_delivery_sources_and_negative_review_to_new_cognition_reused",
+    "no_escalation_revoked_escalation_or_second_timeout_remains_blocked_until_controlled_cancel",
+    "real_timer_late_decision_restart_cancel_and_M2_M3_history_compatibility"
+  ],
+  "explicit_test_boundaries": [
+    "initial_Task_qualification_preparation_outer_services",
+    "provider_token_funding_ports_SQL_IAM_blob_and_current_execution_projection",
+    "capability_output_and_external_Tool_execution_receipts_in_native_loop_are_synthetic",
+    "review_new_message_capture_and_decision_code_are_real_synthetic_provider_is_not_model_acceptance",
+    "native_test_subclass_only_shortens_human_policy_to_2_or_8_seconds_no_time_skip_proof",
+    "software_timeout_sources_use_explicit_wall_clock_and_native_doubles",
+    "no_real_PostgreSQL_models_complete_Gateway_billing_or_deployment_acceptance_claimed"
+  ],
+  "failure_history": [
+    {
+      "step": "first_native_sandbox",
+      "result": "test_Workflow_subclass_imported_SQL_pytest_module_and_functools_annotation_failed",
+      "repair": "pure_Workflow_policy_fixture_sandbox_kept_enabled"
+    },
+    {
+      "step": "second_native_approved_continuation",
+      "result": "old_SQL_guard_required_second_document_before_first_pause",
+      "repair": "actual_origin_wait_P1_document_before_final_resume_same_credit_and_deadline_old_path_unchanged"
+    },
+    {
+      "step": "first_native_compat",
+      "result": "16_passed_1_failed_9_deselected",
+      "seconds": 66.62,
+      "observed_failure": "restart_did_not_reach_second_approval_within_internal_200x30ms_row_poll",
+      "repair": "await_actual_successful_begin_notification_within_original_15_second_outer_bound",
+      "focused_restart_passed": 1,
+      "focused_seconds": 3.66,
+      "final_combined_unique_passed": 27
+    },
+    {
+      "step": "initial_development_type_and_format_checks",
+      "result": "corrected_before_final_static_and_full_checks",
+      "production_proof_weakened": false
+    }
+  ],
+  "warnings": ["existing_Starlette_AnyIO_deprecation"],
+  "M2_handoff": {
+    "document": {
+      "path": "docs/baseline/M2_M3_BASELINE_HANDOFF.md",
+      "bytes": 4279,
+      "sha256": "07ccb14ace77ecd2cf87bf0cc658fc05719d8672fb09d776eeafa7549c3dd6b5"
+    },
+    "product": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+    "content_import": "e9304f5eda64a1480dfd97a53d8a6d392d6b84d0",
+    "closeout": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "accepted_tag_preserved": true,
+    "restored_documents_exact": [
+      {
+        "path": "docs/tasks/GridCrew_M2_S8_整改与复验记录.md",
+        "bytes": 20319,
+        "sha256": "65c10af4273c6957b3aa3fc6c70db29032528f8ba7b4d9c424c601852a3ccb7f"
+      },
+      {
+        "path": "docs/tasks/evidence/m2_s8_remediation_references.json",
+        "bytes": 12977,
+        "sha256": "d76f21ab28a7e9ce5dbc11c93b17a220ffec6d904ff9772a6b141290fa2a4716"
+      },
+      {
+        "path": "docs/architecture/M2_API_PERMISSION_MATRIX.md",
+        "bytes": 9861,
+        "sha256": "6c1b87bb1a4a57366b9e91d535684b5c7aef84b6e0cdd5f23e22c61cf2ecba6f"
+      }
+    ],
+    "merge_history_rewrite_or_M2_worktree_mutation": false
+  },
+  "remaining": [
+    "general_Agent_handoff_and_controlled_takeover",
+    "real_preview_write_idempotence_and_compensation",
+    "real_primary_fallback_metering_quotes_billing_fixtures",
+    "three_round_evaluation_and_scoring",
+    "publication_gray_release_rollback",
+    "native_database_deployment_recovery_S7_and_24_final_gates",
+    "S8_separate_authorization"
+  ],
+  "authorizations_preserved": {
+    "synthetic_non_sensitive_only": true,
+    "currency": "CNY",
+    "limits": {
+      "total": "500",
+      "day": "100",
+      "round": "30",
+      "task": "1"
+    },
+    "Docker_PostgreSQL_validation": "paused",
+    "frontend_preview_backend": "paused",
+    "provider_calls_this_increment": 0,
+    "real_generations_this_increment": 0,
+    "real_generations_cumulative": 0,
+    "actual_credentials_read": false,
+    "pushed": false,
+    "remote_CI_run": false,
+    "goal_status": "active"
+  }
+}

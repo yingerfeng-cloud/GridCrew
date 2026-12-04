@@ -1,0 +1,270 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "status": "real_acceptance_in_progress_not_accepted",
+  "baseline_commit": "56a5dea936a4fb8b58ad715528e9f95fcbac1334",
+  "source_sha256": "06958cc351187aeae1b3246eaf3b6a03defdd20e26479ffa2e7ed5d16533601c",
+  "human_authorization": "同意按最小方案执行 M3 验收",
+  "schema": "0059_m3_task_reference_concat",
+  "original_migration": {
+    "status": "verified",
+    "source_sha256": "41c31759b6f29205b326221531c0d34a80b4280473afc3c317b3cffd7482800d",
+    "started_at": "2026-10-24T19:41:38.258282+00:00",
+    "migration_attempted": true,
+    "model_requests": 0,
+    "provider_credentials_read": false,
+    "automatic_retry": false,
+    "schema_from": "0058_m3_evaluation_human_inputs",
+    "schema_to": "0059_m3_task_reference_concat",
+    "database_oid": 16388,
+    "business_tables_preserved": 137,
+    "old_funding_and_holds_preserved": true,
+    "immutable_permissions_unchanged": true,
+    "original_resources_preserved": true,
+    "migration_file_sha256": "cc912f759edbeb137f26041717c641231f0de504011b29d81933249afe3e754c",
+    "finished_at": "2026-10-24T19:41:43.235082+00:00"
+  },
+  "database": {
+    "status": "passed",
+    "source_sha256": "ca6bfccb12fea841991f40a0f71dcc4d0d19c2225277357c9de103c78cca1e8d",
+    "unique_passed": 187,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_resources_cleaned": true,
+    "original_resources_preserved": true
+  },
+  "database_code_continuity": {
+    "database_source_sha256": "ca6bfccb12fea841991f40a0f71dcc4d0d19c2225277357c9de103c78cca1e8d",
+    "source_after": "06958cc351187aeae1b3246eaf3b6a03defdd20e26479ffa2e7ed5d16533601c",
+    "sole_post_database_change": "workers/agent/tests/test_task_approval_wait_native.py",
+    "before_sha256": "53c5d9a4c0e9d22569e92046f39f82048004e4438c89b903c09ba957d13544da",
+    "after_sha256": "ad15a6633b8f89ea3781c29d2381c9e61686c9907262d0c82d3a935b2072631b",
+    "observer_code_checksum_unchanged": "dfe1ca5a0322fe5b8c117943a0c7f625ba9f209ad6c53ecf031f35221ee1540e",
+    "database_code_or_tests_changed": false,
+    "purpose": "Correct only the declared native-test result-store port to return the real delivered input revision; strict production reader remains unchanged"
+  },
+  "checks": [
+    {
+      "label": "native-build-final-focused",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/native-build-final-focused/result.json",
+      "sha256": "f27ad5ac4b8f5a520cb6568f605e58b8df7fb9a5f0f245837d8ddbc655b6935c",
+      "tested_source_sha256": "ca6bfccb12fea841991f40a0f71dcc4d0d19c2225277357c9de103c78cca1e8d",
+      "stdout_sha256": "6c3389bec1812ec9b1ec4c292c9a312c3aebae024c00eafe2e7c375a5ec944b5"
+    },
+    {
+      "label": "native-build-final-actual-task",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/native-build-final-actual-task/result.json",
+      "sha256": "51f9c4214cdd71ea2de5f9528b69854a523933144627b20e13aa0dd1d2925724",
+      "tested_source_sha256": "06958cc351187aeae1b3246eaf3b6a03defdd20e26479ffa2e7ed5d16533601c",
+      "stdout_sha256": "066aa555c28523056e479d42dbd6c1ba5e61a0053562ea08cde894262187e9e3"
+    },
+    {
+      "label": "native-build-final-types",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/native-build-final-types/result.json",
+      "sha256": "52715ee66259c6c30cdbf4cc920058eeef3ccb810bb0c546b25cb155dc4e3437",
+      "tested_source_sha256": "ca6bfccb12fea841991f40a0f71dcc4d0d19c2225277357c9de103c78cca1e8d",
+      "stdout_sha256": "7fc05a89ac0a65162fd2fddc791c01b01f9319624a9cfea7d40835e080f50ffc"
+    },
+    {
+      "label": "native-build-final-source-types",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/native-build-final-source-types/result.json",
+      "sha256": "5e10d733c3e350fb24a93c8641aedf6f8b637b02f9f37dd80b28f2d80c3c6d01",
+      "tested_source_sha256": "06958cc351187aeae1b3246eaf3b6a03defdd20e26479ffa2e7ed5d16533601c",
+      "stdout_sha256": "7fc05a89ac0a65162fd2fddc791c01b01f9319624a9cfea7d40835e080f50ffc"
+    },
+    {
+      "label": "native-build-final-baseline",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/native-build-final-baseline/result.json",
+      "sha256": "3ae4472c99800b34bc531319243a996ef01681f1378592776557746767863077",
+      "tested_source_sha256": "06958cc351187aeae1b3246eaf3b6a03defdd20e26479ffa2e7ed5d16533601c",
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "native-build-final-freeze",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/native-build-final-freeze/result.json",
+      "sha256": "f2067ee6f57487fc8eaef8691a927b79a92ae9e5bc877b417a07b00749bfdc35",
+      "tested_source_sha256": "06958cc351187aeae1b3246eaf3b6a03defdd20e26479ffa2e7ed5d16533601c",
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    }
+  ],
+  "real_run2": {
+    "run_id": "946fea13-862c-590c-8642-3bbcf19f8371",
+    "assigned_tasks": 180,
+    "native_failed_tasks": 12,
+    "pending_unstarted_intents_preserved": 168,
+    "ordinary_model_operations": 0,
+    "collector": {
+      "status": "CANCELED",
+      "closed_at": "2026-10-24T20:18:38.046258+00:00",
+      "workflow_id": "gridcrew.evaluation.ad104a6e-62b5-5382-b8d9-68acd5bf958c.946fea13-862c-590c-8642-3bbcf19f8371",
+      "run_id": "01a16f76-e080-766a-9aee-13461fbc2676",
+      "failed_native_parents": 12,
+      "unstarted_pending_intents_preserved": 168,
+      "funding_or_registry_mutation": false,
+      "new_model_calls": 0
+    }
+  },
+  "logical_and_actual_builds": {
+    "registration": [
+      {
+        "id": "4a2540af-2032-5a26-ace8-b539bd4ab572",
+        "namespace": "gridcrew-m3-04e90872ff46",
+        "workflow_id": "gc-task-v1-ad104a6e62b55382b8d968acd5bf958c-4a2540af20325a26ace8b539bd4ab572",
+        "current_run_id": "01a16f77-ab4e-736c-91fa-ad502aa8770c",
+        "chain_build": "gridcrew-m2-file-verifier-v1",
+        "run_build": "gridcrew-m2-file-verifier-v1",
+        "closed_at": "2026-10-24 19:51:16.361788+00:00",
+        "close_status": "failed",
+        "preparation_build": "gridcrew-m2-file-verifier-v1"
+      }
+    ],
+    "history_identity": {
+      "workflow_id": "gc-task-v1-ad104a6e62b55382b8d968acd5bf958c-4a2540af20325a26ace8b539bd4ab572",
+      "run_id": "01a16f77-ab4e-736c-91fa-ad502aa8770c"
+    },
+    "native_worker_build_verifier": {
+      "status": "passed",
+      "build_ids": [
+        "gridcrew-m2-s6-compatible-v1"
+      ]
+    }
+  },
+  "repairs": [
+    "exact SQL parentheses in immutable input-reference comparison",
+    "logical built-in workflow identity in nine admission Queries; SDK stamps independently retained",
+    "bounded native completed Worker stamp checks in review/escalation/compensation",
+    "calibration chains excluded from the general business Task reconciler; registered M3 transport kinds and phases across metric writer/export/parser",
+    "scoped, bounded dispatcher batch and poll controls"
+  ],
+  "software_failures_retained": {
+    "initial_native_passed": 80,
+    "initial_native_failed": 9,
+    "causes": [
+      "approval test mutated an already hashed command",
+      "publication SQL test port omitted ExecutionTimelineEvent",
+      "test result store returned immutable initial digest after an actual revision"
+    ],
+    "correction": "Fixed declared test ports and input construction; production historical/input checks unchanged",
+    "corrected_native_passed": 89,
+    "skip": 0,
+    "unexpected": 0,
+    "type_command_failure": "An explicit duplicate mypy module argument was removed; corrected source checks passed"
+  },
+  "runtime": {
+    "api_and_three_workers_ready": true,
+    "readiness_source": {
+      "path": ".tools/m3-minimum-acceptance-20261024/native-build-runtime-ready.json",
+      "sha256": "42d0b43b6169873cafdeb2c246c3b19fa6e3efa2aa96a3e1d7829f65ae678798"
+    },
+    "new_provider_bootstrap_requests": 2,
+    "bootstrap_metering_status": "unverified_framing",
+    "bootstrap_is_main_backup_failover": false,
+    "actual_bill_status": "unknown",
+    "funding_reset_or_release": false
+  },
+  "new_candidate": {
+    "release_id": "730bba32-da61-4607-9232-217f5ca9de0e",
+    "release_version": 4,
+    "workflow_version": 2,
+    "dataset_id": "7e2a2a3f-0651-48fe-9f28-7b85244b06cd",
+    "suite_id": "7612d353-54aa-4ebb-8efc-abe6d6e65c38",
+    "suite_version": 1,
+    "fixtures": 20,
+    "cases": 60,
+    "rounds": 3,
+    "planned_run_id": "d7a5035d-e097-55a3-81aa-3e17b2dc1597",
+    "run_started": false,
+    "scope_authorized": true
+  },
+  "stale_intent_action": {
+    "requested_action": "canonical dispatch handling of old168 pending starts",
+    "automatic_approval": "rejected",
+    "reason": "Would modify old persistent intent/projection state; reviewer considered the change outside preservation boundary and potentially irreversible",
+    "process_created": false,
+    "old_168_state_changed": false,
+    "alternative": "Implement bounded dispatch selection for the new evaluation Run, retaining old records unchanged"
+  },
+  "private_receipts": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/task-reference-final-database-summary.json",
+      "sha256": "b5fee956c163cb5e800bb944eced19a7c3b0a7a31fc5ea6d75ad5b3311016a7d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0059/result.json",
+      "sha256": "3dab55a8e1786a56a9f576630cc4ce72721045929e3edddf213bd5df2797051f"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/reference-fix-native-build-registration-readback.json",
+      "sha256": "f0efeb100194f7e1efd6b8228438c8d183e9bb47a93a1049b363141149fe3627"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/reference-fix-failed-evaluation-root-stop/result.json",
+      "sha256": "e09b11134b52c6427f5f2bb2ffbfe48d236c65de0f56f4ec5c1a1fbc145bc4f3"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/native-build-database-summary.json",
+      "sha256": "318195215a529105ace0f6ed93285a183f38f468e06647f87bad3fa27b7fb238"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/native-build-database-code-continuity.json",
+      "sha256": "6dd3f1040b58b16876961e0406a6613b055fa3d812c5c9a540aafe245d70539b"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/native-build-preserved-facts.json",
+      "sha256": "311e5b863f670a5a4bd6fcff58e36ce5cb29cd0cb114a09bf1fe807744b34bac"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/dispatch-observation-failure-readback.json",
+      "sha256": "f8ec1415bab23aed8945c6b393f47b0685f5cedf6605564899bd558edb64f444"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/native-build-bootstrap-observation.json",
+      "sha256": "14674db6e690c346e8fd83fba8b6d3f87accfa26f61921ed0ddf56dc1e76205e"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-native-build-employee/summary.json",
+      "sha256": "54ee7b1be0d25c18f301e90996d978cdc8fc97f56ef57a075a3c88ded51f85da"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-native-build-permissions/summary.json",
+      "sha256": "05ccdf15eae9117be2f60e5ebbee2dca415aa53a2a600aaf4e05760151ceb48d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-native-build-evaluation/summary.json",
+      "sha256": "b6e45f36db12dc706d457dd93811e4bac25f7d26e46f8fdae985ad4b1a6955b8"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/native-build-old-role-stop-sent.json",
+      "sha256": "f119cfcca135bf6ee779ab03be8b6e8d477f732f347da1b3edc7f299616a68a2"
+    }
+  ],
+  "overall_case_runs_required": 720,
+  "qualified_case_runs_completed": 0,
+  "m3_accepted": false,
+  "s8_authorized": false,
+  "preserved_facts": {
+    "source_sha256": "06958cc351187aeae1b3246eaf3b6a03defdd20e26479ffa2e7ed5d16533601c",
+    "observation_only": true,
+    "schema_verified_by_original_migration_record": "0059_m3_task_reference_concat",
+    "ordinary_model_operations": 0,
+    "total_funding": [
+      {
+        "limit_amount": "500.00000000",
+        "held_amount": "15.00000000",
+        "settled_amount": "0E-8"
+      }
+    ],
+    "run2_dispatches": [
+      {
+        "status": "acknowledged",
+        "count": 12
+      },
+      {
+        "status": "pending",
+        "count": 168
+      }
+    ],
+    "new_evaluation_runs": 0
+  }
+}

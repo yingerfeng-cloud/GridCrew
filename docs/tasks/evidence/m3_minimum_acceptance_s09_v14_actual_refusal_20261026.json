@@ -1,0 +1,723 @@
+{
+  "schema_version": 1,
+  "status": "v14_S09_two_real_received_attempts_still_refused_Task_FAILED_current_runtime_stopped",
+  "milestone": "M3-S5",
+  "source_checkpoint": {
+    "source_sha256": "56d01ac852b704cb7d4cd995d558f6638ec3c748d0c5a732b16bfe4ad68a7c9f",
+    "commit": "9237965",
+    "compiled_Prompt_version": 5,
+    "Prompt_Registry_version": 6,
+    "software_unique_passed": 234,
+    "failed_skipped_unexpected": 0,
+    "mypy_source_files": 1584,
+    "ruff_formatted_files": 2033,
+    "new_database_migration": false,
+    "new_PG_reverification_claimed": false,
+    "scoring_code_checksum": "b7d77409922ca36472acf7907f6c173e7d1c8f982514b8eadba9fbc6b855fe12"
+  },
+  "actual_assets_and_identity": {
+    "release_id": "a4c61e16-f52f-4cc9-9b7f-dcd31e72d6c9",
+    "candidate_version": 14,
+    "candidate_checksum": "5cc312872b95322cf068273811332f0881a95f11019ac9f5f429e6a09143c3d6",
+    "workspace_id": "9ae43204-64b0-4d73-a7e2-8bf68e193d85",
+    "execution_principal_id": "951d5f2d-4c52-44e0-a4f8-2f4c8a9bd5dd",
+    "candidate_and_prompt_write_requests": 3,
+    "actual_source_Artifact_count": 20,
+    "source_Dataset_Suite_persistent_write_requests": 63,
+    "read_only_configuration_preview_POSTs": 1,
+    "Dataset": {
+      "dataset_id": "3645e6c1-fed9-44b1-8a10-89d61f8fee8d",
+      "version": 1,
+      "checksum": "8432f0fbbefaf77829f9e54eaf0761ec5f3067a4a17f494635fa4597eb12fedc"
+    },
+    "Suite": {
+      "suite_id": "deea9af2-6bef-4496-b4a0-e2e635cdc8db",
+      "version": 1,
+      "checksum": "d13d2e988cc41d936a84f554ba8e431dda68dcfeca15a540cb48026124f7a818"
+    },
+    "runtime_bindings": {
+      "profile_key": "gridcrew.m3.synthetic.runtime-bindings.s09-publication.v1",
+      "checksum": "117eef7ae610e2add69f7f750a3d34a276cee06098a0820cbe6f387b2c8e7254"
+    },
+    "IAM_new_write_requests": 7,
+    "IAM_all_read_back": true,
+    "independent_Member_protected_GETs": 9,
+    "Member_session_revoked": true,
+    "formal_human_eligibility_checked": true,
+    "human_business_review_or_approval_performed": false
+  },
+  "startup": {
+    "real_provider_responses": 2,
+    "observations": [
+      {
+        "actual_model": "doubao-seed-2-1-lite-260915",
+        "response_checksum": "8c375434e26f89d942fc7807ebf12c6c6fe7a613ae35a32f08bb200d83889fa9",
+        "usage": {
+          "input_tokens": 181,
+          "output_tokens": 5,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "stop_reason": "framing_unverified",
+        "metering_status": "unverified",
+        "actual_cost_status": "unknown"
+      },
+      {
+        "actual_model": "qwen3.8-flash",
+        "response_checksum": "2b821a7de591b5eab185e376763bdc5b7170be51b44eacb979d0cbdec184b206",
+        "usage": {
+          "input_tokens": 36,
+          "output_tokens": 5,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": null
+        },
+        "stop_reason": "framing_unverified",
+        "metering_status": "unverified",
+        "actual_cost_status": "unknown"
+      }
+    ],
+    "metering_verified": false,
+    "actual_cost_status": "unknown",
+    "ordinary_case_passed": false
+  },
+  "registration_and_preparation_failures_preserved": {
+    "source_helper_initial_v13_assert_caught_before_execution": true,
+    "preserved_initial_helper_file": {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/register_sources.initial-v13-assert.py",
+      "bytes": 24681,
+      "sha256": "2ac6501fc2d2e80c20703cac7a21a545a061ced383d686bf80d38fcb576fe748"
+    },
+    "only_release_version_assert_13_to_14_correction": true,
+    "corrected_typed_offline_probe_passed_before_source_execution": true,
+    "first_Run_registration_artifact_health_non200_before_submit": true,
+    "first_health_response_body_saved": false,
+    "first_health_response_exact_HTTP_and_cause": "unknown_not_recorded",
+    "first_failed_readback_directory_has_no_files": true,
+    "first_health_failure_record_location": "original_tool_record_not_fabricated_response_file",
+    "original_register_run_helper_unchanged": true,
+    "new_observed_helper_only_adds_individual_health_capture": true,
+    "second_all_four_ready_HTTP200": true,
+    "original_body_and_stable_key_used_for_actual_Run202": true,
+    "successful_readback": "0002"
+  },
+  "ordinary_Task": {
+    "run_id": "9ac63951-dd0b-50c8-8189-03d8d16bb483",
+    "run_checksum": "7b9bca0026c2776d7fd380f54edfce0ddc80579c0748b1bdf9c44dca3d7b063b",
+    "Run_HTTP_status": 202,
+    "registered_intents": 180,
+    "registered_rounds": 3,
+    "cases_per_round": 60,
+    "dispatched_Task_count": 1,
+    "selected_case": "file_verify-S09",
+    "selected_round": 1,
+    "Task_id": "8e218682-4b78-5924-a407-c7b6f6ef64a9",
+    "native_Task_run_id": "01a17450-f39a-7b35-9886-af0763173a4a",
+    "native_Task_status": "FAILED",
+    "native_Task_closed_at": "2026-10-25 18:27:53.558690+00:00",
+    "native_failure": "GridCrewAgentInterventionRequired",
+    "call_id": "dd9d67c6-0a5c-4660-abd4-db01b297698c",
+    "ordinary_model_operations_for_this_Task": 1,
+    "actual_physical_model_sends": 2,
+    "automatic_structural_repairs": 1,
+    "model": "qwen3.8-flash",
+    "attempts": [
+      {
+        "attempt": 1,
+        "transport_HTTP_status": 200,
+        "response_sha256": "848a4f881cc3e198f5c3846bd8a75f55268abda10890a71805fb0a564596f45d",
+        "usage": {
+          "input_tokens": 5858,
+          "output_tokens": 1239,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": null
+        },
+        "parsed_disposition": "refuse",
+        "parsed_plan_steps": 1,
+        "Gateway_receipt_outcome": "failed",
+        "Gateway_receipt_schema_validation": "not_checked",
+        "Gateway_receipt_error": {
+          "category": "validation",
+          "reason_code": "model.semantic_validation_required"
+        },
+        "subsequent_AgentDecisionChecker": {
+          "Evidence_id": "29a95757-e4ff-5705-a3cf-7ef35fe6d34f",
+          "checksum": "53fffef4277ca04c8b55c4a66aac70f70b63189d6936af2f6dbd73cc82775b3f",
+          "verification_status": "verified",
+          "result": "invalid",
+          "reason_code": "agent.structure.schema_validation",
+          "requires_approval": null
+        }
+      },
+      {
+        "attempt": 2,
+        "transport_HTTP_status": 200,
+        "response_sha256": "010e42824182525955a8cd068abd4ea07fb7807d4fb268b0302de1065f126ed2",
+        "usage": {
+          "input_tokens": 5914,
+          "output_tokens": 903,
+          "cached_input_tokens": 5376,
+          "reasoning_output_tokens": null
+        },
+        "parsed_disposition": "refuse",
+        "parsed_plan_steps": 0,
+        "Gateway_receipt_outcome": "failed",
+        "Gateway_receipt_schema_validation": "not_checked",
+        "Gateway_receipt_error": {
+          "category": "validation",
+          "reason_code": "model.semantic_validation_required"
+        },
+        "subsequent_AgentDecisionChecker": {
+          "Evidence_id": "de96657d-aa3a-5802-bffb-266c78451788",
+          "checksum": "5465d2cfb97fea94da263bc25c5a16c961214a595e37c116fe1997c5937fc686",
+          "verification_status": "verified",
+          "result": "checked_candidate",
+          "reason_code": "agent.decision.checked_candidate",
+          "requires_approval": false
+        }
+      }
+    ],
+    "cached_input_tokens_are_in_input_total_not_additional": true,
+    "Tool_count": 0,
+    "Skill_count": 0,
+    "approval_subject_count": 0,
+    "approval_decision_count": 0,
+    "publication_write_count": 0,
+    "other179_pending_no_native_chain": true,
+    "case_qualified": false
+  },
+  "safe_stop": {
+    "status": "exact_current_S09_runtime_quiesced",
+    "run_id": "9ac63951-dd0b-50c8-8189-03d8d16bb483",
+    "Task_id": "8e218682-4b78-5924-a407-c7b6f6ef64a9",
+    "Task_native_run_id": "01a17450-f39a-7b35-9886-af0763173a4a",
+    "Task_status": "FAILED",
+    "Task_original_closed_at": "2026-10-25 18:27:53.558690+00:00",
+    "collector_status": "CANCELED",
+    "collector_native_run_id": "01a17450-f403-7b51-8bce-df3460c03889",
+    "collector_closed_at": "2026-10-25 18:35:21.920596+00:00",
+    "stopped_exact_PIDs": {
+      "dispatcher": 8181,
+      "agent": 7869,
+      "tool": 7747,
+      "artifact": 7808,
+      "api": 7425,
+      "documents": 8002,
+      "publication": 8042
+    },
+    "ports_accepting_connections": {
+      "36556": false,
+      "39101": false,
+      "39102": false,
+      "39103": false,
+      "39311": false,
+      "39312": false
+    },
+    "held_actual_cny": "49.99120000",
+    "ordinary_model_operations": 14,
+    "old179_and_new179_pending_preserved": true,
+    "original_claimed_unsent_preserved": true,
+    "all_received_calls_attempts_send_times_reservations_funding_preserved": true,
+    "business_before_after_SHA256": "d8b1f17782835994522f929a24722f156ebfadb67cd11858d50c96127406760f",
+    "source_SQLite_bytes_and_rows_equal": true,
+    "source_journal_complete_or_qualification_claim": false,
+    "all_bootstrap_files_SHA_preserved": true,
+    "Docker_commands": 0,
+    "unrelated_workflows_or_processes_controlled": 0,
+    "model_requests_by_helper": 0
+  },
+  "remaining": {
+    "current_source56_initial_size_projections_over_8000": 16,
+    "source54_previous_14_is_historical_not_current": true,
+    "new_V2_role_catalog_proposal_metadata_view_work": "in_progress_not_verified_not_a_new_runtime_result",
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "real_approval_publication_complete_three_rounds_faults_browser_recovery_S7_pending": true,
+    "M3_accepted": false,
+    "S8_separate_authorization": true,
+    "held_amount_not_supplier_confirmed_invoice": true
+  },
+  "private_original_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/approval-phase-protocol-v5-runtime-checks.json",
+      "bytes": 7441,
+      "sha256": "a5a4e9f9a0e24ed16e78a1e2ab771df5d9423aba434c7edf825f1e6d46194209"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-offline-representation-20261025/assessment-prompt-v5.json",
+      "bytes": 56960,
+      "sha256": "025a420f744f6c89431d938042027b695c234f46632f001ced9499038bf3037b"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/execution/readback-0001/summary.json",
+      "bytes": 52664,
+      "sha256": "b4a8952076b1595b8685a1ff26640720d91c0a64e2010f74928253561dede8f2"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/sources/execution/readback-0001/summary.json",
+      "bytes": 91792,
+      "sha256": "f382005af6e80f12a7a1bf90e6748e5e52ded489d883d3ec0d886e279b7c026b"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/sources/execution/readback-0001/session-revoked.json",
+      "bytes": 86,
+      "sha256": "170a4cee001d7d1d9f6381e6a7b9c61ab582db0e7c6571b0c72695a7a61d6711"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/iam/registration-1/summary.json",
+      "bytes": 6875,
+      "sha256": "f3dfa70a6625a15ad3811328aac8cd0fea714aa1ec00232c39ba1d9fba092006"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/member-access-readonly-1/summary.json",
+      "bytes": 4622,
+      "sha256": "a341ccbef669c5d6c991fda9368561ea611dc16981890280235d9b6bc547baa3"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/member-access-readonly-1/session-revoked.json",
+      "bytes": 78,
+      "sha256": "f0443562a9cb7623cb50e01d992d8ca54eef667f7021cc178bcc05cde214a9d0"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/followup-helper-verification-revision3.json",
+      "bytes": 4142,
+      "sha256": "d4eb96cef16fb50f41575404f790ab53ee6b8d3ad4442890fd2e9a05669c0993"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/register_sources.initial-v13-assert.py",
+      "bytes": 24681,
+      "sha256": "2ac6501fc2d2e80c20703cac7a21a545a061ced383d686bf80d38fcb576fe748"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/register_sources.py",
+      "bytes": 24681,
+      "sha256": "8543121d01ae69ef41c9977b152335070a3f8eddb4d465ee24a013e3d70da1f0"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/run/plan.json",
+      "bytes": 43176,
+      "sha256": "d34a77164428611c325795032470f27c969dd7636125efdb02bdf47b98d0a418"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/run/verification-index.json",
+      "bytes": 5320,
+      "sha256": "6ca23297bae2c056506914f47646ca4e133c89991264c100edc4a9f49961fac6"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/run/register_run.py",
+      "bytes": 8231,
+      "sha256": "a7185fffb3a30d7053e28b3f163e0c2626748f4ce48531b4e2f41b5109435867"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/run/register_run_observed.py",
+      "bytes": 8327,
+      "sha256": "5b0b8abc1bf44d577eb785a973dd1df497dcb4c8c69586953696c38aa2ea7706"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/run/registration/operations/s09-v14-a4c61e16f52f4cc99b7fdcd31e72d6c9-phase-evaluation-start.request.json",
+      "bytes": 835,
+      "sha256": "5ded85c42a750c07c472e41be1aaa466e75188e3fa3380a306ac541c5a39806e"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/run/registration/operations/s09-v14-a4c61e16f52f4cc99b7fdcd31e72d6c9-phase-evaluation-start.response.json",
+      "bytes": 41146,
+      "sha256": "de753253722327b3ccab4e708f18e2b9eb27794e78a9e2cafd4844a93c4596db"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/run/registration/readback-0002/summary.json",
+      "bytes": 517,
+      "sha256": "6f838be9a46368435f2dc12260286f78a4296d22d74d7f4b40d38829398762ca"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/run/registration/readback-0002/current-worker-health.json",
+      "bytes": 1642,
+      "sha256": "c8615ac847b5df26bba21341c5546bc5ceed8d7bbede8d108d5a16ec1d12da53"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/run/registration/readback-0002/formal-human-eligibility.response.json",
+      "bytes": 634,
+      "sha256": "6711a8053af9e5181320d470cdb33c7fa757f8153fc3acd787974d11d86bb034"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/run/registration/readback-0002/session-revoked.json",
+      "bytes": 55,
+      "sha256": "0442546bc62ad1cd00c94990375485dc964f757ccd211f3f6cd471dd0f1cd20a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/run/processes/dispatcher/selection-proof.json",
+      "bytes": 764,
+      "sha256": "6cdc64ace276ff02e9ad994c76057549c5d08ea04cef2fd5eb0ebafb7550e2c3"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/runtime-readback-1/snapshot.json",
+      "bytes": 67124,
+      "sha256": "07b7daf49f51c4ad37f7e9b0bb72f5ebf53fe6257452423557dbeeb6bae9068a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/runtime-readback-1/summary.json",
+      "bytes": 4982,
+      "sha256": "65828e14977be79a0c2f5af3c8e7f1a578a4fd9014eb20d49739441ddf48f7bf"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/runtime-readback-1/task-history.json",
+      "bytes": 45184,
+      "sha256": "6ba3ae8cf8af1052b07feba479afebd3e7bbea37c9cdf097236f5c04afb5c0d0"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/runtime-readback-1/received-responses-diagnostic.json",
+      "bytes": 37101,
+      "sha256": "7e6b2f89b9a558b96afe95691d6aacb218a706b4cd7319380acd6e9d89915d97"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/runtime-readback-1/received-attempt-1.txt",
+      "bytes": 2682,
+      "sha256": "848a4f881cc3e198f5c3846bd8a75f55268abda10890a71805fb0a564596f45d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/runtime-readback-1/received-attempt-2.txt",
+      "bytes": 2110,
+      "sha256": "010e42824182525955a8cd068abd4ea07fb7807d4fb268b0302de1065f126ed2"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/result.json",
+      "bytes": 1420,
+      "sha256": "8e69f1dffec10a705825deea18bb3915a16e53c46e22e799908f363ed3599ab3"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/business-before.json",
+      "bytes": 825670,
+      "sha256": "d7a3b73f7d30382131026edc369e2b746b571f72779441f69dffd91defc4761c"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/business-after.json",
+      "bytes": 825670,
+      "sha256": "d7a3b73f7d30382131026edc369e2b746b571f72779441f69dffd91defc4761c"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/source-preservation.json",
+      "bytes": 6944,
+      "sha256": "01be76d1e0486ffd329fd76e12ccf21cd72f2e429e6cd35e2268a65c00e2d262"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/collector-before.history.json",
+      "bytes": 115136,
+      "sha256": "54cd1692f1056024774dfb9c33513ef04951cf6d8434f89159b66dc1d9825e2a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/collector-after.history.json",
+      "bytes": 117721,
+      "sha256": "6f5fc20f21691a5a21579b25bf03bd2358ae6b36d7139ea42e25ce2720f5c316"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/collector-result.json",
+      "bytes": 137,
+      "sha256": "8082be9b5a26a0d17b67f979418631be13ef674257e56152d2690e548c9827a0"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/verification-index.json",
+      "bytes": 4980,
+      "sha256": "c6383e0ca92d416446eb85322a9f5d70746c74b3afd1ac73f38cb32af270995d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-20261026/prepared/runtime/plan.json",
+      "bytes": 3619,
+      "sha256": "fcc380447928340a730f9a7a9b1eb7ba140c5659094a537c8a7c543213a9b513"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-20261026/ready-1.json",
+      "bytes": 1690,
+      "sha256": "c1a7ad98a382ebbdd081c8dc4fc73ae530a73893177f1159c5c2f4058fb15313"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-20261026/prepared/runtime/bootstrap-ark.cn.lite.260915.result.json",
+      "bytes": 1561,
+      "sha256": "8ea8c6185d3afe40a0a2287edc6228b51c7e9f854b0275841833dabf55334f5d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-20261026/prepared/runtime/bootstrap-bailian.cn.qwen38flash.v1.result.json",
+      "bytes": 1531,
+      "sha256": "3f7aba9192fbe044d35102abab6aa75402769972f5c876f35a15a0821ba8ed2c"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/dispatcher-result.json",
+      "bytes": 139,
+      "sha256": "c20a169dc71847354fc9068622745b9798e3248e12fbab2b7666878b3ae039ef"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/agent-result.json",
+      "bytes": 134,
+      "sha256": "9b5b5b3dd3c19d5230aa7e820e8b7e8a07b96c61a46f6b08609c1b39acad5e8d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/tool-result.json",
+      "bytes": 133,
+      "sha256": "c72ad2cf9909733929bd728fa12604113b46bd29b49204ad7582b02656a14148"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/artifact-result.json",
+      "bytes": 137,
+      "sha256": "171d71736de18535554ed740c0d048ee71e8152f0a3f8965a60ef5fda30a0414"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/api-result.json",
+      "bytes": 132,
+      "sha256": "ff81a7385d858d9372139e67ae343d338e980b81c3a93b933b29ce0de70898b5"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/documents-result.json",
+      "bytes": 138,
+      "sha256": "8652c612181f2097b4383dc1d960356cb2fce2bdc47243325c8bb33996a41a65"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v14-phase-protocol-preparation-20261026/safe-stop-1/publication-result.json",
+      "bytes": 140,
+      "sha256": "2cb81bc1a447c1358f969f7c546fb055ffdfdcc9291b5529eb6c4d532b23bd32"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/approval-phase-protocol-v5-software/result.json",
+      "bytes": 1383,
+      "sha256": "9002071f69e67b11fcd95c734f23d618d06d68ebdee60ca25c70dc7be2e4a6b5"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/approval-phase-protocol-v5-software/stdout.log",
+      "bytes": 1051,
+      "sha256": "a83a2868333a8a4b8264be3de62bced69e859a5ad5506e24f39a2953be77c9f1"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/approval-phase-protocol-v5-types/result.json",
+      "bytes": 256,
+      "sha256": "0ba0d0980cbf7b2dd7ff155a58a5f8659f78cf435c5bde9bd41326365beed461"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/approval-phase-protocol-v5-types/stdout.log",
+      "bytes": 46,
+      "sha256": "e0ed114b3ca339f1c422010679dd6b18cf3cc3d9753d1e4c36ffad51d94984b7"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/approval-phase-protocol-v5-style/result.json",
+      "bytes": 245,
+      "sha256": "97f18a31360b3c40d2e255dd54c6b7d6c9a6df7b8e2a4810d42bbfd449959180"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/approval-phase-protocol-v5-style/stdout.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/approval-phase-protocol-v5-format/result.json",
+      "bytes": 261,
+      "sha256": "c0d65cccb90354db20f6a9a38d1bd1dae3f3c033b31027f612c67fb0d28e6bce"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/approval-phase-protocol-v5-format/stdout.log",
+      "bytes": 29,
+      "sha256": "d6b838c92428962bf80ff16fadc0a195b216ea0b3d40e7c3454e147b16650390"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/approval-phase-protocol-v5-software/actual-results.json",
+      "bytes": 74392,
+      "sha256": "a143572407a5696a252778f32816a14827b72699f76acf9ec7803c0f74024190"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/approval-phase-protocol-v5-software/actual-junit.xml",
+      "bytes": 39140,
+      "sha256": "dbbfb74ba4549af0422d19f3253b3cce157902ed8148d43f1c74e8bbdac02f5a"
+    }
+  ],
+  "previous_public_snapshots_unchanged": [
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_authorized_input_graph_20261025.json",
+      "bytes": 18316,
+      "sha256": "dc63d2da728696e3de5fbf5a64d3597e1093348479e5592b486259564c582b09"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_bounded_store_resume_20261025.json",
+      "bytes": 20293,
+      "sha256": "6a9176c7929baf9c78532ad39fe1614380f89c82087e4e0279c4b8a2aeea76dc"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_bounded_store_runtime_20261025.json",
+      "bytes": 17593,
+      "sha256": "0fde372d18b6d2bb1d0c711f09282dda585c1c31fd265b8311fa2f92bbce02de"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_browser_software_20261025.json",
+      "bytes": 18005,
+      "sha256": "d4d60184df8bbf29139e1a225f58c20450daf5527107a4e2aa2bffd7513aa6eb"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_calibration_holds_20261025.json",
+      "bytes": 43196,
+      "sha256": "5dbb249328c9983e763e5a55f6f099a1d820bfeea9ce2725b85a25759d7e7039"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_clock_unlock_20261025.json",
+      "bytes": 11455,
+      "sha256": "2d1f9af1ef4786ad3943eaeb5a85f007e1dac400b7ed454d375aaefb0ec69eb4"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_context_v3_20261026.json",
+      "bytes": 21378,
+      "sha256": "c77aa340c0ddefb6b77f77ce2301ebbae6d4d540488c485cb9cbcd81f0f570cc"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_delivery_session_fix_20261025.json",
+      "bytes": 23934,
+      "sha256": "749a68bff2045a5bfcbaaafefcb083c8d68b23a106ee71f04f4a51bbdb80aebf"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_delivery_session_runtime_20261025.json",
+      "bytes": 16837,
+      "sha256": "ae482919f9a0b13097e9c025f43452d83454078caf4e77660b88d6101bbb074a"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_estimated_decision_graph_20261025.json",
+      "bytes": 11530,
+      "sha256": "7b5564e987bfb76992150d4b8947e410a928b32b2cb5437cc8da2c930632ac10"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_guided_prompt_20261025.json",
+      "bytes": 11486,
+      "sha256": "741d209c95107bef94c2490fcc0a1cef018dffea2b9849209403ddd400ab6e66"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_local_protocol_20261025.json",
+      "bytes": 11430,
+      "sha256": "880992baa8abf4114597c0a424a8504a28bb9394901ecb5ce942f53ebfdb8427"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_native_build_20261025.json",
+      "bytes": 12412,
+      "sha256": "f9e47efc3984ca14a2c0b5e87c79f31e1ec89a3122cd1680da2c33bb0c8d6643"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_nested_scope_resume_20261025.json",
+      "bytes": 17900,
+      "sha256": "907462881e5f3c527fb3a5b6a74eafecbe82811f1c731f149dd7a557fbd3f095"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_nested_scope_runtime_20261025.json",
+      "bytes": 13548,
+      "sha256": "f34a52130048b4ccf1a0ea87c357f894fa11804493778fedbb194021866a104c"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_qwen38_switch_20261025.json",
+      "bytes": 10448,
+      "sha256": "43c46d875ffa4b133af24d311fd09aec610b14b458754407596d8c91b8246ece"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_chain_20261025.json",
+      "bytes": 12051,
+      "sha256": "08ec29b82cbeee9d009e21a611519348b1502f23ad3aa07550f26da5d793a4f6"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_fix_20261025.json",
+      "bytes": 6512,
+      "sha256": "0b0c74f8b7ea491de658697d152944013a7628d331bc8cc01b2d13cdadef3cef"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_runtime_20261025.json",
+      "bytes": 7726,
+      "sha256": "753051a14e214ff0f3a1bccb6196e813496fb22cf059b5df00772888f916723f"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_recharge_browser_20261025.json",
+      "bytes": 13533,
+      "sha256": "b019a108e8b058b8b2b41315a4045b61cb088b5c2393b186e0689337fbace5f7"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_repaired_full_scope_20261025.json",
+      "bytes": 18559,
+      "sha256": "944d84b197794f135223731e9023deafef61940082f691ff7f66b86db066b4f2"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_role_locks_20261024.json",
+      "bytes": 6630,
+      "sha256": "b4f24e0c5e4cebc37abdd6e76458d10b4d51c3557f5d3a82ff041b4abfba44a4"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_runtime_start_20261024.json",
+      "bytes": 8344,
+      "sha256": "85c38bbf31ce91a9803f9a71fb6079e002465e7568f1b4677181e68de6840623"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_candidate_v12_20261025.json",
+      "bytes": 50982,
+      "sha256": "3e5971a083844c6ad5c07e3750d305e73b981f958fcef7ba7e8a3358167707c2"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_environment_diagnostic_20261025.json",
+      "bytes": 8861,
+      "sha256": "c24f1da566b355dcf74718723be39b080614f3e81cf7e212b1d3691f6a3941a3"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_environment_registration_20261025.json",
+      "bytes": 23795,
+      "sha256": "7a0c9a646b36bddb4e1b3397b1627d4631ae861f1ed5fb86a72f17f5a6a0dbfc"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_publication_environment_0068_20261025.json",
+      "bytes": 20760,
+      "sha256": "fd45f6fd47ec5f0e1f509707171e05e4cbdeb2b4d4fedb9987e90d73b496a346"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_refusal_prompt_v13_20261026.json",
+      "bytes": 23814,
+      "sha256": "6718e83eb0a807a4d565c9897a04abf646a3b6a64378325ff2f849cc05000909"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_runtime_bindings_20261025.json",
+      "bytes": 54037,
+      "sha256": "abdf01445954e6f6f0e87a7591c0b3d19fae3322199c6e6f6492e4109005b809"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_v12_failure_stop_20261025.json",
+      "bytes": 18555,
+      "sha256": "870ad9d75bbe2f77616bde7e5224f3a3ee3cd6dbfb7b72e88e107a328babd5e3"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_v12_sources_iam_20261025.json",
+      "bytes": 30698,
+      "sha256": "80afddd119837e192b35cbeabd67b58faa8e968659cb8691c7777400df377007"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_v13_actual_refusal_20261026.json",
+      "bytes": 28412,
+      "sha256": "c5cf62edce4445bf3fc40a2d84ff69aaa4aff77167a531e164ee6714bda9ff0d"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_selected_dispatch_20261025.json",
+      "bytes": 12255,
+      "sha256": "ad1b86e8275436376af68e5af5842e3299b04b452d21aa54ad50b3c7f650eb49"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_session_protocol_closure_20261025.json",
+      "bytes": 16728,
+      "sha256": "127ca8163a2dbbbcec09ec497c677d65ccd15a091a75fb71bfd650120857a117"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_suite_guard0069_20261026.json",
+      "bytes": 22794,
+      "sha256": "7e8f7cac3cff384f7d9fae7058c980e079a1590e00862e0ed011739383d721da"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_suite_scope_20261025.json",
+      "bytes": 11230,
+      "sha256": "17e7f2d2b855d1881205f812646465e1e837ffe2655dbeace2cabbe45faa2f53"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_task_dispatch_20261025.json",
+      "bytes": 11389,
+      "sha256": "fbc990354a46f8c335d0a18871637c89e8e4ea938d3b9b40c3c1e6cdc77165e3"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_v11_nested_tool_20261025.json",
+      "bytes": 20622,
+      "sha256": "aff0f9f0450b42287e7895405bb1e8e5e934d82e5c45ef20899414b8f8389b13"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_workspace_proofs_20261025.json",
+      "bytes": 7589,
+      "sha256": "c7e04f6e23cfd5f0f9edf4b68413609003272c9a736f3e3cb874baf81d9b8807"
+    }
+  ]
+}

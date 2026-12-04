@@ -1,0 +1,18 @@
+[project]
+name = "gridcrew-agent-runtime"
+version = "0.0.0"
+description = "Bounded cognition inside GridCrew Agent Activities"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "gridcrew-contracts",
+  "langchain-core==1.6.6",
+  "langgraph==1.2.12",
+  "langsmith==0.14.4",
+]
+
+[tool.uv.sources]
+gridcrew-contracts = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

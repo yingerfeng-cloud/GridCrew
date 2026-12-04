@@ -1,0 +1,112 @@
+{
+  "server_version": "1.31.2",
+  "namespace": "default",
+  "temporal_schedule_id": "gc-schedule-v1-00000000000000000000000000000001-1a0ace47624e46878ecfce2246acf27b",
+  "commands": [
+    {
+      "operation": "trigger",
+      "command_id": "4371d95a-f25a-546e-8ad3-7eb3603b6652",
+      "status": "acknowledged",
+      "original_payload": {
+        "schema_version": 1,
+        "operation": "trigger",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "schedule_id": "1a0ace47-624e-4687-8ecf-ce2246acf27b",
+        "temporal_schedule_id": "gc-schedule-v1-00000000000000000000000000000001-1a0ace47624e46878ecfce2246acf27b",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "workspace_id": "7815eb84-57cc-4506-96c9-d1503cf07d5a",
+        "employee_release_id": "00000000-0000-0000-0000-000000000bba",
+        "service_principal_id": "e02f7535-6311-42bb-a783-c9c6282baf10",
+        "actor_type": "human",
+        "authentication_method": "browser_session",
+        "expected_version": 1,
+        "revision": 1,
+        "source_status": "paused",
+        "target_status": "paused",
+        "nominal_at": "2026-10-21T08:16:45.000000+00:00",
+        "start_at": null,
+        "end_at": null,
+        "max_backfill_occurrences": 10,
+        "create_payload_hash": "0f7e1b3f184d13f16a13fbeef18d3130c2238c90f0716eb371ac68cf8738dfaa",
+        "correlation_id": "software",
+        "trace_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workflow_input_version": 2,
+        "native_receipt_version": 1
+      },
+      "original_payload_sha256": "6894f68137575abcd538252aecb5d7527e8d576c4c43177cbc0fb591dc6160f3",
+      "spec": {
+        "schema_version": 1,
+        "timing": {
+          "kind": "interval",
+          "every_seconds": 300
+        },
+        "time_zone": "Asia/Shanghai",
+        "start_at": null,
+        "end_at": null,
+        "overlap_policy": "skip",
+        "catchup_window_seconds": 300,
+        "max_backfill_occurrences": 10
+      }
+    },
+    {
+      "operation": "backfill",
+      "command_id": "e21b3c49-8c41-5bdc-8c75-fe3634cd5e75",
+      "status": "acknowledged",
+      "original_payload": {
+        "schema_version": 1,
+        "operation": "backfill",
+        "tenant_id": "00000000-0000-0000-0000-000000000001",
+        "schedule_id": "1a0ace47-624e-4687-8ecf-ce2246acf27b",
+        "temporal_schedule_id": "gc-schedule-v1-00000000000000000000000000000001-1a0ace47624e46878ecfce2246acf27b",
+        "organization_id": "00000000-0000-0000-0000-000000000002",
+        "workspace_id": "7815eb84-57cc-4506-96c9-d1503cf07d5a",
+        "employee_release_id": "00000000-0000-0000-0000-000000000bba",
+        "service_principal_id": "e02f7535-6311-42bb-a783-c9c6282baf10",
+        "actor_type": "human",
+        "authentication_method": "browser_session",
+        "expected_version": 1,
+        "revision": 1,
+        "source_status": "paused",
+        "target_status": "paused",
+        "nominal_at": null,
+        "start_at": "2026-10-21T08:07:45+00:00",
+        "end_at": "2026-10-21T08:16:44+00:00",
+        "max_backfill_occurrences": 10,
+        "create_payload_hash": "0f7e1b3f184d13f16a13fbeef18d3130c2238c90f0716eb371ac68cf8738dfaa",
+        "correlation_id": "software",
+        "trace_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "workflow_input_version": 2,
+        "native_receipt_version": 1
+      },
+      "original_payload_sha256": "72708eb308e0c0549cc51b62bfb7dbaf769e560393c0bd84c063f61c8677e21d",
+      "spec": {
+        "schema_version": 1,
+        "timing": {
+          "kind": "interval",
+          "every_seconds": 300
+        },
+        "time_zone": "Asia/Shanghai",
+        "start_at": null,
+        "end_at": null,
+        "overlap_policy": "skip",
+        "catchup_window_seconds": 300,
+        "max_backfill_occurrences": 10
+      }
+    }
+  ],
+  "native_occurrence_actions": 1,
+  "native_overlap_skips": 2,
+  "original_mutation_attempts": [
+    "trigger",
+    "backfill"
+  ],
+  "histories": [
+    {
+      "file": "native-system-0.json",
+      "run_id": "01a15d88-bee2-77df-99ef-163311632618",
+      "events": 20
+    }
+  ],
+  "database_iam_publication": "software ports",
+  "task_model_postgresql_docker_browser_preview": "not exercised"
+}

@@ -1,0 +1,1493 @@
+{
+  "profile": "gridcrew.m3.run-registration-contents-verification.v1",
+  "date": "2026-10-23",
+  "status": "selected_software_passed_not_m3_accepted",
+  "base_commit": "be8bd5054102d49497f9d0363ddac6b88539565c",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+  "source_profile": "Python/runtime source fingerprint; modified documentation, generated contracts and web files separately hashed",
+  "coverage": {
+    "unique_python_cases_passed": 455,
+    "case_counts_by_check": {
+      "final-core": 343,
+      "final-native": 66,
+      "final-service": 46
+    },
+    "web_evaluation_result_cases_passed": 10,
+    "web_full_suite_executed": false,
+    "new_complete_registration_request_and_null_return": true,
+    "continuation_inventory_includes_cancelled_and_repeated_registrations": true,
+    "independent_original_sources": [
+      "acknowledged_original_start_dispatch",
+      "original_preparation_operations"
+    ],
+    "native_failure_probe_cases": 4,
+    "native_failure_probe_history_port": "explicit_sdk_transport_port",
+    "source_and_registration_values_rewritten": false,
+    "legacy_observation_new_field_omitted": true,
+    "full_repository_suite": false,
+    "original_database_integration_executed": false,
+    "real_model_requests": 0,
+    "owned_loopback_temporal_started": true,
+    "storage_canary_executed": false,
+    "original_runtime_package_refreshed_or_executed": false,
+    "existing_services_modified": false,
+    "frontend_preview_started": false,
+    "complete_history_privacy_proven": false,
+    "complete_case_privacy_qualification_issued": false
+  },
+  "checks": [
+    {
+      "label": "dev-core",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_run_registration_contents.py",
+          "tests/test_m3_run_registration_host.py",
+          "tests/test_m3_history_task_input_contents.py",
+          "tests/test_m3_history_preparation_contents.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core/temporary"
+        ],
+        "exit_code": 1,
+        "source_sha256": "a3e1ebf9909e3b5687009b56cc8385f1309bddaed680ae30a5a3b6c4110893dd",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 13.262
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core/actual-junit.xml",
+          "sha256": "0fb0f8c05b0cf8e502c5a9a2b6e283c9c419feaa1b5798ff8810497d84eeed76",
+          "bytes": 35352
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core/actual-results.json",
+          "sha256": "cd4e5a06d289ea59d652007b40c4cf5e6ad50c67fd817b443276b1d49d7e5a8b",
+          "bytes": 30171
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core/process.json",
+          "sha256": "8e4fc14caadee925c108a92462fe7754896dfda21d2677c23add8041825a4a26",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core/result.json",
+          "sha256": "4ab5cdb411ce6d7fb542cf7782840458699d03c54f86b3e3ab1cd9ad44c71aed",
+          "bytes": 967
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core/start.json",
+          "sha256": "5a821ecf525ecdfc60ca7484cf8007060c537fc334dc74ef0fdeaca9b6ec356c",
+          "bytes": 929
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core/stdout.log",
+          "sha256": "1ab231fc019624463027ce7bcbe7d5f32bdafc0b872deb98fadb70975875c0e9",
+          "bytes": 20361
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 90,
+        "failed": 8,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 1
+      }
+    },
+    {
+      "label": "dev-core-02",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_run_registration_contents.py",
+          "tests/test_m3_run_registration_host.py",
+          "tests/test_m3_history_task_input_contents.py",
+          "tests/test_m3_history_preparation_contents.py",
+          "tests/test_m3_preparation_sources.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core-02/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core-02/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core-02/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "faf6d7939c7e59b120dbc0aaed0417a86ec767e8d9e02f82c8dfe758991e1f71",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 13.11
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core-02/actual-junit.xml",
+          "sha256": "2e070a020e77616cc1493f18ff5e67300a41c2c96cab3bdbbc1e16f9602958f3",
+          "bytes": 25068
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core-02/actual-results.json",
+          "sha256": "d28f21b154e15acce959eb3b7f342cc0409ec1158f9f09bac8372149bfaf54c0",
+          "bytes": 47413
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core-02/process.json",
+          "sha256": "8a85215f309ee351be267d0c7a88424bdc914d5788577cc896ed57f1fe501c04",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core-02/result.json",
+          "sha256": "0816dffe2dcee0b7103d9f238dfbeaca1f2ec43c20a7e38aa61098f87ed8c5b4",
+          "bytes": 1019
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core-02/start.json",
+          "sha256": "abd7b7fb6fe950b0ecd7be60b193916850b515aa8396730e6d47970065f117ca",
+          "bytes": 982
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-core-02/stdout.log",
+          "sha256": "1a260d4fd2c5410fd6c08cb0eec847ce3a1027d0ef960cba17a9fff580684439",
+          "bytes": 419
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 157,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "dev-increment",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_run_registration_contents.py",
+          "tests/test_m3_run_registration_host.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-increment/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-increment/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-increment/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "d523374544a6577275f5e2b1f6f1bcf6350b820f971421c9f5da0b6ea3b35e37",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 4.3
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-increment/actual-junit.xml",
+          "sha256": "01323d75de89c97e1fcb8e69c4b67f6a7a643d2910dbe09a702e4c4ae8a1e99d",
+          "bytes": 7670
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-increment/actual-results.json",
+          "sha256": "f78b8d4e8d6e8b0ee01bafdd7a1d1bcffee2fbdc884cbaaadeb5cfe5d1e0dcb0",
+          "bytes": 14285
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-increment/process.json",
+          "sha256": "8df8728de4b9a359e605722719c05d9b2b9795992008074d1ca3adbf2bb70696",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-increment/result.json",
+          "sha256": "4b83db27625dc426557142b9e93b4e1b2ca9ce91bf092977315993e19c56cf4a",
+          "bytes": 874
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-increment/start.json",
+          "sha256": "1163839744c24b248b01a9357dd2706a5c6f81901da04ffb901c080509b31fe5",
+          "bytes": 839
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-increment/stdout.log",
+          "sha256": "8487bc12d23f8d978e8bb3375af2eaa08b123f399508f9702035abc5dc4e35a8",
+          "bytes": 259
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "dev-native",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "workers/agent/tests/test_run_registration_failure_native.py",
+          "workers/agent/tests/test_task_input_wait_native.py::test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_runs",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native/temporary"
+        ],
+        "exit_code": 1,
+        "source_sha256": "d523374544a6577275f5e2b1f6f1bcf6350b820f971421c9f5da0b6ea3b35e37",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 17.217
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native/actual-junit.xml",
+          "sha256": "405c611e4c2a741b5dff9379fa719235466fc08ece4a37cd8fac43ac765e38e1",
+          "bytes": 13456
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native/actual-results.json",
+          "sha256": "2909eeccd246b8af08105b7faad2e55ba047b9f02a3615a8532ae23848c4a5d3",
+          "bytes": 2336
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native/process.json",
+          "sha256": "aea5ba3af74d5f24f78e1b10597fa7c2bccfa1f205016c47a89d80e2ad7c820f",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native/result.json",
+          "sha256": "50f8cda11bb93ea8bb3dbf1f69c6f11cbd06d9674858036420d5e3276b8d36ec",
+          "bytes": 971
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native/start.json",
+          "sha256": "e5a128b170a903bb18d8b3aacd1f9c977df02c7f2ffa817b648b964477f627b9",
+          "bytes": 933
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native/stdout.log",
+          "sha256": "2f47168325bfcc417944c5f814a2d373f5b222a247455ae7442880e999df2d36",
+          "bytes": 13279
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 2,
+        "failed": 4,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 1
+      }
+    },
+    {
+      "label": "dev-native-02",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "workers/agent/tests/test_run_registration_failure_native.py",
+          "workers/agent/tests/test_task_input_wait_native.py::test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_runs",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-02/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-02/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-02/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c2e73c93e2ce0781a4e4c73ae884c891612759910f949a1059f5e6a9ebe6f024",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 17.795
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-02/actual-junit.xml",
+          "sha256": "3f378e1ceb46395fca8377560b86c41aff9f5fa6f60f63e65ed851c57b4026b6",
+          "bytes": 1396
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-02/actual-results.json",
+          "sha256": "2768d3125783fb34298bbc9c7b4d2c897a54ff8f5294ccde13658ca14bbfe45b",
+          "bytes": 2336
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-02/process.json",
+          "sha256": "a49002d17c121db17c295d593578ce081fa66265bc5223119ae784abb4b953d2",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-02/result.json",
+          "sha256": "ce99e12940b430a1051fdd25b4ee6acb439450d5fc72441572a510a086287346",
+          "bytes": 980
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-02/start.json",
+          "sha256": "e4910b2d2d7ec5220ecd8155761d1cee0d557ad9fad3d8e60f134b4a89247f7d",
+          "bytes": 942
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-02/stdout.log",
+          "sha256": "601d10e58b49e36b5965a768007b2f091c796063c557fd799401193e4fcbdeea",
+          "bytes": 259
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "dev-native-diagnostic",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "workers/agent/tests/test_run_registration_failure_native.py::test_real_activity_history_omits_original_error_and_preserves_retry_and_replay[False-parent]",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-diagnostic/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-diagnostic/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-diagnostic/temporary"
+        ],
+        "exit_code": 1,
+        "source_sha256": "bcb83dd87a1619a34288aa9bcbfb8be352e4b87fbc54b497296d8032f91dd0b6",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.574
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-diagnostic/actual-junit.xml",
+          "sha256": "ccc89b9308a1376000c2e9d8c8fb107fa768b74af5ea3974b6143fb8e4262938",
+          "bytes": 3619
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-diagnostic/actual-results.json",
+          "sha256": "1e16510747c29fb3710c3b620a5103c030b99eab0f659354ba10a7b27a33699c",
+          "bytes": 525
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-diagnostic/process.json",
+          "sha256": "6763a88f89b4576efe691a5bbea9acd3cf865ca0184b1aba983dd6c08866e60e",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-diagnostic/result.json",
+          "sha256": "6ee04fe833b13c3ec1b5b7dbf6eccc8052718121b664cafc4f852df557f49c0f",
+          "bytes": 965
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-diagnostic/start.json",
+          "sha256": "312f2353a25f81d1318cf56eec43abdc3786fa5c71d2d7fc6814e49e7270ba05",
+          "bytes": 928
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-native-diagnostic/stdout.log",
+          "sha256": "1354f94569c7e99dc968e27577af09962395e00d8319b50d1410ee20ccf3529d",
+          "bytes": 4025
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 0,
+        "failed": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 1
+      }
+    },
+    {
+      "label": "dev-types",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 1,
+        "source_sha256": "a3e1ebf9909e3b5687009b56cc8385f1309bddaed680ae30a5a3b6c4110893dd",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 2.67
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-types/process.json",
+          "sha256": "d71623fbb6a42058ade8be683a06cddbe7b6cbee801b8182845b535cadcd6f93",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-types/result.json",
+          "sha256": "f2965a22e960eeeae0dd90d9a26e220b01d45296e1a5ee530ae9e0c1afb3e7ee",
+          "bytes": 231
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-types/start.json",
+          "sha256": "96a6e9dac3b5dcc65b3e9e08cf30e8bffe89d393876156d8f7cb9939e1ef76d9",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-types/stdout.log",
+          "sha256": "e07941841861cf0bfd6229d66b23a340be7bbbcecb821d94de60a1dfd10cc254",
+          "bytes": 2975
+        }
+      ]
+    },
+    {
+      "label": "dev-types-02",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "faf6d7939c7e59b120dbc0aaed0417a86ec767e8d9e02f82c8dfe758991e1f71",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.992
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-types-02/process.json",
+          "sha256": "e5a19bb9d023ff79bc619a4a0947d9a392387617810f0fcefaa5af9271083abd",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-types-02/result.json",
+          "sha256": "482dc25af2f22a5a2ad7c67f3afafa5a80556eb7052596d89fb3fde8db620724",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-types-02/start.json",
+          "sha256": "c2439fd7d700b120208be5346bf162c017d823c96ff77e08bd210dfcf974ae63",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/dev-types-02/stdout.log",
+          "sha256": "2b62b0d3970f743daaca921feb2ca20e3e65dad5ab75f34fb78411590845c47d",
+          "bytes": 46
+        }
+      ]
+    },
+    {
+      "label": "final-baseline",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_project_baseline.py",
+          "--strict",
+          "--check-docx",
+          "--check-prototype",
+          "--check-archive"
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 31.083
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-baseline/process.json",
+          "sha256": "95b6cc7a18d1507704ccf745bd5bf10a872d66bdfd2ac467249243c78ff3e3cd",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-baseline/result.json",
+          "sha256": "e5228b5094861c129e6fd73822200abefa7add559445630554c4021ba4a9eb50",
+          "bytes": 352
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-baseline/start.json",
+          "sha256": "2fe1be08480ccd0021c3527d6da77d9775911ee498ef00f4daddb25dc0e158b7",
+          "bytes": 314
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-baseline/stdout.log",
+          "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+          "bytes": 145
+        }
+      ]
+    },
+    {
+      "label": "final-contracts",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/check_generated_contracts.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 6.057
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-contracts/process.json",
+          "sha256": "76017642ecaf57bd2f35104dcf92a1d846af9ced2946ed5518bfd5a86be376ca",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-contracts/result.json",
+          "sha256": "44d9a87e8f074c8b89f98a9f575f540a54e0fc1a388a9905d70664fa0f92f9c3",
+          "bytes": 269
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-contracts/start.json",
+          "sha256": "b83df33e013daeddb3a8fb422b528c294ebea0e83757be341d8cd9f03657ab8c",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-contracts/stdout.log",
+          "sha256": "c4ff014c5c6f6a82ddafbbcded6c504e728c897cd5d56fad5ea840f454419139",
+          "bytes": 506
+        }
+      ]
+    },
+    {
+      "label": "final-core",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_run_registration_contents.py",
+          "tests/test_m3_run_registration_host.py",
+          "tests/test_m3_history_registration_contents.py",
+          "tests/test_m3_history_task_input_contents.py",
+          "tests/test_m3_preparation_sources.py",
+          "tests/test_m3_history_preparation_contents.py",
+          "tests/test_m3_evaluation_history.py",
+          "tests/test_m3_evaluation_native_sources.py",
+          "tests/test_m3_history_delivery_contents.py",
+          "tests/test_m3_history_boundary_judgments.py",
+          "tests/architecture/test_import_boundaries.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/final-core/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/final-core/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/final-core/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 121.014
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-core/actual-junit.xml",
+          "sha256": "19364d320f1dc002d128e1d005375044909d67865a3612e772d17823b0538273",
+          "bytes": 55093
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-core/actual-results.json",
+          "sha256": "071f4066b7967655785627ad4241a7da5f08fd3140d4efef7009f60281b7dee2",
+          "bytes": 104671
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-core/process.json",
+          "sha256": "19cba6244b4f03c449053bb99fedf60d5844ee1333ae7ef3fe1f0989a497d919",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-core/result.json",
+          "sha256": "2e0e6444fe38b4944fb80269ab4ec90412dd2d1112db7563ed64a5d4da8de12f",
+          "bytes": 1318
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-core/start.json",
+          "sha256": "2cdf7c0e3d834ac85ea5658621068e0baca5eef174130e83d4d250ecc6555f09",
+          "bytes": 1279
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-core/stdout.log",
+          "sha256": "8da4c560e29d70a7ca9b64b33d7558af4602fd54545b6fca70a491bbce98122b",
+          "bytes": 589
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 343,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "final-format",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.327
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-format/process.json",
+          "sha256": "a3e1ab9ba2bf1306ceec06da02558d141f4b1ccd2b17b9cffd2d126beedf67dd",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-format/result.json",
+          "sha256": "d3ab2300d81010fb7f77447509e8cb64ceabd1cc5b52dde7942c3842ba088b0c",
+          "bytes": 261
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-format/start.json",
+          "sha256": "9ee306d6d7ed9f5f9c1c5a5fc69bd1a405202aee155308d20b19ec117abce993",
+          "bytes": 224
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-format/stdout.log",
+          "sha256": "f9e2a328a03c624b078bc809c49390d665bd7b303a8d09b9f281002a34598eb6",
+          "bytes": 29
+        }
+      ]
+    },
+    {
+      "label": "final-freeze",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_m3_s0_design_freeze.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 5.446
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-freeze/process.json",
+          "sha256": "bb5287ea77b58adf3f206f1aa6c6229f5a1cdb703cc51841fa1456338735f8ab",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-freeze/result.json",
+          "sha256": "4ba2ca50326494df1919374786f6f7415f7a4279c2ac569283562b918a08460b",
+          "bytes": 270
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-freeze/start.json",
+          "sha256": "b33f97b1220dd14902c30ad81c61b8149ed835c11b55a95808621cf892afc0d9",
+          "bytes": 233
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-freeze/stdout.log",
+          "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+          "bytes": 74
+        }
+      ]
+    },
+    {
+      "label": "final-native",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "workers/agent/tests/test_run_registration_failure_native.py",
+          "workers/agent/tests/test_task_agent_native.py",
+          "workers/agent/tests/test_task_agent_handoff_native.py",
+          "workers/agent/tests/test_task_input_wait_native.py::test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_runs",
+          "workers/agent/tests/test_task_agent_continuation_replay.py",
+          "workers/agent/tests/test_task_agent_legacy_replay.py",
+          "tests/test_m2_legacy_history_archive.py",
+          "tests/test_m2_history_archive.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/final-native/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/final-native/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/final-native/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 78.994
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-native/actual-junit.xml",
+          "sha256": "6bb9e8d70170011f9a0f1dace5cdc81e15bddb7e7149631455d6d25d7970dc8c",
+          "bytes": 11720
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-native/actual-results.json",
+          "sha256": "85f234987fa3458a5c56d834db79ff055163081a6055cae169add0de11da551b",
+          "bytes": 22079
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-native/process.json",
+          "sha256": "265021ab8b7a537da2be0ad6e51b4e7a282e26ed78143581eb4975d60e6462f4",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-native/result.json",
+          "sha256": "579f2f8334c5972c66230e7c374d69eed8f53fece0376180dbd2c754a3ace659",
+          "bytes": 1304
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-native/start.json",
+          "sha256": "99e0ad44d2ec1039be796ac86e345afd16ab4aa23b6228531848ef39d58963cc",
+          "bytes": 1266
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-native/stdout.log",
+          "sha256": "372ba70b29b9c57da25fc3537ed198242d4ebf83c6e660861bbad8647f05d1a3",
+          "bytes": 269
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 66,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "final-ruff",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "check",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.321
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-ruff/process.json",
+          "sha256": "4388551a3905435ed795b680d780837e5d830cb70306620f6179df7317ac3ca7",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-ruff/result.json",
+          "sha256": "b20387f575eaa348ee2e9c6b326c341556c8b8c4153f48dd90db83a37f87338f",
+          "bytes": 245
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-ruff/start.json",
+          "sha256": "d14a95f6eb42fb75ace14ff25da60d48b65a470ba2385399d7d91fb561b46682",
+          "bytes": 208
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-ruff/stdout.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "bytes": 19
+        }
+      ]
+    },
+    {
+      "label": "final-security",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/security_scan.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.653
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-security/process.json",
+          "sha256": "9fa1380f60bb471aadeb75dfa54344ab583482948ef097107f664d6f6dc4794a",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-security/result.json",
+          "sha256": "4727ac0b80ca3bc81f1aaa6202fef974e5c20cd81711378c9791e4f0e40a36dd",
+          "bytes": 257
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-security/start.json",
+          "sha256": "f6a98af6ad2e1b6a38d792cc1e14979bd7f15a64480759f0b19c4ae77065e4d6",
+          "bytes": 220
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-security/stdout.log",
+          "sha256": "02c3fd7e5f1f2613b1caa9901982ef3fa799de518bf978c04da935a79e327dd6",
+          "bytes": 41
+        }
+      ]
+    },
+    {
+      "label": "final-service",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_evaluation_adjudication_service.py",
+          "tests/test_m3_evaluation_results.py",
+          "tests/test_m3_evaluation_result_schema.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/final-service/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/final-service/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-run-registration-content-verification-20261023/increment-checks/final-service/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 679.83
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-service/actual-junit.xml",
+          "sha256": "3b51b157e7c11e738bb03af70dfe19e4ec1fd6cdbfec70643cc1bb3ff2ec7264",
+          "bytes": 7347
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-service/actual-results.json",
+          "sha256": "060a358cd190033fb3ff9ba7a4ac2520ad59bffe1e98661c7246bf085bc6258a",
+          "bytes": 13587
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-service/process.json",
+          "sha256": "7c3a750a9d6e78a5ca5b6e2dc0f91fb627c96a6af1ea489e28d9c1a4ab3e03e1",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-service/result.json",
+          "sha256": "435f72d200e3db527e77f601c59d36c4be56f117d798aa5acf3432bf6950d913",
+          "bytes": 929
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-service/start.json",
+          "sha256": "447093d5402387a7315a30d1352428f66812f2652b14c2e9d2ff877af4bbdace",
+          "bytes": 891
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-service/stdout.log",
+          "sha256": "f8a863dbbb2c605591d1edf0185e2cceb4eea2685b09532b61650d92fdb66609",
+          "bytes": 271
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 46,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      }
+    },
+    {
+      "label": "final-types",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "c2e73c93e2ce0781a4e4c73ae884c891612759910f949a1059f5e6a9ebe6f024",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.476
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-types/process.json",
+          "sha256": "295a6e749e1605bd8f8051f9a679d53aaec10e10da208fe059b1d7e8fa0a6a7b",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-types/result.json",
+          "sha256": "75eb1c6368bb2d5e3a2e0a36c5ff343baf0c549d10a65dbede77fc3f7edcc798",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-types/start.json",
+          "sha256": "4b065d2f4e29fd45ada7c92d7fb1a8a56a6b1098b351766bc2c16168c132f698",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-types/stdout.log",
+          "sha256": "2b62b0d3970f743daaca921feb2ca20e3e65dad5ab75f34fb78411590845c47d",
+          "bytes": 46
+        }
+      ]
+    },
+    {
+      "label": "final-types-02",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.624
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-types-02/process.json",
+          "sha256": "c02d49c2e86b0518da193658f3b5ce4557cc76a619c868f3b62131c4fe8e2dc1",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-types-02/result.json",
+          "sha256": "48712b044b3a4c7ebdcec59e4e78774a1fb5d96c74bb36cf20def4624da414e2",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-types-02/start.json",
+          "sha256": "f540201b505fa09536d35e5513ad5ed4225115bf9ad097c2f8c7cf6509095e77",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-types-02/stdout.log",
+          "sha256": "2b62b0d3970f743daaca921feb2ca20e3e65dad5ab75f34fb78411590845c47d",
+          "bytes": 46
+        }
+      ]
+    },
+    {
+      "label": "final-web",
+      "final_verification": true,
+      "result": {
+        "command": [
+          "pnpm",
+          "--filter",
+          "@gridcrew/web",
+          "test",
+          "tests/EvaluationRuns.test.tsx",
+          "--maxWorkers=2"
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 7.205
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web/process.json",
+          "sha256": "9d67335ba1c128bb05d7db0a9773802c6c8ee3dc0d7b6e39d12faf8e628d997f",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web/result.json",
+          "sha256": "46b03785869be38580ef7b675693816becffe4d453800bc41ecff6153e98ae38",
+          "bytes": 321
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web/start.json",
+          "sha256": "5ce696991027c8ac7f10b219a7a77b23deba0ce2da9600091989b74095f03b52",
+          "bytes": 284
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web/stdout.log",
+          "sha256": "3b16572440b7f57e00c7b0c2cd1bb5da8248ded6c1ba57d83e41f5a3d31b2a0a",
+          "bytes": 19686
+        }
+      ]
+    },
+    {
+      "label": "final-web-format",
+      "final_verification": true,
+      "result": {
+        "command": [
+          "pnpm",
+          "exec",
+          "prettier",
+          "--check",
+          "apps/web/src/evaluationAssertionLabels.ts",
+          "apps/web/tests/EvaluationRuns.test.tsx",
+          "packages/ts/contracts/openapi.json",
+          "packages/ts/contracts/src/generated.ts"
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.737
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web-format/process.json",
+          "sha256": "2c230e47147b7c176d9f6f94b202e804e2d14b79f265e70bd2f168a44c64c5b8",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web-format/result.json",
+          "sha256": "ba1eda2c6b4b70ba93456046c40595f9bb85800e17a1ed5a197733fda08cc542",
+          "bytes": 439
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web-format/start.json",
+          "sha256": "987588e8c21c0ec38f0bb0fb9618bffbf602f40a9a632b5bd11058254098e4e7",
+          "bytes": 402
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web-format/stdout.log",
+          "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20",
+          "bytes": 66
+        }
+      ]
+    },
+    {
+      "label": "final-web-lint",
+      "final_verification": true,
+      "result": {
+        "command": [
+          "pnpm",
+          "--filter",
+          "@gridcrew/web",
+          "lint"
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 7.274
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web-lint/process.json",
+          "sha256": "81e06b3521f9d339a83e31c22061f4c1701826d395b4ac5457ec7668306cd769",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web-lint/result.json",
+          "sha256": "a3475c42350a519aacff069b130b2929b4d9fee6e2ba3542ef0ad1fd3b51e279",
+          "bytes": 262
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web-lint/start.json",
+          "sha256": "f90a3ac1cf9c126072fb92fbd0275461def92dbea4091c1a680775770d72e323",
+          "bytes": 225
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web-lint/stdout.log",
+          "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0",
+          "bytes": 51
+        }
+      ]
+    },
+    {
+      "label": "final-web-types",
+      "final_verification": true,
+      "result": {
+        "command": [
+          "pnpm",
+          "--filter",
+          "@gridcrew/web",
+          "typecheck"
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 4.893
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web-types/process.json",
+          "sha256": "db0fcd58091632b19fb4f9cf9f76b4a6adc1928cba610cbeff20a3504f8066f0",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web-types/result.json",
+          "sha256": "c29273898fc0aa12cc0aae0df259e47aabff53dd359a1175d7e6c039bb587e32",
+          "bytes": 267
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web-types/start.json",
+          "sha256": "03769d0f4aaac0d274ae78432d9d2952c52612122155d0cca22023408ad8e623",
+          "bytes": 230
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-web-types/stdout.log",
+          "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b",
+          "bytes": 23
+        }
+      ]
+    },
+    {
+      "label": "format-generated",
+      "final_verification": false,
+      "result": {
+        "command": [
+          "pnpm",
+          "exec",
+          "prettier",
+          "--write",
+          "apps/web/src/evaluationAssertionLabels.ts",
+          "apps/web/tests/EvaluationRuns.test.tsx",
+          "packages/ts/contracts/openapi.json",
+          "packages/ts/contracts/src/generated.ts"
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.697
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/format-generated/process.json",
+          "sha256": "f05d363b42b65b59857c268e7d6cd37fd4e24eefba723cdc51d04e584714741c",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/format-generated/result.json",
+          "sha256": "3b12005b993940d679312621d89c5f6feacab0f9fda2077191e5564e42151c30",
+          "bytes": 439
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/format-generated/start.json",
+          "sha256": "dba571538a7d90865f46ce8bbd25f1297bcd7b4abe78acad06ba17aefc4f1ce3",
+          "bytes": 402
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/format-generated/stdout.log",
+          "sha256": "ec16185cbea54c83478663627ff1ad5e29b0859759bbe76b5cc200927738a369",
+          "bytes": 160
+        }
+      ]
+    },
+    {
+      "label": "generate-openapi",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/generate_openapi.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "c2e73c93e2ce0781a4e4c73ae884c891612759910f949a1059f5e6a9ebe6f024",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.855
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/generate-openapi/process.json",
+          "sha256": "387b4e52ec7d5856bd87888e7a0a90e3ed45fa2551002f123b964941089983cc",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/generate-openapi/result.json",
+          "sha256": "fb12d66c80f9f15129af35599af1f9149f17cc9f5012c8c705e035f9698302b0",
+          "bytes": 260
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/generate-openapi/start.json",
+          "sha256": "6dbb5a42e65285b2b3ae3dbfd6bfe30fb526d760fae13b09aaf942fb462b3330",
+          "bytes": 223
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/generate-openapi/stdout.log",
+          "sha256": "2d180ee3d74290e7ad9d5e4fc87ddcc2a41aad0d1fa8dd5c9891503dd96c6d39",
+          "bytes": 45
+        }
+      ]
+    },
+    {
+      "label": "generate-ts",
+      "final_verification": false,
+      "result": {
+        "command": [
+          "pnpm",
+          "exec",
+          "openapi-typescript",
+          "packages/ts/contracts/openapi.json",
+          "-o",
+          "packages/ts/contracts/src/generated.ts"
+        ],
+        "exit_code": 0,
+        "source_sha256": "28d00859413d83fab78dd37e5a07d41fdaddbcb95d12030210de55e6abdd9b58",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.788
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/generate-ts/process.json",
+          "sha256": "3ba4d32f92c1c34ea61b8b93d4c8b403a47397a62ff719ee018bcba31d163ad6",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/generate-ts/result.json",
+          "sha256": "4e8730a4249324ceefe4032649d2266e51dce1a5f8745c17eb5f35ab34cefc74",
+          "bytes": 349
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/generate-ts/start.json",
+          "sha256": "8771a30db0127a55c3718f978164fbab178dacf08d210eed7923cd722827dba3",
+          "bytes": 312
+        },
+        {
+          "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/generate-ts/stdout.log",
+          "sha256": "39f5548f9516baa9e4f62ddc4cf98cff6a05a97befabf446bed0fa7783571cdd",
+          "bytes": 123
+        }
+      ]
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "PROJECT_STATUS.md",
+      "sha256": "7ed5ec29c62e3ce7c879cfc9eb023c255b38ec7d27249cf940aca11c79fc5c60",
+      "bytes": 61511
+    },
+    {
+      "path": "apps/web/src/evaluationAssertionLabels.ts",
+      "sha256": "ef066f77969d16889933891f812a5f0dc674c365509b1ab470c9abaf11ff63e9",
+      "bytes": 1655
+    },
+    {
+      "path": "apps/web/tests/EvaluationRuns.test.tsx",
+      "sha256": "49bf0b902388549e799346daa9ace9a8e4f5b97ddf83a1077b87c63828cb3d13",
+      "bytes": 7953
+    },
+    {
+      "path": "docs/architecture/M3_隐私与范围完整取证实施设计_20261022.md",
+      "sha256": "90ce63b17f394723abf3d3f0efbcb0ed78f89ba64798f5141c9a0779e282a6ca",
+      "bytes": 36472
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "sha256": "4ad490b297f167198bc0b04494f9ff612794b926f9b6a1cc048742877fc6437f",
+      "bytes": 23454
+    },
+    {
+      "path": "docs/index.md",
+      "sha256": "b8610e91dfb9f596d2ec7064c230701146c79d7a701b175d5cc6d3c322b4b851",
+      "bytes": 33641
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_继续运行登记载荷与异常边界执行记录.md",
+      "sha256": "d06bbd985d9a2b763441739a336e98f5d0dd52ddfcc82e8d5677357c86f5cd55",
+      "bytes": 6150
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_当前阶段与剩余门禁_20261023.md",
+      "sha256": "d39a33ee228a8ebd66a1184c8d094a1755fe72888a14d4a3f061059b6a41a8d4",
+      "bytes": 4328
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "829a3fc9f1f6f1009b8d5254ec469b0f2095cb98405a1ae2acb646a05f9fc7d4",
+      "bytes": 60453
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_case_judgments.py",
+      "sha256": "fd412acecafb7dccafe080534855e3a58af5aae567905eca046abef78d9ea516",
+      "bytes": 34712
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_history_task_inputs.py",
+      "sha256": "214ee7a54494faae066bca2d61b359385299f58559949f4397443b5bbb3b0385",
+      "bytes": 9892
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_run_registrations.py",
+      "sha256": "66966eedffc836b2fdc341e5afbd1e338da2be727424c1f6b7038bd322ee24f2",
+      "bytes": 5033
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_history_task_inputs.py",
+      "sha256": "86c7078b948857b0c27bc97b8b7c2d91a8ca90f5a530a6532349df127025f97a",
+      "bytes": 4096
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_native.py",
+      "sha256": "97bb7a919399aff7bc97e5fe20c933f556f3cf0ed126b0c80e4cbdc27f1feabe",
+      "bytes": 17904
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_run_registrations.py",
+      "sha256": "70f11d135a0e888de51e18acc77064c49a61273a4fa917f6de9c979066c71f16",
+      "bytes": 2884
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_history.py",
+      "sha256": "d8f954727e078569152086ea19129b6d776c04d2e67992531c4d5b66039c26a5",
+      "bytes": 30893
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "sha256": "d706354040516ee491df1dc6ec175cbb07727b41e5cbe37f0e152715a44fed89",
+      "bytes": 1084522
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "sha256": "e84ca0cfe8ce0ac06d293c3ff2970e23dac8b46268f47e1706e1cb867db54cd7",
+      "bytes": 683468
+    },
+    {
+      "path": "tests/test_m3_evaluation_results.py",
+      "sha256": "065b4ebbbd39f4af56d065dda88736d5f4bce884a66e27f20c937fb8d2dd1317",
+      "bytes": 13525
+    },
+    {
+      "path": "tests/test_m3_history_preparation_contents.py",
+      "sha256": "54b64b1378f9e942631e9ddf06bc57f64f38d4ce7cd164725f1580d5098b5760",
+      "bytes": 25606
+    },
+    {
+      "path": "tests/test_m3_preparation_sources.py",
+      "sha256": "b7be8315f58ce7e1c4e4e60ef8f0ffce8cef47e27773b57f790399d2e12c7677",
+      "bytes": 15896
+    },
+    {
+      "path": "tests/test_m3_run_registration_contents.py",
+      "sha256": "a793f5a71d65ee703277196737f2839305d97a180188cfc84a80d7cb122b4605",
+      "bytes": 13824
+    },
+    {
+      "path": "tests/test_m3_run_registration_host.py",
+      "sha256": "4d8a02d0dc434d1e68aa108cf72edc48779c76193e71727927559677a64b5965",
+      "bytes": 6210
+    },
+    {
+      "path": "workers/agent/tests/test_run_registration_failure_native.py",
+      "sha256": "b0ba2d9f0940595c14598b3a38d938de1bbf50dc46dd0651b171cbbde5d221d4",
+      "bytes": 5940
+    },
+    {
+      "path": "workers/agent/tests/test_task_input_wait_native.py",
+      "sha256": "d5b1295c6ee32b10b842e083d74f1f2a27185becef008d6293e23f8496e708b1",
+      "bytes": 36065
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/task_runs.py",
+      "sha256": "ab54a22e33f4334ced8a9c388a0cfa8e83e32f0f2a6eaba76ce3dfe18d9996ee",
+      "bytes": 4601
+    }
+  ],
+  "preserved_failures": [
+    "First development core: 90 passed, 8 failed. A constructed protobuf helper matched a completed event by an id that repeated in the parent and child, and mutated the wrong physical Run. The helper now scopes terminal matching to the child; production comparison was not weakened.",
+    "Initial mypy: one local name shadowed the later typed capability request, an older test did not narrow its known preparation fact, and a None-return test used its result. Types and the test were corrected without suppressions; all original diagnostics remain retained.",
+    "Initial native probe: 4 failed and 2 actual Agent continuation cases passed. A retained one-case diagnostic identified Workflow timeout before any Activity was polled: time skipping was enabled before Worker startup. The fixture now waits for a real Activity before unlocking time.",
+    "Corrected development native: 6 passed at its recorded source. The final fixed-source cohort re-executes and counts its own tests once; development counts are not added.",
+    "Import/format diagnostics were corrected before final checks; existing Antd List and jsdom pseudo-style warnings remain in the successful web log."
+  ],
+  "prior_pending_runtime_package": {
+    "path": ".tools/m3-calibration-package-20261022/storage-fix-approval-authorization-verified",
+    "run_request_id": "c4f121cd-0c2f-4b8f-9c52-d427cef7c13a",
+    "status": "retained_prior_source_not_refreshed_or_executed_this_turn",
+    "requires_source_refresh_and_existing_pending_authorization_before_runtime": true
+  },
+  "limitations": [
+    "Positive comparison covers complete continued-Run registration requests and strict null returns, reconstructed from independent original dispatch/preparation facts. It does not establish all native fields, original registration-time IAM or whole-case privacy.",
+    "Every named registration is inventoried, including cancelled then repeated calls. Failed/cancelled Activities are not assigned fabricated results; unavailable original references or completion remain unknown, and known differences dominate missing evidence.",
+    "The producer still verifies native parent/child histories and records through the existing Dispatcher. Fixed errors preserve retry flags/delay/category and both cancellation objects, without copying private messages/types/details/causes into new failures.",
+    "Constructed protobuf and host tests exercise real decoder/comparison/handler code over explicit SQL/IAM/SDK ports. They are not model, original database, billing or business-browser acceptance.",
+    "The four owned native fault probes run the actual handler and SDK with declared failing History/SQL ports. Separate actual Task native continuation tests exercise the real parent/child verifier, registration handler, cancellation and strict Replay.",
+    "Saved SDK History JSON is an inspectable representation of the actual fault probes; tests independently compare raw deterministic protobuf before/after Replay. This does not qualify all process stdout/log/export windows.",
+    "Old observations omit the new nested field. No source receipt, original History, previous judgment or publication qualification is rewritten.",
+    "Other control/compensation/approval carriers, metadata/headers/markers/identities/failures/descendants, original capture/export rights and complete process windows remain incomplete.",
+    "Actual primary/backup model, metering and billing, full three rounds, version comparison, business browser and S6-S7 remain incomplete. S8 requires independent authorization."
+  ],
+  "native_fault_history_json": [
+    {
+      "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-native/temporary/test_real_activity_history_omi0/registration-failure-parent-False.json",
+      "sha256": "2bac8fc1c0fc699b115cc1e143d480be716af93f8aad05aa45fdc4276a08c641",
+      "bytes": 9961
+    },
+    {
+      "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-native/temporary/test_real_activity_history_omi1/registration-failure-current-False.json",
+      "sha256": "01b3c2b6b92c51819bc157873242c6a48d0cf731a343a2875af46bc3ee9f4cea",
+      "bytes": 9961
+    },
+    {
+      "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-native/temporary/test_real_activity_history_omi2/registration-failure-parent-True.json",
+      "sha256": "6a685e84275ecd87a5fde8f3769d0a239a0cb0adf9259060915c450ed697de37",
+      "bytes": 9574
+    },
+    {
+      "path": ".tools/m3-run-registration-content-verification-20261023/increment-checks/final-native/temporary/test_real_activity_history_omi3/registration-failure-current-True.json",
+      "sha256": "f1c8aa9224125e45cff1b25582af254ab546d30a923647e9c857a1b700ec4275",
+      "bytes": 9574
+    }
+  ]
+}

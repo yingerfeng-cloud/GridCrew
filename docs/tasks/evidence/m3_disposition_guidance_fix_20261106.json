@@ -1,0 +1,57 @@
+{
+  "status": "software_verified_real_retest_pending",
+  "stage": "S5",
+  "formal_scores": 0,
+  "required_scores": 720,
+  "source_fingerprint": "4e1da369e83d0cf51027f6ea65f03c1f262807aa517bc2b35db3bc50c28719d2",
+  "actual_failure": {
+    "run_id": "10190c42-f248-53a9-9f95-b01a28c73330",
+    "case_id": "file_verify-S09",
+    "first_response": "request_approval incorrectly used non-null semantics.logical_skill_key",
+    "second_attempt": "unknown/model.timeout; preserved, not resent",
+    "original_records": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/ark9-run6-s09-original-diagnostics-1/result.json"
+  },
+  "fix": {
+    "profile": "gridcrew.model.trusted-governance.v17",
+    "decision_guidance": "Only execute uses a non-null logical_skill_key; non-execute must use null even with selected_skill or a Skill plan. Only request_input has nonempty missing_input_keys.",
+    "input_guidance": "Merge four overlapping input/citation hints while preserving their requirements and every other governance instruction.",
+    "repair_feedback": "Add the same fixed disposition rule only for trusted system profile v17; do not reflect provider output or request text.",
+    "server_contract_and_validation": "unchanged; no response rewriting",
+    "prior_governance_bytes_preserved": "v1-v16; 96 normal/repair provider wire vectors"
+  },
+  "checks": {
+    "related_tests": 620,
+    "failed": 0,
+    "skipped": 0,
+    "junit": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/disposition-guidance-related-2.xml",
+    "strict_mypy_source_files": 7,
+    "strict_mypy": "passed",
+    "ruff": "passed",
+    "full_case_wire_comparison": "3 roles x original 60 cases x 3 providers x initial/repair; business inputs, entire output schema and limits unchanged; revised wire is smaller",
+    "actual_S09_projection": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/ark9-run6-s09-v17-projection-2/result.json",
+    "estimates_before": [
+      7826,
+      7954
+    ],
+    "estimates_after": [
+      7687,
+      7909
+    ],
+    "projection_is_admission_or_execution_proof": false
+  },
+  "time_findings": {
+    "source": "recorded original OTLP protobufs, local offline parse only",
+    "second_physical_transport_window_seconds": 11.710148,
+    "second_physical_transport_elapsed_seconds": 11.711331,
+    "Activity_elapsed_seconds": 83.175609,
+    "Activity_SQL_queries": 9733,
+    "Activity_SQL_seconds": 12.841541,
+    "maximum_single_SQL_seconds": 7.78012,
+    "all_1252_OTLP_exports_total_seconds": 0.975,
+    "deadline_change": false,
+    "limitation": "These timings identify the original limited repair window. Guidance and smaller input do not prove the real runtime issue resolved."
+  },
+  "model_requests_during_this_fix": 0,
+  "limits_and_authority": "Original output4096/attempt2/Activity90/remaining archive reserve, budgets, Model/Tool Gateways and Temporal authority unchanged.",
+  "next": "Freeze the tested source and append a matching Suite for the same candidate/Dataset/60 goals and permissions; validate N02 first, then the remaining batch. Preserve the unknown old request. Continue original 720 and browser/formal Task/S6/S7; S8 separate."
+}

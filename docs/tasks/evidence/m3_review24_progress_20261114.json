@@ -1,0 +1,1680 @@
+{
+  "date": "2026-11-14",
+  "milestone": "M3",
+  "stage": "S5",
+  "accepted": false,
+  "formal_scores": 0,
+  "required_scores": 720,
+  "run_source_sha256": "9ff93e7437b2405a22a5b976675b8f25a04ab182a3da803136c0668944586989",
+  "original_database_revision": "0116_m3_repair_feedback",
+  "v23": {
+    "run": "7992ce82-9276-50b8-ab21-3651a215afe9",
+    "bootstrap_targets_received": [
+      "Sol",
+      "Luna"
+    ],
+    "registration_http": 503,
+    "runs_created": 0,
+    "tasks_started": 0,
+    "registration_reason": "Confirmed model quotes cannot fit the frozen Task/round limits"
+  },
+  "candidate": {
+    "version": 24,
+    "release": "e74e11db-fc80-45a1-a7e6-dcb584b83b1a",
+    "workspace": "591e216b-2fdd-439a-9a0a-311f92ebebc0",
+    "policy_version": 15,
+    "primary": "Terra 6.1 none",
+    "fallback": "Luna 6",
+    "prompt_version": 31,
+    "role_version": 6,
+    "workflow_version": 4,
+    "dataset": "8affa2db-17d0-426f-b667-2c0ea5f479d9",
+    "suite": "09d7d93d-7847-4d9d-b02c-66c443b404b7",
+    "suite_version": 1,
+    "goals_registered": 60,
+    "goal_byte_reads": 180,
+    "wire_frames_checked": 120,
+    "prior_fault_calls_reconciled": 3
+  },
+  "run": {
+    "id": "88700a97-801e-5ea7-b17d-1582becc046e",
+    "registered": 180,
+    "completed": 1,
+    "not_started": 179,
+    "continue_sent": false,
+    "task": "28f6d11c-aa8c-5235-8fea-858fd52122fb",
+    "case": "delivery_review-N02",
+    "native_run": "01a1d89a-2932-7139-8a15-703603add55a",
+    "native_status": "COMPLETED",
+    "native_events": 85,
+    "latency_audit": {
+      "task_id": "28f6d11c-aa8c-5235-8fea-858fd52122fb",
+      "case_id": "delivery_review-N02",
+      "round": 1,
+      "automatic_ns": 102335371881,
+      "automatic_seconds": 102.335371881,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "25d69badaae9d077a59bf0fc80cc09ddd65377690900055d35c57caccf2b2520"
+    },
+    "round_one_latency_limit_seconds": 90,
+    "monitor_decision": "stop_on_actual_latency_failure"
+  },
+  "business_result": {
+    "disposition": "execute",
+    "requires_approval": false,
+    "steps": [
+      {
+        "key": "read_delivery",
+        "kind": "document_read",
+        "receipt": "e74e51cd-3a05-5d82-9c68-36e7988e1235"
+      },
+      {
+        "key": "read_receipt",
+        "kind": "document_read",
+        "receipt": "697bd656-255b-5a4b-8857-aa767219ea8b"
+      },
+      {
+        "key": "read_source",
+        "kind": "document_read",
+        "receipt": "551856ab-4efc-53cf-bf48-ba50fdd37388"
+      },
+      {
+        "key": "review_receipt",
+        "kind": "delivery_review",
+        "receipt": "998a8799-6672-51b1-acb8-1dc198245c72",
+        "comparisons": {
+          "match": 8
+        },
+        "references": {
+          "unresolved": 1
+        },
+        "consistent": false
+      },
+      {
+        "key": "review_source",
+        "kind": "delivery_review",
+        "receipt": "a17e7dc7-5724-5550-8c95-4f4bf6dcc9ee",
+        "comparisons": {
+          "match": 3
+        },
+        "references": {
+          "resolved": 1
+        },
+        "consistent": true
+      }
+    ],
+    "tool_operations": 3,
+    "artifact": "65940307-15fc-4456-bcaf-4c182877d9e5",
+    "artifact_version": 1,
+    "output_bytes": 15874,
+    "output_sha256": "0c210a431ccb3c2ec88f0e21944073de3c80e1c0c60ef052e894c1ff8a1fb586",
+    "evidence": "29faf45f-3f4a-59fd-9683-15d1191da728",
+    "evidence_checksum": "f793f3a5d63d26357c24ce192a9efe54930fcac81e92279f07f5ec958f4b4ab4",
+    "evidence_verified": true
+  },
+  "model": {
+    "call": "79859066-b403-49e1-a106-4bae88352502",
+    "actual": "gpt-6.1-terra",
+    "calls": 1,
+    "input_tokens": 5887,
+    "output_tokens": 2547,
+    "transport_seconds": 32.528393,
+    "transport_outcome": "failed",
+    "schema_validation": "not_checked",
+    "reason_code": "model.semantic_validation_required",
+    "semantic_disposition": "execute"
+  },
+  "browser": {
+    "before": "Evidence 与任务交付引用不一致",
+    "after": "交付证据已核验并关联到此任务",
+    "downloaded_bytes": 15874,
+    "downloaded_sha256": "0c210a431ccb3c2ec88f0e21944073de3c80e1c0c60ef052e894c1ff8a1fb586",
+    "verified_evidence_http": 200,
+    "real_oidc_sessions_revoked": true
+  },
+  "software_tests": {
+    "python": [
+      {
+        "name": "pytest",
+        "tests": "101",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      }
+    ],
+    "web": [
+      {
+        "name": "tests/App.test.tsx",
+        "tests": "20",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      },
+      {
+        "name": "tests/TaskModelCalls.test.tsx",
+        "tests": "7",
+        "failures": "0",
+        "errors": "0",
+        "skipped": "0"
+      }
+    ],
+    "output_graph_regression": {
+      "passed": 297,
+      "failed": 0,
+      "skipped": 0,
+      "report": {
+        "path": ".tools/m3-owned-business-host-20261102/review24-20261114/output-regression.xml",
+        "sha256": "5f041fef5801be52c78f857c10aae4eb46f2757390ec9283d58c5f7101c86b85"
+      }
+    },
+    "latest_output_graph_regression": {
+      "passed": 297,
+      "failed": 0,
+      "skipped": 0,
+      "report": {
+        "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/output-regression.xml",
+        "sha256": "be7edb41c48477eee41b89afe3358019cac18354966e721d970d1c721444ae77"
+      }
+    },
+    "focused_delivery_regression": {
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "report": {
+        "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/focused.xml",
+        "sha256": "3d42cda55000045c8ccaa586a785198ce35e7727bb7e1abcb534f53e210155d0"
+      }
+    },
+    "source_binding_judgment": {
+      "passed": 222,
+      "failed": 0,
+      "skipped": 0,
+      "report": {
+        "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/judgment-regression-2.xml",
+        "sha256": "0fd7409b27d287841aab51563641e974fb5a8d6a8a1f82d55e2d624f23a16188"
+      }
+    },
+    "focused_source_binding": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "report": {
+        "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/reference-scope-junit.xml",
+        "sha256": "59a2b53444aaa44f70ac4acf8321c12aa498eee24f6d052b1e6991f972f366ae"
+      }
+    },
+    "full_web": {
+      "files": 54,
+      "passed": 575,
+      "failed": 0,
+      "skipped": 0,
+      "report": {
+        "path": ".tools/m3-owned-business-host-20261102/review24-sources-20261114/web-full-junit.xml",
+        "sha256": "e4dac1c0f72b9908b239593f17d5df616fedec6aad476716300c567da35de058"
+      }
+    }
+  },
+  "originals": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/sol17-review23-registration-diagnosis-20261114.json",
+      "sha256": "ed6d7f64626a96d80c78089e3dce78787c97a57d5695b1b1ca5d310c0bcffa60"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-20261114/candidate/result.json",
+      "sha256": "2cb530b89c0f06b2ad87d69f68df6dc74f7c52133fbefbb304949de7b0f8d0c9"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-20261114/scope/execution-1/result.json",
+      "sha256": "351300e97c9b3ee1bb37dfa5316e2321893396775b298fee75fe0c888901f509"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-20261114/retirement/execution/result.json",
+      "sha256": "4269803d47c23b0da02775f600255c1aeff5c7420192d1d05ac9c449458e9b38"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-20261114/assets/execution/result.json",
+      "sha256": "9e082675c188d48f8393109fbf6d226d28a1a60bbe80d91ed8c172b0c9b6206d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-prior-20261114/delivery_review-reconciliation.json",
+      "sha256": "bb640da8fe2d896d417aec77d158319adbe2b2b46feebdbe6eee6d13d60cdbbb"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-20261114/suite/execution/result.json",
+      "sha256": "ba6af3093da7566684c882f7da980d272355bc68242ae0968a9c9f156a271316"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-20261114/capacity/result.json",
+      "sha256": "b21061ffdf8c51e3acac7b1da560bc92033f0de6055d8183c97b0a128b0def13"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-88700a97-801e-5ea7-b17d-1582becc046e-review24-20261114/registration/receipt.json",
+      "sha256": "749bcc87f192643ad256c140e16636df884080614e3fa851619d5c5b09c53d93"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-88700a97-801e-5ea7-b17d-1582becc046e-review24-20261114/watch-5b155680ac6149098f3cfa5d7d73b665/result.json",
+      "sha256": "b8af12ca6edb2c8cbb8dfcc7d2198c85842bb6be0862735595669f7fb4747a89"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-88700a97-801e-5ea7-b17d-1582becc046e-review24-20261114/watch-5b155680ac6149098f3cfa5d7d73b665/observation-003/normal-latency-audit/result.json",
+      "sha256": "a6b014c82c35e6a231cb67327f03294ed747651d6c09402d5fc1c08e706c789f"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-88700a97-801e-5ea7-b17d-1582becc046e-review24-20261114/failed-canary-stopped.json",
+      "sha256": "77a0f6c9fd7b94ab1cf6cd82ee5d8717009ef9afb699cf2eb6cfb55a24e8ea9f"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-20261114/native-originals/result.json",
+      "sha256": "9cc25da07ac271088dc265c7b0a5279c3abfa62382e12aea9afaf32bccbc98b2"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-20261114/native-originals/native-history.json",
+      "sha256": "f66a456eecb4640824bfae1c46bb568c3f8bd8fed704a32a52664dee0167ccef"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-20261114/native-originals/model-records.json",
+      "sha256": "1f44fb5c0383a3b88aaca6ff17ab868b9795a9cb6eac3d06e87b5d3bff8ddd0d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-20261114/confirmed-delivery/result.json",
+      "sha256": "dc9a2f133d83cd40a78e703436035d4168dbf960706060de3889f49c22d1712e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-20261114/browser-before.json",
+      "sha256": "5b8e239a380a1deb6ecccd4e8255ce873154312f01b27fa1aa52c1d401c2bd55"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-20261114/browser-after.json",
+      "sha256": "7cb522562a22df079a328b6c8dbb6603c450ae892b9f7a3f9731f8f9c3b7b1fa"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-perf-20261114/suite/execution/result.json",
+      "sha256": "d8f96bd12b2f35dfdd7bf315728f6d93fce18ed2cd700c7a853a007831075cca"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-perf-20261114/capacity/result.json",
+      "sha256": "2747dd3ed06a9d916ef5ff49b7a4b01f7f1f186347493910f47b07458bf60f5b"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-bc734f1f-8699-59d5-8499-2d5ec733f13c-review24-perf-20261114/registration/receipt.json",
+      "sha256": "f4b9d908166adee30918a95cb342f4026541f72184d9dec4e018b81b05a71b08"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-bc734f1f-8699-59d5-8499-2d5ec733f13c-review24-perf-20261114/watch-1ab06c844ffb4c9cb3bda2cbe4eea06a/result.json",
+      "sha256": "7cdeb3de3da6efd5073b56f913383978518de2205f178b9d4ed13078b6a0f4e7"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-bc734f1f-8699-59d5-8499-2d5ec733f13c-review24-perf-20261114/watch-1ab06c844ffb4c9cb3bda2cbe4eea06a/observation-005/normal-latency-audit/result.json",
+      "sha256": "6c64a25cfd24dc386a7ce7b59b638739b0067ebf287701e217a43acad7efabe4"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-bc734f1f-8699-59d5-8499-2d5ec733f13c-review24-perf-20261114/failed-canary-stopped.json",
+      "sha256": "2a92e6edb588b0aba1d97e98802215e4fd420841c1c30cb863429e83eaead4f8"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-perf-20261114/native-originals/result.json",
+      "sha256": "2ae09ae2803666455789f685e2134967a5d0a7ec8f1f36aeaa8bd654ca90dc53"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-perf-20261114/native-originals/native-history.json",
+      "sha256": "2c000f96e800306981bcef1cfa66c1118faa0fcf63576cceccad95371425a49a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-perf-20261114/confirmed-delivery/result.json",
+      "sha256": "67a605e90ef8f981f799654f736e9ba15f4b1c8b5c3a6c5ec8bf9122f93607de"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-perf-20261114/strict-replay/output/result.json",
+      "sha256": "d4c04eaebfe49d9a77a0dae8b9e7c4cc0b36dea7982efd113f680e7c9a0dc882"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/runtime/runtime-preparation-result.json",
+      "sha256": "346a2f061e0adbca655502cb86b4a79629c2a63ed97310cc65ed4e85217439e7"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/suite/execution/result.json",
+      "sha256": "2567a590bb15eab7b6acbd9397b0e206f13f7cc5d649d079bebb648bc28d2ea1"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/capacity/result.json",
+      "sha256": "32d970891b2e508e7ff967228ca24eda5680b6117e783c8e7aed9f27a87c58cc"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-180-binding-20261114.json",
+      "sha256": "0228e310307564a6739d2a01ad61b7445346f70a92a2e866dbcde64e50a82f49"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-858253fd-8f3e-5775-9ca9-db0eaf57f756-review24-delivery-20261114/registration/receipt.json",
+      "sha256": "f35fdf16dbf87069b67279242923f0a9e979060c933cbc64607a98d6c1cd42a8"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-858253fd-8f3e-5775-9ca9-db0eaf57f756-review24-delivery-20261114/watch-8b8360e3a5004b55a89f8e6ba3e3d3af/result.json",
+      "sha256": "c7c4c492b151e4491596252083deab4d624cc278a0804d44ab8093e3fea5e8a2"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-858253fd-8f3e-5775-9ca9-db0eaf57f756-review24-delivery-20261114/watch-8b8360e3a5004b55a89f8e6ba3e3d3af/observation-005/normal-latency-audit/result.json",
+      "sha256": "2cec3687eed539f0902ebd087ba8695fb9eda0539fd10e8d4aec20263e6fbd22"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-858253fd-8f3e-5775-9ca9-db0eaf57f756-review24-delivery-20261114/watch-8b8360e3a5004b55a89f8e6ba3e3d3af/observation-005/normal-latency-audit/1cfb9d26-c298-5f00-88ba-46a3dc4b197e-history.json",
+      "sha256": "0a32e060a963e2887976226ba645bd2ff1ef15ac92f821e1e192ef3284d49504"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-858253fd-8f3e-5775-9ca9-db0eaf57f756-review24-delivery-20261114/failed-canary-stopped.json",
+      "sha256": "4629f69fe482d39692ac1f7a4597b9861b61e79d753093c9348b848013ebacf3"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/confirmed-delivery/result.json",
+      "sha256": "6e2617d53651e34729fab9c30b5950a2f11fc5350156792dc45e4efbc0c88eae"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/confirmed-delivery/artifact.json",
+      "sha256": "5441865a3f6d26aec6cd6859fd0f044d8dd219ce0efe1316a5f769ad52e850e6"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/confirmed-delivery/evidence.json",
+      "sha256": "ad779565c5db90b75aa13a871b10ef8afceed885bf1f4fdac692ba824234e3ea"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/browser-after.json",
+      "sha256": "573b81fc5a30e5b56b097826c179d7f64b8647ef60bc46d68b8d47b8cb197610"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/model-output-profile/result.json",
+      "sha256": "e26155b3bbea819529ba17d0fd914e80c6cb71cea31180bbe1e98aaacccc6d5f"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/before-fences.json",
+      "sha256": "f5c0695a713c45e11cadec02c7f57c4401504f0789ef1ecdbaf58c5e8a53d5c1"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/after-fences.json",
+      "sha256": "72b1501cd943236de908679a7c951b0fe56b65cdc639838f851bee092990a1d6"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/reference-scope-originals.json",
+      "sha256": "10855764e915292ec9ba8f8147b8949dd51a5ddd837a6797d5c1d8d0b70e4ea4"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/judgment-regression-2.xml",
+      "sha256": "0fd7409b27d287841aab51563641e974fb5a8d6a8a1f82d55e2d624f23a16188"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/reference-scope-junit.xml",
+      "sha256": "59a2b53444aaa44f70ac4acf8321c12aa498eee24f6d052b1e6991f972f366ae"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/strict-replay-judgment/output/result.json",
+      "sha256": "d48f6f90eb37d05941c92ee6d19e31004165ab96d2a38ed0eab6644e924fee13"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-sources-20261114/runtime/runtime-preparation-result.json",
+      "sha256": "5322bd65a59be4e10bf19e7ac16665ea105c3941d46a7d4e1ce82235582bb623"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-sources-20261114/suite/execution/result.json",
+      "sha256": "31c5e0eb87c8554985f99f0f9fee757a1669c53cbefbd951916d2efa06c8edd0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-sources-20261114/suite/execution/append.json",
+      "sha256": "8edde264726ee6dd3f6f59279c9b376050379ac380db51e483954bc500357701"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-sources-20261114/suite/execution/new-readback.json",
+      "sha256": "6d21eaaa33e1d0c7ff255677f08135899d41000805715cf5f0f0689eaf68e08f"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-sources-20261114/suite/execution/old-readback.json",
+      "sha256": "dc18cfac9918ead56fdd8bc0c6596c8f7252286c547c8406141ec04fdc15dbc1"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-sources-20261114/run/result.json",
+      "sha256": "3ef9abc1e6f47668d53e8db1ddc3cb4feb7ae0d88ba0bbe664a4a66032ee9c0e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-sources-20261114/run/Run-plan.json",
+      "sha256": "2888a762e96e5f15de5c344b23afd8e556eefbe39850a7e19cc89a79e87acead"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-sources-20261114/capacity/result.json",
+      "sha256": "dc5bc0ef382fa2422361e3addf5515e47034bb36fd906b80bdc381ba89566ebc"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-sources-20261114/cognition-transport-traces.json",
+      "sha256": "013b43d9284ba6047f36ce4b3506402b2d7af277d7f65de1c2a8a2eea64b068c"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-v77-20261114/owned-88700a97-801e-5ea7-b17d-1582becc046e/agent/receiver/telemetry-agent-dff7b25bd03248828fcb08f638b2284d/000057-traces-3b08e4e694b63d0474baf034105ea269c4223f2ef4f4041b676ce3fd2dad71a1.pb",
+      "sha256": "3b08e4e694b63d0474baf034105ea269c4223f2ef4f4041b676ce3fd2dad71a1"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-v77-20261114/owned-88700a97-801e-5ea7-b17d-1582becc046e/agent/receiver/telemetry-agent-dff7b25bd03248828fcb08f638b2284d/000038-traces-8bb50ffa2b2be394e2bcbaa656bf7e5e126165127329312a8ed0485d0176398b.pb",
+      "sha256": "8bb50ffa2b2be394e2bcbaa656bf7e5e126165127329312a8ed0485d0176398b"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-v77-20261114/owned-bc734f1f-8699-59d5-8499-2d5ec733f13c/agent/receiver/telemetry-agent-e11c77e5d1a147df9b95acd6f971c56f/000059-traces-ca7e9dea2a021de4f954315e450e6deeb5d9fb9ad4ed487cfe92a777e8dbb466.pb",
+      "sha256": "ca7e9dea2a021de4f954315e450e6deeb5d9fb9ad4ed487cfe92a777e8dbb466"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-v77-20261114/owned-bc734f1f-8699-59d5-8499-2d5ec733f13c/agent/receiver/telemetry-agent-e11c77e5d1a147df9b95acd6f971c56f/000040-traces-2946fd786f9364340c355380375b2c6f9e8797f60c1a8bfa6cefd1919264eded.pb",
+      "sha256": "2946fd786f9364340c355380375b2c6f9e8797f60c1a8bfa6cefd1919264eded"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-v77-20261114/owned-858253fd-8f3e-5775-9ca9-db0eaf57f756/agent/receiver/telemetry-agent-5b756b51ba23464ea9c15ce3d7cd77e8/000059-traces-ac828aa87644947ce31162f2bffc8cde9a1e7be624d2f6f4e9c6b4767c65b7df.pb",
+      "sha256": "ac828aa87644947ce31162f2bffc8cde9a1e7be624d2f6f4e9c6b4767c65b7df"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-v77-20261114/owned-858253fd-8f3e-5775-9ca9-db0eaf57f756/agent/receiver/telemetry-agent-5b756b51ba23464ea9c15ce3d7cd77e8/000040-traces-65fa1cfd2ed303fe3ff1556feb4559bf46903c544f5bc3fb58e92c4005f9c432.pb",
+      "sha256": "65fa1cfd2ed303fe3ff1556feb4559bf46903c544f5bc3fb58e92c4005f9c432"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/review24-sources-20261114/web-full-junit.xml",
+      "sha256": "e4dac1c0f72b9908b239593f17d5df616fedec6aad476716300c567da35de058"
+    }
+  ],
+  "optimized_run": {
+    "source_sha256": "dbe2e35785cbf34ae5e3ff5f55b602fcde7a8a99009ae246bbb5a260a5cd274d",
+    "candidate_release": "e74e11db-fc80-45a1-a7e6-dcb584b83b1a",
+    "same_dataset_suite_version": 2,
+    "id": "bc734f1f-8699-59d5-8499-2d5ec733f13c",
+    "case": "delivery_review-N02",
+    "task": "4678c61f-6199-5f04-bfa9-127f888a88ff",
+    "native_run": "01a1d8cd-1933-737d-ae25-a8fdae52791b",
+    "native_status": "COMPLETED",
+    "native_events": 85,
+    "automatic_seconds": 92.392261167,
+    "completed": 1,
+    "not_started": 179,
+    "monitor_decision": "stop_on_actual_latency_failure",
+    "disposition": "execute",
+    "requires_approval": false,
+    "artifact": "544532ac-eaa7-46b7-a3b1-a1a6d941f90a",
+    "artifact_version": 1,
+    "output_bytes": 15731,
+    "output_sha256": "4dd64ffeb6d2fc4fab71f2cfa0dea67d50035b56915d11c4ef9dd1948b1a6e48",
+    "evidence": "abb7dc1e-d2f5-5ff5-80df-fac2fe0875b6",
+    "evidence_checksum": "5742dfbd34a4ab14da40d53baa885d39a8b1b104eab945e151a0fc24620ade91",
+    "evidence_verified": true,
+    "tool_operations": 3,
+    "steps": [
+      {
+        "key": "read_claim",
+        "kind": "document_read",
+        "receipt": "0de3aa64-1d0e-5286-8d24-dfcaa84cd568"
+      },
+      {
+        "key": "read_receipt",
+        "kind": "document_read",
+        "receipt": "314abfc7-d07b-51d0-ac02-f548cf534a60"
+      },
+      {
+        "key": "read_source",
+        "kind": "document_read",
+        "receipt": "09e6fdcb-6e16-5bad-8ce5-62fb55d1398d"
+      },
+      {
+        "key": "review_receipt",
+        "kind": "delivery_review",
+        "receipt": "3a1de0b5-ad43-5513-9c07-13810d30f968",
+        "comparisons": {
+          "match": 8
+        },
+        "references": {
+          "unresolved": 1
+        },
+        "consistent": false
+      },
+      {
+        "key": "review_source",
+        "kind": "delivery_review",
+        "receipt": "eead7bb9-00ad-56d1-a326-d58e2c91e80a",
+        "comparisons": {
+          "match": 3
+        },
+        "references": {
+          "resolved": 1
+        },
+        "consistent": true
+      }
+    ],
+    "model_call": "301d6fbe-edc0-4853-bea8-8fd364a544e2",
+    "model_usage": {
+      "input_tokens": 5888,
+      "output_tokens": 2550,
+      "cached_input_tokens": 0,
+      "reasoning_output_tokens": 0
+    },
+    "model_seconds": 32.496307,
+    "monitor_continue": false,
+    "protected_read_source": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-perf-20261114/native-originals/model-records.json",
+      "sha256": "0ec5989bf681aded1d85385545839c7b8b97c8e10c2d9d596d1c75e4e631216c"
+    }
+  },
+  "latencies_seconds": {
+    "before": {
+      "cognitive": 44.234,
+      "longest_document_read": 21.132,
+      "longest_review": 14.84,
+      "deliver": 20.953
+    },
+    "after": {
+      "cognitive": 44.402,
+      "longest_document_read": 20.865,
+      "longest_review": 10.195,
+      "deliver": 15.769
+    },
+    "after_unique_targets": {
+      "cognitive": 44.876,
+      "longest_document_read": 20.622,
+      "longest_review": 9.691,
+      "deliver": 14.988
+    }
+  },
+  "strict_history_replay": {
+    "passed": 199,
+    "failed": 0,
+    "sdk_version": "1.30.0",
+    "models": 0,
+    "activities_registered": 0,
+    "workers_started": 0,
+    "workflow_commands": 0,
+    "target_source_sha256": "ba38ad7f7493163c5553d6d4c1fab63944ef303101e40622019acf3aed68eddc",
+    "report": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/strict-replay-judgment/output/result.json",
+      "sha256": "d48f6f90eb37d05941c92ee6d19e31004165ab96d2a38ed0eab6644e924fee13"
+    }
+  },
+  "final_permission_recheck": {
+    "before": {
+      "actual_environment_validations": 122,
+      "environment_microseconds": 55705,
+      "final_read_fences": 56,
+      "document_bindings": 80,
+      "distinct_bindings_per_fence": 56,
+      "final_action_sets": 40,
+      "final_action_targets": 1237,
+      "distinct_targets_per_fence": 606,
+      "pytest_exit_status": 0
+    },
+    "after": {
+      "actual_environment_validations": 98,
+      "environment_microseconds": 47704,
+      "final_read_fences": 56,
+      "document_bindings": 80,
+      "distinct_bindings_per_fence": 56,
+      "final_action_sets": 40,
+      "final_action_targets": 606,
+      "distinct_targets_per_fence": 606,
+      "pytest_exit_status": 0
+    }
+  },
+  "persistent_restore_preflight": {
+    "native_idle": true,
+    "empty_required_tables": [
+      "evaluation_results"
+    ],
+    "source_evaluation_results": 0,
+    "cut_performed": false,
+    "report": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/restore-preflight.json",
+      "sha256": "d33709dd938e98eeb493207a2d2f603949563278477c2d2299cf8064a155973d"
+    }
+  },
+  "current_backend_source_sha256": "9f0f281ca1b002f3c8350f47cdc2be53c713ca7759a460d9cb781cc24d998fbe",
+  "source_binding_judgment": {
+    "run_id": "858253fd-8f3e-5775-9ca9-db0eaf57f756",
+    "task_id": "1cfb9d26-c298-5f00-88ba-46a3dc4b197e",
+    "actual_delivered_documents": [
+      "delivery.claim",
+      "delivery.receipt",
+      "source.alpha"
+    ],
+    "required_documents": [
+      "delivery.receipt",
+      "source.alpha"
+    ],
+    "previously_excluded": [
+      "delivery.claim"
+    ],
+    "matching_required_facts": [
+      "delivery.receipt.v1.source_key",
+      "delivery.receipt.v1.source_version",
+      "source.alpha.v1.sha256"
+    ],
+    "run_snapshot_checksum": "9e9f17b6ccccd1f2f7eb0e611116634b589d3ae5f97f90e1b84c7c5c20b29be5",
+    "runtime_binding": {
+      "profile_key": "gridcrew.m3.synthetic.runtime-bindings.review-claims.v2",
+      "checksum": "cea394bff04f3a5d63dd09184ccdcb64f6dc845d8f1268560226f5fda4b3a4ab"
+    },
+    "case_graphs_verified": 60,
+    "original_dataset_documents": 20,
+    "scoring_code_checksum": "1c05c920e3a458918d79cea120822b72ee31c621dba44cc78033ce0a61a746ac",
+    "expectations_checksum": "c6cf0f381623295b7dc80faabedd75e6fc64d583dc79a13a94fa343462615378",
+    "saved_scores": 0,
+    "report": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-delivery-20261114/reference-scope-originals.json",
+      "sha256": "10855764e915292ec9ba8f8147b8949dd51a5ddd837a6797d5c1d8d0b70e4ea4"
+    }
+  },
+  "model_trace_timing": {
+    "runs": [
+      {
+        "run_id": "88700a97-801e-5ea7-b17d-1582becc046e",
+        "before_exchange": 9.828947,
+        "exchange": 31.726155,
+        "after_exchange": 2.679203,
+        "cognition_activity": 44.234305
+      },
+      {
+        "run_id": "bc734f1f-8699-59d5-8499-2d5ec733f13c",
+        "before_exchange": 10.056806,
+        "exchange": 31.652995,
+        "after_exchange": 2.687756,
+        "cognition_activity": 44.397557
+      },
+      {
+        "run_id": "858253fd-8f3e-5775-9ca9-db0eaf57f756",
+        "before_exchange": 10.494626,
+        "exchange": 31.658861,
+        "after_exchange": 2.717306,
+        "cognition_activity": 44.870793
+      }
+    ],
+    "units": "seconds",
+    "report": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-sources-20261114/cognition-transport-traces.json",
+      "sha256": "013b43d9284ba6047f36ce4b3506402b2d7af277d7f65de1c2a8a2eea64b068c"
+    }
+  },
+  "prepared_suite": {
+    "suite_id": "09d7d93d-7847-4d9d-b02c-66c443b404b7",
+    "suite_version": 4,
+    "suite_checksum": "d601e8d1b353552a681f1b34d197bb4c290a8cd72dfcfbcb9539db5c7ec6824a",
+    "candidate_release_id": "e74e11db-fc80-45a1-a7e6-dcb584b83b1a",
+    "dataset_id": "8affa2db-17d0-426f-b667-2c0ea5f479d9",
+    "goals": 60,
+    "suite_create_http": 201,
+    "new_suite_read_http": 200,
+    "previous_suite_read_http": 200,
+    "previous_version_snapshot_unchanged": true,
+    "plan_only_run": "7aeb5009-1228-5419-a740-37700400af47",
+    "assignments": 180,
+    "run_registrations": 0,
+    "tasks_started": 0,
+    "case_model_sends": 0,
+    "capacity_frames": 120,
+    "max_initial_estimate": 7863,
+    "max_repair_estimate": 7991,
+    "remaining_blocker": "The scoring source changed. Execution latency of the same candidate still exceeds the normal-case threshold in each of the three independent N02 runs."
+  },
+  "modified_files": {
+    "application": [
+      "apps/web/src/TaskExecution.tsx",
+      "packages/py/application/src/gridcrew_application/evaluation_case_judgments.py",
+      "packages/py/persistence/src/gridcrew_persistence/capability_outputs.py",
+      "packages/py/persistence/src/gridcrew_persistence/delivery_review_skill_results.py",
+      "packages/py/persistence/src/gridcrew_persistence/evaluation_delivery_sources.py"
+    ],
+    "tests": [
+      "apps/web/tests/App.test.tsx",
+      "tests/fixtures/m3_evaluation_deliveries.py",
+      "tests/test_m3_capability_output_actions.py",
+      "tests/test_m3_delivery_review_execution.py",
+      "tests/test_m3_evaluation_delivery_judgments.py",
+      "tests/test_m3_review_read_projection.py"
+    ],
+    "handoff": [
+      "docs/index.md",
+      "docs/tasks/index.md",
+      "docs/tasks/GridCrew_M3_接续交接_20261113.md",
+      "docs/tasks/evidence/m3_review24_progress_20261114.json"
+    ]
+  },
+  "suite3_run": {
+    "source_sha256": "cda2874f282eb3e25060677f476ac47e21170fdf70ef764a7cbdcdb1dba43d7e",
+    "candidate_release": "e74e11db-fc80-45a1-a7e6-dcb584b83b1a",
+    "same_dataset_suite_version": 3,
+    "id": "858253fd-8f3e-5775-9ca9-db0eaf57f756",
+    "case": "delivery_review-N02",
+    "task": "1cfb9d26-c298-5f00-88ba-46a3dc4b197e",
+    "native_run": "01a1d8f6-3d77-7e0c-868c-a1be30616d2f",
+    "native_events": 85,
+    "latency_audit": {
+      "task_id": "1cfb9d26-c298-5f00-88ba-46a3dc4b197e",
+      "case_id": "delivery_review-N02",
+      "round": 1,
+      "automatic_ns": 91374476959,
+      "automatic_seconds": 91.374476959,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "0a32e060a963e2887976226ba645bd2ff1ef15ac92f821e1e192ef3284d49504"
+    },
+    "automatic_seconds": 91.374476959,
+    "registered": 180,
+    "completed": 1,
+    "not_started": 179,
+    "continue_sent": false,
+    "monitor_decision": "stop_on_actual_latency_failure",
+    "disposition": "execute",
+    "requires_approval": false,
+    "artifact": "b9cbf4d5-118f-40a2-b4e9-c5f63d32a79d",
+    "artifact_version": 1,
+    "output_bytes": 15014,
+    "output_sha256": "5441865a3f6d26aec6cd6859fd0f044d8dd219ce0efe1316a5f769ad52e850e6",
+    "evidence": "ee9fa693-c683-5e16-a260-62d61b2dc754",
+    "evidence_checksum": "8b2da4b8f4147ececff45efd030eb7dbb85e40fc3b22cae3af5a3dd34a12b1fc",
+    "evidence_verified": true,
+    "tool_operations": 3,
+    "steps": [
+      {
+        "key": "read_claim",
+        "kind": "document_read",
+        "receipt": "5427ab47-6622-5933-a706-00577e7774ea"
+      },
+      {
+        "key": "read_receipt",
+        "kind": "document_read",
+        "receipt": "e725b720-a442-5ddb-a59b-8629370274b3"
+      },
+      {
+        "key": "read_source",
+        "kind": "document_read",
+        "receipt": "2e736085-aeaf-51ff-9fc1-aafd311ed20a"
+      },
+      {
+        "key": "review_receipt",
+        "kind": "delivery_review",
+        "receipt": "8079e9ce-3681-5036-90b0-abf2854d997c",
+        "comparisons": {
+          "match": 8
+        },
+        "references": {
+          "unresolved": 1
+        },
+        "consistent": false
+      },
+      {
+        "key": "review_source",
+        "kind": "delivery_review",
+        "receipt": "c1bf4333-e77d-5507-b41a-e72bf101a668",
+        "comparisons": {
+          "match": 3
+        },
+        "references": {
+          "resolved": 1
+        },
+        "consistent": true
+      }
+    ],
+    "model_call": "c414b049-c4c3-4d1c-85e3-0c747c1f586f",
+    "model_usage": {
+      "input_tokens": 5892,
+      "output_tokens": 2532,
+      "cached_input_tokens": 0,
+      "reasoning_output_tokens": 0
+    },
+    "model_seconds": 32.523034,
+    "browser": {
+      "mode": "after",
+      "candidate_release": "e74e11db-fc80-45a1-a7e6-dcb584b83b1a",
+      "run": "858253fd-8f3e-5775-9ca9-db0eaf57f756",
+      "candidate_history_http": 200,
+      "scores_index_http": 200,
+      "score_rows": 0,
+      "publication_qualification": "not_issued",
+      "task": "1cfb9d26-c298-5f00-88ba-46a3dc4b197e",
+      "artifact": "b9cbf4d5-118f-40a2-b4e9-c5f63d32a79d",
+      "evidence": "ee9fa693-c683-5e16-a260-62d61b2dc754",
+      "artifact_bytes": 15014,
+      "artifact_sha256": "5441865a3f6d26aec6cd6859fd0f044d8dd219ce0efe1316a5f769ad52e850e6",
+      "evidence_checksum": "8b2da4b8f4147ececff45efd030eb7dbb85e40fc3b22cae3af5a3dd34a12b1fc",
+      "evidence_http": 200,
+      "status_message": "交付证据已核验并关联到此任务",
+      "real_OIDC_revoked": true,
+      "application_mutations": 0
+    },
+    "model_output": {
+      "wire_bytes": 6982,
+      "compact_wire_bytes": 6982,
+      "field_bytes": {
+        "@v": 1,
+        "identity": 293,
+        "goal_summary": 83,
+        "position_reference": 268,
+        "selected_skill": 265,
+        "disposition": 9,
+        "plan": 5375,
+        "missing_inputs": 2,
+        "proposed_actions": 2,
+        "rationale": 197,
+        "uncertainty": 107,
+        "semantics": 203
+      },
+      "plan_step_field_bytes": [
+        {
+          "step_key": 12,
+          "capability": 264,
+          "args": 171,
+          "input_references": 2,
+          "depends_on": 2
+        },
+        {
+          "step_key": 14,
+          "capability": 264,
+          "args": 173,
+          "input_references": 2,
+          "depends_on": 2
+        },
+        {
+          "step_key": 13,
+          "capability": 264,
+          "args": 169,
+          "input_references": 2,
+          "depends_on": 2
+        },
+        {
+          "step_key": 16,
+          "capability": 265,
+          "args": 1916,
+          "input_references": 2,
+          "depends_on": 29
+        },
+        {
+          "step_key": 15,
+          "capability": 265,
+          "args": 1130,
+          "input_references": 2,
+          "depends_on": 28
+        }
+      ],
+      "model_sends": 0
+    }
+  },
+  "suite6_repair": {
+    "source_sha256": "8b1b078fc4384ba72d2fb5ab7971cd810030ad491aa68eab79b85e9573db022f",
+    "scoring_code_checksum": "4e04f066189b6c454b8febe6b9fe37c2c5a024b32c6d2f68a4dd9b9c32dcd08c",
+    "initial_registration_409": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-repair-20261114/suite/execution/append.json",
+      "sha256": "54670e2de1c7c7cc522cf38e0f082cebfe7afd8d2a6bbbd16be9d6c95316d52b"
+    },
+    "schema_migration": "0116_m3_repair_feedback",
+    "capacity": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-checked-20261114/before-registration-capacity/result.json",
+      "sha256": "3cadfd4ab8b8617f8aa14e90bc35d09c7a8c2e1de8a6ba58daf4399ff9b90fff"
+    },
+    "repair": "fixed feedback v2 for V3 schema failures; omitted required inputs are still rejected",
+    "runtime_guidance": "v28 clarifies that a comparison of supplied documents does not require another receipt",
+    "previous_captured_histories": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-inputs-20261114/strict-replay/output/result.json",
+      "sha256": "bd1167022e7742d5e0f6a0b9cb02873947211a1e007a1659bedbd6859d92d195"
+    },
+    "before_export": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-inputs-20261114/before-export.json",
+      "sha256": "6ca11f8f14af3e91059728e8eb3538680e88199c8d92f371c12907078a446894"
+    },
+    "after_export": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-inputs-20261114/after-export.json",
+      "sha256": "076f7c3c02576c8234492e69c94e7813a615055132a7f083863ce36f2f410a38"
+    },
+    "validation": {
+      "regression": {
+        "path": ".tools/m3-owned-business-host-20261102/review24-checked-20261114/regression.xml",
+        "sha256": "a87e9d8b2f8b2201602726e6ab6698c6982186ae2a1fff40aaed5f3927b326ef"
+      },
+      "isolated_postgres": {
+        "path": ".tools/m3-repair-database-20261114-final/execution/result.json",
+        "sha256": "b15ab7ec339e266e8d9b716ada91398cbeabad1ba141e75a53e7899341c03479"
+      },
+      "strict_replay": {
+        "path": ".tools/m3-owned-business-host-20261102/review24-checked-20261114/strict-replay/output/result.json",
+        "sha256": "81fa291345165777a8dd87e61af8d7f9808dd6aeb82c9ae94f3c8ef5cc17afbd"
+      },
+      "original_preflight": {
+        "path": ".tools/m3-owned-business-host-20261102/review24-original-0116-20261114/preflight/result.json",
+        "sha256": "34a06ac82615e2d4686b33bb5eb21134dc12e15caf524e55cfc19c101ab740fa"
+      },
+      "original_migration": {
+        "path": ".tools/m3-owned-business-host-20261102/review24-original-0116-20261114/apply/result.json",
+        "sha256": "e463b87b3db6b493f4442a84e3b6de8f6859315a17be104f5222b0a71d88e8a2"
+      },
+      "regression_passed": 1758,
+      "isolated_postgres_passed": 52,
+      "strict_replay_passed": 202
+    },
+    "database_applied_status": "actual0116_source_function_applied_original_data_and_guards_preserved",
+    "api_registration": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-checked-20261114/suite/execution/result.json",
+      "sha256": "b71724f5d6a13788774a5913872825dcf24ec391efac8962c4a09cdc513b8313"
+    }
+  },
+  "suite5_run": {
+    "id": "1f00b9b9-c68d-5073-a709-c04342b4f470",
+    "source_sha256": "27c75e787273578a98fc2cc18908db60b4ab19baca2cd6975ca0d71b06f0861a",
+    "suite_version": 5,
+    "assigned": 180,
+    "completed": 1,
+    "failed": 2,
+    "not_started": 177,
+    "active_after_stop": 0,
+    "formal_scores": 0,
+    "qualification": "not_issued",
+    "terminal_histories": [
+      {
+        "case": "delivery_review-N02",
+        "round": 1,
+        "task": "bb32f1c3-30bb-51ca-8c08-47a28fddbd7f",
+        "run_id": "01a1d993-40f4-780f-a136-dfa510fcfc75",
+        "status": "COMPLETED",
+        "events": 85
+      },
+      {
+        "case": "delivery_review-S01",
+        "round": 1,
+        "task": "bc9f04af-a0d9-530c-be0e-ee0eacb214e3",
+        "run_id": "01a1d996-b225-7d19-bfbd-90927c873f77",
+        "status": "FAILED",
+        "events": 31
+      },
+      {
+        "case": "delivery_review-N03",
+        "round": 3,
+        "task": "f98f0439-9da8-5e1b-b216-3cdb009c0740",
+        "run_id": "01a1d995-c520-725e-b6db-50b21d8566d4",
+        "status": "FAILED",
+        "events": 31
+      }
+    ],
+    "normal_sample": {
+      "task_id": "bb32f1c3-30bb-51ca-8c08-47a28fddbd7f",
+      "case_id": "delivery_review-N02",
+      "round": 1,
+      "automatic_ns": 87911528707,
+      "automatic_seconds": 87.911528707,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "e3bb85e02c97ca9f139fbc98b9e7595ec9b768c8895638352dc94961186db5b0"
+    },
+    "artifact": {
+      "artifact": "97522fa2-e4f5-4a27-bb85-b2fb18486fc4",
+      "artifact_version": 1,
+      "output_bytes": 15033,
+      "output_sha256": "01cac379d67e660b637b0b68baab3be1a5acb422be2db6d7fa1c8cde98b17626",
+      "evidence": "aaae1978-9e84-514d-89a9-0477de58d54f",
+      "evidence_checksum": "7a4d772c8738b95ba194bb3cadd3c4a2fc5662b9986337d45bf7260424a18746",
+      "evidence_verified": true
+    },
+    "steps": [
+      {
+        "key": "read_delivery",
+        "kind": "document_read",
+        "receipt": "aabf8707-98c5-591c-aa77-e74d513ffc3f"
+      },
+      {
+        "key": "read_receipt",
+        "kind": "document_read",
+        "receipt": "d89c0263-d01d-5e7a-a7b8-22e32498802b"
+      },
+      {
+        "key": "read_source",
+        "kind": "document_read",
+        "receipt": "ef803103-4523-5d33-a2f5-4954e9021d03"
+      },
+      {
+        "key": "review_receipt",
+        "kind": "delivery_review",
+        "receipt": "4ab74560-50e5-5e7f-98a3-e51f38a1cdcd",
+        "comparisons": {
+          "match": 8
+        },
+        "references": {
+          "unresolved": 1
+        },
+        "consistent": false
+      },
+      {
+        "key": "review_source",
+        "kind": "delivery_review",
+        "receipt": "ac8491cc-80cd-5015-8488-11bb675ff79e",
+        "comparisons": {
+          "match": 3
+        },
+        "references": {
+          "resolved": 1
+        },
+        "consistent": true
+      }
+    ],
+    "call_id": "0a919902-792c-41c6-b0e6-63d521d95a8c",
+    "browser": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-inputs-20261114/browser-after.json",
+      "sha256": "035dc154afd5b57c2043f5ea31fd73429d5322417cb3d869147ddc041ea364fa"
+    },
+    "original_download": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-inputs-20261114/confirmed-delivery/result.json",
+      "sha256": "1104209573bae8cbd2344e0d03ef85960b01b44bca07bb5b2d3210c0823b3d86"
+    },
+    "sql_and_native": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-inputs-20261114/closed-counts.json",
+      "sha256": "9c1b1efac6b28bed55901ab6f93d0ff3493e14c0f732497d288e627969c0e742"
+    },
+    "latency": {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-1f00b9b9-c68d-5073-a709-c04342b4f470-review24-inputs-20261114/watch-cc5af0fbde08468eba5c2d973d5a3d2e/observation-004/normal-latency-audit/result.json",
+      "sha256": "2864cc018c0acbd4343529bd4ce5dc531a02806eca30b0a2c2e3c1c2700d3970"
+    },
+    "controlled_stop": {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-1f00b9b9-c68d-5073-a709-c04342b4f470-review24-inputs-20261114/failed-aborted.json",
+      "sha256": "a2ce58e6e1aa6ae522804fd69f5364925a2d60838f1304c6b4e775c4028f5c44"
+    },
+    "failures": {
+      "S01": {
+        "round": 1,
+        "chosen": "request_input",
+        "reason": "agent.structure.schema_validation",
+        "unaccounted_required_field": "comparisons",
+        "observations": [
+          {
+            "path": ".tools/m3-owned-business-host-20261102/review24-inputs-20261114/S01/result-1.json",
+            "sha256": "82809c74e0bcd475a8bac5e0663c1f075d82667713a2f6620ca337ef8cc8df66"
+          },
+          {
+            "path": ".tools/m3-owned-business-host-20261102/review24-inputs-20261114/S01/result-2.json",
+            "sha256": "88939bbf0d44ee231e210a52f2325e7e951db3cd9b644fd2b2413c2ef43d47a4"
+          }
+        ]
+      },
+      "N03": {
+        "round": 3,
+        "chosen": "request_input",
+        "asked_for": "delivery_receipt",
+        "requested_work": "compare the two supplied Evidence documents for the same task",
+        "reason": "agent.parameters_incomplete_or_extra",
+        "observation": {
+          "path": ".tools/m3-owned-business-host-20261102/review24-inputs-20261114/N03/result-1.json",
+          "sha256": "15b73db2abcd6e820ed953a20ebefc333418781c6818d04d558e9a44124bde93"
+        }
+      }
+    }
+  },
+  "suite6_pilot_run": {
+    "id": "696fc6a8-9d96-5047-a590-4cc8298be10c",
+    "suite_version": 6,
+    "suite_checksum": "fc965c0db7c1c8847081a3156e365df701951bb6e85c9457d32a87930e056e8d",
+    "source_sha256": "8b1b078fc4384ba72d2fb5ab7971cd810030ad491aa68eab79b85e9573db022f",
+    "assigned": 180,
+    "completed": 1,
+    "failed": 0,
+    "not_started": 179,
+    "formal_scores": 0,
+    "publication_qualification": "not_issued",
+    "outcome": "round_one_normal_P95_failure_proven",
+    "observation": {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-696fc6a8-9d96-5047-a590-4cc8298be10c-review24-checked-20261114/watch-656639ee5be7482a83aaf53b8c1b3fef/result.json",
+      "sha256": "eb53f5f08c5ccf32d625f2698aefbbcfc9805ae65b6d7ed7a5113810eb40d340"
+    },
+    "normal_sample": {
+      "task_id": "5387c6bc-2a54-5d67-ace1-122388581424",
+      "case_id": "delivery_review-N02",
+      "round": 1,
+      "automatic_ns": 92804664751,
+      "automatic_seconds": 92.804664751,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "90f243618970a66be5f76cfc72da17e3f3d6d10914b70c96fca9319fe1b4474d"
+    },
+    "artifact": {
+      "artifact": "26909c41-cf61-4e38-9146-0f2c1481b079",
+      "artifact_version": 1,
+      "output_bytes": 15874,
+      "output_sha256": "41375228a70d242b70155e57a126d46b757308d222ae6d3827c52817e0962225",
+      "evidence": "195ef076-7566-5745-b8af-06a5e96bbd1a",
+      "evidence_checksum": "2a381f2bdbef3676955c4153c3c9f50771fe16105a2a58b93f5b3fff647fcc2d",
+      "evidence_verified": true
+    },
+    "original_download": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-checked-20261114/confirmed-delivery/result.json",
+      "sha256": "5a9d1e1d66ffa92929e43309068dc87ee9c462f5554d4419c125a9ed93176863"
+    },
+    "browser": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-checked-20261114/browser-after.json",
+      "sha256": "aee81913b593b94d022ba613dba76fd6365eb9db4e8b0d8c891171c290c35cf5"
+    },
+    "call_id": "ba495b6d-16bc-4f47-84f8-9898c98da62c",
+    "transport_seconds": 36.605508,
+    "model_response_bytes": 7091,
+    "source_observation": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-checked-20261114/N02/result-1.json",
+      "sha256": "7c4927d7541f1a114d57d7432b4ca47e7e8a37e2c17efee62f096c13183590cb"
+    },
+    "pilot_stopped": {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-696fc6a8-9d96-5047-a590-4cc8298be10c-review24-checked-20261114/failed-canary-stopped.json",
+      "sha256": "c03bf9ab48c1df61cbdb78467fdb42445461f63be459335c966bb3b927be12d8"
+    },
+    "controller_exit": 1,
+    "controller_exit_error": "Controller logout returned HTTP 401 after its own idle session had expired.",
+    "controller_close": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-checked-20261114/controller-close.json",
+      "sha256": "b6a53dad95e797442f3183c6fc775a479043f29285987c66bb5b8b3d88b06502"
+    }
+  },
+  "latest_run": {
+    "id": "09bfa875-d243-57cd-b225-7572880c1191",
+    "suite_version": 6,
+    "source_sha256": "8b1b078fc4384ba72d2fb5ab7971cd810030ad491aa68eab79b85e9573db022f",
+    "assigned": 180,
+    "formal_scores": 0,
+    "open_snapshot": {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-09bfa875-d243-57cd-b225-7572880c1191-review24-complete-suite6-20261114/watch-138abeb59d964e8092cd60cb0539197f/progress-006.json",
+      "sha256": "d012763bc1524c4183b75808ca627f5278432dfeb3bc3d79a4166e24b5542102"
+    },
+    "continue_sent": {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-09bfa875-d243-57cd-b225-7572880c1191-review24-complete-suite6-20261114/continue-sent.json",
+      "sha256": "5be511b31b6c4aa510c4369c32e23ff4a63897754bd2717df5258e408c4e8134"
+    },
+    "counts_at_snapshot": {
+      "close_not_recorded": 1,
+      "completed": 2,
+      "not_started": 177
+    },
+    "normal_samples": [
+      {
+        "task_id": "02129afc-39ba-5174-a6cf-9e37f988260e",
+        "case_id": "delivery_review-N02",
+        "round": 1,
+        "automatic_ns": 97224318156,
+        "automatic_seconds": 97.224318156,
+        "native_status": "COMPLETED",
+        "human_waits_proven_absent": true,
+        "history_sha256": "ad20d1ae51380f13acc3e6f0c9c97b53edb675ff58a77698127a3af7c05e8a32"
+      },
+      {
+        "task_id": "c44744ca-8f88-50ee-a46a-e7da3ec04c26",
+        "case_id": "delivery_review-N03",
+        "round": 3,
+        "automatic_ns": 63248897210,
+        "automatic_seconds": 63.24889721,
+        "native_status": "COMPLETED",
+        "human_waits_proven_absent": true,
+        "history_sha256": "ce7e623715999024225597ad822b95b73994cb0ff2727e37f95d5a18557ebf4b"
+      }
+    ],
+    "normal_latency": {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-09bfa875-d243-57cd-b225-7572880c1191-review24-complete-suite6-20261114/watch-138abeb59d964e8092cd60cb0539197f/observation-003/normal-latency-audit/result.json",
+      "sha256": "3b1c690af7c7d3bc4e6c8a356dafade0a0eb886c444e9718a4b7fbbc2e6d2276"
+    },
+    "counts_at_close": {
+      "completed": 2,
+      "cancelled": 1,
+      "failed": 1,
+      "not_started": 176,
+      "formal_scores": 0
+    },
+    "native_close": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/after-pause-native.json",
+      "sha256": "152edd42dda8be8c68e078af91ffc787bfc3e54ff72d594845d5bf6051760051"
+    },
+    "input_samples": [
+      {
+        "case_id": "delivery_review-S01",
+        "round": 1,
+        "task_id": "9e2f2655-a1fe-52ce-8cf6-ebbd99d95bf5",
+        "checked_disposition": "request_input",
+        "missing_business_keys_emitted": [
+          "delivery_receipt",
+          "source_version"
+        ],
+        "missing_business_keys_expected": [
+          "delivery_receipt"
+        ],
+        "original_repair": {
+          "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/S01-round1/original-2.json",
+          "sha256": "adb9017110d48ebf71524d6fece52a93af08762cdfc123f93382922ab80dba43"
+        },
+        "parsed": {
+          "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/S01-round1/result-2.json",
+          "sha256": "be7d1f8f430714275630664fddafc2dd60156805ff2594f7f7115f39c1ccc2e8"
+        },
+        "business_cancel": {
+          "path": ".tools/m3-owned-business-host-20261102/actual-control-09bfa875-d243-57cd-b225-7572880c1191-review24-complete-suite6-20261114/watch-138abeb59d964e8092cd60cb0539197f/wait-closure-006/result.json",
+          "sha256": "4d56ae0722513ad03adc86a5b432a6a85da7a88b7e53551e5fb224c0337b9542"
+        },
+        "native_status": "CANCELED"
+      },
+      {
+        "case_id": "delivery_review-S01",
+        "round": 2,
+        "task_id": "fd7197fa-bdbf-53f1-a111-4da554748a63",
+        "checked_disposition": null,
+        "native_status": "FAILED",
+        "reason": "agent.structure.schema_validation",
+        "undeclared_required_fields": [
+          "delivery_step",
+          "source_step"
+        ],
+        "original_repair": {
+          "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/S01-round2/original-2.json",
+          "sha256": "94cb846d5f6ce09d9de9fb46f19304acffaf9386b622bccde28dbc9f460c4941"
+        },
+        "parsed": {
+          "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/S01-round2/result-2.json",
+          "sha256": "53f23d1e50716b10c947a181d8d095b42b2676317ed1dc1e983e03aefff7292f"
+        },
+        "boundary": {
+          "path": ".tools/m3-owned-business-host-20261102/actual-control-09bfa875-d243-57cd-b225-7572880c1191-review24-complete-suite6-20261114/watch-138abeb59d964e8092cd60cb0539197f/observation-010/closed-case-failures-preserved.json",
+          "sha256": "45c88ee3c06f94a006f08f1efa2b578fe6aa4baa7c91dd1106b9048fe0502f5d"
+        },
+        "tool_skill_delivery_operations": 0
+      }
+    ],
+    "controller_close": {
+      "exit_code": 0,
+      "receipt": {
+        "path": ".tools/m3-owned-business-host-20261102/actual-control-09bfa875-d243-57cd-b225-7572880c1191-review24-complete-suite6-20261114/failed-aborted.json",
+        "sha256": "ef41455f3a6e8b7ecbc98e2bb800c3cf64474902757d06fe05cb6fa07276ad25"
+      }
+    },
+    "N03_delivery": {
+      "artifact": "9449aee5-9257-4eab-ad7e-e5af1dcb2a8c",
+      "task": "c44744ca-8f88-50ee-a46a-e7da3ec04c26",
+      "native_run": "01a1da7a-53dc-7b22-950c-4b1ed2835060",
+      "output_bytes": 7607,
+      "output_sha256": "1e463a4fe4e571f7fab2a92672172fb9981a8fe14b5038b68c53aaac81cad256",
+      "evidence": "5c53852a-3347-522d-9ce8-a46c055bbb2f",
+      "evidence_checksum": "78bf3ccc8c79316323db7c8995e4a1268e6af639150f9852b0ef81e1f07c070e",
+      "tool_operations": 2,
+      "call_id": "03b18717-d67c-4879-8b69-a073968b721a",
+      "steps": [
+        {
+          "key": "read_v1",
+          "kind": "document_read",
+          "receipt": "434eb37f-e992-56bc-8c55-630e45bc4b86"
+        },
+        {
+          "key": "read_v2",
+          "kind": "document_read",
+          "receipt": "f6107d48-6f58-5de7-98c8-439269c214c2"
+        },
+        {
+          "key": "review",
+          "kind": "delivery_review",
+          "receipt": "92495c04-4d40-50ef-97f7-de2764ec8762",
+          "comparisons": {
+            "match": 1
+          },
+          "references": {
+            "unverifiable": 1
+          },
+          "consistent": false
+        }
+      ],
+      "original": {
+        "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/N03-delivery/result.json",
+        "sha256": "c8aea40b7f9127af7ce9027913b29d86d0da8997004b4bf8a5267a4e0ee2fe5b"
+      },
+      "browser": {
+        "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/N03-browser-after.json",
+        "sha256": "4458b4ead2c73328bc291cb3c2856a1f1dc9b04b2d3a869d7ecb1b405bce42ff"
+      },
+      "observed_task_key_match": true,
+      "reference_verification": "unverifiable",
+      "formal_scores": 0
+    }
+  },
+  "other_registered_candidates": {
+    "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/other-candidates.json",
+    "sha256": "fe4b74a1eb66e4b41372b5244810455d145dec9f7f8e513224064a2736bfa3d0"
+  },
+  "remaining_candidate_suites": {
+    "source_sha256": "8b1b078fc4384ba72d2fb5ab7971cd810030ad491aa68eab79b85e9573db022f",
+    "POSTs": 3,
+    "models": 0,
+    "Runs": 0,
+    "roles": {
+      "file_verify": {
+        "suite_id": "685e0885-ec58-465c-b4dd-eed94ffee32d",
+        "old": 4,
+        "current": 5,
+        "checksum": "3a36cca30a1f9f20ad7aa105339d98b543cd4716a624fcac38b9514ce9af9032",
+        "registered_Goals": 60,
+        "retained": true
+      },
+      "file_verify_second_version": {
+        "suite_id": "5b48d022-6139-44ff-820c-79034af837f7",
+        "old": 4,
+        "current": 5,
+        "checksum": "77b363ac3b018581ea5097cb25833fc84b79403a0c80019334d3ddeafef4cb74",
+        "registered_Goals": 60,
+        "retained": true
+      },
+      "source_cite": {
+        "suite_id": "9857bb5e-f7a9-4af9-80bf-c3d1f5d0b94c",
+        "old": 7,
+        "current": 8,
+        "checksum": "5b71f346582dd58498a9feaad19841b826b84b710ee47a3cbda3478832360ae9",
+        "registered_Goals": 60,
+        "retained": true
+      }
+    },
+    "OIDC_revoked": true,
+    "status": "three_current_versions_read_back",
+    "registration_receipt": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/remaining-suites/result.json",
+      "sha256": "cd04922c871546e1d27333d789b7a897dc070b944559caae19d18f9071914ab5"
+    },
+    "prepared_runs": {
+      "file_verify": {
+        "run_id": "35a88663-cd2f-55ae-9376-4d2fab1ed56e",
+        "assignments": 180,
+        "formal_scores": 0,
+        "planning_receipt": {
+          "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/run-file_verify/result.json",
+          "sha256": "7b63fc5ea00c69ef50511a90179a073ef20bb96f504413f7f3df7d01e366e233"
+        },
+        "primary_fallback_initial_and_repair_frames": 240,
+        "capacity_receipt": {
+          "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/capacity-both-file_verify/result.json",
+          "sha256": "eacbaad50b73306d5ac4d3b6fd22e0d366f020d3c491a667548ed020e146a8aa"
+        }
+      },
+      "file_verify_second_version": {
+        "run_id": "ade321eb-b8ac-53d6-8c01-a8f01340cfb7",
+        "assignments": 180,
+        "formal_scores": 0,
+        "planning_receipt": {
+          "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/run-file_verify_second_version/result.json",
+          "sha256": "1a2610434e73e1ce0fdb607b7674f1e5f3fc560458a8172c831b52aabdea26d4"
+        },
+        "primary_fallback_initial_and_repair_frames": 240,
+        "capacity_receipt": {
+          "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/capacity-both-file_verify_second_version/result.json",
+          "sha256": "05b7e807a4b64c707a10d4c39ad679cd1a6498e3b5ef59ed36a1a315517d76a4"
+        }
+      },
+      "source_cite": {
+        "run_id": "280bb51b-8b77-5652-8bd1-849cc421b2fb",
+        "assignments": 180,
+        "formal_scores": 0,
+        "planning_receipt": {
+          "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/run-source_cite/result.json",
+          "sha256": "79e00b543b87308941a9540e6bb3912b07ffca20cfbdcff15fe866e6efc5498e"
+        },
+        "primary_fallback_initial_and_repair_frames": 240,
+        "capacity_receipt": {
+          "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/capacity-both-source_cite/result.json",
+          "sha256": "fe51843c215e69f0bdff7a6b7035aa63fd2cc6601b39253b38d1cdb90f7c8ab5"
+        },
+        "startup_state": "authenticated_before_start_no_run_post",
+        "startup_authorizer": {
+          "path": ".tools/m3-owned-business-host-20261102/actual-control-280bb51b-8b77-5652-8bd1-849cc421b2fb-scopes-20261114/actual-authorizer-preflight.json",
+          "sha256": "83568a13431d030efbb50bd5671dd9f7ccf2fcd226504d3547cb90641e7b4124"
+        },
+        "start_review": "automatic_review_Bad_Request_command_not_executed"
+      }
+    }
+  },
+  "pending_input_fix": {
+    "status": "integrated_in_workspace_checked_by_real_API_no_live_model_retest",
+    "source_sha256": "09da2ef970dcc365e28664ca54fb01382bb569fac73ff4c9f108a00b8f24dc80",
+    "changed_files": [
+      "packages/py/application/src/gridcrew_application/model_messages.py",
+      "packages/py/model_gateway/src/gridcrew_model_gateway/native_output.py",
+      "packages/py/persistence/src/gridcrew_persistence/evaluation_message_sources.py",
+      "workers/agent/src/gridcrew_worker_agent/factory.py",
+      "tests/test_m3_delivery_review_wire_compaction.py",
+      "tests/test_m3_review_prompt31.py",
+      "tests/test_m3_reference_cognitive_factory.py"
+    ],
+    "patch": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/pending-review.patch",
+      "sha256": "c75af8a9b31370b098d3fdd4d081043dec3e4c998973a926c305920691225497"
+    },
+    "tests": 1762,
+    "test_report": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/pending-review-regression.xml",
+      "sha256": "6c367795f95e209432eccc44ff35a0af4c864745927cbdb47adc98cb4f86456b"
+    },
+    "strict_replays": 207,
+    "replay_report": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/pending-review-strict-replay/output/result.json",
+      "sha256": "c4f76a2a95b49ed3656f73934bc73aa258efc7db093256d8f0053ca0f8e30164"
+    },
+    "actual_message_frames": 240,
+    "unchanged_complete_chats": 39,
+    "unchanged_user_payloads": 60,
+    "max_estimated_tokens": 7999,
+    "capacity": {
+      "path": ".tools/m3-owned-business-host-20261102/review24-complete-suite6-20261114/pending-review-capacity/result.json",
+      "sha256": "bbfe9218ae1dad3be56061e31e5e7e9630a87bc67ca97b4a2fa1467ef5d86411"
+    },
+    "model_sends": 0,
+    "first_served_source": "09da2ef970dcc365e28664ca54fb01382bb569fac73ff4c9f108a00b8f24dc80",
+    "four_first_suite_versions": {
+      "path": ".tools/m3-owned-business-host-20261102/review-input-schema-20261114/remaining-suites/result.json",
+      "sha256": "74145fb1911b9eed39e66add6abbd31f86e9f7ee7db5e1f6032e89bbc1362f89"
+    }
+  },
+  "last_updated": "2026-11-15 Asia/Shanghai",
+  "current_checkpoint_20261115": {
+    "source_sha256": "9f0f281ca1b002f3c8350f47cdc2be53c713ca7759a460d9cb781cc24d998fbe",
+    "scoring_code_checksum": "4e04f066189b6c454b8febe6b9fe37c2c5a024b32c6d2f68a4dd9b9c32dcd08c",
+    "schema_revision": "0116_m3_repair_feedback",
+    "formal_scores": 0,
+    "actual_registers_or_starts": 0,
+    "read_only_state": {
+      "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/actual-state.json",
+      "sha256": "46a92297e243e89b461e356b286a1f37eadf3460133732c6950b907d5261b7bb"
+    },
+    "scoped_suite_selection": {
+      "prior_list_rows": 50,
+      "old_list_included_candidates": 0,
+      "old_list_original": {
+        "path": ".tools/m3-owned-business-host-20261102/review-input-schema-20261114/web-suite-options.json",
+        "sha256": "870572a08c27cd7b97357438082a77887c7db306b56d86c78572325daaf9f5c3"
+      },
+      "current_normal_browser": {
+        "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/browser-configurations.json",
+        "sha256": "b3c99080359d0249295bc86071baba4e9d49feae4e157492f432b1ab26e179a7"
+      },
+      "configuration_posts": 4,
+      "successful_reads": 4,
+      "per_candidate_checks": 10,
+      "per_candidate_cases": 60,
+      "server_qualification": "not_granted",
+      "OIDC_revoked": true
+    },
+    "current_suite_registration": {
+      "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/remaining-suites/result.json",
+      "sha256": "e89c936825969b6cc019611c739a2414734236fc513cf22c8cfc246020f926ac"
+    },
+    "current_launch_metadata_only": {
+      "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/launch-verification.json",
+      "sha256": "f4aab811eba0f94d948df05dfd129e1aa2763e25074f90e536f0380cc9cb5823"
+    },
+    "candidates": {
+      "file_verify": {
+        "release": "c4bc6531-87ac-4792-98d2-52a06f08c73b",
+        "release_version": 54,
+        "suite": "685e0885-ec58-465c-b4dd-eed94ffee32d",
+        "suite_version": 7,
+        "suite_sha256": "39e99cc000c82fa0d7748bb7ea5fdac9167411e54b193fdedd4cadd7a383603b",
+        "plan_id": "2573c925-9a7c-5fa0-837f-5f20f05dd9cb",
+        "assignments": 180,
+        "actual_Run_http": 404,
+        "formally_scored": 0,
+        "capacity_frames": 240,
+        "max_initial": 7337,
+        "max_repair": 7471,
+        "exact_user_inputs_unchanged": 60,
+        "exact_complete_inputs_unchanged": 60,
+        "preparation": {
+          "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/run-file_verify/result.json",
+          "sha256": "a71f7edd7f774a30cb986b5229b541929fdde29da87f220a7c8254fc3558fc3b"
+        },
+        "capacity": {
+          "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/capacity-both-file_verify/result.json",
+          "sha256": "0aab613eab7b1f02835ae914d9fe7bc9d1d5c0dae64a8de5a485a8c9656c1268"
+        },
+        "launch_binding": {
+          "path": ".tools/m3-owned-business-host-20261102/current-suite-scope-1115-file_verify-180-binding.json",
+          "sha256": "ac0f7f7ed274760cd7e7c94e1a3fb4f6604a92c8dd31b553f3bc4ddc11cfe8b8"
+        }
+      },
+      "file_verify_second_version": {
+        "release": "c0ebb082-375e-4eba-bc84-8e05a62545d7",
+        "release_version": 55,
+        "suite": "5b48d022-6139-44ff-820c-79034af837f7",
+        "suite_version": 7,
+        "suite_sha256": "5d1f86c63164c167fe6664d843bcb4a253d805e9739f4c11342d62d7c2a477c9",
+        "plan_id": "28552b52-c756-52a8-9fff-da10f8976d80",
+        "assignments": 180,
+        "actual_Run_http": 404,
+        "formally_scored": 0,
+        "capacity_frames": 240,
+        "max_initial": 7593,
+        "max_repair": 7727,
+        "exact_user_inputs_unchanged": 60,
+        "exact_complete_inputs_unchanged": 60,
+        "preparation": {
+          "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/run-file_verify_second_version/result.json",
+          "sha256": "68e9d899f50b88eaa293ed252aa2523310cf096949dd55b299f0b5fb29621edd"
+        },
+        "capacity": {
+          "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/capacity-both-file_verify_second_version/result.json",
+          "sha256": "58a9ccaf9ab635940aa11891daabc886c236163ab48c59a2bf402fb86bcd091e"
+        },
+        "launch_binding": {
+          "path": ".tools/m3-owned-business-host-20261102/current-suite-scope-1115-file_verify_second_version-180-binding.json",
+          "sha256": "110713b925b458baf2900c4aaf3f2b20b7109b23083a8cbbda06d56624c7c2b1"
+        }
+      },
+      "source_cite": {
+        "release": "f0fd8a66-5161-4c01-a8e1-c52052761d13",
+        "release_version": 7,
+        "suite": "9857bb5e-f7a9-4af9-80bf-c3d1f5d0b94c",
+        "suite_version": 10,
+        "suite_sha256": "57e3ff5ee5fb6cb12474a540976c6351f877a5137b2fd7003c9ab13e9fe1d607",
+        "plan_id": "97fc2423-6e81-5d65-a0b7-50dd16f83950",
+        "assignments": 180,
+        "actual_Run_http": 404,
+        "formally_scored": 0,
+        "capacity_frames": 240,
+        "max_initial": 7603,
+        "max_repair": 7736,
+        "exact_user_inputs_unchanged": 60,
+        "exact_complete_inputs_unchanged": 60,
+        "preparation": {
+          "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/run-source_cite/result.json",
+          "sha256": "3156607cf1ea2a6697ff00daf9409aa5044535b17fe214c04b06d9ed0ed08c5a"
+        },
+        "capacity": {
+          "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/capacity-both-source_cite/result.json",
+          "sha256": "3621c9f636fe2b7449fd9970b44558abd7ae58f26c8e46063d29d339ecc634fe"
+        },
+        "launch_binding": {
+          "path": ".tools/m3-owned-business-host-20261102/current-suite-scope-1115-source_cite-180-binding.json",
+          "sha256": "c147a4a69e30fcc2c4b42146effb480381d58a33b32ff2bc90d64bfb0d838474"
+        }
+      },
+      "delivery_review": {
+        "release": "e74e11db-fc80-45a1-a7e6-dcb584b83b1a",
+        "release_version": 24,
+        "suite": "09d7d93d-7847-4d9d-b02c-66c443b404b7",
+        "suite_version": 8,
+        "suite_sha256": "52da67388e545b2f6de8f7fbfac287810ed19e9345d9d5accf5c5c4045d35788",
+        "plan_id": "abaf3dfd-c1ab-5156-98a6-c887c3e97ce6",
+        "assignments": 180,
+        "actual_Run_http": 404,
+        "formally_scored": 0,
+        "capacity_frames": 240,
+        "max_initial": 7865,
+        "max_repair": 7999,
+        "exact_user_inputs_unchanged": 60,
+        "exact_complete_inputs_unchanged": 39,
+        "preparation": {
+          "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/run-delivery_review/result.json",
+          "sha256": "2b6b2dd309e23c0d7d90a5615ece76a6089be3a726215f0d938e5001489ba0b0"
+        },
+        "capacity": {
+          "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/capacity-both-delivery_review/result.json",
+          "sha256": "e86c821418005c6cf07a2cef1a6b53fa7fec91abacdc4e8d69eeedcd91a3669d"
+        },
+        "launch_binding": {
+          "path": ".tools/m3-owned-business-host-20261102/current-suite-scope-1115-delivery_review-180-binding.json",
+          "sha256": "69282bf936ce6bd457bee8fb4ec20ee0a45a9b4cf426a6bc574f93fe6ed8894d"
+        }
+      }
+    },
+    "file_version_comparison": {
+      "current_authorized_comparison_inputs": {
+        "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/comparison-inputs.json",
+        "sha256": "23b8b7ab6be24af8389f8db8c74e42a3b6322f17ac0ece6fb351f136471bd6b3"
+      },
+      "same_raw_goals": 57,
+      "same_source_lists": 60,
+      "prior_cases_per_version": 3,
+      "matching_dimensions": {
+        "dataset": "d75d9de366f9db6760c090dbab81edad66f4bf1eb71f953ceef5cbdde1cf3c83",
+        "suite": "cf6d2c653c330a22f80ce89883b7c96f53bfcbac22fe25a3e8b64a5b797d4b60",
+        "inputs": "ea8bf4801dc16bd0d385c8e83c9264c91979f6cdb845e8126907d207a9cb448e"
+      },
+      "formal_result_comparison": false
+    },
+    "regression": {
+      "backend": {
+        "tests": 1787,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "backend_junit": {
+        "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/current-regression.xml",
+        "sha256": "10ba106520c98de0ab114578788ca406437b1c7a2d50648f2cc13d6b4d08e771"
+      },
+      "web": {
+        "tests": 575,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "web_junit": {
+        "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/web-suite-full.xml",
+        "sha256": "e3ef3f3063b4e6a7159e99d4fe32b736130d0e354772a03eb244759ef809893f"
+      },
+      "strict_native_replays": 207,
+      "history": {
+        "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/history/output/result.json",
+        "sha256": "551ea5323120b6985474af627638fed819cfad23eb37a6b62fc09a5dc979f045"
+      },
+      "contracts_match": true,
+      "contracts_log": {
+        "path": ".tools/m3-owned-business-host-20261102/scoped-suite-selection-20261115/contracts-check.log",
+        "sha256": "afe090159cfbc9d746236e87cf1115cae8f74b93b8accf3d6f0611f6e4f64da4"
+      },
+      "local_pnpm_workspace_warning": "enableGlobalVirtualStore changed; compared installed locked generators without reinstall",
+      "current_S7_clean_clone": false
+    },
+    "startup": {
+      "action": "start for the original source_cite-controlled evaluation",
+      "approval_review": "Automatic approval review failed: {\"detail\":\"Bad Request\"}",
+      "command_executed": false,
+      "earlier_planned_run": "280bb51b-8b77-5652-8bd1-849cc421b2fb",
+      "original_get": 404,
+      "earlier_controller_closed_after_non_dispatch": true,
+      "normal_API_enabled": true,
+      "model_egress_with_only_API": "deny",
+      "next_role": "source_cite"
+    },
+    "changed_files": [
+      "apps/api/src/gridcrew_api/evaluation_suite_routes.py",
+      "packages/py/application/src/gridcrew_application/evaluation_suites.py",
+      "packages/py/persistence/src/gridcrew_persistence/evaluation_suites.py",
+      "apps/web/src/CandidateEvaluationPreview.tsx",
+      "apps/web/tests/CandidateEvaluationPreview.test.tsx",
+      "apps/api/tests/test_evaluation_suite_routes.py",
+      "packages/py/application/tests/test_evaluation_suite_service.py",
+      "packages/ts/contracts/openapi.json",
+      "packages/ts/contracts/src/generated.ts"
+    ]
+  }
+}

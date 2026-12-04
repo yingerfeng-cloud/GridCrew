@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "baseline_commit": "e8b76a6f69b2677d5b4d1eed5bcdaed0cbf62003",
+  "source_sha256": "b441c100e9af31940300e48f0d4e9f33235725eb72a28d9102da9c4170a700b2",
+  "python_unique_passed": 431,
+  "new_test_file_passed": 52,
+  "checks_complete": true,
+  "pending_checks": [],
+  "checks": [
+    {
+      "label": "acceptance-estimate-final-target",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-estimate-final-target/result.json",
+      "result_sha256": "a920f9efe9791aa1dd82ad2406b5c37db97b594585a706706b52acb0143a39e2",
+      "stdout_sha256": "21624eb6f4dedea56c48f3f9f79a1820269655ccc4d603dbc08acd01bfcab99c",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "packages/py/model_gateway/tests",
+        "packages/py/application/tests/test_model_sending.py",
+        "packages/py/application/tests/test_model_input_exports.py",
+        "packages/py/persistence/tests/test_model_send_preparation.py",
+        "packages/py/persistence/tests/test_model_input_evidence.py",
+        "packages/py/persistence/tests/test_model_preparation.py",
+        "tests/test_m3_model_counter_assets.py",
+        "tests/architecture",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-estimate-final-target/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-estimate-final-target/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-estimate-final-target/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "b441c100e9af31940300e48f0d4e9f33235725eb72a28d9102da9c4170a700b2",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 6.518,
+      "actual_results_sha256": "48c514029ebff99b5cbe5b59b63c96157e8ea9fe1b8566952484c29c3a4d11b1",
+      "actual_junit_sha256": "47094c86cecfed5c03ec10f4a2541b3bc3a85c6e983c0752ace22afbf6d81261"
+    },
+    {
+      "label": "acceptance-estimate-final-types",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-estimate-final-types/result.json",
+      "result_sha256": "2f3a8c945f797bcf8a60bcc1cdee4dfbf351d717cd3972aff14ab57047c88861",
+      "stdout_sha256": "f9b79441a102333f78f77256c1cd8c4ba8ba391e73ee7598db448e5fb1134383",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "b441c100e9af31940300e48f0d4e9f33235725eb72a28d9102da9c4170a700b2",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.824
+    },
+    {
+      "label": "acceptance-estimate-final-lint",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-estimate-final-lint/result.json",
+      "result_sha256": "1a20abe7000094e0fec0f96c1cb560a0b4d7e4b7a079fbda41cbafe6905b5be5",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "b441c100e9af31940300e48f0d4e9f33235725eb72a28d9102da9c4170a700b2",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.168
+    },
+    {
+      "label": "acceptance-estimate-final-format",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-estimate-final-format/result.json",
+      "result_sha256": "2abf2643f687ee84a5983b683a4b14ba05ce0d17122f0214249acbf9fcd9f46a",
+      "stdout_sha256": "f71157c7d83437fe87555915557f909f4f196b0dae73304ec98a9ea467bdd1b8",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "b441c100e9af31940300e48f0d4e9f33235725eb72a28d9102da9c4170a700b2",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.181
+    },
+    {
+      "label": "acceptance-estimate-final-contracts",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-estimate-final-contracts/result.json",
+      "result_sha256": "ce38fee9b5babf4312fe720781df0d799d7a897f489935f6e4fc2832bcd1a493",
+      "stdout_sha256": "8d25fd6d99835c5c1e847c92ff6cf0041b425566c8d250aad9e744082e7575af",
+      "command": [
+        "env",
+        "CI=1",
+        "COREPACK_HOME=/Users/joiefu/Project/GridCrew/.tools/corepack",
+        ".venv/bin/python",
+        "scripts/check_generated_contracts.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "b441c100e9af31940300e48f0d4e9f33235725eb72a28d9102da9c4170a700b2",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 5.411
+    },
+    {
+      "label": "acceptance-estimate-final-freeze",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-estimate-final-freeze/result.json",
+      "result_sha256": "f0a0595976cb417342df25bc4fed062a4f9137dbacf4fa5bd34e215856dd593b",
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "b441c100e9af31940300e48f0d4e9f33235725eb72a28d9102da9c4170a700b2",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 6.183
+    },
+    {
+      "label": "acceptance-estimate-final-baseline",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-estimate-final-baseline/result.json",
+      "result_sha256": "fa774ae97dbfc089b9db7761ea38b8a5c62607b9b8f5a74dd96453f1ae6cded1",
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit_code": 0,
+      "source_sha256": "b441c100e9af31940300e48f0d4e9f33235725eb72a28d9102da9c4170a700b2",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 39.216
+    },
+    {
+      "label": "acceptance-estimate-final-security",
+      "result_path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/acceptance-estimate-final-security/result.json",
+      "result_sha256": "56fe80c7fff4a9f74e734509d0a4edd0450f35168a86a2578f2f1a0228b2ac97",
+      "stdout_sha256": "0b1f9c2a831b56b5e4d8ae9541d4b94c296c806786f71a97379f76627164599b",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "b441c100e9af31940300e48f0d4e9f33235725eb72a28d9102da9c4170a700b2",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.772
+    }
+  ],
+  "changed_executable_files": {
+    "packages/py/contracts/src/gridcrew_contracts/model_input_estimates.py": "2610bb5a8eed97c2b877bded8293c66107ccf039087805810a70e801176f1d35",
+    "packages/py/model_gateway/src/gridcrew_model_gateway/input_estimates.py": "62f4793f0e74be45398e86fdb0d040a017657e9d490438dfce805d1737d8ee41",
+    "packages/py/model_gateway/src/gridcrew_model_gateway/http_transport.py": "8ae03a7911b8a42dc83dc0c4c122fb9b976c0da2fb1b328776afe1f44a5fab16",
+    "packages/py/model_gateway/tests/test_input_estimates.py": "53eacd1919bd9987920a11833de6350d6ab2c7f876d235b7d562f8e85943dc3d"
+  },
+  "default_factory": {
+    "path": "workers/agent/src/gridcrew_worker_agent/factory.py",
+    "sha256": "a956d914b2ed1168efe4836b91fcd18ffaaa1c76def64bc665241dabfd6c9cac",
+    "transport_constructors": 2,
+    "estimated_mode_enabled": false
+  },
+  "scope": "disabled estimate and input-binding transport branch, explicit in-process HTTP software ports and legacy regressions",
+  "estimator_is_provider_upper_bound": false,
+  "reference_heuristic": "ceil(visible wire UTF-8 bytes/3)+512+24 per message",
+  "formal_preparer_and_budget_integrated": false,
+  "new_real_model_calls": 0,
+  "new_database_runs": 0,
+  "docker_runs": 0,
+  "frontend_runs": 0,
+  "minimal_proposal_approved": false,
+  "full_m3_acceptance_claimed": false,
+  "phase": "S5 implementation; S3 disabled implementation preparation; no runtime activation"
+}

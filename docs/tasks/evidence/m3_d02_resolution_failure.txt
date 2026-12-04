@@ -1,0 +1,10 @@
+error: No solution found when resolving dependencies
+  cause: Because langgraph-sdk==0.4.2 depends on websockets>=14,<16 and langgraph-sdk>=0.4.2 depends on websockets==17.1, we can conclude that langgraph-sdk==0.4.2 cannot be used.
+         And because only the following versions of langgraph-sdk are available:
+             langgraph-sdk<=0.4.2
+             langgraph-sdk>=0.4.3
+         we can conclude that langgraph-sdk>=0.4.2,<0.4.3 cannot be used. (1)
+
+         Because langgraph-sdk>=0.4.3 depends on websockets>=14,<17 and websockets==17.1, we can conclude that langgraph-sdk>=0.4.3 cannot be used.
+         And because we know from (1) that langgraph-sdk>=0.4.2,<0.4.3 cannot be used, we can conclude that langgraph-sdk>=0.4.2 cannot be used.
+         And because langgraph>=1.2.12 depends on langgraph-sdk>=0.4.2 and you require langgraph==1.2.12, we can conclude that your requirements are unsatisfiable.

@@ -1,0 +1,416 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-25T10:28:38.993352+00:00",
+  "source_sha256": "18b1b1dd5f1b8b0a22fa98b969e5faf808b0d2878146f6c94a4d77c5f3772643",
+  "status": "real_File_Tool_and_Skill_completed_final_Task_delivery_timed_out_not_accepted",
+  "run_id": "72335070-1f56-57ab-a1d5-44af5187e0c7",
+  "task_id": "add36b69-6192-56ac-8528-f2954ab9cfee",
+  "case_id": "file_verify-N02",
+  "round": 1,
+  "model": {
+    "physical_requests": 1,
+    "call_id": "192842c7-35fe-4860-a240-3fa4ccfd563f",
+    "receipt_id": "1b41f97a-17c1-467e-bb3a-b1fd62ca6684",
+    "http_status": 200,
+    "actual_model": "qwen3.8-flash",
+    "usage": {
+      "completion_tokens": 1431,
+      "prompt_tokens": 5709,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 5709
+      },
+      "total_tokens": 7140
+    },
+    "schema_valid": true,
+    "schema_repairs": 0,
+    "Agent_result": "checked_candidate",
+    "original_input_response_lengths_and_SHA_verified": true
+  },
+  "actual_capability_results": {
+    "SkillRuns": 1,
+    "Skill_attempts": 1,
+    "Skill_results": 1,
+    "ToolCalls": 1,
+    "Tool_attempts": 1,
+    "Tool_results": 1,
+    "File_dispatch_records": 1,
+    "File_GET_and_original_authorization_completed": true,
+    "output_bytes": [
+      {
+        "kind": "tool_call_results",
+        "result_id": "e85020ed-9f0d-5781-9277-64a52ee262f7",
+        "artifact_id": "dec47e36-da20-42ed-9466-7ff187e931e9",
+        "artifact_version": 1,
+        "bytes": 262,
+        "sha256": "bec167c4523c4da9de9e7b607bc6e9d54ec433fb1dcb7fc2ceb1e91c03cc4159",
+        "scan_status": "not_scanned"
+      },
+      {
+        "kind": "skill_run_results",
+        "result_id": "860328a3-6488-5154-9a7a-98f32722d3bd",
+        "artifact_id": "11bea693-c158-4b2b-9a00-49680aa1920f",
+        "artifact_version": 1,
+        "bytes": 300,
+        "sha256": "60a16e477f4bfb59a4754ae4fa017d917a7872648d53541441d03285946d86f1",
+        "scan_status": "not_scanned"
+      }
+    ],
+    "independent_S3_output_length_and_SHA_verified": true,
+    "scan_metadata_not_rewritten": true,
+    "staged_delivery_versions": [
+      {
+        "id": "3e65e8ec-c07e-4fb3-b24b-913158ef71d2",
+        "business_key": "task-agent-delivery-15937768fcea57b389ce44b78e1ea2cd",
+        "version": 1,
+        "checksum": "2e79514426fdc4ef8a7be23ebf79ef5a2f428bd1f751006c4cd95100bece9ceb",
+        "size_bytes": 3013,
+        "storage_status": "available",
+        "scan_status": "not_scanned"
+      }
+    ],
+    "final_Task_deliverables": 0,
+    "Tool_Skill_outputs_and_staging_preserved": true
+  },
+  "native_Task_outcome": {
+    "status": "FAILED",
+    "closed_at": "2026-10-25T10:07:36.148471+00:00",
+    "execute_step_status": "COMPLETED",
+    "execute_step_started_at": "2026-10-25T10:03:03.948346671Z",
+    "execute_step_completed_at": "2026-10-25T10:03:41.752152842Z",
+    "delivery_taken_by_registered_Artifact_Worker": true,
+    "delivery_Worker_CancelledError_logs": 4,
+    "per_attempt_max_seconds": 60,
+    "original_total_automatic_deadline_seconds": 300,
+    "terminal_timeout": "TIMEOUT_TYPE_SCHEDULE_TO_CLOSE",
+    "last_failure_chain_includes_START_TO_CLOSE": true,
+    "native_events": [
+      {
+        "event_id": "39",
+        "time": "2026-10-25T10:03:03.946088255Z",
+        "kind": "activityTaskScheduledEventAttributes",
+        "activity": "gridcrew.task.agent.execute_step.v1",
+        "retry_state": null
+      },
+      {
+        "event_id": "40",
+        "time": "2026-10-25T10:03:03.948346671Z",
+        "kind": "activityTaskStartedEventAttributes",
+        "activity": "gridcrew.task.agent.execute_step.v1",
+        "retry_state": null
+      },
+      {
+        "event_id": "41",
+        "time": "2026-10-25T10:03:41.752152842Z",
+        "kind": "activityTaskCompletedEventAttributes",
+        "activity": "gridcrew.task.agent.execute_step.v1",
+        "retry_state": null
+      },
+      {
+        "event_id": "47",
+        "time": "2026-10-25T10:03:41.759966384Z",
+        "kind": "activityTaskScheduledEventAttributes",
+        "activity": "gridcrew.task.agent.deliver.v1",
+        "retry_state": null
+      },
+      {
+        "event_id": "48",
+        "time": "2026-10-25T10:06:48.802345887Z",
+        "kind": "activityTaskStartedEventAttributes",
+        "activity": "gridcrew.task.agent.deliver.v1",
+        "retry_state": null
+      },
+      {
+        "event_id": "49",
+        "time": "2026-10-25T10:07:36.116976547Z",
+        "kind": "activityTaskTimedOutEventAttributes",
+        "activity": "gridcrew.task.agent.deliver.v1",
+        "retry_state": "RETRY_STATE_TIMEOUT"
+      },
+      {
+        "event_id": "55",
+        "time": "2026-10-25T10:07:36.148471214Z",
+        "kind": "workflowExecutionFailedEventAttributes",
+        "activity": null,
+        "retry_state": null
+      }
+    ],
+    "full_Task_passed": false
+  },
+  "delivery_diagnosis": {
+    "observed_fact": "delivery Activity was taken and retried; native deadline expired without TaskDeliverable",
+    "prior_queue_interpretation_corrected": "earlier History snapshot had not persisted ActivityStarted yet; it did not prove no Worker poller or unregistered queue",
+    "queue_unregistered_not_the_cause_claimed": true,
+    "static_source_confirmed_cross_session_self_wait": "outer publisher holds Task FOR UPDATE while awaited decision recheck opens another session that asks for same Task lock",
+    "static_call_chain": [
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_delivery_publication.py",
+        "line": 275,
+        "function": "SqlTaskAgentDeliveryPublisher.deliver",
+        "fact": "opens outer transaction; locks Task row FOR UPDATE at line280"
+      },
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_delivery_publication.py",
+        "line": 303,
+        "function": "current_execution / capture_current",
+        "fact": "while outer Task lock is held, calls reader.read_execution and assembler.prepare"
+      },
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_delivery.py",
+        "line": 61,
+        "function": "SqlTaskAgentDeliveryReader.read_execution",
+        "fact": "uses SqlTaskAgentPlanReader.read_checked"
+      },
+      {
+        "path": "packages/py/application/src/gridcrew_application/task_delivery.py",
+        "line": 113,
+        "function": "TaskAgentDeliveryAssembler.prepare",
+        "fact": "reads all actual outputs through SqlTaskCapabilityOutputs.read_delivery; its read_checked/step route also re-enters delivery reader"
+      },
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/capability_outputs.py",
+        "line": 558,
+        "function": "SqlTaskCapabilityOutputs.read_delivery",
+        "fact": "calls reader.read_checked and reader.step for original complete plan"
+      },
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_plans.py",
+        "line": 107,
+        "function": "SqlTaskAgentPlanReader.read_checked",
+        "fact": "rechecks original decision using decisions.with_native(...).record with expected original candidate"
+      },
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/agent_decision_evidence.py",
+        "line": 317,
+        "function": "SqlAgentDecisionEvidence.record",
+        "fact": "opens independent session.begin at line334 and calls _record_in_session"
+      },
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/agent_decision_evidence.py",
+        "line": 457,
+        "function": "SqlAgentDecisionEvidence._record_in_session",
+        "fact": "EstimatedModelInputEnvelopeDocument invokes usage_limits.verify_candidate with independent inner session"
+      },
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/model_task_usage.py",
+        "line": 83,
+        "function": "SqlModelTaskUsageLimits.verify_candidate -> _total -> lock_receipt",
+        "fact": "_total line103 calls lock_receipt; lock_receipt at line45 selects the same Task FOR UPDATE"
+      }
+    ],
+    "onsite_pg_blocking_pids_captured": false,
+    "onsite_blocker_graph_claimed": false,
+    "static_path_is_not_fabricated_as_live_database_capture": true,
+    "transaction_reuse_fix_implemented": false,
+    "transaction_reuse_fix_verified": false,
+    "transaction_reuse_fix_enabled": false
+  },
+  "exact_stop": {
+    "four_owned_core_roles_stopped": true,
+    "dispatcher_status": "owned_first_normal_dispatcher_stopped",
+    "ordinary_model_operations": 10,
+    "held_CNY": "37.7080",
+    "settled_CNY": "0",
+    "collector_status": "CANCELED",
+    "collector_closed_at": "2026-10-25T10:15:02.685665+00:00",
+    "unstarted_pending_intents_preserved": 179,
+    "cancellation_model_requests": 0,
+    "cancellation_funding_or_registry_mutation": false,
+    "retained_holds_are_not_confirmed_provider_spend": true,
+    "provider_bill": "unknown"
+  },
+  "diagnostic_readback": {
+    "read_only": true,
+    "new_model_requests": 0,
+    "new_Tool_execution": false,
+    "database_mutations": 0
+  },
+  "acceptance": {
+    "current_stage": "S5",
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "normal_Task_complete": false,
+    "remaining_179_blind_dispatch_allowed": false,
+    "complete_candidate_real_Fixtures_and_separate_Operator_Member_paths_still_required": true,
+    "human_business_review_completed": false,
+    "complete_browser_passed": false,
+    "S7_passed": false,
+    "M3_accepted": false,
+    "S8_requires_separate_authorization": true
+  },
+  "historical_evidence_snapshots_unchanged": [
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_recharge_browser_20261025.json",
+      "sha256": "b019a108e8b058b8b2b41315a4045b61cb088b5c2393b186e0689337fbace5f7",
+      "bytes": 13533
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_fix_20261025.json",
+      "sha256": "0b0c74f8b7ea491de658697d152944013a7628d331bc8cc01b2d13cdadef3cef",
+      "bytes": 6512
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_runtime_20261025.json",
+      "sha256": "753051a14e214ff0f3a1bccb6196e813496fb22cf059b5df00772888f916723f",
+      "bytes": 7726
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_chain_20261025.json",
+      "sha256": "08ec29b82cbeee9d009e21a611519348b1502f23ad3aa07550f26da5d793a4f6",
+      "bytes": 12051
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_v11_nested_tool_20261025.json",
+      "sha256": "aff0f9f0450b42287e7895405bb1e8e5e934d82e5c45ef20899414b8f8389b13",
+      "bytes": 20622
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_nested_scope_resume_20261025.json",
+      "sha256": "907462881e5f3c527fb3a5b6a74eafecbe82811f1c731f149dd7a557fbd3f095",
+      "bytes": 17900
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_nested_scope_runtime_20261025.json",
+      "sha256": "f34a52130048b4ccf1a0ea87c357f894fa11804493778fedbb194021866a104c",
+      "bytes": 13548
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_bounded_store_resume_20261025.json",
+      "sha256": "6a9176c7929baf9c78532ad39fe1614380f89c82087e4e0279c4b8a2aeea76dc",
+      "bytes": 20293
+    }
+  ],
+  "raw_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-normal-observations/after-delivery-window/summary.json",
+      "sha256": "cd520da5f59c02e28ada875a9ade440b1b27dbe95a3c6cb42574d94124dba93a",
+      "bytes": 1113
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-normal-observations/after-delivery-window/history.json",
+      "sha256": "f93273c0dd2909d3bfbbc18e0ff52a17e25099653a6b39edee324ad7e8f29f57",
+      "bytes": 68436
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-normal-diagnostic/persistence.json",
+      "sha256": "da5fe77c8df081bf34e5591b089f6cb9087c4783ad5d6c2c0c8a2fa96911207b",
+      "bytes": 77439
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-normal-diagnostic/persistence-summary.json",
+      "sha256": "f398c4f9437b41e9328c5edd434caae19b94389951e3de028cbebfc0f2d525fb",
+      "bytes": 832
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-normal-diagnostic/result-bytes-readback.json",
+      "sha256": "b1cc2915593526d6f86b4dac624c26f2040611371f6c8025899f7b8ed08a0da1",
+      "bytes": 1749
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-normal-diagnostic/capture/summary.json",
+      "sha256": "3e781b137d15239247bd7258c09ac8ff7de3b7631f36a7de5f82271f5fb8be23",
+      "bytes": 4318
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-normal-diagnostic/capture/diagnostic.json",
+      "sha256": "69afe7da5a56b181548350f5263b7d5c8797feaee57856c6a2f29ae6bb96ae23",
+      "bytes": 56389
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-normal-diagnostic/tool_call_results-output.json",
+      "sha256": "bec167c4523c4da9de9e7b607bc6e9d54ec433fb1dcb7fc2ceb1e91c03cc4159",
+      "bytes": 262
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-normal-diagnostic/skill_run_results-output.json",
+      "sha256": "60a16e477f4bfb59a4754ae4fa017d917a7872648d53541441d03285946d86f1",
+      "bytes": 300
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/bounded-store-artifact-1/process.log",
+      "sha256": "d3634c03cea412b96f7ba6c253982c44d633dbecb518c5d219e50ebed57f05e2",
+      "bytes": 1752
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-dispatcher-stop/intent.json",
+      "sha256": "7143b5edae840ab508b3dbe6b76eff304749ba799416a96501e3e191f8bb3375",
+      "bytes": 200
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-dispatcher-stop/result.json",
+      "sha256": "63b9ce7325cc4ca1c54ed30d9d0d4897d5a7bffc491b919be1f253714a8c63b3",
+      "bytes": 184
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-failed-evaluation-root-stop/request.json",
+      "sha256": "c451ad852a67a57568af0bf8d02451991b230dea29443b5dfedbce414e30433b",
+      "bytes": 655
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-failed-evaluation-root-stop/result.json",
+      "sha256": "d244ab28f0835a7208375ac91e34a3213533121ead3ddbc256969a3c00dc17a1",
+      "bytes": 385
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-failed-evaluation-root-stop/before.history.json",
+      "sha256": "d6ac152a61d152623934fbda90148047daeea133cb9b92c7cd42b211c83ec986",
+      "bytes": 171472
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-failed-evaluation-root-stop/after.history.json",
+      "sha256": "136df705edcd40b186e76b60b5de0f93519b459de41f79f082b6c3c4e1e9724a",
+      "bytes": 174058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-failed-evaluation-root-stop/parent-statuses.json",
+      "sha256": "0cce6e821a3b2d792963f143c754327336b8eb06e5a3dddf171b853fd7de0b34",
+      "bytes": 243
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-idle-role-stop/result.json",
+      "sha256": "97e14138c0e4f4a5d410940628b026003821f2931d7be38befd816dab6d10aad",
+      "bytes": 243
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-idle-role-stop/agent-result.json",
+      "sha256": "ff3f3d23e6ffa0a46273b852e362c7a2540135fae1048e0c3b829afeaeef8e1c",
+      "bytes": 140
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-idle-role-stop/tool-result.json",
+      "sha256": "8583c2074bd5ac604083a2281afa6be5f74329577700de6ae7bd99890998a875",
+      "bytes": 139
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-idle-role-stop/artifact-result.json",
+      "sha256": "847c7ca98771261a0e1d8c79a79c90954c322d5a3ebdc8fbade8cf3d3beb437f",
+      "bytes": 143
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-idle-role-stop/api-result.json",
+      "sha256": "e934c16fc8479ba96857517aa4ad224e48bc48cc30e67eec0ff864e9eeefb42f",
+      "bytes": 138
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/full-evaluation-reachability-readonly.json",
+      "sha256": "402f998af504efbea98a2e0d0b45524da72c0d442d09582e5793030254abeed8",
+      "bytes": 20637
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-normal-diagnostic/capture/call-192842c7-35fe-4860-a240-3fa4ccfd563f-decision-content-attempt-1.json",
+      "sha256": "052690cb0ccc8d62a7d8c42172603a7e56da93a2bf2a8aed68715ee9ab27db0e",
+      "bytes": 3143
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-normal-diagnostic/capture/call-192842c7-35fe-4860-a240-3fa4ccfd563f-input-original-attempt-1.json",
+      "sha256": "0030727dd98e9958627d16cc49344e66f02c3b39566914db50644933a912fda3",
+      "bytes": 57844
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-normal-diagnostic/capture/call-192842c7-35fe-4860-a240-3fa4ccfd563f-transport-response-attempt-1.json",
+      "sha256": "6d91bf9e65bf0f4627820b7b2c5d8d42eb075d322316e0c43b3eac86f794fe23",
+      "bytes": 3770
+    }
+  ],
+  "public_data_boundary": "identifiers_counts_status_usage_and_hash_metadata_only_no_private_model_authorization_or_document_body_or_credentials"
+}

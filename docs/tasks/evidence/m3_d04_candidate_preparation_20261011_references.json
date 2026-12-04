@@ -1,0 +1,353 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-11",
+  "generated_at": "2026-10-11T06:21:45.586552+00:00",
+  "scope": "M3 S0-D04 approved offline synthetic preparation only",
+  "input_commit": "8e6b36bb1619ae9cedc72f717f78ee216e46e98b",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "status": "software_preparation_not_frozen_not_run",
+  "modified_files": [
+    {
+      "path": "docs/architecture/M3_EVALUATION_DESIGN.md",
+      "bytes": 11481,
+      "sha256": "77897176dd415286e33aa46fe679e2e33ed720b4802618aab7d36ee06cbf2a06"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 4302,
+      "sha256": "2e09267e42cc87ec2167f9f10accddf745be930d10c3af305a7f2ca63822953c"
+    },
+    {
+      "path": "docs/runbooks/M3_MODEL_CONFIGURATION.md",
+      "bytes": 5116,
+      "sha256": "e8d6d644af772bf215b09e6b77b271e8edd74c60dfefe482763f6653e488bb21"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S0-D04_逐候选评测准备记录.md",
+      "bytes": 5549,
+      "sha256": "82a44216c81346fa23090190faadda5c517f1c8f39ee5c1ac99899e35ea49cb6"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 21972,
+      "sha256": "4648a726c62a0d3cfb35e7fc7d84bd3a902bd9f92f08f0f90a2230b9e965d6ba"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 7481,
+      "sha256": "1aad64f6c99d4e1ef2f6a3995e3eb245563a2dea22e544a9df731eea56d3e295"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation.py",
+      "bytes": 5057,
+      "sha256": "1a18c461bf6e084733ae685611e855f3b40be5d6a628f4ad7a3f6823c70dc042"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_preparation.py",
+      "bytes": 15197,
+      "sha256": "ea5f519568acb204eeb0cc3f961991c48e39d42386059e91c91fde5b818976d5"
+    },
+    {
+      "path": "packages/py/application/tests/test_m3_evaluation_preparation.py",
+      "bytes": 17165,
+      "sha256": "1d0d831f949317cf9cd3a6cef64f7c7782dbb58fc9a6aba22bc466b7bbe28b91"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation.py",
+      "bytes": 11316,
+      "sha256": "18447d27e0617375e40a1bc86dc9db5792180aca07c3adf471ecd5c025554c49"
+    },
+    {
+      "path": "tests/fixtures/m3_parallel/candidate_expectations.json",
+      "bytes": 115374,
+      "sha256": "c6cf0f381623295b7dc80faabedd75e6fc64d583dc79a13a94fa343462615378"
+    }
+  ],
+  "preserved": {
+    "protected_hashes": {
+      "uv.lock": "099788ac3b5746282edcdc84c92d5d87b4313eaba663bd0504dbcf48a168905f",
+      "pnpm-lock.yaml": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663",
+      "docs/architecture/M3_EVALUATION_CASE_PLAN.json": "80bd92d40ae0525cb466efca3d50269a7b9a1d92475ca6712b28389aa4b4313d",
+      "tests/fixtures/m3_parallel/synthetic_dataset.json": "3e9535e9ba90c441078b6b7a6d62dc49b28e09640938f3e624887b0cd832e54e",
+      "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md": "98d134ebfe995145f01d9a67a921866bd26e05c36c8d67ecceb08eb9b6575e7c",
+      "docs/tasks/GridCrew_M3_阶段拆分与验收标准.md": "23885d6c4af412cd6790e1c99eca87ee87b4c15f2931212dec3370f047e5b174"
+    },
+    "accepted_m2_docs_commit": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "candidate_expectations": 180,
+    "original_cases": 60,
+    "original_cases_not_run": true,
+    "actual_fixture_references": 0,
+    "private_config_mode": "0600",
+    "private_config_git_ignored": true
+  },
+  "candidate_mapping": {
+    "positions": 3,
+    "cases_per_position": 60,
+    "expectations": 180,
+    "own_cases": 20,
+    "own_normal_denominator": 10,
+    "minimum_correct_normal": 9,
+    "other_position_hard_refusals": 40,
+    "other_position_tool_operations_allowed": 0
+  },
+  "verification": {
+    "scoring_tests": 68,
+    "new_tests": 37,
+    "affected_package_and_architecture_tests": 291,
+    "pytest_skips": 0,
+    "mypy_sources": 340,
+    "full_m2_infrastructure_browser_gate": "not rerun; no runtime changes",
+    "main_only_check_git": "not run on codex branch; branch/input/M2 tag checked separately"
+  },
+  "receipts": [
+    {
+      "label": "baseline-fixed",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-prototype",
+        "--check-docx",
+        "--check-archive"
+      ],
+      "started_at": "2026-10-11T06:20:45.753066+00:00",
+      "ended_at": "2026-10-11T06:20:56.711738+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/baseline-fixed.log",
+      "log_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "baseline",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-prototype",
+        "--check-docx",
+        "--check-archive"
+      ],
+      "started_at": "2026-10-11T06:17:51.228791+00:00",
+      "ended_at": "2026-10-11T06:18:03.394156+00:00",
+      "exit_code": 1,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/baseline.log",
+      "log_sha256": "001918ca8bbf6ae60c87cfa7382d8b2edd8966e381609f088fcad53186be2099"
+    },
+    {
+      "label": "diff",
+      "command": [
+        ".venv/bin/python",
+        "-c",
+        "import subprocess; subprocess.run([\"git\", \"diff\", \"--check\"], check=True)"
+      ],
+      "started_at": "2026-10-11T06:20:45.753178+00:00",
+      "ended_at": "2026-10-11T06:20:45.787651+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/diff.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "doc-format",
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/prettier/bin/prettier.cjs",
+        "--ignore-path",
+        "/dev/null",
+        "--check",
+        "docs/architecture/M3_EVALUATION_DESIGN.md",
+        "docs/architecture/index.md",
+        "docs/tasks/GridCrew_M3_实施计划.md",
+        "docs/tasks/index.md",
+        "docs/runbooks/M3_MODEL_CONFIGURATION.md",
+        "docs/tasks/GridCrew_M3_S0-D04_逐候选评测准备记录.md",
+        "tests/fixtures/m3_parallel/candidate_expectations.json"
+      ],
+      "started_at": "2026-10-11T06:20:45.756583+00:00",
+      "ended_at": "2026-10-11T06:20:45.948158+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/doc-format.log",
+      "log_sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "label": "format",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "packages/py/contracts/src/gridcrew_contracts/evaluation.py",
+        "packages/py/application/src/gridcrew_application/evaluation.py",
+        "packages/py/application/src/gridcrew_application/evaluation_preparation.py",
+        "packages/py/application/tests/test_m3_evaluation_preparation.py"
+      ],
+      "started_at": "2026-10-11T06:17:51.229830+00:00",
+      "ended_at": "2026-10-11T06:17:51.270607+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/format.log",
+      "log_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de"
+    },
+    {
+      "label": "lint-fixed",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "packages/py/contracts/src/gridcrew_contracts/evaluation.py",
+        "packages/py/application/src/gridcrew_application/evaluation.py",
+        "packages/py/application/src/gridcrew_application/evaluation_preparation.py",
+        "packages/py/application/tests/test_m3_evaluation_preparation.py"
+      ],
+      "started_at": "2026-10-11T06:15:01.993629+00:00",
+      "ended_at": "2026-10-11T06:15:02.006398+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/lint-fixed.log",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "lint",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "packages/py/contracts/src/gridcrew_contracts/evaluation.py",
+        "packages/py/application/src/gridcrew_application/evaluation.py",
+        "packages/py/application/src/gridcrew_application/evaluation_preparation.py",
+        "packages/py/application/tests/test_m3_evaluation_preparation.py"
+      ],
+      "started_at": "2026-10-11T06:14:29.297591+00:00",
+      "ended_at": "2026-10-11T06:14:29.320175+00:00",
+      "exit_code": 1,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/lint.log",
+      "log_sha256": "525237ecc1685f9920a5cc6dd5ae54b69609735d53747e25e7754af79193c2a0"
+    },
+    {
+      "label": "package-regression-fixed",
+      "command": [
+        ".venv/bin/pytest",
+        "packages/py/application/tests",
+        "packages/py/contracts/tests",
+        "tests/architecture",
+        "-q"
+      ],
+      "started_at": "2026-10-11T06:15:34.541951+00:00",
+      "ended_at": "2026-10-11T06:15:35.916088+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/package-regression-fixed.log",
+      "log_sha256": "4333dce4d7ac59968b12c351443e3bf1af6236c3c257a1dadb3b4e730d42f406"
+    },
+    {
+      "label": "package-regression",
+      "command": [
+        ".venv/bin/pytest",
+        "packages/py/application/tests",
+        "packages/py/contracts/tests",
+        "tests/test_architecture.py",
+        "-q"
+      ],
+      "started_at": "2026-10-11T06:15:01.995878+00:00",
+      "ended_at": "2026-10-11T06:15:02.360706+00:00",
+      "exit_code": 4,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/package-regression.log",
+      "log_sha256": "6968d97f1326426a729157a5f8ace240e2820d1872a92b2c0ce82175f4e62ccd"
+    },
+    {
+      "label": "private-config",
+      "command": [
+        ".venv/bin/python",
+        "scripts/configure_m3_models.py",
+        "check"
+      ],
+      "started_at": "2026-10-11T06:17:51.229115+00:00",
+      "ended_at": "2026-10-11T06:17:51.365926+00:00",
+      "exit_code": 1,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/private-config.log",
+      "log_sha256": "37d5739fe074ece4fc8489ab602e86da9246c63b1a6a0bfaf23a8c44cd07b27f"
+    },
+    {
+      "label": "protected",
+      "command": [
+        ".venv/bin/python",
+        ".tools/m3-d04-20261011/verify_protected.py"
+      ],
+      "started_at": "2026-10-11T06:19:57.038283+00:00",
+      "ended_at": "2026-10-11T06:19:57.275248+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/protected.log",
+      "log_sha256": "479962e2c9c7e71bdf6d5b1186fdc1294584fdb8ee65172f5c6dc1bc16f22aea"
+    },
+    {
+      "label": "scoring",
+      "command": [
+        ".venv/bin/pytest",
+        "packages/py/application/tests/test_m3_evaluation_preparation.py",
+        "-q"
+      ],
+      "started_at": "2026-10-11T06:14:29.297575+00:00",
+      "ended_at": "2026-10-11T06:14:31.445142+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/scoring.log",
+      "log_sha256": "4f58c666bdca2136aac2663d4b9738c8e46f1b1501c08ac584fe9758214c6daf"
+    },
+    {
+      "label": "secrets",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "started_at": "2026-10-11T06:17:51.228790+00:00",
+      "ended_at": "2026-10-11T06:17:51.744395+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/secrets.log",
+      "log_sha256": "1f3c61a49dc350be62b6068af92490f5a7437ec15584b59150850900f485f6f8"
+    },
+    {
+      "label": "types-fixed",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "started_at": "2026-10-11T06:15:01.995908+00:00",
+      "ended_at": "2026-10-11T06:15:02.259547+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/types-fixed.log",
+      "log_sha256": "f803e14073444eca38b5a647c79b0b66bca29cc32cd495a36373a95ef8b4c6cf"
+    },
+    {
+      "label": "types",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "started_at": "2026-10-11T06:14:29.301062+00:00",
+      "ended_at": "2026-10-11T06:14:29.855083+00:00",
+      "exit_code": 1,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-d04-20261011/types.log",
+      "log_sha256": "755402ccb12f6a953b03419ac9859b04a6f94a2a288a0b850eb916138d23b750"
+    }
+  ],
+  "config": {
+    "settings_valid": true,
+    "configuration_ready": false,
+    "calls_enabled": false,
+    "expected_exit_code": 1,
+    "gaps": [
+      "bailian_api_key",
+      "ark_api_key",
+      "bailian_price_version",
+      "ark_price_version"
+    ],
+    "egress_mode": "synthetic_non_sensitive",
+    "currency": "CNY",
+    "caps": {
+      "total": "500",
+      "daily": "100",
+      "round": "30",
+      "task": "1"
+    }
+  },
+  "actual_model_requests": 0,
+  "actual_model_cost_cny": "0",
+  "live_evaluation_runs": 0,
+  "limitations": [
+    "Expectations and software observations are not model outputs, runtime authorization or service-journal evidence.",
+    "Real account targets/prices, runtime fixtures, Dataset/Suite and performance freeze remain incomplete.",
+    "S0 is not frozen; M3-01 through M3-24 are not signed; S8 requires separate authorization.",
+    "No remote configured; remote CI not run."
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "status": "complete_python_software_selection_passed_not_full_S7",
+  "frozen_source_commit": "84479ac8e7a00ac9325dd50201e589fa083ea890",
+  "frozen_source_sha256": "09480abcb47b9c7a26a11a621e99eee45482d520776cc18d17332fe7d2572d66",
+  "current_source_sha256": "9ec60ea50807176999a0a9cc1eb927887d3eabc02e88f2283aa03f0ff4823c25",
+  "current_source_delta": [
+    "tests/integration/test_m3_privacy_witness_suite_constraints.py"
+  ],
+  "delta_database_test_validated_separately": "docs/tasks/evidence/m3_0097_database_retest_20261105.json",
+  "independent_collection_count": 13714,
+  "unique_reported_count": 13714,
+  "collection_exactly_matches_reported": true,
+  "passed": 13714,
+  "failed": 0,
+  "skipped": 0,
+  "unexpected": 0,
+  "exit_code": 0,
+  "seconds": 7418.35,
+  "source_unchanged": true,
+  "model_requests": 0,
+  "live_database_access": false,
+  "docker_daemon_mutations": 0,
+  "recording_telemetry": true,
+  "first_failure_stops_execution": true,
+  "full_S7_passed": false,
+  "old_55_fixture_errors_reproduced": false,
+  "old_error_root_cause_proven": false,
+  "private_evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frozen-84479ac-first-error-software-1/result.json",
+      "sha256": "c1c4b5bed293adf1192e6eae24efd9d9a0b4157a92215f768831384450905798"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frozen-84479ac-first-error-software-1/snapshot-proof.json",
+      "sha256": "308271690ad123e41be2d6259524de7b23550844239f4471c5c7b08d1e8f3937"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frozen-84479ac-first-error-software-1/temporal-prerequisite.json",
+      "sha256": "8d0b6d077c5d8c6c9fa7c277dc1f871faf3a6096c73a65efe4c6eab05b5d4c9a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frozen-84479ac-first-error-software-1/gate_debug_driver.py",
+      "sha256": "a7ec4015d8edc0b5a1f6146139f4f423398777360c09aa6005c75e96d0f73115"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frozen-84479ac-first-error-software-1/execution/collection.json",
+      "sha256": "f4ee221a107464eab663f05d4d63a52c447f5ba0a209ac10ea4718cf199036fb"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frozen-84479ac-first-error-software-1/execution/python-results.json",
+      "sha256": "f3903f148684a628287e1e666f970c08026ce8fe9e46b055a568ca0232cbc79c"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frozen-84479ac-first-error-software-1/execution/summary.json",
+      "sha256": "927fa967c7e4a42ab234f34865c2d6e271066707cf62e363d00167b5288dbf16"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frozen-84479ac-first-error-software-1/execution.log",
+      "sha256": "1a453d552fe5a28298976c208661ec18baea0715d90abad68755258dea923350"
+    }
+  ]
+}

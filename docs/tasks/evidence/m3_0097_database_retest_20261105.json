@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "status": "postgresql_scope_passed_not_full_m3_acceptance",
+  "source_commit": "0a01328c1e0e931a55f4d4d0be84e1a0a835115b",
+  "source_sha256": "9ec60ea50807176999a0a9cc1eb927887d3eabc02e88f2283aa03f0ff4823c25",
+  "migration_head": "0097_m3_approval_prompt_suite",
+  "modules": 53,
+  "independent_collection_count": 962,
+  "unique_reported_count": 962,
+  "collection_exactly_matches_reported": true,
+  "passed": 962,
+  "failed": 0,
+  "skipped": 0,
+  "unexpected": 0,
+  "known_dependency_warnings": 1,
+  "model_calls": 0,
+  "original_resources_unchanged": true,
+  "temporary_resources_cleaned": true,
+  "original_failure_preserved": true,
+  "roundtrip_fix_commit": "0a01328",
+  "previous_attempts": [
+    {
+      "scope": "original_full_962",
+      "passed": 961,
+      "failed": 1
+    },
+    {
+      "scope": "focused_roundtrip",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "scope": "incorrect_populated_database_empty_upgrade",
+      "passed": 0,
+      "failed": 1,
+      "reason": "existing_synthetic_budget_history_correctly_prevented_downgrade"
+    }
+  ],
+  "private_evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/database-current-09480-1/plan.json",
+      "sha256": "f60c88d0372f203d00c973a7ae274590d1143cee3738a13c5b703baa3b80d715"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/database-current-09480-1/collection.json",
+      "sha256": "866b1dadd7b12200070e07c52e6008635196230d055d5c62b922398e5abc07f5"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/database-current-09480-1/execution/result.json",
+      "sha256": "99d61d2ce4d54f68f43cfe48914c6a382cc1fb8820ecd1f1ea12ad14fda6f40b"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/database-current-09480-1/execution/m3-database-integration.json",
+      "sha256": "6c0fb3f00c797a96250fc77da744b5748dfeddeb17d353b7b36962164c814efa"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/database-current-09480-1/fixed-retest-1/execution/result.json",
+      "sha256": "56795e9233d5b37bed95f34691af239c482aaa17268a2de543e0467102e5b750"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/database-current-09480-1/fixed-retest-1/execution/focused-roundtrip.json",
+      "sha256": "606967017e9460dc1a2c94f5acfe9f4db5eda76d4e9176c5155c997a73f58cc7"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/database-current-09480-1/fixed-retest-1/execution/empty-and-m2-upgrade.json",
+      "sha256": "afcb7fea43f8b4305deb94c3424ccad48e86e25f6ebfbd50fa21ed3c53da1a62"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/database-current-09480-1/clean-retest-1/plan.json",
+      "sha256": "1d2c1ab63ada897eb56a957a80ee547ebc2bf69727a943f6f0f663bf2e53fc41"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/database-current-09480-1/clean-retest-1/execution/result.json",
+      "sha256": "c0b93f10d8a86fd72c3ee11aa6c4060b4bcafccac4bcbf6b7d58bdeba812b922"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/database-current-09480-1/clean-retest-1/execution/empty-and-m2-upgrade.json",
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/database-current-09480-1/clean-retest-1/execution/m3-database-integration.json",
+      "sha256": "69bd9eb9ff510a06ef6fa7e6ad26bad597a61a9331de89fced6163993c054f60"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/database-current-09480-1/execution/resources-before.json",
+      "sha256": "8def5f05a3801c79da4ccffe730bebd8c0464fc8deb04fb3b8a7e4ebec0f81fc"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/database-current-09480-1/clean-retest-1/execution/resources-after.json",
+      "sha256": "8def5f05a3801c79da4ccffe730bebd8c0464fc8deb04fb3b8a7e4ebec0f81fc"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/restart_database_0097_clean_retest.py",
+      "sha256": "e6ab83a2324422c0ab40f95225bb95a712f322f3bb64f8732326ba2ce1b60e58"
+    }
+  ]
+}

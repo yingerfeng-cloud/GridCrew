@@ -1,0 +1,485 @@
+{
+  "profile": "gridcrew.m3.reported-input-bound-verification.v1",
+  "recorded_at": "2026-10-21T14:55:52.785762+00:00",
+  "base_commit": "90a0ac6e0cdd29448586615fb4394b4d7bb2a380",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "scope": "reject original reply usage above captured upper bound; independent known failure without recount assets",
+  "source_manifest": [
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_input_rechecks.py",
+      "bytes": 14728,
+      "sha256": "003db429ae63e0c4a84d08aaf30f12bcf34fd42cbe548964d849a157d321322c"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/agent_decision_evidence.py",
+      "bytes": 27071,
+      "sha256": "8b508bacb705bc1301a5120bd8965082c2d1c8beb3addef0bce0618f0a128d40"
+    },
+    {
+      "path": "tests/test_m3_reported_input_bound.py",
+      "bytes": 3867,
+      "sha256": "71c8c29475b942a474939dea046f21da75f44fca14c8c157bbe199dbe11c954a"
+    },
+    {
+      "path": "tests/test_m3_cognitive_factory.py",
+      "bytes": 13040,
+      "sha256": "bedafb859d1c6e3d9078f8601faaedadcb383480563e2519771dfad6c73146c4"
+    },
+    {
+      "path": "workers/agent/tests/test_cognition_host.py",
+      "bytes": 7326,
+      "sha256": "a65f39686672617478e387427e40b97be5052a99e521689e80cd63c1dcd00254"
+    }
+  ],
+  "runs": [
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_reported_input_bound.py"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T14:35:37.825885+00:00",
+      "duration_seconds": 2.561526417033747,
+      "label": "before",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/before-status.json",
+          "bytes": 231,
+          "sha256": "e3e6eaa82caeb1247a355be94d04f77b39ecdcb8c702a6771452777e7c4da75c"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/before.log",
+          "bytes": 11380,
+          "sha256": "87ba53fb0fa381d06ec213086ae6ee20bb83ea30e206cad618a54e48dd03b136"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_reported_input_bound.py"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T14:37:09.803211+00:00",
+      "duration_seconds": 2.10762874991633,
+      "label": "before-corrected-fixture",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/before-corrected-fixture-status.json",
+          "bytes": 230,
+          "sha256": "bdc76e16465e0428c6cd50118770d776b01df73406775cd9e1c41a7f6df37ab8"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/before-corrected-fixture.log",
+          "bytes": 7692,
+          "sha256": "47b9a73bfcb3e1be220e01844e4d9b03e2cbe7b508264249649fb2002e0a2c70"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_reported_input_bound.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T14:37:45.761239+00:00",
+      "duration_seconds": 2.0491405830252916,
+      "label": "after",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/after-status.json",
+          "bytes": 232,
+          "sha256": "a5d9db976a508fe706352a7599bfc996860962de9c73439dc8366d0cea9d7399"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/after.log",
+          "bytes": 99,
+          "sha256": "dcc2d5efc1672d50dd8b41964d8d3da2cad37ce26b8a9e9d0652226441ee0fbd"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_reported_input_bound.py",
+        "tests/test_m3_historical_input_rechecks.py",
+        "tests/test_m3_evaluation_input_rechecks.py",
+        "tests/test_m3_input_recheck_judgments.py",
+        "packages/py/persistence/tests/test_agent_decision_evidence.py",
+        "tests/test_m3_cognitive_factory.py",
+        "tests/test_m3_acceptance_decision_sources.py"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T14:39:46.848054+00:00",
+      "duration_seconds": 26.381308791111223,
+      "label": "affected",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/affected-status.json",
+          "bytes": 543,
+          "sha256": "381109ba608b57b3e348cc0f7df8489a3dc76b72c6b105619513327a1fcc2c76"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/affected.log",
+          "bytes": 7296,
+          "sha256": "46971483f0ee37bd2ed4a280c778afd1dcbe26b43dc0e8c763e0579f33dd8dd8"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/mypy", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T14:39:46.848012+00:00",
+      "duration_seconds": 2.3655177919426933,
+      "label": "mypy",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/mypy-status.json",
+          "bytes": 160,
+          "sha256": "8b204f62231ba765dfdbc7a8f8c603eed9fe6a32675246d3bf011af2bf82b469"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/mypy.log",
+          "bytes": 46,
+          "sha256": "ddf57d13d9e75e21e0ffd42c2c533ed818c5e618290dea09d68c6a2ac30d50f5"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/ruff", "check", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T14:39:46.848012+00:00",
+      "duration_seconds": 0.07659245806280524,
+      "label": "ruff",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/ruff-status.json",
+          "bytes": 174,
+          "sha256": "a9507704512b61cba5b270b681edb01edcf65ad14f110068c3c947b3fa4c27e3"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/ruff.log",
+          "bytes": 19,
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_reported_input_bound.py",
+        "tests/test_m3_historical_input_rechecks.py",
+        "tests/test_m3_evaluation_input_rechecks.py",
+        "tests/test_m3_input_recheck_judgments.py",
+        "packages/py/persistence/tests/test_agent_decision_evidence.py",
+        "tests/test_m3_cognitive_factory.py",
+        "tests/test_m3_acceptance_decision_sources.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T14:42:26.918216+00:00",
+      "duration_seconds": 26.28675258299336,
+      "label": "affected-final",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/affected-final-status.json",
+          "bytes": 542,
+          "sha256": "a25680dec43660ba411d7edf2965216364a869debfd1b0f3117cd99a27c46875"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/affected-final.log",
+          "bytes": 181,
+          "sha256": "d46650ab7a1baa7d2759ed9552b949867e5e69f334584c2d4a7fc8276bad19a2"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/mypy", "."],
+      "exit": 1,
+      "started_at": "2026-10-21T14:45:41.693224+00:00",
+      "duration_seconds": 1.2986086669843644,
+      "label": "mypy-final",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/mypy-final-status.json",
+          "bytes": 160,
+          "sha256": "149b9c0617a5d72426530905e2581bd39b576ae010138b681cf5fd4fe0e2fdae"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/mypy-final.log",
+          "bytes": 1007,
+          "sha256": "6db731f280fe4dde83ebf31cdc4c50d12253f2e48a89bd724181f58bbde39ee7"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/ruff", "format", "--check", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T14:45:41.693224+00:00",
+      "duration_seconds": 0.07613562501501292,
+      "label": "format",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/format-status.json",
+          "bytes": 190,
+          "sha256": "7716fefb619c09074474f3c87afe4e5ed47f2799a091d586bc4a42b0b8d50c38"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/format.log",
+          "bytes": 29,
+          "sha256": "b044f832b78e3b5e42aa6ab6b755148435c1ec5d02cf91310426e7d787024683"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", "scripts/verify_m3_s0_design_freeze.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T14:45:41.693235+00:00",
+      "duration_seconds": 3.118437792058103,
+      "label": "s0",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/s0-status.json",
+          "bytes": 197,
+          "sha256": "f4d8045084a237eb0f650f37137b200de47dda16f5773246224471fbdd288189"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/s0.log",
+          "bytes": 74,
+          "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "workers/agent/tests/test_cognition_host.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T14:47:41.015150+00:00",
+      "duration_seconds": 2.511867708992213,
+      "label": "host",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/host-status.json",
+          "bytes": 236,
+          "sha256": "53cfba9c9bd0bfb81cbdd329a38955cf5c0061a15c6017b2702e8f95caf145bc"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/host.log",
+          "bytes": 99,
+          "sha256": "b91b5024fd7e19fb54af5c875d904d854dd59971e68245d9a789a71e768bf484"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/mypy", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T14:50:05.233242+00:00",
+      "duration_seconds": 2.1317769170273095,
+      "label": "mypy-constants-final",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/mypy-constants-final-status.json",
+          "bytes": 160,
+          "sha256": "a2b4a08518c5f92f45268fee9c70f4223c8946508cbf168e5455efa6996dea7d"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/mypy-constants-final.log",
+          "bytes": 46,
+          "sha256": "ddf57d13d9e75e21e0ffd42c2c533ed818c5e618290dea09d68c6a2ac30d50f5"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", "-m", "pytest", "-q", "tests/test_m3_cognitive_factory.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T14:50:05.228565+00:00",
+      "duration_seconds": 5.666090333019383,
+      "label": "factory-constants-final",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/factory-constants-final-status.json",
+          "bytes": 228,
+          "sha256": "a5b51a3f56c0dee2b8a8b4328fca636ca31f59df1c4eec20dd1d110423a3a397"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/factory-constants-final.log",
+          "bytes": 99,
+          "sha256": "651085f5540639a49a960a60e1d701113606805ee34ef5acaed6375a5aac84af"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T14:53:48.575835+00:00",
+      "duration_seconds": 32.19573458295781,
+      "label": "strict-baseline",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/strict-baseline-status.json",
+          "bytes": 278,
+          "sha256": "fd57dc436bbfa0670d8da79af9cb1a0af6c99182a54240a50b03007fcc2d3906"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/strict-baseline.log",
+          "bytes": 145,
+          "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", "scripts/security_scan.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T14:53:48.576407+00:00",
+      "duration_seconds": 1.7407838749932125,
+      "label": "security",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/security-status.json",
+          "bytes": 185,
+          "sha256": "0ef68edb853ad70f10ecc0dd9376dcc8ab3d3c38fd2ee6e01ca5d4f94c23a52a"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/security.log",
+          "bytes": 41,
+          "sha256": "b7312c975a034e99a2384fd834ebe5b95e5509312f06e31fac4623d508b0381d"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/ruff", "check", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T14:53:48.575849+00:00",
+      "duration_seconds": 0.07347304199356586,
+      "label": "ruff-final",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/ruff-final-status.json",
+          "bytes": 174,
+          "sha256": "8f83b74b13598b3df39117f766998999673e76490d0128310d59dc97fdf6fcea"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/ruff-final.log",
+          "bytes": 19,
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/ruff", "format", "--check", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T14:53:48.575835+00:00",
+      "duration_seconds": 0.07377466699108481,
+      "label": "format-final",
+      "references": [
+        {
+          "path": ".tools/m3-token-bound-20261021/format-final-status.json",
+          "bytes": 190,
+          "sha256": "255b7a4e6e43ed7e811b846046f40d8fffa764471be1937877697eb90890ed47"
+        },
+        {
+          "path": ".tools/m3-token-bound-20261021/format-final.log",
+          "bytes": 29,
+          "sha256": "187f819f51ae1dbfb698ee38a23fde314375c3027281faf1c965f64fc479af6e"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "corrected_pre_fix_regression": {
+      "failed": 4,
+      "passed": 12
+    },
+    "post_fix_new_tests": 16,
+    "affected_suite": 121,
+    "activity_host_suite": 20,
+    "final_factory_import_recheck": 21,
+    "mypy_sources": 1238,
+    "python_format_files_at_check": 1576,
+    "s0_frozen_sources": 20,
+    "overlapping_tests_summed": false,
+    "test_provider_responses": "synthetic native-schema replies",
+    "sql_iam_storage_native_tokenizer": "explicit test ports; not real supplier or database validation",
+    "final_quality_checks": "passed",
+    "final_security_sources": 2064,
+    "final_python_format_files": 1577
+  },
+  "failures": [
+    {
+      "run": "before",
+      "failed": 6,
+      "passed": 10,
+      "cause": "four product regression counterexamples plus two erroneous fixture held-state assumptions"
+    },
+    {
+      "run": "before-corrected-fixture",
+      "failed": 4,
+      "passed": 12,
+      "cause": "live undercount accepted twice; missing asset hides known mismatch for each provider"
+    },
+    {
+      "run": "affected",
+      "failed": 2,
+      "passed": 119,
+      "cause": "preexisting health test expected 3 owned workers; deployed entry already has 5",
+      "fix": "assert all five queues, exact poller targets and original concurrency caps"
+    },
+    {
+      "run": "mypy-final",
+      "errors": 6,
+      "cause": "test accessed imported constants through main without explicit exports",
+      "fix": "import queue constants from their defining modules"
+    }
+  ],
+  "model_generation_requests": 0,
+  "tokenization_requests": 0,
+  "billing_requests": 0,
+  "actual_key_files_read": false,
+  "docker_started": false,
+  "frontend_started": false,
+  "production_counter_assets_supplied": false,
+  "calibration_exception_implemented": false,
+  "calibration_proposal_approval": "not_granted_user_requested_explanation",
+  "budget_reservations_released": false,
+  "runtime_gates_passed": false,
+  "official_sources_reviewed": [
+    {
+      "url": "https://help.aliyun.com/zh/model-studio/text-generation",
+      "finding": "chat framing contributes tokens; example is not proof of the frozen Flash deployment template"
+    },
+    {
+      "url": "https://github.com/dashscope/dashscope-sdk-python/blob/main/dashscope/tokenizers/tokenizer.py",
+      "finding": "Qwen prefix selects shared vocabulary; this file does not prove full frozen chat framing"
+    },
+    {
+      "url": "https://github.com/volcengine/volcengine-python-sdk/blob/master/volcenginesdkarkruntime/resources/tokenization.py",
+      "finding": "official request fields are model/text/user, not a complete messages counting contract"
+    }
+  ]
+}

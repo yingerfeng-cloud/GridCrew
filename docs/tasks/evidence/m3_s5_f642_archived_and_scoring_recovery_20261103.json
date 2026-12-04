@@ -1,0 +1,307 @@
+{
+  "recorded_at_utc": "2026-11-03T00:44:34.507753+00:00",
+  "milestone": "M3",
+  "stage": "S5",
+  "accepted": false,
+  "source_sha256": "65fdddcf215bc896783a3376145efc220c259303d440639dbf59bd211eb6af0f",
+  "run_id": "f6425f59-5d6e-5338-9d73-37d5e09d0322",
+  "native_business": {
+    "assigned": 180,
+    "terminal": 180,
+    "completed": 5,
+    "failed": 174,
+    "cancelled": 1,
+    "counts_are_case_scores": false
+  },
+  "source_closure": {
+    "seven_original_children_returncode_zero": true,
+    "original_four_foundation_services_restored": true,
+    "archive_stage": "archived",
+    "privacy_acceptance_claimed": false,
+    "journal_collection_id": "fd5f4b52-3ec0-5e4a-8ef1-a339fdc177ec",
+    "existing_closing_service_completed": true,
+    "complete_archived_native_source_verification": "passed",
+    "closing_collector_stages_passed": 22
+  },
+  "preserved_failures": {
+    "root_controller_exit_code": 1,
+    "root_controller_error_type": "ValueError",
+    "root_controller_error_cause": "not_established",
+    "first_technical_evaluator": "FAILED",
+    "first_reset_technical_evaluator": "FAILED",
+    "diagnostic_first_attempt": "FileExistsError in private trace recording; no closing completed",
+    "confirmed_closing_failure_stage": "original_source_admission_seal",
+    "confirmed_closing_failure_code": "credential_unavailable",
+    "fix": "Load sole existing synthetic source token in evaluator; provider credentials removed; restore original journal admin endpoints with business routes disabled",
+    "first_performance_verification": "ValueError: complete native ledger exceeds its record profile; original 65536 limit retained in failure evidence"
+  },
+  "current_evaluation": {
+    "status": "CANCELED_for_confirmed_repeated_complete_window_reads",
+    "native_run_id": "bec7affb-bfdd-4bf8-a5ec-db82b6ddbdfd",
+    "prior_native_run_ids": [
+      "01a19e71-2063-70c2-9e6b-2dc8aefc5d97",
+      "e003a905-c9a7-4810-82d6-6a3115ee919a"
+    ],
+    "business_Task_resets": 0,
+    "new_model_requests_for_recovery": 0,
+    "official_result_recorded": false
+  },
+  "existing_read_role_continuation": {
+    "posts": 8,
+    "new_roles_policies_org_grants_funds": 0,
+    "original_assignments_preserved": true,
+    "OIDC_revoked": true
+  },
+  "existing_closed_task_cost_collection": {
+    "tasks_checked": 330,
+    "calculated": 329,
+    "retained_unknown": 1,
+    "legacy": 0,
+    "models": 0,
+    "new_funds_or_limit_changes": 0,
+    "accounting_basis": "test_calculation; not official invoice",
+    "balances_after": [
+      {
+        "kind": "total",
+        "bucket": "total",
+        "limit": "500.00000000",
+        "held": "256.88800000",
+        "settled": "36.58851200"
+      },
+      {
+        "kind": "daily",
+        "bucket": "daily:2026-11-03",
+        "limit": "100.00000000",
+        "held": "14.91200000",
+        "settled": "13.18896000"
+      },
+      {
+        "kind": "daily",
+        "bucket": "daily:2026-11-02",
+        "limit": "100.00000000",
+        "held": "6.00000000",
+        "settled": "9.08452000"
+      },
+      {
+        "kind": "daily",
+        "bucket": "daily:2026-11-01",
+        "limit": "100.00000000",
+        "held": "39.56000000",
+        "settled": "0E-8"
+      }
+    ]
+  },
+  "software_verification_this_recovery": [
+    {
+      "scope": "synthetic-only credential loader",
+      "passed": 8
+    },
+    {
+      "scope": "exact failed technical evaluator reset selection",
+      "passed": 10
+    }
+  ],
+  "remaining": [
+    "new-source complete case judgments; no result saved for preserved f642 Run",
+    "complete accepted 720-case scope and version comparison",
+    "publication/version browser paths",
+    "S6",
+    "S7 full fresh-clone empty-volume gate",
+    "separately authorized S8"
+  ],
+  "originals": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt20-source-cite-v3-watch-2/observation-019/result.json",
+      "sha256": "29c4e4aab1bea802d83d0ba598ae353e15e05716fad846347662b604903e9cbf"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-f6425f59-5d6e-5338-9d73-37d5e09d0322-v3/archived.json",
+      "sha256": "6e317580d40e299a0ff74b64eda6c541bb306275e37f342a5f698e26c2f215cf"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-f6425f59-5d6e-5338-9d73-37d5e09d0322-v3/foundation/foundation-result.json",
+      "sha256": "f2aaa1c42224024c8c9523ed7afff608df1ed8f05706fbb697e601b124a1ab94"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt20-reader-scope-execution-1/result.json",
+      "sha256": "99ed388366e4561cd14470cc2c48d61639d1ecee3dabfd44aaf4afcf36c71413"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-closed-costs-1/result.json",
+      "sha256": "f65cf4697103c02255d1e6cb5001270061437397b7895d8e6e143fb98fb3602b"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/source-cite-f642-evaluation-native-read-1/result.json",
+      "sha256": "18bb54d62d82e59f020edc49153633f0c1176a2584f34218e99b4d9d1b2b6fb0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/source-cite-f642-reset-native-read-1/result.json",
+      "sha256": "4b722cb6241e45f9aaabf00ae0f552e130c989f73e8b11e9dd5e8d66e24b60cf"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/source-cite-f642-closing-stage-2/result.json",
+      "sha256": "e5b7bde1f7377bf866fee0239ece00d841cca648f76793fc76b4affbb3798947"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/source-cite-f642-closing-stage-3/result.json",
+      "sha256": "e3a3fc6a7891a791e8eac6dff085505fe76f600957a4c69141662dbb0b495117"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/source-cite-f642-closing-stage-3/closing.json",
+      "sha256": "71dd19f11ccf69bf1b68fd9a96a4ec3e2e221a26bc04badf2cb63c1bd44bc5ac"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/source-cite-f642-journal-admin-recovery-1/ready.json",
+      "sha256": "a49846e1cb3bde8f91e6d72d3b8c9d4315147daaa99e63baab131331053d322a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/source-cite-f642-verified-reset-execution-1/result.json",
+      "sha256": "e5de648bd0e7150e8056f13d368512917b3f0bacb7db02d223715d67de4fb783"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/source_admin_credentials.py",
+      "sha256": "7126fbcdcf421f03938110c70791d463d8d6ef9325855b7e40646f0cbc831cbc"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/score_existing_run.py",
+      "sha256": "f05ae1a7167aa52529075ba37f772e992a007125dbe8c13fc8fa4be3e83195d9"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/resume_verified_evaluation_closing.py",
+      "sha256": "73e6224d5acd66145e5f7ee16b2f1670a22ee08a3f5afc943142a2b422b558af"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-v3-20261103/owned-f6425f59-5d6e-5338-9d73-37d5e09d0322/parent-sealed.json",
+      "sha256": "af669c8d08561b61b7baa7224c150ec5e28adabc1fc41ab6bf472a1a4a70832a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/source-cite-f642-native-result-monitor-1/result.json",
+      "sha256": "e87e1c508f6529e5c1768c4c7554f50dd5f894f4a2e2ab20f70e4ccf8a8b3227"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/source-cite-f642-native-result-monitor-1/history.json",
+      "sha256": "18d07839be73d99a8c418b20b7188665b33ef5d5a76ed2ae517258150ae28b86"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/source-cite-f642-stop-repeated-window-scan-2/acknowledged.json",
+      "sha256": "dee09272edee7c56c09c148eed89fbc908c724a079b50e2a1ebbc3afd270f3d4"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/source-cite-f642-journal-admin-recovery-1/stopped.json",
+      "sha256": "e9b3b9436d5bd965a36a8fe2f3519a55f0e31e095898eae4624e549133b383f7"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-cohort-performance-1/result.json",
+      "sha256": "2d8c67ff39771bb8a96cd24bbb6a8217b35d1948419241e56098abd32b20bf27"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-cohort-performance-2/result.json",
+      "sha256": "6866b78db0670b19a53e085e913b1a8702c22b7713866339964a35c0f1a77666"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cohort-Suite-append-1/result.json",
+      "sha256": "5325370fe9c6909ae6f983a6868585ff9c6f7f360726705bb50b12e77aa6038e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cohort-runtime-2/refresh-result.json",
+      "sha256": "5ef64e0d1747f38fccadecdec4e31c39fe827314db455f66349824f823ba71c8"
+    }
+  ],
+  "current_reader_source_sha256": "4e52e3e854c4048394de1dc29c21a6d7ca2bee40d78c633b311a90a9dbc610a4",
+  "cohort_performance_verification": {
+    "status": "actual_original_M1_cohort_performance_verified_not_case_acceptance",
+    "models": 0,
+    "business_Task_controls": 0,
+    "case_scores_created": 0,
+    "SQL_migrations": 0,
+    "old_Run_rebound": false,
+    "run_id": "f6425f59-5d6e-5338-9d73-37d5e09d0322",
+    "reader_source_sha256": "a319993dce668195854c171149a44fac8dcd57e449d28fe9dc0e9e46ede9afc6",
+    "original_window_source_checksum": "b0604982a0c4ed63eefc44cd18b364093a4cc14386bcbc0b671e5695eee0283b",
+    "original_archive_references": 1168,
+    "initial_complete_reread_seconds": 162.393,
+    "1080_reuses_seconds": 18.783,
+    "completed_original_window_read_calls": 1080,
+    "complete_archive_batch_calls": 1080,
+    "complete_native_records": 102977,
+    "complete_native_raw_bytes": 517752949,
+    "host_decode_reused": true,
+    "total_seconds": 358.493
+  },
+  "repair_semantics": {
+    "standalone_reads": "unchanged full protected rereads",
+    "cohort": "one exact reader/Run/coroutine; no cross-request cache",
+    "current_IAM": "checked on each window reuse and both sides of complete archive batches",
+    "final_fence": "complete original source reconstructed before result escape",
+    "record_bound": 1048576,
+    "raw_byte_bound": 4294967296,
+    "no_SQL_migration_required": true,
+    "original_Run_not_rebound": true
+  },
+  "verification": {
+    "targeted_regression_passed": 157,
+    "skip": 0,
+    "ruff": "passed",
+    "strict_mypy_source_files": 5,
+    "actual_performance_not_case_acceptance": true
+  },
+  "new_suite_versions": {
+    "created": [
+      {
+        "role": "delivery_review",
+        "suite_id": "b61fc700-ba79-429e-8a9b-361bbb999558",
+        "version": 3,
+        "checksum": "0ec546db0fcf38d3e355b71eb1020c9b64d0520768ff213ed543aad6674e5322",
+        "current_code_pin_matches": true
+      },
+      {
+        "role": "file_verify",
+        "suite_id": "468fd1ec-1d58-4d21-a88d-0121ac8b5b8e",
+        "version": 3,
+        "checksum": "1cac32d679c73706470fb64b1dbcc8d1be2dad04b5dc9452f97634947d531c98",
+        "current_code_pin_matches": true
+      },
+      {
+        "role": "file_verify_second_version",
+        "suite_id": "53d13082-2f70-427a-9980-133cf443d84f",
+        "version": 3,
+        "checksum": "cac833c29fde33799c51af511ed2a894c3724245b7e5c80ba00494bd5257fcb1",
+        "current_code_pin_matches": true
+      },
+      {
+        "role": "source_cite",
+        "suite_id": "41fb7b1f-3f38-4f1f-94e1-e01880fb4384",
+        "version": 3,
+        "checksum": "269dd2a55adb63e00ba0b6d57fda18e020d1fc7da27bb7cffe886ab4db8656c6",
+        "current_code_pin_matches": true
+      }
+    ],
+    "business_POSTs": 4,
+    "business_GETs": 12,
+    "OIDC_revoked": true,
+    "Run_Task_models_IAM_funding_created": false,
+    "qualification": "configuration_registered_runtime_validation_pending"
+  },
+  "implementation_files": [
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_adjudications.py",
+      "sha256": "64ce6ff5f8a30f22aab8dfc9e11d861729bc9dfbd18f903497a39b7aa2ff57c9"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_privacy_sealed_sources.py",
+      "sha256": "80c999ce6972e746370981c1a08803a6f8d58c4bde9a92f3cbb35ad049c7337f"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_privacy_witness.py",
+      "sha256": "81b21e44186dd89ab3aeee887e62d233c0848c340c89fb840e2de3aaef13d318"
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/privacy_sealed_host.py",
+      "sha256": "89b02ac24a50840a0b8b634a6fa02b1709d7187362a40f4bee0652d85ecb146e"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/evaluation_adjudications.py",
+      "sha256": "d9a24a9e579e17b4b5bb0f88dd10e33de2898106023ddfa5b1f2233362a53d0b"
+    }
+  ]
+}

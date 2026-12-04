@@ -1,0 +1,190 @@
+{
+  "profile": "gridcrew.m3.evaluation-task-creation.software.v1",
+  "date": "2026-10-15",
+  "input_commit": "0e517b1ebdca54bd7fbd46fdf3f8faf3a19cbbf3",
+  "milestone_complete": false,
+  "software": {
+    "added": 54,
+    "focused_passed": 69,
+    "focused_seconds": "1.94",
+    "passed": 2177,
+    "deselected": 273,
+    "skipped": 0,
+    "warnings": 1,
+    "seconds": "49.02"
+  },
+  "creation_code": {
+    "explicit_case_input_registration": true,
+    "input_artifacts_include_expected_answers": false,
+    "frozen_cases_per_round": 60,
+    "rounds_per_candidate": 3,
+    "tasks_per_run": 180,
+    "existing_task_temporal_start_intents": true,
+    "actual_run_and_task_created_in_database": false,
+    "sql_iam_storage_and_service_port_doubles": true,
+    "new_held_and_settled_amount_cny": "0",
+    "approved_funding_pool_required": true,
+    "funding_pool_enrollment_implemented": false,
+    "default_factories_configured": false,
+    "public_run_api_enabled": false,
+    "evaluation_results_or_publish_gate_created": false
+  },
+  "checks": {
+    "m2_archive_passed": 21,
+    "m2_archive_seconds": "4.48",
+    "m2_archive_warnings": 3,
+    "mypy_sources": 622,
+    "ruff_formatted_files": 624,
+    "s0_frozen_sources": 20,
+    "strict_baseline_passed": true,
+    "openapi_typescript_reproducible": true,
+    "offline_wheels": 3,
+    "wheel_source_modules": 12,
+    "dependency_locks_unchanged": true,
+    "secret_scan_passed": true,
+    "diff_check_passed": true,
+    "migration_head": "0036_m3_evaluation_case_tasks",
+    "offline_sql": [
+      "empty-to-head",
+      "0035-to-0036"
+    ],
+    "prepared_postgresql_tests_added": 3,
+    "postgresql_executed": false
+  },
+  "commands": [
+    ".venv/bin/python -m pytest -q -m 'not integration and not e2e'",
+    ".venv/bin/python -m pytest -q tests/test_m2_history_archive.py tests/test_m2_legacy_history_archive.py",
+    ".venv/bin/mypy apps packages workers tests scripts migrations",
+    ".venv/bin/ruff check apps packages workers tests scripts migrations",
+    ".venv/bin/ruff format --check apps packages workers tests scripts migrations",
+    ".venv/bin/python scripts/verify_project_baseline.py --strict",
+    ".venv/bin/python scripts/verify_m3_s0_design_freeze.py",
+    ".venv/bin/python scripts/check_generated_contracts.py",
+    ".venv/bin/python scripts/security_scan.py"
+  ],
+  "real_provider_requests": 0,
+  "real_provider_cost_cny": "0",
+  "deferred_by_user": [
+    "Docker verification",
+    "frontend and preview backend"
+  ],
+  "remaining": [
+    "controlled funding pool enrollment and production factories",
+    "formal/sandbox task authoring paths",
+    "capability dependency readiness and per-step Gateway permission proofs",
+    "SkillRun/ToolCall/output receipts and governed delivery/compensation",
+    "input/approval/handoff/continue-as-new",
+    "real account/price/counter assets and primary/backup/repair/cost evidence",
+    "PostgreSQL constraints/concurrency/full environment",
+    "real evaluation results/three complete rounds/version comparison",
+    "publication/activation/rollout/disable/rollback and browser",
+    "S7 and separately authorized S8",
+    "remote CI"
+  ],
+  "files": [
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_评测轮次与Task创建执行记录.md",
+      "sha256": "57a0ff8cdef1703e403e6f630374ec69f114555ccb2f9d8dddeb065e6c72d4b5"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "5c6281d5afeea7dabf20325595ff0e83de419a63d7d03576459663f9ffe2004b"
+    },
+    {
+      "path": "migrations/versions/0036_m3_evaluation_case_tasks.py",
+      "sha256": "c1913e6b748e09a6e1f1447187787dd010dd132deab76302c45a13d398e935a4"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/dispatch.py",
+      "sha256": "106c0facf194cfe5a76f510da4dc3d76bd281660c34d75d65c0eeafdedaafb58"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_datasets.py",
+      "sha256": "a2b8416bbac3c97b5d65fe4d8ff2f2d761f9659ce1abbb45dec4a6081e1c372c"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_runs.py",
+      "sha256": "2e421f7381fc7ebe94031329c7292525ae14d19f33cb95707645fbb8d9b0803c"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_suites.py",
+      "sha256": "b838c65c93e4b4723eefd2332072add7243807feb1dbe2a2cc9cd3f2b270bc5b"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/policy.py",
+      "sha256": "be230c2e0ba31a706a045eb461211ec91055b3eae8629774054d63d595b61cba"
+    },
+    {
+      "path": "packages/py/application/tests/test_evaluation_dataset_service.py",
+      "sha256": "4867b0d6d824b1f88b3985e61cbe1cbdd21974b12fb53e649538e13b1ed5e77a"
+    },
+    {
+      "path": "packages/py/application/tests/test_evaluation_runs.py",
+      "sha256": "f683ba5d468b2dd5ca57176be93c65269c2b3fe9144d4bf78ec0aa34fcb1cd02"
+    },
+    {
+      "path": "packages/py/application/tests/test_evaluation_suite_service.py",
+      "sha256": "c279c818edd10857a8f8b0853e34a5dbe8c72b984d5665bc09383c9227577fbd"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_runs.py",
+      "sha256": "243b98fc06be3a30ed2bc40048d9f4aba51ecd0050b7721c56d7904f191e790f"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/__init__.py",
+      "sha256": "92e4964e94ed3aee8b5d0f717b8bda4ffbcf191d8eb6acdb204c2c2202b69c04"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/dispatch.py",
+      "sha256": "7c67528e81810a5b8be5f0d5cebb30c9aacaf5c573cd0760763dfcd129f7c380"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_case_inputs.py",
+      "sha256": "6ca9f7d99cf73e5bfd8790f07870238083ded2024b5c63091ef5b5686a700608"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_run_models.py",
+      "sha256": "c0e0d0fc0fe8e4262b29cfa23e25ce5487024ee8f7e675e59f5c70b6db7b14ff"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_runs.py",
+      "sha256": "a8644b2b796698c634a2075806d509192de50f25152471dc2b9986c4287c476e"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_task_start.py",
+      "sha256": "b01d588ec5479962c246b597fa06ff158ea4c4924f6598a89e649fc5a7a4c380"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_evaluation_case_inputs.py",
+      "sha256": "185c92050323902024d22967ec06cccc32b848a13a6d22d15df92889fee14bb5"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_evaluation_run_creation.py",
+      "sha256": "a2bd79091f6721ed3b70236f4d6c7e90fba2e88a1f86a5bc3c6b16037760dd40"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_evaluation_task_start.py",
+      "sha256": "52f5ce7cd095100a07993c274c3b9675c612ea0cffee0349b897937d53f4c343"
+    },
+    {
+      "path": "scripts/prepare_m3_preview.py",
+      "sha256": "1fc7d0cc372ad1f6b14557529faa4010035bc3d94a7727d818a7f48cff6f9fb6"
+    },
+    {
+      "path": "tests/fixtures/m3_evaluation_run_store.py",
+      "sha256": "5e69ac479d5cdacd38ba29f6eb34ebcfec26ceb74130e3d18fb3bf54b16e0eb7"
+    },
+    {
+      "path": "tests/fixtures/m3_evaluation_runs.py",
+      "sha256": "89cf06bfc2a95931f816de42b994c87ea353f67b526f98dea4148f9e05a0eb39"
+    },
+    {
+      "path": "tests/integration/test_m3_registry_migrations.py",
+      "sha256": "687a1eba59819f9fc19462e4ff7caf8ce3621079e0ea37be575e4e4fc5ca5e17"
+    },
+    {
+      "path": "tests/test_m3_evaluation_assignment_freeze.py",
+      "sha256": "4d1019c7c6401e7158bfb52190fbf5d6b5d5122b1be3e200599353fa6184c01c"
+    }
+  ]
+}

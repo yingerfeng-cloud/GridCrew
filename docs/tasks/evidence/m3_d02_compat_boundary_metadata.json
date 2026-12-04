@@ -1,0 +1,353 @@
+{
+  "root_metadata": {},
+  "selected_versions": [
+    {
+      "name": "langgraph",
+      "version": "1.2.0",
+      "url": "https://pypi.org/pypi/langgraph/1.2.0/json",
+      "response_sha256": "69a68e30747e842d692ae275d61bb84be29985b6e9053d3ef58c76878bda0c99",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "langchain-core<2,>=1.4.0",
+        "langgraph-checkpoint<5.0.0,>=4.1.0",
+        "langgraph-prebuilt<1.2.0,>=1.1.0",
+        "langgraph-sdk<0.4.0,>=0.3.0",
+        "pydantic>=2.7.4",
+        "xxhash>=3.5.0"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "yanked": false,
+      "wheel_files": [
+        {
+          "filename": "langgraph-1.2.0-py3-none-any.whl",
+          "sha256": "03fd5895a8d4b70db1ff63ebc3bacead29dd20cd794a8b1a483e7ec9018f7a65",
+          "uploaded_at": "2026-05-12T03:46:37.971260Z",
+          "yanked": false
+        }
+      ],
+      "direct_websockets_requirement_accepts_17_1": true,
+      "direct_websockets_requirement_note": "direct metadata only; absence of a requirement is not transitive compatibility proof"
+    },
+    {
+      "name": "langgraph",
+      "version": "1.2.1",
+      "url": "https://pypi.org/pypi/langgraph/1.2.1/json",
+      "response_sha256": "cd4310887d82f7bd796a56936e9d2565e6a75236291e74eca410171e323d441c",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "langchain-core<2,>=1.4.0",
+        "langgraph-checkpoint<5.0.0,>=4.1.0",
+        "langgraph-prebuilt<1.2.0,>=1.1.0",
+        "langgraph-sdk<0.4.0,>=0.3.0",
+        "pydantic>=2.7.4",
+        "xxhash>=3.5.0"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "yanked": false,
+      "wheel_files": [
+        {
+          "filename": "langgraph-1.2.1-py3-none-any.whl",
+          "sha256": "5cc4020de8f1e2a048d773f6e9128646a2af8c68a8067ab9cab177a2fcc8d221",
+          "uploaded_at": "2026-05-21T18:33:05.687234Z",
+          "yanked": false
+        }
+      ],
+      "direct_websockets_requirement_accepts_17_1": true,
+      "direct_websockets_requirement_note": "direct metadata only; absence of a requirement is not transitive compatibility proof"
+    },
+    {
+      "name": "langgraph",
+      "version": "1.2.2",
+      "url": "https://pypi.org/pypi/langgraph/1.2.2/json",
+      "response_sha256": "c8d9aaa0131004b78e0aa1391b4452bef4212fade1da077d07204b2e764d063a",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "langchain-core<2,>=1.4.0",
+        "langgraph-checkpoint<5.0.0,>=4.1.0",
+        "langgraph-prebuilt<1.2.0,>=1.1.0",
+        "langgraph-sdk<0.4.0,>=0.3.0",
+        "pydantic>=2.7.4",
+        "xxhash>=3.5.0"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "yanked": false,
+      "wheel_files": [
+        {
+          "filename": "langgraph-1.2.2-py3-none-any.whl",
+          "sha256": "0a851bf4ba5939c5474a2fd57e6b439b5315283e254e42943bd392c2d71a5e03",
+          "uploaded_at": "2026-05-26T18:07:26.577836Z",
+          "yanked": false
+        }
+      ],
+      "direct_websockets_requirement_accepts_17_1": true,
+      "direct_websockets_requirement_note": "direct metadata only; absence of a requirement is not transitive compatibility proof"
+    },
+    {
+      "name": "langgraph",
+      "version": "1.2.3",
+      "url": "https://pypi.org/pypi/langgraph/1.2.3/json",
+      "response_sha256": "ca64cdf6b389a2cc241a28f3f5de19f6554d7a679c5120e40f44de1d38ee6e85",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "langchain-core<2,>=1.4.0",
+        "langgraph-checkpoint<5.0.0,>=4.1.0",
+        "langgraph-prebuilt<1.2.0,>=1.1.0",
+        "langgraph-sdk<0.5.0,>=0.4.2",
+        "pydantic>=2.7.4",
+        "xxhash>=3.5.0"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "yanked": true,
+      "wheel_files": [
+        {
+          "filename": "langgraph-1.2.3-py3-none-any.whl",
+          "sha256": "22e6c89084adb3edb7855f6ffa692af3d75925f9c70deb43b86da14db1b02c78",
+          "uploaded_at": "2026-06-01T18:55:52.945535Z",
+          "yanked": true
+        }
+      ],
+      "direct_websockets_requirement_accepts_17_1": true,
+      "direct_websockets_requirement_note": "direct metadata only; absence of a requirement is not transitive compatibility proof"
+    },
+    {
+      "name": "langgraph",
+      "version": "1.2.4",
+      "url": "https://pypi.org/pypi/langgraph/1.2.4/json",
+      "response_sha256": "6792f4c0eb6caf985f13d72ca856d61ddb8b0fb91a9589dc9ba82cf5af0b19f3",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "langchain-core<2,>=1.4.0",
+        "langgraph-checkpoint<5.0.0,>=4.1.0",
+        "langgraph-prebuilt<1.2.0,>=1.1.0",
+        "langgraph-sdk<0.5.0,>=0.4.2",
+        "pydantic>=2.7.4",
+        "xxhash>=3.5.0"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "yanked": false,
+      "wheel_files": [
+        {
+          "filename": "langgraph-1.2.4-py3-none-any.whl",
+          "sha256": "ffe3e1e31dce28907640f82525858470f293506d2b272d07ea3b3ce97974b067",
+          "uploaded_at": "2026-06-02T17:07:35.977935Z",
+          "yanked": false
+        }
+      ],
+      "direct_websockets_requirement_accepts_17_1": true,
+      "direct_websockets_requirement_note": "direct metadata only; absence of a requirement is not transitive compatibility proof"
+    },
+    {
+      "name": "langgraph",
+      "version": "1.2.5",
+      "url": "https://pypi.org/pypi/langgraph/1.2.5/json",
+      "response_sha256": "c847f00a124d92679201c068b3a590181b7b8f0c4502f784e0449b56bbf595fb",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "langchain-core<2,>=1.4.7",
+        "langgraph-checkpoint<5.0.0,>=4.1.0",
+        "langgraph-prebuilt<1.2.0,>=1.1.0",
+        "langgraph-sdk<0.5.0,>=0.4.2",
+        "pydantic>=2.7.4",
+        "xxhash>=3.5.0"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "yanked": false,
+      "wheel_files": [
+        {
+          "filename": "langgraph-1.2.5-py3-none-any.whl",
+          "sha256": "9286bb5def82fc865959c14378fe473518dc097d586225f622f029637a2a4bb9",
+          "uploaded_at": "2026-06-12T20:30:57.018974Z",
+          "yanked": false
+        }
+      ],
+      "direct_websockets_requirement_accepts_17_1": true,
+      "direct_websockets_requirement_note": "direct metadata only; absence of a requirement is not transitive compatibility proof"
+    },
+    {
+      "name": "langgraph",
+      "version": "1.2.6",
+      "url": "https://pypi.org/pypi/langgraph/1.2.6/json",
+      "response_sha256": "ca04c148b80305d81b621c7d7081355f06eed39ba5b59a1c292420e4f2d5e82d",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "langchain-core<2,>=1.4.7",
+        "langgraph-checkpoint<5.0.0,>=4.1.0",
+        "langgraph-prebuilt<1.2.0,>=1.1.0",
+        "langgraph-sdk<0.5.0,>=0.4.2",
+        "pydantic>=2.7.4",
+        "xxhash>=3.5.0"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "yanked": false,
+      "wheel_files": [
+        {
+          "filename": "langgraph-1.2.6-py3-none-any.whl",
+          "sha256": "1cf94d3ca124f84f77ce408fa1b06c3dee680a8aafffe364a8fd5d7d03eb8695",
+          "uploaded_at": "2026-06-18T20:58:20.335564Z",
+          "yanked": false
+        }
+      ],
+      "direct_websockets_requirement_accepts_17_1": true,
+      "direct_websockets_requirement_note": "direct metadata only; absence of a requirement is not transitive compatibility proof"
+    },
+    {
+      "name": "langgraph",
+      "version": "1.2.7",
+      "url": "https://pypi.org/pypi/langgraph/1.2.7/json",
+      "response_sha256": "1bc73caeec0b1cf502d91901b41e3f29844f518a2f495103c310c52ddfc23458",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "langchain-core<2,>=1.4.7",
+        "langgraph-checkpoint<5.0.0,>=4.1.0",
+        "langgraph-prebuilt<1.2.0,>=1.1.0",
+        "langgraph-sdk<0.5.0,>=0.4.2",
+        "pydantic>=2.7.4",
+        "xxhash>=3.5.0"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "yanked": false,
+      "wheel_files": [
+        {
+          "filename": "langgraph-1.2.7-py3-none-any.whl",
+          "sha256": "249349a5d6a32cb0aa2304a8fb6529bd0cf56db8780d21db9e086e5383668f89",
+          "uploaded_at": "2026-06-30T01:24:11.150708Z",
+          "yanked": false
+        }
+      ],
+      "direct_websockets_requirement_accepts_17_1": true,
+      "direct_websockets_requirement_note": "direct metadata only; absence of a requirement is not transitive compatibility proof"
+    },
+    {
+      "name": "langgraph",
+      "version": "1.2.8",
+      "url": "https://pypi.org/pypi/langgraph/1.2.8/json",
+      "response_sha256": "858ad349ebe1be8f7c1d23c3301fc084663dce590996b7eeb8b284cc878b317b",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "langchain-core<2,>=1.4.7",
+        "langgraph-checkpoint<5.0.0,>=4.1.0",
+        "langgraph-prebuilt<1.2.0,>=1.1.0",
+        "langgraph-sdk<0.5.0,>=0.4.2",
+        "pydantic>=2.7.4",
+        "xxhash>=3.5.0"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "yanked": false,
+      "wheel_files": [
+        {
+          "filename": "langgraph-1.2.8-py3-none-any.whl",
+          "sha256": "aa8de1d4df44162353d117589ae0bf6930ca009b62d2d6e26cc32580794c5be6",
+          "uploaded_at": "2026-07-06T20:40:18.242664Z",
+          "yanked": false
+        }
+      ],
+      "direct_websockets_requirement_accepts_17_1": true,
+      "direct_websockets_requirement_note": "direct metadata only; absence of a requirement is not transitive compatibility proof"
+    },
+    {
+      "name": "langgraph",
+      "version": "1.2.9",
+      "url": "https://pypi.org/pypi/langgraph/1.2.9/json",
+      "response_sha256": "b4a0fa7d7c2eae581794040a3d2d657e3e53fdb770f382a48a761acfbb99766d",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "langchain-core<2,>=1.4.7",
+        "langgraph-checkpoint<5.0.0,>=4.1.0",
+        "langgraph-prebuilt<1.2.0,>=1.1.0",
+        "langgraph-sdk<0.5.0,>=0.4.2",
+        "pydantic>=2.7.4",
+        "xxhash>=3.5.0"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "yanked": false,
+      "wheel_files": [
+        {
+          "filename": "langgraph-1.2.9-py3-none-any.whl",
+          "sha256": "c2d98ad94333937922ba04148641c1da2bfe45b5b8e55d7b6dcb0bb2df809e76",
+          "uploaded_at": "2026-07-10T01:30:13.733635Z",
+          "yanked": false
+        }
+      ],
+      "direct_websockets_requirement_accepts_17_1": true,
+      "direct_websockets_requirement_note": "direct metadata only; absence of a requirement is not transitive compatibility proof"
+    },
+    {
+      "name": "langgraph-sdk",
+      "version": "0.4.0",
+      "url": "https://pypi.org/pypi/langgraph-sdk/0.4.0/json",
+      "response_sha256": "3cea47cf5553024d290f867daea6d180e2a1783bc11052dd46f31a7cfd5d0357",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "httpx>=0.25.2",
+        "langchain-core<2,>=1.4.0",
+        "langchain-protocol>=0.0.15",
+        "orjson>=3.11.5",
+        "websockets<16,>=14"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "yanked": false,
+      "wheel_files": [
+        {
+          "filename": "langgraph_sdk-0.4.0-py3-none-any.whl",
+          "sha256": "e79d05c01b2a04039af27ef4ee5707334d8676fc18645b20ad8dc5cddba55086",
+          "uploaded_at": "2026-05-28T14:11:19.777363Z",
+          "yanked": false
+        }
+      ],
+      "direct_websockets_requirement_accepts_17_1": false,
+      "direct_websockets_requirement_note": "direct metadata only; absence of a requirement is not transitive compatibility proof"
+    },
+    {
+      "name": "langgraph-sdk",
+      "version": "0.4.1",
+      "url": "https://pypi.org/pypi/langgraph-sdk/0.4.1/json",
+      "response_sha256": "04e7039936c81e13b8828784ca8891afebd13016265abff5123d3923e54aaeaf",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "websockets<16,>=14",
+        "httpx>=0.25.2",
+        "langchain-core<2,>=1.4.0",
+        "langchain-protocol>=0.0.15",
+        "orjson>=3.11.5"
+      ],
+      "license_expression": "MIT",
+      "license": null,
+      "license_classifiers": [],
+      "yanked": false,
+      "wheel_files": [
+        {
+          "filename": "langgraph_sdk-0.4.1-py3-none-any.whl",
+          "sha256": "2357f39018a4349ad9c1823a40f17cd97add8164abcc5f838da9255b1c4f801a",
+          "uploaded_at": "2026-06-01T15:23:19.034412Z",
+          "yanked": false
+        }
+      ],
+      "direct_websockets_requirement_accepts_17_1": false,
+      "direct_websockets_requirement_note": "direct metadata only; absence of a requirement is not transitive compatibility proof"
+    }
+  ],
+  "selection_limit": 16,
+  "network_scope": "official PyPI public metadata only"
+}

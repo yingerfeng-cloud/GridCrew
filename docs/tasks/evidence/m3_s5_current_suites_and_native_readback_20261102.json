@@ -1,0 +1,236 @@
+{
+  "profile": "gridcrew.m3.s5.current-suites-and-native-readback.v1",
+  "date": "2026-11-02",
+  "phase": "S5",
+  "status": "actual_four_suite_v2_and_original_asset_readback_verified_not_Run_or_M3_acceptance",
+  "previous_commit": "7262fa0",
+  "goal_service_status": "paused",
+  "user_requested_faster_continuation": true,
+  "source_sha256": "ca9e5a35104178ddf423da5a6b09af7e45ec64373aadceef0b6f34f773cac67b",
+  "witness_verifier_checksum": "27f9d4899e304cd0d713535b7cf426db6ef84dd8d6ed52e57f886a507bb7466c",
+  "formal_files": [
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/privacy_infrastructure_text.py",
+      "sha256": "e3c0ad3812f091932f840a460c6d2e9d98cedacf9a8e381661ac86c40f26c66e",
+      "bytes": 21559
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/privacy_temporal_server_logs.py",
+      "sha256": "28137fabdb10108661ca094cb14dd6cc478edae4544984f5c64b4fcdd2ec6a59",
+      "bytes": 20145
+    },
+    {
+      "path": "tests/test_m3_infrastructure_text_logs.py",
+      "sha256": "4a80d2522920cdf717e6695551d79ae438dae19f87f4634608e300d57086e041",
+      "bytes": 15657
+    },
+    {
+      "path": "tests/test_m3_temporal_server_logs.py",
+      "sha256": "b98f62ecd5eae7d607d91956cdc835ad9fd91b7439ffd2ccc3b2a30d2269d60d",
+      "bytes": 11010
+    }
+  ],
+  "validation": {
+    "related_junit": {
+      "path": ".tools/m3-infrastructure-continuation-20261102/bounded-semantics-1.xml",
+      "sha256": "97524224b0e890cfc1baf5605932e0793302a6d960891d063b4aef8db320d06f",
+      "bytes": 23856
+    },
+    "tests": 117,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "strict_mypy_files": 4,
+    "strict_mypy": "passed",
+    "ruff": "passed",
+    "format": "passed",
+    "strict_tool_chunk": "923383",
+    "ruff_format_tool_chunk": "563f24"
+  },
+  "actual": {
+    "native_running_services": 4,
+    "terminal_initializers": 3,
+    "database_head": "0094_m3_privacy_witness_suite",
+    "database_tables": 141,
+    "protected_table_groups": 13,
+    "asset_GETs": 25,
+    "Suite_POSTs": 4,
+    "Suite_GETs": 12,
+    "new_suite_versions": [
+      {
+        "checksum": "9902e68805f9d22b3c30fff6440386d08fb33d24352ddb7ca89f38ad38a32f66",
+        "old_v1_preserved": true,
+        "privacy_witness_verifier_checksum": "27f9d4899e304cd0d713535b7cf426db6ef84dd8d6ed52e57f886a507bb7466c",
+        "role": "file_verify",
+        "suite_id": "3b8ae988-fdf5-4c3e-b0c8-0f64b567488d",
+        "version": 2
+      },
+      {
+        "checksum": "87b1ca809c9964e1b19ebbd1d8f64ab895a27307476fbeff661004ea42adf2b5",
+        "old_v1_preserved": true,
+        "privacy_witness_verifier_checksum": "27f9d4899e304cd0d713535b7cf426db6ef84dd8d6ed52e57f886a507bb7466c",
+        "role": "source_cite",
+        "suite_id": "71750156-2a38-4902-8801-fff42dd13edc",
+        "version": 2
+      },
+      {
+        "checksum": "6318429c71d391a83a3685a11290ca8750035581ea50fb1a99195e604a0dd1dc",
+        "old_v1_preserved": true,
+        "privacy_witness_verifier_checksum": "27f9d4899e304cd0d713535b7cf426db6ef84dd8d6ed52e57f886a507bb7466c",
+        "role": "delivery_review",
+        "suite_id": "6dae84f9-a8d1-4189-a3de-eab207d953ef",
+        "version": 2
+      },
+      {
+        "checksum": "1efa7f9dfac1b25d4901bb1ef5cbf0a03f57cdccc23c8b59b6ff9eb1c4eeef9b",
+        "old_v1_preserved": true,
+        "privacy_witness_verifier_checksum": "27f9d4899e304cd0d713535b7cf426db6ef84dd8d6ed52e57f886a507bb7466c",
+        "role": "file_verify_second_version",
+        "suite_id": "4992c253-2cc6-43e0-92cc-5c367b987659",
+        "version": 2
+      }
+    ],
+    "original_Suite_v1_preserved": true,
+    "definitions_cases_thresholds_policies_unchanged": true,
+    "OIDC_sessions_revoked": 2,
+    "GridCrew_model_requests": 0,
+    "new_Task_Run_IAM_or_funding": false,
+    "container_lifecycle_actions": 0,
+    "all_Docker_inventory_preserved": true,
+    "inventory_counts": {
+      "containers": 41,
+      "networks": 16,
+      "volumes": 19
+    },
+    "protected13_unchanged": true,
+    "unknown_unchanged": true,
+    "final_API_and_worker_listeners": 0
+  },
+  "protected_post_validation": {
+    "changed_table_row_deltas": {
+      "audit_events": 4,
+      "browser_login_transactions": 2,
+      "browser_sessions": 2,
+      "evaluation_suites": 0,
+      "external_identities": 0,
+      "outbox_events": 4,
+      "suite_environments": 12,
+      "suite_versions": 4
+    },
+    "unexplained_table_names": [],
+    "original_report_table_alias_mismatch_retained": true,
+    "external_identity_timestamp_change_attribution": "inferred from normal OIDC operation and authentication.py last_authenticated_at assignment; no column-level before image is claimed",
+    "code_basis": [
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/authentication.py",
+        "sha256": "29a65de753b0c02db12611333d5c151a46a98e5414f3562c747c0a4157e49eed",
+        "bytes": 13046
+      },
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_suites.py",
+        "sha256": "a44f41b91baf863f93bde856b22255e5ba855c6f7bf14d799dbdf514a4464e39",
+        "bytes": 9697
+      },
+      {
+        "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_suite_models.py",
+        "sha256": "d9cf26a2e65bf9bbb7a263b2c8f22b0052c4adc32033041c86aa4330b787d6e6",
+        "bytes": 5918
+      }
+    ]
+  },
+  "private_original_refs": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/native-current-reference-2/plan.json",
+      "sha256": "9052847f574253a8c8b1f119c1f7587a65ae65ec7d2b72251f0ddd651bef0de4",
+      "bytes": 2660
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/native-current-reference-1/native-port-references.json",
+      "sha256": "c522ffe90b85529e67cf8b2a0509de12d3de31e591cc15d2d33b9b7bcf853ad0",
+      "bytes": 9227
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/native-current-observation-1/result.json",
+      "sha256": "323417c46d8efad05d9b3829fa46444b713ddd6b24d6ff8d33386a0059caa34b",
+      "bytes": 4292
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/current-assets-session/plan.json",
+      "sha256": "862f5d6ba6762cd5c400c03d4e5d74c492a30758febd601b4ae353c26facdcbc",
+      "bytes": 3956
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/current-assets-read-1/result.json",
+      "sha256": "aebd868a592c941a94ab954aab2b5cf9a7a5ebd57f08cc9cf2a2992dbdab4e3c",
+      "bytes": 10676
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/current-Suite-append-1/frozen-plan.json",
+      "sha256": "5dec0543536b9cc04a2800abe4e24de631a673df087084051ab5fbe961c061b2",
+      "bytes": 10847
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/current-Suite-append-1/result.json",
+      "sha256": "60a8bc30691ebe075ab047b35bc054fa307ac2a3bd3d15ae3cbe597aa6653e1f",
+      "bytes": 1760
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/current-post-Suite-validation-1/result.json",
+      "sha256": "c0e60dd6acabec86e0d65da99d1b8ae7f9746000ca6504e9c5a3211b8da4d8ee",
+      "bytes": 997
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/current-post-Suite-validation-1/database-after.json",
+      "sha256": "32e917ada904592083ebdf5d53037d387a3324cadfced9453abfb4eee3d7115a",
+      "bytes": 3034823
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/current-post-Suite-validation-1/inventory-after.json",
+      "sha256": "df6a2d40022cd1f6da06a95d91a673bf413acf314368a5d593ac79be370b6808",
+      "bytes": 42438
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/read_current_native.py",
+      "sha256": "45f64b7ed8adf1063ddd05c6cc1ef862a6f71f8ffb8d5415f536ebeb557f27fe",
+      "bytes": 5800
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/read_current_assets.py",
+      "sha256": "34d974e5ca23b264c0f355883e30a689271008a99a97609aaaccc5037a04e91c",
+      "bytes": 4633
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/serve_suite_metadata_v2.py",
+      "sha256": "5c18d179bcb02b23fb9f34b9c744de766dda8297a35702b1a8462d3c8507e17d",
+      "bytes": 2852
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/append_current_suites.py",
+      "sha256": "749ed54626ad2fb2448ae2681860d0296b4d16dfca695f4bb9a9b612e50126d2",
+      "bytes": 6268
+    }
+  ],
+  "API_lifecycles": [
+    {
+      "session_id": 7671,
+      "PID": 10753,
+      "composition": "core metadata",
+      "exit_code": 0
+    },
+    {
+      "session_id": 23220,
+      "PID": 11107,
+      "composition": "existing prepared_reference_app usage-v2, calls/paid/egress closed",
+      "exit_code": 0
+    }
+  ],
+  "remaining": [
+    "refresh old-source four runtime metadata and normal source binding for a new Run, not old failure reassignment",
+    "resolve remaining SDK6 and Seaweed retry5 finite semantics or retain unavailable",
+    "first actual full180 same-Run capture/restore/archive/witness/score",
+    "complete720 and publication/version browser closure",
+    "S6/S7 required regression and separately authorized S8"
+  ],
+  "ETA_basis": "No current successful full Run or restore/archive timing exists; a reliable complete-date estimate is not yet supported",
+  "authority_unchanged": "Original CNY500/100/30/1, unique ledger and unknown holds preserved; all24 final criteria and S8 boundary remain"
+}

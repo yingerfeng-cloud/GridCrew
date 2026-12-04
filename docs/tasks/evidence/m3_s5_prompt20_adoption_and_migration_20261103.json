@@ -1,0 +1,157 @@
+{
+  "phase": "S5",
+  "accepted": false,
+  "source_sha256": "65fdddcf215bc896783a3376145efc220c259303d440639dbf59bd211eb6af0f",
+  "prompt20_definition_checksum": "7d4c2d471183fa2ea76178138ee3bca6be0723acc134a6c495c3a492a6633575",
+  "actual_assets": {
+    "source_sha256": "6cf40eee6a2f83686884060cf7d290a7916698eb5b0659f16245bfa1e90660e1",
+    "source_artifacts": 80,
+    "Datasets": 4,
+    "file_Dataset_version": 2,
+    "qualified_prior_503_records": 12,
+    "registered_Goals": 240,
+    "Suite_objects": 4,
+    "current_Suite_version": 2,
+    "replaced_future_qualifications_revoked": 4,
+    "eligible_scopes": 32
+  },
+  "preserved_failures": [
+    {
+      "kind": "prior_capture_HTTP500",
+      "reason": "preparation omitted existing source credential from metadata API",
+      "physical_document_reads": 0,
+      "model_calls": 0,
+      "resolution": "retain old intent; same twenty-fixture file Dataset v2 and fresh bounded source identity; real12 collected and reconciled"
+    },
+    {
+      "run_id": "7979807d-79db-59df-b35a-b6bcaa700a3e",
+      "source_sha256": "6cf40eee6a2f83686884060cf7d290a7916698eb5b0659f16245bfa1e90660e1",
+      "status": "stopped_incomplete_failed_not_scored",
+      "bounded_SQL_snapshot": {
+        "acknowledged": 150,
+        "pending": 30,
+        "recorded_closed": 149,
+        "close_not_recorded": 1,
+        "business_model_calls": 0
+      },
+      "native_running_zero_before_cleanup": true,
+      "original_180_not_completed": true,
+      "root_cause": "registered V20 not in compiled sending/typed/observation allowlists",
+      "startup_bootstrap_requests": 2
+    },
+    {
+      "kind": "Suite_append_HTTP409",
+      "reason": "original 0094 database guard rejects new exact scoring checksum",
+      "business_rows_written": 0,
+      "resolution": "additive 0095 after real rollback validation; normal four v2 append succeeded"
+    }
+  ],
+  "repair": {
+    "migration_head": "0095_m3_integrity_prompt_suite",
+    "scorer_checksum": "57bc6056b871ebdb9e8a9dacda0458990433c88d5c209b253a99aac57e71f9ab",
+    "software_checks": {
+      "prompt_history_and_context": 179,
+      "model_message_egress": 66,
+      "migration_and_rules": 128,
+      "Ruff": "passed",
+      "strict_mypy_target_files": 4,
+      "initial_mypy_invocation": "untyped local package lookup; corrected local MYPYPATH and checked four target files; not full-repository success"
+    },
+    "real_PostgreSQL_rollback_assertions": 7,
+    "actual_migration": "one function source plus Alembic head; original six table counts, other116 functions, trigger metadata and function OID/owner/ACL preserved",
+    "integration_test_modules_changed_for_0095_but_not_executed_in_this_checkpoint": true
+  },
+  "budget_limits_CNY": {
+    "total": 500,
+    "daily": 100,
+    "round": 30,
+    "task": 1
+  },
+  "unknown_old_call_holds_preserved": true,
+  "full720_completed": false,
+  "remaining": [
+    "new current-source complete180 Run and independent scoring",
+    "remaining three candidate Runs; full720",
+    "comparison publication and browser",
+    "S6 S7; separately authorized S8"
+  ],
+  "original_references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-assets-1/execution/result.json",
+      "sha256": "5940dc957b0cf80ab4f93bdbbab7c6d4c6fb6b406ebac8395aaf87e0b53a2d1d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-Dataset2-1/result.json",
+      "sha256": "d669502a7d3ed3d350a5677aba4f7a1c91aceaf000d6bd36e220f5e695a49c21"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-prior-complete/captures/execution-1/summary.json",
+      "sha256": "177c8d4ff7a82aea4fc4336c5ff1f221e739a1516c378de86ae3ddffe1f3195f"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-goals-suites-1/execution/result.json",
+      "sha256": "39e3df97124bdc70eae8bf2c6c98762b5de8fdad53e2c22702e4658f285ae930"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/pre_prompt20_retirement-1/result.json",
+      "sha256": "9da9608195ba1ede9dda5178cf7d4daa7ab74af132da6e71b5105e22c6d3c61c"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-7979807d-79db-59df-b35a-b6bcaa700a3e/registration/receipt.json",
+      "sha256": "ee5918d48e54716f179faaba47993c9ed5c81a266dab7288e8c68652895fb6d1"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-run1-watch-1/observation-005/database-counts.json",
+      "sha256": "080ffd96e4aa7181bb201fad130dbf35825199b6207b2cb4c0e497540ffc9290"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-failed-run-stop-1/native-zero.json",
+      "sha256": "747c7598c907a45ed73acb90159a7d71ac1d1b4f2bee8c103760f68a4d1a4655"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-failed-run-stop-1/observed-stops.json",
+      "sha256": "992fd049ccb671678614b05f009b5ccb9962094bd1d932319fac3428778f2ba4"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/integrity-migration-rollback-1/result.json",
+      "sha256": "a15720eb279fe4df4d080970429ccded7f41821a6f3604419c9e0078ee42b746"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/integrity-migration-apply-1/result.json",
+      "sha256": "fa0cbed171b8255cda41f8d3da792e6ad157881e64b3ae9e5380514f542974d0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-Suite-append-2/result.json",
+      "sha256": "2d0175ca5710ba3cabcf9e67bb550fc379e4059b9630a01c4953302ded38a622"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-Suite-append-3/result.json",
+      "sha256": "65373e4124617557b24e5a78702b9db3f3a34b470be068a614f56c2d2c43bb1b"
+    }
+  ],
+  "implementation_commit": "275ccb9c1329a34de7c3c0b34bfe1867dc29796a",
+  "modified_files": [
+    "/Users/joiefu/Project/GridCrew/docs/index.md",
+    "/Users/joiefu/Project/GridCrew/\"docs/tasks/GridCrew_M3_S5_\\346\\227\\245\\345\\277\\227\\351\\207\\207\\351\\233\\206\\344\\270\\216\\345\\216\\237\\347\\216\\257\\345\\242\\203\\346\\201\\242\\345\\244\\215\\351\\252\\214\\350\\257\\201\\346\\216\\245\\347\\273\\255_20261102.md\"",
+    "/Users/joiefu/Project/GridCrew/docs/tasks/evidence/m3_s5_prompt20_adoption_and_migration_20261103.json",
+    "/Users/joiefu/Project/GridCrew/docs/tasks/index.md",
+    "/Users/joiefu/Project/GridCrew/migrations/versions/0095_m3_integrity_prompt_suite.py",
+    "/Users/joiefu/Project/GridCrew/packages/py/application/src/gridcrew_application/evaluation_input_rechecks.py",
+    "/Users/joiefu/Project/GridCrew/packages/py/application/src/gridcrew_application/model_messages.py",
+    "/Users/joiefu/Project/GridCrew/packages/py/application/src/gridcrew_application/source_observations.py",
+    "/Users/joiefu/Project/GridCrew/tests/integration/test_m3_business_request_manifest.py",
+    "/Users/joiefu/Project/GridCrew/tests/integration/test_m3_fragment_context_suite_constraints.py",
+    "/Users/joiefu/Project/GridCrew/tests/integration/test_m3_ordered_context_suite_constraints.py",
+    "/Users/joiefu/Project/GridCrew/tests/integration/test_m3_privacy_witness_suite_constraints.py",
+    "/Users/joiefu/Project/GridCrew/tests/integration/test_m3_role_v4_constraints.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_database_validation.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_integrity_prompt_suite_migration.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_ordered_context_suite_migration.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_prior_fault_input_migration.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_privacy_witness_suite_migration.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_prompt_v20.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_role_v4_migration.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_sandbox_suite_migration.py",
+    "/Users/joiefu/Project/GridCrew/tests/test_m3_usage_evaluation_rules.py"
+  ]
+}

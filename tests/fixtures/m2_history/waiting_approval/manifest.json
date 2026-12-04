@@ -1,0 +1,76 @@
+{
+  "archived_worker_source_commit": "701b19b9de2f285a0f81d0720f77795bb6c5af4f",
+  "candidate_frozen": false,
+  "captured_at": "2026-09-28T07:43:20.769412+00:00",
+  "case": "waiting_approval",
+  "namespace": "default",
+  "observed_workflow_query_phase": "waiting_approval",
+  "privacy_policy": "fixture_only_decode_all_payloads_redact_host_identity_sticky_and_stack_v1",
+  "producer": "tests/integration/test_m2_worker_upgrade.py",
+  "provenance": "owned_synthetic_fixture_real_server_history",
+  "s6_working_tree_uncommitted_at_capture": true,
+  "samples": [
+    {
+      "actual_worker_builds": ["gridcrew-m2-s5-701b19b"],
+      "archive_sha256": "42367a14154a2b0414a72d96527b723f856439e25d079332f9e6ff98467e4f17",
+      "event_count": 29,
+      "file": "history-0.json",
+      "last_event_type": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
+      "native_history_sha256": "952ef869341088cb81c5897f3e274117daff0ea8c7896a67cbad8b5c08f74e3e",
+      "redacted_paths": [
+        "history.events[0].workflowExecutionStartedEventAttributes.identity",
+        "history.events[2].workflowTaskStartedEventAttributes.identity",
+        "history.events[3].workflowTaskCompletedEventAttributes.identity",
+        "history.events[13].activityTaskStartedEventAttributes.identity",
+        "history.events[14].activityTaskCompletedEventAttributes.identity",
+        "history.events[15].workflowTaskScheduledEventAttributes.taskQueue.name",
+        "history.events[16].workflowTaskStartedEventAttributes.identity",
+        "history.events[17].workflowTaskCompletedEventAttributes.identity",
+        "history.events[19].activityTaskStartedEventAttributes.identity",
+        "history.events[20].activityTaskCompletedEventAttributes.identity",
+        "history.events[21].workflowTaskScheduledEventAttributes.taskQueue.name",
+        "history.events[22].workflowTaskStartedEventAttributes.identity",
+        "history.events[23].workflowTaskCompletedEventAttributes.identity",
+        "history.events[26].workflowTaskScheduledEventAttributes.taskQueue.name",
+        "history.events[27].workflowTaskStartedEventAttributes.identity",
+        "history.events[28].workflowTaskCompletedEventAttributes.identity"
+      ],
+      "run_id": "01a0e6f7-dba8-7e51-9fd8-20f046759cfc",
+      "task_queue": "gridcrew.execution.workflow.v1",
+      "workflow_id": "gc-task-v1-9578a1568f534cdaa810dc54fc643e04-3a043c924d81407cb8a0d2461679152c",
+      "workflow_type": "DigitalEmployeeTaskWorkflow"
+    },
+    {
+      "actual_worker_builds": ["gridcrew-m2-s5-701b19b"],
+      "archive_sha256": "090fc3d95f250d6a1d8f4c532e5dd6c75366d46e7f6ae8cfa8df499de7749591",
+      "event_count": 15,
+      "file": "history-1.json",
+      "last_event_type": "EVENT_TYPE_TIMER_STARTED",
+      "native_history_sha256": "a53b6b49715d3ecfa699816af0321c1fa6285b7a3cdd2d793119ba618a561ce4",
+      "redacted_paths": [
+        "history.events[2].workflowTaskStartedEventAttributes.identity",
+        "history.events[3].workflowTaskCompletedEventAttributes.identity",
+        "history.events[9].activityTaskStartedEventAttributes.identity",
+        "history.events[10].activityTaskCompletedEventAttributes.identity",
+        "history.events[11].workflowTaskScheduledEventAttributes.taskQueue.name",
+        "history.events[12].workflowTaskStartedEventAttributes.identity",
+        "history.events[13].workflowTaskCompletedEventAttributes.identity"
+      ],
+      "run_id": "01a0e6f7-dca1-7b1c-980a-43a570d713a8",
+      "task_queue": "gridcrew.execution.workflow.v1",
+      "workflow_id": "gc-approval-v1-9578a1568f534cdaa810dc54fc643e04-3a043c924d81407cb8a0d2461679152c-r1",
+      "workflow_type": "HumanApprovalWorkflow"
+    }
+  ],
+  "schema_version": 1,
+  "sdk_version": "1.30.0",
+  "server_version": "1.31.2",
+  "source_files_sha256": {
+    "packages/py/contracts/src/gridcrew_contracts/execution.py": "b6776c0248592c3dda15caa4ea0bdef92b0f2978943b11c758abe8214a791cfb",
+    "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/approval.py": "3a33d9d6facfca58d382da227790dafb53b6a6ffc6eb1eef3794964cb7b13a8e",
+    "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task.py": "a121d328ce960f5cb8830a7514be716169b497975ec0a63ca2ee0dbd9ec7f4f6",
+    "tests/integration/test_m2_worker_upgrade.py": "97824204e4943c3e15ca93a172c0fcfe4c916f9d8498b16f423f8a7ebd1e6b74"
+  },
+  "task_id": "3a043c92-4d81-407c-b8a0-d2461679152c",
+  "tenant_id": "9578a156-8f53-4cda-a810-dc54fc643e04"
+}

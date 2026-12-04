@@ -1,0 +1,102 @@
+{
+  "status": "Role5_repair_software_input_projection_and_isolated_database_passed_not_M3_acceptance",
+  "source_sha256": "49760d3fb68f7e6f7e138afab27c557dc77db4a94f8c8b34036eec28917e50c7",
+  "production_base": "07e941ca",
+  "models_started": false,
+  "formal_scores": 0,
+  "required_case_runs": 720,
+  "repair": {
+    "immutable_role_version": 5,
+    "file_binding": "gridcrew.m3.file.verify.skill.v3",
+    "file_optional_citation": true,
+    "historical_role_versions_preserved": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "strict_observer_not_relaxed": true,
+    "prompt_version": 27,
+    "model_policy_version": 15,
+    "governance_profile_version": 25,
+    "workflow_version": 4,
+    "scoring_code_checksum": "38862b926106b8ce34515b618978ff38a4eff56cd6634864eda34d65e8a8c6c7",
+    "migration": "0108_m3_file_v3_roles"
+  },
+  "verification": {
+    "targeted_first_batch_passed": 180,
+    "optional_capability_related_passed": 30,
+    "final_targeted_passed": 72,
+    "overlapping_counts_not_added": true,
+    "strict_mypy_files": 42,
+    "ruff": "passed",
+    "public_contracts": "regenerated",
+    "database": {
+      "main_passed": 1060,
+      "empty_and_M2_upgrade_passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "modules": 60,
+      "owned_resources_cleaned": true
+    },
+    "input_projection": {
+      "original_goals": 240,
+      "encoding_cells": 960,
+      "max_estimated_input_tokens": 7708,
+      "over_limit": 0,
+      "independent_boundaries": 240,
+      "old_960_provider_hashes_unchanged": true,
+      "projection_not_actual_registration": true,
+      "actual_registered_input_recheck_required": true
+    }
+  },
+  "preserved_failures": {
+    "original_run": "1298f789-f2f5-5367-a012-9adb9bbce01e",
+    "terminal_root_tasks": 63,
+    "unstarted": 117,
+    "histories": 64,
+    "never_resume_old_run": true,
+    "N03_round2": "old_role_duty_caused_actual_model_refusal",
+    "N02_round3_seconds": "117.710626166",
+    "full_old_run_not_scored": true,
+    "PG_attempt1": {
+      "passed": 1050,
+      "failed": 10,
+      "cause": "historical fixture assumptions for added template/history guard",
+      "resources_cleaned": true
+    },
+    "PG_attempt2": {
+      "passed": 1059,
+      "failed": 1,
+      "cause": "Alembic EnvironmentContext missing in exact DDL rollback test",
+      "resources_cleaned": true
+    }
+  },
+  "original_caps": {
+    "total_cny": 500,
+    "day_cny": 100,
+    "round_cny": 30,
+    "task_cny": 1,
+    "input_tokens": 8000,
+    "output_tokens": 4096,
+    "actual_requests_per_task": 2,
+    "normal_p95_seconds": 90,
+    "decision_p95_seconds": 30,
+    "automatic_seconds": 300
+  },
+  "next": [
+    "adopt source and original0108 with data and guard comparison",
+    "normal API Role5 templates/positions and same-employee candidate registration",
+    "full720 actual scores and privacy closure",
+    "real browser publication formal Task and version governance",
+    "real same-Call fallback approved write and remaining S6",
+    "unified S7/24 mapping and separately authorized S8"
+  ],
+  "private_evidence": {
+    "database": "/Users/joiefu/Project/GridCrew/.tools/m3-role5-postgresql-20261111-3/execution/result.json",
+    "input_projection": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role5-projected-all240-input-capacity-20261111-2/result.json",
+    "final_targeted": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role5-final-targeted-source-regression-20261111-1.xml",
+    "original_history_archive": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-V3-N03-and-latency-stop-histories-20261111-1/result.json"
+  }
+}

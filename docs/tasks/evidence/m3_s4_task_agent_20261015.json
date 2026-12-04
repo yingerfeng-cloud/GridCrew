@@ -1,0 +1,92 @@
+{
+  "profile": "gridcrew.m3.task-agent.software-native.v1",
+  "date": "2026-10-15",
+  "input_commit": "d4b4cacd701ca78e087b240ccdb0aa5eb003617e",
+  "milestone_complete": false,
+  "software": {
+    "added": 30,
+    "passed": 2023,
+    "deselected": 269,
+    "skipped": 0,
+    "seconds": "42.79"
+  },
+  "native_task_components": {
+    "cases": 9,
+    "same_task_kernel": true,
+    "real_sdk_model_proof": true,
+    "file_skill_tool_code": true,
+    "dag_dependency_materialization": true,
+    "strict_replay": true,
+    "sql_iam_funding_storage_http_doubles": true,
+    "production_control_ports": false
+  },
+  "checks": {
+    "m2_archive_tests_passed": 21,
+    "mypy_sources": 596,
+    "ruff_formatted_files": 598,
+    "architecture_smoke": 7,
+    "s0_frozen_sources": 20,
+    "offline_wheels": 3,
+    "wheel_source_modules": 5,
+    "lock_unchanged": true,
+    "api_contracts_reproducible": true,
+    "migration_head": "0034_m3_model_preparation"
+  },
+  "real_provider_requests": 0,
+  "real_provider_cost_cny": "0",
+  "remaining": [
+    "Task bootstrap producer and actual entry",
+    "production plan/step/delivery/record/compensation Activities and registration",
+    "SQL SkillRun/ToolCall",
+    "input/approval/handoff/continue-as-new",
+    "real account/price/counter assets",
+    "PostgreSQL full environment and constraints/concurrency",
+    "actual primary/backup/repair/costs",
+    "evaluation/publication/activation/rollback",
+    "browser",
+    "S7/S8",
+    "remote CI"
+  ],
+  "files": [
+    {
+      "path": "apps/api/src/gridcrew_api/registry_catalog.py",
+      "sha256": "fcdd62d6ec95d311c85aa372a8ef6f901e228c1d08a07513d9b062f58a650af3"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/execution.py",
+      "sha256": "50d6a32e3c67c66d076e9be70534083c20d603e18a369f2923991a31bb9083eb"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent.py",
+      "sha256": "60d4f13160904c369728a19f9e6b8026ebf5a3b50b41b28b831452d20cd82f85"
+    },
+    {
+      "path": "packages/py/contracts/tests/test_task_agent.py",
+      "sha256": "362f662b8408fabe13861131f8d9fb4d902c728c1576ac200940cb03fea42cf6"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task.py",
+      "sha256": "6ce525777c9e2b765c5da023c1c957a7381543873098212e48686544df7d0f3b"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent.py",
+      "sha256": "612626797e06f02010ea92413e17225b0f24839f5c852977ae23039cecf12974"
+    },
+    {
+      "path": "workers/agent/tests/test_task_agent_native.py",
+      "sha256": "dab49941bd53cc4b11553477851e6e6311d10fb6e69868dfc3dd1751a374b4e1"
+    },
+    {
+      "path": "tests/fixtures/m3_agent_decisions.py",
+      "sha256": "7e20814eec2ba40bb908afa928adf09e2d0994bdff46a850b325e962f4f0b8ab"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_Task认知与能力调度分支执行记录.md",
+      "sha256": "4f2d2a9afc6f6f7b203e34b37df0a96f817731d832a7b0c11c9b7839e7cf0de2"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "83ed2a6cd13f90bb4186ee9631aa398931409e39ca041b225e6ad2efe1293e7b"
+    }
+  ]
+}

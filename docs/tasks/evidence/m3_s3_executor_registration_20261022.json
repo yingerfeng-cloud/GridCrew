@@ -1,0 +1,631 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "milestone": "M3",
+  "input_commit": "b2b714f579f4aa00c8d5e9147fcee8b6b6731a9b",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "current_source_fingerprint": "b727a2d1945ea9696b33fbad7da2ad1c8e208ceea18d59324e9054ad26dbae35",
+  "current_software": {
+    "passed": 253,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "groups": [
+      {
+        "passed": 54,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0,
+        "per_file_counts": {
+          "tests/test_m3_executor_provisioning.py": 54
+        },
+        "artifacts": [
+          {
+            "path": ".tools/m3-calibration-package-20261022/final-executor/actual-results.json",
+            "bytes": 16135,
+            "sha256": "ad6af895c19d1866d675d81e825dfc22b26ad2d9093c18abd77f0878c898dd78"
+          },
+          {
+            "path": ".tools/m3-calibration-package-20261022/final-executor/actual-junit.xml",
+            "bytes": 8657,
+            "sha256": "f81b1656ea07285a1d20af2b280ff7046f0b9c37c193a4e11881d57cf35b79b2"
+          },
+          {
+            "path": ".tools/m3-calibration-package-20261022/final-executor/unit-result.json",
+            "bytes": 762,
+            "sha256": "ad70ba6041a54a8391493459d8a39fdea369c1824f3c01a6c5b08618f9e47953"
+          }
+        ]
+      },
+      {
+        "passed": 199,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0,
+        "per_file_counts": {
+          "tests/test_m3_application_preparation.py": 38,
+          "tests/test_m3_calibration_admission.py": 6,
+          "tests/test_m3_calibration_package.py": 31,
+          "tests/test_m3_calibration_protocol.py": 41,
+          "tests/test_m3_calibration_receipts.py": 1,
+          "tests/test_m3_calibration_schema.py": 5,
+          "tests/test_m3_calibration_sending.py": 9,
+          "tests/test_m3_executor_preparation.py": 32,
+          "tests/test_m3_funding_continuity.py": 36
+        },
+        "artifacts": [
+          {
+            "path": ".tools/m3-calibration-package-20261022/final-package/actual-results.json",
+            "bytes": 58087,
+            "sha256": "3cb368e56b41e805a94d4e3152224c6d0501666cff7aeb4ec1063b72471bc7f5"
+          },
+          {
+            "path": ".tools/m3-calibration-package-20261022/final-package/actual-junit.xml",
+            "bytes": 30721,
+            "sha256": "b072fd85b9aeb39ae5c4c4a9e1d8e10e7fe3149c99681d5b13fab8e6ca6f7a23"
+          },
+          {
+            "path": ".tools/m3-calibration-package-20261022/final-package/unit-result.json",
+            "bytes": 1147,
+            "sha256": "8572a4b714d93ae0880a9a4b74ce4c0bfe96416c4d4e5c61b47d7a02ec0161a5"
+          }
+        ]
+      }
+    ],
+    "mypy_source_files": 1322,
+    "source_before_after_equal": true
+  },
+  "current_static_checks": {
+    "mypy": {
+      "label": "mypy",
+      "parts": [
+        {
+          "command": [
+            "/Users/joiefu/Project/GridCrew/.venv/bin/mypy",
+            "."
+          ],
+          "exit_code": 0
+        }
+      ],
+      "exit_code": 0,
+      "duration_seconds": 1.521209542057477
+    },
+    "lint": {
+      "label": "lint",
+      "parts": [
+        {
+          "command": [
+            "/Users/joiefu/Project/GridCrew/.venv/bin/ruff",
+            "check",
+            "scripts/m3_calibration_package.py",
+            "scripts/m3_calibration_bindings.py",
+            "scripts/run_m3_calibration.py",
+            "tests/test_m3_calibration_package.py",
+            "scripts/m3_executor_provisioning.py",
+            "scripts/m3_executor_provisioning_support.py",
+            "tests/test_m3_executor_provisioning.py"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.019986750092357397
+    },
+    "format": {
+      "label": "format",
+      "parts": [
+        {
+          "command": [
+            "/Users/joiefu/Project/GridCrew/.venv/bin/ruff",
+            "format",
+            "--check",
+            "scripts/m3_calibration_package.py",
+            "scripts/m3_calibration_bindings.py",
+            "scripts/run_m3_calibration.py",
+            "tests/test_m3_calibration_package.py",
+            "scripts/m3_executor_provisioning.py",
+            "scripts/m3_executor_provisioning_support.py",
+            "tests/test_m3_executor_provisioning.py"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.020490625058300793
+    }
+  },
+  "failure_history": {
+    "initial_fixture_setup": {
+      "passed": 98,
+      "failed": 31,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 1,
+      "per_file_counts": {
+        "tests/test_m3_calibration_admission.py": 6,
+        "tests/test_m3_calibration_package.py": 31,
+        "tests/test_m3_calibration_protocol.py": 41,
+        "tests/test_m3_calibration_receipts.py": 1,
+        "tests/test_m3_calibration_schema.py": 5,
+        "tests/test_m3_calibration_sending.py": 9,
+        "tests/test_m3_funding_continuity.py": 36
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-calibration-package-20261022/checks/actual-results.json",
+          "bytes": 37019,
+          "sha256": "37c17d66c64db9e29ccf65c0cea17abd1a8edbad48c8cce563ee4a46b1845910"
+        },
+        {
+          "path": ".tools/m3-calibration-package-20261022/checks/actual-junit.xml",
+          "bytes": 141850,
+          "sha256": "3b8d0a6a607d664a00696aa5483c2a6edbe512228a092f321d84390228b4e40e"
+        },
+        {
+          "path": ".tools/m3-calibration-package-20261022/checks/unit-result.json",
+          "bytes": 1025,
+          "sha256": "9119959b56e52e81c2448be2143deed60900178277ca352dea8ba3a6f54bfbd6"
+        }
+      ]
+    },
+    "old_interception_test_after_revalidation_move": {
+      "passed": 252,
+      "failed": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "exit_code": 1,
+      "per_file_counts": {
+        "tests/test_m3_application_preparation.py": 38,
+        "tests/test_m3_calibration_admission.py": 6,
+        "tests/test_m3_calibration_package.py": 31,
+        "tests/test_m3_calibration_protocol.py": 41,
+        "tests/test_m3_calibration_receipts.py": 1,
+        "tests/test_m3_calibration_schema.py": 5,
+        "tests/test_m3_calibration_sending.py": 9,
+        "tests/test_m3_executor_preparation.py": 32,
+        "tests/test_m3_executor_provisioning.py": 54,
+        "tests/test_m3_funding_continuity.py": 36
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-calibration-package-20261022/recovery-verified/actual-results.json",
+          "bytes": 74069,
+          "sha256": "f8c222860c8c0eb2ad2019b37c3e692e9a17122398bb29ae2016f1d683780d0b"
+        },
+        {
+          "path": ".tools/m3-calibration-package-20261022/recovery-verified/actual-junit.xml",
+          "bytes": 39893,
+          "sha256": "ac640205ea821c4b96d6bac4ae570bee36e15a6c8292e246ba0f6b19e7d198e4"
+        },
+        {
+          "path": ".tools/m3-calibration-package-20261022/recovery-verified/unit-result.json",
+          "bytes": 1209,
+          "sha256": "20daf547d393d95e654cf6feed829e3f65de87c6f355801d46abb95f33d37c99"
+        }
+      ]
+    },
+    "explanations": [
+      "Initial fixture alias was removed as unused; 31 new tests did not execute until explicit fixture registration.",
+      "Old source-change test patched a previous function location; changed to alter the actual source fingerprint and assert rejection before sends."
+    ]
+  },
+  "preservation": {
+    "status": "preserved",
+    "archived_sources": [
+      {
+        "path": "tests/fixtures/m3_history/approval_result_20261019/child.json",
+        "bytes": 27808,
+        "sha256": "2c8e9700af4ff1eff2a9cba0eccbc4cf7f7d8e2099b2cbdc32b1b1250998a276"
+      },
+      {
+        "path": "tests/fixtures/m3_history/approval_result_20261019/native.json",
+        "bytes": 62095,
+        "sha256": "2a57bd5e03c85daa3da46bb24c05f99b773fb5e39a2278aca09e343fa544f748"
+      },
+      {
+        "path": "tests/fixtures/m3_history/approval_result_20261019/parent.json",
+        "bytes": 118192,
+        "sha256": "6d1ab39b8a02be42850221f9660ae9a7fb59a3f49739d1f65f0b0e67fe3d5e95"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_patch_receipts/continued-native-results.json",
+        "bytes": 4355,
+        "sha256": "90e0c7007ae12899c8b94d0d486d612145bd0d407d39536579c3ba1b13b1a3e7"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_patch_receipts/continued-native-system-0.json",
+        "bytes": 18951,
+        "sha256": "a35d644d636845fdc0b9db66c1009aeac3329e532ae9cf503fd65907a87dc0bc"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_patch_receipts/continued-native-system-1.json",
+        "bytes": 25044,
+        "sha256": "0dbffd3cff03e013148918d2d024f13edce5df184ce1c2591241a083e6dbed5c"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_patch_receipts/direct-native-results.json",
+        "bytes": 4229,
+        "sha256": "b2befb6e5d811731533cc16e89ffb6d26315b5d421020bb7def4e4f89ce539d1"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_patch_receipts/direct-native-system-0.json",
+        "bytes": 18668,
+        "sha256": "051bf6611c8c411e097a7500eabc9830e727705b4b4c3b86fb025513834f7844"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_stop_native/native-stopped-occurrence.json",
+        "bytes": 13842,
+        "sha256": "310c355eeeb7466462fcbf0146602be4598e9146c6ac2c680e02e6259f34e019"
+      },
+      {
+        "path": "tests/fixtures/m3_history/approval_result_20261019/manifest.json",
+        "bytes": 3239,
+        "sha256": "e6b3ebac20029fb9522215b21cec1f78d32f14c2a452a060925423354d98810f"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_patch_receipts/fixture-index.json",
+        "bytes": 2780,
+        "sha256": "c797dd9dad5aafdb17f41db42042d409ca8df68a42c31567598e11cd353eb6ac"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_stop_native/fixture-index.json",
+        "bytes": 2058,
+        "sha256": "ddd49fa03aae508b86c95cec357dd94ada03c13db146694fdd71a465f6fa8d5e"
+      },
+      {
+        "path": "tests/fixtures/m3_schedule_stop_native/native-results.json",
+        "bytes": 1129,
+        "sha256": "d5e8fc12927f2bf67587a30fc8de8fd04ff924829d2dcf7c191d6b1c88abee19"
+      }
+    ],
+    "locks": [
+      {
+        "path": "uv.lock",
+        "bytes": 192896,
+        "sha256": "350467cc750f7bbca54d9b9004c9096f6a094e42eb07952cfa611f922cf2eed6"
+      },
+      {
+        "path": "pnpm-lock.yaml",
+        "bytes": 142628,
+        "sha256": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663"
+      }
+    ],
+    "source_sha256": "b727a2d1945ea9696b33fbad7da2ad1c8e208ceea18d59324e9054ad26dbae35",
+    "comparison_source": ".tools/m3-funding-continuity-20261022/preservation.json"
+  },
+  "repository_checks": {
+    "baseline": {
+      "label": "baseline",
+      "parts": [
+        {
+          "command": [
+            "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+            "scripts/verify_project_baseline.py",
+            "--strict",
+            "--check-docx",
+            "--check-prototype",
+            "--check-archive"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "exit_code": 0,
+      "duration_seconds": 30.268285542028025,
+      "receipt_path": ".tools/m3-calibration-package-20261022/final-executor/baseline-result.json",
+      "receipt_sha256": "a71bf044063c5be545c85b12831cb9c1d1469012b198e6087b6071b0feb3d689"
+    },
+    "freeze": {
+      "label": "freeze",
+      "parts": [
+        {
+          "command": [
+            "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+            "scripts/verify_m3_s0_design_freeze.py"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "exit_code": 0,
+      "duration_seconds": 3.086431417032145,
+      "receipt_path": ".tools/m3-calibration-package-20261022/final-executor/freeze-result.json",
+      "receipt_sha256": "82f8950ab7bd35ff7db9ada1af173b68781a6e7a782dd67992c114f6954be18d"
+    },
+    "secrets": {
+      "label": "secrets",
+      "parts": [
+        {
+          "command": [
+            "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+            "scripts/security_scan.py"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "exit_code": 0,
+      "duration_seconds": 1.8013374580768868,
+      "receipt_path": ".tools/m3-calibration-package-20261022/final-executor/secrets-result.json",
+      "receipt_sha256": "64219ac04a3087a5894054628f6db3d915e68391e1abc1d40ce63350916fd490"
+    },
+    "doc-format": {
+      "label": "doc-format",
+      "parts": [
+        {
+          "command": [
+            "pnpm",
+            "exec",
+            "prettier",
+            "--check",
+            "PROJECT_STATUS.md"
+          ],
+          "exit_code": 0
+        }
+      ],
+      "exit_code": 0,
+      "duration_seconds": 0.6576778340386227,
+      "receipt_path": ".tools/m3-calibration-package-20261022/final-executor/doc-format-result.json",
+      "receipt_sha256": "2f47eb939df130d0b6c313d201d3461171322426207663030d2ef8da73710233"
+    }
+  },
+  "full_m3_runtime_or_acceptance_passed": false,
+  "s8_authorized": false,
+  "provider_credential_values_or_hashes_recorded": false,
+  "kind": "user_approved_actual_executor_registration_with_original_request_recovery",
+  "authorization": {
+    "human_answer": "允许本次五项登记（推荐）",
+    "approved_objects": [
+      "local_idp_client",
+      "service_identity",
+      "four_action_permission_policy",
+      "access_role",
+      "original_organization_role_assignment"
+    ],
+    "funding_enrollment": false,
+    "model_or_calibration_run": false,
+    "application_worker_or_frontend_start": false
+  },
+  "implementation_changes": {
+    "scripts/m3_executor_provisioning.py": {
+      "path": "scripts/m3_executor_provisioning.py",
+      "bytes": 24028,
+      "sha256": "a733a298d93d5ad768259d397ebe281682ce08f11e76dbf254a28fc53efebc12"
+    },
+    "scripts/m3_executor_provisioning_support.py": {
+      "path": "scripts/m3_executor_provisioning_support.py",
+      "bytes": 14746,
+      "sha256": "a6c6e11f546e83eb1aef05273b3d4a67c7e9d085756fff33fc9f1017f4d7db9d"
+    },
+    "tests/test_m3_executor_provisioning.py": {
+      "path": "tests/test_m3_executor_provisioning.py",
+      "bytes": 32199,
+      "sha256": "e5eb16b08d833511f1a6d47d2cf3b178ed652dd7027aa18ae13207040c39f0db"
+    }
+  },
+  "original_request_id": "8affedfe-c4c9-4c81-b505-3d3ef629ac87",
+  "original_plan": {
+    "path": ".tools/m3-calibration-package-20261022/executor-continuation/plan.json",
+    "bytes": 3480,
+    "sha256": "023bf595ed3292d6dd6655f5a63a9195ef03632e85f14e0cdc22f53e5629c55a"
+  },
+  "initial_failed_execution": {
+    "status": "failed",
+    "started_at": "2026-10-22T11:16:49.844002+00:00",
+    "plan_checksum": "023bf595ed3292d6dd6655f5a63a9195ef03632e85f14e0cdc22f53e5629c55a",
+    "mode": "apply",
+    "funding_enrolled": false,
+    "models_started": false,
+    "workers_started": false,
+    "error_type": "ProvisioningStopped",
+    "stop_code": "client_profile_or_ownership_changed",
+    "step": "client",
+    "http_status": null,
+    "finished_at": "2026-10-22T11:16:53.701535+00:00"
+  },
+  "actual_failed_client_readback": {
+    "source_sha256": "44369a82df7d6b0dcf46969eca9db01c125fb3a5329c32d374ac86073d3fec8d",
+    "exact_client_count": 1,
+    "client_uuid": "148e315b-aa82-42a7-8939-1c12df79e750",
+    "differences": [
+      {
+        "field": "protocolMappers.0.config",
+        "expected": {
+          "access.token.claim": "true",
+          "id.token.claim": "false",
+          "included.client.audience": "gridcrew-api"
+        },
+        "actual": {
+          "included.client.audience": "gridcrew-api",
+          "id.token.claim": "false",
+          "access.token.claim": "true",
+          "userinfo.token.claim": "false"
+        }
+      }
+    ],
+    "client_attempts": 1,
+    "client_result_recorded": false,
+    "write_requests": 0,
+    "client_secret_read": false,
+    "idp_admin_session_closed": true
+  },
+  "initial_attempt_artifacts": [
+    {
+      "path": ".tools/m3-calibration-package-20261022/approved-executor-apply-result.json",
+      "bytes": 721,
+      "sha256": "4d82899bb0f5388e1a34c1ef022a0952aab563ba00d6b20016c42809401301ae"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/executor-continuation/execution-9067fd62bdf44253b39b318377f1ad8b.json",
+      "bytes": 456,
+      "sha256": "57d2591db2566715eb723a214638f3eb2e92c8b7b3296393fb0c77ebdee9d2d0"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/client-failure-readback.json",
+      "bytes": 746,
+      "sha256": "ec45b8b5f79d265a23143a95c367e9b96598c3a178f16003acf9fb9fa5bd925d"
+    }
+  ],
+  "recovery_compatibility": "Only exact extra userinfo.token.claim=false from Keycloak audience mapper is equivalent; unknown/true/changed settings remain rejected.",
+  "current_source_handoff": {
+    "status": "original_request_bound_to_current_source_for_explicit_recovery",
+    "source_sha256": "b727a2d1945ea9696b33fbad7da2ad1c8e208ceea18d59324e9054ad26dbae35",
+    "original_plan": "/Users/joiefu/Project/GridCrew/.tools/m3-calibration-package-20261022/executor-continuation/plan.json",
+    "original_plan_sha256": "023bf595ed3292d6dd6655f5a63a9195ef03632e85f14e0cdc22f53e5629c55a",
+    "current_intent_plan": "/Users/joiefu/Project/GridCrew/.tools/m3-calibration-package-20261022/recovery-final/intent/plan.json",
+    "current_intent_sha256": "6b824e52e92fb4ddd90224e3ed712b4b8d71debf08a21143459522c10cf5f4e1",
+    "original_request_id": "8affedfe-c4c9-4c81-b505-3d3ef629ac87",
+    "original_operation_key_prefix": "m3-executor:8affedfe-c4c9-4c81-b505-3d3ef629ac87:",
+    "original_client_attempts": 1,
+    "preserved_original_artifacts": {
+      "/Users/joiefu/Project/GridCrew/.tools/m3-calibration-package-20261022/executor-continuation/plan.json": "023bf595ed3292d6dd6655f5a63a9195ef03632e85f14e0cdc22f53e5629c55a",
+      "/Users/joiefu/Project/GridCrew/.tools/m3-calibration-package-20261022/executor-continuation/execution-9067fd62bdf44253b39b318377f1ad8b.json": "57d2591db2566715eb723a214638f3eb2e92c8b7b3296393fb0c77ebdee9d2d0",
+      "/Users/joiefu/Project/GridCrew/.tools/m3-calibration-package-20261022/executor-continuation/operations/intent-client.json": "87ba9c56ca16d8708f0be256c82056dedd66f7d16aef25de4a637f2fa78b7853",
+      "/Users/joiefu/Project/GridCrew/.tools/m3-calibration-package-20261022/executor-continuation/operations/attempt-client-104d939728a84336804afe277ac382a6.json": "85639093c0ea635b6d44261502923e8df9f9521545a18a865ccded051d6e1678"
+    },
+    "original_client_not_recreated": true,
+    "business_scope_changed": false,
+    "service_or_model_operations": 0
+  },
+  "actual_successful_execution": {
+    "status": "executor_registered_runtime_still_closed",
+    "started_at": "2026-10-22T11:35:00.556482+00:00",
+    "plan_checksum": "023bf595ed3292d6dd6655f5a63a9195ef03632e85f14e0cdc22f53e5629c55a",
+    "mode": "recover",
+    "funding_enrolled": false,
+    "models_started": false,
+    "workers_started": false,
+    "original_source_sha256": "44369a82df7d6b0dcf46969eca9db01c125fb3a5329c32d374ac86073d3fec8d",
+    "current_source_sha256": "b727a2d1945ea9696b33fbad7da2ad1c8e208ceea18d59324e9054ad26dbae35",
+    "recovery_intent_plan": "/Users/joiefu/Project/GridCrew/.tools/m3-calibration-package-20261022/recovery-final/intent/plan.json",
+    "executor": {
+      "reference": {
+        "kind": "m3_actual_calibration_executor_reference",
+        "plan_checksum": "023bf595ed3292d6dd6655f5a63a9195ef03632e85f14e0cdc22f53e5629c55a",
+        "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+        "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+        "service_identity_id": "983f9846-b8ae-4a35-8346-5efaf82addff",
+        "service_identity_version": 1,
+        "principal_id": "1802d107-fe07-4a26-bca1-1e81628e2410",
+        "external_subject": "825a7e85-c2b2-4833-9588-e62bb2177b54",
+        "client_id": "gridcrew-m3-calibration-executor",
+        "client_uuid": "148e315b-aa82-42a7-8939-1c12df79e750",
+        "credential_reference": "file:///Users/joiefu/Project/GridCrew/.tools/m3-calibration-package-20261022/executor-continuation/executor-client.json#/client_secret",
+        "policy_id": "4f10e4ac-1337-47f8-878a-c793680f07bd",
+        "policy_version": 1,
+        "role_id": "886e40b7-e647-4273-9292-53c9d942d60f",
+        "role_version": 1,
+        "role_assignment_id": "53d4f535-91b1-4ec9-81ff-c066b4e6c880",
+        "role_assignment_version": 1,
+        "funding_enrolled": false,
+        "model_run_ready": false
+      },
+      "funding_get_http_status": 404,
+      "real_service_observation": {
+        "scope_http_status": 200,
+        "release_http_status": 200,
+        "tenant_funding_http_status": 403,
+        "action_candidates": [
+          "employee_release:read",
+          "execution:operate",
+          "model_policy:read",
+          "task:read"
+        ],
+        "tokens_archived": false
+      },
+      "browser_session_revoked": true,
+      "idp_admin_session_closed": true
+    },
+    "finished_at": "2026-10-22T11:35:07.820209+00:00"
+  },
+  "independent_readonly_verification": {
+    "status": "passed",
+    "started_at": "2026-10-22T11:35:48.994050+00:00",
+    "source_before": "b727a2d1945ea9696b33fbad7da2ad1c8e208ceea18d59324e9054ad26dbae35",
+    "mutations": 0,
+    "provider_credentials_read": false,
+    "models_started": false,
+    "application_workers_started": false,
+    "frontend_started": false,
+    "funding_enrolled": false,
+    "original_plan_sha256": "023bf595ed3292d6dd6655f5a63a9195ef03632e85f14e0cdc22f53e5629c55a",
+    "source_after": "b727a2d1945ea9696b33fbad7da2ad1c8e208ceea18d59324e9054ad26dbae35",
+    "outbox_count": 4,
+    "audit_count": 4,
+    "client_create_attempts": 1,
+    "api_create_attempts": 4,
+    "original_artifacts_preserved": true,
+    "actual_executor_reference": {
+      "kind": "m3_actual_calibration_executor_reference",
+      "plan_checksum": "023bf595ed3292d6dd6655f5a63a9195ef03632e85f14e0cdc22f53e5629c55a",
+      "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+      "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+      "service_identity_id": "983f9846-b8ae-4a35-8346-5efaf82addff",
+      "service_identity_version": 1,
+      "principal_id": "1802d107-fe07-4a26-bca1-1e81628e2410",
+      "external_subject": "825a7e85-c2b2-4833-9588-e62bb2177b54",
+      "client_id": "gridcrew-m3-calibration-executor",
+      "client_uuid": "148e315b-aa82-42a7-8939-1c12df79e750",
+      "credential_reference": "file:///Users/joiefu/Project/GridCrew/.tools/m3-calibration-package-20261022/executor-continuation/executor-client.json#/client_secret",
+      "policy_id": "4f10e4ac-1337-47f8-878a-c793680f07bd",
+      "policy_version": 1,
+      "role_id": "886e40b7-e647-4273-9292-53c9d942d60f",
+      "role_version": 1,
+      "role_assignment_id": "53d4f535-91b1-4ec9-81ff-c066b4e6c880",
+      "role_assignment_version": 1,
+      "funding_enrolled": false,
+      "model_run_ready": false
+    },
+    "actual_sql_runtime_service_bindings_verified": true,
+    "counts_in_original_database": {
+      "model_budget_pools": 0,
+      "model_budget_accounts": 0,
+      "model_budget_reservations": 0,
+      "model_budget_settlements": 0,
+      "model_budget_task_bindings": 0,
+      "model_calls": 0,
+      "model_call_attempts": 0,
+      "model_calibration_runs": 0,
+      "model_calibration_tasks": 0,
+      "model_calibration_sends": 0,
+      "model_calibration_receipts": 0,
+      "tasks": 0
+    },
+    "finished_at": "2026-10-22T11:35:50.606485+00:00"
+  },
+  "verification_artifacts": [
+    {
+      "path": ".tools/m3-calibration-package-20261022/approved-executor-recovery-result.json",
+      "bytes": 911,
+      "sha256": "53ffe905d8303d4521d934d4031b95406bee13bb108b8ee68462573958aeb4f5"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/executor-continuation/execution-321b174b29a34610a75528269932b4f3.json",
+      "bytes": 2290,
+      "sha256": "57657100a5066e2c896fbe73f414d24004054aa7057c1a976ae61e1fbc0a0d48"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/executor-continuation/executor-reference.json",
+      "bytes": 1055,
+      "sha256": "3283ddaaa7a467243aed86f24cb429f7e743973dafcfd6791772bbdc0105c400"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/registration-readback/result.json",
+      "bytes": 2315,
+      "sha256": "b368d2af3ba692da3b13b5629da4ad0b4e430748ae4ef6d2905e62c865e2a258"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/registration-readback/exact-outbox-audit.json",
+      "bytes": 15167,
+      "sha256": "10edb9dd2b1ed5b02d10869253fba58942a2cb39e9b3fc5cb3c147d95451062e"
+    }
+  ],
+  "current_remaining_runtime_prerequisites": [
+    "original_funding_enrollment",
+    "canonical_original_funding_source"
+  ],
+  "credential_content_copied_or_hashed": false,
+  "idp_client_create_attempts": 1,
+  "api_iam_create_attempts": 4,
+  "original_failure_plan_and_attempt_bytes_preserved": true,
+  "funding_or_model_runtime_enabled": false
+}

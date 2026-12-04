@@ -1,0 +1,17 @@
+[project]
+name = "gridcrew-application"
+version = "0.0.0"
+description = "GridCrew application use-case contracts and ports"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "gridcrew-contracts",
+  "gridcrew-domain",
+]
+
+[tool.uv.sources]
+gridcrew-contracts = { workspace = true }
+gridcrew-domain = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

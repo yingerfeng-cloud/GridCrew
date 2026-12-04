@@ -1,0 +1,396 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "status": "acceptance_continues_full_software_incomplete",
+  "baseline_commit": "53052ee5f1d62ea0f5caa1ac3b8b93480998b78a",
+  "source_sha256": "b3319143c2f622b970e58b597a40f6d1f56f304f5e23f0c19368be604a26135b",
+  "production_continuity": {
+    "baseline": "53052ee5f1d62ea0f5caa1ac3b8b93480998b78a",
+    "non_test_production_and_lock_files": 968,
+    "all_byte_equal": true,
+    "manifest_sha256": "21bdb97ce01ab160d413a5437773a0290b78b2f7fcbb37ab03076e32ea9457ec",
+    "live_runtime_source_sha256": "06b6c153633408b9e2db1932f3f83d54121460d956980be3c20704481b54d9b9",
+    "old_process_not_relabelled": true
+  },
+  "browser_sources": {
+    "tests/e2e-m3/profile.mts": "991430e84c890b9e08fa11ac3f71f3fb498d79a40b970b254980025f498e159e",
+    "tests/e2e-m3/session.ts": "ea196a985551d3fd0d21d4ef703741e60843e783de482348e07d899a11d216be",
+    "tests/e2e-m3/assembly.spec.ts": "d899cc90e1535f3bd93d6ca8f90e8963652e80106fdc0e29b5ba816e7e4d9161",
+    "playwright.m3.config.ts": "d3c300f1d7cd8ed151a3531c332bc9994789d452be51a3144a32110bd161a790"
+  },
+  "browser_config_checks": 37,
+  "browser_live_session_helper": {
+    "status": "passed",
+    "source_sha256": "06b6c153633408b9e2db1932f3f83d54121460d956980be3c20704481b54d9b9",
+    "business_mutations": 0,
+    "models_sent": 0,
+    "full_assembly_acceptance": false,
+    "new_permissions": false,
+    "session_file_retained": false,
+    "exit_code": 0,
+    "stats": {
+      "startTime": "2026-10-24T21:51:49.925Z",
+      "duration": 1360.0430000000001,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "session_revoked": true
+  },
+  "full_three_role_browser_assembly": false,
+  "observability_query": "unavailable_current_package_has_no_query_source",
+  "passing_scoped_checks": [
+    {
+      "label": "browser-origin-profile-node",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/browser-origin-profile-node/result.json",
+      "sha256": "297ec144f93b7c05225812fa81c3c5ed114f62a72c4d94acfd70463da9cb7221",
+      "tested_source_sha256": "06b6c153633408b9e2db1932f3f83d54121460d956980be3c20704481b54d9b9"
+    },
+    {
+      "label": "browser-origin-final-types",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/browser-origin-final-types/result.json",
+      "sha256": "bc28537a04d5a1a50d8e7ef4a707998a448cee4e442135c46f5c6a7656f2d51d",
+      "tested_source_sha256": "06b6c153633408b9e2db1932f3f83d54121460d956980be3c20704481b54d9b9"
+    },
+    {
+      "label": "publication-native-sql-port-final",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-native-sql-port-final/result.json",
+      "sha256": "e15ada3fd06b7197f65b85174ffa41ba67ba5f46a6e7242bfc8c0466258f8a03",
+      "tested_source_sha256": "7432f076c8fc00ae70a201c79200fdcf3f898b1760e53881abd3aa13fbfabcea",
+      "unique_passed": 96
+    },
+    {
+      "label": "input-opening-native-logical-build",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/input-opening-native-logical-build/result.json",
+      "sha256": "7abdffb0d7db37349e0263cc0c3a735525573fdecf9f2d07e97cb8596043cc01",
+      "tested_source_sha256": "d627dcbbab4ffb7a06acce55b9165fba5076e6c4e03653662a092a8a06a3731f",
+      "unique_passed": 146
+    },
+    {
+      "label": "m3-software-confirmed-failures-final",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-software-confirmed-failures-final/result.json",
+      "sha256": "f4235406ab29dab364be080a95a2d59cad77388a143d8683e411c5e64b884188",
+      "tested_source_sha256": "b3319143c2f622b970e58b597a40f6d1f56f304f5e23f0c19368be604a26135b",
+      "unique_passed": 99
+    },
+    {
+      "label": "browser-software-b331-types",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/browser-software-b331-types/result.json",
+      "sha256": "c6f61fd80f7f5d4529036180b3d4008d37b32a70aec20d521b209c2188b75a8b",
+      "tested_source_sha256": "b3319143c2f622b970e58b597a40f6d1f56f304f5e23f0c19368be604a26135b"
+    },
+    {
+      "label": "browser-software-b331-baseline",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/browser-software-b331-baseline/result.json",
+      "sha256": "40dd2cd3df8395b3778369676f423e18e6ae3b5b4239dac965323d7e93844cc0",
+      "tested_source_sha256": "b3319143c2f622b970e58b597a40f6d1f56f304f5e23f0c19368be604a26135b"
+    },
+    {
+      "label": "browser-software-b331-secrets",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/browser-software-b331-secrets/result.json",
+      "sha256": "7db18d45d7e8f5e9d19c6417db9734e4a8b3318bd20a50daa536df1c69c9c4d7",
+      "tested_source_sha256": "b3319143c2f622b970e58b597a40f6d1f56f304f5e23f0c19368be604a26135b"
+    },
+    {
+      "label": "browser-software-b331-freeze",
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/browser-software-b331-freeze/result.json",
+      "sha256": "58cdb01a91c8d88093379a463ee470220b9c8c1a26cd8b2e8955f09b49112d7c",
+      "tested_source_sha256": "b3319143c2f622b970e58b597a40f6d1f56f304f5e23f0c19368be604a26135b"
+    }
+  ],
+  "failed_or_incomplete_checks_retained": [
+    {
+      "label": "m3-minimum-full-software-current",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-minimum-full-software-current/result.json",
+        "sha256": "4c25e5f1202f986607792bd3cc09a62fa0aea52e7f862478fd90e487bf48023b"
+      },
+      "exit_code": 1,
+      "tested_source_sha256": "06b6c153633408b9e2db1932f3f83d54121460d956980be3c20704481b54d9b9",
+      "signals": [],
+      "duration_seconds": 199.071,
+      "full_pass": false,
+      "executed_junit_cases": 555,
+      "junit_failed_cases": 1,
+      "strict_collected_cases": 9438,
+      "strict_report_marks_unexecuted_failed": true
+    },
+    {
+      "label": "m3-minimum-full-software-after-port",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-minimum-full-software-after-port/result.json",
+        "sha256": "4fa0987bce7c29bfc54d5a8199704e3d1a83ae6457bd8592880f6f92d28c1db6"
+      },
+      "exit_code": 1,
+      "tested_source_sha256": "7432f076c8fc00ae70a201c79200fdcf3f898b1760e53881abd3aa13fbfabcea",
+      "signals": [],
+      "duration_seconds": 356.335,
+      "full_pass": false,
+      "executed_junit_cases": 582,
+      "junit_failed_cases": 1,
+      "strict_collected_cases": 9438,
+      "strict_report_marks_unexecuted_failed": true
+    },
+    {
+      "label": "m3-minimum-full-software-batch",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-minimum-full-software-batch/result.json",
+        "sha256": "86576f519c9300d8a440d5d53efb3714e88c28bac89d0a322c9939fbed486044"
+      },
+      "exit_code": -15,
+      "tested_source_sha256": "d627dcbbab4ffb7a06acce55b9165fba5076e6c4e03653662a092a8a06a3731f",
+      "signals": [
+        "SIGTERM to owned isolated process group"
+      ],
+      "duration_seconds": 1200.323,
+      "full_pass": false
+    },
+    {
+      "label": "m3-software-failure-modules",
+      "result": {
+        "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-software-failure-modules/result.json",
+        "sha256": "f43662bea296fe6841750bf44abaf6e59ac7f83568c4e9842995bb1e3362b100"
+      },
+      "exit_code": 1,
+      "tested_source_sha256": "d627dcbbab4ffb7a06acce55b9165fba5076e6c4e03653662a092a8a06a3731f",
+      "signals": [],
+      "duration_seconds": 64.13,
+      "full_pass": false,
+      "executed_junit_cases": 65,
+      "junit_failed_cases": 3,
+      "strict_collected_cases": 65,
+      "strict_report_marks_unexecuted_failed": true
+    }
+  ],
+  "repairs": [
+    "strict paired owned loopback browser origins",
+    "observe actual UI authentication response without additional CSRF-rotating me reads",
+    "return actual frozen SQLAlchemy result in software publication port",
+    "freeze logical built-in contract before hashing native preparation inputs; use a distinct physical SDK label",
+    "explicit unused authorization writer in output-cap software counterexample; zero create/upload/write assertions retained"
+  ],
+  "software_only": {
+    "original_9438_case_selection": true,
+    "integration_and_e2e_deselected": 581,
+    "full_software_passed": false,
+    "longer_bounded_rerun_with_immediate_failed_report_journal": "prepared_not_started"
+  },
+  "permission_scope": {
+    "specific_twelve_step_plan": "docs/tasks/GridCrew_M3_最小验收隔离身份外发权限补齐方案_20261025.md",
+    "still_pending_human_reply": true,
+    "rejected_command_created_no_process_or_script": true,
+    "script_saved_separately_offline_after_rejection": true,
+    "script_sha256": "795953f1ee998fff26de85d376a6a6feab4d1e1decf17d79af40989541e01f68",
+    "default": "offline_review_only",
+    "api_execution_requires_explicit_flag_and_specific_approval": true,
+    "executed": false
+  },
+  "last_protected_readback": {
+    "permission_versions": [
+      1
+    ],
+    "data_policy_versions": [
+      1
+    ],
+    "new_roles": 0,
+    "ordinary_model_operations": 0,
+    "selected_run_dispatches": [
+      {
+        "status": "acknowledged",
+        "count": 1
+      },
+      {
+        "status": "pending",
+        "count": 179
+      }
+    ],
+    "total_funding": [
+      {
+        "limit_amount": "500.00000000",
+        "held_amount": "17.00000000",
+        "settled_amount": "0E-8"
+      }
+    ],
+    "rejected_process_not_created": true,
+    "read_only": true
+  },
+  "private_receipts": [
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/browser-origin-profile-node/result.json",
+      "sha256": "297ec144f93b7c05225812fa81c3c5ed114f62a72c4d94acfd70463da9cb7221"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/browser-origin-final-types/result.json",
+      "sha256": "bc28537a04d5a1a50d8e7ef4a707998a448cee4e442135c46f5c6a7656f2d51d"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-native-sql-port-final/result.json",
+      "sha256": "e15ada3fd06b7197f65b85174ffa41ba67ba5f46a6e7242bfc8c0466258f8a03"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/publication-native-sql-port-final/actual-results.json",
+      "sha256": "d0300f422f38becf12b40601bbf48ae8dcfcca4862bce4e2047a33277c44a3e8"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/input-opening-native-logical-build/result.json",
+      "sha256": "7abdffb0d7db37349e0263cc0c3a735525573fdecf9f2d07e97cb8596043cc01"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/input-opening-native-logical-build/actual-results.json",
+      "sha256": "72320aa8fd20681e51f9aeb9118b40ba2de207ff6984067b3690c178087a9595"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-software-confirmed-failures-final/result.json",
+      "sha256": "f4235406ab29dab364be080a95a2d59cad77388a143d8683e411c5e64b884188"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-software-confirmed-failures-final/actual-results.json",
+      "sha256": "f12c743d2f7873fdc9ed2c2bdd0aad8df2e64fbd33d57ff771d93533dc8b64f7"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/browser-software-b331-types/result.json",
+      "sha256": "c6f61fd80f7f5d4529036180b3d4008d37b32a70aec20d521b209c2188b75a8b"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-minimum-full-software-current/result.json",
+      "sha256": "4c25e5f1202f986607792bd3cc09a62fa0aea52e7f862478fd90e487bf48023b"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-minimum-full-software-current/actual-junit.xml",
+      "sha256": "b76b397ebc3d330fa97628e23eb44895c5d47e2df8cfa263f02712b73f292390"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-minimum-full-software-after-port/result.json",
+      "sha256": "4fa0987bce7c29bfc54d5a8199704e3d1a83ae6457bd8592880f6f92d28c1db6"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-minimum-full-software-after-port/actual-junit.xml",
+      "sha256": "858386cfd57e0203e877922433c86911dede510c12bc9d2ffd4e7610b3f1a693"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-minimum-full-software-batch/result.json",
+      "sha256": "86576f519c9300d8a440d5d53efb3714e88c28bac89d0a322c9939fbed486044"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-software-failure-modules/result.json",
+      "sha256": "f43662bea296fe6841750bf44abaf6e59ac7f83568c4e9842995bb1e3362b100"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-software-failure-modules/actual-junit.xml",
+      "sha256": "1b48d715c6f12a25eae025e52522ee5aee8d23865f3fb3c61785bbe92fab7917"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-session-harness-live/summary.json",
+      "sha256": "7aeff0e90a1b43fba17cf051d5e1c4c80a030d22921d66c3d0ec437e9bc28bab"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-session-harness-live-2/summary.json",
+      "sha256": "c81523b1571d3d1cc34bfb976e2238b6b53ed35df49bfa5ff11e4ffa84d87414"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-session-harness-live-2/actual-results.json",
+      "sha256": "e2904bb4055fa06754fbec31d28e7a71ce77244b4565baa396df98bdcfef7624"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-session-harness-live-2/launch.json",
+      "sha256": "556d43cd18cce73ae45f0ba04746f70165bfadce9f4009145b98532ab61d2230"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/browser-port-production-code-continuity.json",
+      "sha256": "d22188ec8b3e034f2be98558cb667b022c9acdec4409051a95e77b3cc10ab41a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-dispatch-guard-final-software-ports.json",
+      "sha256": "eb13fbc4b9f8062b2b0b28398b017101944062f6f043d0c015dfb30b5b208bb3"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/export-rejection-still-no-writes-after-browser.json",
+      "sha256": "a467cfe4dddfd34c1788d1cc4663d9feddbded1c2c3339f29d4bcb5517cf6886"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/diagnostic-publication-native/private-errors.json",
+      "sha256": "ec099fa4dab07e70c1c852cfcc55c4c8130ecaddc78cf950d0d722688dd22fd8"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-browser-native-final/review.json",
+      "sha256": "fdd44812ab6ed1fd470622479ec497c1f6eca5ba9391fd0f97edd799facf605e"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/selected-dispatch-guard-browser-native-checkpoint.json",
+      "sha256": "f1a303d3bcc50e702430128afdc3bc66a0caad168fc96d9b534eb3435cefae15"
+    }
+  ],
+  "ordinary_model_calls_added_this_turn": 0,
+  "qualified_case_runs_completed": 0,
+  "overall_required_case_runs": 720,
+  "m3_accepted": false,
+  "s8_authorized": false,
+  "offline_runtime": {
+    "status": "prepared_offline_not_activated",
+    "source_sha256": "b3319143c2f622b970e58b597a40f6d1f56f304f5e23f0c19368be604a26135b",
+    "runtime_plan": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/prepared-browser-native-final/runtime/plan.json",
+    "runtime_plan_sha256": "196fe6fc7ab96b44ecba99adfac7c3de993e6496e94c1d570802f690429c0245",
+    "original_resources_sha256": "a834a520cda9437130c4fe0607b6b906d9b84c1a7591fd98b6cdead0b4214c97",
+    "project": "gridcrew-m3-runtime-04e90872ff46",
+    "migration_target": "0059_m3_task_reference_concat",
+    "migration_applied": false,
+    "provider_credentials_read": false,
+    "model_environment_modified": false,
+    "services_contacted": false,
+    "workers_started": false,
+    "new_identities_or_funding_enrolled": false,
+    "resources_observed_now": false,
+    "target_services_started": false,
+    "planned_target_ports": [
+      39311,
+      39312
+    ],
+    "bootstrap_tasks": 2,
+    "bootstrap_requests": 2,
+    "bootstrap_hold_limit_cny": "2",
+    "existing_hold_policy": "preserve_existing_17_cny_and_all_original_facts",
+    "requires_original_pending_approval": false,
+    "human_authorization": "同意按最小方案执行 M3 验收",
+    "s8_separate_authorization": true
+  },
+  "latest_protected_business_readback": {
+    "source_sha256": "b3319143c2f622b970e58b597a40f6d1f56f304f5e23f0c19368be604a26135b",
+    "observation_only": true,
+    "selected_run": "d7a5035d-e097-55a3-81aa-3e17b2dc1597",
+    "old_row_hashes": {
+      "temporal_dispatch_records": {
+        "rows": 360,
+        "sha256": "0a3a947e4e54f3e3fbd2dae579aed43502dca2eaeb14c6dc54ea847f41fa4fb7"
+      },
+      "tasks": {
+        "rows": 360,
+        "sha256": "75bce829781b6538036574da76477b30f567d22029035879fc5dd50bc4bf9813"
+      },
+      "workflow_execution_chains": {
+        "rows": 192,
+        "sha256": "6dd2aef3091087b47ff639bab93284cb714d3154e7d9cb607a68198d06524d82"
+      },
+      "workflow_execution_runs": {
+        "rows": 192,
+        "sha256": "e6aff60d40bfb32415530f208062141e2851ce387b831419962df41579e410a5"
+      },
+      "execution_projections": {
+        "rows": 192,
+        "sha256": "ed557650362ca8d0cb42de4fde2532b5136c3d4ce9275f3c77921080c727ab6a"
+      }
+    },
+    "selected_start_rows": 180,
+    "selected_root_rows": 1,
+    "selected_command_rows": 0,
+    "ordinary_model_operations": 0,
+    "total_funding": [
+      {
+        "limit_amount": "500.00000000",
+        "held_amount": "17.00000000",
+        "settled_amount": "0E-8"
+      }
+    ],
+    "old_records_byte_equivalent_to_before": true
+  }
+}

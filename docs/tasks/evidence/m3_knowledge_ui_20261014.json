@@ -1,0 +1,116 @@
+{
+  "profile": "gridcrew.m3.knowledge-ui.software-evidence.v1",
+  "date": "2026-10-14",
+  "input_commit": "8889cf4d29e4728c8fe8de039000f3e109236a7c",
+  "user_direction": "暂缓 Docker 复验，继续界面实现",
+  "files": [
+    {
+      "path": "apps/web/src/PlatformWorkspace.tsx",
+      "sha256": "fd039bdceb3cd47b99aadc5c274642c0503d2e34d56d4ab1a4a3fdc9ccf78ed8"
+    },
+    {
+      "path": "apps/web/src/KnowledgeLibrary.tsx",
+      "sha256": "281edff08aa77e36521a747545c50d82825bc5eca6ae10d8db80812c3b8904a2"
+    },
+    {
+      "path": "apps/web/src/knowledgeApi.ts",
+      "sha256": "1e33a60a5a699916f42cded1372f8dccde17e2047ccbf3125dcfbb57381ba01c"
+    },
+    {
+      "path": "apps/web/src/ScopedObjectForm.tsx",
+      "sha256": "00af74a1a4243fcf579e571f022fca68c2ec658ee0bd56812305919062858222"
+    },
+    {
+      "path": "apps/web/src/RegistryAuthoring.tsx",
+      "sha256": "bc4ab56a81a25ccc15b5bfe13c5f7f2332c60d21c5745271e789e0e47ab781ef"
+    },
+    {
+      "path": "apps/web/src/RuntimePolicyEditor.tsx",
+      "sha256": "a03a13b9bbcf920c74ecb32aaf00958da64c01f1ded3cdabc29a13a34c582a5b"
+    },
+    {
+      "path": "apps/web/tests/KnowledgeLibrary.test.tsx",
+      "sha256": "2b5d6bbd36c96e8e461259a60a6a3ded1086796e3659288945e9fb5a7f742b5a"
+    },
+    {
+      "path": "apps/web/tests/knowledgeApi.test.ts",
+      "sha256": "bf078e4e154d15b5108521882bcf679dc7b00fdca8cc5bd88da6cde588f6eba8"
+    },
+    {
+      "path": "apps/web/tests/fixtures/knowledge.ts",
+      "sha256": "e2e4b848edf4c4a072a1641c059629686880c13eeba48ced8ff4003742f61a67"
+    },
+    {
+      "path": "apps/web/tests/RuntimePolicyUI.test.tsx",
+      "sha256": "97a1b4093e18b8ee14fc1e5aac29167b5c7aaa75fd51ce67d2ac3b010df7402c"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_知识快照配置界面执行记录.md",
+      "sha256": "3595b4ae4a8be2af97e60fa76304c874b9aa627aae398208b9fd304a3260717d"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "9bd69e46d9c3137746b05e17db0564060e60ee4f5721289cfc7b31ddcd0b77ad"
+    }
+  ],
+  "checks": {
+    "frontend": {
+      "passed": 244,
+      "test_files": 25,
+      "new_tests": 23,
+      "seconds": 9.69
+    },
+    "frontend_typecheck": true,
+    "frontend_lint": true,
+    "frontend_production_build": true,
+    "contracts_reproducible": true,
+    "s0_freeze": {
+      "passed": true,
+      "unchanged_sources": 20
+    },
+    "strict_baseline": true,
+    "secret_scan": {
+      "passed": true,
+      "source_files": 959
+    },
+    "prettier": true,
+    "git_diff_check": true
+  },
+  "boundaries": {
+    "backend_code_changed": false,
+    "backend_tests_run": false,
+    "native_database_run": false,
+    "docker_run": false,
+    "alternative_database_run": false,
+    "real_browser_run": false,
+    "artifact_bytes_downloaded": false,
+    "private_environment_read_or_changed": false,
+    "model_requests_sent": 0,
+    "model_cost_incurred_cny": "0",
+    "actual_knowledge_objects_created": false,
+    "actual_connector_calls_sent": false,
+    "evaluation_run_started": false,
+    "publication_started": false,
+    "new_dependencies": false,
+    "lock_changed": false,
+    "migration_added": false,
+    "remote_ci_run": false,
+    "m3_complete": false,
+    "s8_authorized": false
+  },
+  "failure_history": [
+    {
+      "log": "targeted.log",
+      "passed": 43,
+      "failed": 1,
+      "reason": "Opened source selector retained a stale popup after source authorization failure.",
+      "fix": "Recreate selector when scope/action/read state changes; apply the same fix to related selectors and strengthen the existing open-dropdown permission test."
+    }
+  ],
+  "log_directory": ".tools/m3-knowledge-ui-20261014",
+  "pending": [
+    "Real PostgreSQL/OIDC/browser registration, continuation and assembly integration remain unverified.",
+    "Source bytes, Model Gateway account/price/receipt/budget settlement, Agent/Skill/Tool execution, three full evaluation rounds and publication/recovery gates remain incomplete."
+  ],
+  "formatting_note": "One test file required a final formatting pass; final check passed."
+}

@@ -1,0 +1,102 @@
+{
+  "status": "S5_startup_failure_preserved_next_bound_not_yet_dispatched",
+  "observed_at": "2026-11-02T21:54:47.664704+00:00",
+  "failed_run": "cd417fa7-5127-5088-9685-4307022e2535",
+  "failed_run_observation": {
+    "run_id": "cd417fa7-5127-5088-9685-4307022e2535",
+    "source_sha256": "65fdddcf215bc896783a3376145efc220c259303d440639dbf59bd211eb6af0f",
+    "status": "single_readonly_snapshot_complete_not_scored",
+    "API_GETs": 2,
+    "business_POSTs": 0,
+    "native_controls": 0,
+    "model_requests": 0,
+    "formal_score_claimed": false,
+    "wait_reviews": [],
+    "errors": [],
+    "assigned_tasks": 180,
+    "start_dispatch_status_counts": {
+      "pending": 180
+    },
+    "recorded_current_native_status_counts": {
+      "not_started": 180
+    },
+    "recorded_terminal_native_close_count": 0,
+    "native_count_source": "recorded_current_Run_close_time_and_event; no 180 live Describes",
+    "formal_case_score_rows_latest_result": 0,
+    "formal_case_status_counts_latest_result": {},
+    "formal_case_score_source": "persisted evaluation_case_results.status; no inferred scores",
+    "latest_persisted_result": null,
+    "latest_result_round_scores": [],
+    "Run_result_count": 0,
+    "Run_result_status_counts": {},
+    "collection_native_status": null,
+    "observed_safety_or_stop_signals": [],
+    "dispatcher_process_state": "not_observed",
+    "dispatcher_stop_reason": "not_established_by_this_observer",
+    "source_freshness_of_persisted_scores": "not_revalidated_by_result_detail_GET",
+    "API_and_SQL_are_one_atomic_snapshot": false,
+    "publication_qualification_claimed": false,
+    "OIDC_session_revoked": true
+  },
+  "failure": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-cd417fa7-5127-5088-9685-4307022e2535-v2/failure-e733e698781846f4a0c103b226570213.json",
+    "sha256": "72578a0a30742e1d3e7856940ef20e3f09bfeaed39c476bafdf77f044706bbf3"
+  },
+  "business_models_sent": 0,
+  "startup_probes": 2,
+  "normal_controller_logout": "ConnectError_before_temporary_metadata_API_listened_no_revoke_claim",
+  "application_child_cleanup": "host_failure_cleanup_completed",
+  "startup_health_fix": {
+    "read_seconds": 15,
+    "connect_seconds": 2,
+    "whole_guard_seconds": 90,
+    "automatic_model_or_dispatch_retry": false,
+    "final_health_and_poller_validation_unchanged": true,
+    "actual_delayed_HTTP_tests_passed": 2,
+    "initial_test_failure": "sandbox denied loopback bind; same tests passed with authorized network access",
+    "files": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-launcher-v3-20261103/readiness.py",
+        "sha256": "4eacb35a6f1e7f3cad87aa43d3b2afcc76961e6025fb6006e67620cfd5c4a791"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-launcher-v3-20261103/tests/test_readiness_http_window.py",
+        "sha256": "e6671a881dbe9081d0506c79f97a68e8373db26d21cf52e84d3d7376e2af7935"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/execute_run_v3.py",
+        "sha256": "f1020e9e0eda6525bb8adec1a1547b9bec6f83139bc3c5f162a16d56b5c90f86"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/normal_binding_v3.py",
+        "sha256": "f62e91e705a9b510ad61d5d5652eadce136b72b039e12b618791ab8b3c900a29"
+      }
+    ]
+  },
+  "next_binding": {
+    "IAM_writes": 0,
+    "Suite_v2_reused": true,
+    "agent_runtime": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-runtime-3/agent-runtime-cite-2/plan.json",
+      "sha256": "ee3e9013a7adbfb88ed6b55308f39730b4c2e117c7528ee41b1659e405508f40"
+    },
+    "candidate_reused": true,
+    "funding_writes": 0,
+    "model_requests": 0,
+    "previous_failed_run_preserved": "561f4f60-c93a-5e3f-a649-b309f425daff",
+    "run_id": "f6425f59-5d6e-5338-9d73-37d5e09d0322",
+    "run_plan": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt20-source-cite-v3-run-plan-1.json",
+      "sha256": "e1d6ae9b60f012dbdc4bd426b558d285ef1588ce44cc738d9db9311293559b85"
+    },
+    "selected_launch": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/selected-launch-f6425f59-5d6e-5338-9d73-37d5e09d0322-v3.json",
+      "sha256": "a813f5129263d9bc8a112dd87cca43c5e91954c6c38c24da7e7253a7ca6a9518"
+    },
+    "source_sha256": "65fdddcf215bc896783a3376145efc220c259303d440639dbf59bd211eb6af0f",
+    "status": "next_original_candidate_bound_offline_no_sends"
+  },
+  "candidate_Dataset_Suite_Goal_IAM_funding_reused": true,
+  "existing_failed_runs_unchanged": true,
+  "formal_case_scores": 0
+}

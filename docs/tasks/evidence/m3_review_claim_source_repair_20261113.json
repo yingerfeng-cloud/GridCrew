@@ -1,0 +1,75 @@
+{
+  "scope": "source-binding repair and targeted validation; not M3 acceptance",
+  "source_sha256": "9565796a7a7a134849f860aa16d41606528fe6195db229f64809fdfe16b985ab",
+  "profile": "gridcrew.m3.synthetic.runtime-bindings.review-claims.v2",
+  "profile_checksum": "cea394bff04f3a5d63dd09184ccdcb64f6dc845d8f1268560226f5fda4b3a4ab",
+  "only_added_sources": {
+    "delivery_review-N02": "delivery.claim v1",
+    "delivery_review-N05": "delivery.claim v1"
+  },
+  "preserved": [
+    "all60 Goal bytes and frozen expectations",
+    "Dataset1 and manifest3",
+    "old profile and legacy request bytes",
+    "equal-byte but distinct logical Artifact identities",
+    "original candidate, IAM and budget"
+  ],
+  "validation": {
+    "backend": {
+      "passed": 504,
+      "failed": 0,
+      "skipped": 0,
+      "original": {
+        "path": ".tools/m3-review-claim-final-20261113-1/pytest.xml",
+        "sha256": "dfc5d1cc93c1c14548de37a391539cbf6ed74a92a1546af7cb3bc8dbf900afa0"
+      }
+    },
+    "frontend": {
+      "passed": 72,
+      "failed": 0,
+      "original": {
+        "path": ".tools/m3-review-claim-software-20261113-1/frontend.json",
+        "sha256": "70f56793df7f1df1e70d68a725bfbb9d8549c8db9f9bc86e202769983a5cd99e"
+      }
+    },
+    "PostgreSQL_temporary_vectors": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "public_data_and_function_unchanged": true,
+      "qualification": "proposed function in TEMP vectors, not full migration/FK gate",
+      "original": {
+        "path": ".tools/m3-review-claim-native-20261113-3/pytest.xml",
+        "sha256": "425a7ddbadae6cfa6bcae36da138f4bd9018106dd18f8567e8c6b716d377f33b"
+      }
+    },
+    "capacity": {
+      "cases": 60,
+      "maximum_estimate": 7993,
+      "N02": 7977,
+      "N05": 7981,
+      "original": {
+        "path": ".tools/m3-owned-business-host-20261102/role6-claim-v2-capacity-20261113-4/result.json",
+        "sha256": "37c31b3118a57589f643e6ef2e99756c3cb3c197a42dbadac80684f91fe6a77f"
+      },
+      "qualification": "prospective composition; live IAM/native/send admission not reproduced"
+    },
+    "mypy_source_files": 5,
+    "ruff_changed_python_files": 10,
+    "web_typecheck": "passed",
+    "eslint_changed_frontend_files": 5,
+    "generated_OpenAPI_and_TS": "reproducible",
+    "changed_source_secret_scan": "passed"
+  },
+  "history": [
+    "initial full57 selection had5 test expectation errors; fixed and final504 passed",
+    "capacity1 preserved58/2 source-order failures",
+    "capacity2 failed OS sandbox connection before composition; no DB writes",
+    "capacity3 passed60 before final test formatting; capacity4 revalidated final source"
+  ],
+  "models_or_Task_starts_in_software_and_capacity_validation": 0,
+  "migration_0112_applied_at_record_time": false,
+  "formal_scores": 0,
+  "full_M3_required": 720,
+  "remaining": "apply verified0112; fresh Suite and explicit profile2 Run, first real N02; full720, browser, S6, S7 and separate S8"
+}

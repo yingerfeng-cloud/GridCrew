@@ -1,0 +1,44 @@
+{
+  "profile": "gridcrew.m3.workflow-deployment-read-helper-identity.v1",
+  "stage": "S5",
+  "source_sha256": "5fefcb7c58358f4daa57eceae1a74674ab418296b88efae1b5291c8c34caadb8",
+  "parent_commit": "98db4512",
+  "failure": "Real normal-authorized four-Run preparation rejected old Workflow version3 implementation digest before any Run/model. Source DAG scheduling changed; immutable candidate references must be updated by new registry/candidate versions, never overwritten or bypassed.",
+  "change": "Include task_agent_reads.py in packaged Workflow implementation digest, preventing untracked changes to the helper that actually admits/schedules read steps. Workflow type,build,contract,input/output schemas remain same.",
+  "checks": {
+    "new_adversarial_cases": 2,
+    "catalog_and_registration_tests": 36,
+    "failures": 0,
+    "strict_mypy_checked": 1986,
+    "strict_type_errors": 0,
+    "Ruff_format_files": 2
+  },
+  "runtime": {
+    "API220_session": 13299,
+    "API220_PID": 95996,
+    "API220_terminal_exit": 143,
+    "Workers": 0,
+    "models": 0,
+    "Run_POSTs": 0,
+    "new_Workflow_or_candidates_written": 0
+  },
+  "next": "Register immutable Workflow version4 through normal OIDC/API, preserve version3 and old candidates, rebuild four candidates under the same original3employees and frozen modelpolicy13/Goals/thresholds/budget. Use standing approved restricted same-employee scope continuation, then prepare all720 and original N02->N07 actual performance.",
+  "files": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow-digest-adoption-checks-20261109-1.log",
+      "sha256": "189dbddac2b0bc997afea3ebc4cb4194d35fa52c77405ff38ea897d65c2cabbc"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow-digest-adoption-checks-20261109-1.xml",
+      "sha256": "0f71dd7e9fd4ea3fae455780f37b182bec28f3a53b2fd3695c305918fbd19520"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/qualified-workflow-binding-drift-20261109-1.json",
+      "sha256": "adfca766aa5c3d2411321e172f022cfd1f36e7beb6e38d82a2470d1fd25cf496"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-current-runs-preparation-failure-20261109-6.json",
+      "sha256": "7f4f50f24581d6a2f20806137430a2b5d48cfa57b73c957087a8d6aeb617d14c"
+    }
+  ]
+}

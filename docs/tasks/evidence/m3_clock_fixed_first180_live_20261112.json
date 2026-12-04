@@ -1,0 +1,30 @@
+{
+  "observed_at": "2026-11-11T19:28:13.053798+00:00",
+  "status": "actual_first180_registered_running_not_scored",
+  "run_id": "47620666-c5d5-58eb-a7dd-e15f6211b082",
+  "source_sha256": "af7fb0515ff9c3a554c2fc3dee44c8a542e8538e4648e279ce0f8f50cad947db",
+  "product_commit": "2690c327",
+  "controller_session": 72026,
+  "original_API_after_auth": "stopped;owned API in same controller capture",
+  "assignments": 180,
+  "native_terminal_count": 31,
+  "native_statuses": {
+    "cancelled": 3,
+    "close_not_recorded": 1,
+    "completed": 23,
+    "failed": 5,
+    "not_started": 148
+  },
+  "first_pilot": "COMPLETED; one frozen execute plan verified; remaining179 released once",
+  "bootstrap": "primary and backup actual native reply/usage/test-cost/access passed",
+  "formal_scores": 0,
+  "total_required": 720,
+  "source": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-47620666-c5d5-58eb-a7dd-e15f6211b082-parallel65-p28clock/watch-1a66d78b16da4452963fdbd02522a828/observation-100/result.json",
+    "sha256": "d8c9c35598d94f76b08a2267c214360650c372a97812a2e48fb21d7afb760ddb"
+  },
+  "failure_history_preserved": true,
+  "do_not_restart_or_duplicate_Run": true,
+  "next": "Poll live controller72026;finish closure/archive after all180;restore API before normal logout and full original scoring. No outside OIDC/API/browser in open capture.",
+  "remaining": "remaining three180 cohorts, browser continuation through publication/real Task/Artifact/Evidence, genuine fallback/recovery, S6/S7; S8 separately authorized"
+}

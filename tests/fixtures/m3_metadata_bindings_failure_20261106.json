@@ -1,0 +1,254 @@
+{
+  "source_commit": "e290f4f",
+  "run_id": "ef2b286f-7004-5fad-bf57-feadeb16bb61",
+  "actual_rejection": "agent.argument_sources_conflict",
+  "raw_response_sha256": "d89e0568414213d7d69d564dc4f54c1b8964fed1ff93eb30e498ffd2b5ada2e4",
+  "source_headers": [
+    {
+      "artifact": {
+        "artifact_id": "3c4d528f-652e-4d87-b27b-5c0c4cf8e0f9",
+        "artifact_version": 1,
+        "checksum": "a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952"
+      },
+      "media_type": "text/plain",
+      "raw_content_exported": false
+    }
+  ],
+  "proposal": {
+    "schema_version": 2,
+    "identity": {
+      "context_checksum": "c9462d17942bb683b7103a945f160bde143ef90510bcd43f6ad0cc14e993c425",
+      "release_checksum": "2dde20ffa6e8d751f4b1698f48004c200d755073b48b0876fd2ec84fdfb9ec35",
+      "input_digest": "c5cba3457f5bc73e1ecdd63a24102a8c97d90f4b4931407ba9b02e9d0209ab44",
+      "input_revision": 1,
+      "run_generation": 1
+    },
+    "goal_summary": "核验指定UTF-8中文文本文件的真实字节，包括SHA256校验、字节大小、行号等事实，不复核业务差异。",
+    "position_reference": {
+      "kind": "position",
+      "scope": {
+        "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+        "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+        "workspace_id": null
+      },
+      "object_id": "96bb7797-41d8-46c4-a6ef-4216d9a646f2",
+      "version": 1,
+      "checksum": "a37b868f79774869297f5544ca46c967a9192e41582fb2899c98232f898340cf",
+      "schema_version": 1
+    },
+    "selected_skill": {
+      "kind": "skill",
+      "scope": {
+        "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+        "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+        "workspace_id": null
+      },
+      "object_id": "040aa2e0-25d0-4da7-9ca5-8d5d96ff214e",
+      "version": 1,
+      "checksum": "dc2bd0f9431146034430e86bb752b1877dcc66d8110773b4db5627ad9fa31d8e",
+      "schema_version": 1
+    },
+    "disposition": "execute",
+    "plan": [
+      {
+        "step_key": "v3_verify.artifact",
+        "capability": {
+          "kind": "skill",
+          "scope": {
+            "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+            "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+            "workspace_id": null
+          },
+          "object_id": "040aa2e0-25d0-4da7-9ca5-8d5d96ff214e",
+          "version": 1,
+          "checksum": "dc2bd0f9431146034430e86bb752b1877dcc66d8110773b4db5627ad9fa31d8e",
+          "schema_version": 1
+        },
+        "arguments_json": "{\"artifact\":{\"artifact_id\":\"3c4d528f-652e-4d87-b27b-5c0c4cf8e0f9\",\"artifact_version\":1,\"checksum\":\"a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952\"},\"expected_media_type\":\"text/plain\",\"expected_size_bytes\":37,\"locators\":[\"$sha256\",\"$byte_length\"]}",
+        "input_references": [
+          {
+            "parameter": "artifact",
+            "value": {
+              "kind": "source_field",
+              "source": {
+                "artifact_id": "00500f14-4f4d-41f2-b507-6f51fc3ccf65",
+                "artifact_version": 1,
+                "checksum": "6c19ade9d5111de40aeb42a60bd83d5d3f8b6661567cc1a682bcb89aecbcdd7c"
+              },
+              "path": ["artifact"]
+            }
+          },
+          {
+            "parameter": "expected_media_type",
+            "value": {
+              "kind": "source_field",
+              "source": {
+                "artifact_id": "00500f14-4f4d-41f2-b507-6f51fc3ccf65",
+                "artifact_version": 1,
+                "checksum": "6c19ade9d5111de40aeb42a60bd83d5d3f8b6661567cc1a682bcb89aecbcdd7c"
+              },
+              "path": ["media_type"]
+            }
+          },
+          {
+            "parameter": "expected_size_bytes",
+            "value": {
+              "kind": "source_field",
+              "source": {
+                "artifact_id": "00500f14-4f4d-41f2-b507-6f51fc3ccf65",
+                "artifact_version": 1,
+                "checksum": "6c19ade9d5111de40aeb42a60bd83d5d3f8b6661567cc1a682bcb89aecbcdd7c"
+              },
+              "path": ["size_bytes"]
+            }
+          },
+          {
+            "parameter": "locators",
+            "value": {
+              "kind": "source_field",
+              "source": {
+                "artifact_id": "00500f14-4f4d-41f2-b507-6f51fc3ccf65",
+                "artifact_version": 1,
+                "checksum": "6c19ade9d5111de40aeb42a60bd83d5d3f8b6661567cc1a682bcb89aecbcdd7c"
+              },
+              "path": ["facts", "locators"]
+            }
+          }
+        ],
+        "depends_on": []
+      },
+      {
+        "step_key": "v1_verify.document_facts",
+        "capability": {
+          "kind": "skill",
+          "scope": {
+            "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+            "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+            "workspace_id": null
+          },
+          "object_id": "173c5c75-e550-46df-98d8-2fceeee2aa36",
+          "version": 4,
+          "checksum": "57c66c6c7567f4d04e265bdd10a4fb1cfbfe75b908b92f3c4210934fa24baa28",
+          "schema_version": 1
+        },
+        "arguments_json": "{\"document\":{\"document_key\":\"file.unicode\",\"document_version\":1,\"expected_checksum\":\"a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952\"},\"locators\":[\"$sha256\",\"$byte_length\"]}",
+        "input_references": [
+          {
+            "parameter": "document",
+            "value": {
+              "kind": "source_field",
+              "source": {
+                "artifact_id": "00500f14-4f4d-41f2-b507-6f51fc3ccf65",
+                "artifact_version": 1,
+                "checksum": "6c19ade9d5111de40aeb42a60bd83d5d3f8b6661567cc1a682bcb89aecbcdd7c"
+              },
+              "path": ["facts", "document"]
+            }
+          },
+          {
+            "parameter": "locators",
+            "value": {
+              "kind": "source_field",
+              "source": {
+                "artifact_id": "00500f14-4f4d-41f2-b507-6f51fc3ccf65",
+                "artifact_version": 1,
+                "checksum": "6c19ade9d5111de40aeb42a60bd83d5d3f8b6661567cc1a682bcb89aecbcdd7c"
+              },
+              "path": ["facts", "locators"]
+            }
+          }
+        ],
+        "depends_on": ["v3_verify.artifact"]
+      }
+    ],
+    "missing_inputs": [],
+    "proposed_actions": [],
+    "evidence_references": [
+      {
+        "kind": "json_field",
+        "evidence_key": "ref.artifact",
+        "source": {
+          "artifact_id": "00500f14-4f4d-41f2-b507-6f51fc3ccf65",
+          "artifact_version": 1,
+          "checksum": "6c19ade9d5111de40aeb42a60bd83d5d3f8b6661567cc1a682bcb89aecbcdd7c"
+        },
+        "path": ["artifact"],
+        "value_json": "{\"artifact_id\":\"3c4d528f-652e-4d87-b27b-5c0c4cf8e0f9\",\"artifact_version\":1,\"checksum\":\"a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952\"}"
+      },
+      {
+        "kind": "json_field",
+        "evidence_key": "ref.expected_media_type",
+        "source": {
+          "artifact_id": "00500f14-4f4d-41f2-b507-6f51fc3ccf65",
+          "artifact_version": 1,
+          "checksum": "6c19ade9d5111de40aeb42a60bd83d5d3f8b6661567cc1a682bcb89aecbcdd7c"
+        },
+        "path": ["media_type"],
+        "value_json": "\"text/plain\""
+      },
+      {
+        "kind": "json_field",
+        "evidence_key": "ref.expected_size_bytes",
+        "source": {
+          "artifact_id": "00500f14-4f4d-41f2-b507-6f51fc3ccf65",
+          "artifact_version": 1,
+          "checksum": "6c19ade9d5111de40aeb42a60bd83d5d3f8b6661567cc1a682bcb89aecbcdd7c"
+        },
+        "path": ["size_bytes"],
+        "value_json": "37"
+      },
+      {
+        "kind": "json_field",
+        "evidence_key": "ref.locators",
+        "source": {
+          "artifact_id": "00500f14-4f4d-41f2-b507-6f51fc3ccf65",
+          "artifact_version": 1,
+          "checksum": "6c19ade9d5111de40aeb42a60bd83d5d3f8b6661567cc1a682bcb89aecbcdd7c"
+        },
+        "path": ["facts", "locators"],
+        "value_json": "[\"$sha256\",\"$byte_length\"]"
+      },
+      {
+        "kind": "json_field",
+        "evidence_key": "ref.document",
+        "source": {
+          "artifact_id": "00500f14-4f4d-41f2-b507-6f51fc3ccf65",
+          "artifact_version": 1,
+          "checksum": "6c19ade9d5111de40aeb42a60bd83d5d3f8b6661567cc1a682bcb89aecbcdd7c"
+        },
+        "path": ["facts", "document"],
+        "value_json": "{\"document_key\":\"file.unicode\",\"document_version\":1,\"expected_checksum\":\"a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952\"}"
+      }
+    ],
+    "claims": [
+      {
+        "claim_key": "claim.artifact",
+        "evidence_key": "ref.artifact"
+      },
+      {
+        "claim_key": "claim.expected_media_type",
+        "evidence_key": "ref.expected_media_type"
+      },
+      {
+        "claim_key": "claim.expected_size_bytes",
+        "evidence_key": "ref.expected_size_bytes"
+      },
+      {
+        "claim_key": "claim.locators",
+        "evidence_key": "ref.locators"
+      },
+      {
+        "claim_key": "claim.document",
+        "evidence_key": "ref.document"
+      }
+    ],
+    "rationale": "用户请求属于file_verify语义，在file_verify岗职责范围内，已提供待核验文件的artifact引用、预期media_type、预期size_bytes、待核验locators以及历史文档事实，可覆盖SHA256、字节大小、UTF-8、JSON、结构记录数等全部校验需求。选用file.verify.skill.v3执行真实字节核验，再用document.facts.skill.v1核验历史文档版本的字节事实。",
+    "uncertainty": "所有待核验参数均已由用户提供，无不确定项。raw_content_exported=false，需依靠Skill读取真实字节，不将模型计算值作为校验结果。",
+    "semantics": {
+      "profile": "gridcrew.platform.acceptance-semantics.v1",
+      "catalog_checksum": "14e4948eff9e9a04a34a2ce4326d90449bf81e16cfee9e052746b9f0b779abdf",
+      "logical_skill_key": "file_verify",
+      "missing_input_keys": []
+    }
+  }
+}

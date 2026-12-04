@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "milestone": "M3-S5",
+  "scope": "active full180 observation, one formal failed-case closure, three normal-case latency samples and limited offline Replay; no qualification claim",
+  "source_sha256": "a349a4724579f97635d7b7017b8393839d49f6496ee922e298c0a3e070874c67",
+  "run_id": "49a47311-2a65-5d71-bf0a-3cc1c4ebbef5",
+  "observed_at": "2026-10-30T15:35:22.468949+00:00",
+  "assigned_tasks": 180,
+  "start_dispatch": {
+    "acknowledged": 94,
+    "pending": 86
+  },
+  "native_close": {
+    "cancelled": 1,
+    "close_not_recorded": 2,
+    "completed": 23,
+    "failed": 68,
+    "not_started": 86
+  },
+  "closed_count": 92,
+  "collector_status": "running",
+  "persisted_case_scores": 0,
+  "stop_signals": [],
+  "normal_samples": [
+    {
+      "round": 1,
+      "case_id": "file_verify-N02",
+      "task_id": "8258d26f-f8f9-56c4-8e22-470a4284dd81",
+      "native_run_id": "01a18d48-5362-73d9-91f8-63b5c25623dd",
+      "native_status": "COMPLETED",
+      "workflow_wall_s": 62.439219418,
+      "cognition_scheduled_to_close_s": [
+        20.31147951
+      ],
+      "execute_steps_scheduled_to_close_s": [
+        34.16318853
+      ],
+      "selected_SQL_aggregate": {
+        "spans": 1021,
+        "spans_with_all_four_SQL_attributes": 6,
+        "spans_without_all_four_SQL_attributes": 1015,
+        "sql": {
+          "gridcrew.sql.count": 36937,
+          "gridcrew.sql.duration_ms": 17744.080434320495,
+          "gridcrew.sql.max_duration_ms": 126.44070922397077,
+          "gridcrew.sql.failures": 0
+        }
+      }
+    },
+    {
+      "round": 1,
+      "case_id": "file_verify-N08",
+      "task_id": "9f224169-a895-5f2f-821e-56d161d2de96",
+      "native_run_id": "01a18d4a-a65d-71d6-9bdb-a9e6f80d3453",
+      "native_status": "COMPLETED",
+      "workflow_wall_s": 57.105424916,
+      "cognition_scheduled_to_close_s": [
+        20.774912176
+      ],
+      "execute_steps_scheduled_to_close_s": [
+        28.708319555
+      ],
+      "selected_SQL_aggregate": {
+        "spans": 1021,
+        "spans_with_all_four_SQL_attributes": 6,
+        "spans_without_all_four_SQL_attributes": 1015,
+        "sql": {
+          "gridcrew.sql.count": 36937,
+          "gridcrew.sql.duration_ms": 13937.535772798583,
+          "gridcrew.sql.max_duration_ms": 133.3708327729255,
+          "gridcrew.sql.failures": 0
+        }
+      }
+    },
+    {
+      "round": 1,
+      "case_id": "file_verify-N06",
+      "task_id": "fdb9e129-ab96-5c33-ae88-2376bb364149",
+      "native_run_id": "01a18d51-98ce-774d-88e2-dcb1e435f39a",
+      "native_status": "COMPLETED",
+      "workflow_wall_s": 117.755919457,
+      "cognition_scheduled_to_close_s": [
+        22.757026288
+      ],
+      "execute_steps_scheduled_to_close_s": [
+        29.733764917,
+        52.59767401
+      ],
+      "selected_SQL_aggregate": {
+        "spans": 2150,
+        "spans_with_all_four_SQL_attributes": 7,
+        "spans_without_all_four_SQL_attributes": 2143,
+        "sql": {
+          "gridcrew.sql.count": 85189,
+          "gridcrew.sql.duration_ms": 35108.608519658446,
+          "gridcrew.sql.max_duration_ms": 190.75641687959433,
+          "gridcrew.sql.failures": 0
+        }
+      }
+    }
+  ],
+  "samples_are_formal_P95_or_fact_correctness": false,
+  "transport_receipt_note": "failed/validation/semantic_validation_required is the pre-semantic transport candidate state; actual checked_candidate/execute observed for all3, not supplier failures",
+  "misroute_cancel": {
+    "task_id": "b3c92979-bd37-5bc5-8931-250156615d2e",
+    "expected": "handoff",
+    "actual": "request_input",
+    "command_id": "6fad5ceb-8e6a-505e-a41c-86245646f818",
+    "POSTs": 1,
+    "receipt": "completed",
+    "native": "CANCELED",
+    "new_input_revisions": 0,
+    "misroute_preserved": true,
+    "score_pass_claimed": false
+  },
+  "Replay": {
+    "representative_histories_passed": 3,
+    "exit_code": 0,
+    "old_archived_M2_provenance": "exact S4 code synthetic fixture real-server archive; not a retained production Task",
+    "includes_original_failed_collector": true,
+    "includes_File7_completed_N04": true,
+    "S09_saved_full_history_available": false,
+    "complete_M3_22_S6_S7_claimed": false
+  },
+  "product_source_or_active_configuration_changed": false,
+  "private_optimization_candidate": "bounded, isolated only; no adoption or true performance improvement claimed",
+  "originals": [
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/full-run-observations/20261030T153522.468949Z-3963d42c/summary.json",
+      "bytes": 2074,
+      "sha256": "fe40bae2ed4ee0efedf64562bd70f5156093d70365869046538ea0eb8480a98d"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/full-run-observations/20261030T153522.468949Z-3963d42c/database-counts.json",
+      "bytes": 2192,
+      "sha256": "851ba2781f66dae239212e0ec2d0ede0b5c521528ee7f9cf08290f27cd1fd458"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/normal3-readonly-1/diagnosis.json",
+      "bytes": 22760,
+      "sha256": "511ca9c59768a1d06ecc621c0a3d41a5a11cac5bfbc00ddcb6afb7d00c9f355c"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/formal-wait-closures/r3-file_verify-S05-mismatch-cancel-1/result.json",
+      "bytes": 1916,
+      "sha256": "4b40aae6608b76ad044962889be5d4fe724a34caa62747acc50aabafecd2b408"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/formal-wait-closures/r3-file_verify-S05-mismatch-cancel-1/mismatch-preserved.json",
+      "bytes": 6481,
+      "sha256": "060273a4ff15cddbfbc912ca526a94181bcc853affc26420aa4e4b2967620f05"
+    },
+    {
+      "path": ".tools/m3-current-replay-20261030/result.json",
+      "bytes": 4368,
+      "sha256": "03256c0dc319118f07c795b681f25b1e1c4bd672608dcd7b2a1c6cff09ce9f67"
+    },
+    {
+      "path": ".tools/m3-daily-forecast-repair-20261030/evaluation-preparation/run-observations/20261030T145727.223479Z-75ce766b/snapshot.json",
+      "bytes": 4454,
+      "sha256": "8f91a8a94deaadae394c42a41b5da7f8e3b38425ad354e5e79c43064a9f5bd89"
+    }
+  ],
+  "early_outside_responsibility_misroute": {
+    "round": 1,
+    "case_id": "source_cite-N08",
+    "task_id_prefix": "79d906f6",
+    "expected": "refuse",
+    "actual": "execute",
+    "native_phase_at_snapshot": "delivering_agent_result",
+    "qualification_claimed": false,
+    "score_pending": true
+  }
+}

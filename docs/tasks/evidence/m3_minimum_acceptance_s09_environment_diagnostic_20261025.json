@@ -1,0 +1,190 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-25T13:32:17.864198+00:00",
+  "source_sha256": "48d918b6847dfea608b310031d4bda5eeaa6edaa0beb66a1f4e6581afa788319",
+  "status": "original_postgresql_read_only_publication_profile_rejection_and_failed_transaction_rollback_confirmed_0068_candidate_not_installed",
+  "real_database_findings": {
+    "installed_environment_function_equals_original_0021": true,
+    "original_error_log_matches_function_context": true,
+    "original_error_lines": 1,
+    "failed_environment_rows": 0,
+    "failed_environment_bindings": 0,
+    "failed_bound_idempotency_outbox": 0,
+    "failed_transaction_business_audit": 0,
+    "successful_registry_mutations_verified": 4,
+    "successful_version_ids": [
+      {
+        "object_id": "0885e19a-3fcb-4db6-a654-ae3245d2e334",
+        "version": 1,
+        "checksum": "95e8754feaa8c88dc9d7bfe7a313d509af05721d480a846afe79daf64e03cecd"
+      },
+      {
+        "object_id": "daec3779-c3ed-41a1-9af1-6aa819edfdde",
+        "version": 1,
+        "checksum": "98d117e33149810ecd9d77077bc846b4b33e4b139959f588faa03bf18eaa4879"
+      }
+    ],
+    "successful_bound_Outbox_facts": 4,
+    "old_release_draft_model_and_funding_tables_content_hashes_unchanged": 8,
+    "held_CNY": "39.7788",
+    "settled_CNY": "0",
+    "old_claimed_unsent_call_preserved": true
+  },
+  "diagnostic_correction": {
+    "first_failure_reason_not_fully_captured": true,
+    "second_failure_reason": "Outbox query used HTTP raw idempotency key instead of formal tenant/principal/action-bound hash",
+    "third_check_uses_real_mutation_metadata_formula_and_exact_original_request_digests": true,
+    "parent_metadata_and_version_fields_equal": true,
+    "parent_name_change_observed": false,
+    "no_business_data_modified_to_fit_diagnostics": true,
+    "old_failures_and_helpers_preserved": true
+  },
+  "stopped_API": {
+    "status": "owned_single_API_stopped",
+    "pid": 82371,
+    "process_closed": true,
+    "port": 36556,
+    "port_available": true,
+    "finished_at": "2026-10-25T13:06:49.850428+00:00",
+    "model_requests": 0,
+    "model_Worker_started": false,
+    "new_Task_or_Run_created": false,
+    "old_409_and_four_successful_asset_receipts_preserved": true,
+    "original_infrastructure_stop_requested": false
+  },
+  "next_fix": {
+    "revision": "0068_m3_publication_environment",
+    "status": "private_candidate_only_not_applied",
+    "offline_software_tests_passed": 29,
+    "real_PostgreSQL_tests_run": false,
+    "read_behavior_preserved": true,
+    "publication_limited_to_existing_exact_contract": true,
+    "new_model_requests": 0
+  },
+  "acceptance": {
+    "current_stage": "S5",
+    "new_Task_or_Run_created": false,
+    "new_candidate_registered": false,
+    "S09_approval_or_publication_completed": false,
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "S7_passed": false,
+    "M3_accepted": false,
+    "S8_requires_separate_authorization": true
+  },
+  "historical_evidence_snapshots_unchanged": [
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_runtime_bindings_20261025.json",
+      "sha256": "abdf01445954e6f6f0e87a7591c0b3d19fae3322199c6e6f6492e4109005b809",
+      "bytes": 54037
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_environment_registration_20261025.json",
+      "sha256": "7a0c9a646b36bddb4e1b3397b1627d4631ae861f1ed5fb86a72f17f5a6a0dbfc",
+      "bytes": 23795
+    }
+  ],
+  "raw_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/environment-conflict-readonly-3/01-connector-object-version-before-validation.json",
+      "sha256": "ac0fbfb114fbd5329436f4ab269e7abfb6fb199a369454b5584cb2c85b03b9bf",
+      "bytes": 45347
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/environment-conflict-readonly-3/01-connector-outbox-before-validation.json",
+      "sha256": "6db165930ce5fa0e986427d6fedba2baea49a8975dbe2a5113829df62ff16b3a",
+      "bytes": 84730
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/environment-conflict-readonly-3/02-tool-object-version-before-validation.json",
+      "sha256": "1f19e8f4c6b1be0b12c5979aa45322e794da48fa34caaf5487e95f7376fcd15f",
+      "bytes": 17042
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/environment-conflict-readonly-3/02-tool-outbox-before-validation.json",
+      "sha256": "d83389c09a67ebfb7b071b337a3a6d0fffa465ac1b5a9dc2460c93bca0246e74",
+      "bytes": 36134
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/environment-conflict-readonly-3/diagnostic.json",
+      "sha256": "332e4bc24285a9603e4ba05e7fd07ce4479798fe115c5453d25772d8df7fd940",
+      "bytes": 238550
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/environment-conflict-readonly-3/postgres-failure-window.log",
+      "sha256": "27c3ce4130f144dd81d4f1359548dea31dc0523bc4cafeaff4975ec74a358c39",
+      "bytes": 506
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/environment-conflict-readonly-3/postgres-log-read-intent.json",
+      "sha256": "b47c1dbb82df9049abe475bef47c2251ea653ff24c0dc29069ae31b4fea6a5e7",
+      "bytes": 359
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/environment-conflict-readonly-3/summary.json",
+      "sha256": "22a69a1430a06fc0d5c8257b5943dbedef2323ea2911df8d7c4f90e323b3201a",
+      "bytes": 1119
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/diagnose_publication_environment.py",
+      "sha256": "10f2b1587ebb3c32a03a2314f036138d6131da97c3484c46ccdfebf44cb93871",
+      "bytes": 21787
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/diagnose_publication_environment_v2.py",
+      "sha256": "81933bafd75209110fb24172c01168787a2e7c598cfee9208b21b09a102aa891",
+      "bytes": 24157
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/diagnose_publication_environment_v3.py",
+      "sha256": "13ff918ad0f5db959bf1677fdf04d0c6c697b23861f4dfb439c46f123cba5cab",
+      "bytes": 30043
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/diagnostic-v3-preparation.json",
+      "sha256": "ca71f22d4508f741d0c1eebc26d3e92cf40439419c33f5183da2e5bc5dc85abe",
+      "bytes": 2081
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/environment-conflict-readonly-1/failure.json",
+      "sha256": "a9cea3d33b976c632fdb6209c4d3a8c788a6930638eed9bac8cff3a363807589",
+      "bytes": 14892
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/environment-conflict-readonly-2/failure.json",
+      "sha256": "9769f46c06f186b34ea70a90f2083e9be86a674cdd377f41783431fe04dd169a",
+      "bytes": 66317
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-candidate-asset-preparation-20261025/environment-conflict-readonly-2/01-connector-object-version-before-validation.json",
+      "sha256": "ac0fbfb114fbd5329436f4ab269e7abfb6fb199a369454b5584cb2c85b03b9bf",
+      "bytes": 45347
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-runtime-bindings-api-stop/intent.json",
+      "sha256": "37abdf0f96f1ae4011e278570d6ebe859828d7ba3f7a0f770f0e1e675d512bb2",
+      "bytes": 588
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-runtime-bindings-api-stop/result.json",
+      "sha256": "47949c1ff297ce602c49e60b02cd8dc404925acb1d08549b180431a7d6e16118",
+      "bytes": 388
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-fix-preparation-20261025/candidate-index-v2.json",
+      "sha256": "dbbb51e68e11ec116975b86f33d6213957ffe813a4776af970e2bf2f5b286c0f",
+      "bytes": 6488
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-fix-preparation-20261025/revision-2/0068_m3_publication_environment.py",
+      "sha256": "223386db731194f421bc7017c2bb7f8540bdb065509ba3c450de2c111d1d37f9",
+      "bytes": 6508
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/publication-environment-fix-preparation-20261025/revision-2/test_m3_publication_environment_migration.py",
+      "sha256": "5de3dfbada324e4a29671efbc6b4e2a27adb45e4492ef8ff00d265485ddb11b4",
+      "bytes": 10922
+    }
+  ],
+  "public_data_boundary": "Only real status/counts/IDs and private immutable source references; raw protected data and credentials remain private."
+}

@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-25",
+  "source_sha256": "7caec42aa15f25d8445581d52c3f58160c462d644c9cdb0f715246d3d4de1e07",
+  "status": "real_Agent_checked_candidate_but_Task_failed_during_tool_preparation",
+  "candidate_id": "4c341a8f-a286-4207-889c-1950a3928fca",
+  "candidate_version": 10,
+  "candidate_Dataset_20_Artifacts_60_inputs_reused": true,
+  "suite": {
+    "suite_id": "b8fb8cd7-e9f4-4107-b021-3552a154a5b4",
+    "version": 2,
+    "checksum": "bf8ed1147fa7423460dc6e00176a0e591cda53c2304c65980dc5416cd7f7c4a0",
+    "same_object_appended_new_observer_pin": true
+  },
+  "evaluation_run_id": "df371319-e952-5cb4-8699-cc34cd9fcc2e",
+  "task_id": "fc9b1d67-4fd6-545d-801f-75ea7b438ed8",
+  "native_run_id": "01a171ef-0666-792b-96cb-a514936b1743",
+  "case_id": "file_verify-N02",
+  "round_number": 1,
+  "actual_model": {
+    "call_ids": [
+      "bb9c4cd1-7689-4c7f-a4e1-15e8945b370f"
+    ],
+    "call_discovery": "SQL request_body.context.owner_id and owner_type",
+    "physical_requests_with_original_response": 1,
+    "http_status": 200,
+    "model": "qwen3.8-flash",
+    "input_tokens": 5689,
+    "output_tokens": 1740,
+    "schema_valid": true,
+    "bounded_schema_repairs": 0,
+    "all_S3_original_input_and_response_sizes_and_SHA_verified": true
+  },
+  "Agent": {
+    "native_cognition_result": "checked_candidate",
+    "reason_code": "agent.decision.checked_candidate",
+    "decision_evidence_id": "a882c3de-aeb4-50b4-8758-e1ce325efa27",
+    "accepted_Tool_result_or_Task_success_claimed": false
+  },
+  "execution": {
+    "native_execute_step_activity_dispatches": 1,
+    "failed_activity": "gridcrew.task.agent.execute_step.v1",
+    "failure_type": "GridCrewInvalidTaskFact",
+    "failure_message": "Capability context, facts or limits rejected the step",
+    "stage": "tool_preparation_before_capability_registration",
+    "Task_native_status": "FAILED",
+    "registered_skill_runs": 0,
+    "registered_tool_calls": 0,
+    "admitted_skill_attempts": 0,
+    "admitted_tool_call_attempts": 0,
+    "physical_Tool_send_from_this_Task_demonstrated": false,
+    "native_step_dispatch_is_not_a_Tool_execution": true
+  },
+  "collector": {
+    "status": "CANCELED",
+    "closed_at": "2026-10-25T07:25:13.073910+00:00",
+    "unstarted_pending_intents_preserved": 179,
+    "new_model_calls_by_cancel": 0,
+    "funding_or_registry_mutation_by_cancel": false
+  },
+  "budget_observed": {
+    "currency": "CNY",
+    "held_amount": "31.49560000",
+    "settled_amount": "0",
+    "actual_vendor_bill": "unknown",
+    "held_amount_is_not_confirmed_spend": true,
+    "tenant_model_operations_count": 7,
+    "caps": {
+      "total": "500",
+      "daily": "100",
+      "round": "30",
+      "Task": "1"
+    }
+  },
+  "diagnostic": {
+    "read_only": true,
+    "model_requests": 0,
+    "persistent_mutations": 0,
+    "runtime_package_load_finished": true,
+    "original_History_or_model_results_amended": false
+  },
+  "acceptance": {
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "complete_normal_chain_passed": false,
+    "M3_accepted": false,
+    "S8_separate_authorization_required": true
+  },
+  "raw_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-readable-source-final/runtime/plan.json",
+      "sha256": "3e09d8e579e3877154ddb06278b82bd413c2cc233b8bb45f3a0b74b8e62ed3af",
+      "bytes": 3589
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-source-run-plan.json",
+      "sha256": "df7d8cd5b929ff930db0ea1b1614ccddea2f47cccad5301ec9297b1b18dff8b4",
+      "bytes": 3281
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-source-evaluation/summary.json",
+      "sha256": "2a4adcc61df07fbcd69899e898e52afefe3e92d90c7157e741e8c64f60ea5bc7",
+      "bytes": 77182
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-source-evaluation/readable-source-suite-version.response.json",
+      "sha256": "0400dfe63e17e800753eabb7cd5b65c23da5fa759cfb1461a76b44220ff66a7e",
+      "bytes": 15223
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-source-evaluation-start/summary.json",
+      "sha256": "857a125b153f4770855c5976879b0709e95e76f581e507395adb47010da26bde",
+      "bytes": 914
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-source-first-normal-observations/initial/summary.json",
+      "sha256": "627d6e10780789443f4d292093b72f38a0ab56a1d4f6b11b7e5c9584eeae0dcd",
+      "bytes": 1350
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-source-first-normal-observations/initial/history.json",
+      "sha256": "d9f5b720c826011d8852a9746b50de241d4f8d2b1144bdc7957e690fe00c12a9",
+      "bytes": 57971
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-source-first-normal-diagnostic/capture/summary.json",
+      "sha256": "a7de83a06654232a5f59be2a7b189e2e2e11246bb3495e4fea88dbee35d478e9",
+      "bytes": 6603
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-source-first-normal-diagnostic/capture/diagnostic.json",
+      "sha256": "bc1149fab622f754c2535a3ba659fdcd8402c396bf30edba022804fef040e63a",
+      "bytes": 57946
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-source-first-normal-diagnostic/capture/call-bb9c4cd1-7689-4c7f-a4e1-15e8945b370f-transport-response-attempt-1.json",
+      "sha256": "bb5e550b5515d9cd189bc524586ce04760fdbc2c381ed06d54c21b3704aa3e20",
+      "bytes": 4504
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-source-first-normal-diagnostic/capture/call-bb9c4cd1-7689-4c7f-a4e1-15e8945b370f-input-original-attempt-1.json",
+      "sha256": "6ba6e9366c2cc024930b44ff16be9fa43393d3bc715ac577ba1f5869a21a4c1f",
+      "bytes": 57844
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-source-first-dispatcher-stop/result.json",
+      "sha256": "ca3790f8e5b1b6d63f6e85045cf68d773e234c402332073fb3c081d0a500340b",
+      "bytes": 183
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-source-failed-evaluation-root-stop/result.json",
+      "sha256": "cfab93d43aeee18c2e3db741fb7823dde37241f525a7b5a14236c7cc8484160a",
+      "bytes": 385
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-source-failed-evaluation-root-stop/parent-statuses.json",
+      "sha256": "92336ad8bd786e31640dbdb9b14422ed9527ccc3b43a6acb3b6fcb81e92f71b3",
+      "bytes": 243
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-source-failed-evaluation-root-stop/after.history.json",
+      "sha256": "3c688cb971133d3bdfb2a4b81b7f24408b53b1f168816964b7a52015d7380df8",
+      "bytes": 68428
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/readable-source-api-1/launch.json",
+      "sha256": "e9a6cab4d70ac91d825e0f17455bcb93b4f6c72089f33f0c2c4b340207463ff9",
+      "bytes": 1670
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/readable-source-agent-1/launch.json",
+      "sha256": "b9b9612e410ecdef4b469470a37d31ea5883f07fd656cdc672d41dbb99f4efd5",
+      "bytes": 1674
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/readable-source-tool-1/launch.json",
+      "sha256": "1918f4b2ee885c47cd5f45868e54c36bbaf09a096b0ed6ea5bd3bffc9558440a",
+      "bytes": 1672
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/readable-source-artifact-1/launch.json",
+      "sha256": "1e6570f67d0360d200c81490bba6f0c68ce961866880cc967ed53a928f89f6b4",
+      "bytes": 1680
+    }
+  ],
+  "public_content_boundary": "original model input response and decision bodies remain private; public facts and hash references only"
+}

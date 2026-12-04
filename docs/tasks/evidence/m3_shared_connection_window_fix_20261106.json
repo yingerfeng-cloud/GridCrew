@@ -1,0 +1,182 @@
+{
+  "date": "2026-11-06",
+  "milestone": "M3",
+  "stage": "S5",
+  "accepted": false,
+  "formal_case_runs_scored": 0,
+  "formal_case_runs_required": 720,
+  "latest_run_id": "49035acf-2451-535b-b2ff-acafa78b0c42",
+  "native_histories_preserved": 1,
+  "native_status_counts": {
+    "FAILED": 1
+  },
+  "unstarted": 179,
+  "first_N02": "native FAILED after actual overall timeout; remaining179 not released",
+  "stop": {
+    "reason": "model.timeout",
+    "timeout_kind": "overall",
+    "available_exchange_seconds": 49.598274,
+    "connect_cap_seconds": 49.598274,
+    "observed_elapsed_seconds": 49.600516667123884,
+    "response_or_usage_received": false,
+    "unknown_call_retained_and_not_resent": true,
+    "evidence": {
+      "path": ".tools/m3-owned-business-host-20261102/openai8-shared-window-run3-actual-spans-1.json",
+      "sha256": "545b5363c4a29b245be82c64a631f3f3633061a318eba60e2f41714211245ae2"
+    },
+    "history": {
+      "path": ".tools/m3-owned-business-host-20261102/openai8-shared-window-run3-partial-native-backup-1/result.json",
+      "sha256": "1cdcb2e3355e381c08babbbdc364cb4c5d646c4c443d43532af3001499fa688c"
+    }
+  },
+  "implementation": {
+    "change": "Connection setup and response share the original overall exchange deadline; remove the separate 15-second connect cap.",
+    "overall_exchange_limit_seconds": 60,
+    "native_activity_limit_seconds": 90,
+    "additional_retries": 0,
+    "budget_and_unknown_rules_changed": false,
+    "real_provider_retest_after_this_change": true,
+    "real_result": "Shared connection window confirmed active; actual request still returned no response within49.598274seconds. No identical rerun."
+  },
+  "software_validation": {
+    "connect-shared-window-gateway-regression-3.xml": {
+      "passed": 273,
+      "report": {
+        "path": ".tools/m3-owned-business-host-20261102/connect-shared-window-gateway-regression-3.xml",
+        "sha256": "b37cf95b748975cfb90fb5ee072d13befdfccb23b49ff5e1959da2901783b12a"
+      }
+    },
+    "current-freeze-and-factory-regression-1.xml": {
+      "passed": 69,
+      "report": {
+        "path": ".tools/m3-owned-business-host-20261102/current-freeze-and-factory-regression-1.xml",
+        "sha256": "c546059bace36df1071aa7977ed49305fbe25f35e3792574911748e720ebedde"
+      }
+    }
+  },
+  "additional_validation": {
+    "strict_mypy": "6 files passed",
+    "ruff_and_format": "8 files passed",
+    "frozen_design": "20 original sources passed; exact original taskbook restored; no new verifier exceptions"
+  },
+  "postgresql": {
+    "passed": 962,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "source_commit": "75346bd",
+    "source_sha256": "9398c6f00420dfb97dc656d7b161722cfc8f1927cd406d0c25e5f9dac451085a",
+    "isolated_resources_cleaned": true,
+    "existing_resources_unchanged": true,
+    "report": {
+      "path": ".tools/m3-owned-business-host-20261102/database-send-read-9398-1/execution/result.json",
+      "sha256": "508ea60d64afcda60f88a6222b019c96eac320e4a683c0c20241b78524f8d68e"
+    }
+  },
+  "incomplete_full_software_runs": {
+    "old_factory_default_assertion": "expected v11, actual approved v14; corrected in the current test",
+    "later_stop": "taskbook progress heading differed from frozen design; exact original restored",
+    "prior_failures_retained": true,
+    "full_current_S7_passed": false
+  },
+  "runtime_state": {
+    "owned_model_workers": "off",
+    "local_API": "on_at_127.0.0.1:36556_with_models_off",
+    "original_foundation_services": "preserved",
+    "frontend_port": 52219
+  },
+  "remaining": [
+    "complete and formally score original 720 case-runs",
+    "browser assembly/publication/formal Task flow",
+    "remaining S6 and final S7; S8 separately authorized"
+  ],
+  "execution_priority": "Only existing caps and required usage records; do not add billing reconciliation or full input-metering prerequisites.",
+  "previous_run": {
+    "latest_run_id": "fd05a28f-ad86-5a95-9b34-17062c68a691",
+    "native_histories_preserved": 21,
+    "native_status_counts": {
+      "FAILED": 15,
+      "COMPLETED": 5,
+      "CANCELED": 1
+    },
+    "unstarted": 159,
+    "first_N02": "native COMPLETED and original checked execute plan verified before releasing the remaining 179",
+    "stop": {
+      "reason": "model.timeout",
+      "timeout_kind": "connect",
+      "available_exchange_seconds": 52.009486,
+      "independent_connect_cap_seconds": 15,
+      "observed_elapsed_seconds": 15.005840625148267,
+      "response_or_usage_received": false,
+      "unknown_call_retained_and_not_resent": true,
+      "evidence": {
+        "path": ".tools/m3-owned-business-host-20261102/openai8-read-fix-run2-unknown-spans-1.json",
+        "sha256": "7706344849b38efb19c377bfbbc7b351a7721534d5989c86f315cb8f87fb5b6c"
+      }
+    }
+  },
+  "source_commit": "0570671",
+  "source_sha256": "07b44dd052d7451fe2cd3c34bb7f67a6b22fa70a3e3700196962b69711dcff3d",
+  "frontend": {
+    "tests_passed": 562,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "types": "passed",
+    "production_workspace_build": "passed",
+    "source_sha256": "07b44dd052d7451fe2cd3c34bb7f67a6b22fa70a3e3700196962b69711dcff3d",
+    "model_calls": 0,
+    "formal_browser_publication_Task_flow": "not_yet_complete",
+    "additional_display_name_uniqueness_check": "14 repeated parameterized display names; not a test failure or an added acceptance condition",
+    "report": {
+      "path": ".tools/m3-owned-business-host-20261102/frontend-0570671-checks-1/frontend-tests.xml",
+      "sha256": "90b62739ebcef06d8542c95ed501382f718a116cdad3a4f5b9cbd482f4108465"
+    },
+    "reachable": {
+      "path": ".tools/m3-owned-business-host-20261102/frontend-restored-after-run3-1.json",
+      "sha256": "82d6103d7ce25df7d868275c6a960ea74ebe475ccf04c4a6f8868d7bbc5b334c"
+    }
+  },
+  "security_scan": {
+    "source_files_checked": 3187,
+    "result": "passed"
+  },
+  "full_software_current": {
+    "state": "running_at_this_update",
+    "source_commit": "0570671",
+    "call_reports_observed": 8018,
+    "failed_reports_observed": 0,
+    "advisory_progress_not_final_S7": true,
+    "progress": {
+      "path": ".tools/m3-owned-business-host-20261102/frozen-0570671-current-software-1/progress-20261106-0100-snapshot.json",
+      "sha256": "5cf4c23ba8c980dfa06613de4d9128e175856b6f60af7e196242437ecc86081a"
+    }
+  },
+  "next_model_configuration": {
+    "policy_version": 9,
+    "primary": "ark.cn.lite.260915",
+    "fallback": "openai.global.terra61.v1",
+    "candidate": "5f5a624e-5e4b-4d2d-b1ec-7a0ea8d6db97",
+    "workspace": "bc3c89d1-b8e3-4585-9e84-1a4db768e285",
+    "business_mutations": 3,
+    "original_role_and_Reviewer_associations": 7,
+    "only_replaced_candidate_future_qualification_revoked": true,
+    "eligible_contexts": 32,
+    "model_calls": 0,
+    "funding_changes": 0,
+    "status": "registered_not_runtime_ready",
+    "remaining": "collectors two existing read-role associations; same corpus, actual fault archives and Suite; fresh unused Agent package and single N02 before expansion",
+    "registration": {
+      "path": ".tools/m3-owned-business-host-20261102/ark4096-v9-primary-candidate-1/execution/result.json",
+      "sha256": "de19e13c885080d313a1c6ae53ad4b4736aa194ad0006cc15d04c486da1a5d7e"
+    },
+    "scopes": {
+      "path": ".tools/m3-owned-business-host-20261102/ark4096-v9-primary-scopes-1/execution-1/result.json",
+      "sha256": "cb802c080c400ae008162417228334369ff385c7bda3cafece13199af5ad53c4"
+    },
+    "retirement": {
+      "path": ".tools/m3-owned-business-host-20261102/ark4096-v9-replaced-qualification-1/result.json",
+      "sha256": "934c7065815362a0c697e587b743227b068970d3e84b9dabd6e64fc5cab6887c"
+    }
+  }
+}

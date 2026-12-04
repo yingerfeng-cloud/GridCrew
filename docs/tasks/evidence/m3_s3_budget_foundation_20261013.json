@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "input_commit": "82b32eb256a12cfb952b847921f516c9b77b6b93",
+  "status": "budget_foundation_software_verified_native_pending",
+  "facts": {
+    "gateway_runtime_wired": false,
+    "production_admission_implemented": false,
+    "real_receipt_verifier_implemented": false,
+    "docker_run": false,
+    "native_database_run": false,
+    "oidc_browser_run": false,
+    "provider_calls": 0,
+    "provider_cost_cny": 0,
+    "remote_ci_run": false,
+    "s3_passed": false,
+    "m3_complete": false
+  },
+  "verification": {
+    "targeted_offline": {
+      "exit_code": 0,
+      "passed": 14,
+      "seconds": 0.28,
+      "sql_session_doubles": true
+    },
+    "mypy": {
+      "exit_code": 0,
+      "files": 428
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "format": {
+      "exit_code": 0,
+      "files": 558
+    },
+    "offline_full_migration_sql": {
+      "exit_code": 0,
+      "head": "0023_m3_model_budget",
+      "executed_in_postgresql": false
+    },
+    "full_backend_regression": {
+      "exit_code": 0,
+      "passed": 1150,
+      "deselected_integration_e2e": 249,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 20.62,
+      "original_approval_flow": true,
+      "final_log": ".tools/m3-s3-budget-20261013/backend-software-final.log"
+    },
+    "git_commit": {
+      "status": "prepared_after_full_software_regression"
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "original_sources": 20,
+      "runtime_verified": false
+    },
+    "contracts_reproducibility": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "source_files": 776
+    }
+  },
+  "approval_failure": {
+    "action": "complete backend software regression including local Temporal test server",
+    "type": "review_service_failure",
+    "unsafe_determination": false,
+    "reported_retry_time": "14:06, timezone unspecified",
+    "action_executed": false,
+    "bypass_attempted": false,
+    "subsequent_retry": "ordinary usage read allowed; original automatic review accepted the same regression command"
+  },
+  "native_test_not_run": "test_atomic_holds_unknown_duplicate_extra_charges_and_immutable_history",
+  "remaining": [
+    "native SQL migration/atomicity/constraints/old M2 regression",
+    "actual admission, funding and provenance verifiers",
+    "ModelCall attempts/receipts, fencing, privacy/fallback, price/usage and actual providers",
+    "S4-S7 execution/evaluation/publishing/recovery and full qualification",
+    "S8 separately authorized"
+  ],
+  "source_files": [
+    {
+      "path": "packages/py/domain/src/gridcrew_domain/model_budget.py",
+      "bytes": 2593,
+      "sha256": "058c8af7fb07666c4a1f57f28fa726d50870dc7d95878d9df6bfefc4a0d1ac78"
+    },
+    {
+      "path": "packages/py/domain/tests/test_model_budget.py",
+      "bytes": 2181,
+      "sha256": "31e5766234cd0b74344c963ce035401da5d0ebe194128234592bfe3977bb2b33"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget.py",
+      "bytes": 17623,
+      "sha256": "00f9a8ad5e7525e4460b07e668051136fc1be2f6c54b4fac885cb6f44dee641c"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget_models.py",
+      "bytes": 7638,
+      "sha256": "10fc60d492228b2df0efc5b6116c8033eb5898502a0a8958ea276ca2e491d838"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_budget_admission.py",
+      "bytes": 4296,
+      "sha256": "dbce7da93a7aa4ea23121345bf0c34a8c76a732acb23fd679cf2bf0c8998d2ae"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/__init__.py",
+      "bytes": 3298,
+      "sha256": "b61b914601f885e9502208267e73e19268f22495567e8c5c902ff223c0e75bac"
+    },
+    {
+      "path": "migrations/versions/0023_m3_model_budget.py",
+      "bytes": 11042,
+      "sha256": "9ccb7d3f837ba297b59dd664506a282c377d2261e84c305f9812f0485c98fb71"
+    },
+    {
+      "path": "tests/integration/test_m3_model_budget.py",
+      "bytes": 8825,
+      "sha256": "090f0eb27dd489502d61de58c80e145c6c34b7b33d2524bf3df0662eab8424a5"
+    },
+    {
+      "path": "tests/integration/test_m3_registry_migrations.py",
+      "bytes": 20097,
+      "sha256": "b49cf456ad0a37756cd38f835452ed3d51c6eb7b2d010cdcbc1cd2b632d465cc"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S3_预算事务基础执行记录.md",
+      "bytes": 5647,
+      "sha256": "9ef064541ade93a46a8fa048c0a7d7a8ba9add70c3f8e023c0605db2dffc7f75"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 12664,
+      "sha256": "342089264cc37dc3b2de0786a39d73d60bf87d453179a1c0c3ea5a3f885613cc"
+    }
+  ],
+  "local_logs": [
+    {
+      "path": ".tools/m3-s3-budget-20261013/backend-software-final.log",
+      "bytes": 1845,
+      "sha256": "c5862234c1c1149e972eec9613f9c8636911baa16f5e4f6dce921eb7bc6d79ee"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/backend-software.log",
+      "bytes": 1845,
+      "sha256": "422694c639bbd6a76ed82853b3722b06b4a8f525b234f337754d25dbbd525171"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/baseline.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/budget-software.log",
+      "bytes": 99,
+      "sha256": "7807d0a758209d17bbb0ebfe5258b2e052cffb829e3e1046da5a6faae90dcb3e"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/contracts-final.log",
+      "bytes": 506,
+      "sha256": "1a6f1f440fec055c1c57a4360fc9c032a228d20444520bea610721575136aba4"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/contracts.log",
+      "bytes": 506,
+      "sha256": "a31880db43770d5954c98ac7b42e02cb4e6238fcf59689b46a6b9d38b914c8c1"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/format-final.log",
+      "bytes": 28,
+      "sha256": "1101014cc2e0a1bac3b21df48e2aff15fad3ae0b0518badd08ca8ee2d0fb78f4"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/format.log",
+      "bytes": 28,
+      "sha256": "711201cb14df9149eb89e9eff9a6008e1eb026700961044dc34b6112d08b800a"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/freeze-final.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/migrations.log",
+      "bytes": 4181,
+      "sha256": "7d6ddd42ef334ef93e3feca7cc6831366e847734188cedc62a46bf17fb275767"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/migrations.sql",
+      "bytes": 257181,
+      "sha256": "f9922ea9391958ce5c2d3f05d382b3b99f980a409e734fe9e981fffc965672f1"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/mypy-final.log",
+      "bytes": 45,
+      "sha256": "c6eb6cf0a35108ce3155a2964daa104341868ef6e5df53f91cfa1e0db221cfff"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/mypy.log",
+      "bytes": 45,
+      "sha256": "a10a772ad8d24da5af013ee7392c89ec53bac8695c7657a693cbec99ab252d0a"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/ruff.log",
+      "bytes": 171,
+      "sha256": "4d0c4d9d7650b9cb1f96d8d6c77c93eb76f778c15389bfc300804f5239db135b"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/secrets-final.log",
+      "bytes": 40,
+      "sha256": "203b7fc83dd33a686ceacd900e8b417934836e47cf39524e3d4b30cdde211cf5"
+    },
+    {
+      "path": ".tools/m3-s3-budget-20261013/secrets.log",
+      "bytes": 40,
+      "sha256": "203b7fc83dd33a686ceacd900e8b417934836e47cf39524e3d4b30cdde211cf5"
+    }
+  ],
+  "staged_diff_failure": {
+    "cause": "generated DDL trailing whitespace",
+    "commit_executed": false,
+    "resolution": "removed SQL trailing whitespace; regenerated offline SQL and rechecked source"
+  }
+}

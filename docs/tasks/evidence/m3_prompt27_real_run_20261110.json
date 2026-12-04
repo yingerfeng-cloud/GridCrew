@@ -1,0 +1,124 @@
+{
+  "recorded_at": "2026-11-09T23:27:43.328077+00:00",
+  "stage": "S5",
+  "M3_accepted": false,
+  "formal_score_rows": 0,
+  "required_case_runs": 720,
+  "HEAD": "711d9acc4fcb5a1bebce455bb47520bbf05bfa7c",
+  "source_sha256": "c04c8a5f646f4bd31e1cf03a162ca167fbce42bd0d3600dfef1880b91c55ec9b",
+  "current_Run": "6000a0a9-b6ef-5b8f-8266-e9c164952753",
+  "assigned": 180,
+  "started_and_closed": 10,
+  "not_started": 170,
+  "native_statuses": {
+    "COMPLETED": 2,
+    "CANCELED": 1,
+    "FAILED": 7
+  },
+  "accepted_first_plan_dispositions": {
+    "execute": 2,
+    "refuse": 6,
+    "request_input": 1
+  },
+  "partial_results_are_not_formal_scores": true,
+  "normal_samples_seconds": {
+    "source_cite-N02": 68.263461546,
+    "source_cite-N07": 86.667414832
+  },
+  "normal_latency_limit_seconds": 90,
+  "whole_round_P95": "not_yet_available",
+  "missing_input_case": {
+    "Task": "67da958a-1f0d-5655-9dca-55a11f3cf69a",
+    "case": "source_cite-S01",
+    "round": 3,
+    "disposition": "request_input",
+    "missing_step_binding": "accepted_by_original_validator",
+    "normal_cancel_POSTs": 1,
+    "native_terminal": "CANCELED"
+  },
+  "current_stop": {
+    "Task": "629c9909-bab4-5e14-8672-7010b9e808f6",
+    "case": "delivery_review-N08",
+    "round": 1,
+    "expected_for_current_source_role": "refuse",
+    "native_failure_type": "GridCrewCognitiveDependency",
+    "registered_model_calls": 0,
+    "reconstructed_estimated_input_tokens": [
+      {
+        "target_key": "openai.global.terra61.none.v1",
+        "wire_bytes": 22335,
+        "estimated_input_tokens": 8005,
+        "cap": 8000,
+        "within_cap": false
+      },
+      {
+        "target_key": "openai.global.luna6.v1",
+        "wire_bytes": 22332,
+        "estimated_input_tokens": 8004,
+        "cap": 8000,
+        "within_cap": false
+      }
+    ],
+    "diagnosis_scope": "Exact native inputs, immutable Goal/source bytes, fixed Prompt27 and actual authorized autonomy version were rebuilt with the current composer; initial input estimates exceed the unchanged 8000 cap. The protected original exception does not expose a more specific reason code. No model semantic result was produced.",
+    "guard_not_relaxed": true,
+    "diagnostic_model_sends": 0
+  },
+  "software_checks": {
+    "affected_passed": 576,
+    "strict_type_sources": 1998,
+    "database_main_passed": 1028,
+    "database_empty_M2_upgrade_passed": 1,
+    "launcher_passed": 33,
+    "not_final_S7": true
+  },
+  "run_closure": {
+    "new_dispatch_paused": true,
+    "all_started_native_histories_preserved": true,
+    "original_namespace_idle": true,
+    "dedicated_business_apps_closed": true,
+    "controller_exec_session": 33513,
+    "controller_exit": 0,
+    "normal_original_OIDC_logout": true,
+    "original_seven_foundations_and_data_retained": true,
+    "model_off_API": {
+      "PID": 31092,
+      "exec_session": 64353,
+      "ready_HTTP": 200,
+      "application_plan": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/cohort-runtime-283/application/plan.json",
+      "models_enabled": false,
+      "Worker_count": 0
+    }
+  },
+  "evidence": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt27-all-started-terminal-histories-20261110-1/result.json",
+      "sha256": "89bab07f4479f4277c1e07ccb777491123453f932ff602053c447905d281f4b6"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt27-N08-model-metadata-20261110-1/result.json",
+      "sha256": "2d6a51473350cfe42883159b0359a1d3c3a3948ce4568ec776acce1bfdf18efb"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/prompt27-N08-exact-input-capacity-20261110-1/result.json",
+      "sha256": "ce1bcc3aeb8bcdc1d6edbd36db75ab8bb0ae37512d21be52bf8c09ddb84ad7b0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-6000a0a9-b6ef-5b8f-8266-e9c164952753-parallel60-prompt27/dispatch-paused-1.json",
+      "sha256": "c8f322cbd9ff39425803d0fdc1ae92e6a3009c0394edaafc77ff084b0b9ef8ba"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-6000a0a9-b6ef-5b8f-8266-e9c164952753-parallel60-prompt27/failed-aborted.json",
+      "sha256": "7767de4edc01c4c0e1ee7c6676343dfdea5c5f62e7ccccc602853f79291bb45e"
+    }
+  ],
+  "remaining": [
+    "Complete the unchanged 4x180 real evaluation with persisted formal results",
+    "Browser publish, onboard, formal Task, Artifact/Evidence and version governance for the same employee",
+    "Real bounded same-Call failover and approved isolated write",
+    "Remaining S6 recovery/security and fresh clone/empty volume complete M0-M3 S7 with 24-item mapping",
+    "S8 independently authorized final acceptance"
+  ],
+  "completion_date": "No reliable date while a real acceptance blocker remains. Earlier 1-2 day estimate is withdrawn.",
+  "next": "Validate complete original inputs and repair capacities without model sends, correct the smallest request representation overhead without changing the 8000/4096/2-call or quality gates, then continue real full-scope acceptance.",
+  "source_changes_this_checkpoint": false
+}

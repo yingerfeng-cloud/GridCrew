@@ -1,0 +1,477 @@
+{
+  "profile": "gridcrew.m3.runtime-profile-verification.v1",
+  "recorded_at": "2026-10-21T15:30:19.449219+00:00",
+  "base_commit": "01ce92b366bf1caed366203b9a58edcec12a0fb6",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "source_manifest": [
+    {
+      "path": "packages/py/config/src/gridcrew_config/settings.py",
+      "bytes": 8784,
+      "sha256": "a184de097847c6a9a51377a7ec32aa53ca63b5255cfd1b870b829c648f932a26"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/worker_profiles.py",
+      "bytes": 3006,
+      "sha256": "8d12653d4ebe51af37e7440f5fc1c4f2f7ee19454a1ce61e18f49a38ec0da6c7"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/main.py",
+      "bytes": 7132,
+      "sha256": "9f7f6e9955e22a6a8d805eae2329a5fedf7e5c757409be67008df93021ed71c7"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/main.py",
+      "bytes": 8797,
+      "sha256": "66666df507b7dbe4bf252c59ebf2b1c4d2ff322c81f29ad201fa97b902d73b6b"
+    },
+    {
+      "path": "workers/artifact/src/gridcrew_worker_artifact/main.py",
+      "bytes": 5957,
+      "sha256": "48d3c45e0536e4ab47ffae9c85564df4dcbd33401768a07906ccb045d7cbfa19"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/runtime.py",
+      "bytes": 27863,
+      "sha256": "329fb52ed99b056cd7678a3b5ca7577dc1a50d0377ffdf4b3afd8f70a0a3c87e"
+    },
+    {
+      "path": "apps/api/tests/test_m3_worker_readiness.py",
+      "bytes": 7128,
+      "sha256": "91b716127777cf6b38406b4ec369e0d75af384cd3a7dd298b2cc188ca70662ef"
+    },
+    {
+      "path": "apps/api/tests/test_m3_worker_readiness_native.py",
+      "bytes": 4914,
+      "sha256": "311cb7854c4fdc87ef776c92dc759bcb9fd17e89cf6175c6622042298b36ddd7"
+    }
+  ],
+  "scope": "explicit m3 process requirements and native queue readiness, not model, IAM, storage or business acceptance",
+  "runs": [
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "apps/api/tests/test_m3_worker_readiness.py"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T15:08:13.131464+00:00",
+      "duration_seconds": 2.91809175000526,
+      "label": "before",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/before-status.json",
+          "bytes": 235,
+          "sha256": "6beb63c452efc0e882b9257a450953629dd0bf92ca9520fc069ded93be5807ec"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/before.log",
+          "bytes": 25828,
+          "sha256": "8b27a34a8f6beb337dde791ddee786c54aa0ba7b01167703101a461cae944d1d"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "apps/api/tests/test_m3_worker_readiness.py",
+        "apps/api/tests/test_m2_worker_readiness.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T15:10:16.528923+00:00",
+      "duration_seconds": 2.7062984999502078,
+      "label": "after",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/after-status.json",
+          "bytes": 287,
+          "sha256": "2fc0c3ab058c9d42bd7b5ea8bf4a03e1e32924f2e3e8da6479f6596860f925f5"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/after.log",
+          "bytes": 99,
+          "sha256": "278636a9595f6fba2c9d0d01bebe29091e75ce4aca2aac1894991f9ec1f94b1f"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/mypy", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T15:10:51.769805+00:00",
+      "duration_seconds": 3.2589833750389516,
+      "label": "mypy",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/mypy-status.json",
+          "bytes": 160,
+          "sha256": "4e717cc2aef2f2cfa06f0a89cd9951ad7e93dce1e23244e6b902a69fd15d5f02"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/mypy.log",
+          "bytes": 46,
+          "sha256": "b52421275b1aefa653c8392089fdb62c36edc1762c045cc34158c61d318c16a9"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "apps/api/tests/test_m3_worker_readiness.py",
+        "apps/api/tests/test_m2_worker_readiness.py",
+        "packages/py/config/tests/test_settings.py",
+        "tests/test_m3_cognitive_factory.py",
+        "tests/test_m3_capability_worker.py",
+        "tests/test_m3_delivery_worker.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T15:10:51.769805+00:00",
+      "duration_seconds": 6.809012374957092,
+      "label": "affected",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/affected-status.json",
+          "bytes": 459,
+          "sha256": "0a8c7b36388de4b90cf645ba72594150718e9f922b4d170d984b76bbd0328e82"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/affected.log",
+          "bytes": 260,
+          "sha256": "1c3f7e7fb7afe50ba236e67668c19ab4f96025ff4135d830961c99829c02e43d"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "apps/api/tests/test_m3_worker_readiness_native.py"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T15:14:47.968894+00:00",
+      "duration_seconds": 17.947866791975684,
+      "label": "native",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/native-status.json",
+          "bytes": 244,
+          "sha256": "0b330758cb31685d2f2eb83094b5995989a6b47305b2efa0cc2061410c3f8cb0"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/native.log",
+          "bytes": 4537,
+          "sha256": "f8c892244c10740d1dcc642826baea64ff1598ce47b7e6518fd661dc078d7de8"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", ".tools/m3-runtime-profile-20261021/probe_test_server.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T15:17:41.681876+00:00",
+      "duration_seconds": 0.3433445419650525,
+      "label": "native-diagnosis",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/native-diagnosis-status.json",
+          "bytes": 216,
+          "sha256": "9bc36bb9af9a991749597e5bf43448c2b3596a58c58a3eb0754916cf06d6926e"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/native-diagnosis.log",
+          "bytes": 56,
+          "sha256": "268abd5d34fe890cb73916aa4341c107ed604a344a07fc8f5c999459cfafa40c"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "apps/api/tests/test_m3_worker_readiness_native.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T15:18:37.615599+00:00",
+      "duration_seconds": 3.351697374950163,
+      "label": "native-local",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/native-local-status.json",
+          "bytes": 243,
+          "sha256": "f9020cccb9285b5ed9ed3f45c7532a23c1ace666eb9ae079c4bdaa8159eb5acb"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/native-local.log",
+          "bytes": 98,
+          "sha256": "18ec7a0d5beb9e8603df56b2aa9ecc95fb5f9a51a488fd7c1b9fac15f198a632"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/mypy", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T15:19:57.774335+00:00",
+      "duration_seconds": 1.3085222920635715,
+      "label": "mypy-final",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/mypy-final-status.json",
+          "bytes": 160,
+          "sha256": "3dbbd48f10a43e12963f9866fb4620978f7813439f82ccaa52a4b132db32458c"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/mypy-final.log",
+          "bytes": 46,
+          "sha256": "84283a50f9c09718f7a710e4a1238d9d40e526c7547c00147ec2d65d00e8ce0d"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "apps/api/tests/test_m3_worker_readiness.py",
+        "apps/api/tests/test_m2_worker_readiness.py",
+        "packages/py/config/tests/test_settings.py",
+        "tests/test_m3_cognitive_factory.py",
+        "tests/test_m3_capability_worker.py",
+        "tests/test_m3_delivery_worker.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T15:19:58.805628+00:00",
+      "duration_seconds": 5.946110333898105,
+      "label": "affected-final",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/affected-final-status.json",
+          "bytes": 459,
+          "sha256": "e18bc3f2e3bbd3b873e76add4e7017ea76a3d8fd6f529e2a3093ec6b1ceb822a"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/affected-final.log",
+          "bytes": 260,
+          "sha256": "77a14569bc34321653e8e9925b7302041432a30c3a984046f822df8180d42d68"
+        }
+      ]
+    },
+    {
+      "command": [".tools/temporal-cli-1.8.3/temporal", "--version"],
+      "exit": 0,
+      "started_at": "2026-10-21T15:24:23.024440+00:00",
+      "duration_seconds": 0.33031616697553545,
+      "label": "cli-version",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/cli-version-status.json",
+          "bytes": 189,
+          "sha256": "d6b56f1cbce0cd5d0829b3f875f31a0942954c734a19883d9aabee1fd3505429"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/cli-version.log",
+          "bytes": 50,
+          "sha256": "d830618bb6b67836038d4fb3fcf47c48dd2ad304dd119af943e4fbe0dffbd975"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/ruff", "check", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T15:26:15.376392+00:00",
+      "duration_seconds": 0.12984162499196827,
+      "label": "ruff",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/ruff-status.json",
+          "bytes": 174,
+          "sha256": "38b8d77d4349cef71fcbfc54001523a9e720f6eeffb890b0ef7ad7a197e6cb70"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/ruff.log",
+          "bytes": 19,
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/ruff", "format", "--check", "."],
+      "exit": 0,
+      "started_at": "2026-10-21T15:26:15.376223+00:00",
+      "duration_seconds": 0.08040154201444238,
+      "label": "format",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/format-status.json",
+          "bytes": 190,
+          "sha256": "4e2e0dbcc8bdec83195d470740158239af192fd77f0c92f505ddd454fe129201"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/format.log",
+          "bytes": 29,
+          "sha256": "2f88b9fb85232ed7ebaa4d37b3e8a500d12025e40bec067ba2fa9a64c1e0526c"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", "scripts/security_scan.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T15:26:15.376273+00:00",
+      "duration_seconds": 1.733868332928978,
+      "label": "security",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/security-status.json",
+          "bytes": 184,
+          "sha256": "016b3aeb07db5d079d3d9c14e8be43c593e6ef45b6e500956adfba649681cabb"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/security.log",
+          "bytes": 41,
+          "sha256": "0fcdd70c85d28e1e821484538bccc0d162eb289406bda89b89723c966ab89b53"
+        }
+      ]
+    },
+    {
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T15:26:15.376227+00:00",
+      "duration_seconds": 35.12940370803699,
+      "label": "baseline",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/baseline-status.json",
+          "bytes": 278,
+          "sha256": "23cb7b24dfb801aaff5165dc524bf69ddbb316e86e2111a5ec741c905e9bc1cd"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/baseline.log",
+          "bytes": 145,
+          "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", "scripts/verify_m3_s0_design_freeze.py"],
+      "exit": 0,
+      "started_at": "2026-10-21T15:26:15.376234+00:00",
+      "duration_seconds": 3.1637781660538167,
+      "label": "s0",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/s0-status.json",
+          "bytes": 198,
+          "sha256": "abcce6a32eaffbe6c346d67a1398091a785f2578f62bc7fe126914ccac187d49"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/s0.log",
+          "bytes": 74,
+          "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+        }
+      ]
+    },
+    {
+      "command": [".venv/bin/python", "-m", "pytest", "-q", "tests/architecture"],
+      "exit": 0,
+      "started_at": "2026-10-21T15:29:08.553641+00:00",
+      "duration_seconds": 1.5210964999860153,
+      "label": "architecture",
+      "references": [
+        {
+          "path": ".tools/m3-runtime-profile-20261021/architecture-status.json",
+          "bytes": 213,
+          "sha256": "35e5c5f4c78730092d9f638382c7a24684df303e4235c97dd8b3a4f7b86ae329"
+        },
+        {
+          "path": ".tools/m3-runtime-profile-20261021/architecture.log",
+          "bytes": 99,
+          "sha256": "fea1b15bfc5cc2c7c37eff624868613e0cb123ef6ff62ab7758d23b43a5cece8"
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "before": {
+      "failed": 12,
+      "passed": 2
+    },
+    "final_affected_software": 166,
+    "final_mypy_sources": 1241,
+    "native_full_local_temporal_tests": 1,
+    "native_business_workflows": 0,
+    "overlapping_runs_summed": false,
+    "final_quality_checks": "passed",
+    "security_sources": 2070,
+    "python_format_files": 1582,
+    "s0_sources": 20,
+    "architecture_tests": 29
+  },
+  "native_observations": [
+    "six core pollers satisfy core only",
+    "wrong native poller type on cognition cannot satisfy m3 agent",
+    "adding the correct activity poller satisfies all ten profiled requirements",
+    "zero workflows submitted; owned SDK worker/server contexts exited normally"
+  ],
+  "failures": [
+    {
+      "run": "native",
+      "result": "one failed within original fifteen second observation bound",
+      "cause_confirmed_by": "native-diagnosis",
+      "rpc": "DescribeTaskQueue",
+      "status": "UNIMPLEMENTED",
+      "resolution": "use existing full local Temporal CLI with the same observation bounds"
+    },
+    {
+      "run": "interactive_static_check",
+      "result": "ASYNC240 on synchronous path operations in async test",
+      "resolution": "move binary path validation into synchronous fixture",
+      "raw_reference": "tool output; no standalone log"
+    }
+  ],
+  "local_cli_version": "temporal version 1.8.3 (Server 1.31.2, UI 2.50.1)",
+  "profile_default": "core",
+  "m3_required_queues": {
+    "agent": {
+      "workflow": 2,
+      "activity": 3
+    },
+    "tool": {
+      "workflow": 0,
+      "activity": 3
+    },
+    "artifact": {
+      "workflow": 0,
+      "activity": 2
+    }
+  },
+  "readiness_rpc_deadline_seconds": 3,
+  "existing_poller_freshness_seconds": {
+    "maximum_age": 90,
+    "maximum_future_skew": 5
+  },
+  "bindings_loader_completed": false,
+  "calibration_exception_implemented": false,
+  "calibration_exception_approved": false,
+  "model_generation_requests": 0,
+  "actual_model_key_files_read": false,
+  "docker_started": false,
+  "frontend_started": false,
+  "external_locks_changed": false,
+  "full_runtime_or_milestone_passed": false
+}

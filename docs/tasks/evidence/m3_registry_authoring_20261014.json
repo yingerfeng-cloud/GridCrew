@@ -1,0 +1,198 @@
+{
+  "profile": "gridcrew.m3.registry-authoring.software-evidence.v1",
+  "date": "2026-10-14",
+  "input_commit": "003cb130408c30d2030d7069004f39f42d885747",
+  "user_direction": "暂缓 Docker 复验，继续界面实现",
+  "files": [
+    {
+      "path": "apps/api/src/gridcrew_api/registry_catalog.py",
+      "sha256": "8fc2fa190fb152a6f04872277899cd250b359837ad6ff22337aea5988ec7388f"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/registry_routes.py",
+      "sha256": "6c0feb81da5ec9a30311df4eab467b824d846147784ca17067c7176f4b8769ff"
+    },
+    {
+      "path": "apps/api/tests/test_registry_implementations.py",
+      "sha256": "1986ed35ea7173f9132363173f87dd7ffa83d6152e3f512050f9589925220088"
+    },
+    {
+      "path": "apps/web/src/RegistryLibrary.tsx",
+      "sha256": "1a59f8e655f3f05fd935071bd6e1894de23883e07577a8952c5e17eebb7a73e4"
+    },
+    {
+      "path": "apps/web/src/RegistryAuthoring.tsx",
+      "sha256": "1162b7168fd7be887a10711d335f89501efd0c85058f45e47e73503ceb19dfd1"
+    },
+    {
+      "path": "apps/web/src/registryAuthoringApi.ts",
+      "sha256": "7110ce524f3d082fe7bd209d295c406b5da32f0c5989708c089cc38c37d46cbd"
+    },
+    {
+      "path": "apps/web/tests/RegistryLibrary.test.tsx",
+      "sha256": "f304ebb1971dd57486189ed3db98b0692859295071e5926daede7516ffec3e5a"
+    },
+    {
+      "path": "apps/web/tests/RegistryAuthoring.test.tsx",
+      "sha256": "9fc053956e48c02d5d4daf07f8404cfb5d579233f3d41d1c63764a49aecbdb4b"
+    },
+    {
+      "path": "apps/web/tests/registryAuthoringApi.test.ts",
+      "sha256": "f21ed7940a6e15fbf921c8d3c99c370b0fbd19cfa5ae536abaf218ce1acb0169"
+    },
+    {
+      "path": "apps/web/tests/fixtures/registry-authoring.ts",
+      "sha256": "bc475087ea4e7d8e401af8f401c3c5ef6e238be7c9044ec378ea76edf542d3c6"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/registry.py",
+      "sha256": "47c4f29a623cd6d5ebee60b2cf6891032becd71e7c4907f8a58e1bd715d0c1a4"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/registry_resolution.py",
+      "sha256": "0adf38d08f669314c889a37635c381e29cbcedf7af2e186b54f976f6e082d3cc"
+    },
+    {
+      "path": "packages/py/application/tests/test_registry_authoring_catalog.py",
+      "sha256": "1a31b9a003c19460d428bc2dd28d8e5ddb37d58edc24788c1fb57b39c5a63d65"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/registry.py",
+      "sha256": "dc4ffe13466d713b35f80ab4400b0c3dc76333f7c67eb377ec294db6caa35054"
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "sha256": "a5752fa56b6dbd75c02a42ee61716675a8fa7e54b7f4024d1a1e6ee6b255f7a5"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "sha256": "12927efbed12537d20f0be582be7f4ad4cee3a3da3e548b03d4bb9f472151f2e"
+    },
+    {
+      "path": "tests/integration/test_m3_registry_api.py",
+      "sha256": "0ed9a3e5a5cb863b0fa25f76b00dfc7091f85bad389728fe864629aa18707e2c"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_能力档案与固定版本配置执行记录.md",
+      "sha256": "37af50952a7fbe0dabd1e662728ad7fdacae72ef9bb2181e8722bcf91ee43052"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "db029b9fbddb95743a8f0b4425dc46bd0c3e4fd7b33e276b1d0517a6cb1c8c08"
+    }
+  ],
+  "checks": {
+    "backend": {
+      "passed": 1470,
+      "integration_e2e_deselected": 262,
+      "seconds": 25.66,
+      "new_software_tests": 19
+    },
+    "frontend": {
+      "passed": 169,
+      "files": 19,
+      "new_software_tests": 19,
+      "final_related_tests_passed": 27
+    },
+    "mypy": {
+      "passed": true,
+      "files": 526
+    },
+    "ruff": {
+      "passed": true,
+      "formatted_files": 528
+    },
+    "frontend_types": true,
+    "frontend_lint": true,
+    "frontend_production_build": true,
+    "contracts_reproducible": true,
+    "typescript_contract_package": {
+      "passed": 2,
+      "typecheck_passed": true
+    },
+    "openapi_compatibility": {
+      "all_old_paths_and_schemas_unchanged": true,
+      "new_get_paths": [
+        "/api/v1/connectors/implementations",
+        "/api/v1/skills/implementations",
+        "/api/v1/tools/implementations",
+        "/api/v1/workflow-definitions/implementations"
+      ],
+      "new_schemas": [
+        "RegistryBindingRequirement",
+        "RegistryImplementationList",
+        "RegistryImplementationView"
+      ]
+    },
+    "s0_design_freeze": {
+      "passed": true,
+      "unchanged_sources": 20
+    },
+    "offline_wheel_module_bytes": [
+      {
+        "package": "contracts",
+        "member": "gridcrew_contracts/registry.py",
+        "source_bytes_match": true
+      },
+      {
+        "package": "application",
+        "member": "gridcrew_application/registry.py",
+        "source_bytes_match": true
+      },
+      {
+        "package": "application",
+        "member": "gridcrew_application/registry_resolution.py",
+        "source_bytes_match": true
+      },
+      {
+        "package": "api",
+        "member": "gridcrew_api/registry_catalog.py",
+        "source_bytes_match": true
+      },
+      {
+        "package": "api",
+        "member": "gridcrew_api/registry_routes.py",
+        "source_bytes_match": true
+      }
+    ],
+    "strict_baseline": true,
+    "secret_scan": {
+      "passed": true,
+      "source_files": 939
+    },
+    "prettier": true,
+    "git_diff_check": true
+  },
+  "prepared_not_run": {
+    "new_native_postgresql_catalog_cases": 4,
+    "existing_native_authentication_matrix_extended": true
+  },
+  "boundaries": {
+    "docker_run": false,
+    "alternative_database_run": false,
+    "native_database_verified": false,
+    "native_browser_verified": false,
+    "private_environment_read_or_changed": false,
+    "model_requests_sent": 0,
+    "model_cost_incurred_cny": "0",
+    "live_worker_availability_verified": false,
+    "registry_runtime_test_or_publication_started": false,
+    "evaluation_run_started": false,
+    "new_dependencies": false,
+    "lock_changed": false,
+    "migration_added": false,
+    "remote_ci_run": false,
+    "m3_complete": false,
+    "s8_authorized": false
+  },
+  "failure_history": [
+    "Frontend lint initially rejected an overly broad request-body string assertion; narrowed to string.",
+    "Frontend typecheck found missing schema_version in a synthetic implementation fixture; added exact version 1.",
+    "Initial formatting issues and native role-assignment status were corrected before final checks; native cases remain unrun."
+  ],
+  "log_directory": ".tools/m3-registry-authoring-20261014",
+  "pending": [
+    "Native database/OIDC/browser validation remains unrun per user direction.",
+    "Actual model receipts/cost settlement, Agent/Skill execution, three full evaluation rounds, publication/activation and recovery gates remain incomplete."
+  ]
+}

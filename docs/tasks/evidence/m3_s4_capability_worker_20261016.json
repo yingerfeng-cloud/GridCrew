@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-16T08:56:40.446559+00:00",
+  "input_commit": "1118f709b7c392e9b8654aca11571b5b263af317",
+  "previous_goal_turn": "progress_committed_actual_citation_skill_publication_and_reuse",
+  "scope": "isolated_versioned_tool_queue_query_bound_native_capability_activity_process_composition_and_four_read_only_routes",
+  "sources": [
+    {
+      "path": "docs/architecture/M3_能力登记权限增量_20261016.md",
+      "bytes": 11555,
+      "sha256": "b16cfd617d65f8435232d80df1b161a9ead39a9c2fd59e46c7eaaf49544f1aea"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_能力Worker与独立工具队列执行记录.md",
+      "bytes": 6475,
+      "sha256": "01dec52c74394589202f8b23aea40cc3dfca7701dbc348c2e7249d4ea352391e"
+    },
+    {
+      "path": "docs/tasks/evidence/index.md",
+      "bytes": 9293,
+      "sha256": "40cc63cdd8a321ebe391189245bd2053596a43bc7266b4ce8a706a5d011cc301"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 28852,
+      "sha256": "8f605ecdac55186c55e90980218658c410b5598b43caedcd48e767d1a3229135"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent.py",
+      "bytes": 9427,
+      "sha256": "ec59e7534b859c77acfec321f6e7bf1c55d5f7670f546c66554b4cdfb94db64a"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/__init__.py",
+      "bytes": 2817,
+      "sha256": "f197fbd7942c8f4dd432b27e2fa02e4f85d5daa642a885a746f3731314f6f977"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/activity_observation.py",
+      "bytes": 4649,
+      "sha256": "5c955b214d656805bf26b559946e15bbba5a0d337c5197679ea8ebb3867df2f0"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/constants.py",
+      "bytes": 2278,
+      "sha256": "3b121d97bd3fbf273fdd5512e872b426118d25b639a8e2b5a783a2a7827f5a21"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task.py",
+      "bytes": 33975,
+      "sha256": "40cb1151f59ead5ede03afa438ca045b165eea500c007732a0ceead8524d359c"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent.py",
+      "bytes": 10997,
+      "sha256": "531c9d144a96dc3a452c918c4919a348be3e91e3d1bf1cd6358c6096b512b99c"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent_execution.py",
+      "bytes": 8373,
+      "sha256": "f0a72b2425d3dac94a13815cf84489090353fec311e6873cf207f481b77b478a"
+    },
+    {
+      "path": "packages/py/temporal_workflows/tests/test_task_agent_execution.py",
+      "bytes": 12522,
+      "sha256": "09ff3793fa9fdc07e6b9aefda4498afb1503cd306e84fa6a0b0d85d2b8a658f8"
+    },
+    {
+      "path": "tests/test_m3_capability_http.py",
+      "bytes": 2446,
+      "sha256": "19d83f4adbf228730f7ce214911be5093743f39cd151269ce8f2be6f1dda3469"
+    },
+    {
+      "path": "tests/test_m3_capability_routes.py",
+      "bytes": 2121,
+      "sha256": "ba95e1e9dd075e2123bfda447e63d9d141901910e2cecc3a7d4739d44e0c9ceb"
+    },
+    {
+      "path": "tests/test_m3_capability_worker.py",
+      "bytes": 9696,
+      "sha256": "7c63809a1c22d43a8e68cda95b905955d30cfe60121c705ace19e127d65fbd2d"
+    },
+    {
+      "path": "workers/agent/tests/test_task_agent_native.py",
+      "bytes": 27997,
+      "sha256": "7ce924733bcabf88d7510f68ed1dbebb32b36d039efd20577d5bc20bb3b8bb80"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/capability_activities.py",
+      "bytes": 4911,
+      "sha256": "e3bf185f44a4cf8b4d9db11159306580390e8111d08dbbeb2c2dbbec01a3edae"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/capability_execution.py",
+      "bytes": 2776,
+      "sha256": "cda1e73eba33beeb108faf630217191968c076a9d101d7933abf19eef58bf2c2"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/capability_factory.py",
+      "bytes": 8348,
+      "sha256": "8b5a068e370ac64d72421f6f92a8be8dfbf62690eedf6e02ff39950c5c56f2c6"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/main.py",
+      "bytes": 7726,
+      "sha256": "ce244ec7d4c8aef83312040b9ef279406af63af650380c9e664af11204f7b76a"
+    }
+  ],
+  "local_logs": [
+    {
+      "path": ".tools/m3-capability-worker-20261016/backend-before-collector-separation.log",
+      "bytes": 3536,
+      "sha256": "e1c2c051ce49b9caf863c89a8b77dafc5eda6601179c05ad8b715df54656f769"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/backend-software.log",
+      "bytes": 3536,
+      "sha256": "663816249a6e0df8be9c88c8d90a050035944f1da5070c9726c505ddfa44934d"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/build-check.json",
+      "bytes": 1552,
+      "sha256": "53426c3a61e1c8a9b5d6f10a680fc1ac8293206eff8fd89fd94e4730d4a82b38"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/build-contracts.log",
+      "bytes": 271,
+      "sha256": "d13df7d8ad6bb1c4818977d8a9e63838f97401ed5bc0a30535fceb8f396f66c1"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/build-temporal-workflows.log",
+      "bytes": 289,
+      "sha256": "26a0f17f6effac18ea00be490ed61943964496e2a01272e5aed1cae764b131ca"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/build-worker-tool.log",
+      "bytes": 275,
+      "sha256": "c73db53cd9e1ceb2fa11bb2978aa1b41292f63cc97baeb18a1fa546d5f540c99"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/focused.log",
+      "bytes": 180,
+      "sha256": "9c8765fef0c8f5a08a01f1e6fc39a65e02169804adf840530b8807deacf12461"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/format.log",
+      "bytes": 28,
+      "sha256": "915ca2c00abb0e64a88a73811f06850a01e13d9045a4f8ac71e1c84e23fd1d25"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/generated-contracts.log",
+      "bytes": 506,
+      "sha256": "2f8f33f65093528cf62d237a915d66a92c34149117bada6c46b2f9ea3714c9bf"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/http-initial.log",
+      "bytes": 98,
+      "sha256": "4acf797ee0b0a7f4fa59c1331f655ade589d6272ff0c38bd0462d10ff4a4d740"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/http.log",
+      "bytes": 181,
+      "sha256": "e7e32d2391df3ad60a54ad8818a668e31c1c12d20c773d8878e61c012aa13168"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/mypy.log",
+      "bytes": 45,
+      "sha256": "83b014820c7e59ef7286882f44dda6228ac3f09136bac1cf48646969e4861700"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/native-queue.log",
+      "bytes": 100,
+      "sha256": "92dce1f979956b59c56be04adf8d33a58312b85181bb2cfe58f5f7b4d2e8eccc"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/ruff.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/s0-freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/security.log",
+      "bytes": 41,
+      "sha256": "e0aac6eb033473bf63e3dd8d9c6be459034e50dbaa87784c92713d6bed633484"
+    },
+    {
+      "path": ".tools/m3-capability-worker-20261016/strict-baseline.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    }
+  ],
+  "validation": {
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 2636,
+      "deselected": 358,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 111.86
+    },
+    "actual_http": {
+      "exit_code": 0,
+      "passed": 109,
+      "seconds": 42.98,
+      "new_router_cases": 2,
+      "previous_document_cases": 107
+    },
+    "native_queue_and_archived_m3_replay": {
+      "exit_code": 0,
+      "passed": 23,
+      "seconds": 14.81
+    },
+    "focused": {
+      "exit_code": 0,
+      "passed": 107,
+      "seconds": 1.94
+    },
+    "new_software_tests": 26,
+    "mypy": {
+      "exit_code": 0,
+      "sources": 717
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "format": {
+      "exit_code": 0,
+      "files": 719
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "sources": 20
+    },
+    "generated_contracts": {
+      "exit_code": 0
+    },
+    "offline_build": {
+      "exit_code": 0,
+      "packages": 3,
+      "byte_matched_modules": 11
+    },
+    "external_lock_records": 91,
+    "lock_unchanged": true,
+    "migration_added": false,
+    "migration_head": "0043_m3_document_transport",
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "security_scan": {
+      "exit_code": 0,
+      "candidate_sources": 1242,
+      "private_env_ignored": true
+    },
+    "diff_check": {
+      "exit_code": 0,
+      "all_candidate_whitespace_check": true
+    }
+  },
+  "initial_findings": [
+    "existing_capability_scheduling_used_control_queue_instead_of_frozen_isolated_tool_queue",
+    "workflow_patch_preserves_prior_history_control_queue_commands",
+    "native_step_query_queue_must_equal_actual_sdk_activity_queue",
+    "legacy_uncompleted_control_queue_capability_is_refused_for_controlled_recovery_without_external_io",
+    "fixture_missing_monkeypatch_corrected_after_one_initial_failure_97_passed",
+    "literal_queue_and_mixed_activity_callable_list_types_corrected_before_final_checks",
+    "independent_model_and_tool_collectors_allowed_in_same_tenant_without_grants"
+  ],
+  "boundaries": {
+    "sdk_temporal_task_orchestration_and_old_m3_history_replay_executed": true,
+    "m2_archived_replay_in_full_software_suite": true,
+    "actual_owned_http_service_for_document_routes": true,
+    "http_response_mocked_in_route_tests": false,
+    "four_router_paths_use_actual_gateway_skill_and_result_producers": true,
+    "sql_iam_registry_model_native_source_blob_and_delivery_boundaries_explicit": true,
+    "factory_constructs_actual_services_without_model_or_tool_sending": true,
+    "worker_registration_and_resource_ownership_tested_with_explicit_sdk_process_boundaries": true,
+    "max_tool_activity_slots": 4,
+    "control_queue_executes_no_new_gateway_calls": true,
+    "no_automatic_iam_grant": true,
+    "cli_default_capability_execution_enabled": false,
+    "task_delivery_projection_compensation_aliases_registered": false,
+    "full_production_task_proven": false,
+    "native_postgresql_executed": false,
+    "docker_started": false,
+    "postgresql_started": false,
+    "frontend_or_preview_backend_started": false,
+    "real_credentials_read": false,
+    "private_env_ignored": true,
+    "real_provider_requests": 0,
+    "real_provider_cost_cny": "0",
+    "remote_ci_run": false,
+    "stage_acceptance_claimed": false
+  },
+  "remaining": [
+    "actual_task_delivery_full_authorized_result_source_graph_and_result_compensation_control_aliases",
+    "cli_trusted_deployment_asset_loading_and_real_worker_full_task_execution",
+    "legacy_active_m3_control_queue_step_inventory_and_controlled_recovery",
+    "trusted_counter_account_price_charge_assets_real_primary_fallback_and_budget_settlement",
+    "positive_input_approval_handoff_continue_as_new",
+    "real_three_rounds_publication_browser_and_native_postgresql_constraints_concurrency"
+  ]
+}

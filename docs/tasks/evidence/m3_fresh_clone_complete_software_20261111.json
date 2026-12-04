@@ -1,0 +1,63 @@
+{
+  "status": "complete_fresh_clone_software_selection_passed_not_full_S7",
+  "commit": "bbeb092775480d95ff67eef0cd35864f180a7853",
+  "source_sha256": "325afb42aaae8fb6f65bc9223b098b58d86c0e4ad4ff8640e7d7d7cb5f78f9d5",
+  "python": {
+    "status": "fresh_clone_complete_software_selection_passed",
+    "source_sha256": "325afb42aaae8fb6f65bc9223b098b58d86c0e4ad4ff8640e7d7d7cb5f78f9d5",
+    "models": 0,
+    "full_S7": false,
+    "shards": 4,
+    "collected": 15729,
+    "passed": 15729,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "seconds": 2598.4101958749816
+  },
+  "frontend_tests_passed": 566,
+  "frontend_build": "passed",
+  "python_static": "passed",
+  "models": 0,
+  "reports": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-s7-candidate-bbeb0927-20261110/source-clone.json",
+      "sha256": "74af6d814eba8489e1147291c8bb586b7be74c951f80bb80af3a9b49bcc54e7d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-s7-candidate-bbeb0927-20261110/frozen-dependencies-1/result.json",
+      "sha256": "346ffc345b0d52e708525facd3f3844ed023f40e019828110ccfa6c7adbdd1f3"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-s7-candidate-bbeb0927-20261110/frontend-quality-1/result.json",
+      "sha256": "4a0a818ae753581c38c1ce4438abc52eaef7954bc2a8d253d73229af2cc61913"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-s7-candidate-bbeb0927-20261110/python-static-1/result.json",
+      "sha256": "6965c68b682ad5f1920a336825cb05e217ec77ebd83909187c446021c3f28c8d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-s7-candidate-bbeb0927-20261110/python-software-4shards-1-result.json",
+      "sha256": "ccc6cdf4ff9c4ac0262ebaa3a7dda5c35a685bd126c415c45048c2e740993e9b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-s7-candidate-bbeb0927-20261110/python-software-4shards-1/summary.json",
+      "sha256": "8c79faf99282a4a59aab9a1c73ca0948a4fcafe511830c70cb89caa2b16b1881"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-s7-candidate-bbeb0927-20261110/python-software-4shards-1/process-results.json",
+      "sha256": "a7fc01acf802bb5f71e8ce31af17ef871c4d3a19f45855b3c58a6585d18ae752"
+    }
+  ],
+  "M3_stage": "S5",
+  "M3_formal_score": "0/720",
+  "remaining": [
+    "native_argument_format_real_validation",
+    "full720",
+    "browser_publish_onboard_Task_Artifact_Evidence_version_operations",
+    "real_same_Call_fallback_and_approved_write",
+    "remaining_S6",
+    "unified_fresh_clone_empty_volume_M0_M3_S7_and_24_mapping",
+    "S8_separate_authorization"
+  ]
+}

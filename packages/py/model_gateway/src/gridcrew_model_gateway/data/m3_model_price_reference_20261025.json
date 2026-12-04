@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "checked_on": "2026-10-25",
+  "status": "reviewed_public_reference_not_account_verified",
+  "currency": "CNY",
+  "unit": "per_1000000_tokens",
+  "model_calls": 0,
+  "account_authentication_verified": false,
+  "account_model_access_verified": false,
+  "account_billing_verified": false,
+  "quotes": [
+    {
+      "price_version": "bailian-cn-qwen38flash-reference-20261025-v1",
+      "provider_profile": "bailian_cn_chat_v1",
+      "model": "qwen3.8-flash",
+      "region": "cn-beijing",
+      "interface": "chat_completions",
+      "input_modality": "text",
+      "output_modality": "text",
+      "thinking": "disabled",
+      "inference_tier": "standard_online",
+      "input_tokens_lower_exclusive": 0,
+      "input_tokens_upper_inclusive": 991808,
+      "input_cny_per_million": "0.80",
+      "output_cny_per_million": "2.70",
+      "batch_discount_assumed": false,
+      "cache_discount_assumed": false,
+      "explicit_cache_creation_allowed": false,
+      "free_credit_assumed": false,
+      "source_url": "https://help.aliyun.com/zh/model-studio/qwen3-8-flash",
+      "model_source_url": "https://help.aliyun.com/zh/model-studio/qwen3-8-flash",
+      "source_method": "readable_official_document"
+    }
+  ],
+  "usage_rule": "Only the newly authorized primary model. Preserve the 2026-10-12 snapshot for historical targets and the unchanged Ark fallback. Public reference is not an account quote or actual bill."
+}

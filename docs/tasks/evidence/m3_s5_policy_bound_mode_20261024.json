@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-24",
+  "parent": "b646e0e9eba5f0fe2aadb6f2ed99940ae47ed346",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "source_sha256": "9cc97b0c9efba4683dbda85c76c217ced9c4ea19a7bb7fa3896502b52d4626fe",
+  "scope": "Offline policy-version binding for the unregistered usage-based M3 path; original Tasks keep their fixed policy.",
+  "changed_code_files": {
+    "packages/py/contracts/src/gridcrew_contracts/runtime_policies.py": "6f577ba0ad1d6da5864441ebc9b7b04cfce8f7a6ec36e5defc460f542eb85d22",
+    "packages/py/contracts/tests/test_m3_runtime_policies.py": "e0d591aab980a29ea0734e2aefeb65d327eead4eec8277652f82f29fb092bb66",
+    "packages/py/persistence/src/gridcrew_persistence/model_preparation.py": "8124f3a5e4336bd039f16b7c9799424d94a7d1e84c2fecf28a8eabfbd5994e07",
+    "packages/py/persistence/src/gridcrew_persistence/model_preparation_profiles.py": "af5cb45dfbe133d2eae6e82e54e13b252d34305c3c90a6ebdcdadba31e101871",
+    "packages/py/persistence/src/gridcrew_persistence/model_send_preparation.py": "bbee751af1fdbea152d7d1128df07a27b5e92fdea1f331f29676bc1172ff7946",
+    "packages/py/persistence/src/gridcrew_persistence/model_targets.py": "86f0ed45817814b93fcc1fa610be05e7cc7ee45842220aa8eff51c9b3fe71b13",
+    "packages/py/persistence/tests/test_estimated_model_preparation.py": "24c469ab232994807efc933e53e848852f6325168d5e8cadb346619cbec9fb82",
+    "packages/py/persistence/tests/test_estimated_model_send_preparation.py": "81f5f5a595c3e843190d5d7092ec955e445d70f92205ce284fe83f737d85d3b0",
+    "packages/py/persistence/tests/test_model_preparation.py": "f77462e7350c5367163daf0007ca4a61af17dd04d00ea39fa5023b09c070b992",
+    "packages/py/persistence/tests/test_model_preparation_profiles.py": "4df5d0acf6e8fd6a341d5780c94fdf7c5eda79ecf56dbae5b2f22b2ded7b0089",
+    "packages/py/persistence/tests/test_model_reference_quotes.py": "8c1e11040795a2f81c6caadc540cc62a931fe38e80e87003f03574df66f519ad",
+    "packages/py/persistence/tests/test_model_send_preparation.py": "ad74464105d138104cc4644478bc3ae6155782682adc694dceb22079ce1c5e3c",
+    "packages/ts/contracts/openapi.json": "f39bd5802456dad2093fc2dd7c51515c5ee325314d06f5e59c36419d21709032",
+    "packages/ts/contracts/src/generated.ts": "ffbcf88f299f32e0d5451658d464a1c06548877342aa1ec46742951149da8eb8",
+    "tests/fixtures/m3_evaluation_decisions.py": "9ac37649b8717566515080321c42f78887002f6e0dd3f5258b92d428adeeefa5"
+  },
+  "checks": [
+    {
+      "label": "first",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "packages/py/contracts/tests/test_m3_runtime_policies.py",
+        "packages/py/persistence/tests/test_model_preparation_profiles.py",
+        "packages/py/persistence/tests/test_model_preparation.py",
+        "packages/py/persistence/tests/test_model_send_preparation.py",
+        "packages/py/persistence/tests/test_estimated_model_preparation.py",
+        "packages/py/persistence/tests/test_estimated_model_send_preparation.py",
+        "packages/py/persistence/tests/test_model_reference_quotes.py",
+        "packages/py/persistence/tests/test_sql_model_targets.py",
+        "tests/test_m3_reference_cognitive_factory.py",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/policy-binding-first/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/policy-binding-first/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/policy-binding-first/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "9cc97b0c9efba4683dbda85c76c217ced9c4ea19a7bb7fa3896502b52d4626fe",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 4.845,
+      "stdout_sha256": "25b601bbf4de28bfff957fb3ce7a9bf8aecb6e8ef0b73b657df88dbd1e65ee61",
+      "passed": 235,
+      "results_sha256": "60dc012b8670faaa092976fb7c0d05f734c94eb0f689379bfd24077e15bc7a76",
+      "junit_sha256": "48d2b667dd221a51df01ecaee4006d3dca2ad9ac26d75a2e18a2fe4dcb67a5ce"
+    },
+    {
+      "label": "related",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_model_repairs.py",
+        "tests/test_m3_evaluation_decisions.py",
+        "tests/test_m3_acceptance_decision_sources.py",
+        "tests/test_m3_evaluation_case_judgments.py",
+        "tests/test_m3_decision_read_assets.py",
+        "tests/test_m3_cognition_return_journal.py",
+        "tests/test_m3_evaluation_messages.py",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/policy-binding-related/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/policy-binding-related/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/policy-binding-related/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "9cc97b0c9efba4683dbda85c76c217ced9c4ea19a7bb7fa3896502b52d4626fe",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 93.169,
+      "stdout_sha256": "f3d50beae1b72eca8ae3466d7b56ee00881569bd36fec48084c83c8f01028724",
+      "passed": 230,
+      "results_sha256": "35c26c1c43964eb463017f427a9c3fbb23a55b0aab08a0cc8748905481287130",
+      "junit_sha256": "d1e14f4a1b3c56fdd598f54b6e0e3ab493e88c8740abf0cae0b990155ae3832a"
+    },
+    {
+      "label": "mypy",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "9cc97b0c9efba4683dbda85c76c217ced9c4ea19a7bb7fa3896502b52d4626fe",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.996,
+      "stdout_sha256": "d62afbd3f7fcf076f5b5064dc17410f47eec4be190b168c554ee101490711f32"
+    },
+    {
+      "label": "ruff",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "9cc97b0c9efba4683dbda85c76c217ced9c4ea19a7bb7fa3896502b52d4626fe",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.228,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "format",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "9cc97b0c9efba4683dbda85c76c217ced9c4ea19a7bb7fa3896502b52d4626fe",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.168,
+      "stdout_sha256": "308fa46034c88fd3479a56ec52a1071015dc673cb1ab106ad1928b1c9804e148"
+    },
+    {
+      "label": "contracts",
+      "command": [
+        "env",
+        "CI=1",
+        "COREPACK_HOME=/Users/joiefu/Project/GridCrew/.tools/corepack",
+        ".venv/bin/python",
+        "scripts/check_generated_contracts.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "9cc97b0c9efba4683dbda85c76c217ced9c4ea19a7bb7fa3896502b52d4626fe",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 4.885,
+      "stdout_sha256": "bdcb99e1df58a78c51e0a88ace341c8a6388a35e8adb4918ecc39159b54e60e6"
+    },
+    {
+      "label": "types",
+      "command": [
+        "env",
+        "CI=1",
+        "COREPACK_HOME=/Users/joiefu/Project/GridCrew/.tools/corepack",
+        "pnpm",
+        "-r",
+        "typecheck"
+      ],
+      "exit_code": 0,
+      "source_sha256": "9cc97b0c9efba4683dbda85c76c217ced9c4ea19a7bb7fa3896502b52d4626fe",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 4.454,
+      "stdout_sha256": "815e450a6172a40f1ef1479d0b62292e6d01fb1d921d6db1eba4bbbaf01d3dee"
+    },
+    {
+      "label": "freeze",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "9cc97b0c9efba4683dbda85c76c217ced9c4ea19a7bb7fa3896502b52d4626fe",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 7.288,
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "label": "secrets",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "9cc97b0c9efba4683dbda85c76c217ced9c4ea19a7bb7fa3896502b52d4626fe",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.293,
+      "stdout_sha256": "dfcb9f2e6523fbce8dfc2c6fb2a487a230e52492c3f7c5cf8d72333d734df7fb"
+    },
+    {
+      "label": "baseline",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit_code": 0,
+      "source_sha256": "9cc97b0c9efba4683dbda85c76c217ced9c4ea19a7bb7fa3896502b52d4626fe",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 37.901,
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    }
+  ],
+  "unique_passed": 465,
+  "new_tests_passed": 13,
+  "failed": 0,
+  "skipped": 0,
+  "unexpected": 0,
+  "collected_nodes_sha256": "fcc0011fab2abc23acf10a81cd16940fa32bd58210f98b65e569d6da2663c2e5",
+  "complete": true,
+  "adr_014_status": "Proposed",
+  "activated": false,
+  "real_model_sends": 0,
+  "docker_or_database_run": false,
+  "runtime_assets_changed": false,
+  "m3_accepted": false,
+  "limitations": [
+    "SQL, native execution and provider ports are explicit software doubles in these tests.",
+    "Real main/fallback, full employee flow, three-round evaluation, browser, recovery and S6/S7 remain unverified.",
+    "Original pending minimal-execution confirmation and separate S8 authorization remain unchanged."
+  ]
+}

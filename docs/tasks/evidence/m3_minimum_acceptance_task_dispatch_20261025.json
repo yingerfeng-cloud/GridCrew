@@ -1,0 +1,257 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "baseline_commit": "0bedf6cadbe64f468c4da9cad556eb4a0a7b5812",
+  "source_sha256": "293ba11e1d7df7c0d17a822a81816a86fb83d00f03f8a821c4c95ed4f532dc00",
+  "human_authorization": "同意按最小方案执行 M3 验收",
+  "migrations": [
+    {
+      "revision": "0057_m3_qualified_task_purpose",
+      "status": "verified",
+      "source_sha256": "2c56ad516e1496f47542975edb46cea09d1c9f4a96d8d6e4cbd5c0d941a8a71f",
+      "schema_from": "0056_m3_usage_suite_rules",
+      "schema_to": "0057_m3_qualified_task_purpose",
+      "database_oid": 16388,
+      "business_tables_preserved": 137,
+      "old_funding_and_holds_preserved": true,
+      "immutable_permissions_unchanged": true,
+      "original_resources_preserved": true,
+      "migration_file_sha256": "91fea43361dd2a7099153d289fb39bb6c028f7e59b9dd5b1f65ad826b72673f8"
+    },
+    {
+      "revision": "0058_m3_evaluation_human_inputs",
+      "status": "verified",
+      "source_sha256": "5f90b90b5b2b117a37fa01765dc2cd5f42952e5a6387ab346da22b28872a737d",
+      "schema_from": "0057_m3_qualified_task_purpose",
+      "schema_to": "0058_m3_evaluation_human_inputs",
+      "database_oid": 16388,
+      "business_tables_preserved": 137,
+      "old_funding_and_holds_preserved": true,
+      "immutable_permissions_unchanged": true,
+      "original_resources_preserved": true,
+      "migration_file_sha256": "f9b772c3d76c004d05768256957288acb0922e2f9dcb6fe6513f57599a81c97c"
+    }
+  ],
+  "database_gates": [
+    {
+      "name": "qualified-task-database-summary.json",
+      "status": "passed",
+      "source_sha256": "2c56ad516e1496f47542975edb46cea09d1c9f4a96d8d6e4cbd5c0d941a8a71f",
+      "unique_passed": 179,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "owned_resources_cleaned": true,
+      "original_resources_preserved": true
+    },
+    {
+      "name": "evaluation-humans-retest/result.json",
+      "status": "passed",
+      "source_sha256": "5f90b90b5b2b117a37fa01765dc2cd5f42952e5a6387ab346da22b28872a737d",
+      "unique_passed": 182,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "owned_resources_cleaned": true,
+      "original_resources_unchanged": true
+    }
+  ],
+  "native_contract_coverage": [
+    "Runtime gridcrew typed-purpose INSERT can stage children but cannot commit without full evaluation/formal source; bare, wrong version and foreign purpose reject.",
+    "Actual SQL function used by Run guard matches Python manifests for all 60 cases, both approval flags and no/primary/escalation assignments; synthetic corpus/IAM ports are not provider proof."
+  ],
+  "dispatcher": {
+    "same_canonical_loop": true,
+    "default_mode_unchanged": true,
+    "explicit_local_m3_only": true,
+    "task_run_and_publication_rules_v2_consistent": true,
+    "actual_targeted_software_passed": 55,
+    "actual_owned_otlp_passed": 13,
+    "same_existing_model_inventory": true,
+    "new_model_bootstraps": 0,
+    "existing_ten_core_package_pin_unchanged": true,
+    "suite_version_preserved": 5,
+    "dispatcher_stopped_after_failure": true
+  },
+  "checks": [
+    {
+      "label": "reference-dispatch-focused",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/reference-dispatch-focused/result.json",
+      "sha256": "5052a8c3e14de2e237c25a0e4c9c3cc54fc0dfab9a4c5bbc0a2b9cb1fb5d5b10",
+      "stdout_sha256": "62cf3e0b09ee305a7148441da71224ce1b311188e807221f2324fd45c1481a01"
+    },
+    {
+      "label": "reference-dispatch-local-otlp",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/reference-dispatch-local-otlp/result.json",
+      "sha256": "d8dbf0760b4295dd75d6bb0ed5f55dda0f1ef91e7aa231b108f2df415d05630e",
+      "stdout_sha256": "c1d6102b755e2ec29979c42c2d8b960e65e60897f9de00c5ad2f27ea29a396e9"
+    },
+    {
+      "label": "reference-dispatch-final-types",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/reference-dispatch-final-types/result.json",
+      "sha256": "19f4bbeaaa49d7383de74a15b053cbfaca670743d77e6fbd9ef45ffeb50e2345",
+      "stdout_sha256": "8e0fc7dfa9e0224ebaf5bc1f5b95146aac3d1514274ed9aafa84abd5f48934bd"
+    },
+    {
+      "label": "task-dispatch-baseline",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/task-dispatch-baseline/result.json",
+      "sha256": "36904b7b2d6689e9f3ee697ea3ac984a2acb8f287a8aae5013eb43558f02a774",
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "task-dispatch-freeze",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/task-dispatch-freeze/result.json",
+      "sha256": "f60a18f92860c02b3d99194cb94bb23d7a77d4c0dba82bf4c0f8b85c4c1a15b9",
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "label": "task-dispatch-secrets",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/task-dispatch-secrets/result.json",
+      "sha256": "9a491b80a6b54bfb63df1b8906c31afad401c1ab7434b3c3e360522194dc5ebc",
+      "stdout_sha256": "5906c5dacd6a899afe76339f1a05dc34bedcf87ed45c8a75dd176a759b034dc6"
+    }
+  ],
+  "actual_run": {
+    "status": "actual_three_round_evaluation_registered_not_scored",
+    "run_id": "11f46b63-ec01-5f08-9689-3147646c9b31",
+    "checksum": "dc7b9f47f9004ad4c505ed777ae9b43a2fcc6d4d82bfaa362325c45c6610aae9",
+    "release_id": "6941528a-bf87-4b90-9b48-62d23ef20771",
+    "suite_id": "3987ae08-b98e-46ff-ae60-87c4d20ddad3",
+    "assigned_tasks": 180,
+    "rounds": 3,
+    "cases_per_round": 60,
+    "human_assignment": {
+      "approver_principal_id": "3d2eb0eb-0cae-537b-8cf6-d8e501f6d608"
+    },
+    "real_api": true,
+    "model_inventory_same_process": true,
+    "m3_accepted": false
+  },
+  "native_task_closure": {
+    "run_id": "11f46b63-ec01-5f08-9689-3147646c9b31",
+    "observed_tasks": 180,
+    "counts": {
+      "FAILED": 180
+    },
+    "all_terminal": true,
+    "read_only": true
+  },
+  "collector_stop": {
+    "status": "CANCELED",
+    "closed_at": "2026-10-24T19:19:27.157491+00:00",
+    "workflow_id": "gridcrew.evaluation.ad104a6e-62b5-5382-b8d9-68acd5bf958c.11f46b63-ec01-5f08-9689-3147646c9b31",
+    "run_id": "01a16f4a-f0b6-7598-9721-0ba1b15327fb",
+    "original_parent_histories_preserved": true,
+    "funding_or_registry_mutation": false,
+    "new_model_calls": 0
+  },
+  "projection_limitation": "After dispatcher stopped, 158 failed and 22 started projections were stale; all 180 native Describe results prove FAILED. No projection is rewritten to fake completion.",
+  "funding": {
+    "caps_cny": [
+      "500",
+      "100",
+      "30",
+      "1"
+    ],
+    "single_original_pool": true,
+    "held_cny": "13",
+    "settled_cny": "0",
+    "ordinary_model_operations": 0,
+    "official_cost": "unknown",
+    "held_is_not_spend": true,
+    "all_original_holds_preserved": true
+  },
+  "identified_next_defect": {
+    "function": "gridcrew_task_agent_preparation_graph",
+    "cause": "Unparenthesized JSON operator precedence parses input reference concatenation incorrectly; the actual original expression returns SQL NULL.",
+    "read_only_actual_examples": [
+      {
+        "id": "006a5173-3b3b-5369-ae35-e3141e10dbc2",
+        "old_is_null": true,
+        "corrected_reference_count": 2,
+        "expected_reference_count": 2
+      },
+      {
+        "id": "0221012b-438e-5745-85dc-d57cb9096b36",
+        "old_is_null": true,
+        "corrected_reference_count": 3,
+        "expected_reference_count": 3
+      },
+      {
+        "id": "02994be2-e523-530b-bb0f-2a054ccdd2f6",
+        "old_is_null": true,
+        "corrected_reference_count": 3,
+        "expected_reference_count": 3
+      }
+    ],
+    "fixed_in_this_record": false,
+    "original_180_task_failures_retained": true,
+    "m3_accepted": false
+  },
+  "retained_failures": [
+    {
+      "scope": "0058 isolated empty migration",
+      "reason": "Missing SQL literal quote detected before touching original DB; original result retained, fixed 182-case retest passed."
+    },
+    {
+      "scope": "Dispatcher type checking",
+      "reason": "Added test needed concrete qualification subtype assertion; final 1022-file type check passed."
+    },
+    {
+      "scope": "Broad software observer run",
+      "reason": "Explicitly interrupted owned test process after 32 passed; not counted as a full passing run. Focused 55 dispatcher cases and 13 real local OTLP cases subsequently passed. S7 required full scope unchanged."
+    }
+  ],
+  "private_receipts": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/qualified-task-database-summary.json",
+      "sha256": "bab8f3a5245ea06d726f52fd0b61fe5b193644fb303089932fca56def4224dfa"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/evaluation-humans-retest/result.json",
+      "sha256": "bb8ef8067abdd8739ac4c9f02c3e1fca552189fd9017bbfc336bd4c0f2d390a1"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0057/result.json",
+      "sha256": "c65e9fc2324c8591a4a74aff9a43144c9598b06f5b1f37891db15bb1a6adb90b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0058/result.json",
+      "sha256": "fd628bbfb899e11294adb21728459eab425deb6722210fb3800062e408571633"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-evaluation-start-human-input-retry/file-evaluation-start.response.json",
+      "sha256": "721b893f8f746d73535c0026071d6c9bc9b6d188ac21dafb46f84f89a9ddcad7"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-evaluation-observations/stopped-after-prepare-failure/summary.json",
+      "sha256": "3fab3d7333f5638bd39c04fd4806589fbea1155e9c0ae62150f853630433d752"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/native-task-closure-after-prepare-failure.json",
+      "sha256": "252293b390faa125bd02757a3d946b8072cbfac24be14d7b9b55dfee9cf0ade2"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/actual-task-prepare-failures/summary.json",
+      "sha256": "6595d2b370b21c176ec4a893ec683f1b8dfd916dfba0dad69280d0a8afd50de5"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/actual-task-prepare-postgres-postgres.log",
+      "sha256": "c1b5a4ea0676d4abb222f91b9671e2f8bf32b63f841f93d38123d889041cd40b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/actual-task-preparation-json-precedence.json",
+      "sha256": "903a9494dc70d980a1270635cede1ef601f2f4e781232c2698473c2020085d37"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/failed-evaluation-root-stop/result.json",
+      "sha256": "ffb9329c22a1c8835fc274e26eb39f8d1384d616b2d634c4e80ff00cb1254b9a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/reference-dispatch-code-continuity.json",
+      "sha256": "32d62fc49790b957957fb364f8f1e5578e9b1a1a9d9cafac8a5b01396f2cff29"
+    }
+  ],
+  "m3_accepted": false,
+  "s8_authorized": false
+}

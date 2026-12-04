@@ -1,0 +1,65 @@
+{
+  "status": "implemented_software_and_original_input_checks_passed_real_Task_pending",
+  "source_sha256": "35bc21ecd0fc3756ede473e3769939da2c428861fa64d121bd7d4f1234f55503",
+  "models_sent_in_this_patch": 0,
+  "governance": "v25",
+  "logical_output": "AcceptanceAgentDecisionV3",
+  "physical_output_contract": {
+    "schema_key": "gridcrew.agent.acceptance-decision.v3",
+    "schema_version": 3,
+    "checksum": "5976852609943c572f1d3be0671de2b774d60e72565d80da39ba3460fd4a9bde"
+  },
+  "legacy_v1_v2_retained": true,
+  "budget_and_permissions_unchanged": true,
+  "tests": {
+    "passed": 901,
+    "failed": 0,
+    "skipped": 0,
+    "report": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-arguments-v3-related-checks-20261111-1.xml",
+      "sha256": "f72dbc750683e2227bb840b59292c96d48f2b41104235df14936cb806ce2e94a"
+    },
+    "mypy_source_files_passed": 21,
+    "ruff_files_passed": 22
+  },
+  "original_input_capacity": {
+    "captured_Goals": 240,
+    "encoding_cells": 960,
+    "maximum": {
+      "role": "delivery_review",
+      "case_id": "delivery_review-N08",
+      "repaired": true,
+      "target_key": "openai.global.terra61.none.v1",
+      "estimated_input_tokens": 7986,
+      "wire_bytes": 22205,
+      "wire_sha256": "8ff779beadcdeaf537394b875ed9aed9f36ac2ba42d2095404bd8f5a13e5c9d0"
+    },
+    "over_limit_count": 0,
+    "old_960_provider_hashes_unchanged": true,
+    "actual_failed_initial_request_reproduced_byte_exact": true
+  },
+  "original_values": {
+    "status": "actual_original_model_values_preserved_by_registered_v3_offline_codec",
+    "original_candidate_sha256": "2a3cf28a70e6770b01357888997ae13c5fac93e8a9124204d26f03ce1fb5ee40",
+    "steps": 3,
+    "all_model_authored_values_equal": true,
+    "raw_wire_checksum_preserved": true,
+    "output_contract": {
+      "schema_key": "gridcrew.agent.acceptance-decision.v3",
+      "schema_version": 3,
+      "checksum": "5976852609943c572f1d3be0671de2b774d60e72565d80da39ba3460fd4a9bde"
+    },
+    "models": 0,
+    "actual_provider_compatibility": false
+  },
+  "preserved_software_failures": [
+    "native-arguments-v3-history-checks-20261111-1.xml",
+    "native-arguments-v3-history-checks-20261111-2.xml"
+  ],
+  "extra_gap_fixed": "Independent original-message reader now checks exact governance V25/V26/V27 context; new strict history tests actually capture V25 instead of silently constructing V2 send context.",
+  "failure_repair": "Only explicit V3 syntax errors map to existing schema_validation repair, within original same-Call request limits; limit errors remain failures.",
+  "next": "Freeze exact source, refresh four existing Suite source versions and runtimes, first one real N02; no more regex probe.",
+  "M3_stage": "S5",
+  "formal_score": "0/720",
+  "full_S7": false
+}

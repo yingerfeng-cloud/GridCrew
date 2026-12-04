@@ -1,0 +1,58 @@
+{
+  "observed_at": "2026-11-12T03:18:17.857287+00:00",
+  "Run_ID": "5563b7d4-8908-5b65-8619-e1861340ef54",
+  "source_sha256": "837461493497494114e4c102ba70693bdc2dba824e3850ec296706bde3bf915e",
+  "status": "aborted_partial_not_passed",
+  "formal_scores": 0,
+  "required_scores": 720,
+  "terminal": 62,
+  "native_counts": {
+    "completed": 30,
+    "failed": 29,
+    "cancelled": 3,
+    "not_started": 118
+  },
+  "model_calls": {
+    "received": 60,
+    "unknown": 2
+  },
+  "new_starts_allowed": false,
+  "normal_three_round_P95_seconds": [
+    81.16474351,
+    79.401725662,
+    78.30370055
+  ],
+  "normal_latency_is_component_only": true,
+  "unknowns_never_resent_or_cleared": true,
+  "complete_Run_seal_or_score": false,
+  "controller_session25343": "terminal_exit1_after_leave_aborted; logout_unconfirmed",
+  "remaining": [
+    "720 complete formal scores",
+    "browser publication/onboarding/Task/Artifact/Evidence/governance",
+    "S6 recovery and DR",
+    "S7 unified fresh clone/empty volumes",
+    "24 requirement mapping; S8 separate authorization"
+  ],
+  "original_proofs": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-5563b7d4-8908-5b65-8619-e1861340ef54-parallel65-p28native/failed-aborted.json",
+      "sha256": "5f2be9c251c7eaa3e1d5d9e0a8c1385864326d55d7ab6b0f9656d62e3a8ed67a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-5563b7d4-8908-5b65-8619-e1861340ef54-parallel65-p28native/dispatch-paused-1.json",
+      "sha256": "e6644c9705f301e1f7889b6cc9381852b34714f4f1a655c6b076c88a03f31ded"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-5563b7d4-8908-5b65-8619-e1861340ef54-parallel65-p28native/watch-73615621e4264d7ca8b5b7058d59b27b/observation-147/result.json",
+      "sha256": "3db43d1700580d13289cd4ddda767c1a5cff31a8bd89a2503eaa7b670ede1066"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-5563b7d4-8908-5b65-8619-e1861340ef54-parallel65-p28native/watch-73615621e4264d7ca8b5b7058d59b27b/observation-147/database-counts.json",
+      "sha256": "4b63d784a526e20e806a5bc73f9a5b9789fc83ce0289b3d6b10a1f1fda478e93"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-metadata-current-unknown-model-receipts-20261112-1.json",
+      "sha256": "e30b28a10701c1a2029264371ac6cf1b0ec27f67294746e8a685050544334e55"
+    }
+  ]
+}

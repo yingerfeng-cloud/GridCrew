@@ -1,0 +1,127 @@
+{
+  "status": "actual_first_task_failed_179_not_started_window_closed_guidance_fix_software_verified_not_acceptance",
+  "date": "2026-11-05",
+  "execution_source_sha256": "fdb66edff42c3d8c21abee925c40817e9756f7077deaa0d0da150e8adf4e6b12",
+  "guidance_fix_source_sha256": "7de626aeb7f6c873b2be62c486e0a19acfee1599adb4dd8f959dd30b55a25baf",
+  "policy": {
+    "version": 5,
+    "max_output_tokens": 4096,
+    "maximum_physical_attempts_per_Task": 2,
+    "budget_cny": {
+      "total": 500,
+      "daily": 100,
+      "round": 30,
+      "task": 1
+    }
+  },
+  "run_id": "3b6b8c75-4770-59ab-80aa-ea88af111dee",
+  "task_id": "6959ef97-c7ec-5796-9277-87c7ba15d167",
+  "case_id": "file_verify-N02",
+  "round": 1,
+  "native_status": "FAILED",
+  "native_history_events": 31,
+  "reason": "agent.argument_sources_conflict",
+  "task_model_requests": 1,
+  "startup_probe_requests": 2,
+  "task_usage": {
+    "input_tokens": 6126,
+    "output_tokens": 2955
+  },
+  "semantic_validation": "invalid",
+  "remaining_tasks_not_started": 179,
+  "new_policy_and_two_candidates_registered": true,
+  "equivalent_business_inputs": 60,
+  "same_model_policy": true,
+  "raw_Goal_downloads_verified": 120,
+  "actual_prior_fault_archives_verified": 6,
+  "closed_cost_collection": {
+    "status": "authorization_denied_at_Run_read_no_costs_reconciled",
+    "new_funds": 0,
+    "holds_preserved": true
+  },
+  "runtime_apps_closed": true,
+  "original_infrastructure_stopped": false,
+  "read_only_API_restored": true,
+  "formal_scores": 0,
+  "milestone_stage": "S5",
+  "M3_accepted": false,
+  "guidance_fix": {
+    "new_profile": "gridcrew.model.trusted-governance.v12",
+    "old_profiles_preserved": true,
+    "parameter_conflict_validation_unchanged": true,
+    "repair_whitelist_unchanged": true,
+    "max_output_and_attempts_unchanged": true,
+    "focused_checks": 162,
+    "history_and_limit_checks": 469,
+    "ruff": "passed",
+    "strict_mypy": "passed_four_sources_with_repository_source_paths",
+    "new_model_result_claimed": false
+  },
+  "references": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/capacity-policy-candidates-1/execution/result.json",
+      "sha256": "8aa2e37e0a5bf7bdf997afe600154ed7fdcdbb4a8f78c33e54a78ad434a7c1dd",
+      "bytes": 109330
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/capacity-candidate-scopes-1/execution-1/result.json",
+      "sha256": "41cd144607186b911ef0f23843dc6691e9fc89232c48681ad3aa0b83682cd307",
+      "bytes": 438
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/capacity-assets-1/execution/result.json",
+      "sha256": "33a31e9b464c5338431f4f029d56194c44b6f75d3ec0bd5216379d83adc5319e",
+      "bytes": 201008
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/capacity-prior/captures/execution-1/summary.json",
+      "sha256": "c094e3c838553dd24184ad99434774248b2813d475d6bef7e0d6c7f194465d04",
+      "bytes": 8403
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/capacity-goals-suites-1/execution/result.json",
+      "sha256": "e510ea7e034387894c6a0125efeb27e51c19e7adfeb04a260c1d6f544f394095",
+      "bytes": 275836
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap4096-policy5-comparison-inputs-1/result.json",
+      "sha256": "8f511467eb9a65f28e95b8ae6059e557456a52649d05e440c01463a31188f844",
+      "bytes": 92317
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap4096-policy5-run1-native-history.json",
+      "sha256": "a834e3989f29864838bc0256b09c7aef8ff771fbde7f3d48e750ef65d7157764",
+      "bytes": 36088
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap4096-policy5-run1-receipts.json",
+      "sha256": "7b7c2bab88a9c3e2774396da3e9b3249d245f9df2e81bc6949e8f0cb67b01799",
+      "bytes": 1787
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap4096-policy5-run1-closed-costs/result.json",
+      "sha256": "939dfadfe3e6b4b6600d49bd464071626c2ba53d99fda24ff3cf627c860c3285",
+      "bytes": 250
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-3b6b8c75-4770-59ab-80aa-ea88af111dee-cap5-2/failed-aborted.json",
+      "sha256": "5af9def7b7679cfd647224217bf34f2e67eeaf18bc488d1217643d697e90396a",
+      "bytes": 108
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap4096-policy5-guidance-focus-1.xml",
+      "sha256": "d81a0a30c7176f1164db586e7212cec66804a9d202c41f8911651d52416b1717",
+      "bytes": 29824
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap4096-policy5-guidance-history-1.xml",
+      "sha256": "e3e7531655c52bc6f2c26d1a9788cb1a93f58f168079d1fe01990b52cf0f93f0",
+      "bytes": 79303
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap4096-policy5-guidance-mypy-2.txt",
+      "sha256": "71144743c83babea384888a735db0c4daba3d4d7b7942b6839984bd5c21b52bb",
+      "bytes": 43
+    }
+  ]
+}

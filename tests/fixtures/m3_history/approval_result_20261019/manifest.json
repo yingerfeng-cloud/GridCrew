@@ -1,0 +1,67 @@
+{
+  "profile": "gridcrew.test.historical-native-approval.v1",
+  "created_at": "2026-10-19T03:09:47.807975+00:00",
+  "origin_witness": ".tools/m3-publication-results-20261018/native-captures/45fc35b7f7b547fd842e6d4dd6c745d9.witness.json",
+  "origin_witness_sha256": "1101b0d6fedd5c9c55ff0dd542e1bb5f1ae650209356aa64d15b13405977f7ca",
+  "files": [
+    {
+      "path": "parent.json",
+      "bytes": 118192,
+      "sha256": "6d1ab39b8a02be42850221f9660ae9a7fb59a3f49739d1f65f0b0e67fe3d5e95",
+      "original": {
+        "path": ".tools/m3-publication-results-20261018/native-captures/45fc35b7f7b547fd842e6d4dd6c745d9.Task.history.json",
+        "bytes": 118192,
+        "sha256": "6d1ab39b8a02be42850221f9660ae9a7fb59a3f49739d1f65f0b0e67fe3d5e95"
+      }
+    },
+    {
+      "path": "child.json",
+      "bytes": 27808,
+      "sha256": "2c8e9700af4ff1eff2a9cba0eccbc4cf7f7d8e2099b2cbdc32b1b1250998a276",
+      "original": {
+        "path": ".tools/m3-publication-results-20261018/native-captures/45fc35b7f7b547fd842e6d4dd6c745d9.approval.history.json",
+        "bytes": 27808,
+        "sha256": "2c8e9700af4ff1eff2a9cba0eccbc4cf7f7d8e2099b2cbdc32b1b1250998a276"
+      }
+    },
+    {
+      "path": "native.json",
+      "bytes": 62095,
+      "sha256": "2a57bd5e03c85daa3da46bb24c05f99b773fb5e39a2278aca09e343fa544f748",
+      "origin": "typed native observation recorded by actual SDK reader in the same successful run"
+    }
+  ],
+  "expected_native_approval": {
+    "profile": "gridcrew.evaluation.native-approval.v1",
+    "parent_history_checksum": "eb2e2d7be7adbd48bce4b625c93bcd747a8efebc63af8bd53b98716b2a2870b4",
+    "child_workflow_id": "gc-agent-approval-v1-00000000000000000000000000000001-77e9c46243ab5cb78cd915765ba7d739-r1",
+    "child_run_id": "01a15221-54fe-7a77-a8a7-12d5b96d6680",
+    "initiated_event_id": 53,
+    "completed_event_id": 58,
+    "child_history_checksum": "64026c0a74b3bf6e113a43ec098cd6bb5bae02e3d3d43f8f1c2d748ef55cdbf2",
+    "child_history_bytes": 11576,
+    "child_event_count": 28,
+    "outcome": {
+      "approval_id": "77e9c462-43ab-5cb7-8cd9-15765ba7d739",
+      "round": 1,
+      "subject_digest": "303def7238b09401f8010f2afce2302d859288d1af63a84ccdc0235be33ff19d",
+      "decision": "approved",
+      "command_id": "10159f2e-3421-4a27-8fd4-4d71ade84094",
+      "decided_by": "e81f8542-16f1-4acb-b966-7db581b426a5",
+      "conditions": null,
+      "decided_at": "2026-10-19T03:07:58.842721Z"
+    }
+  },
+  "native_reader_source": {
+    "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_approvals.py",
+    "sha256": "cc8816d47df57548518c059e901f4faec3c9b57bdccbe58cace96c77d9dbb0a4"
+  },
+  "origin_test": "workers/agent/tests/test_task_publication_result_native.py::test_original_Task_publication_result_delivery_or_pending_and_Replay[False]",
+  "origin_test_result": "1 passed, native-initial.xml in .tools/m3-evaluation-approval-history-20261019",
+  "explicit_ports": [
+    "synthetic_model_and_funding",
+    "SQL_IAM_identity_Blob",
+    "execution_projection_persistence"
+  ],
+  "boundary": "Actual local Temporal Task/approval and loopback HTTP. Archived replay/transport tests are offline source checks; not PostgreSQL, provider-model or formal evaluation acceptance."
+}

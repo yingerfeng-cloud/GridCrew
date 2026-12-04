@@ -1,0 +1,462 @@
+{
+  "schema_version": 1,
+  "status": "S09_lossless_context_v3_software_verified_runtime_not_restarted",
+  "milestone": "M3-S5",
+  "source_sha256": "7dd4ec56b7bd2d638803848cdd12b20472e5c1452608d7e3457167b40bf83ebb",
+  "change": {
+    "context_profile": "gridcrew.model.acceptance-context.v3",
+    "encoding": "gridcrew.json-schema.shared-fragments.v1",
+    "schema_marker": "$s",
+    "scope": "exact_shared_schema_nodes_only",
+    "complete_v2_schema_constraints_and_annotations_preserved": true,
+    "original_source_bytes_and_human_revisions_preserved": true,
+    "original_gateway_input_estimator_unchanged": "b7a2422055b61d9f62be6d9e7ee700a4c0c5114099b0c26d15e8c8fbfa32094f",
+    "input_output_and_Task_budget_limits_unchanged": true,
+    "automatic_use_only_when_old_v2_visible_lower_bound_exceeds_cap": true,
+    "historical_profile_explicit_no_automatic_reselection": true,
+    "unknown_profiles_and_noncanonical_fragment_pools_rejected": true,
+    "earlier_actual_N02_v2_messages_and_wire_byte_identical": true,
+    "new_migration_or_external_dependency": false
+  },
+  "verification": {
+    "software_unique_passed": 495,
+    "software_failed_skipped_unexpected": 0,
+    "mypy_source_files": 1581,
+    "ruff_formatted_files": 2030,
+    "offline_three_S09_initial_max_estimate": 7716,
+    "offline_three_S09_structural_repair_max_estimate": 7844,
+    "offline_minimal_human_revision_max_estimate": 7882,
+    "all_60_initial_projection_within_cap": 50,
+    "remaining_60_initial_projection_over_cap": 10
+  },
+  "case_projection_limit": "Only file_verify-S09 uses captured native input; the other size projections reuse registered references/TaskIDs with equal-width baseline digest and are not real requests or acceptance.",
+  "runtime_plan_sha256": "2d1624a5e62b035e31edc290a9dc6062be4b437e94eaf6232fddd75c23e3a34a",
+  "original_baseline": {
+    "status": "original_baseline_verified_readonly",
+    "source_sha256": "7dd4ec56b7bd2d638803848cdd12b20472e5c1452608d7e3457167b40bf83ebb",
+    "runtime_plan_sha256": "2d1624a5e62b035e31edc290a9dc6062be4b437e94eaf6232fddd75c23e3a34a",
+    "migration_head": "0068_m3_publication_environment",
+    "database_oid": 16388,
+    "business_funding_and_old_fences_equal_safe_stop": true,
+    "old179_pending_preserved": true,
+    "ordinary_model_operations": 11,
+    "held_cny": "41.7788",
+    "seven_original_containers_same_IDs_states": true,
+    "containers_running": 4,
+    "completed_initializers": 3,
+    "all_six_app_and_source_ports_closed": true,
+    "model_input_estimator_checksum_unchanged": "b7a2422055b61d9f62be6d9e7ee700a4c0c5114099b0c26d15e8c8fbfa32094f",
+    "new_migrations": 0,
+    "database_writes": 0,
+    "Docker_control_commands": 0,
+    "model_requests": 0
+  },
+  "minimum_followup": {
+    "same_candidate_v12_assets_and_IAM_reused": true,
+    "Suite_version_append": 2,
+    "new_Run_and_two_source_journals": true,
+    "old_FAILED_Task_and179_intents_not_retried": true,
+    "bootstrap_max_requests": 2,
+    "bootstrap_max_new_reservation_CNY": "2",
+    "ordinary_Task_CNY_limit": "1",
+    "actual_bootstrap_responses_at_this_checkpoint": 0,
+    "actual_new_Run_registered_at_this_checkpoint": false
+  },
+  "qualified_case_runs": 0,
+  "required_case_runs": 720,
+  "M3_accepted": false,
+  "S7_passed": false,
+  "S8_requires_separate_authorization": true,
+  "private_original_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/fragment-context-final-runtime-checks.json",
+      "bytes": 8780,
+      "sha256": "ec663dcce94b8abe61a9f5865ad5d706693f451b8af28dcf1bc08f47883ba5fb"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-final-software/start.json",
+      "bytes": 1809,
+      "sha256": "62f1f7538d7f213af68fae38ce6c775c1b2db389dd3ce223cc78082843956e3c"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-final-software/result.json",
+      "bytes": 1848,
+      "sha256": "8d43367a0ee538d00b70761f7125b3fa0b08afda4e05d7891d907ff5309d9ab3"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-final-software/stdout.log",
+      "bytes": 1287,
+      "sha256": "90035950dd737772a399b2853de1a0f79fd48a374934dd6944b3697f614da321"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-final-types/start.json",
+      "bytes": 219,
+      "sha256": "eca881eb1654f738833aad42e3b3674b8d17bb94e596a5c2febdf87d9f198fe0"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-final-types/result.json",
+      "bytes": 255,
+      "sha256": "5ebdbae1449f50b9b60deaa25b6b696982363f40428da4955301d699a89d077f"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-final-types/stdout.log",
+      "bytes": 46,
+      "sha256": "944d84bbc7c5a1da211b0b80d6d12a2135049f279baf0f4f0292e2df670afdfa"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-final-style/start.json",
+      "bytes": 208,
+      "sha256": "8bfe44dcbe71b4a07532a7abfdb617ff5291bc46cc15abb15428489ed09efba7"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-final-style/result.json",
+      "bytes": 245,
+      "sha256": "b05b1f05d907fb783fc333a01d0ffe6d1a7b7b9277494b2a0aeed2587e2b2124"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-final-style/stdout.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-final-format/start.json",
+      "bytes": 224,
+      "sha256": "4c7a085a345730868038f35d5ffb5aeb6ecaef5695b0ae869d924ee7d63d0998"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-final-format/result.json",
+      "bytes": 261,
+      "sha256": "5c01f90a15513a8487cac80ce2178f7d22449feee1719855b04193badc99ba84"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-final-format/stdout.log",
+      "bytes": 29,
+      "sha256": "ce0d117afda710a7e6ba8ab39a03132f65355e7fe0b6db9fec26c5fac86e1f5a"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-final-software/actual-results.json",
+      "bytes": 156081,
+      "sha256": "99411d7e38603f178bf914d7c7af27c099aaf169b03fbc55b8d8420f68dd7f98"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-final-software/actual-junit.xml",
+      "bytes": 81965,
+      "sha256": "e73ef8832ca631c2b2954eaea07bf51a524b5bea2f317042a99fa7a410800db8"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-offline-representation-20261025/assessment-short-marker.json",
+      "bytes": 41014,
+      "sha256": "e23e4f44e7f27887dd28df51ca2c7a84d6fc95e770c4e177bdc03c6f606f4200"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-offline-representation-20261025/assessment.json",
+      "bytes": 41015,
+      "sha256": "bddd6e0ac29de078accdb9a3972679652505b82b6a52f38bcdf17d845578cf2a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-offline-representation-20261025/assessment.py",
+      "bytes": 8835,
+      "sha256": "f96f2c9cad87621922dd76ae6fb68393a7a700c44d0917de571312eabed527eb"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-offline-representation-20261025/assessment-short-marker.py",
+      "bytes": 8835,
+      "sha256": "f96f2c9cad87621922dd76ae6fb68393a7a700c44d0917de571312eabed527eb"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-software/result.json",
+      "bytes": 1830,
+      "sha256": "1565b3a080aef8f36d4055f0c1c655fa58d00a0c19d21137d513df5fde8c788c"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-software/stdout.log",
+      "bytes": 82362,
+      "sha256": "0355bb438e66ad77519f9bfb356b0c608794639969777bb23943164b63465e9b"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-http/result.json",
+      "bytes": 827,
+      "sha256": "3fe5ddbe56dd41d25955af72908dd8deb89648149e3db6efa69a9d8e15edbc8f"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-http/stdout.log",
+      "bytes": 258,
+      "sha256": "996b7deed93e51a32b41932558dd9f9da3a2724eac2c2dae5427106f9bd134c1"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-types/result.json",
+      "bytes": 255,
+      "sha256": "e9ea86640d56eb722363148fdbacfb37fa0d8b1b0c9ae7009ac791a812eca14f"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-types/stdout.log",
+      "bytes": 46,
+      "sha256": "944d84bbc7c5a1da211b0b80d6d12a2135049f279baf0f4f0292e2df670afdfa"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-style/result.json",
+      "bytes": 245,
+      "sha256": "3330235dc1b40615c81d699d881f7c03d5f97afe00e9e291bd84ecd486752c4f"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-style/stdout.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-format/result.json",
+      "bytes": 261,
+      "sha256": "0fc8b32b9992bf05b840cdca00154b341b4d82b2f2adb16b2d79d3b0bfdc34bb"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/fragment-context-format/stdout.log",
+      "bytes": 29,
+      "sha256": "ce0d117afda710a7e6ba8ab39a03132f65355e7fe0b6db9fec26c5fac86e1f5a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-context-resume-preparation-20261025/prepared/review.json",
+      "bytes": 944,
+      "sha256": "5337f127f3928e242904ed37dfbbb141347a3eb4ba8af2b493b359b83501927e"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-context-resume-preparation-20261025/prepared/reuse-check.json",
+      "bytes": 13919,
+      "sha256": "a24a0f31f5138a43ea289b98c5ed85282ffada266010b263544af2eb5b269a44"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-context-resume-preparation-20261025/prepared/runtime/plan.json",
+      "bytes": 3655,
+      "sha256": "2d1624a5e62b035e31edc290a9dc6062be4b437e94eaf6232fddd75c23e3a34a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-context-resume-preparation-20261025/original-before-start-result.json",
+      "bytes": 843,
+      "sha256": "9de25e22e2a8250c4d567f9efa29e51a6a4b3ea725b86bb92407f10a46b04458"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-context-resume-preparation-20261025/original-business-before-start.json",
+      "bytes": 99409,
+      "sha256": "4c0fd7fe84b1dddefaa9fa2dade6769985dfff9712cbac8a570c4325dd36794e"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-context-resume-preparation-20261025/original-foundation-before-start.json",
+      "bytes": 1760,
+      "sha256": "9022d8ba6c51028fd6230b54912d4e612ffa7506e428674c35a2e662970cd81b"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-context-resume-preparation-20261025/initial-preflight-failure.json",
+      "bytes": 371,
+      "sha256": "bde253f2109979fe55d372ac87cdc073a7d3067215e473bde20dd6735f916e33"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-context-resume-preparation-20261025/check_original_before_start-initial.py",
+      "bytes": 3022,
+      "sha256": "3073d52bab576d77d9bf3b111632572f1c1b66091d2e6b603d6400ede60327b1"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-context-resume-preparation-20261025/check_original_before_start.py",
+      "bytes": 3295,
+      "sha256": "cdc30a8a147827db238048833b70d4b343787b0219a7f8ba18854604aa28e184"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-context-resume-preparation-20261025/verification-index.json",
+      "bytes": 14506,
+      "sha256": "b1f55353d179027505d402f19a3f411c712825dc336997497e88c8e8d3e693ac"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-context-resume-preparation-20261025/member-wrapper-verification.json",
+      "bytes": 5917,
+      "sha256": "bf0c0e11417861e57e283ee31c0cabc7ff5d62abb286d577d8b2c8efd2c4c5d8"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/s09-v12-context-resume-preparation-20261025/execution-order.json",
+      "bytes": 6855,
+      "sha256": "409fa0d289b24764c3831ac4af021ed4d3b5e3d7b48568e4a91c5c87f6bd24f9"
+    }
+  ],
+  "previous_public_snapshots_byte_preserved": [
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_authorized_input_graph_20261025.json",
+      "bytes": 18316,
+      "sha256": "dc63d2da728696e3de5fbf5a64d3597e1093348479e5592b486259564c582b09"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_bounded_store_resume_20261025.json",
+      "bytes": 20293,
+      "sha256": "6a9176c7929baf9c78532ad39fe1614380f89c82087e4e0279c4b8a2aeea76dc"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_bounded_store_runtime_20261025.json",
+      "bytes": 17593,
+      "sha256": "0fde372d18b6d2bb1d0c711f09282dda585c1c31fd265b8311fa2f92bbce02de"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_browser_software_20261025.json",
+      "bytes": 18005,
+      "sha256": "d4d60184df8bbf29139e1a225f58c20450daf5527107a4e2aa2bffd7513aa6eb"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_calibration_holds_20261025.json",
+      "bytes": 43196,
+      "sha256": "5dbb249328c9983e763e5a55f6f099a1d820bfeea9ce2725b85a25759d7e7039"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_clock_unlock_20261025.json",
+      "bytes": 11455,
+      "sha256": "2d1f9af1ef4786ad3943eaeb5a85f007e1dac400b7ed454d375aaefb0ec69eb4"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_delivery_session_fix_20261025.json",
+      "bytes": 23934,
+      "sha256": "749a68bff2045a5bfcbaaafefcb083c8d68b23a106ee71f04f4a51bbdb80aebf"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_delivery_session_runtime_20261025.json",
+      "bytes": 16837,
+      "sha256": "ae482919f9a0b13097e9c025f43452d83454078caf4e77660b88d6101bbb074a"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_estimated_decision_graph_20261025.json",
+      "bytes": 11530,
+      "sha256": "7b5564e987bfb76992150d4b8947e410a928b32b2cb5437cc8da2c930632ac10"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_guided_prompt_20261025.json",
+      "bytes": 11486,
+      "sha256": "741d209c95107bef94c2490fcc0a1cef018dffea2b9849209403ddd400ab6e66"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_local_protocol_20261025.json",
+      "bytes": 11430,
+      "sha256": "880992baa8abf4114597c0a424a8504a28bb9394901ecb5ce942f53ebfdb8427"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_native_build_20261025.json",
+      "bytes": 12412,
+      "sha256": "f9e47efc3984ca14a2c0b5e87c79f31e1ec89a3122cd1680da2c33bb0c8d6643"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_nested_scope_resume_20261025.json",
+      "bytes": 17900,
+      "sha256": "907462881e5f3c527fb3a5b6a74eafecbe82811f1c731f149dd7a557fbd3f095"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_nested_scope_runtime_20261025.json",
+      "bytes": 13548,
+      "sha256": "f34a52130048b4ccf1a0ea87c357f894fa11804493778fedbb194021866a104c"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_qwen38_switch_20261025.json",
+      "bytes": 10448,
+      "sha256": "43c46d875ffa4b133af24d311fd09aec610b14b458754407596d8c91b8246ece"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_chain_20261025.json",
+      "bytes": 12051,
+      "sha256": "08ec29b82cbeee9d009e21a611519348b1502f23ad3aa07550f26da5d793a4f6"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_fix_20261025.json",
+      "bytes": 6512,
+      "sha256": "0b0c74f8b7ea491de658697d152944013a7628d331bc8cc01b2d13cdadef3cef"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_runtime_20261025.json",
+      "bytes": 7726,
+      "sha256": "753051a14e214ff0f3a1bccb6196e813496fb22cf059b5df00772888f916723f"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_recharge_browser_20261025.json",
+      "bytes": 13533,
+      "sha256": "b019a108e8b058b8b2b41315a4045b61cb088b5c2393b186e0689337fbace5f7"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_repaired_full_scope_20261025.json",
+      "bytes": 18559,
+      "sha256": "944d84b197794f135223731e9023deafef61940082f691ff7f66b86db066b4f2"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_role_locks_20261024.json",
+      "bytes": 6630,
+      "sha256": "b4f24e0c5e4cebc37abdd6e76458d10b4d51c3557f5d3a82ff041b4abfba44a4"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_runtime_start_20261024.json",
+      "bytes": 8344,
+      "sha256": "85c38bbf31ce91a9803f9a71fb6079e002465e7568f1b4677181e68de6840623"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_candidate_v12_20261025.json",
+      "bytes": 50982,
+      "sha256": "3e5971a083844c6ad5c07e3750d305e73b981f958fcef7ba7e8a3358167707c2"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_environment_diagnostic_20261025.json",
+      "bytes": 8861,
+      "sha256": "c24f1da566b355dcf74718723be39b080614f3e81cf7e212b1d3691f6a3941a3"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_environment_registration_20261025.json",
+      "bytes": 23795,
+      "sha256": "7a0c9a646b36bddb4e1b3397b1627d4631ae861f1ed5fb86a72f17f5a6a0dbfc"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_publication_environment_0068_20261025.json",
+      "bytes": 20760,
+      "sha256": "fd45f6fd47ec5f0e1f509707171e05e4cbdeb2b4d4fedb9987e90d73b496a346"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_runtime_bindings_20261025.json",
+      "bytes": 54037,
+      "sha256": "abdf01445954e6f6f0e87a7591c0b3d19fae3322199c6e6f6492e4109005b809"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_v12_failure_stop_20261025.json",
+      "bytes": 18555,
+      "sha256": "870ad9d75bbe2f77616bde7e5224f3a3ee3cd6dbfb7b72e88e107a328babd5e3"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_s09_v12_sources_iam_20261025.json",
+      "bytes": 30698,
+      "sha256": "80afddd119837e192b35cbeabd67b58faa8e968659cb8691c7777400df377007"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_selected_dispatch_20261025.json",
+      "bytes": 12255,
+      "sha256": "ad1b86e8275436376af68e5af5842e3299b04b452d21aa54ad50b3c7f650eb49"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_session_protocol_closure_20261025.json",
+      "bytes": 16728,
+      "sha256": "127ca8163a2dbbbcec09ec497c677d65ccd15a091a75fb71bfd650120857a117"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_suite_scope_20261025.json",
+      "bytes": 11230,
+      "sha256": "17e7f2d2b855d1881205f812646465e1e837ffe2655dbeace2cabbe45faa2f53"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_task_dispatch_20261025.json",
+      "bytes": 11389,
+      "sha256": "fbc990354a46f8c335d0a18871637c89e8e4ea938d3b9b40c3c1e6cdc77165e3"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_v11_nested_tool_20261025.json",
+      "bytes": 20622,
+      "sha256": "aff0f9f0450b42287e7895405bb1e8e5e934d82e5c45ef20899414b8f8389b13"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_workspace_proofs_20261025.json",
+      "bytes": 7589,
+      "sha256": "c7e04f6e23cfd5f0f9edf4b68413609003272c9a736f3e3cb874baf81d9b8807"
+    }
+  ],
+  "limits": [
+    "59 case size projections are not actual submitted requests; only file_verify-S09 native input was captured.",
+    "Larger documents remain over the original 8000 cap and are not waived.",
+    "First broad software run retained 465 pass and30 localHTTP setup errors due sandbox socket binding; separate30 HTTP rerun passed. Final495 all passed together at this source.",
+    "Earlier long-marker results remain preserved; final short-marker source is separately verified.",
+    "No repeat of PostgreSQL schema validation is claimed for this source-only representation repair. Prior0068 database evidence remains a separate checkpoint.",
+    "The original specific cause of the failed Task was not persisted; the independently reproduced cap violation is not claimed to be the unique first actual cause."
+  ]
+}

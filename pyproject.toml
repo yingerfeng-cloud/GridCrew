@@ -1,0 +1,159 @@
+[project]
+name = "gridcrew-workspace"
+version = "0.0.0"
+requires-python = "==3.13.14"
+dependencies = [
+  "gridcrew-agent-runtime",
+  "gridcrew-api",
+  "gridcrew-application",
+  "gridcrew-config",
+  "gridcrew-contracts",
+  "gridcrew-domain",
+  "gridcrew-object-store",
+  "gridcrew-observability",
+  "gridcrew-persistence",
+  "gridcrew-temporal-workflows",
+  "gridcrew-testing",
+  "gridcrew-worker-agent",
+  "gridcrew-worker-artifact",
+  "gridcrew-event-publisher",
+  "gridcrew-dispatcher",
+  "gridcrew-worker-tool",
+  "gridcrew-tool-gateway",
+  "gridcrew-model-gateway",
+]
+
+[tool.uv]
+package = false
+# M3 D02: preserve the reviewed isolated candidate and its license versions.
+# docs/architecture/M3_TECH_STACK_BASELINE.md records the adoption evidence.
+constraint-dependencies = [
+  "charset-normalizer==3.5.2",
+  "distro==1.9.0",
+  "jsonpatch==1.33",
+  "jsonpointer==3.1.1",
+  "langchain-core==1.6.6",
+  "langchain-protocol==0.0.19",
+  "langgraph-checkpoint==4.2.0",
+  "langgraph-prebuilt==1.1.0",
+  "langgraph-sdk==0.4.5",
+  "langsmith==0.14.4",
+  "orjson==3.12.0",
+  "ormsgpack==1.12.2",
+  "requests==2.34.2",
+  "requests-toolbelt==1.0.0",
+  "sniffio==1.3.1",
+  "tenacity==9.1.4",
+  "uuid-utils==0.17.1",
+  "websockets==16.1.1",
+  "xxhash==4.0.1",
+  "zstandard==0.25.0",
+]
+
+[tool.uv.sources]
+gridcrew-agent-runtime = { workspace = true }
+gridcrew-api = { workspace = true }
+gridcrew-application = { workspace = true }
+gridcrew-config = { workspace = true }
+gridcrew-contracts = { workspace = true }
+gridcrew-domain = { workspace = true }
+gridcrew-object-store = { workspace = true }
+gridcrew-observability = { workspace = true }
+gridcrew-persistence = { workspace = true }
+gridcrew-temporal-workflows = { workspace = true }
+gridcrew-testing = { workspace = true }
+gridcrew-worker-agent = { workspace = true }
+gridcrew-worker-artifact = { workspace = true }
+gridcrew-event-publisher = { workspace = true }
+gridcrew-dispatcher = { workspace = true }
+gridcrew-worker-tool = { workspace = true }
+gridcrew-tool-gateway = { workspace = true }
+gridcrew-model-gateway = { workspace = true }
+
+[tool.uv.workspace]
+members = [
+  "apps/api",
+  "workers/agent",
+  "workers/tool",
+  "workers/artifact",
+  "workers/event_publisher",
+  "workers/dispatcher",
+  "packages/py/*",
+]
+
+[dependency-groups]
+dev = [
+  "alembic==1.20.0",
+  "httpx>=0.28.1,<0.29",
+  "mypy>=1.18,<2",
+  "pytest>=8.4,<9",
+  "pytest-asyncio>=1.2,<2",
+  "ruff==0.16.0",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+extend-exclude = [
+  ".git",
+  ".tools",
+  ".venv",
+  "artifacts",
+  "docs/product/prototype",
+  "docs/tasks/evidence",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC", "S", "RUF"]
+ignore = ["S101"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S106"]
+"**/tests/**/*.py" = ["S101", "S106"]
+"scripts/**/*.py" = ["RUF001", "S603", "S607"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+[tool.mypy]
+python_version = "3.13"
+# Resolve every workspace source and test module using its repository namespace.
+explicit_package_bases = true
+mypy_path = [
+  "$MYPY_CONFIG_FILE_DIR/packages/py/agent_runtime/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/application/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/config/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/contracts/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/domain/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/model_gateway/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/object_store/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/observability/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/persistence/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/temporal_workflows/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/testing/src",
+  "$MYPY_CONFIG_FILE_DIR/packages/py/tool_gateway/src",
+  "$MYPY_CONFIG_FILE_DIR/workers/agent/src",
+  "$MYPY_CONFIG_FILE_DIR/workers/artifact/src",
+  "$MYPY_CONFIG_FILE_DIR/workers/dispatcher/src",
+  "$MYPY_CONFIG_FILE_DIR/workers/event_publisher/src",
+  "$MYPY_CONFIG_FILE_DIR/workers/tool/src",
+  "$MYPY_CONFIG_FILE_DIR/apps/api/src",
+  "$MYPY_CONFIG_FILE_DIR",
+]
+strict = true
+warn_unreachable = true
+exclude = [
+  "docs/",
+  "artifacts/",
+  ".tools/",
+]
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-config --strict-markers"
+asyncio_mode = "auto"
+testpaths = ["apps", "workers", "packages/py", "tests"]
+markers = [
+  "integration: requires local infrastructure",
+  "e2e: requires the full GridCrew stack",
+]

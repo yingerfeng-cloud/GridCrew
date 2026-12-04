@@ -1,0 +1,113 @@
+{
+  "date": "2026-11-06",
+  "recorded_at": "2026-11-05T19:13:49.325880+00:00",
+  "milestone": "M3",
+  "stage": "S5",
+  "accepted": false,
+  "formal_case_runs_scored": 0,
+  "formal_case_runs_required": 720,
+  "actual_run": {
+    "run_id": "76572786-a587-5883-88a9-4c45f080872a",
+    "task_id": "bbf59fce-9979-501a-bbdb-0846c7350136",
+    "case": "file_verify-N02",
+    "round": 1,
+    "native_status": "FAILED",
+    "unstarted": 179,
+    "physical_model_requests": 2,
+    "target": "ark.cn.lite.260915",
+    "complete_responses": 2,
+    "new_unknown_results": 0,
+    "first_error": "agent.structure.schema_validation: input_references[0].value.source_field.path was empty",
+    "second_error": "agent.source_field_requires_json: source_field pointed to the artifact wrapper of a text/plain source",
+    "history": {
+      "path": ".tools/m3-owned-business-host-20261102/ark9-primary-run4-partial-native-backup-1/result.json",
+      "sha256": "fac099ec322a2fbf84e858f096678acb37f7959dc86f0fed9595262c09b33610"
+    },
+    "paired_receipts": {
+      "path": ".tools/m3-owned-business-host-20261102/ark9-primary-run4-model-metadata-paired-2.json",
+      "sha256": "5fd32ba80a515c3fb965641330851c53aa8c3bedb6abac77b02cf00096fb9fec"
+    },
+    "raw_responses": {
+      "path": ".tools/m3-owned-business-host-20261102/ark9-run4-raw-response-repro-1/result.json",
+      "sha256": "41816027117d760d9a4dccfcb383666b5db83a2b9ea196315ff9c5ae68fd19d1"
+    }
+  },
+  "fix": {
+    "trusted_governance_profile": 15,
+    "behavior": "Copy supplied artifact/metadata values as literal arguments; provider schema excludes declared non-JSON source-field references and retains requested JSON references and ancestor-output references.",
+    "server_validator_unchanged": true,
+    "response_bytes_not_rewritten": true,
+    "old_profiles_1_through_14_retained": true,
+    "canonical_output_contract_unchanged": true,
+    "limits_prices_IAM_and_workflow_kernel_unchanged": true,
+    "real_retest_after_fix": false
+  },
+  "validation": {
+    "related_tests_passed": 524,
+    "related_report": {
+      "path": ".tools/m3-owned-business-host-20261102/json-source-guidance-related-regression-1.xml",
+      "sha256": "bf95d8547f730c5f4efdcb3aff42da03064c81a5c9611193506d944c665d6ef2"
+    },
+    "strict_types": "7 files passed",
+    "ruff_format": "passed",
+    "pre_edit_legacy_wire_vectors": 84,
+    "legacy_archive": {
+      "path": "tests/fixtures/m3_governance_v14_wire_archive.json",
+      "sha256": "652309c9551a669ac2009928ad0013949e75b8b5d7ca4d06e9e21fc3cdbcb6d5"
+    },
+    "actual_original_v14_wire_reproduced": true,
+    "new_estimated_inputs": [
+      7551,
+      7679
+    ],
+    "actual_business_messages_unchanged": true,
+    "projection": {
+      "path": ".tools/m3-owned-business-host-20261102/ark9-run4-v15-original-input-projection-1/result.json",
+      "sha256": "1329e04898cb0f35f45e8711fa5865c8ecd938139ccfc390a8d81083aa133955"
+    }
+  },
+  "prior_full_software": {
+    "source_commit": "0570671",
+    "source_sha256": "07b44dd052d7451fe2cd3c34bb7f67a6b22fa70a3e3700196962b69711dcff3d",
+    "passed": 13829,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "seconds": 7300.61,
+    "independent_collection_matched": true,
+    "scope": "Python software only; does not cover new V15 implementation or all S7",
+    "result": {
+      "path": ".tools/m3-owned-business-host-20261102/frozen-0570671-current-software-1/result.json",
+      "sha256": "0ee4e38e1cb855f08d5e9f2083d0aaf81847eea9998e1587bbfee5ef1e77cad8"
+    }
+  },
+  "preserved": {
+    "candidate": "5f5a624e-5e4b-4d2d-b1ec-7a0ea8d6db97",
+    "workspace": "bc3c89d1-b8e3-4585-9e84-1a4db768e285",
+    "model_policy_version": 9,
+    "dataset": "ec219a40-b4c6-4fad-91df-d154b8230ebc",
+    "existing_suite": "d468c148-826c-4283-9387-71e23a8e8702",
+    "existing_suite_version": 1,
+    "same20_actual_sources": true,
+    "same60_actual_Goals": true,
+    "same3_actual_fault_archives_current_producer_checksum": true,
+    "same_restricted7_plus2_associations": true,
+    "eligible_contexts": 32
+  },
+  "runtime_state": {
+    "owned_model_workers": "off",
+    "last_controller_exit_code": 0,
+    "model_off_API_restored": true,
+    "original_foundation_services": "preserved"
+  },
+  "remaining": [
+    "append Suite version for the tested source and use a fresh unused runtime package",
+    "single N02 native completion and complete checked execute plan before remaining179",
+    "original720 formal scoring, browser publication/formal Task flow, remaining S6 and finalS7; S8 separate"
+  ],
+  "preparation_failures_preserved": [
+    "Offline binder still targeted V21 and refused before registration; corrected exact V22 root and actual target catalog checksum.",
+    "Initial new tests assumed common provider token parameter and exception class; corrected test expectations to original provider bounds and unchanged validator behavior.",
+    "Formatter wrapper attempted automatic dependency setup and aborted before purge; direct installed Prettier completed without dependency install."
+  ]
+}

@@ -1,0 +1,380 @@
+{
+  "status": "runtime_adopted_single_N04_completed_90s_failed_remaining179_not_dispatched",
+  "date": "2026-10-30",
+  "implementation_commit": "e385af6d8fe527aa6d0e9ef3cc121b8faffa1cff",
+  "executable_source_sha256": "9a149a2af0902c7c35128f89f5577ea5a24896bdce01187fe69c2e0b33df92a2",
+  "changes": {
+    "selected_registry_graph_only": true,
+    "batch_exact_version_pairs_by_kind": true,
+    "original_snapshot_digest_and_parent_scope_checks_preserved": true,
+    "current_authorization_per_selected_resource_before_and_after_version_IO": true,
+    "current_metadata_fence": [
+      "kind",
+      "id",
+      "tenant_id",
+      "organization_id",
+      "workspace_id",
+      "owner_principal_id",
+      "status"
+    ],
+    "authoring_name_revision_latest_version_can_advance_without_rebinding_pinned_version": true,
+    "IAM_or_allow_cache": false,
+    "maximum_depth": 24,
+    "maximum_unique_nodes": 128,
+    "delivery_independent_full_graph_reads": 2,
+    "delivery_source_and_final_current_authorization_fences_preserved": true,
+    "migration_dependency_kernel_or_limits_changed": false,
+    "ten_runtime_bindings_unchanged": true
+  },
+  "software_verification": {
+    "focused": {
+      "passed": 193,
+      "evidence_kind": "current_implementation_command_result",
+      "models_or_runtime_services_used": false
+    },
+    "mypy_all": {
+      "source_files": 1718,
+      "passed": true
+    },
+    "ruff_format_diff_checks_passed": true,
+    "root_combined": {
+      "passed": 119,
+      "seconds": 82.21,
+      "xml_suite_seconds": 82.197,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0
+    },
+    "root_delivery": {
+      "passed": 20,
+      "seconds": 29.92,
+      "evidence_kind": "root_command_result"
+    },
+    "root_HTTP": {
+      "passed": 12,
+      "seconds": 17.33,
+      "evidence_kind": "root_command_result"
+    },
+    "groups_overlap_do_not_sum": true
+  },
+  "actual_original_PG_selected_graph_pair": {
+    "source_sha256_at_pair": "320503eb8c9a182b681d337f4200f1250f2f66b0428ee6da39f901bafc940526",
+    "root_count": 2,
+    "nodes": 5,
+    "human_pairs": 3,
+    "service_pairs": 3,
+    "all_full_graphs_equal": true,
+    "SELECTs_before_after": [
+      74,
+      39
+    ],
+    "median_ms_before_after": [
+      56.45210447255522,
+      28.39720854535699
+    ],
+    "business_writes": 0,
+    "HTTP_model_native_calls": 0,
+    "scope_limit": "Only those two roots/five nodes at the recorded source; not final whole-candidate or Task P95 proof"
+  },
+  "runtime_adoption": {
+    "new_application_PIDs": {
+      "api": 26757,
+      "tool": 26978,
+      "artifact": 27208,
+      "agent": 27548
+    },
+    "original_identity_funding_ports_targets_preserved": true,
+    "budget_CNY_total_daily_round_task": [
+      500,
+      100,
+      30,
+      1
+    ],
+    "two_same_process_bootstraps": [
+      {
+        "target_key": "openai.global.terra61.v1",
+        "observations": 1,
+        "stop_reason": "framing_unverified",
+        "metering_status": "unverified",
+        "actual_cost_status": "unknown"
+      },
+      {
+        "target_key": "ark.cn.lite.260915",
+        "observations": 1,
+        "stop_reason": "framing_unverified",
+        "metering_status": "unverified",
+        "actual_cost_status": "unknown"
+      }
+    ],
+    "billing_proof_claimed": false,
+    "old_control": {
+      "evaluation_run_id": "71cf79cb-28aa-56fc-a3fb-1d0ac000679c",
+      "native_run_id": "01a18a4b-6f1f-72a4-9af8-36b01c770941",
+      "observed_status": "FAILED",
+      "cancel_sent": false
+    },
+    "old_Window2_sources": {
+      "PIDs": [
+        12212,
+        12216
+      ],
+      "SIGINT_each": 1,
+      "stores_and_history_preserved": true
+    },
+    "Window3": {
+      "protected_journal_GETs": 2,
+      "smoke_passed": true,
+      "new_Run_exclusive_owner": true,
+      "original_permit_scope_preserved": true,
+      "smoke_Run_POSTs": 0
+    }
+  },
+  "evaluation_continuation": {
+    "candidate_id": "45630874-5aa3-49b0-86c7-3604708f5030",
+    "suite_id": "3c31f962-469e-4290-97b0-158910a37083",
+    "suite_version": 2,
+    "suite_checksum": "2adffb4c024f8c7650fc73e1cd1119aa812ba4569cbb9353d21e51662308f0e6",
+    "suite_registration_HTTP_status": 201,
+    "run_id": "4c9656b2-259f-56ae-8d45-24ce1b99d99e",
+    "run_registration_HTTP_status": 202,
+    "readback_HTTP_status": 200,
+    "assigned_task_count": 180,
+    "assessment": "not_scored",
+    "new_case_outcome": "native_COMPLETED_delivery_facts_verified_90s_failed",
+    "other179_pending_attempt0": true,
+    "old_File9_180_hash_unchanged": true
+  },
+  "single_N04": {
+    "task_id": "48552fb6-5fa5-58f5-8888-4064ba36c339",
+    "native_run_id": "01a18af9-ffd0-7bce-bdb3-282ece31e5dc",
+    "native_status": "COMPLETED",
+    "native_close_event_id": 65,
+    "native_elapsed_seconds": 137.535,
+    "cProfile_enabled": false,
+    "dispatch_attempts": 1,
+    "skill_runs": 2,
+    "tool_calls": 2,
+    "deliverables": 1,
+    "activity_seconds": {
+      "model_last_attempt": 23.439,
+      "file_last_attempt": 32.012,
+      "document_first_attempt_timeout": 60,
+      "document_second_attempt": 8.456,
+      "document_schedule_to_terminal": 69.476,
+      "delivery_last_attempt": 11.523
+    },
+    "delivery": {
+      "artifact_id": "a2b6b3b9-3611-4e37-9f6d-db72940b29ef",
+      "version": 1,
+      "bytes": 5043,
+      "sha256": "8dea60b5cf6fc691053474636bd7ffb146a4b10ddbd9214ae29a346f3c363625",
+      "required_facts_verified": 8,
+      "missing": [],
+      "mismatches": [],
+      "conflicts": []
+    },
+    "90s_passed": false,
+    "formal_case_score_claimed": false,
+    "full180_result_claimed": false,
+    "P95_pass_claimed": false,
+    "latency_gate_changed": false
+  },
+  "preserved_failures": [
+    {
+      "kind": "initial_roll_preflight",
+      "cause": "Required all seven containers Running although original three initializer jobs had exited0",
+      "signals": 0,
+      "model_calls": 0,
+      "corrected_before_any_signal": true
+    },
+    {
+      "kind": "test_magic_floor",
+      "initial_actual_check_vector_length": 3936,
+      "incorrect_assertion": "4096 < actual checks",
+      "resolution": "Keep every actual captured check; separately exercise 4097-entry codec capacity without claiming execution proof",
+      "failed_original_XML_preserved": true
+    },
+    {
+      "kind": "document_Activity_timeout",
+      "first_attempt_seconds": 60,
+      "retry_preserved": true,
+      "limits_unchanged": true
+    }
+  ],
+  "M3": {
+    "stage": "S5",
+    "accepted": false,
+    "full720_passed": false,
+    "S7_passed": false,
+    "S8_separate_authorization_required": true,
+    "next": "Diagnose remaining document/full-plan/source-check fanout; bounded revalidation before further180 dispatch"
+  },
+  "prior_public_evidence": "docs/tasks/evidence/m3_file12_performance_diagnostic_20261030.json",
+  "private_references": {
+    "registry-pg-paired-1.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/registry-pg-paired-1.json",
+      "sha256": "7e06b0afdc71708eac762a50b938aec766c15571a43fae0d1a18cb87a12e36a7",
+      "bytes": 1866
+    },
+    "combined-regression.xml": {
+      "path": ".tools/m3-full-plan-batch-20261030/combined-regression.xml",
+      "sha256": "ec65d2da3b9664c0839f23d377a3074ea42b82a8413e67551f69932ef5874414",
+      "bytes": 20164
+    },
+    "combined-after.xml": {
+      "path": ".tools/m3-full-plan-batch-20261030/combined-after.xml",
+      "sha256": "2349eef6b7b06405183498a5f2d1ac2b61979c7e636990de987e394421c8c019",
+      "bytes": 2281
+    },
+    "capture-vector.xml": {
+      "path": ".tools/m3-full-plan-batch-20261030/capture-vector.xml",
+      "sha256": "75552cb4707a64088524f393c27e63d3eac8d5a3ce12ebc320bde2fe27a7dfb5",
+      "bytes": 413
+    },
+    "mypy-all.log": {
+      "path": ".tools/m3-full-plan-batch-20261030/mypy-all.log",
+      "sha256": "da11d10de83acbc1f5cc7b5bd6f6ba6775eccd0cb9df0bea3d8d025bf23868ad",
+      "bytes": 46
+    },
+    "runtime-preparation/offline-preparation.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/runtime-preparation/offline-preparation.json",
+      "sha256": "4946b87e2ee47df79ea314314f5db8952c2b4f9071f6ab9c762e6cfb0cdd8d53",
+      "bytes": 1487
+    },
+    "runtime-preparation/bindings-unchanged.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/runtime-preparation/bindings-unchanged.json",
+      "sha256": "8f8bec5289dd42bd5afc804fdba00c4171757f9c51401dc0178fb6a27d31569d",
+      "bytes": 4014
+    },
+    "runtime-preparation/resource-baseline.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/runtime-preparation/resource-baseline.json",
+      "sha256": "6b79b1b71cd5aa908d433b4be978883fa90bd99c089c93445d30522aae3dc6da",
+      "bytes": 2463
+    },
+    "runtime-preparation/roll-api/preflight-failure.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/runtime-preparation/roll-api/preflight-failure.json",
+      "sha256": "5bbffceb0f725f016a2d8d988a7dce0008b170973f10c8f6ed5d52328da28ac5",
+      "bytes": 234
+    },
+    "runtime-preparation/process-api/launch.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/runtime-preparation/process-api/launch.json",
+      "sha256": "a64d65d0e66f0e8cd08ae827db7b5c3d907455827fb44bf1a9c1a60d7a8e7e0d",
+      "bytes": 862
+    },
+    "runtime-preparation/process-tool/launch.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/runtime-preparation/process-tool/launch.json",
+      "sha256": "77b105f83ca671e940010d81287bce503e13de1edbd67c1ff2dd0fb16232a7c4",
+      "bytes": 864
+    },
+    "runtime-preparation/process-artifact/launch.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/runtime-preparation/process-artifact/launch.json",
+      "sha256": "f35117304cf78bcf3d1c0083bf73fdec44ebb9f55f716a4c47087157ced8ef9e",
+      "bytes": 872
+    },
+    "runtime-preparation/process-agent/launch.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/runtime-preparation/process-agent/launch.json",
+      "sha256": "25233b644e5cf446fc4369e0760297cc2799ffdffd357530124203c287d4ab14",
+      "bytes": 882
+    },
+    "runtime-preparation/runtime/bootstrap-openai.global.terra61.v1.result.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/runtime-preparation/runtime/bootstrap-openai.global.terra61.v1.result.json",
+      "sha256": "d35583ca3df0114933fae638d4e62720d59b45f6849bf797db46bbf78df11ca6",
+      "bytes": 1521
+    },
+    "runtime-preparation/runtime/bootstrap-ark.cn.lite.260915.result.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/runtime-preparation/runtime/bootstrap-ark.cn.lite.260915.result.json",
+      "sha256": "b67f649292a92052c7bb89aba32c2f3aab0c75dfb788b2feb3dec58380645395",
+      "bytes": 1561
+    },
+    "old-source-final-1/summary.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/old-source-final-1/summary.json",
+      "sha256": "a33d956d22bbb7a9dc670b716dcdf14e3164a7b0aaf6284e13a8ea6089575f82",
+      "bytes": 1488
+    },
+    "old-source-transition/cancel-control-1/result.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/old-source-transition/cancel-control-1/result.json",
+      "sha256": "9032dab32384c3a7503c790fe1fd840a199e98db78f566e132ebb903c6084550",
+      "bytes": 1003
+    },
+    "old-source-transition/stop-sources-1/result.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/old-source-transition/stop-sources-1/result.json",
+      "sha256": "f16057f9ba3427c235e37d83502fa1b220e4c1c65a3e0302eff223e5f881c810",
+      "bytes": 457
+    },
+    "evaluation-preparation/source-window-3/journal-smoke-1/summary.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/evaluation-preparation/source-window-3/journal-smoke-1/summary.json",
+      "sha256": "affeb3a504d0f1eb84ed05f752b63af5e25ed16531ef018e0e6892d95d485619",
+      "bytes": 1501
+    },
+    "evaluation-preparation/suite-v2/result.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/evaluation-preparation/suite-v2/result.json",
+      "sha256": "2b0be81de72c2215a245b038799ad1c4881c78a773743eee6259b647d0bbea07",
+      "bytes": 21177
+    },
+    "evaluation-preparation/run-1/registration-1/result.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/evaluation-preparation/run-1/registration-1/result.json",
+      "sha256": "e43d5889fcda6e4788719d017875edd02e85e2e4c333aae854e8ba4dd3682e6f",
+      "bytes": 46037
+    },
+    "evaluation-preparation/run-1/registration-1/readback.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/evaluation-preparation/run-1/registration-1/readback.json",
+      "sha256": "d258ea74ace64ee60dce291758d20090c9c7779fbc38205546c408de96178ac2",
+      "bytes": 12040
+    },
+    "evaluation-preparation/formal-N04/observation-1/summary.json": {
+      "path": ".tools/m3-full-plan-batch-20261030/evaluation-preparation/formal-N04/observation-1/summary.json",
+      "sha256": "3b7927c1f061e105ceb8dbf8cf18bcd1f6735dcf971961eea52ac7957fd346c8",
+      "bytes": 7308
+    },
+    "evaluation-preparation/formal-N04/observation-1/delivery-verification/deliverable-1.bin": {
+      "path": ".tools/m3-full-plan-batch-20261030/evaluation-preparation/formal-N04/observation-1/delivery-verification/deliverable-1.bin",
+      "sha256": "8dea60b5cf6fc691053474636bd7ffb146a4b10ddbd9214ae29a346f3c363625",
+      "bytes": 5043
+    }
+  },
+  "diagnostic_close": {
+    "canonical_reconciled": 1,
+    "close_event_id": 65,
+    "close_status": "completed",
+    "owned_control_native_status": "CANCELED",
+    "cancel_requested_once": true,
+    "case_cancels": 0,
+    "new_dispatches": 0,
+    "model_calls": 0,
+    "global_native_zero": true,
+    "other179_and_File9_preserved": true,
+    "final_journal_GETs": 2,
+    "source_entries": {
+      "documents": 1,
+      "publication": 0
+    },
+    "qualification_claimed": false,
+    "originals": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-full-plan-batch-20261030/evaluation-preparation/formal-N04/reconciliation-1/result.json",
+        "bytes": 520,
+        "sha256": "56d8ea38ff4ce00fb3c1112aa3379bf0cc6bde6bed964ec890b2b92b6d6d3186"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-full-plan-batch-20261030/evaluation-preparation/formal-N04/control-close-1/result.json",
+        "bytes": 445,
+        "sha256": "09ac0d85e4e78d4d64009c615b0189e9131b71d714e156f4e379718426458cf7"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-full-plan-batch-20261030/evaluation-preparation/source-window-3/journal-final-1/summary.json",
+        "bytes": 1488,
+        "sha256": "2731762ca58b015c6c3d656a180884a1cea247c7106957c284f689b6af3e1193"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-full-plan-batch-20261030/evaluation-preparation/source-window-3/journal-final-1/documents-page.json",
+        "bytes": 1305,
+        "sha256": "b8917be02b061cc604055f4a3d0ef91df547b8d136d32e2ea633d66c0c6f2c11"
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-full-plan-batch-20261030/evaluation-preparation/source-window-3/journal-final-1/publication-page.json",
+        "bytes": 962,
+        "sha256": "10eed362057e14fdca58bba9a060a2227b7e73ce3443e37b97b83d279e40385a"
+      }
+    ]
+  }
+}

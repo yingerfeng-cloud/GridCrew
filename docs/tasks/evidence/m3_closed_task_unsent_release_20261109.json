@@ -1,0 +1,102 @@
+{
+  "status": "S5_implementation_and_real_original_budget_recovery_not_acceptance",
+  "current_source_sha256": "bba1fb8f86f3d1c0d8a215b2ac5f5fb349dffa6d3bff51a399c264959a9f04f8",
+  "real_budget_recovery_source_sha256": "5a0953fc5d9570a554e07e5dd702f6c29eefd25f158f20f0cc36fe7c24dbb45b",
+  "formal_scores": 0,
+  "required_case_runs": 720,
+  "new_real_model_requests": 0,
+  "changes": {
+    "purpose": "Release known-unsent funds after native closure even when the old employee release can no longer execute.",
+    "authority": "Only the original ledger release method consumes the optional verifier; reserve, sending, actual charging and Temporal lifecycle authority remain unchanged.",
+    "verification": [
+      "Current scoped Task and execution reads",
+      "All Task run generations closed",
+      "Original request/preparation hashes and Task/release/scope bindings",
+      "No sent marker, no sent/unknown attempt and no receipt",
+      "Original four account graph, Task/round assignment and unchanged ceilings"
+    ],
+    "factory": "The existing M3 closed-Task collector enables this path and separately reports released counts. Unknowns stay retained.",
+    "schema_and_dependencies_changed": false
+  },
+  "software": {
+    "passed": 186,
+    "failed": 0,
+    "skipped": 0,
+    "report": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-readonly-dag-20261109/closed-unsent-release-final-unit-1.xml",
+      "sha256": "30e00c03e8947b99afc79a6588058e6749c73fe6d6436d653544e4169bbb1080"
+    },
+    "strict_mypy_source_files": 1990,
+    "types": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-readonly-dag-20261109/closed-unsent-release-final-types-1.log",
+      "sha256": "5848153ad32a1ce58aadaf17f7d5e2bd45db25bbb389088b74eb1d11202ea3fb"
+    },
+    "ruff_check": "full repository passed",
+    "ruff_format": "2509 files already formatted"
+  },
+  "real_PostgreSQL": {
+    "rollback_verification": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/closed-unsent-release-postgres-rollback-20261109-1/result.json",
+      "sha256": "e78497cfb87372f96e0ef79ce77c61921c427d93a989048871b8f848acb25c49"
+    },
+    "exact_40_preflight": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/closed-unsent-exact-current-preflight-20261109-1/result.json",
+      "sha256": "d441b5324d2166eaf524d57b14fa51b9b5fb9a9979c0928f8765a4c2077ca7be"
+    },
+    "exact_40_release": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/closed-unsent-exact-current-release-20261109-1/result.json",
+      "sha256": "8b30205bd1665dad2145290cff349dfb45b742c3a4c1778ad5ec63036c998b75"
+    },
+    "format_only_AST_equivalence": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-readonly-dag-20261109/closed-unsent-format-ast-equivalence-1.json",
+      "sha256": "f22f4f49348a1b636e4b2b20b7aed7829ecb58a9678bb7045ad26fc71284e34e"
+    }
+  },
+  "original_budget": {
+    "limit_cny": "500.00000000",
+    "reference_test_calculation_cny": "172.81041310",
+    "held_cny": "307.61035840",
+    "available_cny": "19.57922850",
+    "released_known_unsent_records": 40,
+    "released_known_unsent_cny": "16.96616000",
+    "known_received_records_test_calculated": 6,
+    "actual_provider_bill_claimed": false,
+    "original_two_yuan_hold_preserved": true,
+    "new_funds": false
+  },
+  "prior_current_Run": {
+    "run_id": "9734c442-3b70-50d3-95ed-81a648478ae1",
+    "source_sha256": "6903dd3275b02fe5ead4646480ad58be0cd8becb9a9b5f794952fa4fb0fcc253",
+    "native_terminal_tasks": 15,
+    "native_completed": 3,
+    "native_failed": 12,
+    "not_started": 165,
+    "normal_completion_seconds": {
+      "source_cite-N02": 71.368002533,
+      "source_cite-N06": 49.502753703,
+      "source_cite-N07": 89.948991916
+    },
+    "source": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/parallel54-actual-terminal-final-native-histories-20261109-2/result.json",
+      "sha256": "b981cdeed0953d2be92af6cbe0e4f51cb436d2c7e5749b4f1cf4a0d9e49b601c"
+    },
+    "valid_business_archive": false,
+    "formal_scores": 0,
+    "owned_applications_closed": true,
+    "controller_exit": 1,
+    "expired_original_session_logout_not_claimed_success": true
+  },
+  "preserved_failures": [
+    "First old online native lookup returned NOT_FOUND before accounting; all financial facts unchanged.",
+    "Dynamic 100-record settlement was rejected and never executed; a subsequent checksum-fixed five-record plan was accepted and completed.",
+    "Initial synthetic unsent fixture retained an actual send; its missing-marker case now explicitly models pending/unknown, and separate known-unsent factory tests prove refund behavior.",
+    "Full formatting found one pre-existing wrapping issue in model_budget_models.py; both formatting changes have identical ASTs."
+  ],
+  "remaining": [
+    "Fresh-source Suite observation versions and full four 180-case Runs",
+    "Real same-call primary/fallback and approved write",
+    "Same original browser employee publication/onboarding/formal Task/artifact/evidence and version governance",
+    "Remaining S6 recovery and complete S7 fresh clone/empty volumes/M0-M3/24-item mapping",
+    "Separately authorized S8 independent acceptance"
+  ]
+}

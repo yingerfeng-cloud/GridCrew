@@ -1,0 +1,321 @@
+{
+  "status": "runtime_adopted_single_N04_completed_no_retry_90s_failed",
+  "date": "2026-10-30",
+  "implementation_commit": "e97ef30029399557e8a2a68b1a5a4c4e5867411f",
+  "executable_source_sha256": "7bcecd389db991ee011f6751067df7a6d7e0ffad37004d3372a7eeb0b12454dd",
+  "changes": {
+    "Registry_graph_fresh_IAM_loads_per_call": 2,
+    "logical_resource_evaluations_and_capture_preserved": true,
+    "batch_allowed_evaluations_no_suspension": true,
+    "denial_audit_before_bounded_capture": true,
+    "three_selected_policy_read_loops_use_existing_sets": true,
+    "independent_target_group_intersections_preserved": true,
+    "fresh_IAM_before_and_after_immutable_policy_reads": true,
+    "Document_final_full_check_after_actual_owner_admission_native_reads": true,
+    "Document_final_dependency_graph_reads": 2,
+    "File_and_claim_current_wrapper_unchanged": true,
+    "ten_business_binding_digests_and_schemas_unchanged": true,
+    "new_candidate_or_IAM_required": false,
+    "new_dependency_migration_or_limits": false
+  },
+  "verification": {
+    "root_combined": {
+      "tests": "274",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "336.025"
+    },
+    "root_application": {
+      "tests": "107",
+      "failures": "0",
+      "errors": "0",
+      "skipped": "0",
+      "time": "0.349"
+    },
+    "mypy_source_files": 1719,
+    "ruff_format_diff_passed": true,
+    "agent_reported_174_and_17_groups_overlap_root_do_not_sum": true
+  },
+  "local_measurements": {
+    "Registry_PG": {
+      "kind": "actual_original_PostgreSQL_SELECT_only",
+      "baseline_commit": "e385af6d8fe527aa6d0e9ef3cc121b8faffa1cff",
+      "actors": [
+        "human",
+        "service"
+      ],
+      "pairs_per_actor": 3,
+      "roots": 2,
+      "nodes": 5,
+      "full_graph_and_all_10_authorization_checks_equal": true,
+      "SELECTs_before_after": [
+        39,
+        15
+      ],
+      "median_ms_before_after": [
+        29.705270542763174,
+        12.492625508457422
+      ],
+      "measurement_source_sha256": "f4167e773d6be27c89a8e9feb21823dfddc94995f54927bb8bb24a8388c6b282",
+      "not_final_whole_Task_proof": true
+    },
+    "Document_validation": {
+      "kind": "software_SQL_native_blob_doubles",
+      "alternating_pairs": 5,
+      "full_source_entries_before_after": [
+        12,
+        7
+      ],
+      "complete_dependency_graph_reads_before_after": [
+        4,
+        2
+      ],
+      "median_ms_before_after": [
+        176.93525017239153,
+        97.15604200027883
+      ],
+      "returned_contexts_equal": true
+    },
+    "three_selected_loops": [
+      {
+        "fixture": "test_actual_publication_predecessor_replays_every_file_authorization_check",
+        "IAM_loads_before_after": [
+          14507,
+          6863
+        ],
+        "seconds_before_after": [
+          4.973704917123541,
+          3.8822157920803875
+        ],
+        "all_original_semantic_assertions": "passed",
+        "logical_intersections_and_selected_capture_count_equal": true
+      },
+      {
+        "fixture": "test_full_publication_delivery_retains_every_original_acceptance_check",
+        "IAM_loads_before_after": [
+          41830,
+          18154
+        ],
+        "seconds_before_after": [
+          13.155013999901712,
+          10.890683542005718
+        ],
+        "all_original_semantic_assertions": "passed",
+        "logical_intersections_and_selected_capture_count_equal": true
+      }
+    ],
+    "Registry_only_full_delivery_fixture_first_pair_was_slower": true,
+    "whole_Task_90s_or_P95_proven": false
+  },
+  "preserved_failures": [
+    "Initial helper used local principal type dictionary named types, shadowing types module; failed before graph comparisons; only SELECTs and no business/model actions",
+    "Initial two new Preview adapter tests called nonexistent .check; corrected to actual .current(session,request); old assertions retained",
+    "Initial Doc pair measurement asserted two baseline graphs; actual baseline4/new2 preserved and assertion corrected",
+    "First temporary HTTP fixture setup was sandbox bind denied; root authorized-loopback rerun274 passed",
+    "Intermediate static checks read unfinished test insertion; final1719-file mypy/Ruff pass"
+  ],
+  "private_references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-full-plan-batch-20261030/repair-root-regression.xml",
+      "bytes": 49493,
+      "sha256": "547db0887a01abf7433b8f95b33630b55ac1da9836f2be4a162a759c0a4027e0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-full-plan-batch-20261030/repair-root-application.xml",
+      "bytes": 19550,
+      "sha256": "cfec8b0af02244c2b10ec7631345a55586a6566acf740a0b3ceeed62453de889"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-full-plan-batch-20261030/document-validation-paired-1.json",
+      "bytes": 2864,
+      "sha256": "368029ab5ac592df91ccf67b29358d9febc64e2ca5b11996b37aa127be9e71e4"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-full-plan-batch-20261030/registry-iam-pg-paired-1.json",
+      "bytes": 2417,
+      "sha256": "97b083b7c600e585b1f28aa988df9d9d1a1c8991e97dbc90146c4d2f68cadba0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-full-plan-batch-20261030/registry-iam-pg-pair-preparation-failure.json",
+      "bytes": 361,
+      "sha256": "51d5d8fdf26547d1be385853edd08d23a49e9cb3ba5244b0c2c28a28533da77e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-registry-iam-batch-20261030/paired.json",
+      "bytes": 4933,
+      "sha256": "7fd548d7fd956672d587f6b72f0d424af228172aae7a9dbc52f15fd39e4c11ac"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-registry-iam-batch-20261030/load-callchains.json",
+      "bytes": 66520,
+      "sha256": "d8c701943e9d74bdd8bc1204fafdd4e2e68899bb4cd3b45cf017aea2096e3169"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-selected-policy-loops-20261030/paired-three-loops-1.json",
+      "bytes": 3367,
+      "sha256": "eb72321f2bb31ff45a67f3d6917242cbad0aeb687897911f65362117fedaef3c"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/evaluation-preparation/formal-N04/dispatch-1/after.json",
+      "bytes": 902,
+      "sha256": "7d6b07582a4614151e01182b7bc783be7faf18e7a87b9d49abd8739662c2890e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/evaluation-preparation/formal-N04/observation-1/summary.json",
+      "bytes": 7312,
+      "sha256": "67bfbec9e2d86730f011e7f98e581f7e6f8d19e5d658539c21044b136b127c55"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/evaluation-preparation/formal-N04/observation-1/delivery-verification/summary.json",
+      "bytes": 1175,
+      "sha256": "aa8d8d7a20883273f0a82b3bb719508440c985c761f126b708e2c3bded029fdf"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/evaluation-preparation/formal-N04/reconciliation-1/result.json",
+      "bytes": 578,
+      "sha256": "9c8264869ffe81d06b659ff5399b57f6187040b0dd59b45043ca2937f50d40db"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/evaluation-preparation/formal-N04/control-close-1/result.json",
+      "bytes": 445,
+      "sha256": "2f509cc7b223c6c8ed3b707858b1bdf9d71b07d700c2079252f7cc3859abe075"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/evaluation-preparation/source-window-4/journal-final-1/summary.json",
+      "bytes": 1488,
+      "sha256": "e04a79f79526babf0313f5563221ebe3f3846ee828895f94a71c7cc97bc01308"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/evaluation-preparation/source-window-4/journal-final-1/documents-page.json",
+      "bytes": 1305,
+      "sha256": "df49222d211cbf9cf6ec85a4f71b535ca60f609f0cbbf1dffdaadf39ffbca0f8"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/evaluation-preparation/source-window-4/journal-final-1/publication-page.json",
+      "bytes": 962,
+      "sha256": "4a989c36bd7ce6d5dd8f7f1a85d6b352d290eb2a9ffba1245e35947b245d6db1"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/runtime-preparation/process-api/ready.json",
+      "bytes": 1572,
+      "sha256": "6674d093cdd799761eaf176885c1b7780c29439c01fc7a4838f29e4622c00f80"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/runtime-preparation/process-tool/ready.json",
+      "bytes": 465,
+      "sha256": "d2032d096e61a26329fcf34240b935440fff54571772c5e30d886843e852aad0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/runtime-preparation/process-artifact/ready.json",
+      "bytes": 473,
+      "sha256": "8d01d61c682cb9a3e92b3b1c79a584de0feb18448c91c8b8ffa109a5d65ae3a8"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/runtime-preparation/process-agent/ready.json",
+      "bytes": 467,
+      "sha256": "7747bc09a7eefa6861d83ec5fa4078cf9a45ee324cfbf2e54bc952b7495026dc"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/otlp-task-c368a457-analysis.json",
+      "bytes": 11441,
+      "sha256": "9a0877208bd4a4118c388c3f3aa44e450af51fbbb4df533f691362d704b3e040"
+    }
+  ],
+  "runtime_before_adoption": {
+    "currently_adopted_product_commit": "e385af6d8fe527aa6d0e9ef3cc121b8faffa1cff",
+    "last_single_N04_native_seconds": 137.535,
+    "last_single_N04_eight_facts_verified": true,
+    "last_single_N04_canonical_close_event": 65,
+    "owned_diagnostic_control": "CANCELED",
+    "other179_and_old_File9_preserved": true,
+    "model_requests_from_this_offline_repair": 0,
+    "M3_stage": "S5",
+    "full720_or_release_or_S7_passed": false,
+    "S8_separate": true
+  },
+  "runtime": {
+    "implementation_commit": "e97ef30029399557e8a2a68b1a5a4c4e5867411f",
+    "source_sha256": "7bcecd389db991ee011f6751067df7a6d7e0ffad37004d3372a7eeb0b12454dd",
+    "ready_PIDs": {
+      "api": 30400,
+      "tool": 30698,
+      "artifact": 30952,
+      "agent": 31178
+    },
+    "Suite_version": 3,
+    "evaluation_run_id": "34b7cfbd-db26-5aa9-9786-7bf6b1b3db31",
+    "selected_task_id": "c368a457-1d77-530d-b71a-5b6ddd4dabf6",
+    "native_run_id": "01a18b3a-f6b8-7747-b329-d44828aff676",
+    "native_status": "COMPLETED",
+    "native_seconds": 117.492,
+    "close_event_id": 65,
+    "model_activity_seconds": 22.69,
+    "File_activity_seconds": 30.296,
+    "Document_activity_seconds": 52.26,
+    "delivery_activity_seconds": 11.239,
+    "activity_retry_count": 0,
+    "model_calls": 1,
+    "model_usage": {
+      "input": 5265,
+      "output": 1092,
+      "reasoning": 30
+    },
+    "deliverables": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-authority-read-repair-20261030/evaluation-preparation/formal-N04/observation-1/delivery-verification/deliverable-1.bin",
+        "artifact_id": "addef385-42a7-4be4-9d28-7179118f6861",
+        "version": 1,
+        "bytes": 5041,
+        "sha256": "49e7e668177d2ead41e8127f4cf9bf60dbc44cf08237727813a504676e5edc26",
+        "delivery_status": "delivered",
+        "required_facts": {
+          "verified": true,
+          "matching_document_outputs": 1,
+          "observed_values": {
+            "$sha256": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec",
+            "$byte_length": 81,
+            "$record_count": 2,
+            "record_count": 2,
+            "records.0.name": "甲",
+            "records.0.value": 12,
+            "records.1.name": "乙",
+            "records.1.value": 8
+          },
+          "missing": [],
+          "mismatches": [],
+          "conflicts": []
+        }
+      }
+    ],
+    "all8facts": true,
+    "single90s_pass": false,
+    "formal_full180_pass": false,
+    "other179_attempt0_and_three_previous_Runs_preserved": true,
+    "canonical_reconcile_count": 1,
+    "owned_evaluation_control_closed": "CANCELED",
+    "case_cancels": 0,
+    "global_native_running": 0,
+    "future_model_tests": "not_started_pending_offline_source_reuse_analysis",
+    "M3_stage": "S5",
+    "full720_or_release_or_S7_passed": false,
+    "S8_separate": true
+  },
+  "existing_OTLP_analysis": {
+    "deduplicated_Task_spans": 2332,
+    "Temporal_CLIENT_SERVER_pairs": 1155,
+    "clients_by_activity": {
+      "File": 426,
+      "Document": 613,
+      "delivery": 88,
+      "model": 22,
+      "load_plan": 6
+    },
+    "visible_CLIENT_time_union_seconds": 3.676065,
+    "SQL_span_or_query_metric_coverage": false,
+    "database_count": null,
+    "database_seconds": null,
+    "remaining_time_cannot_be_attributed_to_SQL_CPU_or_storage": true,
+    "new_profiles_models_or_runtime_actions": 0
+  }
+}

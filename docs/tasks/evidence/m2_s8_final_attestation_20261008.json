@@ -1,0 +1,332 @@
+{
+  "schema_version": 1,
+  "kind": "final_independent_m2_s8_closeout_attestation",
+  "reviewer": "/root/m2_s8_independent_acceptance",
+  "review_date": "2026-10-09",
+  "reviewed_at_utc": "2026-10-09T00:49:45.510752+00:00",
+  "reviewed_at_asia_shanghai": "2026-10-09T08:49:45.510752+08:00",
+  "decision": "M2-01--20 independently passed; M2 S8 formally accepted and closed for the dedicated M2 branch",
+  "all_20_passed": true,
+  "m2_20_passed": true,
+  "candidate": {
+    "commit": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+    "tree": "ca7e88f66dc81c74fd0521627bf772bd594a3165",
+    "tag": "refs/tags/codex/m2-s8-candidate-20261008-r4",
+    "tag_object": "23cc463ce6a17647421a869a843d486830138d6b",
+    "frozen_files": 558
+  },
+  "closeout": {
+    "commit": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "tree": "9adfd77bb8054ada85051daf185b5f620dea63a7",
+    "parent": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+    "accepted_tag": "refs/tags/codex/m2-s8-accepted-20261008",
+    "accepted_tag_object": "fd325f025db950d0a24dc1adaad7c009d74057df",
+    "tag_is_annotated": true,
+    "tag_peels_to_closeout": true,
+    "branch": "codex/m2-s8-remediation-20261007",
+    "worktree_clean": true,
+    "files": 561,
+    "docs_only_changed_files": [
+      {
+        "path": "PROJECT_STATUS.md",
+        "bytes": 33117,
+        "sha256": "430d9f2e2a06dfe611e5e09288a4fec83957d59f75e5a9cc350d30b3e66fc1b8"
+      },
+      {
+        "path": "README.md",
+        "bytes": 4167,
+        "sha256": "b25727e5f0133ee03570e4dea86753b629849778aec0c1c8ae8ff751935eb72f"
+      },
+      {
+        "path": "docs/architecture/index.md",
+        "bytes": 1580,
+        "sha256": "a2709f494f0292189e573a55c9db6f3714c5961e200bbd37122fb22ae9264e0b"
+      },
+      {
+        "path": "docs/baseline/SOURCE_MANIFEST.md",
+        "bytes": 6728,
+        "sha256": "de28f3013e5f35d629307979cd93458feedb77aefd99ce6637513da60783ce94"
+      },
+      {
+        "path": "docs/index.md",
+        "bytes": 1902,
+        "sha256": "2ccb501fc821e285669186d86fd0dc1d3352e99f708278f534953cb904f1ded3"
+      },
+      {
+        "path": "docs/tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md",
+        "bytes": 43738,
+        "sha256": "7d4b253ce48453f0508bc4e8d1ab0432236a332e06ea74d5855aab77f2041859"
+      },
+      {
+        "path": "docs/tasks/GridCrew_M2_实施计划.md",
+        "bytes": 251868,
+        "sha256": "f24bf6726f0303a21d1a1f23852ebc1d72d6e204e74ef2828d17907148146175"
+      },
+      {
+        "path": "docs/tasks/GridCrew_M2_独立验收报告.md",
+        "bytes": 11531,
+        "sha256": "a8ac1c4921a19a6c44f65e136c0b64838d4fc3c8b8b26846f6eca6a08b223c1a"
+      },
+      {
+        "path": "docs/tasks/GridCrew_M2_阶段拆分与验收标准.md",
+        "bytes": 11929,
+        "sha256": "f9a518d6f030abca1bc5b7fe947995f51ad8d244d76dd62ba412e887abcd01c3"
+      },
+      {
+        "path": "docs/tasks/GridCrew_R1开发任务总纲.md",
+        "bytes": 9344,
+        "sha256": "a35e1aabe3489d320e0ea1787176399199b5584b4bd82c427835f61c6329fd25"
+      },
+      {
+        "path": "docs/tasks/evidence/index.md",
+        "bytes": 5070,
+        "sha256": "c82e353663152f400e41b20e39b2b1aaf4b0d73c5cd734b84b5316f184c67747"
+      },
+      {
+        "path": "docs/tasks/evidence/m2_s8_independent_review_r4.json",
+        "bytes": 30177,
+        "sha256": "761e5ed6a2436794c5070b469346d7efcdccf6174aa4f88e3311a26e394497e1"
+      },
+      {
+        "path": "docs/tasks/evidence/m2_s8_independent_review_r4.md",
+        "bytes": 11871,
+        "sha256": "401f0b1d1cf0eb14d2d998315a4457c9314b4f4317c47ac6055635a42bacc7f9"
+      },
+      {
+        "path": "docs/tasks/index.md",
+        "bytes": 4195,
+        "sha256": "0c5193ae0463ec0ad74d97525e0516f4abfd38a42f1c371afa80932716d38825"
+      }
+    ]
+  },
+  "checks": {
+    "all_14_docs_byte_identical_to_independent_precheck": true,
+    "product_tests_locks_deployment_unchanged": true,
+    "formal_20_acceptance_standard_unchanged": true,
+    "source_manifest_hashes_and_bytes_correct": true,
+    "readme_status_indexes_task_stage_plan_r1_synced": true,
+    "independent_report_and_json_original_bytes_preserved": true,
+    "r4_and_original_s7_tags_unchanged": true,
+    "no_new_runtime_tests_builds_or_services_in_final_review": true,
+    "no_self_referential_commit_or_receipt_hash": true
+  },
+  "matrix": [
+    {
+      "id": "M2-01",
+      "decision": "passed",
+      "independent_reasoning": "D01 经批准的版本化最小适配关闭；三类正式 Workflow 与 Smoke 分离。Temporal 唯一执行权威；数据库投影/终态对账不决定下一执行步骤，无新平行引擎或 M3 业务越界。"
+    },
+    {
+      "id": "M2-02",
+      "decision": "passed",
+      "independent_reasoning": "真实 Employee/Release/Workflow/ArtifactVersion 可解析并锁定快照；错误、撤销、跨租户引用拒绝。空库、M1升级、隔离升降级、历史数据和复合范围约束均有实际门禁。"
+    },
+    {
+      "id": "M2-03",
+      "decision": "passed",
+      "independent_reasoning": "原子业务事实/Audit/Outbox 与命令键约束；提交前后、Temporal成功后丢回执、HTTP超时和补送竞态只产生一个逻辑执行；同键异参拒绝。"
+    },
+    {
+      "id": "M2-04",
+      "decision": "passed",
+      "independent_reasoning": "真实输入文件、确定性处理、输出字节/hash、ArtifactVersion/Evidence 与真实 Workflow 关闭事实相互绑定，不以文本或模拟完成替代交付。"
+    },
+    {
+      "id": "M2-05",
+      "decision": "passed",
+      "independent_reasoning": "Query 无变更，Signal 接收与处理区分，Update 拒绝/接受/完成可追溯。重复、并发、超时、旧/续 Run 命令不重复执行。"
+    },
+    {
+      "id": "M2-06",
+      "decision": "passed",
+      "independent_reasoning": "多轮输入版本追加且持久等待，旧轮次/撤权拒绝，输入/超时竞态及等待时 Worker 重启后继续由原 Workflow 处理。"
+    },
+    {
+      "id": "M2-07",
+      "decision": "passed",
+      "independent_reasoning": "批准/驳回/退回/条件批准/升级、自审批和越权拒绝、输入改变重审均实跑。执行前 Worker 根据可信现状再鉴权；父子流程取消竞态有实际覆盖。"
+    },
+    {
+      "id": "M2-08",
+      "decision": "passed",
+      "independent_reasoning": "真实 Temporal Schedule，Skip/BufferOne、时区/有效窗口、有限补跑、重复发生、启停/更新/触发竞态及服务身份撤销通过。恢复后原计划暂停且 action 数1，不以数据库记录冒充触发。"
+    },
+    {
+      "id": "M2-09",
+      "decision": "passed",
+      "independent_reasoning": "真 Worker 停启、DB/S3故障、Heartbeat、重试/超时/取消及晚到 attempt；落地后丢回执以副作用幂等记录消重，错误类别和上限有实际检查。"
+    },
+    {
+      "id": "M2-10",
+      "decision": "passed",
+      "independent_reasoning": "等待/执行/副作用后取消与真实补偿、补偿失败后受控恢复通过。取消请求与终态分开；不可逆路径关闭；普通 API 无 Terminate/Reset，原生 Terminate 不被宣称能执行补偿。"
+    },
+    {
+      "id": "M2-11",
+      "decision": "passed",
+      "independent_reasoning": "恢复/重新指派由允许的 Workflow 命令接收，具有权限、原因、幂等回执；任意改状态、绕审批、任意脚本执行拒绝。补偿恢复正例来自真实失败状态。"
+    },
+    {
+      "id": "M2-12",
+      "decision": "passed",
+      "independent_reasoning": "重复/乱序、相同状态多轮、旧Run/迟到Activity、publisher/DB中断及终态对账实跑；持久单调投影遵从原生关闭事实，不充当工作流执行器。"
+    },
+    {
+      "id": "M2-13",
+      "decision": "passed",
+      "independent_reasoning": "双租户、多主体、organization/workspace×空条件/tenant条件的8组真实矩阵，500请求/254拒绝；详情/list/timeline/execution/commands/input/cancel/recovery、审批、计划全部管理写、下载/Evidence覆盖。合法正例先成立，拒绝后业务完整快照不变。可信授权 reader、逐资源过滤、Worker再鉴权及管理面限制经反审。"
+    },
+    {
+      "id": "M2-14",
+      "decision": "passed",
+      "independent_reasoning": "字节/hash、来源/审批/回执关联和事实/Audit/Outbox原子一致。Evidence只追加，与Artifact分离；scope主体无范围Evidence写入拒绝，tenant正例合法，拒绝不追加业务事实；历史证据不可未经授权读/盖/删。"
+    },
+    {
+      "id": "M2-15",
+      "decision": "passed",
+      "independent_reasoning": "五组真实Trace联结、实际指标、日志脱敏、Worker健康/drain和积压/失败/投影落后可发现。system:diagnose为tenant能力，workspace主体403→仅授该tenant动作200真实指标→禁用该assignment后403。"
+    },
+    {
+      "id": "M2-16",
+      "decision": "passed",
+      "independent_reasoning": "原生真实History Replay、时间跳跃、Continue-As-New、跨Run去重、原等待任务跨Worker更新继续；兼容语料及真实历史均未绕过确定性校验。"
+    },
+    {
+      "id": "M2-17",
+      "decision": "passed",
+      "independent_reasoning": "三恢复在独立空目标完成；3份manifest的26个DB/S3/nativeHistory引用逐字节SHA闭合。原5Task/Workflow/Run标识和成果字节保留，等待输入/审批续跑、待补偿恢复、计划不双跑；0丢失/重复。"
+    },
+    {
+      "id": "M2-18",
+      "decision": "passed",
+      "independent_reasoning": "OpenAPI/TS契约无漂移。9份实际Playwright原JSON覆盖10个不同必需spec，真实OIDC多用户完成补参/审批/取消/计划管理、下载字节及刷新事实检查；恢复浏览器核对原任务，不冒称浏览器完成SDK恢复。"
+    },
+    {
+      "id": "M2-19",
+      "decision": "passed",
+      "independent_reasoning": "本轮新克隆/自有frozen环境/全新源空卷，M0/M1质量、安全/许可证/依赖边界、全部实时集成、浏览器和三恢复合取通过。原52容器/61卷/13网络及完整挂接语义不变，六个精确自有project最终资源0。"
+    },
+    {
+      "id": "M2-20",
+      "decision": "passed",
+      "independent_reasoning": "Frozen candidate and exact fresh full run preserved; docs-only closeout commit/tag/561-file software snapshot, unchanged standards/source hashes and clean dedicated M2 worktree independently verified. External attestation binds actual commit and tag without self-reference."
+    }
+  ],
+  "actual_full_gate": {
+    "command": [
+      "/Users/joiefu/Project/GridCrew/.tools/m2-s8-closeout-20261008/independent/attempt-r4-1/candidate/.venv/bin/python",
+      "scripts/gridcrew.py",
+      "verify-m2"
+    ],
+    "candidate": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+    "started_at": "2026-10-08T06:11:13.757663+00:00",
+    "ended_at": "2026-10-08T06:44:03.491870+00:00",
+    "seconds": 1969.767,
+    "exit_code": 0,
+    "log": "full-verify-m2-attempt1.log",
+    "log_sha256": "8bd99c82edf068abfd770b345df0827f8d0aa0d0c23c3620f50ef6dd2e5c4e65",
+    "archived_files": 168,
+    "session_id": 3591,
+    "pid": 69625,
+    "no_resume_no_test_selection": true
+  },
+  "actual_counts": {
+    "software_python": 687,
+    "software_typescript": 19,
+    "platform": 26,
+    "execution": 78,
+    "execution_browser": 19,
+    "restoration": 3,
+    "integration_total": 126,
+    "unified_commands_zero": 44,
+    "fresh_commands_zero": 4,
+    "outer_preparation_commands_zero": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "scope": {
+    "groups": 8,
+    "requests": 500,
+    "denials": 254,
+    "denials_business_facts_unchanged": true
+  },
+  "browser_distinct_specs": [
+    "health.spec.ts",
+    "m1-login.spec.ts",
+    "m1-platform.spec.ts",
+    "m1-restored-environment.spec.ts",
+    "m2-s3-approval.spec.ts",
+    "m2-s4-schedule.spec.ts",
+    "m2-s7-restored-task.spec.ts",
+    "m2-s7-task-cancel.spec.ts",
+    "m2-s7-task-create.spec.ts",
+    "m2-s7-task-result.spec.ts"
+  ],
+  "restoration_cases": 3,
+  "restore_references_sha_verified": 26,
+  "resources": {
+    "containers": 52,
+    "volumes": 61,
+    "networks": 13,
+    "before_after_identical": true,
+    "sha256": "589cb9c970d6f50a98e043e4d0b9332d22ab086f06274a0074bbe8ccc85d2fe4",
+    "all_mount_fields_equal_ignoring_only_list_order": true,
+    "owned_projects": [
+      "gridcrew-m2-verify-cfe4f4da1d5a",
+      "gridcrew-m2-platform-restore-63c65008a816",
+      "gridcrew-m2-s6-dr-2746407f227c-source",
+      "gridcrew-m2-s6-dr-2746407f227c-restore",
+      "gridcrew-m2-s6-dr-2dfcdef56013-source",
+      "gridcrew-m2-s6-dr-2dfcdef56013-restore"
+    ],
+    "owned_project_resources_remaining": 0
+  },
+  "final_software_review": {
+    "executed_by": "root; independent reviewer checked original logs, receipts, manifest and all source bytes, did not rerun",
+    "software_snapshot_commit": "938bb9ef078b5d8bfc8f28b15b245be2f8f7d342",
+    "snapshot_tree_equals_closeout": true,
+    "source_files": 561,
+    "passed_python": 687,
+    "passed_typescript": 19,
+    "seconds": 57.099,
+    "software_commands": 5,
+    "all_exit_zero": true,
+    "strict_docs_security_diff_all_exit_zero": true,
+    "quality_log_sha256": "235f196d7bab4f77336189aef1027e8b58dc506dc83828481595b30c6bcfb089",
+    "manifest_sha256": "9de234a1a6b163137cfad499d09ab198e229e39f9cd057fd92ed7e14d461de31",
+    "manifest_files": 13,
+    "manifest_path": "/Users/joiefu/Project/GridCrew/.tools/m2-s8-closeout-20261008/final-software-closeout/manifest.json"
+  },
+  "evidence_chain": {
+    "precloseout_19_pass_report_sha256": "401f0b1d1cf0eb14d2d998315a4457c9314b4f4317c47ac6055635a42bacc7f9",
+    "precloseout_sanitized_references_sha256": "761e5ed6a2436794c5070b469346d7efcdccf6174aa4f88e3311a26e394497e1",
+    "independent_byte_closure_sha256": "0cd60edc7402ebeb3ff902cc903118131ac79ccb69b9a457768092eac5a28728",
+    "media_manifest_path": "/Users/joiefu/Project/GridCrew/.tools/m2-s8-closeout-20261008/independent/attempt-r4-1/independent-media-manifest-r4.json",
+    "media_manifest_sha256": "9a05c2bc3ebd4a188a519962abd95eca487a08694017632dd1b8182c2b375d2a",
+    "media_files_verified": 892,
+    "raw_files": 168,
+    "current_full_gate_raw_files": 160,
+    "pre_candidate_supplement_raw_files": 8,
+    "delivery_manifest_sha256": "c6228cc7295c5a4f7b19d927eef70d36fd459d46fe3269dd4911209292579837",
+    "docs_precheck_sha256": "bd74e9419d4346bd7b822c18debe5af56bbd40ae98b5a6f9818956bedb3e5adc",
+    "final_review_tool_sha256": "f7a60cf005dd82e8c1f0a50504d052d2df6f03682aeb45310aae420e94fcfb7a"
+  },
+  "effective_external_record": "docs/tasks/evidence/m2_s8_final_attestation_20261008.json in main workspace; exact original bytes must be retained",
+  "remaining_m2_blockers": [],
+  "limitations": [
+    "Historical safety-blocked online probes not retried or claimed completed; current eight real scope groups are separately authorized tests in final candidate",
+    "Old missing raw does not support final decision; current raw/media closure independently checked",
+    "Known future compose/M1 partial-backup/browser-timeout diagnostic retention limitations disclosed, not hit by this successful complete run",
+    "No claim that main checkout with preserved user M3 changes is clean; closing scope is M2 dedicated worktree",
+    "Historical failures and r4 preflight resource difference/parse mistakes retained; final r4 full started once"
+  ],
+  "remote_ci": "not_run_no_git_remote",
+  "acceptance_scope_exclusions": [
+    "Main workspace current M3 changes are not accepted or merged by this decision",
+    "No claim of clean main workspace; only dedicated M2 worktree is clean",
+    "No authorization to start M3, production/customer integration or new test environments"
+  ],
+  "historical_precloseout_pending_reports_retained": true,
+  "stop_after_m2_closeout": true
+}

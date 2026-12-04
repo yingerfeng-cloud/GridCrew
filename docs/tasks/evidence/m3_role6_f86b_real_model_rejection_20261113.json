@@ -1,0 +1,93 @@
+{
+  "status": "first_actual_Task_failed_no_continuation_or_score",
+  "product_commit": "f17eb776",
+  "source_sha256": "9565796a7a7a134849f860aa16d41606528fe6195db229f64809fdfe16b985ab",
+  "original_environment_migration": {
+    "head": "0112_m3_review_claim_sources",
+    "only_function": "gridcrew_evaluation_run_graph",
+    "business_counts_preserved": true,
+    "all_other_functions_unchanged": true,
+    "OIDs_owners_ACLs_triggers_constraints_preserved": true,
+    "resources_unchanged": true,
+    "original": {
+      "path": ".tools/m3-owned-business-host-20261102/review-claim-original-0112-20261113-1/apply/result.json",
+      "sha256": "5bd6f869e437038895d4e89c9f920450dd8748620a7fa2b932b6b6e1234186d5"
+    }
+  },
+  "Suite": {
+    "version": 3,
+    "normal_API_POSTs": 1,
+    "OIDC_revoked": true,
+    "original": {
+      "path": ".tools/m3-owned-business-host-20261102/delivery-review-claims-suite-20261113-1/execution/result.json",
+      "sha256": "9f5f203284a90b60f6fa6c8b1a5e08bfc143b5d7f7789e4fd99bb3a770b4a7ee"
+    }
+  },
+  "run_id": "f86bcb45-5d59-5b28-ae1d-b71bd479a252",
+  "task_id": "0ff11230-c72a-50c9-aec3-7ceeef9bd949",
+  "workflow_id": "gc-task-v1-ad104a6e62b55382b8d968acd5bf958c-0ff11230c72a50c9aec37ceeef9bd949",
+  "native_run_id": "01a1d1c4-e9f8-7cf0-940e-d25ec74d4ef8",
+  "native_status": "FAILED",
+  "native_events": 39,
+  "actual_registered_assignments": 180,
+  "remaining_not_started": 179,
+  "continuation_sent": false,
+  "Task_model_calls": 1,
+  "actual_model": "gpt-6.1-terra",
+  "usage": {
+    "input_tokens": 5666,
+    "output_tokens": 460
+  },
+  "gateway_receipt": {
+    "outcome": "failed",
+    "reason_code": "model.semantic_validation_required",
+    "schema_validation": "not_checked"
+  },
+  "checked_candidate": {
+    "disposition": "refuse",
+    "plan_steps": 0,
+    "rationale": "所装配的交付复核能力仅支持按明确定位符检查引用，不能核验成果全部引用；缺少完成完整目标的能力。",
+    "scope": "exact protected original SHA and current collector EVIDENCE_READ verified"
+  },
+  "actual_input": {
+    "sources": [
+      "delivery.receipt",
+      "source.alpha",
+      "delivery.claim"
+    ],
+    "claim_and_receipt_distinct_Artifact_ids_equal_hash": true,
+    "original": {
+      "path": ".tools/m3-owned-business-host-20261102/role6-f86b-first-failure-originals-20261113-1/actual-input-bundle.json",
+      "sha256": "d7988a45eca7b95a2c0e53afb7c8ab139fb5fd57149f96d42c1a96e5185e8d5f"
+    }
+  },
+  "cleanup": {
+    "owned_controller_session": 28283,
+    "controller_exit_code": 0,
+    "OIDC_normal_exit_after_API_restore": true,
+    "preparation_API_session": 87683,
+    "preparation_API_exit_code": 130,
+    "restored_API_session": 6798,
+    "restored_API_PID": 71077,
+    "restored_API_exit_code": 1,
+    "restored_API_process_gone_and_port_free_verified": true,
+    "restored_API_interrupt_unhandled_process_event_preserved": true,
+    "original_persistent_services_and_data_retained": true
+  },
+  "failure_original": {
+    "path": ".tools/m3-owned-business-host-20261102/role6-f86b-first-failure-originals-20261113-1/result.json",
+    "sha256": "9063015379af1074ae71ebeed3fb878c733d5ad4b18fa80ecec28401200b0755"
+  },
+  "history_original": {
+    "path": ".tools/m3-owned-business-host-20261102/role6-f86b-first-failure-originals-20261113-1/native-history.json",
+    "sha256": "859690e545823c887e1c3558f9feeda71de49ea52a1c1a3a76ed3e40cc221242"
+  },
+  "decision_original": {
+    "path": ".tools/m3-owned-business-host-20261102/role6-f86b-first-failure-originals-20261113-1/actual-decision-bundle.json",
+    "sha256": "e0eeffcd0acc0146b18152ff7211c0d67415e8843c5556bf5d5b90c44aeaba56"
+  },
+  "diagnostic_model_calls": 0,
+  "diagnostic_Task_retries": 0,
+  "formal_scores": 0,
+  "M3_complete": false
+}

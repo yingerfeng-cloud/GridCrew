@@ -1,0 +1,42 @@
+[project]
+name = "gridcrew-api"
+version = "0.0.0"
+description = "GridCrew HTTP API"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "alembic==1.20.0",
+  "authlib==1.8.0",
+  "fastapi>=0.140,<0.141",
+  "gridcrew-application",
+  "gridcrew-config",
+  "gridcrew-contracts",
+  "gridcrew-object-store",
+  "gridcrew-model-gateway",
+  "gridcrew-observability",
+  "gridcrew-persistence",
+  "gridcrew-temporal-workflows",
+  "gridcrew-tool-gateway",
+  "httpx2==2.13.0",
+  "joserfc==1.7.5",
+  "python-multipart==0.0.32",
+  "temporalio==1.30.0",
+  "uvicorn[standard]>=0.35,<0.36",
+]
+
+[tool.uv.sources]
+gridcrew-application = { workspace = true }
+gridcrew-config = { workspace = true }
+gridcrew-contracts = { workspace = true }
+gridcrew-object-store = { workspace = true }
+gridcrew-model-gateway = { workspace = true }
+gridcrew-observability = { workspace = true }
+gridcrew-persistence = { workspace = true }
+gridcrew-temporal-workflows = { workspace = true }
+gridcrew-tool-gateway = { workspace = true }
+
+[project.scripts]
+gridcrew-api = "gridcrew_api.main:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

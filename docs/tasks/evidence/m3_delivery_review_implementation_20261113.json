@@ -1,0 +1,162 @@
+{
+  "status": "implemented_increment_not_M3_accepted",
+  "stage": "S5",
+  "formal_scores": 0,
+  "required_formal_scores": 720,
+  "product_commit": "2a4f30b5b29535fc79578564f5107c9ebe1864f4",
+  "source_sha256": "0aa1b7b4885a4a4b00588453ff3c2ac96f3082c3e80c5c285fa37616766ba2ed",
+  "implementation": [
+    "independent source-grounded delivery review Skill",
+    "current permission and native attempt checks",
+    "default Worker and API implementation catalog",
+    "deterministic original-result reconstruction",
+    "delivery V5 and immutable Role6 sources",
+    "0111 exact additive function migration"
+  ],
+  "changed_source_files": [
+    "apps/api/src/gridcrew_api/registry_catalog.py",
+    "packages/py/application/src/gridcrew_application/acceptance_decisions.py",
+    "packages/py/application/src/gridcrew_application/agent_decisions.py",
+    "packages/py/application/src/gridcrew_application/evaluation_delivery_observations.py",
+    "packages/py/application/src/gridcrew_application/model_messages.py",
+    "packages/py/application/src/gridcrew_application/position_blueprints.py",
+    "packages/py/application/src/gridcrew_application/source_observations.py",
+    "packages/py/application/src/gridcrew_application/task_delivery.py",
+    "packages/py/application/tests/test_m3_position_blueprints.py",
+    "packages/py/contracts/src/gridcrew_contracts/evaluation_deliveries.py",
+    "packages/py/contracts/src/gridcrew_contracts/position_blueprints.py",
+    "packages/py/contracts/src/gridcrew_contracts/task_delivery_reader.py",
+    "packages/py/persistence/src/gridcrew_persistence/capability_call_checks.py",
+    "packages/py/persistence/src/gridcrew_persistence/capability_outputs.py",
+    "packages/py/persistence/src/gridcrew_persistence/capability_publication.py",
+    "packages/py/persistence/src/gridcrew_persistence/evaluation_content_sources.py",
+    "packages/py/persistence/src/gridcrew_persistence/evaluation_delivery_sources.py",
+    "packages/py/persistence/src/gridcrew_persistence/platform_skill_results.py",
+    "packages/py/tool_gateway/src/gridcrew_tool_gateway/agent_contracts.py",
+    "packages/py/tool_gateway/src/gridcrew_tool_gateway/deployment_catalog.py",
+    "packages/ts/contracts/openapi.json",
+    "packages/ts/contracts/src/generated.ts",
+    "tests/integration/test_m3_business_request_manifest.py",
+    "tests/integration/test_m3_file_v2_results.py",
+    "tests/integration/test_m3_file_v3_results.py",
+    "tests/integration/test_m3_fragment_context_suite_constraints.py",
+    "tests/integration/test_m3_ordered_context_suite_constraints.py",
+    "tests/integration/test_m3_position_blueprints.py",
+    "tests/integration/test_m3_role_v2_constraints.py",
+    "tests/integration/test_m3_role_v4_constraints.py",
+    "tests/integration/test_m3_role_v5_constraints.py",
+    "tests/integration/test_m3_task_delivery_constraints.py",
+    "tests/test_m3_approval_prompt_suite_migration.py",
+    "tests/test_m3_bound_input_suite_migration.py",
+    "tests/test_m3_capability_worker.py",
+    "tests/test_m3_citation_duty_suite_migration.py",
+    "tests/test_m3_commit_query_plans.py",
+    "tests/test_m3_database_validation.py",
+    "tests/test_m3_delivery_duty_suite_migration.py",
+    "tests/test_m3_exact_args_suite_migration.py",
+    "tests/test_m3_file_composition_suite_migration.py",
+    "tests/test_m3_integrity_prompt_suite_migration.py",
+    "tests/test_m3_native_argument_key_suite_migration.py",
+    "tests/test_m3_native_argument_suite_migration.py",
+    "tests/test_m3_native_prompt_suite_migration.py",
+    "tests/test_m3_ordered_context_suite_migration.py",
+    "tests/test_m3_prior_fault_input_migration.py",
+    "tests/test_m3_privacy_witness_suite_migration.py",
+    "tests/test_m3_role_scope_suite_migration.py",
+    "tests/test_m3_role_v4_migration.py",
+    "tests/test_m3_role_v5_migration.py",
+    "workers/tool/src/gridcrew_worker_tool/capability_execution.py",
+    "workers/tool/src/gridcrew_worker_tool/capability_factory.py",
+    "migrations/versions/0111_m3_delivery_review.py",
+    "packages/py/application/src/gridcrew_application/delivery_review.py",
+    "packages/py/contracts/src/gridcrew_contracts/delivery_review.py",
+    "packages/py/contracts/src/gridcrew_contracts/task_delivery_v5.py",
+    "packages/py/persistence/src/gridcrew_persistence/delivery_review_skill_results.py",
+    "packages/py/persistence/src/gridcrew_persistence/skill_admission.py",
+    "packages/py/tool_gateway/src/gridcrew_tool_gateway/delivery_review_bindings.py",
+    "tests/fixtures/m3_delivery_review.py",
+    "tests/test_m3_delivery_review.py",
+    "tests/test_m3_delivery_review_execution.py",
+    "tests/test_m3_delivery_review_migration.py",
+    "workers/tool/src/gridcrew_worker_tool/delivery_review_execution.py"
+  ],
+  "verification": {
+    "related_regression": {
+      "passed": 597,
+      "source_sha256": "e6decfb767185f861b9cecc81790ded35fa66e595d20be13360b52fed7f601f5",
+      "record": "/Users/joiefu/Project/GridCrew/.tools/m3-delivery-review-software-20261112-1/result.json"
+    },
+    "latest_focused_software": {
+      "passed": 45,
+      "failed": 0,
+      "source_sha256": "0aa1b7b4885a4a4b00588453ff3c2ac96f3082c3e80c5c285fa37616766ba2ed",
+      "junit": "/Users/joiefu/Project/GridCrew/.tools/m3-delivery-review-final-20261113-1/review-tests.xml"
+    },
+    "migration_preparation_checks": {
+      "passed": 71,
+      "scope": "software-only migration and plan checks"
+    },
+    "ruff": {
+      "passed": true
+    },
+    "mypy": {
+      "passed": true,
+      "changed_source_files": 63
+    },
+    "generated_contract_reproducibility": {
+      "passed": true,
+      "record": "/Users/joiefu/Project/GridCrew/.tools/m3-delivery-review-final-software-20261112-1/contracts.log"
+    },
+    "contracts_typecheck": {
+      "passed": true,
+      "record": "/Users/joiefu/Project/GridCrew/.tools/m3-delivery-review-final-software-20261112-1/contracts-typecheck.log"
+    },
+    "secret_scan": {
+      "passed": true,
+      "files": 3408,
+      "record": "/Users/joiefu/Project/GridCrew/.tools/m3-delivery-review-final-20261113-1/final-checks-corrected.json"
+    }
+  },
+  "database": {
+    "original_attempt": {
+      "source_sha256": "be5d13939748ab70ec7f51ada2bc21d1f490ac0c7db60d4f755d8657ec8b20f5",
+      "modules": 62,
+      "empty_and_M2_upgrade_passed": 1,
+      "integration_passed": 1076,
+      "integration_failed": 9,
+      "result": "/Users/joiefu/Project/GridCrew/.tools/m3-delivery-review-database-20261112-1/execution/result.json",
+      "failure_preserved": true
+    },
+    "targeted_repair": {
+      "passed": 12,
+      "failed": 0,
+      "scope": "all nine failed cases plus the three other implementation-catalog routes",
+      "source_sha256": "0aa1b7b4885a4a4b00588453ff3c2ac96f3082c3e80c5c285fa37616766ba2ed",
+      "result": "/Users/joiefu/Project/GridCrew/.tools/m3-delivery-review-database-repair-20261113-1/execution/result.json"
+    },
+    "same_source_complete_62_module_gate_passed": false,
+    "owned_resources_cleaned": true,
+    "preexisting_resources_unchanged": true,
+    "original_database_migrated": false,
+    "original_database_head_last_verified": "0110_m3_file_composition"
+  },
+  "runtime": {
+    "models_sent": 0,
+    "API_30179": "normally_stopped_exit0",
+    "workers": "off",
+    "frontend": "off"
+  },
+  "remaining": [
+    "apply reviewed 0111 to original environment",
+    "register/freeze actual new candidate and sources",
+    "one real normal canary then original complete 720 evaluations",
+    "publication/onboarding/formal-Task browser loop",
+    "remaining S6 and full same-source S7",
+    "24-item joint independent judgment; S8 separate authorization"
+  ],
+  "limitations": [
+    "Software fixtures use explicit SQL/native/blob boundaries; no claim of new real model acceptance.",
+    "Old b90 16175 software and 196 Replay results retain their original source scope.",
+    "The full database failure plus targeted repair is not a full current-source S7 pass."
+  ]
+}

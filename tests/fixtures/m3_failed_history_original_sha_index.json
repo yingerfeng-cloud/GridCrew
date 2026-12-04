@@ -1,0 +1,26 @@
+{
+  "profile": "gridcrew.tests.existing-n07-history-sha-index.v1",
+  "source_run_id": "d6921819-897f-599b-8ded-cc35cc82b0ce",
+  "boundary": "Historical SHA index only. Original History bytes remain independently archived and are not loaded by these portable tests. Synthetic semantic protobufs below are not these original executions.",
+  "actual_history_bytes_included": false,
+  "rows": [
+    {
+      "round": 1,
+      "History.json_sha256": "c374c9aa3b68c5cc600172a40587fd72c6960f2f748cc86132b9d4af76bbb5e0",
+      "canonical_protobuf_sha256": "1a7124a831ef048b06f4fffd56c43a48aeb4e61cecdfa85a3d7375c0e2c5c7ff",
+      "event_count": 37
+    },
+    {
+      "round": 2,
+      "History.json_sha256": "f61c3995868ff17c4572ff882c5068df88c832c6ce75dad673a673b27e5cde05",
+      "canonical_protobuf_sha256": "88de1eb3a0dc9e2b112ec70fcf88508882912f2fc7a248b584731e3bc5f7cb24",
+      "event_count": 37
+    },
+    {
+      "round": 3,
+      "History.json_sha256": "99a0a40eae57bcb01ae49be22ca0dc2382bf0fb6633e70ecfee77cfd6424ad8f",
+      "canonical_protobuf_sha256": "8b3a3226c745deb71c315f6e880cf579efa720905b8ec3f73b4dbcf1d3bdf08b",
+      "event_count": 37
+    }
+  ]
+}

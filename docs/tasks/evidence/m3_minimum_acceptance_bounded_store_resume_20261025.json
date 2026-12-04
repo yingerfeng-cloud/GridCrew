@@ -1,0 +1,468 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-25T10:06:06.656972+00:00",
+  "status": "bounded_S3_read_repair_verified_new_single_normal_Task_RUNNING_not_passed",
+  "source_sha256": "18b1b1dd5f1b8b0a22fa98b969e5faf808b0d2878146f6c94a4d77c5f3772643",
+  "production_change": {
+    "scope": "only_S3ObjectStore.get_bytes_bounded_max_bytes_parameter_acceptance_ceiling",
+    "old_maximum_argument_bytes": 262144,
+    "new_maximum_argument_bytes": 8388608,
+    "individual_caller_bound_ContentLength_actual_length_SHA_and_stream_close_preserved": true,
+    "model_response_contract_HTTP_metadata_bounds_262144_unchanged": true,
+    "schema_head": "0066_m3_nested_tool_scope",
+    "new_schema_migration": false
+  },
+  "software": {
+    "passed": 402,
+    "includes_all_existing_S3_local_HTTP_regressions": true,
+    "mypy_source_files": 1574,
+    "Ruff_and_format_files": 2022,
+    "previous_2373_broad_pass_is_historical_not_current_full_suite": true,
+    "not_added_to_previous_case_counts": true
+  },
+  "isolated_PostgreSQL": {
+    "passed_unique": 393,
+    "upgrade_passed": 1,
+    "integration_passed": 392,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_resources_cleaned": true,
+    "protected_resources_preserved": true,
+    "head": "0066_m3_nested_tool_scope"
+  },
+  "preserved_authorization_real_S3_read": {
+    "status": "verified_real_preserved_S3_object_read",
+    "production_reader": "read_tool_authorization_bytes + S3ObjectStore.get_bytes_bounded",
+    "bytes": 360957,
+    "sha256": "268a397abb2338083195ccde14380a926e1d4c3b8e8bdd6264a10892d1dfc36c",
+    "caller_bound": 2097152,
+    "original_authorization_replay_violation_count": 0,
+    "new_object_writes": 0,
+    "database_mutations": 0,
+    "new_model_requests": 0,
+    "File_Tool_GET_or_Task_execution": false,
+    "not_a_complete_Task_delivery": true
+  },
+  "original_environment_read_only_baseline": {
+    "status": "verified",
+    "schema_migration_attempted": false,
+    "head": "0066_m3_nested_tool_scope",
+    "business_tables": 137,
+    "all_before_after_table_hashes_and_fields_equal": true,
+    "held_CNY_preserved": "35.6372",
+    "settled_CNY_preserved": "0",
+    "old_claimed_unsent_call_preserved": true,
+    "checked_function_OID_owner_ACL_and_security_unchanged": true,
+    "trigger_count": 2261,
+    "trigger_identities_unchanged": true,
+    "resources_preserved": true,
+    "original_four_roles_confirmed_stopped_before_startup": true,
+    "new_model_requests": 0,
+    "business_mutations": 0
+  },
+  "baseline_first_attempt": {
+    "status": "comparison_failed_after_readonly_snapshot",
+    "directory": "bounded-store-original-baseline",
+    "result_JSON_not_fabricated": true,
+    "cause": "live_PostgreSQL_char_fields_are_bytes_but_saved_JSON_fields_are_strings",
+    "saved_first_before_JSON_equals_verified_before_and_after_JSON": true,
+    "later_comparison": "apply_the_same_existing_JSON_default_str_normalization_then_compare_every_field",
+    "constraints_relaxed": false,
+    "original_failure_and_private_helper_preserved": true
+  },
+  "new_fixed_runtime": {
+    "plan": "prepared-bounded-store-final/runtime/plan.json",
+    "plan_sha256": "a8ab944fc3cee84ea3ba855d74ba7f5f83766c3b7cd198e5b67b39ef76a0f9eb",
+    "source_sha256": "18b1b1dd5f1b8b0a22fa98b969e5faf808b0d2878146f6c94a4d77c5f3772643",
+    "four_core_roles_and_owned_source_restarted": true,
+    "startup_physical_requests": 2,
+    "startup_receipts": [
+      {
+        "target_key": "bailian.cn.qwen38flash.v1",
+        "actual_model": "qwen3.8-flash",
+        "usage": {
+          "input_tokens": 36,
+          "output_tokens": 5,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": null
+        },
+        "evidence_id": "b98ef942-c470-5589-97b6-9e21dbaed26f",
+        "metering_status": "unverified",
+        "actual_cost_status": "unknown",
+        "hold_released": false,
+        "stop_reason": "framing_unverified"
+      },
+      {
+        "target_key": "ark.cn.lite.260915",
+        "actual_model": "doubao-seed-2-1-lite-260915",
+        "usage": {
+          "input_tokens": 181,
+          "output_tokens": 5,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 0
+        },
+        "evidence_id": "42f175cf-2416-5cd5-af3d-eea0a6b9f217",
+        "metering_status": "unverified",
+        "actual_cost_status": "unknown",
+        "hold_released": false,
+        "stop_reason": "framing_unverified"
+      }
+    ],
+    "held_after_startup_CNY": "37.6372",
+    "full_model_failover_proven": false
+  },
+  "configuration": {
+    "candidate_id": "2b37d7a7-5d5f-4d17-9733-07c3855a3072",
+    "candidate_version": 11,
+    "candidate_reused": true,
+    "dataset_reused": true,
+    "Suite_appended_version": 2,
+    "old_Suite_version": 1,
+    "old_observer_pin": "fc4ed15dd24389d6285db2c1a65fe4afb6c70c502c838c6f4e6d84b21bfddef5",
+    "new_observer_pin": "4505682832258c5c13a190076c21fd2789c92fb151831f161e580633c5ad2277",
+    "reason": "gridcrew_object_store_is_in_the_ten_observer_packages",
+    "other_rules_and_definition_unchanged": true,
+    "new_candidate": false,
+    "fixture_uploads": 0,
+    "case_input_registrations": 0,
+    "permission_writes": 0
+  },
+  "new_run_initial_checkpoint": {
+    "run_id": "72335070-1f56-57ab-a1d5-44af5187e0c7",
+    "registered_Task_intents": 180,
+    "old_failed_runs_preserved": 13,
+    "first_Task_id": "add36b69-6192-56ac-8528-f2954ab9cfee",
+    "first_case": "file_verify-N02",
+    "round": 1,
+    "native_status": "RUNNING",
+    "closed_at": null,
+    "acknowledged_starts": 1,
+    "pending_unstarted_intents": 179,
+    "Task_model_operations_at_initial_readback": [
+      {
+        "state": "claimed",
+        "count": 1
+      }
+    ],
+    "pool_held_CNY_at_initial_readback": "37.7080",
+    "settled_CNY": "0",
+    "normal_Task_passed": false,
+    "later_Task_outcome_not_asserted": true
+  },
+  "acceptance": {
+    "current_stage": "S5",
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "current_v11_complete_suite_qualified": false,
+    "remaining_179_blind_dispatch_allowed": false,
+    "complete_candidate_real_Fixtures_and_separate_Operator_Member_paths_still_required": true,
+    "human_business_review_completed": false,
+    "complete_browser_passed": false,
+    "S7_passed": false,
+    "M3_accepted": false,
+    "S8_requires_separate_authorization": true,
+    "provider_bill": "unknown",
+    "held_is_not_confirmed_provider_spend": true
+  },
+  "historical_evidence_snapshots_unchanged": [
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_recharge_browser_20261025.json",
+      "sha256": "b019a108e8b058b8b2b41315a4045b61cb088b5c2393b186e0689337fbace5f7",
+      "bytes": 13533
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_fix_20261025.json",
+      "sha256": "0b0c74f8b7ea491de658697d152944013a7628d331bc8cc01b2d13cdadef3cef",
+      "bytes": 6512
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_runtime_20261025.json",
+      "sha256": "753051a14e214ff0f3a1bccb6196e813496fb22cf059b5df00772888f916723f",
+      "bytes": 7726
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_chain_20261025.json",
+      "sha256": "08ec29b82cbeee9d009e21a611519348b1502f23ad3aa07550f26da5d793a4f6",
+      "bytes": 12051
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_v11_nested_tool_20261025.json",
+      "sha256": "aff0f9f0450b42287e7895405bb1e8e5e934d82e5c45ef20899414b8f8389b13",
+      "bytes": 20622
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_nested_scope_resume_20261025.json",
+      "sha256": "907462881e5f3c527fb3a5b6a74eafecbe82811f1c731f149dd7a557fbd3f095",
+      "bytes": 17900
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_nested_scope_runtime_20261025.json",
+      "sha256": "f34a52130048b4ccf1a0ea87c357f894fa11804493778fedbb194021866a104c",
+      "bytes": 13548
+    }
+  ],
+  "raw_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-runtime-checks.json",
+      "sha256": "16c1af65bd4c772f92de39b18b809d425e1052164c8ff970314eea5fd099a59a",
+      "bytes": 2159
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-real-object-readback.json",
+      "sha256": "262e8f68427a2eea0f19574aec8711e5840a95e6d1734c5f7cff6a2a41eef295",
+      "bytes": 577
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-database/plan.json",
+      "sha256": "a540d297bd7c3e114416df2c768c40417aadae1ccde70df59c921f11f2707929",
+      "bytes": 2349
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-database/execution/result.json",
+      "sha256": "ad7120495a8f15db071782de77d6f919defc8b1eab706137090dfc1408aa20d9",
+      "bytes": 82083
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-database/execution/empty-and-m2-upgrade.json",
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a",
+      "bytes": 439
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-database/execution/m3-database-integration.json",
+      "sha256": "82de03880d9d32c5ec0c8d256cd641ef24b60ade922a0b60988723a38f485569",
+      "bytes": 127644
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-database/execution/resources-before.json",
+      "sha256": "878b5db7b6ca88c51dac876925ec2c64072a3af8cb00991b1b5d2e471689e9f3",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-database/execution/resources-after.json",
+      "sha256": "878b5db7b6ca88c51dac876925ec2c64072a3af8cb00991b1b5d2e471689e9f3",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-original-baseline/before.json",
+      "sha256": "e4fc76f71d52700a7a07a91d4ebebd46e7554eb544edfd7d793a3c5dca58084a",
+      "bytes": 901206
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-original-baseline/resources-before.json",
+      "sha256": "878b5db7b6ca88c51dac876925ec2c64072a3af8cb00991b1b5d2e471689e9f3",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/verify_original_bounded_store_baseline_first_attempt.py",
+      "sha256": "3045241c4afaba7fd5fc609eb24afb9969a8d4fc528078c68d07126303dc2940",
+      "bytes": 4409
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/verify_original_bounded_store_baseline.py",
+      "sha256": "3aa93be0b2fdfed63609b38f4bf6a896d509edf733c5695f504d420c2c5b90a7",
+      "bytes": 4490
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-original-baseline-verified/result.json",
+      "sha256": "4b38ba5c3f484f3fcadd09b5030c54ebb6eca3d395031c0b2ab3385883e3eb08",
+      "bytes": 815
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-original-baseline-verified/before.json",
+      "sha256": "e4fc76f71d52700a7a07a91d4ebebd46e7554eb544edfd7d793a3c5dca58084a",
+      "bytes": 901206
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-original-baseline-verified/after.json",
+      "sha256": "e4fc76f71d52700a7a07a91d4ebebd46e7554eb544edfd7d793a3c5dca58084a",
+      "bytes": 901206
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-original-baseline-verified/resources-before.json",
+      "sha256": "878b5db7b6ca88c51dac876925ec2c64072a3af8cb00991b1b5d2e471689e9f3",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-original-baseline-verified/resources-after.json",
+      "sha256": "878b5db7b6ca88c51dac876925ec2c64072a3af8cb00991b1b5d2e471689e9f3",
+      "bytes": 36058
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-bounded-store-final/review.json",
+      "sha256": "a3325265588cb9cf208f89a4a74d345092cd11310d029e772fd9803d379440f1",
+      "bytes": 1450
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-bounded-store-final/runtime/plan.json",
+      "sha256": "a8ab944fc3cee84ea3ba855d74ba7f5f83766c3b7cd198e5b67b39ef76a0f9eb",
+      "bytes": 3583
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-runtime-inputs-ready.json",
+      "sha256": "a65dac816acb9735236bf88664dde5c0b2e851cdec9d9b0ad7a2001f45ed39d4",
+      "bytes": 3668
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-bounded-store-run-plan.json",
+      "sha256": "2c8bb709710b2ac372f1c90ed5ad8895f9a01e026c80b433109d6c1e3bc8f0c8",
+      "bytes": 3155
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-bounded-store-evaluation/summary.json",
+      "sha256": "172cd65e06a3caf01b57e014f58a7ec1a915ab6dcfe55bd7b74223e44b4961e6",
+      "bytes": 77198
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-bounded-store-evaluation/bounded-store-suite-parent.response.json",
+      "sha256": "301ad8b14c2030462bde2c3290974445c9ba0997f22dc709b69e3daebc2a7548",
+      "bytes": 15231
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-bounded-store-evaluation/bounded-store-suite-version.response.json",
+      "sha256": "c6d698c0d4f6b0f84dba706e83dea3612e9669d870ca9f12a8a8ec446210d0d1",
+      "bytes": 15231
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-bounded-store-evaluation-start/summary.json",
+      "sha256": "d3256661637e9302816c49a32d5824a594d38fb1e29791c5abe13d689030c396",
+      "bytes": 1046
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-bounded-store-evaluation-start/exact-run-request.json",
+      "sha256": "cd8a804683b8cc1ef5a8833ee8133c49f2fd13ffa2235d59304b28b3565dccdc",
+      "bytes": 698
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-bounded-store-evaluation-start/file-evaluation-bounded-store-start.response.json",
+      "sha256": "eb42ed798c4ef1ab511302ec982398db04a6d959665f5c92bf17f984a20c14e8",
+      "bytes": 41146
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-bounded-store-evaluation-start/accepted-readback.json",
+      "sha256": "d5586f20d61c85a0f0701d815bff5e4970fb9c941806cd425758123c922d558b",
+      "bytes": 11019
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/bounded-store-documents-1/launch.json",
+      "sha256": "27175cc1b3f14e8839961deb57e05f93a1e81eb034918ae3d9ef48d067197147",
+      "bytes": 1006
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/bounded-store-api-1/launch.json",
+      "sha256": "28362958537cab3c15ab3a6983407869158770fc2ad25b09144c3ef517dd9f08",
+      "bytes": 1260
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/bounded-store-agent-1/launch.json",
+      "sha256": "36372f68ebbfafdf7713b6874c859a987e990a5a21149564ff7204f2f7c566e5",
+      "bytes": 1264
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/bounded-store-tool-1/launch.json",
+      "sha256": "54ee23c771e2be1b426974510b58347ba7b55bc70eb1c2904c46d484f739829f",
+      "bytes": 1262
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/bounded-store-artifact-1/launch.json",
+      "sha256": "53558c171a0f95ccc051526664ea880a0c4958ee20311f2fdbf77d4c58ec3734",
+      "bytes": 1270
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/bounded-store-first-normal-dispatcher-1/selection-proof.json",
+      "sha256": "b6cb6b68b2f19198543b1f1c0b8fd09b2ce125df5fad086f907c38d41d6d04f3",
+      "bytes": 610
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/bounded-store-first-normal-dispatcher-1/launch.json",
+      "sha256": "a3bac0bf93b7440fb1ee1c4e99696e4243fc846fd75853d8e8463ee3a1a9d608",
+      "bytes": 826
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-normal-observations/initial/summary.json",
+      "sha256": "03899f593b072575535929744e1eb64e4e44baf391265fbe86428a8896cfa12f",
+      "bytes": 1087
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/bounded-store-first-normal-observations/initial/history.json",
+      "sha256": "5e97e0d3aab77fc06edf4aec87873ec5f7cbe6e17c9ba864160f357b023285e8",
+      "bytes": 61674
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/full-evaluation-reachability-readonly.json",
+      "sha256": "402f998af504efbea98a2e0d0b45524da72c0d442d09582e5793030254abeed8",
+      "bytes": 20637
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-bounded-store-software/result.json",
+      "sha256": "aaf5a8474845de0166b8e304944ee9747a21b70706bcb1c3ff5eea9249864097",
+      "bytes": 1117
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-bounded-store-software/stdout.log",
+      "sha256": "a828638d1d34e8214771c0f76e8f669cae4e1c86ccefee074a9eaafb292a9e4b",
+      "bytes": 1190
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-bounded-store-types/result.json",
+      "sha256": "417ee785bfae41e610e91b0fbe56496ac8b084d66eecf4b65049b6a85e1b6dbf",
+      "bytes": 254
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-bounded-store-types/stdout.log",
+      "sha256": "3ba148885d3d034b0494f2a1b8848e95a2fdebacec0bb95c41eb9f5be46b5586",
+      "bytes": 46
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-bounded-store-style/result.json",
+      "sha256": "c648c26b7c55912ad6d0d899261f804a1f89c31583237b02ee5904520c2c82b3",
+      "bytes": 245
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-bounded-store-style/stdout.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-bounded-store-format/result.json",
+      "sha256": "b8df1e8bc15e4fcb13da8602789c786cf419c4cc269200a6ccd4cb2548ec6e3a",
+      "bytes": 261
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-worker-runtime-verification-20261023/increment-checks/m3-bounded-store-format/stdout.log",
+      "sha256": "9010c235824febc1ab3edff5fd03df882cc82a32a8c20dd3ace887abb1716879",
+      "bytes": 29
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-bounded-store-final/runtime/bootstrap-bailian.cn.qwen38flash.v1.access.json",
+      "sha256": "63489fe08ff9c3b9b1ea7cc935997a5767d8a2d5f449925dc78f70e0df108d95",
+      "bytes": 410
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-bounded-store-final/runtime/bootstrap-bailian.cn.qwen38flash.v1.result.json",
+      "sha256": "b51cc1418ee4ad95a4ea333cdef701564ef5b58c86ff23d002d433591f7bf87d",
+      "bytes": 1531
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-bounded-store-final/runtime/bootstrap-bailian.cn.qwen38flash.v1.history.json",
+      "sha256": "6359c7361c4becbb8b903b1b6c3002c0b0177f0264cd84fdd7c625fb0e0cb926",
+      "bytes": 17753
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-bounded-store-final/runtime/bootstrap-ark.cn.lite.260915.access.json",
+      "sha256": "bd31828602a99394ab5ccc0f14a846381b3c72963c1aa2bfd4823545b6d004f9",
+      "bytes": 410
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-bounded-store-final/runtime/bootstrap-ark.cn.lite.260915.result.json",
+      "sha256": "d0c725ace7722ba50ddb2504637a29b55028570bd544aae70f23fcec2b8e7758",
+      "bytes": 1561
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-bounded-store-final/runtime/bootstrap-ark.cn.lite.260915.history.json",
+      "sha256": "9225dc48e4a439e10e4e6575015909220f1518931bf94c6940b77f9cfcc7653b",
+      "bytes": 17785
+    }
+  ],
+  "public_data_boundary": "identifiers_counts_status_usage_and_hash_metadata_only_no_private_authorization_model_or_document_bodies_or_credentials"
+}

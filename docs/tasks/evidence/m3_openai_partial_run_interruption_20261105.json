@@ -1,0 +1,94 @@
+{
+  "status": "interrupted_partial_Run_not_accepted_or_scored",
+  "run_id": "749406fb-1339-5e62-874a-f969d9492381",
+  "source_commit": "4cece0131a1e7734dc5d9a7a618f730f8fc8faea",
+  "executable_source_sha256": "7de626aeb7f6c873b2be62c486e0a19acfee1599adb4dd8f959dd30b55a25baf",
+  "approved_output_tokens": 4096,
+  "maximum_physical_model_attempts_per_Task": 2,
+  "scope": {
+    "required": 180,
+    "native_histories": 145,
+    "unstarted": 35,
+    "native_status_counts": {
+      "FAILED": 117,
+      "COMPLETED": 25,
+      "CANCELED": 3
+    },
+    "formal_score": 0,
+    "original_total_required": 720
+  },
+  "cause": "controller_allowed_seventh_pause_beyond_dispatcher_six_pause_limit_after_readonly_cost_timeouts",
+  "responsibility": "operator_harness_error_not_user_configuration",
+  "partial_diagnostic": {
+    "histories": 145,
+    "first_plan_and_native_match": 135,
+    "normal_routing_tasks": 22,
+    "normal_routing_matches": 22,
+    "formal_scores": 0
+  },
+  "test_cost_accounting": {
+    "tasks_with_known_model_usage": 136,
+    "newly_calculated_after_failure": 135,
+    "retained_in_this_collection": 0,
+    "known_test_cost_cny": "8.68020800",
+    "official_bill_claimed": false,
+    "new_funds_or_limit_changes": 0
+  },
+  "cleanup": {
+    "owned_apps_and_log_followers_stopped": 10,
+    "original_infrastructure_stopped": false,
+    "models_and_workers": "off",
+    "single_existing_API": "restored_models_disabled"
+  },
+  "offline_repair": {
+    "tests_passed": 63,
+    "synthetic_control_checks_are_acceptance": false,
+    "real_model_sends": 0,
+    "checkpoints": [
+      1,
+      60,
+      120,
+      180
+    ],
+    "retry_attempts_for_authorized_read": 2,
+    "pause_limit": 6,
+    "final_pause_cannot_resume": true
+  },
+  "proofs": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6-openai-partial-native-backup-1/result.json",
+      "sha256": "3a08ab702b5deae9cc7bba096ca93663d639c954285495660d633865f33d2f82"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6-openai-partial-behavior-audit-1.json",
+      "sha256": "826aa6fd0088a9ed9b037a14b4ed3d688006cbd9947a2fcc1a3f277682b19e2f"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6-known-costs-after-source-failure-1/result.json",
+      "sha256": "58a42ae5c08f7df06e962820483ecef00012c757b519d7e9b7f3fbda78fac8c9"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cap6openai-749406fb13395e62874af969d9492381-live-costs-001/result.json",
+      "sha256": "d137406bd9bf60b3faaa23e80bb66c97168345bb48cd8c5db84add4aa65d72a9"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-749406fb-1339-5e62-874a-f969d9492381-cap6-openai-1/dispatcher-exit-diagnostic-1.json",
+      "sha256": "5b9f0303c487f571c080086ca7936678099f37b814b8f95cfb0a43fa2f03e4f7"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-749406fb-1339-5e62-874a-f969d9492381-cap6-openai-1/owned-external-failure-cleanup-result-1.json",
+      "sha256": "824f7143d018e326cb13ed84fb793379a543f7b1ff0f8dadd53b12b3381c85fb"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-v19-20261105/offline-lifecycle-2.xml",
+      "sha256": "c8088ddc9ee50ac1b64c3bf29d3fbfdc865bac606969bb3c18e7eda134eab792"
+    }
+  ],
+  "remaining": [
+    "fresh complete180 with actual closure and formal scoring",
+    "remaining original720 scope",
+    "browser release and official Task lifecycle",
+    "remaining S6 and final S7",
+    "separate S8 authorization"
+  ]
+}

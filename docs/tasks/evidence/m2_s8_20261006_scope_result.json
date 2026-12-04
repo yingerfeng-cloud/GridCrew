@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "kind": "pure_local_contract_check_not_live_acceptance",
+  "checked_at": "2026-10-06T12:46:50.202108+00:00",
+  "candidate_commit": "f760b29495c85ced3139e5da41c81c38d8ba1738",
+  "candidate_tree": "7ecba391d9878e6c61de931a25b52877fa3f0289",
+  "python": "3.13.14 (main, Aug  5 2026, 15:33:38) [Clang 22.1.3 ]",
+  "script_sha256": "a0196f7aff1ee70c84d4964fb2c5aa7c2e3067d5c9f9b383869ebd6fde7e1a67",
+  "source_sha256": {
+    "packages/py/application/src/gridcrew_application/policy.py": "36c6e7dbc0cd8387f741fc414c45302efef06c13ef8f4e23ae2ea364d20f2a18",
+    "packages/py/application/src/gridcrew_application/schedules.py": "a00526b0a3eaf96e5b64d39bae187417d6c85183a87fc34ec60c39c6b01423a5"
+  },
+  "services_started": false,
+  "live_http_or_database_verification": false,
+  "cases": [
+    {
+      "grant_scope": "workspace",
+      "target": "own_workspace",
+      "operation": "create",
+      "expected_allowed": true,
+      "actual_allowed": true,
+      "reason_code": "policy_allow",
+      "passed": true
+    },
+    {
+      "grant_scope": "workspace",
+      "target": "own_workspace",
+      "operation": "existing",
+      "expected_allowed": true,
+      "actual_allowed": true,
+      "reason_code": "policy_allow",
+      "passed": true
+    },
+    {
+      "grant_scope": "workspace",
+      "target": "other_workspace",
+      "operation": "create",
+      "expected_allowed": false,
+      "actual_allowed": true,
+      "reason_code": "policy_allow",
+      "passed": false
+    },
+    {
+      "grant_scope": "workspace",
+      "target": "other_workspace",
+      "operation": "existing",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "reason_code": "no_matching_policy",
+      "passed": true
+    },
+    {
+      "grant_scope": "workspace",
+      "target": "other_tenant",
+      "operation": "create",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "reason_code": "tenant_mismatch",
+      "passed": true
+    },
+    {
+      "grant_scope": "workspace",
+      "target": "other_tenant",
+      "operation": "existing",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "reason_code": "tenant_mismatch",
+      "passed": true
+    },
+    {
+      "grant_scope": "organization",
+      "target": "own_workspace",
+      "operation": "create",
+      "expected_allowed": true,
+      "actual_allowed": true,
+      "reason_code": "policy_allow",
+      "passed": true
+    },
+    {
+      "grant_scope": "organization",
+      "target": "own_workspace",
+      "operation": "existing",
+      "expected_allowed": true,
+      "actual_allowed": true,
+      "reason_code": "policy_allow",
+      "passed": true
+    },
+    {
+      "grant_scope": "organization",
+      "target": "other_workspace",
+      "operation": "create",
+      "expected_allowed": false,
+      "actual_allowed": true,
+      "reason_code": "policy_allow",
+      "passed": false
+    },
+    {
+      "grant_scope": "organization",
+      "target": "other_workspace",
+      "operation": "existing",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "reason_code": "no_matching_policy",
+      "passed": true
+    },
+    {
+      "grant_scope": "organization",
+      "target": "other_tenant",
+      "operation": "create",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "reason_code": "tenant_mismatch",
+      "passed": true
+    },
+    {
+      "grant_scope": "organization",
+      "target": "other_tenant",
+      "operation": "existing",
+      "expected_allowed": false,
+      "actual_allowed": false,
+      "reason_code": "tenant_mismatch",
+      "passed": true
+    }
+  ],
+  "passed": 10,
+  "failed": 2
+}

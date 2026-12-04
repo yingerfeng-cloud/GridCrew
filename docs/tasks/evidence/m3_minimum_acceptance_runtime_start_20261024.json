@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-24",
+  "parent": "d5cc816bda5005d45f1bd2d1e4f1f462c168835e",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "human_authorization": "同意按最小方案执行 M3 验收",
+  "adr_014_status": "Accepted",
+  "source_sha256": "aaac05b907f2e01cd65b0fca6b2be71527e1059cfa99d3fecba0ea6aad540b69",
+  "scope": "Original-environment verification, 0054 migration, owned S3 canary, real two-provider Gateway bootstrap and original API/three Worker readiness; not full M3 acceptance.",
+  "isolated_database": {
+    "unique_passed": 157,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_resources_cleaned": true,
+    "original_resources_unchanged": true,
+    "new_container_or_network_started": false
+  },
+  "migration": {
+    "schema_from": "0053_m3_calibration_budget",
+    "schema_to": "0054_m3_test_cost_basis",
+    "database_oid": 16388,
+    "public_tables_unchanged": 137,
+    "old_funding_tasks_and_holds_preserved": true,
+    "resources_preserved": true,
+    "migration_file_sha256": "5c1ef28a434bbd3361c799caf16bea65822f08e86244564e060a51852f38a0b8"
+  },
+  "storage_probe": {
+    "actual_bytes": 66,
+    "sha256": "4e554f3814fbb037d5d7f0274004a663551456dac71a4489f308f619de9f807c",
+    "owned_canary_deleted": true,
+    "original_funding_and_holds_preserved": true
+  },
+  "real_model_sends": 2,
+  "real_model_receipts": [
+    {
+      "target_key": "bailian.cn.flash.20260715",
+      "native_workflow_id": "gridcrew-calibration-ad104a6e62b55382b8d968acd5bf958c-feb46541e16f52f7966fabd7580efb28",
+      "native_run_id": "01a16e4b-157e-7892-85a7-001d31616a91",
+      "native_status": "COMPLETED",
+      "history_sha256": "c6761dad28e6c7fa45dcc1b1426838f5da384e51409e095ddc37f70891d67eef",
+      "actual_model": "qwen3.7-flash-2026-07-15",
+      "usage": {
+        "input_tokens": 36,
+        "output_tokens": 9,
+        "cached_input_tokens": 0,
+        "reasoning_output_tokens": null
+      },
+      "account_access_evidence_id": "43c1e700-2790-53d5-9e08-64fab735785d",
+      "input_evidence_id": "80e8f280-ac64-5f07-b4f3-c507cf677731",
+      "output_evidence_id": "e53fd4ea-206b-5327-9361-76030e55c34f",
+      "response_sha256": "8bf73e0f261f7263cc196e2f3174f1a13ed16a4b64f9ad90a3bdf1f157e22521",
+      "stop_reason": "framing_unverified",
+      "actual_cost_status": "unknown",
+      "hold_released": false
+    },
+    {
+      "target_key": "ark.cn.lite.260915",
+      "native_workflow_id": "gridcrew-calibration-ad104a6e62b55382b8d968acd5bf958c-1bc92b55940f5c469af822e331274085",
+      "native_run_id": "01a16e4b-203c-7e1c-8bde-d3fd9f4bca64",
+      "native_status": "COMPLETED",
+      "history_sha256": "ecc3f4e25aefe9865012f730988186747894d5170eb95a75717432e315884bd8",
+      "actual_model": "doubao-seed-2-1-lite-260915",
+      "usage": {
+        "input_tokens": 181,
+        "output_tokens": 5,
+        "cached_input_tokens": 0,
+        "reasoning_output_tokens": 0
+      },
+      "account_access_evidence_id": "78c5088b-2269-5edb-8521-5ac82a049577",
+      "input_evidence_id": "b974351b-dffc-50f5-b166-cf36bbb7ca40",
+      "output_evidence_id": "ae99126a-fae9-5110-9460-871a44616802",
+      "response_sha256": "edb85e9cf875a75e07db1099e84b7cb52f2dc12f9384eb78acdf095f25443927",
+      "stop_reason": "framing_unverified",
+      "actual_cost_status": "unknown",
+      "hold_released": false
+    }
+  ],
+  "services": {
+    "api": {
+      "port": 36556,
+      "http_ready": 200
+    },
+    "agent": {
+      "port": 39101,
+      "http_ready": 200
+    },
+    "tool": {
+      "port": 39102,
+      "http_ready": 200
+    },
+    "artifact": {
+      "port": 39103,
+      "http_ready": 200
+    },
+    "synthetic_documents": {
+      "port": 39311,
+      "startup_ready": true
+    },
+    "synthetic_publication": {
+      "port": 39312,
+      "startup_ready": true
+    }
+  },
+  "funding": {
+    "total_limit_cny": "500",
+    "daily_limit_cny": "100",
+    "round_limit_cny": "30",
+    "task_limit_cny": "1",
+    "held_cny": "4.00000000",
+    "settled_cny": "0E-8",
+    "held_is_not_confirmed_spend": true,
+    "old_unsent_2_cny_preserved": true,
+    "new_known_calibration_2_cny_preserved_pending_bill": true
+  },
+  "changed_test": "tests/integration/test_m3_model_budget.py: increment synthetic prior-calculation reservation revision; production ledger and database guard unchanged.",
+  "earlier_attempts": [
+    {
+      "directory": "database/execution",
+      "passed": 156,
+      "failed": 1,
+      "cause": "Synthetic prior-calculation fixture omitted required revision increment; all original resources unchanged."
+    },
+    {
+      "directory": "database-retest",
+      "passed": 0,
+      "failed": 1,
+      "cause": "Retained synthetic rows prevented the empty-schema downgrade check; reset only this precisely owned temporary schema before final full rerun."
+    },
+    {
+      "directory": "original-migration-0054",
+      "migration_attempted": false,
+      "cause": "Private orchestration record path typo; stopped before database writes; original record retained."
+    },
+    {
+      "directory": "initial-original-observation",
+      "service_mutations": false,
+      "cause": "Newly added unrelated stopped project resources were absent from old historical inventory; subsequent read-only mount attribution proved ownership and preserved them."
+    }
+  ],
+  "private_receipts": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/current-original-observation/result.json",
+      "sha256": "0d9cefc69330299c560cb2e6bccbf04ba3b6e1af04ffee5f07f36d8d6a48095c"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/database-retest-final/result.json",
+      "sha256": "588a95fc045f8b8889bd96e34c71c179aef41439d318479ef2f82bb9ce5132fe"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0054-verified/result.json",
+      "sha256": "efa0f3fea5c3f4a9582e70bf4999d2ae35978adb4091c9d99dc0263e5631d181"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/storage-probe/result.json",
+      "sha256": "787c6299d3e31f7767a5b949560495f3ac557176246c133efa23e2cd00a06c43"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/real-model-bootstrap-readback.json",
+      "sha256": "b2c792028bdc9aa5c6be8bde2b2cca260b0368fdecde9480e0694efd353706e0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/model-activation.json",
+      "sha256": "9c147c01d088f4546e1f2208bc3647949bc9ffdcb6f495609001e0a977d6e376"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/ready-api.json",
+      "sha256": "0a2fe65fc28ae42ca3539adb3d80c82d25b65a88053c46c3770d3ba06fedb2a6"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/ready-agent.json",
+      "sha256": "efeb210f3a6940887b6bbff645639001f962f8defef4db083e5fd9f9d7bd2f7c"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/ready-tool.json",
+      "sha256": "efeb210f3a6940887b6bbff645639001f962f8defef4db083e5fd9f9d7bd2f7c"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/ready-artifact.json",
+      "sha256": "efeb210f3a6940887b6bbff645639001f962f8defef4db083e5fd9f9d7bd2f7c"
+    }
+  ],
+  "remaining": [
+    "real employee assembly and Task/Skill/Artifact/Evidence path",
+    "controlled real fallback fault switching",
+    "all 720 case-runs and version comparison",
+    "real browser publication/activation/rollback",
+    "full S6 reliability/privacy/recovery",
+    "S7 clean full regression and unique candidate",
+    "S8 separately authorized independent acceptance"
+  ],
+  "m3_accepted": false,
+  "s8_authorized": false,
+  "known_real_assembly_issue": {
+    "http_status": 500,
+    "sqlstate": "42501",
+    "runtime_database_role": "gridcrew",
+    "immutable_version_update_allowed": false,
+    "parent_update_allowed": true,
+    "cause": "FOR SHARE was requested on an immutable permission policy version. A real-role storage correction and regression are required; no permission widening.",
+    "employee_or_candidate_created": false,
+    "model_requests_added_by_assembly": 0
+  }
+}

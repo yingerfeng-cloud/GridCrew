@@ -1,0 +1,26 @@
+[project]
+name = "gridcrew-event-publisher"
+version = "0.0.0"
+description = "GridCrew PostgreSQL Outbox technical event publisher"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "gridcrew-application",
+  "gridcrew-config",
+  "gridcrew-observability",
+  "gridcrew-persistence",
+  "opentelemetry-api>=1.37,<2",
+]
+
+[tool.uv.sources]
+gridcrew-application = { workspace = true }
+gridcrew-config = { workspace = true }
+gridcrew-observability = { workspace = true }
+gridcrew-persistence = { workspace = true }
+
+[project.scripts]
+gridcrew-event-publisher = "gridcrew_event_publisher.main:run"
+gridcrew-event-replay = "gridcrew_event_publisher.replay:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

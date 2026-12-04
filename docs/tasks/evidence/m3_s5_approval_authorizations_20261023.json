@@ -1,0 +1,2452 @@
+{
+  "profile": "gridcrew.m3.approval-authorization-verification.v1",
+  "date": "2026-10-23",
+  "status": "selected_software_passed_not_m3_accepted",
+  "base_commit": "1752ec10a86c583322923070fd64bb86845bf2c7",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+  "coverage": {
+    "unique_cases_passed": 1139,
+    "full_repository_suite": false,
+    "database_integration_executed": false,
+    "real_model_requests": 0,
+    "storage_canary_executed": false,
+    "owned_loopback_process_started": true,
+    "existing_services_modified": false
+  },
+  "checks": [
+    {
+      "label": "api-development",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "apps/api/tests/test_private_authorization_evidence_http.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/api-development/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/api-development/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/api-development/temporary"
+        ],
+        "exit_code": 1,
+        "source_sha256": "44bf651930cc00ae5b4273ca76c2256d3a69b1b06b0d4c394349ec43667b1a31",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 2.096
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/api-development/actual-junit.xml",
+          "sha256": "186b4b0c5961ebd3c567dd1a878241ad5626b04e263a6423a847110a74e58d94",
+          "bytes": 2020
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/api-development/actual-results.json",
+          "sha256": "ea7a3b17a65a2bdad3d4c694f3e0302e1b82ad3e60b63592e536e297fffa9c1a",
+          "bytes": 148
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/api-development/process.json",
+          "sha256": "14f75302c94fc1a4e85b671eac86de77849563412748112f80c4df71dcc5465a",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/api-development/result.json",
+          "sha256": "0c5627a246ebb9f14a69e0404c78713f004a17eec86965c9ca4b6f43539e37e0",
+          "bytes": 810
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/api-development/start.json",
+          "sha256": "1d3c0e80b73d5f15baa412a3cd31a56a7c159f88fe71ea53a984daf3e6d2fbfe",
+          "bytes": 773
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/api-development/stdout.log",
+          "sha256": "258cdb3c50d421f689bdf975e3e1cef1c854d74e6754eb0724582312b188db57",
+          "bytes": 2116
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 1
+      },
+      "collected_count": 0
+    },
+    {
+      "label": "api-development-2",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "apps/api/tests/test_private_authorization_evidence_http.py",
+          "apps/api/tests/test_evaluation_read_composition.py",
+          "tests/test_m3_evaluation_model_service.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/api-development-2/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/api-development-2/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/api-development-2/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "fca7750787e79f13a2f963a36473b5e016b5353b8bcb84e783e1cda6392d4186",
+        "source_unchanged": false,
+        "signals": [],
+        "duration_seconds": 17.882
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/api-development-2/actual-junit.xml",
+          "sha256": "581baf947ceba913abc08fe2787fc139876d888a0f73e96fa2b5ce0c8abd887b",
+          "bytes": 16298
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/api-development-2/actual-results.json",
+          "sha256": "4f69e2940bbf29a6c0160e8ae9f2c9bcc4e2bb63e2dd43734ecf90ade4487e29",
+          "bytes": 30984
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/api-development-2/process.json",
+          "sha256": "5832015064d4b511ec228af053830bd0091fef4a75cda39d1ff8881b6022fa9c",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/api-development-2/result.json",
+          "sha256": "7a345f4bff50ab1177f0e0f2ae6fc23bad36d318647fe0c5ffd0997cf0f0424c",
+          "bytes": 925
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/api-development-2/start.json",
+          "sha256": "16f6d59b0d1499c74bf32ecea494d8f6108a88f348cc6414307d50e5a584b020",
+          "bytes": 886
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/api-development-2/stdout.log",
+          "sha256": "a5d1967a347505c94ae3529b587ee3fb95441a57304286304dfc0259d0f45c73",
+          "bytes": 857
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 83,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      },
+      "collected_count": 83
+    },
+    {
+      "label": "approval-api-final",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "apps/api/tests/test_private_authorization_evidence_http.py",
+          "apps/api/tests/test_approval_authorization_privacy_http.py",
+          "apps/api/tests/test_agent_approval_review_routes.py",
+          "apps/api/tests/test_evaluation_read_composition.py",
+          "tests/test_m3_worker_factories.py",
+          "tests/test_m3_capability_worker.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-api-final/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-api-final/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-api-final/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 26.97
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-api-final/actual-junit.xml",
+          "sha256": "de001cb09df01c952a289eb61d14cc3f302ed8d9798f37764f38449ee4c7938e",
+          "bytes": 24521
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-api-final/actual-results.json",
+          "sha256": "dfacb36634f004db9e1331e09fc535109c35519b4aaf0e1bcc30ade4b3535205",
+          "bytes": 46694
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-api-final/process.json",
+          "sha256": "3df3eb8f9cab24afad089eda50e0423b92a43b4ccff20eedadde91f84d10c8ad",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-api-final/result.json",
+          "sha256": "702fced134281409214d6d3083f594cba023089dfa6bfb4a4fb57be20fe320db",
+          "bytes": 1085
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-api-final/start.json",
+          "sha256": "c747304f13a83d0c0f6719bc17e6cb01e113ffc70712b5f5a2fc2d534ccef632",
+          "bytes": 1048
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-api-final/stdout.log",
+          "sha256": "592c70941ffb41d54b03647529662959bc98495acf11526bd5d793d31dc8e149",
+          "bytes": 859
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 132,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      },
+      "collected_count": 132
+    },
+    {
+      "label": "approval-api-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "apps/api/tests/test_private_authorization_evidence_http.py",
+          "apps/api/tests/test_approval_authorization_privacy_http.py",
+          "apps/api/tests/test_agent_approval_review_routes.py",
+          "apps/api/tests/test_evaluation_read_composition.py",
+          "tests/test_m3_worker_factories.py",
+          "tests/test_m3_capability_worker.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-api-verified/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-api-verified/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-api-verified/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 32.081
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-api-verified/actual-junit.xml",
+          "sha256": "97f489e78026b6553c196f758055a9a258f32194649cc0202693b762ec2648fc",
+          "bytes": 24521
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-api-verified/actual-results.json",
+          "sha256": "dfacb36634f004db9e1331e09fc535109c35519b4aaf0e1bcc30ade4b3535205",
+          "bytes": 46694
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-api-verified/process.json",
+          "sha256": "863de6797008d57ada133e70adf08b1fbc3cdce62fc3d7de3459bf9c61e8a0a6",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-api-verified/result.json",
+          "sha256": "d5b7e107b4f000faa0155eb682ad0c93b28171d194530ebf96431b0e0fe02e0a",
+          "bytes": 1095
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-api-verified/start.json",
+          "sha256": "41cb2285d1b3db0272bf4e9bebc6f4c439464e436f45fdc4699804ad95dd7066",
+          "bytes": 1057
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-api-verified/stdout.log",
+          "sha256": "4ccce87b8a395f12ac7552010ad40e30f8c1788e8db40ea5d54c60d197847ea4",
+          "bytes": 862
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 132,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      },
+      "collected_count": 132
+    },
+    {
+      "label": "approval-commands-final",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "packages/py/application/tests/test_agent_approval_review_commands.py",
+          "packages/py/application/tests/test_m2_task_approval_creation.py",
+          "packages/py/application/tests/test_m2_task_commands.py",
+          "packages/py/application/tests/test_agent_approval_projection.py",
+          "packages/py/temporal_workflows/tests/test_agent_approval_round_execution.py",
+          "packages/py/temporal_workflows/tests/test_approval_escalation_proof.py",
+          "packages/py/temporal_workflows/tests/test_approval_cancellation_proof.py",
+          "packages/py/temporal_workflows/tests/test_approval_workflow.py",
+          "tests/test_m3_approval_observation_errors.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-final/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-final/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-final/temporary"
+        ],
+        "exit_code": 1,
+        "source_sha256": "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 16.486
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-final/actual-junit.xml",
+          "sha256": "2f0819eeba00666d02653098ac17279b4ef5bfcbc0a0345cbe948d5b1d98410e",
+          "bytes": 31828
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-final/actual-results.json",
+          "sha256": "869e5fe3886514d253298fb60680e350f9d9cd636420e3c42d95d61e1c7d52a7",
+          "bytes": 57414
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-final/process.json",
+          "sha256": "c37bdee4f9c8621db22bd2e8e0ad3c6112e8f296733dcea73510d77e8cd991b6",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-final/result.json",
+          "sha256": "032e0152b50ab306d0814930dbe714ba7005585cfe62ce1d8daaf3fb7f615ce2",
+          "bytes": 1412
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-final/start.json",
+          "sha256": "1833155f16f3c0a1043425d84134ab9d873b8580aeef165ff5410250f70a8ab9",
+          "bytes": 1374
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-final/stdout.log",
+          "sha256": "db326790bafd9dcdb4a27cb197ef1c7be8d901deb3f3f8c3d34701c83f8c397b",
+          "bytes": 2464
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 151,
+        "failed": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 1
+      },
+      "collected_count": 152
+    },
+    {
+      "label": "approval-commands-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "packages/py/application/tests/test_agent_approval_review_commands.py",
+          "packages/py/application/tests/test_m2_task_approval_creation.py",
+          "packages/py/application/tests/test_m2_task_commands.py",
+          "packages/py/application/tests/test_agent_approval_projection.py",
+          "packages/py/temporal_workflows/tests/test_agent_approval_round_execution.py",
+          "packages/py/temporal_workflows/tests/test_approval_escalation_proof.py",
+          "packages/py/temporal_workflows/tests/test_approval_cancellation_proof.py",
+          "tests/test_m3_approval_observation_errors.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-verified/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-verified/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-verified/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 19.085
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-verified/actual-junit.xml",
+          "sha256": "3e3d58a735cdf6f296451846bec863d56bdaf395fe3619fbb2af823d1012c206",
+          "bytes": 29867
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-verified/actual-results.json",
+          "sha256": "3676ab05f771aa35faab3acac929e25b86fc1194ce48ef1f6f46830a0d477b50",
+          "bytes": 57101
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-verified/process.json",
+          "sha256": "ad7f33fa9dda4abb9031f4e20e62fe79193abe0bb29060f719fa477ba71f788e",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-verified/result.json",
+          "sha256": "b7521a4bb2a23affd6100702b26fb2bcee687f2fa00643667b3ddd6b14642b70",
+          "bytes": 1351
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-verified/start.json",
+          "sha256": "b43d13c5e23353920cb21cb4e379e01c42d684430f26d464521d88fc0b448f35",
+          "bytes": 1313
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-commands-verified/stdout.log",
+          "sha256": "68489e37007ba18456b7c49d75cc60d7117fe0e97b4e1a4832a5207588d9e70b",
+          "bytes": 420
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 151,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      },
+      "collected_count": 151
+    },
+    {
+      "label": "approval-core-final",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_approval_authorizations.py",
+          "tests/test_m3_approval_authorization_boundaries.py",
+          "tests/test_m3_approval_authorization_replay.py",
+          "tests/test_m3_approval_authorization_inventory.py",
+          "packages/py/persistence/tests/test_task_agent_approval_rounds.py",
+          "packages/py/persistence/tests/test_approval_cancellation.py",
+          "packages/py/persistence/tests/test_approval_escalation.py",
+          "packages/py/persistence/tests/test_approval_output_conditions.py",
+          "packages/py/persistence/tests/test_approval_review_sources.py",
+          "packages/py/persistence/tests/test_task_agent_approval_subject.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-core-final/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-core-final/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-core-final/temporary"
+        ],
+        "exit_code": 1,
+        "source_sha256": "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 29.076
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-core-final/actual-junit.xml",
+          "sha256": "434a24be24a431735fb05b07fcb90491285a2644eca90a466c97339b23576e65",
+          "bytes": 61931
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-core-final/actual-results.json",
+          "sha256": "df6b8c81307cda8b34c3ed9ea73a89d8b3f03d95ccd89eb0334969e5cf8e1b40",
+          "bytes": 87172
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-core-final/process.json",
+          "sha256": "33c4d3fcc434bb28bfe7f8aacb5c88d12d5161de017d1cb1ad9fa7d3d6575eb4",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-core-final/result.json",
+          "sha256": "a5391a975fdd8053336c459bb379fd5057735e1f1fc22976142af79afb653958",
+          "bytes": 1392
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-core-final/start.json",
+          "sha256": "c27b056e111d29980cf91396b51790b03246b26f1e2338f9cacbf122192d424b",
+          "bytes": 1354
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-core-final/stdout.log",
+          "sha256": "bb6737fab2ca16d6c86c248f3605a160c1fc617c1307e7936548fa3a9c27fe02",
+          "bytes": 17120
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 257,
+        "failed": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 1
+      },
+      "collected_count": 260
+    },
+    {
+      "label": "approval-core-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_approval_authorizations.py",
+          "tests/test_m3_approval_authorization_boundaries.py",
+          "tests/test_m3_approval_authorization_replay.py",
+          "tests/test_m3_approval_authorization_inventory.py",
+          "packages/py/persistence/tests/test_task_agent_approval_rounds.py",
+          "packages/py/persistence/tests/test_approval_cancellation.py",
+          "packages/py/persistence/tests/test_approval_escalation.py",
+          "packages/py/persistence/tests/test_approval_output_conditions.py",
+          "packages/py/persistence/tests/test_approval_review_sources.py",
+          "packages/py/persistence/tests/test_task_agent_approval_subject.py",
+          "packages/py/persistence/tests/test_approved_agent_execution.py",
+          "packages/py/persistence/tests/test_task_agent_review.py",
+          "packages/py/persistence/tests/test_publication_resolution_safety.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-core-verified/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-core-verified/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-core-verified/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 293.903
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-core-verified/actual-junit.xml",
+          "sha256": "956bece1aee1f52bec06fb635bee974488f973eb6ecde6187aa4ed69951acf65",
+          "bytes": 63654
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-core-verified/actual-results.json",
+          "sha256": "dee8f54f8467942964aab9166e962838444022826f7db585ad63f864c245b656",
+          "bytes": 121590
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-core-verified/process.json",
+          "sha256": "00f8fa65a7fd84dce9f91a0a327c239f2baf0e36b9da5ae66c4f4e3a31367de9",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-core-verified/result.json",
+          "sha256": "77f235d774e19bad92a51a936a968ab38b37e5e40b4110904534bdc524e16fa9",
+          "bytes": 1610
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-core-verified/start.json",
+          "sha256": "0b79bd74d82d77e05dba31d59d998c6e2bbe22383eb5dd1ef8f3bb8bfeaf8bd5",
+          "bytes": 1571
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-core-verified/stdout.log",
+          "sha256": "bfed674355759dc9497069ab78c775d203d6943f980aafff5c21a4364c8e7698",
+          "bytes": 1114
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 358,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      },
+      "collected_count": 358
+    },
+    {
+      "label": "approval-history-final",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_evaluation_native_sources.py",
+          "tests/test_m3_evaluation_model_service.py",
+          "tests/test_m3_evaluation_case_judgments.py",
+          "tests/test_m3_history_boundary_judgments.py",
+          "tests/test_m3_evaluation_approvals.py",
+          "tests/test_m3_approval_authorization_judgments.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-history-final/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-history-final/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-history-final/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5",
+        "source_unchanged": false,
+        "signals": [],
+        "duration_seconds": 244.488
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-history-final/actual-junit.xml",
+          "sha256": "f5bbd948c66a909e8128e28046389e823bf005d53b46215df9255841aca82e3e",
+          "bytes": 23719
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-history-final/actual-results.json",
+          "sha256": "1008af3dc949aabc2e51c3b9fcc9c5cc1480fccd81ed663fdb20d475e46e98b1",
+          "bytes": 44809
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-history-final/process.json",
+          "sha256": "ab3d2a90675444793dda05b803ee7ceab1956c6da64b98d0981d946ecd0210ea",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-history-final/result.json",
+          "sha256": "7342a92125368b95ac4c9ee0dddbe55655bfef36ad6954ebc1abb2439aa9d8ef",
+          "bytes": 1070
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-history-final/start.json",
+          "sha256": "65baec26402f0f9e80e450984d1c8dbf1d12f7ef6d318fffc2aa951cd24af88f",
+          "bytes": 1030
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-history-final/stdout.log",
+          "sha256": "671219a0da958c1fb61ebbeefae8745437184f73519898258f4a2ebe6d50b1c7",
+          "bytes": 954
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 149,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      },
+      "collected_count": 149
+    },
+    {
+      "label": "approval-history-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_evaluation_native_sources.py",
+          "tests/test_m3_evaluation_model_service.py",
+          "tests/test_m3_evaluation_case_judgments.py",
+          "tests/test_m3_history_boundary_judgments.py",
+          "tests/test_m3_evaluation_approvals.py",
+          "tests/test_m3_approval_authorization_judgments.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-history-verified/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-history-verified/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/approval-history-verified/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 257.063
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-history-verified/actual-junit.xml",
+          "sha256": "6a6ba80624dbf1374f8152640a0e80b435211d1ac44737943facb273523c316e",
+          "bytes": 23719
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-history-verified/actual-results.json",
+          "sha256": "1008af3dc949aabc2e51c3b9fcc9c5cc1480fccd81ed663fdb20d475e46e98b1",
+          "bytes": 44809
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-history-verified/process.json",
+          "sha256": "58c830d093986dbc21c50d7e0c992bd46e24ce159d2af6b9463800ce6c77ff1c",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-history-verified/result.json",
+          "sha256": "0c8c797439f3af0fa83f32ae4e16b62f71364b5f5843b307024197fd4cc5a0cb",
+          "bytes": 1078
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-history-verified/start.json",
+          "sha256": "b60ee1dbbbd37cd7c36b22f2f28ca22a3bfe927d71484b5c70641db0e96ed226",
+          "bytes": 1039
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/approval-history-verified/stdout.log",
+          "sha256": "4bbdbff0bbea5e821bb3a07028d399e6b48086d381ba7efd6f6844b23e86dffa",
+          "bytes": 957
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 149,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      },
+      "collected_count": 149
+    },
+    {
+      "label": "baseline-complete",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_project_baseline.py",
+          "--strict",
+          "--check-docx",
+          "--check-prototype",
+          "--check-archive"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 33.045
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/baseline-complete/process.json",
+          "sha256": "c018b04e25f6e3bce88803e6fcd4e1d9d14240610b9ef6779b196365c22725ca",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/baseline-complete/result.json",
+          "sha256": "474512f87eaea6c6250fc011abdb9b0ea44ecca7097315aade45ffd7ef002d52",
+          "bytes": 352
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/baseline-complete/start.json",
+          "sha256": "e31c587496783647c69b73c114ed1f174b715e0be71315e6848aff0b29381945",
+          "bytes": 314
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/baseline-complete/stdout.log",
+          "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+          "bytes": 145
+        }
+      ]
+    },
+    {
+      "label": "baseline-verified",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_project_baseline.py",
+          "--strict",
+          "--check-docx",
+          "--check-prototype",
+          "--check-archive"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 37.928
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/baseline-verified/process.json",
+          "sha256": "78f85f0b572dae5da8fff0838944fa48fd5f73295088cd479192b07b0df0da19",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/baseline-verified/result.json",
+          "sha256": "95b4e580307f074549381c44d43ac43b741918da4b332a54ad8c51f83a2f74cf",
+          "bytes": 352
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/baseline-verified/start.json",
+          "sha256": "e31c587496783647c69b73c114ed1f174b715e0be71315e6848aff0b29381945",
+          "bytes": 314
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/baseline-verified/stdout.log",
+          "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+          "bytes": 145
+        }
+      ]
+    },
+    {
+      "label": "composition-development",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_capability_worker.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/composition-development/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/composition-development/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/composition-development/temporary"
+        ],
+        "exit_code": 1,
+        "source_sha256": "d8b39472cb3344793f2cbebe0222f733b0ab7c10d093bbaf72b66cfab753eaea",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 2.348
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/composition-development/actual-junit.xml",
+          "sha256": "dd31183a55238ef34bca959be29c199f58490e06ceb1504ded2f5a4135ed3bd9",
+          "bytes": 7939
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/composition-development/actual-results.json",
+          "sha256": "372714b0d270759796ce6cbd269e228bfde1723485db94176c09c142b7c0298c",
+          "bytes": 7374
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/composition-development/process.json",
+          "sha256": "8a6681c1ac7717200b1e25b79e08729a2a0ce246e86336c15cff67bbdbe970ca",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/composition-development/result.json",
+          "sha256": "9e7ee9be49ac7927b8956f51f5ca54baf90c458317ef80198953993afe0bf4e1",
+          "bytes": 810
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/composition-development/start.json",
+          "sha256": "9cb00f83d5f7228608dd778627093c1af8fe29be7178f55b1bf207a9cd65e271",
+          "bytes": 773
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/composition-development/stdout.log",
+          "sha256": "c775d2300e1483e69bbaf4841d9362696ceb18be3cd617bf2cc147314a989622",
+          "bytes": 4412
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 22,
+        "failed": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 1
+      },
+      "collected_count": 23
+    },
+    {
+      "label": "contracts-final",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/check_generated_contracts.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "85f7d7f8d8210286bb641f54859c7168206ca62b4096ccc31293444b4dbe86d2",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 3.593
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/contracts-final/process.json",
+          "sha256": "4d1b45ea9e14ec4f03408607fe905d854df38d7adef18b5dd63cf5e191fa250d",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/contracts-final/result.json",
+          "sha256": "9bc5b22a5e860ba443303c0f4f432c2dff987d380930ba3f68d7b027ac5da067",
+          "bytes": 269
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/contracts-final/start.json",
+          "sha256": "627a727e4f5e0a6fe618fa7262dd939b3f911269c301ce62ca43c0e3fb17ff98",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/contracts-final/stdout.log",
+          "sha256": "a186d1a8fce095a057e4f991044d611c5d6526da0ce630d88cff281ced2d36a2",
+          "bytes": 506
+        }
+      ]
+    },
+    {
+      "label": "contracts-final-2",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/check_generated_contracts.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 3.456
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/contracts-final-2/process.json",
+          "sha256": "ba9d0649e8698b12428dcc43eeae35f30d8b4f02361cede0aaaf416b242e3226",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/contracts-final-2/result.json",
+          "sha256": "527e17543c5141dd0e7566b06231cf23e70efe86bdb83ed1568e394ebb7db669",
+          "bytes": 269
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/contracts-final-2/start.json",
+          "sha256": "62d8eba2d838b1fab363c5917e8361f22f854a8ddcaf7cf1f1ccd916060cac6c",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/contracts-final-2/stdout.log",
+          "sha256": "941182f0afdfddd9ad4155bf4638f4ed8c462682899026d958184615505482a7",
+          "bytes": 506
+        }
+      ]
+    },
+    {
+      "label": "contracts-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/check_generated_contracts.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 4.046
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/contracts-verified/process.json",
+          "sha256": "7595e3a87b6ccb33d8700d749f33fa8f63614d3497a9ccbcd7cd097e71caf6f7",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/contracts-verified/result.json",
+          "sha256": "7859a4a808562c0d06b29572e61756a664430d332a407418c2167fd5e3d2d943",
+          "bytes": 269
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/contracts-verified/start.json",
+          "sha256": "9216e5135d584c173e5ccc2b8eab9d9cbfb4a9bee66695b2125b10641bdd655e",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/contracts-verified/stdout.log",
+          "sha256": "08fe4502cd37560e58b9e3724ca3eaa0ad244de48fc2bcd3b5ef6f3f8cd29464",
+          "bytes": 506
+        }
+      ]
+    },
+    {
+      "label": "format-final",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "exit_code": 1,
+        "source_sha256": "85f7d7f8d8210286bb641f54859c7168206ca62b4096ccc31293444b4dbe86d2",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.163
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/format-final/process.json",
+          "sha256": "35e897a8aab6705901b444446ae72419332275fa934d7b7ba759126e8b6ef6f5",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/format-final/result.json",
+          "sha256": "7476f45f134acc24d161f5b73b1346e682f3582905d25ebd61e5f585f4ee43af",
+          "bytes": 261
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/format-final/start.json",
+          "sha256": "a25f9627b0a9b282200890d1edcff3ea9a3116ea02f63fd6b9f710296758a720",
+          "bytes": 224
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/format-final/stdout.log",
+          "sha256": "63f2c142270d076c926aa4da54982fbeafb169728802b77aaed8268172a18f42",
+          "bytes": 1234
+        }
+      ]
+    },
+    {
+      "label": "format-final-2",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.122
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/format-final-2/process.json",
+          "sha256": "02fa99aa04fcb9a8103cc67033be343aad2b7ceca1717f3b96130c1438f9d9a5",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/format-final-2/result.json",
+          "sha256": "ce5d82c1236402a6ad64aefb93786f9555a59a87bd6ca409dcfe43987370869e",
+          "bytes": 261
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/format-final-2/start.json",
+          "sha256": "239c5a455e421a9daeb67061a6ed353e78b30c1331062e0bcdacf7f4f1433ce0",
+          "bytes": 224
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/format-final-2/stdout.log",
+          "sha256": "be1025c83600cb81530dfe716acfca6362064f92eaa263a3db727ff3ece7e291",
+          "bytes": 29
+        }
+      ]
+    },
+    {
+      "label": "format-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "format",
+          "--check",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.23
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/format-verified/process.json",
+          "sha256": "c8fec61f3206b8b3aee42eb2ee87e6befa2006cbd853774d2691ac95a1effa69",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/format-verified/result.json",
+          "sha256": "1181f8f2c124cc0e46b511d1d0f1ab6daf80726bfb05269ab849aa06ee2b5f0b",
+          "bytes": 260
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/format-verified/start.json",
+          "sha256": "92278b0448474d8db82a72ec5937f6b3e739140594967ac62eb75ff14379e084",
+          "bytes": 224
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/format-verified/stdout.log",
+          "sha256": "be1025c83600cb81530dfe716acfca6362064f92eaa263a3db727ff3ece7e291",
+          "bytes": 29
+        }
+      ]
+    },
+    {
+      "label": "freeze-final",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_m3_s0_design_freeze.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "85f7d7f8d8210286bb641f54859c7168206ca62b4096ccc31293444b4dbe86d2",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 3.238
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/freeze-final/process.json",
+          "sha256": "e84a4fe2ad0915bfce65b3b4aa65226ee3fa444f7192fd7ec1c668439f0b6308",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/freeze-final/result.json",
+          "sha256": "506f20870e96776153c6f9ca2ce0e27e0bc9a3661f4a32508ffed51db190fceb",
+          "bytes": 270
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/freeze-final/start.json",
+          "sha256": "2cdbce5475f82ed6884fac0cc8295f72f44f0f9dea1980e35fad4a199e3fcc21",
+          "bytes": 233
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/freeze-final/stdout.log",
+          "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+          "bytes": 74
+        }
+      ]
+    },
+    {
+      "label": "freeze-final-2",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_m3_s0_design_freeze.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 3.106
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/freeze-final-2/process.json",
+          "sha256": "45eba0e2957c91a5b0cc7f42941372e2b388638fd0abe60c4957d6b5214811a3",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/freeze-final-2/result.json",
+          "sha256": "b647f4519f2b45853bc5b409e5e84aa30e2793b612869fdcc2bf5746a99d4a1f",
+          "bytes": 270
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/freeze-final-2/start.json",
+          "sha256": "6e1e0a1bb06f968470692b67adaf85a467cdbc34cd3c9df9da285ce586c86b51",
+          "bytes": 233
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/freeze-final-2/stdout.log",
+          "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+          "bytes": 74
+        }
+      ]
+    },
+    {
+      "label": "freeze-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/verify_m3_s0_design_freeze.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 3.539
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/freeze-verified/process.json",
+          "sha256": "fad3e79a3523e581db2c903d6b96f37e8204ee57964d50312e7b0d68bb47f717",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/freeze-verified/result.json",
+          "sha256": "040baf698187e9d470bbc44219d552b8a2d78f8b8e6b4fe4fef30b4a738c7a75",
+          "bytes": 270
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/freeze-verified/start.json",
+          "sha256": "75d601bebbf45b9944cf23c2320beb36266936aad96a312ac60957a0a1cb5cf4",
+          "bytes": 233
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/freeze-verified/stdout.log",
+          "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+          "bytes": 74
+        }
+      ]
+    },
+    {
+      "label": "lint-final",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "check",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "85f7d7f8d8210286bb641f54859c7168206ca62b4096ccc31293444b4dbe86d2",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.162
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/lint-final/process.json",
+          "sha256": "f7c727ba3d61a040b2772b2eb8408bf3b53e764ee147a810077645df230738f9",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/lint-final/result.json",
+          "sha256": "f751a21391465e8e0900a5f23771c2db1b26da5f2f149a150094a42150a3eafb",
+          "bytes": 245
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/lint-final/start.json",
+          "sha256": "bbc8faedacf051f18a82700c39a98828984b66fdf9ea09a68aaf9e1f87beaab8",
+          "bytes": 208
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/lint-final/stdout.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "bytes": 19
+        }
+      ]
+    },
+    {
+      "label": "lint-final-2",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "check",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.125
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/lint-final-2/process.json",
+          "sha256": "c231b4d1e498449ec1fd9d3d573b31079d779271d064386ad99f749e644aa099",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/lint-final-2/result.json",
+          "sha256": "5750dca13fd77136e08945889c718bbcc8a0a3e55178cbf376714488c11e5ded",
+          "bytes": 245
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/lint-final-2/start.json",
+          "sha256": "11aefd1543257fcddea7e0b890cfa31aeb8ce55ff0543a71448b9cd70a0a45dd",
+          "bytes": 208
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/lint-final-2/stdout.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "bytes": 19
+        }
+      ]
+    },
+    {
+      "label": "lint-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/ruff",
+          "check",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.246
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/lint-verified/process.json",
+          "sha256": "a8c45dcd2d28b2cc13a0197ce661ba8ed0cbdc2c10780580a87434f3291bcd9f",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/lint-verified/result.json",
+          "sha256": "696ad0e34ac4c6f7334732fcab6d159181a4259f82fb5fac27d64f2f72108de5",
+          "bytes": 245
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/lint-verified/start.json",
+          "sha256": "5e943e44e290ebb8a4f64de15832a78cb469c58af8ab788050d76f1ad371cec4",
+          "bytes": 208
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/lint-verified/stdout.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "bytes": 19
+        }
+      ]
+    },
+    {
+      "label": "loopback-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/integration/test_task_publication_preview_http.py",
+          "tests/integration/test_task_publication_write_http.py",
+          "packages/py/temporal_workflows/tests/test_approval_workflow.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/loopback-verified/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/loopback-verified/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/loopback-verified/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 14.856
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/loopback-verified/actual-junit.xml",
+          "sha256": "4417eb6f26b084ddae9c46c507faf65148e5c048daa05ebbae5751187b3d37b1",
+          "bytes": 1620
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/loopback-verified/actual-results.json",
+          "sha256": "3003b642aa1345b60d42ece5b95bd185cba91ff54190ed2fd05abef92d7c57ae",
+          "bytes": 2754
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/loopback-verified/process.json",
+          "sha256": "2d234097229b6aef8570f9391ac77e0adbb9e30ea02e30c9a524c4e5067c6af7",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/loopback-verified/result.json",
+          "sha256": "7016cb10015b16585ea0ad6566cc92a10679fa2d8d0c474e39e5452feb11fbfe",
+          "bytes": 945
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/loopback-verified/start.json",
+          "sha256": "4c370b8baa87c2e590533898b1bf5ff23a324e42e6d7c269241b94aef8beddd8",
+          "bytes": 907
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/loopback-verified/stdout.log",
+          "sha256": "40f0eb025cf75b3dd7da5f35a022d5cf62d89afeeb325a3973ca35af1fd87552",
+          "bytes": 776
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      },
+      "collected_count": 8
+    },
+    {
+      "label": "package-offline",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          ".tools/m3-approval-authorizations-20261023/refresh_storage_package.py",
+          "--expected-source",
+          "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5"
+        ],
+        "exit_code": 0,
+        "source_sha256": "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.106
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-offline/process.json",
+          "sha256": "c5700228188259b1868f8e4ae15658d1b304ebb23fa32be87eb77abb5a046b2a",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-offline/result.json",
+          "sha256": "1611ae19e42907d65ffb47f9e279163c16af986e05007878b4dc6215231a8a67",
+          "bytes": 399
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-offline/start.json",
+          "sha256": "38bd0efafaa5fb09f792b9a4c1fa271561c3ec6bfd5d89c7318a25a308b846e0",
+          "bytes": 362
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-offline/stdout.log",
+          "sha256": "ea375d3e1b950d46d3626349a5e1c0cb1057aca3591bcedbd238c3c77eede48f",
+          "bytes": 94
+        }
+      ]
+    },
+    {
+      "label": "package-offline-2",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          ".tools/m3-approval-authorizations-20261023/refresh_storage_package.py",
+          "--prepare",
+          "--expected-source-sha256",
+          "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5"
+        ],
+        "exit_code": 0,
+        "source_sha256": "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 3.745
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-offline-2/process.json",
+          "sha256": "8ee80a7adb8b1c075baa8f3dbf92c69ca953e84040b6b02bf839f0fb9ed0e1a9",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-offline-2/result.json",
+          "sha256": "d58819cb311ff5d216c0f883bb33db8ec622cfa2f3c97fe1f646a521f920bce9",
+          "bytes": 423
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-offline-2/start.json",
+          "sha256": "e2ba11d880b0b7c21d6d10df058a5c0de4cf40b6ab3c7fff2cfe74ffbdfc0753",
+          "bytes": 386
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-offline-2/stdout.log",
+          "sha256": "1a9e859b2ed11994a600d6c2ed8579c9ddd164d643438aba02856e6b3e975c32",
+          "bytes": 619
+        }
+      ]
+    },
+    {
+      "label": "package-offline-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          ".tools/m3-approval-authorizations-20261023/refresh_storage_package.py",
+          "--prepare",
+          "--expected-source-sha256",
+          "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 4.137
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-offline-verified/process.json",
+          "sha256": "0be2163bef6d1e940f5a34498f529ee5fdbe8ef3130e86b632d0b1e4aa4d65b3",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-offline-verified/result.json",
+          "sha256": "fabae0c7a9810544f6732ee2ebdda4d5532ffef9d76bfc0dd1f720498b87d75b",
+          "bytes": 423
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-offline-verified/start.json",
+          "sha256": "07e31d0be0576524ba17a473457fea60321e8c2d400ee96cd63afa79f02e8f3b",
+          "bytes": 386
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-offline-verified/stdout.log",
+          "sha256": "5fc0b0d2fcb4ba6b263a7a3a4241cb271d4e48eab936143ddaa3c74c149e8f08",
+          "bytes": 619
+        }
+      ]
+    },
+    {
+      "label": "package-review",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          ".tools/m3-approval-authorizations-20261023/review_package.py"
+        ],
+        "exit_code": 1,
+        "source_sha256": "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 0.111
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-review/process.json",
+          "sha256": "9b73af84831dffa6b9a16019702c8978bdc7de446d5dbfe2007a9d19babcb6fc",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-review/result.json",
+          "sha256": "651a18c66daee65832b276df41a38d4271e57ac446f74918e72527d67d7622cb",
+          "bytes": 293
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-review/start.json",
+          "sha256": "c91b03563474bd9a97a94179f5072834998e15866abc76ea891629b488d5a598",
+          "bytes": 256
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-review/stdout.log",
+          "sha256": "279987b863610c662046b8c2f4e47d09ba89474165968ff86c2b1962445f70d6",
+          "bytes": 548
+        }
+      ]
+    },
+    {
+      "label": "package-review-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          ".tools/m3-approval-authorizations-20261023/review_package.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 2.628
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-review-verified/process.json",
+          "sha256": "7884cf454f41f79fe769dea7f8928e2ba903f49cc47f06e1881ee6d744cf9ef7",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-review-verified/result.json",
+          "sha256": "907a0941b5ed1d5a8e2eea090530e8bf026b411b3394e2e53db315e035f606ca",
+          "bytes": 293
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-review-verified/start.json",
+          "sha256": "1b13e321b995d4cd52f1237b47530101135d79637877925c36a22157057c4516",
+          "bytes": 256
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/package-review-verified/stdout.log",
+          "sha256": "a9dc43de56baa646ad3dabacef5de1b8fe51c3291d24f15552c7973e00e6de9d",
+          "bytes": 182
+        }
+      ]
+    },
+    {
+      "label": "publication-core-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_publication_authorizations.py",
+          "tests/test_m3_publication_authorization_replay.py",
+          "packages/py/persistence/tests/test_task_publication_previews.py",
+          "packages/py/persistence/tests/test_task_publication_dispatches.py",
+          "packages/py/persistence/tests/test_task_publication_results.py",
+          "packages/py/persistence/tests/test_task_publication_recovery.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-core-verified/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-core-verified/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-core-verified/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 621.821
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-core-verified/actual-junit.xml",
+          "sha256": "736b55f53048ceb1abb7568723bff2862574ad99f50128cd2d5e35774e3f22a5",
+          "bytes": 38428
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-core-verified/actual-results.json",
+          "sha256": "284d55fb7208b7adb729acdac2206d799b9ca7790d346d50a142aec06db16251",
+          "bytes": 73248
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-core-verified/process.json",
+          "sha256": "6ff25b07dd240e72914722e5a9269782edd3771d4a554ae99621d1d4d02b8ee7",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-core-verified/result.json",
+          "sha256": "cba985e8ba92f07c15c721633b8fb85eba0ede71a622014323e634a5b25acbe4",
+          "bytes": 1169
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-core-verified/start.json",
+          "sha256": "564c568ede91783fd52204e8ebff5e71262e8e2f3804946a69e0667a828f84ca",
+          "bytes": 1130
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-core-verified/stdout.log",
+          "sha256": "1e3f55f6e0dc50fec66d23a3fc260bcff917f4d97b2e4828171449dddff446e2",
+          "bytes": 957
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 210,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      },
+      "collected_count": 210
+    },
+    {
+      "label": "publication-inventory-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_publication_authorization_inventory.py",
+          "tests/test_m3_evaluation_publication_sources.py",
+          "tests/test_m3_evaluation_publication_contents.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-inventory-verified/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-inventory-verified/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-inventory-verified/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 444.125
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-inventory-verified/actual-junit.xml",
+          "sha256": "898a23fbf4a2f7c162b46e681971a51a057fe1cd850f51400764f38ae00b5833",
+          "bytes": 8279
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-inventory-verified/actual-results.json",
+          "sha256": "a0dffd0b1ef3dc9d6d4abd7ef01849ea1d6297e6b6185dfeddc3bbbd936c9184",
+          "bytes": 15418
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-inventory-verified/process.json",
+          "sha256": "94dafc90c4d284f939e4d193a3f918ca2515437690ba841492ade01ed77185d3",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-inventory-verified/result.json",
+          "sha256": "601084c9ad0b2797dfae965bc90707896a66f6aacb82bbeab345686aa82de234",
+          "bytes": 962
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-inventory-verified/start.json",
+          "sha256": "30eb4ab3dab109c19232e2088a651c0a39e8fa9b82bc6bbf7ca32638402311a6",
+          "bytes": 923
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-inventory-verified/stdout.log",
+          "sha256": "241cf049d0990ec66fc19e7115c53116b076327058034503d56af730fbf7a31b",
+          "bytes": 801
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      },
+      "collected_count": 47
+    },
+    {
+      "label": "publication-reads-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_publication_authorization_reads.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-reads-verified/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-reads-verified/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-reads-verified/temporary"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 695.078
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-reads-verified/actual-junit.xml",
+          "sha256": "0c7cac7870270bbd358c183f9441334243f64e29adf35f08fc48b1dc993dce4a",
+          "bytes": 15543
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-reads-verified/actual-results.json",
+          "sha256": "a3be50b4864ca4931db63f9d69efffffab896bd16aeb502ee7589b815fbbd7b8",
+          "bytes": 29341
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-reads-verified/process.json",
+          "sha256": "91b2f94fd47f055a7e28c8f2a3813bc4d760b72d0b37eb70dff2c7e1ea3a3415",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-reads-verified/result.json",
+          "sha256": "95d7870e8f20873b5e1609f15bdd1da45f648ee7d57b479001742524ddeaa274",
+          "bytes": 835
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-reads-verified/start.json",
+          "sha256": "8f19f30eab8d217be68a6aa7c3e17fb3fd83de5764cb035bf498e48268c8c70d",
+          "bytes": 796
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-reads-verified/stdout.log",
+          "sha256": "0eafdfb94564908cfc26d21c9870d05f38b2e5a903a2aefaa333dedde5564ce9",
+          "bytes": 877
+        }
+      ],
+      "tests": {
+        "schema_version": 1,
+        "passed": 84,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      },
+      "collected_count": 84
+    },
+    {
+      "label": "publication-regression-final",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_publication_authorizations.py",
+          "tests/test_m3_publication_authorization_replay.py",
+          "tests/test_m3_publication_authorization_reads.py",
+          "tests/test_m3_publication_authorization_inventory.py",
+          "tests/test_m3_evaluation_publication_sources.py",
+          "tests/test_m3_evaluation_publication_contents.py",
+          "packages/py/persistence/tests/test_task_publication_previews.py",
+          "packages/py/persistence/tests/test_task_publication_dispatches.py",
+          "packages/py/persistence/tests/test_task_publication_results.py",
+          "packages/py/persistence/tests/test_task_publication_recovery.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-final/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-final/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-final/temporary"
+        ],
+        "exit_code": -15,
+        "source_sha256": "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5",
+        "source_unchanged": false,
+        "signals": [],
+        "duration_seconds": 821.114
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-final/explicit-stop-confirmed.json",
+          "sha256": "de29798a150c38d3d6e537b72abbc2038ac1286b8fece9024b145dfb162ca515",
+          "bytes": 121
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-final/explicit-stop.json",
+          "sha256": "698459aa6592e72eb635c98928db4ea8c68ae815d8364f9baaff2e89e68b4a00",
+          "bytes": 196
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-final/process.json",
+          "sha256": "a58c7f74b8ca7704e7ed3a679e2f959f8626a4a4fa7cd8f1ad10185af5ead932",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-final/result.json",
+          "sha256": "4d0f37c458c5553947cd125dda402e9ad0af24267d1e9e86db9ae21e73f0611b",
+          "bytes": 1408
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-final/start.json",
+          "sha256": "8d50166c68df0f1b22bb13dbf110567b2112a10fd41244f1d9014b80ea6fa4a7",
+          "bytes": 1366
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-final/stdout.log",
+          "sha256": "90404a927b6a6e1daabb5f3474913c6f47e540772419e8a904252a5ed52737c5",
+          "bytes": 205
+        }
+      ]
+    },
+    {
+      "label": "publication-regression-verified",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_m3_publication_authorizations.py",
+          "tests/test_m3_publication_authorization_replay.py",
+          "tests/test_m3_publication_authorization_reads.py",
+          "tests/test_m3_publication_authorization_inventory.py",
+          "tests/test_m3_evaluation_publication_sources.py",
+          "tests/test_m3_evaluation_publication_contents.py",
+          "packages/py/persistence/tests/test_task_publication_previews.py",
+          "packages/py/persistence/tests/test_task_publication_dispatches.py",
+          "packages/py/persistence/tests/test_task_publication_results.py",
+          "packages/py/persistence/tests/test_task_publication_recovery.py",
+          "-p",
+          "scripts.pytest_m2_results",
+          "--m2-result-file",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-verified/actual-results.json",
+          "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-verified/actual-junit.xml",
+          "--basetemp",
+          "/Users/joiefu/Project/GridCrew/.tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-verified/temporary"
+        ],
+        "exit_code": -15,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 638.887
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-verified/explicit-stop-confirmed.json",
+          "sha256": "79c610d73d9cad7b1c198b8451d629419da1757d6133970a8868a1170d87b2e8",
+          "bytes": 245
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-verified/process.json",
+          "sha256": "84456c80d2f44338f6907a74c647fb4237ad673b17ff7c9a019856c49e93ca18",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-verified/result.json",
+          "sha256": "2805583730b93a1e456a85f1ecf51da05a9574ac1b6c6128cc839837273be730",
+          "bytes": 1416
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-verified/start.json",
+          "sha256": "a671f20cf03e35f55555bee516db5df4d7184a6db42f72aff3d0965d8596f421",
+          "bytes": 1375
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/publication-regression-verified/stdout.log",
+          "sha256": "e5b69fcdcd27c127c03cea2a2d384073501855e0b5e9a91672697fb6df6f6b82",
+          "bytes": 191
+        }
+      ]
+    },
+    {
+      "label": "security-complete",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/security_scan.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.761
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/security-complete/process.json",
+          "sha256": "4b51ff508fe053e2b89aba63b3e993e21b75c0c7015b9ff61c85342040d0cc87",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/security-complete/result.json",
+          "sha256": "403c86a1e522e446c69f56108af4e95d931eaa7be4cd8ddcf66e242ddc9f7e4a",
+          "bytes": 257
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/security-complete/start.json",
+          "sha256": "625b2b4afd0725d183264c323d6aa4b37f6751ead899b8c1e703c9a1a6191367",
+          "bytes": 220
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/security-complete/stdout.log",
+          "sha256": "1a6bc5c82a2003758be2981af650fbb5e8fb51f0dd47a5ecde975d7741bfb555",
+          "bytes": 41
+        }
+      ]
+    },
+    {
+      "label": "security-verified",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/python",
+          "scripts/security_scan.py"
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.644
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/security-verified/process.json",
+          "sha256": "4a50194df7a1e70a2bed9c2a8b9f19189f122474f4408821a8064d4b8c0867bc",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/security-verified/result.json",
+          "sha256": "0ab33c000a6983c503281d824b105353d2b8417132f15fdd3ac00eeb1eab3de7",
+          "bytes": 257
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/security-verified/start.json",
+          "sha256": "625b2b4afd0725d183264c323d6aa4b37f6751ead899b8c1e703c9a1a6191367",
+          "bytes": 220
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/security-verified/stdout.log",
+          "sha256": "1a6bc5c82a2003758be2981af650fbb5e8fb51f0dd47a5ecde975d7741bfb555",
+          "bytes": 41
+        }
+      ]
+    },
+    {
+      "label": "static-development",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 1,
+        "source_sha256": "c559924e603af42ef70c7d75fa169f521b0ef99c02b4df9f4954a711ef350f20",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 6.917
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-development/process.json",
+          "sha256": "3b834e75afb1dc90c0e30c14ad7f86e9093420e099d48fcb22e2bd1b86e0b766",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-development/result.json",
+          "sha256": "46c667a3824d0c71546a9666b18e45fa7107e5ead615ccc7b32ac6747ae45675",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-development/start.json",
+          "sha256": "30f93bdad127be0dd43d010db0b85233bd3b7a48c175d627c340aca8cc88b340",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-development/stdout.log",
+          "sha256": "7ea7cb1339825ef06b74db4a395074357c4a7dfe8cacb4d10fa640c0747b3b8c",
+          "bytes": 1838
+        }
+      ]
+    },
+    {
+      "label": "static-final",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 1,
+        "source_sha256": "85f7d7f8d8210286bb641f54859c7168206ca62b4096ccc31293444b4dbe86d2",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.706
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-final/process.json",
+          "sha256": "75d0209253c021bf1f2138b4df713e344fcdef766558508dd9745f85bb381b5a",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-final/result.json",
+          "sha256": "b2e76eb428f3f2ad394e626ade1b60e8058c381b4f9e54c966ed30191e07ce6c",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-final/start.json",
+          "sha256": "ea1c6317aa5cddf22461f878c0776ea41e498191862db9d239a35722daf072ac",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-final/stdout.log",
+          "sha256": "5aa2fac3a272efeeb70c9b600bd241011f6f32b6f2357b3fd7cbafbea0d7edc9",
+          "bytes": 209
+        }
+      ]
+    },
+    {
+      "label": "static-final-2",
+      "final_verification": false,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "74a2682270a7af9806c56555d1b5f654687806c93dd25037adea7f63fce3c2f5",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.341
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-final-2/process.json",
+          "sha256": "b17bd179f0f0c877854dd654d9f6b830f9325838e73532ab9a3aa0e61734b55f",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-final-2/result.json",
+          "sha256": "bb6fd3bee67cd58e720a989ba01fa18807c20ff969cf182cd18d1f65d5f8d168",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-final-2/start.json",
+          "sha256": "4338e6e5a852de27c94399938264c1b87761fde5917d6c9ac513079150b759cc",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-final-2/stdout.log",
+          "sha256": "2632e5168779dad3ef4cc511b90245dcc09ce1f4d2fec794f79a1cb2aba72050",
+          "bytes": 46
+        }
+      ]
+    },
+    {
+      "label": "static-verified",
+      "final_verification": true,
+      "result": {
+        "command": [
+          ".venv/bin/mypy",
+          "."
+        ],
+        "exit_code": 0,
+        "source_sha256": "016d1078d3cb69b2c7e6810f956c14e83584899067962edcfd11ae04903b8044",
+        "source_unchanged": true,
+        "signals": [],
+        "duration_seconds": 1.471
+      },
+      "artifacts": [
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-verified/process.json",
+          "sha256": "0dce3060bf654b1899b60b914b60363662e94a17ac1796d049e10e6cc38124d2",
+          "bytes": 42
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-verified/result.json",
+          "sha256": "1df991ecc395f78b50d5d766b117258a3811451e55871d721db53507446a7398",
+          "bytes": 232
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-verified/start.json",
+          "sha256": "a95c650bf6082370697a088039a8b8f28205ffecf44f36ba9e89011662552db5",
+          "bytes": 195
+        },
+        {
+          "path": ".tools/m3-approval-authorizations-20261023/increment-checks/static-verified/stdout.log",
+          "sha256": "2632e5168779dad3ef4cc511b90245dcc09ce1f4d2fec794f79a1cb2aba72050",
+          "bytes": 46
+        }
+      ]
+    }
+  ],
+  "modified_files": [
+    {
+      "path": "apps/api/src/gridcrew_api/evaluation_reads.py",
+      "sha256": "ece4d89869716a200d46b4628b7ac5039c9e68a78f7a5d738951bf5d33416246",
+      "bytes": 7803
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/private_evidence.py",
+      "sha256": "af4d1b5135f925f1f8974fb5a1b5e928c707878770e346a75d1dab1d25c6d745",
+      "bytes": 4111
+    },
+    {
+      "path": "apps/api/tests/test_approval_authorization_privacy_http.py",
+      "sha256": "7c185fbf10ba8f74ad2aab8caef397fc78761f75d2592e28c0dd9532ead317c0",
+      "bytes": 7534
+    },
+    {
+      "path": "apps/api/tests/test_evaluation_read_composition.py",
+      "sha256": "355961b51747ab5409c6b66de81659cb73f6265caa351174270efc9f3be5d5e2",
+      "bytes": 3061
+    },
+    {
+      "path": "apps/api/tests/test_private_authorization_evidence_http.py",
+      "sha256": "06395f0818079ab35b0de9bfb5d08e497798ee14302792d9687f933bf0a2a6e2",
+      "bytes": 21678
+    },
+    {
+      "path": "docs/architecture/M3_隐私与范围完整取证实施设计_20261022.md",
+      "sha256": "b822f792640e4dd2d6d585ecd296cb7518c0ab2458d1afa7a7acfc617ae1d58f",
+      "bytes": 24252
+    },
+    {
+      "path": "docs/index.md",
+      "sha256": "06dfc49aaa1e529f1e4538b192927f28f0155a99b732413a488b07cb7a468f8a",
+      "bytes": 30312
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_人类审批决定原始授权与历史核验执行记录.md",
+      "sha256": "4408e7b4d4f220c2a43f8d1af3f782591c083a78fe192e6083f9f29bda2f08bf",
+      "bytes": 6804
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "4fb33e64fc4eec1004540c24104294cfce508954d47feb88b41b013bcadb7ddd",
+      "bytes": 57762
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/artifacts.py",
+      "sha256": "5f855fd47f941bdbc590904dbb6246027040c669c5aba1d8d8d1bab2c1422b37",
+      "bytes": 47217
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_approval_authorizations.py",
+      "sha256": "b2fab2d4bdc18cdd251f142f1d64996efc36b4a1697deb34f5ea192d61b9ccc6",
+      "bytes": 6008
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_case_judgments.py",
+      "sha256": "b3768a5445739936964f2aeba00427cba8a9349455b7f9792041efb26192348e",
+      "bytes": 28686
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_native_sources.py",
+      "sha256": "e0b33c2eadf12cca6dd8756aed4df548cbcdbb2413727a93aab5bd94fd2f1030",
+      "bytes": 17965
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/historical_approval_authorization.py",
+      "sha256": "8807e409707a48041d5dd8d85b56090309bae2e23bc16769494ca9ebe9ffc5ce",
+      "bytes": 9801
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/approval_authorizations.py",
+      "sha256": "191e1656c1670aab43a2adb1734ea6d361b51023943fefa5237fa939c24f161d",
+      "bytes": 5900
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_approval_authorizations.py",
+      "sha256": "d95f066b67b4117efc9312fb477ca29c4dad9f54ba45a58d4719d2933d230b1e",
+      "bytes": 7249
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_native.py",
+      "sha256": "0fd53fcdd4eb609c6072b4fe4b371723b751991ca64f71a7a01c987f646f4a67",
+      "bytes": 13028
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/approval_activities.py",
+      "sha256": "3fe507cd3af1f32824d5e26aa7425307d7d06e8a775c78871f0ff3a61c14d278",
+      "bytes": 43755
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/approval_authorizations.py",
+      "sha256": "dedf96b3456f3e59ef6381b5e984eee6fc77a98516f4838a10438afe2c5c6e21",
+      "bytes": 17786
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_approval_authorizations.py",
+      "sha256": "722099fba507e531806b64bdb1f92ffbe2b0e0088825a2d39a9faac805681471",
+      "bytes": 27107
+    },
+    {
+      "path": "tests/fixtures/m3_approval_authorization_reads.py",
+      "sha256": "227b0ab0f8d33c0e57c13253d37830a46aadf0db8a8fa3bd843c348774a8d035",
+      "bytes": 8681
+    },
+    {
+      "path": "tests/fixtures/m3_approval_authorizations.py",
+      "sha256": "648b1aabdf1b8076cc86aa9e3415320281602f50b60939a0f11a9c5b04a50dd0",
+      "bytes": 3226
+    },
+    {
+      "path": "tests/fixtures/m3_approval_replan.py",
+      "sha256": "ea78da584aba6e2c8615fdba804adb1a114a3927c2dad5570ed505261b9a01f6",
+      "bytes": 13615
+    },
+    {
+      "path": "tests/fixtures/m3_approval_round.py",
+      "sha256": "e8156f42a559c115a2bbee07a65a0773f6b047e2812095ad2a07498f70795b7a",
+      "bytes": 10318
+    },
+    {
+      "path": "tests/fixtures/m3_approval_subject.py",
+      "sha256": "66d25fdd448284896d6925a92d359af12757cecaf0abf0684202541f9c9d54bd",
+      "bytes": 13210
+    },
+    {
+      "path": "tests/fixtures/m3_approved_execution.py",
+      "sha256": "f8a21b6a632af8ecc282c7eba3f47239a26f5cc2533577d7c40b96faad321d46",
+      "bytes": 3928
+    },
+    {
+      "path": "tests/fixtures/m3_publication_writes.py",
+      "sha256": "ca9bc6a8088ecdfa49949daa47595ea8ac531e92d1aeb8e54e811a4f42887571",
+      "bytes": 10655
+    },
+    {
+      "path": "tests/test_m3_approval_authorization_boundaries.py",
+      "sha256": "fd6b05f683b2e92bba753e22571687c069623b612ecb983cccee778132c7ce64",
+      "bytes": 13998
+    },
+    {
+      "path": "tests/test_m3_approval_authorization_inventory.py",
+      "sha256": "480569ab5ad1c60f5f25e638d529e1a6f0fd8f2bd381fb75c32cba5836adf988",
+      "bytes": 12017
+    },
+    {
+      "path": "tests/test_m3_approval_authorization_judgments.py",
+      "sha256": "3d8209e14db437e04b33424364b7338522d0062052144b7f2dc5611f1ae6822d",
+      "bytes": 10353
+    },
+    {
+      "path": "tests/test_m3_approval_authorization_replay.py",
+      "sha256": "5ca85648fa9350d7920e11346acea15af094af98294df1d4a4f5f69976ce35ac",
+      "bytes": 7507
+    },
+    {
+      "path": "tests/test_m3_approval_authorizations.py",
+      "sha256": "925fc4f0b24206a4acbf17d809d537978fea3c8ec5fed0e1ee6b84bcc0ca2093",
+      "bytes": 12196
+    },
+    {
+      "path": "tests/test_m3_capability_worker.py",
+      "sha256": "5e9747b799ca349d98cbf6fa3ac0b2a974249481f7852370d53bce3e91d70097",
+      "bytes": 13961
+    },
+    {
+      "path": "tests/test_m3_evaluation_model_service.py",
+      "sha256": "ba75f12177e8c24fcba8bccf7be1c18782d2d7a995834fd8df91ab91f7c8bf4f",
+      "bytes": 5380
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/evaluation_sources.py",
+      "sha256": "3c2bd609e6c32c8fbecd67830268f1777b839f4e2d386062d0871be74400213f",
+      "bytes": 8817
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/capability_factory.py",
+      "sha256": "9e17bd0bb9622d72d71f0bd863f410795494056486e02a611cd3587ca108830f",
+      "bytes": 18019
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/main.py",
+      "sha256": "aa76af3ec63b18515f8921afae0419348163d6e87826da27783a457746cf819b",
+      "bytes": 9550
+    }
+  ],
+  "development_receipts": [
+    {
+      "path": ".tools/m3-approval-authorizations-20261023/first-producer-import-corrected.log",
+      "sha256": "56e17c0aca4feefab3cca280a93900f41440ed3c8af6f52162a8033df0a84ae6",
+      "bytes": 2629
+    },
+    {
+      "path": ".tools/m3-approval-authorizations-20261023/first-producer.log",
+      "sha256": "bb63f89799cda91c72476cb97e1ef11792df19b8d1e792c7860eb3fd4bea45de",
+      "bytes": 1152
+    },
+    {
+      "path": ".tools/m3-approval-authorizations-20261023/legacy-approved-software.log",
+      "sha256": "3d42f4ea37397af07a84c7aba962367f6978145aa755f2bf747456ac4b81fcbe",
+      "bytes": 181
+    },
+    {
+      "path": ".tools/m3-approval-authorizations-20261023/owned-types.log",
+      "sha256": "3e21cf35d96d8b1893a373960dd3fa81c4cad6c6668caf3aef49fa94df3505f2",
+      "bytes": 32623
+    },
+    {
+      "path": ".tools/m3-approval-authorizations-20261023/producer-default-corrected.log",
+      "sha256": "1d7097f733fb518ad2d2ccc911ed7fdebe8be77528a1ee35cdb1bcc32bb6c407",
+      "bytes": 113
+    },
+    {
+      "path": ".tools/m3-approval-authorizations-20261023/writer-final-order.log",
+      "sha256": "2ae55cbc9408cf3f5cec7e56c4df2667f0c19d4dd01131831d79f86d44c9121a",
+      "bytes": 99
+    },
+    {
+      "path": ".tools/m3-approval-authorizations-20261023/writer-first.log",
+      "sha256": "881e240cbaef2119722275290068229d8ddef6e83ae2ae440ecf08bd0f89b2fa",
+      "bytes": 99
+    },
+    {
+      "path": ".tools/m3-approval-boundaries-agent-20261023/final.log",
+      "sha256": "7c2cc215708e59d24f12bcc94243263d42a3d68687bd31319db60a1014110210",
+      "bytes": 736
+    },
+    {
+      "path": ".tools/m3-approval-boundaries-agent-20261023/final.xml",
+      "sha256": "88253721c21fcf490f641a03ab9d157d743101f81d87c6e06b01ead96139ee0f",
+      "bytes": 10238
+    },
+    {
+      "path": ".tools/m3-approval-boundaries-agent-20261023/late-boundary-first-run.log",
+      "sha256": "82b5d87d1138dfc43960784a0c57217f8af94c1adb3ec171dd177b75b5623c74",
+      "bytes": 113
+    }
+  ],
+  "independent_review": {
+    "path": ".tools/m3-approval-authorizations-20261023/independent-review.json",
+    "sha256": "153f14d669efea37229bfdef1b0866e110fe908082da4e26303887d7de80f8de",
+    "bytes": 894
+  },
+  "preserved_failures": [
+    "Initial API collection used the wrong current-authorization import; corrected. Factory development accessed an absent internal blob attribute; corrected to the actual writer composition.",
+    "Development whole-workspace type and format checks found annotations, an optional fixture assertion and one HTTP layout issue; corrected before final verification.",
+    "Three conditional-approval regressions exposed a legacy fixture changing conditions after computing the immutable command digest. Conditions now enter the command constructor; production digest validation was not weakened.",
+    "The sandbox first denied the temporary Temporal test process. The exact owned loopback batch subsequently received automatic approval and all eight cases passed; no original service was modified.",
+    "First offline package invocation lacked --prepare and created no package; its subsequent review failed with FileNotFoundError. The actual final package was explicitly prepared and reviewed with offline guards.",
+    "Earlier suites ran while source changed and are excluded. One superseded publication regression process group was explicitly stopped with partial output preserved; only the separate complete final-source runs qualify. The first final-source publication batch was too large for its fixed deadline and was explicitly stopped; exactly the same modules were partitioned into three complete suites. Neither partial batch contributes passed cases. Final selected suites require the same unchanged source, actual zero-failure/no-skip receipts and unique test nodes."
+  ],
+  "offline_package": {
+    "path": ".tools/m3-calibration-package-20261022/storage-fix-approval-authorization-verified",
+    "run_request_id": "c4f121cd-0c2f-4b8f-9c52-d427cef7c13a",
+    "plan_sha256": "acc746081c358591e59fb9758df7249ed0df522022a0712980a53bd8263cab1c",
+    "status": "prepared_offline_requires_existing_pending_user_authorization",
+    "model_or_storage_operations": 0,
+    "artifacts": [
+      {
+        "path": ".tools/m3-calibration-package-20261022/storage-fix-approval-authorization-verified/application/plan.json",
+        "sha256": "e25335394bb60aba09c74cf1b4dd23bce4c6ebd44b6c5116e43efb7009479ebe",
+        "bytes": 2577
+      },
+      {
+        "path": ".tools/m3-calibration-package-20261022/storage-fix-approval-authorization-verified/calibration/plan.json",
+        "sha256": "acc746081c358591e59fb9758df7249ed0df522022a0712980a53bd8263cab1c",
+        "bytes": 2409
+      },
+      {
+        "path": ".tools/m3-calibration-package-20261022/storage-fix-approval-authorization-verified/execute.py",
+        "sha256": "d88911095388d27800877829ce1fb2d9d28454f3eca83719ccbccbdaa381813c",
+        "bytes": 5373
+      },
+      {
+        "path": ".tools/m3-calibration-package-20261022/storage-fix-approval-authorization-verified/funding/plan.json",
+        "sha256": "f4d929f82d37cb326e91d045f80dec07a80f7e317bbcb6189bd7c885138d91dd",
+        "bytes": 1758
+      },
+      {
+        "path": ".tools/m3-calibration-package-20261022/storage-fix-approval-authorization-verified/intent/plan.json",
+        "sha256": "b6dacecd4fac318d366e4da78b7babf3bd190e403b856f40286967aa8439f75e",
+        "bytes": 4041
+      },
+      {
+        "path": ".tools/m3-calibration-package-20261022/storage-fix-approval-authorization-verified/review.json",
+        "sha256": "0e7875945efa9e98ddbf37ee34b0d92acb7832790abe065cc4e5efb8949779d5",
+        "bytes": 1298
+      }
+    ]
+  },
+  "limitations": [
+    "This increment captures actual Temporal human-decision entry/final authorization, not API enqueue or the entire source-read chain.",
+    "Private archival and the decision transaction do not provide distributed atomicity; rollback may leave an unreferenced private blob.",
+    "Complete SQL inventory does not prove complete native decision semantics. A negative judgment requires an exact parent native reference; legacy missing originals remain unknown.",
+    "Collector archival, delivery, raw History semantics, logs/Trace/restarts/sampling/drops/flush/download/export coverage remain incomplete.",
+    "Original PostgreSQL/Temporal/object storage integration, actual provider metering and three-round acceptance remain pending. The temporary loopback checks do not replace these.",
+    "Prior 6499 full-software result belongs only to commit 1e23c0240e0cf9de76e79ab1820ba8b0d77dd0d8."
+  ]
+}

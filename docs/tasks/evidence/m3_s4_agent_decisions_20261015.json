@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "input_commit": "c02087e",
+  "scope": "agent_decision_contract_and_checked_candidates",
+  "verification": {
+    "backend_software_passed": 1832,
+    "new_software_cases": 68,
+    "targeted_passed": 93,
+    "integration_e2e_deselected": 265,
+    "mypy_files_including_migrations": 567,
+    "ruff_formatted_files": 569,
+    "offline_wheels": 3,
+    "wheel_production_modules_byte_verified": 4,
+    "both_locks_unchanged": true,
+    "openapi_and_types_reproducible": true,
+    "s0_frozen_sources_unchanged": 20
+  },
+  "not_run": [
+    "docker",
+    "native_postgresql",
+    "live_object_store",
+    "actual_model_tokenization",
+    "real_model_http",
+    "frontend_preview",
+    "evaluation",
+    "publication",
+    "remote_ci"
+  ],
+  "model_requests": 0,
+  "model_fees_cny": "0",
+  "failures_preserved": [
+    "first_targeted_42_passed_3_fixture_pin_failures",
+    "later_targeted_91_passed_2_missing_test_import_failures",
+    "test_generic_and_json_type_inference_corrected"
+  ],
+  "limitations": [
+    "checked_candidate_is_not_execution_authority",
+    "native_and_service_doubles_in_new_tests",
+    "decision_evidence_and_temporal_agent_loop_not_assembled",
+    "cumulative_budget_and_real_tool_receipts_not_certified"
+  ],
+  "files": [
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_Agent决策契约与候选校验执行记录.md",
+      "bytes": 6419,
+      "sha256": "e92c21f633332b483872d3c9a372f5364ee7fcc2bec4c610882f51777e6a8dd8"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 20681,
+      "sha256": "7fb9243bf6459e63405ed8c9d503bc65e9f07a752739abd2c923668b1f30d3c7"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/agent_decisions.py",
+      "bytes": 23156,
+      "sha256": "5b826ea78545b554372adb0c434c56708c42f78aee8fb9e6c7da00a6ffa2cd3a"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_messages.py",
+      "bytes": 10194,
+      "sha256": "e2b40a327bec1b40a9ff934894a1c95b9cd97ad52b889f93d4ee45ee12d77ea5"
+    },
+    {
+      "path": "packages/py/application/tests/test_agent_decisions.py",
+      "bytes": 21269,
+      "sha256": "8ce371999d32426bcdf38a99878b677ff6017f6bf21ae865d94e3b2022c88276"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/agent_decisions.py",
+      "bytes": 5224,
+      "sha256": "884b70e84177f99a85319c47c4969ed67a561d4de9038d1ce6f13433d74e5f18"
+    },
+    {
+      "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/agent_contracts.py",
+      "bytes": 1271,
+      "sha256": "2c1e694faf1df6affd7285c934a0762215fec4b7b8958e8ebeecf596f9bf96a7"
+    },
+    {
+      "path": "tests/fixtures/m3_agent_decisions.py",
+      "bytes": 10577,
+      "sha256": "fa105a1d85e7172536a9e26b0c75f58d22e089c896a3ddcad08639486121a13b"
+    }
+  ]
+}

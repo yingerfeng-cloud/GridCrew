@@ -1,0 +1,376 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-12",
+  "generated_at": "2026-10-12T05:23:59.531167+00:00",
+  "scope": "M3 S0 low-cost candidate configuration and public reference estimates only",
+  "input_commit": "09cf04fdeb36aab20f0ebeadd9175f334ba1fec8",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "user_direction": "User reports both credentials entered and asks whether Flash/Lite can replace Plus/Pro; earlier user delegated domestic model planning.",
+  "status": "configuration_fields_ready_not_live_verified_not_s0_frozen",
+  "modified_files": [
+    {
+      "path": ".env.m3.example",
+      "bytes": 1184,
+      "sha256": "1f6e2bb100b6b3d62e6c54fad2369fe72f16f08a6e18926212bc852dea119072"
+    },
+    {
+      "path": "docs/architecture/M3_MODEL_POLICY_PLAN.md",
+      "bytes": 14345,
+      "sha256": "4a7acf590869dd2d42f2e3bdd9b360f79c8c1c9fadccc23cb9e689cde572eaad"
+    },
+    {
+      "path": "docs/architecture/M3_MODEL_PRICE_REFERENCE.json",
+      "bytes": 4220,
+      "sha256": "6e75d7741c13bd26ad90ebc31f47eba79c109289bcf31ec0543a331c6fdd3c2d"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 4390,
+      "sha256": "912bcfa7ec937f67c5ce37fff81f2ef7a8288d4474a88378198ed3d36a9cff3f"
+    },
+    {
+      "path": "docs/index.md",
+      "bytes": 4654,
+      "sha256": "20937698e8e2cb4b68fedd49f67eada63a72c37fa5823fbe4a5fd36228287872"
+    },
+    {
+      "path": "docs/runbooks/M3_MODEL_CONFIGURATION.md",
+      "bytes": 5661,
+      "sha256": "d118d1022d131e357419c0f1f11517fd7175324fb56ca87e61215b36640791af"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S0_低成本模型候选配置记录.md",
+      "bytes": 5582,
+      "sha256": "cb959a9d0df78ab313a2d1b59db64ee45432ace901ac5250e162af5cc6e80bac"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 22417,
+      "sha256": "8c49ea9ac3f6dec963bd26ae3128370d3ede80b20135bf232779a507106b76a8"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 7727,
+      "sha256": "2866a137616d1c3d9ba27bc372645949a38875f0654a5c5655e0a4b72b712d19"
+    },
+    {
+      "path": "packages/py/config/src/gridcrew_config/model_gateway.py",
+      "bytes": 8088,
+      "sha256": "280bed498536b95e5b41a941d5096843ea5f8987d1050edcd6b8b11def90a753"
+    }
+  ],
+  "private_configuration": {
+    "path_reference_only": ".env.m3",
+    "mode": "0600",
+    "git_ignored": true,
+    "managed_fields_updated": [
+      "GRIDCREW_M3_BAILIAN_MODEL",
+      "GRIDCREW_M3_ARK_MODEL",
+      "GRIDCREW_M3_BAILIAN_PRICE_VERSION",
+      "GRIDCREW_M3_ARK_PRICE_VERSION"
+    ],
+    "credential_values_preserved_in_memory": true,
+    "other_private_file_bytes_preserved_in_memory": true,
+    "contents_and_hash_archived": false
+  },
+  "safe_configuration_status": {
+    "settings_valid": true,
+    "configuration_ready": true,
+    "configuration_gaps": [],
+    "calls_enabled": false,
+    "paid_calls_authorized": true,
+    "egress_mode": "synthetic_non_sensitive",
+    "currency": "CNY",
+    "budgets": {
+      "total": "500",
+      "daily": "100",
+      "round": "30",
+      "task": "1"
+    },
+    "primary": {
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "model": "qwen3.7-flash-2026-07-15",
+      "credential_ref": "env:GRIDCREW_M3_BAILIAN_API_KEY",
+      "credential_present": true,
+      "price_version": "bailian-cn-flash-reference-20261012-v1"
+    },
+    "fallback": {
+      "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+      "model": "doubao-seed-2-1-lite-260915",
+      "credential_ref": "env:GRIDCREW_M3_ARK_API_KEY",
+      "credential_present": true,
+      "price_version": "ark-cn-lite-standard-reference-20261012-v1"
+    },
+    "live_model_verified": false,
+    "runtime_budget_ledger_verified": false
+  },
+  "price_and_protected_verification": {
+    "price_estimates_not_bills": {
+      "qwen3.7-flash-2026-07-15": {
+        "average_720_case_run_cny": "2.880",
+        "max_720_case_run_cny": "13.8240",
+        "max_60_case_round_cny": "1.1520",
+        "max_case_cny": "0.0192"
+      },
+      "doubao-seed-2-1-lite-260915": {
+        "average_720_case_run_cny": "10.8000",
+        "max_720_case_run_cny": "50.9760",
+        "max_60_case_round_cny": "4.2480",
+        "max_case_cny": "0.0708"
+      }
+    },
+    "protected_files_unchanged": {
+      "uv.lock": "099788ac3b5746282edcdc84c92d5d87b4313eaba663bd0504dbcf48a168905f",
+      "pnpm-lock.yaml": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663",
+      "AGENTS.md": "9ecba23c69a1422d390daa2a971a1f2669fa57a28f5425a944d8cdf88ade44b4",
+      "docs/architecture/ARCHITECTURE_BASELINE.md": "dd07cc71fe4128ea4413d26ae9d3514426dd90ce83a849393d95e3e9dd15a4c0",
+      "docs/architecture/adr/ADR-003-model-gateway.md": "25127b81bccebd3a62dc155c6ee7ba9e52452b0273d983db59bf0a85c6180d0e",
+      "docs/architecture/M3_EVALUATION_CASE_PLAN.json": "80bd92d40ae0525cb466efca3d50269a7b9a1d92475ca6712b28389aa4b4313d",
+      "tests/fixtures/m3_parallel/synthetic_dataset.json": "3e9535e9ba90c441078b6b7a6d62dc49b28e09640938f3e624887b0cd832e54e",
+      "tests/fixtures/m3_parallel/candidate_expectations.json": "c6cf0f381623295b7dc80faabedd75e6fc64d583dc79a13a94fa343462615378",
+      "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md": "98d134ebfe995145f01d9a67a921866bd26e05c36c8d67ecceb08eb9b6575e7c",
+      "docs/tasks/GridCrew_M3_阶段拆分与验收标准.md": "23885d6c4af412cd6790e1c99eca87ee87b4c15f2931212dec3370f047e5b174"
+    },
+    "private_config_mode": "0600",
+    "private_config_ignored": true,
+    "model_calls": 0,
+    "account_verified": false
+  },
+  "verification": {
+    "configuration_tests": 62,
+    "pytest_skips": 0,
+    "mypy_sources": 340,
+    "secret_scan_sources_before_receipt": 640,
+    "full_m2_infrastructure_and_browser_gate": "not rerun; no runtime changes",
+    "main_only_check_git": "not run on codex branch; branch/input/M2 tag checked separately"
+  },
+  "source_review": {
+    "bailian": {
+      "price_url": "https://help.aliyun.com/zh/model-studio/model-pricing",
+      "ability_url": "https://help.aliyun.com/zh/model-studio/qwen3-7-flash",
+      "schema_url": "https://help.aliyun.com/zh/model-studio/qwen-structured-output",
+      "method": "readable official documentation"
+    },
+    "ark": {
+      "price_url": "https://docs.volcengine.com/docs/ark/model-pricing?lang=en&redirect=1",
+      "ability_url": "https://docs.volcengine.com/docs/ark/model-list?lang=en",
+      "parameters_url": "https://docs.volcengine.com/docs/ark/model-parameter-support?lang=zh",
+      "method": "official search index returning complete standard text table header",
+      "dynamic_fetch_results": "JavaScript required; browser create read timed out, inventory confirmed the same official page exists, binding read also timed out",
+      "account_billing_or_model_access_verified": false
+    }
+  },
+  "receipts": [
+    {
+      "label": "baseline-final",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-prototype",
+        "--check-docx",
+        "--check-archive"
+      ],
+      "started_at": "2026-10-12T05:23:00.783917+00:00",
+      "ended_at": "2026-10-12T05:23:12.072555+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-lowcost-20261012/baseline-final.log",
+      "log_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "baseline",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-prototype",
+        "--check-docx",
+        "--check-archive"
+      ],
+      "started_at": "2026-10-12T05:20:16.954806+00:00",
+      "ended_at": "2026-10-12T05:20:28.719420+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-lowcost-20261012/baseline.log",
+      "log_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "configuration-tests",
+      "command": [
+        ".venv/bin/pytest",
+        "packages/py/config/tests",
+        "tests/test_configure_m3_models.py",
+        "-q"
+      ],
+      "started_at": "2026-10-12T05:17:13.294445+00:00",
+      "ended_at": "2026-10-12T05:17:13.868763+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-lowcost-20261012/configuration-tests.log",
+      "log_sha256": "4933422f895fdb44119b2c6bdd0dbc028d3190e94390762980fa4a6a8a09b8af"
+    },
+    {
+      "label": "diff",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "started_at": "2026-10-12T05:20:16.954810+00:00",
+      "ended_at": "2026-10-12T05:20:16.967836+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-lowcost-20261012/diff.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "doc-format-final",
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/prettier/bin/prettier.cjs",
+        "--ignore-path",
+        "/dev/null",
+        "--check",
+        "docs/architecture/M3_MODEL_POLICY_PLAN.md",
+        "docs/tasks/GridCrew_M3_S0_低成本模型候选配置记录.md",
+        "docs/architecture/M3_MODEL_PRICE_REFERENCE.json"
+      ],
+      "started_at": "2026-10-12T05:23:00.785187+00:00",
+      "ended_at": "2026-10-12T05:23:00.895421+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-lowcost-20261012/doc-format-final.log",
+      "log_sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "label": "doc-format",
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/prettier/bin/prettier.cjs",
+        "--ignore-path",
+        "/dev/null",
+        "--check",
+        "docs/architecture/M3_MODEL_POLICY_PLAN.md",
+        "docs/architecture/M3_MODEL_PRICE_REFERENCE.json",
+        "docs/runbooks/M3_MODEL_CONFIGURATION.md",
+        "docs/index.md",
+        "docs/architecture/index.md",
+        "docs/tasks/index.md",
+        "docs/tasks/GridCrew_M3_实施计划.md",
+        "docs/tasks/GridCrew_M3_S0_低成本模型候选配置记录.md"
+      ],
+      "started_at": "2026-10-12T05:18:41.211809+00:00",
+      "ended_at": "2026-10-12T05:18:41.408111+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-lowcost-20261012/doc-format.log",
+      "log_sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "label": "format",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "packages/py/config/src/gridcrew_config/model_gateway.py"
+      ],
+      "started_at": "2026-10-12T05:18:41.206956+00:00",
+      "ended_at": "2026-10-12T05:18:41.223000+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-lowcost-20261012/format.log",
+      "log_sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "label": "lint",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "packages/py/config/src/gridcrew_config/model_gateway.py"
+      ],
+      "started_at": "2026-10-12T05:17:13.291430+00:00",
+      "ended_at": "2026-10-12T05:17:13.360429+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-lowcost-20261012/lint.log",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "local-config",
+      "command": [
+        ".venv/bin/python",
+        "scripts/configure_m3_models.py",
+        "check"
+      ],
+      "started_at": "2026-10-12T05:17:13.295461+00:00",
+      "ended_at": "2026-10-12T05:17:13.431554+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-lowcost-20261012/local-config.log",
+      "log_sha256": "f8a8d8420fa5ad42a18bcb040479ef4ca742c2aef10a079a0514cac382399b5f"
+    },
+    {
+      "label": "price-and-invariants",
+      "command": [
+        ".venv/bin/python",
+        ".tools/m3-lowcost-20261012/verify_reference.py"
+      ],
+      "started_at": "2026-10-12T05:18:41.214419+00:00",
+      "ended_at": "2026-10-12T05:18:41.369076+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-lowcost-20261012/price-and-invariants.log",
+      "log_sha256": "d9e6b06f1f60d227d4a5ed2089e1b6522a4670aa27160960834a93ae840e343e"
+    },
+    {
+      "label": "secrets",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "started_at": "2026-10-12T05:17:13.291935+00:00",
+      "ended_at": "2026-10-12T05:17:13.849509+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-lowcost-20261012/secrets.log",
+      "log_sha256": "99d71336cff19edea8de6e31b08609e8da63aee6623c033fe502b4f3b56b1b7e"
+    },
+    {
+      "label": "types",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "started_at": "2026-10-12T05:17:13.292669+00:00",
+      "ended_at": "2026-10-12T05:17:13.845185+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-lowcost-20261012/types.log",
+      "log_sha256": "f803e14073444eca38b5a647c79b0b66bca29cc32cd495a36373a95ef8b4c6cf"
+    }
+  ],
+  "model_http_requests": 0,
+  "model_cost_cny": "0",
+  "live_evaluation_runs": 0,
+  "s0_frozen": false,
+  "limitations": [
+    "Key presence and price reference IDs do not prove account authentication, availability, billing mapping or live model quality.",
+    "Candidate targets require the original 60 cases, three rounds, two-version comparison and all hard gates; thresholds are unchanged.",
+    "Runtime budget ledger/egress enforcement and live Gateway acceptance are not implemented by this configuration change.",
+    "Public prices support conservative estimates; actual billed cost remains unknown until provider evidence.",
+    "No remote configured; remote CI not run."
+  ],
+  "post_commit_validation": {
+    "checked_at": "2026-10-12T05:26:37.023756+00:00",
+    "code_commit": "3a790c4f9ca5c79a34e1b7f8d87db979c0718127",
+    "worktree_clean_before_evidence_append": true,
+    "source_and_receipts_verified": true,
+    "configuration_ready": true,
+    "credentials_present": true,
+    "private_config_0600_ignored": true,
+    "calls_enabled": false,
+    "first_auxiliary_guard": {
+      "exit_code": 1,
+      "exception": "AssertionError",
+      "failed_comparison": "in-memory safe_status dictionary versus JSON-decoded CLI receipt",
+      "difference": {
+        "configuration_gaps": {
+          "actual_type": "tuple",
+          "record_type": "list"
+        }
+      },
+      "product_configuration_failure": false
+    },
+    "corrected_comparison": "normalize both through JSON serialization before equality",
+    "corrected_guard_exit_code": 0
+  }
+}

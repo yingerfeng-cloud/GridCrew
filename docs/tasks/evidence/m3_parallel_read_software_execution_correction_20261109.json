@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "observed_at": "2026-11-09T06:00:26.441576+00:00",
+  "code_commit": "d8253229",
+  "source_sha256": "3016db2df95f3cba735da9c84b4f4c696d56a1360a36a25aab6a8461f728b213",
+  "formal_scored_case_runs": 0,
+  "required_case_runs": 720,
+  "first_software_attempt": {
+    "exec_session": 39229,
+    "terminal_exit": 1,
+    "interrupted": true,
+    "actual_passed": 4260,
+    "actual_failed": 85,
+    "declared_integration_e2e_deselected": 1468,
+    "source_unchanged": true,
+    "diagnosis": "native SDK server process startup and local loopback bind prohibited by sandbox; health-not-ready assertions share the prohibited local listener dependency",
+    "original_results_preserved": true,
+    "no_test_or_product_fix_applied_for_rerun": true
+  },
+  "current_software_attempt": {
+    "exec_session": 10252,
+    "status": "running_not_passed",
+    "corrected_local_native_test_permissions": true,
+    "output": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/parallel-read-full-software-20261109-2",
+    "source_sha256": "3016db2df95f3cba735da9c84b4f4c696d56a1360a36a25aab6a8461f728b213",
+    "same_complete_software_selection": true,
+    "fresh_clone_S7": false
+  },
+  "models_or_original_business_DB_access": 0,
+  "private_source_references": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/parallel-read-full-software-20261109-1/result.json",
+      "sha256": "7f6faa82c04763834e2f9ecccc2c234b5718b32c27e58e8ce27d72b91ae020ec"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/parallel-read-full-software-20261109-1/environment-failure-stop.json",
+      "sha256": "f6f2362680c9e15ebef7c9df0692c35fbe5abd60e3f3bcfd67457a52c9166083"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/parallel-read-full-software-20261109-1/gate/python-results.json",
+      "sha256": "52e53472bcb58e32a3f897766d4e405a6545569c60e9a8b68f984bd75e40ffef"
+    }
+  ]
+}

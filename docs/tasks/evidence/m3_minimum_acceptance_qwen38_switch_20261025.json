@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-25",
+  "status": "switch_applied_real_account_blocked",
+  "human_model_switch": "切换成qwen3.8-flash再继续",
+  "source_sha256": "c97b7959dc002211daeba2bcd13581eef9b687eb2e981bbb765e1358b87b3093",
+  "primary": {
+    "target_key": "bailian.cn.qwen38flash.v1",
+    "model": "qwen3.8-flash",
+    "price_version": "bailian-cn-qwen38flash-reference-20261025-v1",
+    "credential_reference": "env:GRIDCREW_M3_BAILIAN_API_KEY",
+    "region": "cn-beijing",
+    "source_url": "https://help.aliyun.com/zh/model-studio/qwen3-8-flash",
+    "account_billing_verified": false
+  },
+  "fallback_unchanged": "doubao-seed-2-1-lite-260915",
+  "budget_caps_cny": [
+    500,
+    100,
+    30,
+    1
+  ],
+  "validation": {
+    "current_related_software_passed": 194,
+    "types_files": 1568,
+    "unique_pg_cases_passed": 379,
+    "initial_pg_test_expectations_incorrect": 3,
+    "followup_environment_gate": "failed_other_authorized_project_start",
+    "resource_reconciliation": "verified_after_concurrent_project_start",
+    "contracts_reproduced": true,
+    "typescript_typechecks_passed": 2,
+    "original_migration_head": "0064_m3_qwen38_primary",
+    "business_tables_byte_preserved": 137
+  },
+  "candidate": {
+    "id": "4c341a8f-a286-4207-889c-1950a3928fca",
+    "version": 10,
+    "model_policy": {
+      "kind": "model_policy",
+      "scope": {
+        "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+        "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+        "workspace_id": null
+      },
+      "object_id": "be8261a1-e065-4ede-aa63-550590e5ff97",
+      "version": 2,
+      "checksum": "9d11332dee305ae13f5396373b476f664af1a6f0d7b80fe186190b1b3409aa06",
+      "schema_version": 1
+    },
+    "actual_api_mutations": 9,
+    "evaluation_started": false
+  },
+  "actual_request": {
+    "model_requested": "qwen3.8-flash",
+    "requests": 1,
+    "run_id": "7089b022-e6f3-57c1-a08d-637c7e1fe3af",
+    "task_id": "743d88b6-8e0b-5617-8f76-6815a713b765",
+    "output_evidence_id": "377cce9a-bb5f-5fb5-9dc1-5cd3052c5419",
+    "http_status": 400,
+    "provider_error": "Arrearage",
+    "usage_available": false,
+    "account_access_evidence_created": false,
+    "backup_or_ordinary_request_started": false,
+    "automatic_retry": false
+  },
+  "funding": {
+    "held_cny": "27.35400000",
+    "settled_cny": "0.00000000",
+    "actual_bill": "unknown",
+    "all_failed_holds_preserved": true
+  },
+  "full_720_qualified": 0,
+  "M3_accepted": false,
+  "S8_separate": true,
+  "raw_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-configuration-update.json",
+      "sha256": "87464c05ef21b4d61c823b6fcea1df8dcfb06e7271c6a34050189a33819790d1"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-primary-database/execution/result.json",
+      "sha256": "b57a0ceca1f10cef838101d7e5c78d67c1cdf8a9e6682eb2c5f431a5286399d8"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-primary-database/execution/m3-database-integration.json",
+      "sha256": "9d074b08332ffa9b5703b1e634c5b229762c0096a7cc14e315a93cfe0ec5be2f"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-primary-database/failed-cleanup/result.json",
+      "sha256": "b5519684f6e71facb5aa6fbcb0397274323baaaa18d0c65d33249d8fbbb87ed6"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-primary-verified-database/plan.json",
+      "sha256": "79c5bd50b48e8a787c33974fe09cfc553821d8a86858ffd9ee0e0af905d62956"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-primary-verified-database/execution/result.json",
+      "sha256": "419366c4aa80a0374d204626090df76162bd55337a2c30da78684cdecf14e9a2"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-primary-verified-database/execution/empty-and-m2-upgrade.json",
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-primary-verified-database/execution/m3-database-integration.json",
+      "sha256": "b49ed12b67fccacfd1846de72c39a01b81a17db136e9c253359c11e2ea99acb0"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-primary-verified-database/resource-reconciliation/result.json",
+      "sha256": "0b54cda840841c1f384eb1b59e88a0ee9e8f85652e75e445dc5ec913c5bb95eb"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-primary-verified-database/resource-reconciliation/resources-after.json",
+      "sha256": "cc8fefb082493caff69039dcca5641d7d23c50b1b6b2631d6ff0a034196730f4"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-concurrent-project-start-proof.json",
+      "sha256": "197d182053c6600f82e5b3e6f3c2387f5e2ba8be0770141e531ae1c90b25e183"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0064/result.json",
+      "sha256": "c0436a9315627621b677475727dc6c67fad181ea199489192766456d2324a012"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0064/before.json",
+      "sha256": "2e8215cdf52dff584e270a799cd4b302d0e559ba43754015481a3e61ece2a08b"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/original-migration-0064/after.json",
+      "sha256": "e50bb97244c806a79475a0d4c0e464fc53b97e3023643045b93c18021b3f5c60"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-generated-contracts-check/result.json",
+      "sha256": "cdffb3f895d40dc67a8099a86b26cc3e694ed327dcf166b46210edc65a5e91e0"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/qwen38-agent-1/launch.json",
+      "sha256": "52198ffb2466c9cb684bdc5a9b76109a042e0d64e4f1e43cb8767455bf7b0b2d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/processes/qwen38-api-1/launch.json",
+      "sha256": "b889e03ee4b14e4279ca47b179e0a6d56dbcfe959280c606fbdfc4bec9e0b0cc"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-bootstrap-failure-readback.json",
+      "sha256": "fb49498e9328afa71c492c414387aec6cd8c123753febf18d600c445d69c50cf"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/qwen38-bootstrap-failure-original-response.json",
+      "sha256": "6f3df8d12be2c63ac6d64e415f4c972d7052d4f8335cd4de553bbb0211859dba"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/summary.json",
+      "sha256": "0b47b7e51ffc0915a1de538b2b568a431df4adebbb605e70dfaad362a366bcda"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/prepared-qwen38-verified/runtime/agent-execution-3ee7f9b52cc34dc8bb44c40d8f25f2ef.json",
+      "sha256": "4328c5d7a8ad8b2a1158614d51287e0b44ab9b9eeabcd6fda84f1e423264215e"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-qwen38-verified-software/result.json",
+      "sha256": "bd24fea61bef09ebf2b9f80609e28a944f32624e6583dbb82c5cfd425110b0e6"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-qwen38-verified-types/result.json",
+      "sha256": "a80a6f579b1fa106ca8085cec799612f26b60a92632fbe1cfc856fd24246c4bb"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-qwen38-verified-style/result.json",
+      "sha256": "d5c3974f57e42cede5cef83f2c55e5ad49d0c0ad0a5ed0b733f1f759294ddd59"
+    },
+    {
+      "path": ".tools/m3-worker-runtime-verification-20261023/increment-checks/m3-qwen38-verified-format/result.json",
+      "sha256": "ca8f171ab82a4bb5cf190e12e00cae2835e856c7776d8e945179c64e37470550"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/qwen38-primary-draft.response.json",
+      "sha256": "503874ec661446febd399fb389a99ce914000d57d088b9b0af965b97c87c1ec3"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/qwen38-primary-current-draft.response.json",
+      "sha256": "ee979eac3773556115d9d4612ca2c8b31f3e202bda6e5ff2e9fe46d6da943610"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/qwen38-model-old-definition.response.json",
+      "sha256": "4f9c8c2dc839840f467652478a042687ecbf0635f0f645b6062892495b896417"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/qwen38-primary-executor-sandbox.response.json",
+      "sha256": "43c32ffce1ae36e457d9b075061e098445f527ad7b28cf53691cb6710efad323"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/qwen38-primary-reviewer-membership.response.json",
+      "sha256": "6673ee12edd04320ec7f14ed0b61df6b75dc151d8d38865953d25d37923eeb70"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/qwen38-primary-executor-policy-read.response.json",
+      "sha256": "92350d62e20cfea94e0f1e4d319b742edd7cbfdbb8ab5f80e4d5cac757d1be6b"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/qwen38-primary-executor-execution-read.response.json",
+      "sha256": "31267829f439dde1620657d8a76599933bc105241f51cc9dae03ccfc330e5097"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/qwen38-primary-parent.response.json",
+      "sha256": "38b741daae4383a8a724a5933dd444ccc6ed0bd867f9678e60159a63b29c9c25"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/qwen38-primary-reviewer-assignment.response.json",
+      "sha256": "894227e55bb78a91fe279a3fe007970f68c26240fcbb32e2c9f31e7221eea8fa"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/qwen38-primary-reviewer-eligibility.response.json",
+      "sha256": "b26cd31541b709a7fe59438d16a2dc17c7eb126eaf6470ddff7bf2e33fcc6bd0"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/qwen38-primary-v4.response.json",
+      "sha256": "632ec41e70bd761107e87d960c6422187d109477d0be6bb43ff7f2633a7d78f6"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/qwen38-primary-executor-metadata.response.json",
+      "sha256": "e37d69ea5392373765f78865a283145a763ad1a35a4b33fb76510f2369a2b3a6"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-qwen38-candidate/qwen38-primary-candidate.response.json",
+      "sha256": "048931b69de06861fdb6ab7f422c8c8b4995cfde313903dc76c5ea2823ead99c"
+    }
+  ]
+}

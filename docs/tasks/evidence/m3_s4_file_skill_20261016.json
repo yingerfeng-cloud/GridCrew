@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-16T01:53:42.645420+00:00",
+  "input_commit": "be7487c1c12bba6c572d0d730f2b623f53c5339a",
+  "scope": "actual_file_skill_computation_from_verified_child_result_shared_controlled_publication_and_current_native_reuse",
+  "sources": [
+    {
+      "path": "docs/architecture/M3_能力登记权限增量_20261016.md",
+      "bytes": 8361,
+      "sha256": "b18b1ed4c114dbb65cbb7005f526135936b72463ef1a4e6784a6c66485bb26fb"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_文件Skill执行与成果发布执行记录.md",
+      "bytes": 6078,
+      "sha256": "9b735f07b3da803ee40b7017cbd7d4e27eb1729498a7b2a3cb700c94c59d1277"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 27553,
+      "sha256": "8a046377697d3d48aec5afbd367e258ed024a33742743cf4caa7dd506c34ec6d"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/platform_skills.py",
+      "bytes": 2272,
+      "sha256": "f27de8270e439f48d6014a56139f1b56e137d07990d4bb259b49b4918bc5729f"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/capability_publication.py",
+      "bytes": 21720,
+      "sha256": "3fb5cfc3a302c5fe65d619b856e55d17a3d505f0f5e38a8b319e04ab054207f3"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/file_skill_results.py",
+      "bytes": 15644,
+      "sha256": "8b3708ea7538b8b5d431eb896fd9bd66e56b7e2798e127992acb1c4b2d3405bb"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/file_tool_results.py",
+      "bytes": 5323,
+      "sha256": "d2d6b0805ca03a286977d7297886e8be6523c3f8185cfd6693885c296f73c6a4"
+    },
+    {
+      "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/platform_tools.py",
+      "bytes": 16493,
+      "sha256": "fa57456aae0e12133b8cff1c92b4253931f41eac8bc2575bc79a70016dd2ede7"
+    },
+    {
+      "path": "tests/fixtures/m3_capability_calls.py",
+      "bytes": 12073,
+      "sha256": "62cd9a3feb11c3dd283e7f017581497ebf780246e2b85b14cc42a1d5310d253c"
+    },
+    {
+      "path": "tests/fixtures/m3_capability_registrations.py",
+      "bytes": 7405,
+      "sha256": "901848289c8912a6eebd501886b9a5ca6868a44af5071c78922269ad7623ea64"
+    },
+    {
+      "path": "tests/fixtures/m3_file_results.py",
+      "bytes": 11890,
+      "sha256": "3b270bf922ac08cc7b529f28495846d8e249a6edc83d1b5d2c76d9951d4b3ba6"
+    },
+    {
+      "path": "tests/test_m3_file_skill_execution.py",
+      "bytes": 11954,
+      "sha256": "d1d0899d231775de18a117a8150ac551af01324fe999e721d944abd1899b44f1"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/file_skill_execution.py",
+      "bytes": 1423,
+      "sha256": "4dd746e5bee2bcc0f55ad73789cea20ff8670dd32dc97c9cc0bc5f2b3d4fc14f"
+    }
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-file-skill-20261016/backend-software.log",
+      "bytes": 3456,
+      "sha256": "f1bb88c8e3e4c818b43c93eab797e3469ee8fec37f6efa190c5543d6b455ca25"
+    },
+    {
+      "path": ".tools/m3-file-skill-20261016/focused.log",
+      "bytes": 261,
+      "sha256": "d203734bc89237948753b21da3c136f6f510d169171993229c4bbf696cf6b620"
+    }
+  ],
+  "checks": {
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 2580,
+      "deselected": 277,
+      "warnings": 1,
+      "seconds": 105.46,
+      "skipped": 0
+    },
+    "focused": {
+      "exit_code": 0,
+      "passed": 161,
+      "seconds": 27.06
+    },
+    "new_software_tests": 20,
+    "mypy": {
+      "exit_code": 0,
+      "sources": 688
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "format": {
+      "exit_code": 0,
+      "files": 690
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "sources": 20
+    },
+    "generated_contracts": {
+      "exit_code": 0
+    },
+    "offline_build": {
+      "exit_code": 0,
+      "packages": 4,
+      "byte_matched_modules": 6
+    },
+    "lock_unchanged": true,
+    "external_lock_records": 91,
+    "migrations_unchanged": true,
+    "migration_head_unchanged": "0041_m3_file_tool_dispatches",
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "security_scan": {
+      "exit_code": 0,
+      "candidate_sources": 1205,
+      "private_env_ignored": true
+    },
+    "diff_check": {
+      "exit_code": 0
+    }
+  },
+  "initial_findings": [
+    "shared_publication_extraction_needed_explicit_union_narrowing_for_nested_request_fields",
+    "patch_context_mismatch_rejected_without_writes_then_applied_after_read",
+    "added_skill_capture_idempotency_so_original_recorded_time_and_child_identity_are_preserved",
+    "initial_full_2579_passed_then_review_added_actual_registry_timeout_to_whole_execution_chain_and_timeout_fault_case",
+    "final_full_and_focused_passed_after_timeout_implementation"
+  ],
+  "boundaries": {
+    "explicit_sql_native_registry_policy_and_blob_test_boundaries": true,
+    "positive_skill_tests_do_not_hand_seed_result_evidence_or_association": true,
+    "production_file_skill_gateway_m1_publication_and_consumer_exercised_in_software": true,
+    "file_tool_existing_stable_keys_and_receipts_preserved": true,
+    "worker_executor_in_process_only_no_default_factory_or_new_sdk_activity_binding": true,
+    "formal_native_worker_or_full_task_execution_proven": false,
+    "native_postgresql_executed": false,
+    "docker_started": false,
+    "postgresql_started": false,
+    "frontend_or_preview_backend_started": false,
+    "real_credentials_read": false,
+    "real_provider_requests": 0,
+    "real_provider_cost_cny": "0",
+    "remote_ci_run": false,
+    "stage_acceptance_claimed": false
+  },
+  "remaining": [
+    "actual_document_connector_environment_target_dispatch_and_server_receipt_proof",
+    "citation_skill_actual_result_publication",
+    "default_worker_activity_execution_and_original_task_delivery",
+    "trusted_counter_account_price_charge_assets_and_real_primary_fallback_budget_settlement",
+    "positive_input_approval_handoff_continue_as_new",
+    "real_three_rounds_publication_browser",
+    "native_postgresql_constraints_and_concurrency_full_environment_verification"
+  ]
+}

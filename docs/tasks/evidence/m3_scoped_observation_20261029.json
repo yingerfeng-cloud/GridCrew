@@ -1,0 +1,83 @@
+{
+  "mode": "read_only_no_dispatch_or_models",
+  "observed_source_sha256": "a9d54ffef11f45e53c0216468b3ba2a49bc576002efe1e755cd3e8d65e9c4f24",
+  "raw_result_sha256": "fd7befdc5f74beaeb32774415103d238092a5f599b13a4fbcc0c8cd5eddbc8d0",
+  "product_files": {
+    "packages/py/persistence/src/gridcrew_persistence/observation.py": "25c5eb0569ed25fcd2b780f42e361d7318ca5e3211a5f6177da31510a449fe23",
+    "workers/dispatcher/src/gridcrew_dispatcher/main.py": "8353c4792fe1f309eaeb7aa6697f432d2398c9a6bf88a9c02fa563a05a1b8fcc"
+  },
+  "scopes": {
+    "N07": {
+      "sql_runs": 1,
+      "available": [
+        "native",
+        "projection",
+        "schedule",
+        "transport"
+      ],
+      "native_runs": {
+        "running": 0,
+        "completed": 1,
+        "failed": 0,
+        "timed_out": 0,
+        "canceled": 0,
+        "terminated": 0,
+        "continued_as_new": 0
+      },
+      "projection_lag_runs": [
+        1
+      ]
+    },
+    "N04": {
+      "sql_runs": 1,
+      "available": [
+        "native",
+        "projection",
+        "schedule",
+        "transport"
+      ],
+      "native_runs": {
+        "running": 0,
+        "completed": 0,
+        "failed": 1,
+        "timed_out": 0,
+        "canceled": 0,
+        "terminated": 0,
+        "continued_as_new": 0
+      },
+      "projection_lag_runs": [
+        1
+      ]
+    },
+    "all_sandbox": {
+      "sql_runs": 2,
+      "available": [
+        "native",
+        "projection",
+        "schedule",
+        "transport"
+      ],
+      "native_runs": {
+        "running": 0,
+        "completed": 1,
+        "failed": 1,
+        "timed_out": 0,
+        "canceled": 0,
+        "terminated": 0,
+        "continued_as_new": 0
+      },
+      "projection_lag_runs": [
+        2
+      ]
+    },
+    "global": {
+      "sql_runs": 41,
+      "available": [
+        "schedule",
+        "transport"
+      ],
+      "native_runs": {},
+      "projection_lag_runs": []
+    }
+  }
+}

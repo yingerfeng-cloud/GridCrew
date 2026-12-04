@@ -1,0 +1,154 @@
+{
+  "profile": "gridcrew.m3.prompt20-and-post-seal-collection.v1",
+  "status": "actual_assets_repaired_collection_order_software_verified_not_accepted",
+  "stage": "S5",
+  "M3_accepted": false,
+  "actual_asset_source_sha256": "37a8736fc8e0f9846571664d37af4c5084f768d96e24ad38fd16226c0f6f932c",
+  "current_source_sha256": "6cf40eee6a2f83686884060cf7d290a7916698eb5b0659f16245bfa1e90660e1",
+  "current_witness_sha256": "014ed572f6c597bca9e38a933436e2b6ab2c0d50c61a1b22e0f49f866e0d1413",
+  "prompt": {
+    "object_id": "04e73dfe-d1df-458b-ba2f-91e902a891f5",
+    "version": 20,
+    "checksum": "1723249c137899f491ef4357c71d3ef0701486d52a961b33f23d8315cbab8273",
+    "old19_preserved": true,
+    "POSTs": 1
+  },
+  "candidates": [
+    {
+      "role": "file_verify",
+      "release_id": "032512de-0a14-44ee-a82e-a493bb98c52a",
+      "release_version": 17,
+      "principal_id": "2395b693-e9ed-4a4c-983b-317bdce424ea",
+      "workspace_id": "9f37820a-9330-412e-bb18-f5b08586d009",
+      "checksum": "7bc2e99759ff7ac8f8b5820018b01b3137d1a69d4d4a282eb791802e47cb7262"
+    },
+    {
+      "role": "source_cite",
+      "release_id": "9fd6def5-53ea-4488-9027-9913a2a00f7a",
+      "release_version": 4,
+      "principal_id": "497beef9-01bf-4c56-b049-a13264fc0829",
+      "workspace_id": "8aee86dd-7aaf-4bf8-a559-d2b2bfbc29c3",
+      "checksum": "d4e7594371581ce125b1c33badcd1f8187c9bf976593a6ff079d4638c9d63e53"
+    },
+    {
+      "role": "delivery_review",
+      "release_id": "c2f50b8e-78d7-44bc-95c4-e68a5d815b04",
+      "release_version": 4,
+      "principal_id": "2d508bce-fb75-441c-a6ca-bc460cf5c99e",
+      "workspace_id": "c2e07674-6b18-45d2-93ee-c229a3941e0e",
+      "checksum": "922909a97d9b157c50f8f1f52cfb4ec759bc261d9aae98a46c1836102ab34573"
+    },
+    {
+      "role": "file_verify_second_version",
+      "release_id": "129e111a-b450-4e49-b5f0-d7e16c68cbc4",
+      "release_version": 18,
+      "principal_id": "3a6d6813-b82e-490b-b382-9311da5a9ab4",
+      "workspace_id": "7b4f5c25-3454-4323-8e7f-b5b2b2c8e4e7",
+      "checksum": "89ecc40fddea3125cac11b727c8b74083369ba8a55ff3cf05639583fc9e3b686"
+    }
+  ],
+  "candidate_draft_PATCHes": 4,
+  "candidate_POSTs": 4,
+  "new_employees_positions_skills": false,
+  "restricted_associations": 28,
+  "new_roles_policies_keys": false,
+  "actual_scope_preflight_GETs": 42,
+  "actual_scope_execution_GETs": 196,
+  "OIDC_sessions_revoked": true,
+  "models_sent": 0,
+  "new_Tasks_Runs_funding": false,
+  "old_failed_Run_and_unknown_holds_preserved": true,
+  "API_stopped_exit_code": 0,
+  "API_listener_36556": false,
+  "Docker_lifecycle_actions": 0,
+  "collection_order": {
+    "problem": "live evaluation coordinator prevented required source-window global zero",
+    "business_dispatcher": "original one-Run dispatcher; evaluation intent deferred only",
+    "post_seal_dispatch": "original single-Run SQL intent/authority/native client only after full concrete source guard",
+    "default_product_behavior_unchanged": true,
+    "blind_unknown_retry": false,
+    "native_end_to_end_verified": false
+  },
+  "software_checks": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/collection-order-tests-1.xml",
+      "sha256": "b1e000c64e7e186f39dd90ab90ccd479cd5875e633406e59f75436c4d3d22a4a",
+      "tests": 86,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/collection-driver-tests-2.xml",
+      "sha256": "c87eb8c66f668fd65ee0d910d910be14047b639c41a133b6dd91e282a1511880",
+      "tests": 9,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    }
+  ],
+  "unique_related_checks": 94,
+  "duplicate_review_test_counted_once": true,
+  "strict_mypy": "Dispatcher passed with explicit workspace source paths",
+  "private_originals": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/integrity-prompt20-1/plan.json",
+      "sha256": "9fe6e916b6543257b7c5a62604d25d677d50cc737009a1a003ccda7c5e998bc0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/integrity-prompt20-1/execution/result.json",
+      "sha256": "c762bd7b8a3be6e0d3e1c29b06d1244c20d7183b7eae327cfa5c03e981f329f3"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/integrity-prompt20-1/execution/v19-readback.json",
+      "sha256": "da00d8a4a652a18f623bb4305eff90b92d26e393fd0bd0dc4c4f160668b9894d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/integrity-prompt20-1/execution/v20-readback.json",
+      "sha256": "57e0ec47e1e8f6b8165201c59297fd878ed54ac89980408e3bf30beacf0ffd82"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/integrity-prompt20-1/execution/frozen-model-policy.json",
+      "sha256": "88db0c7ac907d41ef0ea0c43eb6e951da3345b1c37b25de2e71eaabf12adc121"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt20-candidates-2/plan.json",
+      "sha256": "f3db9fc38c6f0621a7bf236a93090f9794c16cd863f7824851ec4ab4b3ead439"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt20-candidates-2/execution/result.json",
+      "sha256": "cfba9a02352cdfceadd8247210c68eb345cfd0e29fde6940b7d46a0833a0f000"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt20-scopes-1/plan.json",
+      "sha256": "6ac3743b9ac42b7f673fe8b953aad335fc7cc789c7b55ef2a087a692fa0399de"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt20-scopes-1/preflight-1/result.json",
+      "sha256": "ce7fcded84aae57cb7791ebb75aa3032146c10e18bb7db7481616b52ca958e7e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt20-scopes-1/execution-1/result.json",
+      "sha256": "f3c7e239fd70ce24c38d9ed3abedfa9f6122dcbf4f7834d76a7c94c8918402ea"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/score_existing_run.py",
+      "sha256": "a50ea76969fd6f80ea4d66b4b6be266ea9a2e89449c59e59dadce15635d1b31a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/tests/test_collection_after_sealing.py",
+      "sha256": "e81031ea38e14abc31d46e4ba66e6ef1178bfeed23a4d50021c87bc37e386506"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-20261101/dispatcher_entry.py",
+      "sha256": "b3990a005cccf17d3521b56703e31858411cb6b06a398d7cf210544dc96a7757"
+    }
+  ],
+  "remaining": [
+    "new candidate fixture/Dataset/Suite and current runtime bindings",
+    "retire old four future qualifications while preserving history/holds",
+    "real S04 regression and full 720 case-runs",
+    "real same-Run seal/restore/archive and evaluation result",
+    "publication/browser; S6/S7; separately authorized S8"
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "status": "private_candidate_software_checks_passed_not_production_or_live_Docker_proof",
+  "tests": 15,
+  "failures": 0,
+  "errors": 0,
+  "skips": 0,
+  "warnings_as_errors": true,
+  "strict_mypy_ruff_format_passed": true,
+  "test_ports": "real temporary Python subprocesses and pipes; explicit software native-container observations",
+  "original_Docker_or_service_calls": 0,
+  "production_adoption": false,
+  "source_fingerprint_changed": false,
+  "model_calls": 0,
+  "known_limit": "fresh native snapshot must equal supplied prefix A; legitimate growth is conservatively unavailable; preserve A and inspect A-to-B bytes in future fix",
+  "not_implemented": [
+    "log semantics classifier",
+    "17-face integration",
+    "archive and restore split",
+    "real native-container normal termination and EOF validation"
+  ],
+  "references": [
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/candidate_container_logs.py",
+      "sha256": "930f6396d99d4c1ad96dab34a03886c1a3fcd6131533a6d0913d150cbd0f05e6"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/test_candidate_container_logs.py",
+      "sha256": "9c6cb21b2132651cd9bb159b69bbd22bb1bf8a12d717e6a8dd82a89ee7941b3c"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/candidate-container-logs-manifest-1.json",
+      "sha256": "76444a1b88b569c74b4d3a9515b75037b62790099252478c89f59901ba02040f"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/candidate-container-logs-tests-final-1.xml",
+      "sha256": "ce820f6b33b7ba83ccee96e83a81a184474284df417fc9324772d58ed9823a23"
+    }
+  ]
+}

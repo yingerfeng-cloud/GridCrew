@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "input_commit": "d9aa8b0acdc14d7650b34c3ca93ce2b6bf805cfc",
+  "status": "software_verified_native_verification_pending",
+  "scope": "M3 S2 employee roster and current archive UI",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "s8": "separate_authorization_required"
+  },
+  "facts": {
+    "backend_product_changed_in_batch": false,
+    "dependency_added": false,
+    "migration_added": false,
+    "docker_run": false,
+    "native_database_run": false,
+    "oidc_browser_run": false,
+    "remote_ci_run": false,
+    "model_calls_in_batch": 0,
+    "external_tool_calls_in_batch": 0,
+    "cost_cny_in_batch": 0,
+    "s2_passed": false,
+    "m3_complete": false
+  },
+  "verification": {
+    "frontend_software": {
+      "exit_code": 0,
+      "passed": 66,
+      "new_tests": 16,
+      "files": 8,
+      "seconds": 5.43,
+      "environment": "jsdom and HTTP doubles",
+      "log": ".tools/m3-s2-roster-20261013/frontend-verified.log"
+    },
+    "frontend_types": {
+      "exit_code": 0
+    },
+    "frontend_lint": {
+      "exit_code": 0
+    },
+    "frontend_format": {
+      "exit_code": 0
+    },
+    "frontend_build": {
+      "exit_code": 0,
+      "main_js_kb": 1205.9,
+      "main_js_gzip_kb": 377.11,
+      "warning_threshold_kb": 500,
+      "warning_preserved": true
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "original_sources": 20
+    },
+    "contracts_reproducibility": {
+      "exit_code": 0
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "phase": "final UI source and documentation scan",
+      "source_files": 797
+    },
+    "backend_regression": {
+      "status": "not_run_in_ui_batch",
+      "reason": "No backend product change in this batch; pre-existing uncommitted preflight work retained outside UI commit"
+    }
+  },
+  "boundaries": [
+    "GET-only existing routes with server authorization",
+    "employee read and release read actions independent",
+    "tenant and principal scoped query caches",
+    "detail read failure, excluded employee or read grant removal hides cached archive",
+    "exact employee/release/tenant association verified",
+    "disabled employee archive remains readable but UI draft mutation disabled",
+    "active or unrevoked facts are not formal task qualification",
+    "no fabricated names, performance, evaluation or publication"
+  ],
+  "failures_preserved": [
+    {
+      "check": "initial frontend full regression",
+      "exit_code": 1,
+      "failed": 3,
+      "passed": 61,
+      "cause": "Legacy name-only employee selection matched both new roster and dropdown",
+      "resolution": "Select the explicit roster action by accessible name; final regression passed",
+      "log": ".tools/m3-s2-roster-20261013/frontend.log"
+    },
+    {
+      "check": "historical Docker inventory and retry approval",
+      "status": "historical_failure_preserved",
+      "reference": "docs/tasks/GridCrew_M3_S1_装配候选与沙箱身份执行记录.md",
+      "retry": "not attempted; deferred by user"
+    }
+  ],
+  "preexisting_uncommitted_files_retained": [
+    "packages/py/application/tests/test_model_call_identity.py",
+    "packages/py/persistence/src/gridcrew_persistence/model_budget.py",
+    "packages/py/persistence/src/gridcrew_persistence/model_budget_admission.py",
+    "packages/py/persistence/src/gridcrew_persistence/model_call_authority.py",
+    "packages/py/persistence/tests/test_model_call_authority.py",
+    "tests/fixtures/m3_model_call_inputs.py"
+  ],
+  "source_files": [
+    {
+      "path": "apps/web/src/EmployeeRoster.tsx",
+      "bytes": 8470,
+      "sha256": "599c606516e65a070c4c2fff9a727c6d24cba8139a1da956c934cc38c4644f0e"
+    },
+    {
+      "path": "apps/web/src/EmployeeAssembly.tsx",
+      "bytes": 25212,
+      "sha256": "bb9382d43f91951bc90c219bc0abf11a26d8cd0844bec2419d655e0e71a5f4be"
+    },
+    {
+      "path": "apps/web/src/assemblyApi.ts",
+      "bytes": 16661,
+      "sha256": "d85578ca25096bb0900bdb89fe479ec09b5edfc5bb40b63dee5e26c9d38785bd"
+    },
+    {
+      "path": "apps/web/src/styles.css",
+      "bytes": 4525,
+      "sha256": "0f7bd0f886c3c37d5777a5d6f60a52d18a31f8f9601b5c2f34fc6dedbe741229"
+    },
+    {
+      "path": "apps/web/tests/EmployeeRoster.test.tsx",
+      "bytes": 8949,
+      "sha256": "22926953b2bc7fdcc7daac4e691acd165e729d19e0338a82ff6913cfe7a1b031"
+    },
+    {
+      "path": "apps/web/tests/EmployeeAssembly.test.tsx",
+      "bytes": 10995,
+      "sha256": "fdd6c0fcbacbd5eca7bcb7d42214cecd2f342c8e785937d3d04bc36f397e7c40"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S2_员工花名册与档案界面执行记录.md",
+      "bytes": 3544,
+      "sha256": "df942887977be730f0e4b85da5f6eab1e8bc564c4e7acb4531a718f6f48408b6"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 13451,
+      "sha256": "371bdc9bed32bfaa4bc8d72ccdd59c5f5d6138a9572bb2f35afdbe9aa08ed69e"
+    }
+  ],
+  "local_logs": [
+    {
+      "path": ".tools/m3-s2-roster-20261013/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/baseline.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/build-final.log",
+      "bytes": 736,
+      "sha256": "d87f83b3d33d918f4806506012e3810bbd3e76d47e6f126497c410c1885ef398"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/build.log",
+      "bytes": 736,
+      "sha256": "9f17ff54f714ef4f9fc8ffdde98e1622a543ce58490aabc0315d19f66fa0ff61"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/contracts.log",
+      "bytes": 506,
+      "sha256": "284dcd01b94c2d734ef61c41f0f5305a885d00097072505662aa8c1f4cf8ad1f"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/docs-format.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/format.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/frontend-complete.log",
+      "bytes": 1279,
+      "sha256": "cad36926dcf4ec067fe9e77011cd07430e5013a0f01e193e7dff727d6ce95884"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/frontend-final.log",
+      "bytes": 1205,
+      "sha256": "f332f9e86acaa5ad4416b28ecb37ac732ed4c58d4b1ee932094db1b50dd4ddc4"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/frontend-verified.log",
+      "bytes": 1280,
+      "sha256": "2c4882e3a30e20cee399caa8a55c6b2c48b5e39ef228ba975901e13d48b23a9e"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/frontend.log",
+      "bytes": 49425,
+      "sha256": "f3b00c19cbadf215801273b1bd0fe4fd44953468756cd157161c60c2b513b52d"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/lint-final.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/lint-verified.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/lint.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/secrets-docs.log",
+      "bytes": 40,
+      "sha256": "3d69eb854c83ebe5654e019d4aed48ee458d0c396f29405fb4bed6644c9e2f49"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/secrets-final.log",
+      "bytes": 40,
+      "sha256": "d64e67d2bdfd98498e8c0714a8162f53a4a4cc7f62ce3ac4cd78eecf5ff25349"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/secrets.log",
+      "bytes": 40,
+      "sha256": "0a189918ef35f9c90d6d6dfd33fdacb42acaa98fc116d8593e8376939bd99e30"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/typecheck-final.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/typecheck-verified.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "path": ".tools/m3-s2-roster-20261013/typecheck.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    }
+  ],
+  "remaining": [
+    "Native API/OIDC/browser verification deferred with Docker",
+    "Fixed version capability and source detail UI",
+    "S3-S7 real execution, budget, receipt, evaluation, publishing and recovery gates",
+    "S8 separate authorization"
+  ]
+}

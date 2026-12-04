@@ -1,0 +1,240 @@
+{
+  "schema_version": 1,
+  "status": "actual_V8_pilots_failed_acceptance_runtime_stopped",
+  "recorded_at": "2026-10-26",
+  "source_sha256": "95266c6b1acbdf73bf86cdf0c58a87d5b9119193ec87b581a0950912a9c21a23",
+  "historical_source_validation": {
+    "software_passed": 984,
+    "independent_PostgreSQL_passed": 531,
+    "migration": "0072_m3_observer_source_suite",
+    "applies_to_source": "95266c6b1acbdf73bf86cdf0c58a87d5b9119193ec87b581a0950912a9c21a23",
+    "applies_to_current_FileV2_repair": false
+  },
+  "assets": {
+    "journal_reader_write_requests": 5,
+    "candidate_release_id": "9e19c142-e850-40c7-bd75-8fad984c669b",
+    "candidate_version": 5,
+    "candidate_checksum": "47caefebc5042ec9150265cb91ff88747ccfa3a596d7f82924c766032db9b9ce",
+    "source_dataset_suite_write_requests": 63,
+    "IAM_writes": 7,
+    "Member_protected_GETs": 12,
+    "human_business_review_or_approval": false
+  },
+  "registration": {
+    "run_id": "842a8286-d96b-5d02-a99b-973636b8db87",
+    "checksum": "b2f50f48815748511553866d9383a785d9311005c13e92c6fe5a71713a74a16e",
+    "initial_http_status": 503,
+    "initial_new_Run_case_Task_dispatch_counts": {
+      "Run": 0,
+      "case_tasks": 0,
+      "Task_rows": 0,
+      "dispatches": 0
+    },
+    "new_Agent_real_bootstrap": [
+      {
+        "target_key": "ark.cn.lite.260915",
+        "input_tokens": 181,
+        "output_tokens": 5,
+        "metering_status": "unverified",
+        "actual_cost_status": "unknown"
+      },
+      {
+        "target_key": "bailian.cn.qwen38flash.v1",
+        "input_tokens": 36,
+        "output_tokens": 5,
+        "metering_status": "unverified",
+        "actual_cost_status": "unknown"
+      }
+    ],
+    "same_original_request_bytes_and_idempotency_key": true,
+    "recovery_http_status": 202,
+    "assigned_intents": 180,
+    "new_account_bootstrap_preallocation_CNY": "2.0000",
+    "actual_bill_status": "unknown"
+  },
+  "S09": {
+    "task_id": "b665cde5-25c7-5991-96ca-f0d6d85ccfa9",
+    "first_disposition": "request_approval",
+    "first_plan_steps": 3,
+    "first_selected_skill_kind": "tool",
+    "first_structure_error_count": 1,
+    "first_structure_reason": "agent.structure.schema_validation",
+    "second_disposition": "refuse",
+    "native_status": "FAILED",
+    "Skill_runs": 0,
+    "Tool_calls": 0,
+    "approvals": 0,
+    "publication": 0
+  },
+  "N07": {
+    "task_id": "aadbe330-b65a-5e1d-a06c-0f10cbbe60e2",
+    "native_status": "COMPLETED",
+    "File_Skill_runs": 1,
+    "File_Tool_calls": 1,
+    "verified_source_bytes": 4096,
+    "actual_outputs_read": 3,
+    "record_count_absent_in_all_three_outputs": true,
+    "document_dispatches": 0,
+    "document_transports": 0,
+    "both_source_journals_observed_rows": [
+      0,
+      0
+    ],
+    "native_elapsed_seconds_single_case": 73.323,
+    "P95_claimed": false,
+    "first_dispatch_rejected_by_Runtime_lock_before_executor": true,
+    "first_attempt_DB_native_model_calls": 0,
+    "idle_S09_dispatcher_stopped_before_second_N07_attempt": true
+  },
+  "stop": {
+    "collector_status": "CANCELED",
+    "collector_closed_at": "2026-10-26T12:20:02.115327+00:00",
+    "collector_closed_before_seven_exact_SIGTERM": true,
+    "registered_Runs_preserved": 23,
+    "pending_intents_preserved": 178,
+    "total_held_CNY_preserved": "62.5576",
+    "ordinary_model_operations_preserved": 22,
+    "old_claimed_unsent_preserved": true,
+    "source_bytes_rows_identity_and_bootstrap_preserved": true,
+    "seven_original_Docker_services_preserved": true,
+    "new_model_requests": 0,
+    "direct_business_SQL_mutations": 0
+  },
+  "acceptance": {
+    "stage": "S5",
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "M3_or_S7_passed": false,
+    "S8_requires_separate_authorization": true,
+    "FileV2_software_repair_in_progress_not_real_acceptance": true,
+    "old_failures_or_outputs_rewritten": false,
+    "budgets_CNY": {
+      "total": 500,
+      "daily": 100,
+      "round": 30,
+      "task": 1
+    }
+  },
+  "references": [
+    {
+      "path": "docs/tasks/evidence/m3_prompt_v8_journal_admission_20261026.json",
+      "bytes": 8718,
+      "sha256": "93978af93827b99e7f677dc40b5a1acc72da1721b906bfb59653db15786e95ee"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-agent-runtime-20261026/prepared/runtime/plan.json",
+      "bytes": 3658,
+      "sha256": "39475379fa2f8bb04d5c35888fc8df2f17f63000e8b934ee23b2ba55e1bd5289"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-candidate-preparation-20261026/execution-1/summary.json",
+      "bytes": 46045,
+      "sha256": "7c7f41896c9c949c0c262479ef6c78437ec6cc2fb8a627f63a28ecb83b183b0b"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-source-preparation-20261026/execution-1/readback/summary.json",
+      "bytes": 97981,
+      "sha256": "f7a189776b7762bd060aab0aebce270963a3f5d1f57d9d05172bb31fb6074d2c"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-iam-preparation-20261026/registration-1/summary.json",
+      "bytes": 7121,
+      "sha256": "df8c4e7ca270f3b7735e32ee282b6778f44247bbdc9252d58241f6a39d862661"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-iam-preparation-20261026/member-access-readonly-1/summary.json",
+      "bytes": 5984,
+      "sha256": "c93bd7ebf44955cd0cac24d1b7b670becb4feabfa64af7520449ab379c8cb869"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-run-preparation-20261026/registration-1/operations/role2-prompt8-journal-9e19c142e85040c7bd758fad984c669b-full180-s09-start.response.json",
+      "bytes": 415,
+      "sha256": "49a7ed8296dab009045727e049170b585393e428b86ba590a28635be4f91f0e8"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-admission-diagnostic-20261026/result.json",
+      "bytes": 18914,
+      "sha256": "4add8e4d5ef9d83ca3649109cec9b8f198129c4aa3c4cb6b66229d94d574c07a"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-agent-runtime-20261026/prepared/runtime/bootstrap-ark.cn.lite.260915.result.json",
+      "bytes": 1561,
+      "sha256": "5a3a72391e868332805b27e5b89f5d401014e64fa8e8bf09761c4616a8089931"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-agent-runtime-20261026/prepared/runtime/bootstrap-bailian.cn.qwen38flash.v1.result.json",
+      "bytes": 1531,
+      "sha256": "6b0cb4c7e6c8b5b1c75f363efc1a0d556b76a8223f49729fd3a09d7d07ac7674"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-admission-ready-20261026/result.json",
+      "bytes": 20022,
+      "sha256": "6e513dc7b3c13dd05fa52c9b04a7c2cfb6094ebaaed386a336cd561f5b6ed52d"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-run-preparation-20261026/registration-account-recovery-1/account-recovery-provenance.json",
+      "bytes": 2702,
+      "sha256": "009534a1506dc7735d1d7dad7c202934babbd743a1385f88cc156f504aa17965"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-run-preparation-20261026/registration-account-recovery-1/operations/role2-prompt8-journal-9e19c142e85040c7bd758fad984c669b-full180-s09-start.response.json",
+      "bytes": 41132,
+      "sha256": "12cfbcab88baef920d862531a05afa4c11eee1db97eda2b8ca0f788392502cf4"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-run-preparation-20261026/registration-account-recovery-1/readback-0001/summary.json",
+      "bytes": 1028,
+      "sha256": "384c719dacf104719f776de4cfb90395e87a606f693e84ed2030178da1dfeee0"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-run-preparation-20261026/runtime-readback-1/snapshot.json",
+      "bytes": 132685,
+      "sha256": "11629e687a055664022b2233d310dd5da0054a24fd9bbb12db903374b76994bb"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-run-preparation-20261026/runtime-readback-1/task-history.json",
+      "bytes": 46021,
+      "sha256": "863d9f2d98807ac54244e61b9d921f32793ab6cc0f35face113b5a864845cec0"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-run-preparation-20261026/responses-readonly-1/received-989b7386-bb72-477d-b44b-56e5dbd4e571-1-3b6d777c-7967-56d3-b095-5ef5d309e42c.txt",
+      "bytes": 3547,
+      "sha256": "77035db545fec0820858b27d2189c80545d3d393815382a652ec54773f14aad4"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-run-preparation-20261026/responses-readonly-1/received-989b7386-bb72-477d-b44b-56e5dbd4e571-2-85499b25-0ea9-5c55-9c02-d1497e4798cf.txt",
+      "bytes": 1185,
+      "sha256": "d0a43aeac5db31b859df899ecb232d8bb9043f61339d1333c967636942f9ca21"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-run-preparation-20261026/n07-readback-1/snapshot.json",
+      "bytes": 176262,
+      "sha256": "077f7e95291d685a8736f4e8cbb464cdac5f95f5a2854592f884f4270781f0eb"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-run-preparation-20261026/n07-readback-1/task-history.json",
+      "bytes": 74258,
+      "sha256": "b9956a49a84ac59f6339a783567e71293beafc93383ff635db489ee349960acb"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-run-preparation-20261026/n07-output-readonly-1/result.json",
+      "bytes": 7265,
+      "sha256": "32a5d18424fcc209404c535491c45c4ce24ae35e2cd97d308619dd9d273934dd"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-run-preparation-20261026/processes/dispatcher-n07/failed-before-executor.json",
+      "bytes": 484,
+      "sha256": "9d8f8430a1aa420883efa2e4155e0581737509c17938a082fbe04fc1b7e45e2e"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-run-preparation-20261026/dispatcher-s09-idle-stop-1/result.json",
+      "bytes": 157,
+      "sha256": "63b112e96cd34383860a109efdb490e7b20b4926f604e33198467ce6f42bcf28"
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/role2-prompt8-journal-run-preparation-20261026/safe-stop-1/result.json",
+      "bytes": 3032,
+      "sha256": "9934d1e9d2a62cd50a34235d70b7b6a4702f022591ea74ff22b23425921f836a"
+    }
+  ]
+}

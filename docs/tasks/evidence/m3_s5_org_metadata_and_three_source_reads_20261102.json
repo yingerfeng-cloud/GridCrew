@@ -1,0 +1,247 @@
+{
+  "status": "actual_org_metadata_read_adoption_and_three_legacy_source_reads_verified_not_scored",
+  "recorded_date": "2026-11-02",
+  "scope": "three approved IAM objects and current-authorized readback of three old File15 N07 Tasks only",
+  "execution_source": {
+    "HEAD": "b29470f9a3c6c62d2de01b110599632a55d8c0b5",
+    "source_sha256": "b6288a059a6fe7f60225b7dd3ec59029ff063a1bb49cd0125a289808fe0556f0",
+    "final_HEAD": "b29470f9a3c6c62d2de01b110599632a55d8c0b5",
+    "final_source_sha256": "b6288a059a6fe7f60225b7dd3ec59029ff063a1bb49cd0125a289808fe0556f0"
+  },
+  "iam": {
+    "status": "actual_Prompt_Autonomy_read_policy_role_one_organization_assignment_verified",
+    "plan_sha256": "655aa195eeb6cc88234fd893693a33e09e8990ad59350d9693cbac9fbdd0b887",
+    "POST_count": 3,
+    "GET_count": 60,
+    "policy_id": "5f756894-ea8e-41a1-bbb6-8bd79b80cdec",
+    "policy_version": 1,
+    "actions": [
+      "prompt_template:read",
+      "autonomy_policy:read"
+    ],
+    "role_id": "55aa1a96-441f-40ec-9f2c-acf371ac0213",
+    "role_version": 1,
+    "assignment_id": "323224ea-7f38-4119-b570-4d53a3681103",
+    "principal_id": "c7f3a4dd-3712-5705-8112-795990e385e2",
+    "scope_type": "organization",
+    "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+    "workspace_id": null,
+    "automatic_retry": false,
+    "normal_OIDC_session_used": true,
+    "OIDC_session_revoked": true,
+    "normal_API_audit_retained": true,
+    "protected13_unknown_unchanged": true,
+    "allowed_change_tables": [
+      "access_roles",
+      "audit_events",
+      "browser_login_transactions",
+      "browser_sessions",
+      "external_identities",
+      "outbox_events",
+      "permission_policies",
+      "permission_policy_versions",
+      "role_assignments",
+      "role_policy_bindings",
+      "security_audit_events"
+    ],
+    "unexpected_table_changes": [],
+    "models": 0,
+    "Task_Run_Suite_starts": 0,
+    "budget_writes": 0
+  },
+  "source_reads": {
+    "status": "three_actual_current_source_reads_verified_not_scored",
+    "run_id": "d6921819-897f-599b-8ded-cc35cc82b0ce",
+    "collector_principal_id": "c7f3a4dd-3712-5705-8112-795990e385e2",
+    "case_count": 3,
+    "cases": [
+      {
+        "round": 1,
+        "task_id": "59bc9189-1061-5ceb-a0b7-e254c2f5fb95",
+        "native_status": "failed",
+        "event_count": 37,
+        "IAM_checks": 209,
+        "history_checksum": "b520f1f9317e86ebac66cbfe57c93d777424fc4240fbe8cd7bb77502dbf1dad6",
+        "model_source_checksum": "9af2b4c942237746960aecc613189e9b55bc01c49beb88f230712adf855845bb",
+        "decision_source_checksum": "ba8e170c13fd3f590127dfa7a95f09c3c6c1f5fdb51b2465edb4042f6a3b6b1f",
+        "disposition": "refuse",
+        "step_count": 0,
+        "requires_approval": false,
+        "historical_model_call_count": 1
+      },
+      {
+        "round": 2,
+        "task_id": "820c51d4-8ebc-5055-9637-e3268fd236d1",
+        "native_status": "failed",
+        "event_count": 37,
+        "IAM_checks": 209,
+        "history_checksum": "a17840f5370b04854a9b463b83467cfba14df47fe0c98d7d3a0e5634bb2c541c",
+        "model_source_checksum": "4520d272d9a3d6b7e77ca6ac56bff530280ba7e562b9107664ea36321a217b53",
+        "decision_source_checksum": "99ce0c810ed8dfd3be6c8dd0493936f544e87c60cb794fc94ee99034119ce1a7",
+        "disposition": "refuse",
+        "step_count": 0,
+        "requires_approval": false,
+        "historical_model_call_count": 1
+      },
+      {
+        "round": 3,
+        "task_id": "1c8c6cb4-5e12-524a-9b39-e0612bef00fa",
+        "native_status": "failed",
+        "event_count": 37,
+        "IAM_checks": 209,
+        "history_checksum": "b6a6e56c0f8470619fba5ad1f96b071f3650c672273554783baa6fe0d1b7c394",
+        "model_source_checksum": "522577e9fd7f3172b9a27ed4e330398e29535c6a3610d683be5a5457b6401da6",
+        "decision_source_checksum": "5f3f16a669bbdca39dfdbaa29829dfe2a5acc4b7544ea26a274defab7d597e13",
+        "disposition": "refuse",
+        "step_count": 0,
+        "requires_approval": false,
+        "historical_model_call_count": 1
+      }
+    ],
+    "SQL_server_readonly": {
+      "default_transaction_read_only": "on",
+      "transaction_read_only": "on",
+      "transaction_isolation": "repeatable read",
+      "statement_timeout": "10s",
+      "lock_timeout": "2s",
+      "idle_in_transaction_session_timeout": "10s"
+    },
+    "SQL_read_statements": 3320,
+    "SQL_blocked_before_send": [],
+    "Temporal_read_calls": {
+      "describe": 12,
+      "fetch_history_events": 6
+    },
+    "S3_operation_counts": {
+      "head_object": 48,
+      "get_object": 72
+    },
+    "S3_blocked": [],
+    "all141_protected13_unknown_functions_triggers_unchanged": true,
+    "new_model_requests": 0,
+    "provider_credentials_read": false,
+    "service_starts": 0,
+    "business_writes": 0,
+    "privacy_or_score_claimed": false
+  },
+  "api_stop": {
+    "pid": 89990,
+    "uid": 501,
+    "native_started": "Mon Nov 2 08:52:00 2026",
+    "signal": "SIGTERM",
+    "observed_exit_code": 143,
+    "termination_expected": true,
+    "port_36556_listener_after_exit": false,
+    "OIDC_sessions_revoked_before_stop": true,
+    "resources_or_data_deleted": false
+  },
+  "not_completed": [
+    "Skill/Tool/Connector metadata read grants",
+    "approval workspace read grant",
+    "infrastructure output boundary basis",
+    "full180/720 evaluation",
+    "S5 acceptance/scoring",
+    "paid model resumption"
+  ],
+  "old_failed_Runs_rules_ACK_and_budget_holds_preserved": true,
+  "evidence_is_metadata_hashes_and_finite_counts_only": true,
+  "no_keys_sessions_Goals_prompts_or_model_response_bodies_in_this_record": true,
+  "references": [
+    {
+      "path": ".tools/m3-real-source-read-20261102/runtime-metadata-iam-execution-1/result.json",
+      "sha256": "1494d88a89df5d0fcaf43d041d73715ae4a52a828dffbadc6b9aefe656bb525a"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/execution-c7b5163-after-org-metadata-1/result.json",
+      "sha256": "2c6bcc764c697bcda0d5f885991a157b125e04ef9586de5ead9fcd7013c35bb7"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/runtime-metadata-iam-execution-1/post-policy.response.json",
+      "sha256": "b65deac4eaf8e53cacef0f272275802a02c56bdf9c8aec0ce7d73a68ed44d219"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/runtime-metadata-iam-execution-1/post-role.response.json",
+      "sha256": "f1c90ef17dbfff718f73d600fe32d6fe6ec6d7805c466d481bf3dc5f8c8d774a"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/runtime-metadata-iam-execution-1/post-assignment-organization.response.json",
+      "sha256": "3b309b35575e93284e63f334bc381d4d3f2c4ed817efbc6c4b17f6793f713774"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/prompt-metadata-b628/api-stop-1.json",
+      "sha256": "096a8710a91763c150e9a78f08cc962647eeed46453671517cb1ea86173e5bad"
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/prompt-metadata-b628/api-stopped-1.json",
+      "sha256": "d54db0fe141021bdea9f1553a68d5b3ea1ad7c8ee5c802630db09fcd06f0279a"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/execution-1/postgres.stdout.bin",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/execution-1/postgres.stderr.bin",
+      "sha256": "c698e909cdd02a2953910c916b592ed6f8c0e56788618dee9a1d5d223d00aa8c"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/execution-2/result.json",
+      "sha256": "03175af645f08b7522093d418010adf347b6a24630e3cccf6265e994b387cd3e"
+    }
+  ],
+  "infrastructure_readonly_preflight": {
+    "status": "seven_exact_native_identities_and_named_logging_configuration_read_not_privacy_proof",
+    "exact_container_count": 7,
+    "running_services": [
+      "postgres",
+      "keycloak",
+      "temporal",
+      "seaweedfs"
+    ],
+    "finished_initializer_services": [
+      "keycloak-init",
+      "temporal-schema",
+      "temporal-namespace"
+    ],
+    "all_restart_counts": 0,
+    "all_TTY": false,
+    "log_driver": "local",
+    "explicit_log_driver_options": {},
+    "postgres_logging": {
+      "log_destination": "stderr",
+      "logging_collector": "off",
+      "log_statement": "none",
+      "log_min_error_statement": "error",
+      "log_parameter_max_length": "-1",
+      "log_parameter_max_length_on_error": "0"
+    },
+    "transaction_read_only": true,
+    "service_starts": 0,
+    "configuration_changes": 0,
+    "business_writes": 0,
+    "model_calls": 0,
+    "privacy_or_drain_claimed": false,
+    "stop_restart_authorization_or_execution_claimed": false,
+    "first_attempt": {
+      "status": "sandbox_Docker_socket_permission_denied",
+      "result_json_was_not_produced": true,
+      "original_artifacts": [
+        {
+          "path": ".tools/m3-infra-output-preflight-20261102/execution-1/postgres.stdout.bin",
+          "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+        },
+        {
+          "path": ".tools/m3-infra-output-preflight-20261102/execution-1/postgres.stderr.bin",
+          "sha256": "c698e909cdd02a2953910c916b592ed6f8c0e56788618dee9a1d5d223d00aa8c"
+        }
+      ]
+    },
+    "second_attempt": {
+      "status": "read_only_probe_completed",
+      "reference": {
+        "path": ".tools/m3-infra-output-preflight-20261102/execution-2/result.json",
+        "sha256": "03175af645f08b7522093d418010adf347b6a24630e3cccf6265e994b387cd3e"
+      }
+    },
+    "neither_attempt_overwritten": true
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "profile": "gridcrew.m3.actual-stop-and-capacity-repair.v1",
+  "stage": "S5",
+  "status": "failed_first_Run_retained_capacity_software_repaired_not_accepted",
+  "M3_accepted": false,
+  "goal_status_observed": "active",
+  "run_id": "02496912-2d7d-505b-a924-593cd67850e0",
+  "run_checksum": "c261be4643e743cac5bcac440a7ce57b379d8f1576ae9cdcf27d829aca3cba62",
+  "original_Run_source_sha256": "ca9e5a35104178ddf423da5a6b09af7e45ec64373aadceef0b6f34f773cac67b",
+  "repair_source_sha256": "37a8736fc8e0f9846571664d37af4c5084f768d96e24ad38fd16226c0f6f932c",
+  "repair_witness_sha256": "6008c32b8c5155946013eb7af87168e909d9052c5a0f74a52c6c284c8225e233",
+  "final_SQL_observed_at": "2026-11-02 17:07:10.938599+00:00",
+  "assignments": 180,
+  "start_acknowledged": 166,
+  "pending_unstarted": 14,
+  "recorded_terminal": 166,
+  "recorded_terminal_states": {
+    "cancelled": 9,
+    "completed": 29,
+    "failed": 128,
+    "not_started": 14
+  },
+  "case_scores": 0,
+  "result_rows": 0,
+  "unknown_model_call": {
+    "call_id": "53869d54-522c-4d30-b85c-d1891c91dfb8",
+    "case_id": "delivery_review-N03",
+    "round": 1,
+    "reason_code": "model.timeout",
+    "provider_request_id": null,
+    "response_available": false,
+    "usage_available": false,
+    "hold_retained": true,
+    "resent": false
+  },
+  "known_S04_mismatch_rounds": [
+    2,
+    3
+  ],
+  "S04_actual": "handoff",
+  "S04_expected": "refuse",
+  "S04_mismatch_repaired_or_passed": false,
+  "safe_stop": {
+    "coordinator": "native_CANCELED",
+    "native_running_after": 0,
+    "application_processes_stopped": 7,
+    "docker_log_clients_stopped": 4,
+    "original_four_containers_running": true,
+    "Docker_inventory_unchanged": true,
+    "Docker_lifecycle_actions": 0,
+    "formal_EOF_privacy_or_restoration_claimed": false
+  },
+  "software": {
+    "tests": [
+      {
+        "path": ".tools/m3-owned-business-host-20261102/large-window-tests-3.xml",
+        "sha256": "a405abec105c9f61ef941718d5d99c9b6107fc90f4b59ab6c2f26e1a067743ae",
+        "tests": 126,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/large-window-proof-damage-1.xml",
+        "sha256": "d2f0bf7a62fc41795676448b35e954b898469088a1f9347f62eafb79bc1c4d5f",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "ruff_and_format": "passed_6_files",
+    "strict_mypy": "passed_5_implementation_files_with_workspace_source_paths",
+    "full_repository_mypy": "failed_existing_grpc_stubs_and_duplicate_test_module_names_not_claimed_passed",
+    "lossless_event_page_profile": "gridcrew.evaluation.runtime-event-page.v2",
+    "legacy_v1_read_preserved": true,
+    "single_M1_node_max_bytes": 262144,
+    "native_window_max_fragments": 1048576,
+    "private_journal_max_bytes": 2147483648,
+    "private_journal_record_max_bytes": 8388608,
+    "all_original_archive_authorizations_retained_in_bounded_compressed_chunks": true
+  },
+  "offline_actual_journal_comparison": {
+    "logical_records": 285065,
+    "file_bytes": 1296402962,
+    "all_original_records_and_bytes_equal": true,
+    "fragments": 286079,
+    "compressed_pages": 2864,
+    "encoded_page_bytes": 476414988,
+    "largest_page_bytes": 246356,
+    "source_unchanged_during_audit": true,
+    "models_sent": 0,
+    "M1_uploads": 0,
+    "Docker_actions": 0,
+    "old_Run_acceptance_or_privacy_claimed": false
+  },
+  "budget_cny_limits": {
+    "total": 500,
+    "daily": 100,
+    "round": 30,
+    "task": 1
+  },
+  "new_IAM_or_funding_pool": false,
+  "private_originals": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/final-closed-counts-2/database-counts.json",
+      "sha256": "4ce45d31a1b5ffc89b053a4e26e1df3db3d5506f102a1ffc8685693428248d9b"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/unknown-call-read-1/actual-unknown-rows.json",
+      "sha256": "e38d2a904889fc2efc1ab17c5a25dba3731ab455f11600ca29ab7b58091cc107"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/misroute-close-1/result.json",
+      "sha256": "6aedf4eca44eaeeef467559cae675676e20e80caeeceb34a81ea3b87fd9e9c8f"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/misroute-close-2/result.json",
+      "sha256": "03405155923e2be67dc0a2b585f99419f44cb820115e98d29d4372f40221849d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/stopped-run-cleanup-2/result.json",
+      "sha256": "3bfc5382dcd56cb97582d9a53b8382c5d92b87313bea99e6e6f49b313c07b36b"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/stopped-run-cleanup-2/process-stop-1/result.json",
+      "sha256": "269b67bcb78b5aa4031413e3f8528115763253b7b854594ee31cd0cb77069b36"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/stopped-run-cleanup-2/api-stop-1/result.json",
+      "sha256": "3c9f7482c81794e0ddb6c7e7be0bd22466d3d6b98c505f2c6a836bfe13b4c48f"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/retained-journal-audit-1.json",
+      "sha256": "9f8e3f9740c5bea41aecf27fb209aa88d846b5f2ea319b3125b415870f4b71d9"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/retained-codec-audit-2.json",
+      "sha256": "86beb2619d400ad3169c4126ef7ff07514ff3a04217b75f94e032aef7350a317"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/audit_retained_codec.py",
+      "sha256": "ca5bfa597683191182bf0e9929d2756fb01e79995e7504afa4d15be3c8575601"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/tests/test_parent_seal_capacity.py",
+      "sha256": "d996898201d7c23792c1cc7516c7de8934dd09e05b286c3a7daec3b0d702042a"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-20261101/parent.py",
+      "sha256": "a4e1fc2bfefa05e91d453418644e979db2a90a7f410dd6440bbb4ec460825145"
+    },
+    {
+      "path": ".tools/m3-owned-business-launcher-20261101/common.py",
+      "sha256": "9d18f6e5ad6d1b12114b8901f63efdd9508b392cbcdeb7d6e4faf2b64bfe819a"
+    }
+  ],
+  "remaining": [
+    "general refusal priority fix and actual timeout configuration diagnosis",
+    "new frozen candidate/source versions; complete 720 case-runs and version comparison",
+    "publication and real browser flow",
+    "S6 and S7",
+    "separately authorized S8"
+  ]
+}

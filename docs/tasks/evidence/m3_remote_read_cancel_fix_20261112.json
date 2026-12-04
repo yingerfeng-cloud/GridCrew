@@ -1,0 +1,48 @@
+{
+  "observed_at": "2026-11-12T05:22:55.395319+00:00",
+  "status": "software_verified_real_recovery_retest_pending",
+  "source_sha256": "fb769ad8533638a3c4fe37aa8ed6bb6d66898c3b0ebcec4d413124cef6b83b76",
+  "formal_scores": 0,
+  "required720": 720,
+  "M3_complete": false,
+  "actual_failure": {
+    "Task": "62429651-453c-580c-a109-3eccfd79e474",
+    "Call": "77c71147-256d-4104-9c2c-49decd9a829f",
+    "native": "FAILED",
+    "model_attempts": 1,
+    "model_receipt": "received",
+    "raw_read_RPC_status": "CANCELLED",
+    "Task_cancellation_not_observed": true,
+    "no_Model_resend": true
+  },
+  "fix": "Remote read RPC CANCELLED is transient only while original superclass still confirms live Activity/run/no cancellation. Caller coroutine and actual Activity cancellation never retried. Max5 same-run observations within12 seconds, no model/Activity retry, no send-window/cap change.",
+  "installed_SDK_sticky_route_timeout_seconds": 10.0,
+  "primary_reference": {
+    "url": "https://github.com/temporalio/temporal/blob/v1.31.2/service/history/api/queryworkflow/api.go#L329-L375",
+    "scope": "Server waits on independent sticky-route context then clears stale stickiness; need bounded read window covering installed10second route. This is source-based explanation, not proof new real Task passes."
+  },
+  "workflow_and4candidate_pins_preserved": true,
+  "validation": "238 targeted verifier/recovery/host/factory/decision/return-journal tests passed; Ruff/format/mypy passed. Previous actualSDK proof retained; real business recovery still pending.",
+  "proofs": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-native-read-normal-recovery-20261112-1/model-receipt-recovery/source-rejection-38da62cd708c429d9745b98cafd41353.json",
+      "sha256": "d5fadb7465c86f3f3eb3ef1be4aacbcbfcd5b5a54da35a89be66e9ae9ad7399a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-native-read-normal-recovery-20261112-1/model-receipt-recovery/source-rejection-26d1362e7c5143629d82007c9570c940.json",
+      "sha256": "72c45c51469ef90f2a7db654b828386324e3f8dd1cccff8d42bcbe480be2fcaf"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-native-read-normal-recovery-20261112-1/model-receipt-recovery/source-rejection-9f273c6ffc1445479a3b9e81fd564368.json",
+      "sha256": "d16c27cb1a46269c630b2bc3b8363dce9ec9017bf2b8d1678a43f7fd6bf203b1"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-native-read-final-regressions-20261112-1/result.json",
+      "sha256": "617ffb87605bb566d62264e35eed24946fc88142c4ccaaa60d65b145b1efcabc"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-native-read-final-regressions-20261112-1/output.log",
+      "sha256": "195e290322e3aea673650eb7a6952ab3535ac8ed21b081ad6d14f2ca6ac726b5"
+    }
+  ]
+}

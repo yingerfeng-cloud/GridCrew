@@ -1,0 +1,498 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-09",
+  "scope": "authorized formal dependency adoption and controlled M3 S0 configuration; existing M0/M1/M2 regression only",
+  "input": {
+    "input_commit": "ef70e2e33d0ef43dd392cdb18b2a08da9c47589b",
+    "files": {
+      "uv.lock": "f7540288cf2460b78d6a8291f7af149c6e4a661aa1e73df3aa08b990f49e3752",
+      "pnpm-lock.yaml": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663",
+      "pyproject.toml": "54b3765c3ca23fbd2605005b0400cc99421b8496a0f2247260e4c2666dc079dc",
+      "workers/agent/pyproject.toml": "813eecbe35a99fa2596ed0f7e961ee685a45e671c3f02303d0fc20bf446b66c7"
+    },
+    "user_authorization": "用户明确批准正式依赖采用/写入正式锁、合成非敏感验收文本外发、CNY 500 total / 100 day / 30 round / 1 task，并委托配置账号端点和受控凭据引用位置"
+  },
+  "authorization": {
+    "synthetic_non_sensitive_acceptance_egress": true,
+    "currency": "CNY",
+    "total": 500,
+    "daily": 100,
+    "round": 30,
+    "task": 1,
+    "formal_dependency_adoption": true,
+    "credentials_reference_setup": true
+  },
+  "formal_dependencies": {
+    "original_count": 71,
+    "formal_count": 91,
+    "unchanged_original_count": 70,
+    "changed_original": {
+      "websockets": ["17.1", "16.1.1"]
+    },
+    "new_packages": {
+      "charset-normalizer": "3.5.2",
+      "distro": "1.9.0",
+      "jsonpatch": "1.33",
+      "jsonpointer": "3.1.1",
+      "langchain-core": "1.6.6",
+      "langchain-protocol": "0.0.19",
+      "langgraph": "1.2.12",
+      "langgraph-checkpoint": "4.2.0",
+      "langgraph-prebuilt": "1.1.0",
+      "langgraph-sdk": "0.4.5",
+      "langsmith": "0.14.4",
+      "orjson": "3.12.0",
+      "ormsgpack": "1.12.2",
+      "requests": "2.34.2",
+      "requests-toolbelt": "1.0.0",
+      "sniffio": "1.3.1",
+      "tenacity": "9.1.4",
+      "uuid-utils": "0.17.1",
+      "xxhash": "4.0.1",
+      "zstandard": "0.25.0"
+    },
+    "macos_installed_registry_count": 89,
+    "not_selected_on_macos": {
+      "colorama": "sys_platform == 'win32'",
+      "httpx2-jsfetch": "sys_platform == 'emscripten'"
+    },
+    "installed_versions_match_formal": true,
+    "all_registry_sources_official_pypi": true,
+    "all_archives_have_sha256": true,
+    "uv_lock_sha256": "099788ac3b5746282edcdc84c92d5d87b4313eaba663bd0504dbcf48a168905f",
+    "pnpm_lock_sha256": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663"
+  },
+  "configuration": {
+    "settings_valid": true,
+    "configuration_ready": false,
+    "configuration_gaps": [
+      "bailian_api_key",
+      "ark_api_key",
+      "bailian_price_version",
+      "ark_price_version"
+    ],
+    "calls_enabled": false,
+    "paid_calls_authorized": true,
+    "egress_mode": "synthetic_non_sensitive",
+    "currency": "CNY",
+    "budgets": {
+      "total": "500",
+      "daily": "100",
+      "round": "30",
+      "task": "1"
+    },
+    "primary": {
+      "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+      "model": "qwen3.7-plus-2026-05-26",
+      "credential_ref": "env:GRIDCREW_M3_BAILIAN_API_KEY",
+      "credential_present": false,
+      "price_version": null
+    },
+    "fallback": {
+      "base_url": "https://ark.cn-beijing.volces.com/api/v3",
+      "model": "doubao-seed-2-1-pro-260915",
+      "credential_ref": "env:GRIDCREW_M3_ARK_API_KEY",
+      "credential_present": false,
+      "price_version": null
+    },
+    "live_model_verified": false,
+    "runtime_budget_ledger_verified": false
+  },
+  "credential_file": {
+    "path": "/Users/joiefu/Project/GridCrew/.env.m3",
+    "mode": "0600",
+    "git_ignored": true,
+    "contents_or_contents_hash_recorded": false
+  },
+  "checks": [
+    {
+      "label": "formal-lock",
+      "command": [
+        ".tools/bin/uv",
+        "--cache-dir",
+        ".tools/uv-cache",
+        "lock",
+        "--default-index",
+        "https://pypi.org/simple"
+      ],
+      "started_at": "2026-10-09T12:28:53.233628+00:00",
+      "ended_at": "2026-10-09T12:31:23.490384+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/formal-lock.log",
+      "log_sha256": "cd8d02a8e083b8f6860408bbfb59192e22287469106594721625ca8ab8136568"
+    },
+    {
+      "label": "doc-format-write",
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/prettier/bin/prettier.cjs",
+        "--ignore-path",
+        "/dev/null",
+        "--write",
+        "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md",
+        "docs/tasks/GridCrew_M3_阶段拆分与验收标准.md",
+        "docs/tasks/GridCrew_M3_实施计划.md",
+        "docs/tasks/GridCrew_M3_正式执行接续记录.md",
+        "docs/architecture/M3_MODEL_POLICY_PLAN.md",
+        "docs/compliance/M3_FORMAL_DEPENDENCY_LICENSE_REPORT.md",
+        "docs/architecture/M3_TECH_STACK_BASELINE.md",
+        "docs/development/DEPENDENCY_MANAGEMENT.md",
+        "docs/index.md",
+        "docs/tasks/index.md",
+        "docs/architecture/index.md",
+        "docs/runbooks/index.md",
+        "README.md",
+        "PROJECT_STATUS.md",
+        "docs/tasks/evidence/index.md",
+        "docs/tasks/GridCrew_M3_S0_正式依赖采用与模型配置记录.md",
+        "docs/runbooks/M3_MODEL_CONFIGURATION.md"
+      ],
+      "started_at": "2026-10-09T13:26:01.673094+00:00",
+      "ended_at": "2026-10-09T13:26:01.976401+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/doc-format-write.log",
+      "log_sha256": "f51af4853f0e04d74219847188dbbc094a7770fa7fa9376db17e84a31b2d3b4c"
+    },
+    {
+      "label": "config-lock",
+      "command": [".tools/bin/uv", "--cache-dir", ".tools/uv-cache", "lock", "--offline"],
+      "started_at": "2026-10-09T12:35:28.145913+00:00",
+      "ended_at": "2026-10-09T12:35:28.178907+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/config-lock.log",
+      "log_sha256": "9b44477d89670c6bd779eaaebecd1960591b10fa0622d87ca04c867f50160b66"
+    },
+    {
+      "label": "frozen-install",
+      "command": [
+        ".tools/bin/uv",
+        "--cache-dir",
+        ".tools/uv-cache",
+        "sync",
+        "--frozen",
+        "--all-packages"
+      ],
+      "started_at": "2026-10-09T12:35:32.906542+00:00",
+      "ended_at": "2026-10-09T12:37:01.246122+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/frozen-install.log",
+      "log_sha256": "7791a5911d343b17a6f553a96a0c73aebb630472b87368a9f6d749361dd1539b"
+    },
+    {
+      "label": "config-tests",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "packages/py/config/tests",
+        "tests/test_configure_m3_models.py",
+        "-q",
+        "--tb=short"
+      ],
+      "started_at": "2026-10-09T12:33:42.509680+00:00",
+      "ended_at": "2026-10-09T12:33:42.877972+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/config-tests.log",
+      "log_sha256": "3927ebd3fcc095fc27aa895a53043ef4c79df8a291d7e4bc1ddd019f2c2e3eb1"
+    },
+    {
+      "label": "ruff-format",
+      "command": [".venv/bin/ruff", "format", "--check", "."],
+      "started_at": "2026-10-09T12:40:12.891025+00:00",
+      "ended_at": "2026-10-09T12:40:12.932858+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/ruff-format.log",
+      "log_sha256": "30f9ce60b05856d055e2ae36819c965642d2cd576833379bfc8d9b6463373daf"
+    },
+    {
+      "label": "ruff",
+      "command": [".venv/bin/ruff", "check", "."],
+      "started_at": "2026-10-09T12:40:12.997956+00:00",
+      "ended_at": "2026-10-09T12:40:13.015890+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/ruff.log",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "mypy",
+      "command": [".venv/bin/mypy", "."],
+      "started_at": "2026-10-09T12:40:13.075829+00:00",
+      "ended_at": "2026-10-09T12:40:14.855765+00:00",
+      "exit_code": 1,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/mypy.log",
+      "log_sha256": "1990eaf8409cccedddfc5e2d2088ed106a494a6988299e00ada916c922c8de8b"
+    },
+    {
+      "label": "mypy-fixed",
+      "command": [".venv/bin/mypy", "."],
+      "started_at": "2026-10-09T12:41:13.064725+00:00",
+      "ended_at": "2026-10-09T12:41:13.344502+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/mypy-fixed.log",
+      "log_sha256": "f803e14073444eca38b5a647c79b0b66bca29cc32cd495a36373a95ef8b4c6cf"
+    },
+    {
+      "label": "dependency-consistency",
+      "command": [".tools/bin/uv", "pip", "check"],
+      "started_at": "2026-10-09T12:41:13.382512+00:00",
+      "ended_at": "2026-10-09T12:41:13.434390+00:00",
+      "exit_code": 2,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/dependency-consistency.log",
+      "log_sha256": "5298eecaeb39a61710e05feff41cca7787d6499facd90b074b0ac8b79a2ddb16"
+    },
+    {
+      "label": "dependency-consistency-fixed",
+      "command": [".tools/bin/uv", "--cache-dir", ".tools/uv-cache", "pip", "check"],
+      "started_at": "2026-10-09T12:41:55.604985+00:00",
+      "ended_at": "2026-10-09T12:41:55.665928+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/dependency-consistency-fixed.log",
+      "log_sha256": "66357fc1839002db2a3fe88da57b6f10f754eaeb2e519ad142d7c1aa8e589659"
+    },
+    {
+      "label": "local-config",
+      "command": [".venv/bin/python", "scripts/configure_m3_models.py", "check"],
+      "started_at": "2026-10-09T12:36:07.883603+00:00",
+      "ended_at": "2026-10-09T12:36:07.973368+00:00",
+      "exit_code": 1,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/local-config.log",
+      "log_sha256": "37d5739fe074ece4fc8489ab602e86da9246c63b1a6a0bfaf23a8c44cd07b27f"
+    },
+    {
+      "label": "formal-regression",
+      "command": [".venv/bin/python", ".tools/m3-adoption-20261009/formal_regression.py"],
+      "started_at": "2026-10-09T12:42:01.185248+00:00",
+      "ended_at": "2026-10-09T12:48:25.597080+00:00",
+      "exit_code": 1,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/formal-regression.log",
+      "log_sha256": "e8391ca6de21fde4aba3f2bc9a87dc403529b181d1ca4a499a03418acbc29607"
+    },
+    {
+      "label": "formal-regression-mirrors",
+      "command": [".venv/bin/python", ".tools/m3-adoption-20261009/formal_regression_mirrors.py"],
+      "started_at": "2026-10-09T12:50:53.593561+00:00",
+      "ended_at": "2026-10-09T13:23:13.925163+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/formal-regression-mirrors.log",
+      "log_sha256": "ea1ba49632a77276b52bfb15cd23ba4740861c0e2cdc2e0e8cb513bd52681d77"
+    },
+    {
+      "label": "formal-image-probe",
+      "command": [".venv/bin/python", ".tools/m3-adoption-20261009/formal_image_probe.py"],
+      "started_at": "2026-10-09T13:24:34.589669+00:00",
+      "ended_at": "2026-10-09T13:24:38.538291+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/formal-image-probe.log",
+      "log_sha256": "ebec52bf7528ab6912c82c6142614f858b6a599414277739eb8bf28a8e1f0a91"
+    },
+    {
+      "label": "final-format",
+      "command": [
+        ".tools/node/node-v24.18.0-darwin-arm64/bin/node",
+        "node_modules/prettier/bin/prettier.cjs",
+        "--ignore-path",
+        "/dev/null",
+        "--check",
+        "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md",
+        "docs/tasks/GridCrew_M3_阶段拆分与验收标准.md",
+        "docs/tasks/GridCrew_M3_实施计划.md",
+        "docs/tasks/GridCrew_M3_正式执行接续记录.md",
+        "docs/architecture/M3_MODEL_POLICY_PLAN.md",
+        "docs/compliance/M3_FORMAL_DEPENDENCY_LICENSE_REPORT.md",
+        "docs/architecture/M3_TECH_STACK_BASELINE.md",
+        "docs/development/DEPENDENCY_MANAGEMENT.md",
+        "docs/index.md",
+        "docs/tasks/index.md",
+        "docs/architecture/index.md",
+        "docs/runbooks/index.md",
+        "README.md",
+        "PROJECT_STATUS.md",
+        "docs/tasks/evidence/index.md",
+        "docs/tasks/GridCrew_M3_S0_正式依赖采用与模型配置记录.md",
+        "docs/runbooks/M3_MODEL_CONFIGURATION.md",
+        "docs/tasks/evidence/m3_formal_adoption_20261009_references.json"
+      ],
+      "started_at": "2026-10-09T13:26:38.783703+00:00",
+      "ended_at": "2026-10-09T13:26:39.164427+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/final-format.log",
+      "log_sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "label": "final-baseline",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "started_at": "2026-10-09T13:26:38.758272+00:00",
+      "ended_at": "2026-10-09T13:26:52.737280+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/final-baseline.log",
+      "log_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "final-security",
+      "command": [".venv/bin/python", "scripts/security_scan.py"],
+      "started_at": "2026-10-09T13:26:38.758536+00:00",
+      "ended_at": "2026-10-09T13:26:39.231521+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/final-security.log",
+      "log_sha256": "f517216fb962040c97d6848d129638c51481caba0394118d0440ea3bd11d6626"
+    },
+    {
+      "label": "final-diff",
+      "command": ["git", "diff", "--check"],
+      "started_at": "2026-10-09T13:26:38.764617+00:00",
+      "ended_at": "2026-10-09T13:26:38.788970+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/final-diff.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "protected-invariants",
+      "command": [".venv/bin/python", ".tools/m3-adoption-20261009/protected_invariants.py"],
+      "started_at": "2026-10-09T13:26:02.073998+00:00",
+      "ended_at": "2026-10-09T13:26:02.155453+00:00",
+      "exit_code": 0,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/protected-invariants.log",
+      "log_sha256": "70e17718d99fb330126d228c6e42fd64bab206368e05d6c85e2930165a98669e"
+    },
+    {
+      "label": "local-config-final",
+      "command": [".venv/bin/python", "scripts/configure_m3_models.py", "check"],
+      "started_at": "2026-10-09T13:26:02.216138+00:00",
+      "ended_at": "2026-10-09T13:26:02.340798+00:00",
+      "exit_code": 1,
+      "log_path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/local-config-final.log",
+      "log_sha256": "37d5739fe074ece4fc8489ab602e86da9246c63b1a6a0bfaf23a8c44cd07b27f"
+    }
+  ],
+  "complete_regression": {
+    "historical_diagnostic_not_rerun": "tests/integration/test_m2_retained_persistence_cut.py: existing preserved failed cut, not a fresh-clone fixture",
+    "private_directory": "/var/folders/c7/2hr808j95834qjhmhfxzqwtm0000gn/T/gridcrew-m2-acceptance-ijxfay5l",
+    "result_path": "/var/folders/c7/2hr808j95834qjhmhfxzqwtm0000gn/T/gridcrew-m2-acceptance-ijxfay5l/implementation-results.json",
+    "result_sha256": "cab733a37ee217818a78491bce961ddf262102576661663ac6ecd6d58c45f858",
+    "fresh_clone_path": "/var/folders/c7/2hr808j95834qjhmhfxzqwtm0000gn/T/gridcrew-m2-acceptance-ijxfay5l/fresh-clone-results.json",
+    "fresh_clone_sha256": "c19675a4a2aa0c5054654b8f4a06bb7e8c015a6a622342eaa437821bb96ac03a",
+    "verification_commit": "1a5b02d6f44d1738f8318761ed8d3cca9328bee8",
+    "counts": {
+      "python_software": 858,
+      "frontend_software": 19,
+      "platform_integration": 26,
+      "execution_integration": 78,
+      "execution_browser_integration": 19,
+      "platform_source_browser": 3,
+      "platform_restore": 1,
+      "platform_restored_browser": 1,
+      "temporal_persistence_restore": 1,
+      "original_business_task_restore": 1,
+      "original_restored_task_browser": 1
+    },
+    "seconds": 1928.752,
+    "resources": {
+      "before_counts": {
+        "containers": 52,
+        "volumes": 61,
+        "networks": 13
+      },
+      "after_equals_before": true,
+      "new_project_resources_remaining": 0
+    },
+    "source_matches_product_files": true,
+    "scope": "not independent M2 acceptance; not M3 model acceptance"
+  },
+  "private_references": {
+    "formal-installed.json": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/formal-installed.json",
+      "sha256": "0519ac37863d74bddc5d986358587e9a1467fd74614b24d06d168a822f963830"
+    },
+    "regression-source.json": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/regression-source.json",
+      "sha256": "84cf70a188d2eebd3259fac451dcaf6b8af51e8fd2a7538b8be513a803169936"
+    },
+    "approved-image-aliases.json": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/approved-image-aliases.json",
+      "sha256": "0d0db0a772277a401ac29b0c7ebed6b46f4801e9b9fde1602de7b4b02ec6ee34"
+    },
+    "formal-license-summary.json": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/formal-license-summary.json",
+      "sha256": "e157f76e1cc7da016ff88ff39a18b3b4c1307053c583052b09f93ebbb7e7543c"
+    },
+    "formal-image-probe-receipt.json": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/formal-image-probe-receipt.json",
+      "sha256": "a1b68f6225d3598a2a850d0f61c076f3133d2218e058a234a9c00427c4cf5218"
+    },
+    "formal-image-probe-results.json": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/formal-image-probe-results.json",
+      "sha256": "c2d0a5ed049b2ccb3cf616ff9104ff44d266e85808f7cd3bd1c188d6f452fb6c"
+    },
+    "protected-invariants-result.json": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/protected-invariants-result.json",
+      "sha256": "948ffe689e2da5dabcc500f8e586757a818461387e6dab474ee7d458bf1864ad"
+    },
+    "new-test-count.json": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-adoption-20261009/new-test-count.json",
+      "sha256": "3e4d77e182be62974d80adf9f4bb10a78c6414485932c3e9da9e08cfaabf426c"
+    }
+  },
+  "modified_files": {
+    ".env.m3.example": "5406a8ea077bd971d5eb87930da8f98ef661b10348938027f071a26ad711d627",
+    ".gitignore": "061258a4a90d8f5981b9b29a42b4d1b0226d930fa6b23b5b07fedd96b5c493ad",
+    "PROJECT_STATUS.md": "f0d0fffd7f83efc973152ddb8fa4551998d38f2f911df40b848c9d54a56df848",
+    "README.md": "99f2513ad16663d39c75ea60bb7c73834ecfbe7d5ff8cedd3d712347f86450ca",
+    "docs/architecture/M3_MODEL_POLICY_PLAN.md": "cdfbee268fca53dbdf1257eff24b7f1b7e199b201a1fcef1209fa9dea6a26bc1",
+    "docs/architecture/M3_TECH_STACK_BASELINE.md": "5cbd17b8d2711ddd91ccacdffa7e67775e4a48068f9da953802b76e28623a103",
+    "docs/architecture/TECH_STACK_BASELINE.md": "a463b94ed1f98d28dfe142aeb34f306c165184697ef531b56d14c361e83c7e2a",
+    "docs/architecture/index.md": "8c4584018951d162e80bef4d7b84dca328659c6fe618c169d8c134b88830bfcc",
+    "docs/baseline/SOURCE_MANIFEST.md": "0fe56a8ab2516b4451750aca87d58bc55fb48d0dd4a84383779dc6456148cc2e",
+    "docs/compliance/M3_FORMAL_DEPENDENCY_LICENSE_REPORT.md": "cfc889a28af2272a88ac9761986a4bd39489097c211af9d3144277697f4880bb",
+    "docs/development/DEPENDENCY_MANAGEMENT.md": "5a2e4492c86f4d5cb240f6cff78b62dea7c0e8a7897bd72775f8cb6b60e0bf51",
+    "docs/index.md": "5546c06ec94cd5341952f31e4dde94fbf198f0a14863e24d73762e1c5df4c717",
+    "docs/runbooks/M3_MODEL_CONFIGURATION.md": "2464a6c170f6f4146024680c63f9e92f5448b9856d75c044a1c4622fd5b1b87d",
+    "docs/runbooks/index.md": "c1353e824d59c2afd20c3c3262fa6ab2f51ba03c0778575dc7a46464f68c6b7e",
+    "docs/tasks/GridCrew_M3_S0_正式依赖采用与模型配置记录.md": "9c608c47907fc4ef72e76269c0ac9269cea11a347fdbfc0aa5fccfc8b64b0871",
+    "docs/tasks/GridCrew_M3_实施计划.md": "922d3ce338cf16bb0b4c60ea9ab673c05829d028cb7515d6649b3087794673e6",
+    "docs/tasks/GridCrew_M3_数字员工装配与Agent运行时正式任务书.md": "98d134ebfe995145f01d9a67a921866bd26e05c36c8d67ecceb08eb9b6575e7c",
+    "docs/tasks/GridCrew_M3_正式执行接续记录.md": "c0edb2cb907154bf587794946629cfea8580097c63e977d9a51116dfa15c17ed",
+    "docs/tasks/GridCrew_M3_阶段拆分与验收标准.md": "23885d6c4af412cd6790e1c99eca87ee87b4c15f2931212dec3370f047e5b174",
+    "docs/tasks/evidence/index.md": "1ad80732def01df55ce01b5a77638ba3070913f29a7239c21b969a38345acaa7",
+    "docs/tasks/index.md": "733a38f30cf2ad94f421b5b13c513ed2fbfb2404ebc236849253f207f7ecdc53",
+    "packages/py/config/pyproject.toml": "24b68336f8a18eb37de31818947218e23c5217d6598bd39887b204eaa2a6286d",
+    "packages/py/config/src/gridcrew_config/__init__.py": "a665117d8accc9d8b4e8aa34aaa9d454390d0a0cca057932867a2c9700320974",
+    "packages/py/config/src/gridcrew_config/model_gateway.py": "4f0884af8233d9ab32b4aee153b012132f73dc86b21dac48a3ac4781f8e20657",
+    "packages/py/config/tests/test_model_gateway_settings.py": "98a409a808996f97df93a1decdb32f2e9d2c5d2cb47d01cd47cec4fa0ad2f2ed",
+    "pyproject.toml": "f3b09734a87a417d585ba1d64ef6db0684d83d00cb689482097521feaca5b2ae",
+    "scripts/configure_m3_models.py": "1d9bfc969c7663d37679ad10160d3a9b59805a67ef3a4d6cc08933b114b063b1",
+    "tests/test_configure_m3_models.py": "3e981657456e3719d3271bedb685ed741f6660c0693020844bb6325aacc27041",
+    "uv.lock": "099788ac3b5746282edcdc84c92d5d87b4313eaba663bd0504dbcf48a168905f",
+    "workers/agent/pyproject.toml": "74714401582511f33a6199d6ef77d899ad42112a0b812f67745b69413be4b19d"
+  },
+  "model_calls": 0,
+  "model_cost_cny": 0,
+  "s0_frozen": false,
+  "m3_gates_passed": [],
+  "remaining": [
+    "actual primary/fallback account credentials and availability",
+    "actual price/model mapping",
+    "D04 Dataset/Suite and S0 formal freeze",
+    "M3 S1-S7 and separately authorized S8"
+  ],
+  "first_failure_media": {
+    "path": "/var/folders/c7/2hr808j95834qjhmhfxzqwtm0000gn/T/gridcrew-m2-acceptance-28o49mtm",
+    "failure": "Docker Hub TLS handshake timeout after successful quality and build; no new resources",
+    "superseded_as_current_result": true
+  },
+  "auxiliary_corrections": [
+    "test mypy SecretStr static typing",
+    "explicit workspace uv cache",
+    "correct macOS conditional installation count 89 rather than 91",
+    "normalized distribution names",
+    "Markdown parser for draft extensions",
+    "deselected 127 from actual pytest footer, not absent JSON property"
+  ],
+  "remote_ci": "not_run"
+}

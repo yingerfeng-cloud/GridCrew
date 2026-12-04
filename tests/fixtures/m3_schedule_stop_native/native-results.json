@@ -1,0 +1,31 @@
+{
+  "server_version": "1.31.2",
+  "namespace": "default",
+  "temporal_schedule_id": "gc-schedule-v1-00000000000000000000000000000001-37eab23ad78d4db989856985fb952d79",
+  "workflow_id": "gc-schedule-v1-00000000000000000000000000000001-37eab23ad78d4db989856985fb952d79-occurrence-2026-10-21T09:42:08Z",
+  "run_id": "01a15dd6-ed97-79fa-98a2-610e2bdfaf48",
+  "original_trigger_attempts": 1,
+  "trigger_command_id": "5650b7e7-22c3-5c91-9c7a-97ee951a8f28",
+  "stop_command_id": "20fb703e-9401-5ca9-995f-0184271a645a",
+  "binding_status": "paused",
+  "native_paused": true,
+  "activity_failure_type": "InvalidMutation",
+  "strict_replays": 1,
+  "new_task_budget_occurrence_facts": {
+    "tasks": 0,
+    "schedule_occurrences": 0,
+    "model_budget_task_bindings": 0
+  },
+  "facts_before": {
+    "tasks": 1,
+    "schedule_occurrences": 0,
+    "model_budget_task_bindings": 0
+  },
+  "facts_after": {
+    "tasks": 1,
+    "schedule_occurrences": 0,
+    "model_budget_task_bindings": 0
+  },
+  "sql_iam_publication_inputs": "software ports; no source permission withdrawn",
+  "task_model_postgresql_docker_browser_preview": "not exercised"
+}

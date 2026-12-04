@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-09-28",
+  "stage": "S6_in_progress_not_committed",
+  "implementation_parent_commit": "701b19b9de2f285a0f81d0720f77795bb6c5af4f",
+  "archived_worker_source_commit": "701b19b9de2f285a0f81d0720f77795bb6c5af4f",
+  "s6_working_tree_uncommitted": true,
+  "source_project": "gridcrew-m1-m2s3",
+  "source_database": "gridcrew_test_s4_regression_20260927",
+  "namespace": "default",
+  "temporal_server": "1.31.2",
+  "temporal_sdk": "1.30.0",
+  "fixture_data_only": true,
+  "integration_result": "46 passed, 0 skipped, exit 0, 257.35 seconds",
+  "workflow_snapshot_build_id": "gridcrew-m2-file-verifier-v1",
+  "cases": [
+    {
+      "kind": "original_wait_cross_source_build_1",
+      "task_id": "3c6912cd-9e67-46a0-bec7-89dc97583848",
+      "workflow_id": "gc-task-v1-fb44a93c02fc47ad9b2bc2b980690637-3c6912cd9e6746a0bec789dc97583848",
+      "current_generation": 1,
+      "native_worker_builds": ["gridcrew-m2-s5-701b19b", "gridcrew-m2-s6-compatible-v1"],
+      "runs": [
+        {
+          "generation": 1,
+          "run_id": "01a0e6e2-a37f-76c8-800f-a22c7f68e7aa",
+          "parent_run_id": null,
+          "close_status": "completed"
+        }
+      ]
+    },
+    {
+      "kind": "original_wait_cross_source_build_2",
+      "task_id": "197867a5-9093-4c24-b293-645fd366c946",
+      "workflow_id": "gc-task-v1-fb44a93c02fc47ad9b2bc2b980690637-197867a590934c24b293645fd366c946",
+      "current_generation": 1,
+      "native_worker_builds": ["gridcrew-m2-s5-701b19b", "gridcrew-m2-s6-compatible-v1"],
+      "runs": [
+        {
+          "generation": 1,
+          "run_id": "01a0e6e2-a368-7ed0-9145-6b3202ec9b41",
+          "parent_run_id": null,
+          "close_status": "completed"
+        }
+      ]
+    },
+    {
+      "kind": "native_continue_as_new_16_input_checkpoints",
+      "task_id": "d0f30c94-3c8c-42e4-b1f5-34fdf9199aaf",
+      "workflow_id": "gc-task-v1-be6640df44cf4b44b1739143c458b87c-d0f30c943c8c42e4b1f534fdf9199aaf",
+      "current_generation": 3,
+      "native_worker_builds": ["gridcrew-m2-s6-can-evidence-v1"],
+      "runs": [
+        {
+          "generation": 1,
+          "run_id": "01a0e6e2-cd2a-77f3-b8ad-1711dc69eb73",
+          "parent_run_id": null,
+          "close_status": "continued_as_new"
+        },
+        {
+          "generation": 2,
+          "run_id": "a6188950-f355-4392-8663-1ee0859436e2",
+          "parent_run_id": "01a0e6e2-cd2a-77f3-b8ad-1711dc69eb73",
+          "close_status": "continued_as_new"
+        },
+        {
+          "generation": 3,
+          "run_id": "d9d3ce0a-c334-4e6a-af63-312202c7ef00",
+          "parent_run_id": "a6188950-f355-4392-8663-1ee0859436e2",
+          "close_status": "completed"
+        }
+      ]
+    },
+    {
+      "kind": "native_continue_as_new_8_input_checkpoints",
+      "task_id": "69c40e5d-554b-44a8-b21f-0593e28f178f",
+      "workflow_id": "gc-task-v1-a4eec28fc8cf44098aaee777d3ceed97-69c40e5d554b44a8b21f0593e28f178f",
+      "current_generation": 2,
+      "native_worker_builds": ["gridcrew-m2-s6-can-evidence-v1"],
+      "runs": [
+        {
+          "generation": 1,
+          "run_id": "01a0e6e2-b3cc-75c4-b6e6-1a717a7b19ba",
+          "parent_run_id": null,
+          "close_status": "continued_as_new"
+        },
+        {
+          "generation": 2,
+          "run_id": "a745e104-231b-46b4-a23d-6cc48501d980",
+          "parent_run_id": "01a0e6e2-b3cc-75c4-b6e6-1a717a7b19ba",
+          "close_status": "completed"
+        }
+      ]
+    }
+  ]
+}

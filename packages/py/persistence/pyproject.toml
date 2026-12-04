@@ -1,0 +1,23 @@
+[project]
+name = "gridcrew-persistence"
+version = "0.0.0"
+description = "GridCrew PostgreSQL adapters"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "asyncpg>=0.30,<0.32",
+  "gridcrew-application",
+  "gridcrew-config",
+  "gridcrew-contracts",
+  "gridcrew-domain",
+  "sqlalchemy[asyncio]>=2.0,<2.1",
+]
+
+[tool.uv.sources]
+gridcrew-application = { workspace = true }
+gridcrew-config = { workspace = true }
+gridcrew-contracts = { workspace = true }
+gridcrew-domain = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

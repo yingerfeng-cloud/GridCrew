@@ -1,0 +1,160 @@
+{
+  "status": "actual_File8_N04_failed_preserved_M3_not_accepted",
+  "source_sha256": "26a485af594ef80f213be0df728f007a9bf97f39d64f5afb0a66f36b0c5a7187",
+  "run_id": "ee9efb35-b3bc-5aa6-bf00-68c3064b4f58",
+  "task_id": "08665860-f471-5403-90a5-e8a55d3dbafa",
+  "N04": {
+    "native_status": "FAILED",
+    "model_calls": 1,
+    "actual_input_tokens": 5384,
+    "actual_output_tokens": 1990,
+    "provider_finish_reason": "length",
+    "gateway_error": "wire.output_truncated",
+    "tool_runs": 0,
+    "skill_runs": 0,
+    "deliverables": 0,
+    "other179_unstarted": true
+  },
+  "qualification_claimed": false,
+  "S7_passed": false,
+  "references": [
+    {
+      "purpose": "原 Prompt 成功及草稿 503 失败原件",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-assets-20261028/execution-1/summary.json",
+      "bytes": 623,
+      "sha256": "63d1c7e455d5469e17463e80eab4a1411e6f262dc27e8951854a9dcb2e4b816a"
+    },
+    {
+      "purpose": "File8 Workflow3 实际恢复汇总",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-workflow-binding-recovery-20261028/execution-1/summary.json",
+      "bytes": 74861,
+      "sha256": "9e19bf2430ff553aab80d693634e556015bb4c6237cefa0163406fe397f228c9"
+    },
+    {
+      "purpose": "63 项来源、Dataset、Suite 登记",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-source-iam-20261028/prepared-1/execution-1/readback/summary.json",
+      "bytes": 155689,
+      "sha256": "5072009a2030ea1d20b4c289fbb302551d9ef9e3e9203358f0faacacdd672ef0"
+    },
+    {
+      "purpose": "七项既定 IAM 授权回读",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-source-iam-20261028/prepared-1/registration-1/summary.json",
+      "bytes": 7127,
+      "sha256": "c2570840dc5708765e08ce2d22f1515af4ea484f7d46a6978ef27f430dbd7e81"
+    },
+    {
+      "purpose": "Member 独立访问验证",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-source-iam-20261028/prepared-1/member-access-readonly-1/summary.json",
+      "bytes": 8384,
+      "sha256": "76e1a7d06045bc3542ada46e9fc2947ca7069aad9221219f13737e08e888384b"
+    },
+    {
+      "purpose": "百炼真实 bootstrap 响应",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/source-observation-window-v15-runtime-20261028/prepared/runtime/bootstrap-bailian.cn.qwen38flash.v1.result.json",
+      "bytes": 1531,
+      "sha256": "137383952ff506eb0df520d244b6e468d17da2f14e519a1586402784b27d2753"
+    },
+    {
+      "purpose": "火山真实 bootstrap 响应",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/source-observation-window-v15-runtime-20261028/prepared/runtime/bootstrap-ark.cn.lite.260915.result.json",
+      "bytes": 1561,
+      "sha256": "0e787453d698695b742e26c61dc0d25a89b5cf6a7e1022e7687185e76ef92359"
+    },
+    {
+      "purpose": "API 与三类 Worker 登记前健康响应",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-run-preparation-20261028/bound/file_verify/registration-1/readback-0001/four-health.json",
+      "bytes": 2275,
+      "sha256": "78b860c68cd5d774d40543c73d71258671e1417bae7a7f11d7dfc0ee351b2e74"
+    },
+    {
+      "purpose": "Run POST 202 响应元数据",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-run-preparation-20261028/bound/file_verify/registration-1/operations/File8-0083-PromptV15-schema2-full180.response.json",
+      "bytes": 41132,
+      "sha256": "149c4eb3004a71a291c8b7ee90134053c41ba03011cf7be1bfc05da6a9478ca2"
+    },
+    {
+      "purpose": "Run POST 202 响应原始字节",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-run-preparation-20261028/bound/file_verify/registration-1/operations/File8-0083-PromptV15-schema2-full180.response.raw",
+      "bytes": 31252,
+      "sha256": "f6ff359b9b1b24986ff0e852b40850933e17745eeeb5c482f509f396eeaf85a2"
+    },
+    {
+      "purpose": "Run 180 项登记与回读汇总",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-run-preparation-20261028/bound/file_verify/registration-1/readback-0001/summary.json",
+      "bytes": 1049,
+      "sha256": "1d8d883dc6971cdf426f9c9aebad41b3ab0548046da4a4b628b539ca1961f26b"
+    },
+    {
+      "purpose": "Run 登记前后保留核验",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-run-preparation-20261028/bound/file_verify/registration-preservation.json",
+      "bytes": 1274,
+      "sha256": "2cff57895bf38807a41e0a33b1c2de6cad4de2be12249561cd6160714d066c22"
+    },
+    {
+      "purpose": "Run 登记前数据库只读原件",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-run-preparation-20261028/bound/file_verify/registration-preflight.json",
+      "bytes": 317268,
+      "sha256": "0aa5eb97900b7da6b2c2cc0509f42e00fdb8a5071241ae4f986f3223e43d76e1"
+    },
+    {
+      "purpose": "Run 登记后数据库只读原件",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-run-preparation-20261028/bound/file_verify/registration-postflight.json",
+      "bytes": 418313,
+      "sha256": "f34369866e6f09f3a97dc1ab47770600dafd135b515215bc2d6f787289317e36"
+    },
+    {
+      "purpose": "N04 派发前检查失败与 180 pending／0 attempt",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-run-preparation-20261028/bound/file_verify/dispatch-preflight-failure-1.json",
+      "bytes": 670,
+      "sha256": "29c9b1dc8a573004d71f4c0b8d55c7bf7855ff0fef9c628fee08b29f11a7a255"
+    },
+    {
+      "purpose": "只读检查连接修复与46项验证",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/single-case-v15-preparation-20261028/readonly-db-fix-20261028.json",
+      "bytes": 1987,
+      "sha256": "2aafd471aa55005ce9ffa3f66e79e9b8b8bb0c2d8f38c0785840974445bde12d"
+    },
+    {
+      "purpose": "N04真实完整观察",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-run-preparation-20261028/bound/file_verify/n04-readback-1/snapshot.json",
+      "bytes": 103270,
+      "sha256": "929e751c3e50689f7d715b62a4b0cbe1a9fdaba3263319c99afd6a7838f77199"
+    },
+    {
+      "purpose": "N04原生31事件历史",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-run-preparation-20261028/bound/file_verify/n04-readback-1/task-history.json",
+      "bytes": 34407,
+      "sha256": "e2f4a5214dc8712341cb90767d21a1869daf0cfc4e05bb9925cb6e218ec4b6b9"
+    },
+    {
+      "purpose": "供应商真实响应的只读解析结果",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-run-preparation-20261028/bound/file_verify/n04-responses-readonly-1/received-responses-diagnostic.json",
+      "bytes": 13488,
+      "sha256": "19213e1145a3f81e4857b400a3609eec18620fc4727741e6d0ebcb8bd00a94eb"
+    },
+    {
+      "purpose": "零输出原件读取",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-run-preparation-20261028/bound/file_verify/n04-outputs-readonly-1/result.json",
+      "bytes": 2513,
+      "sha256": "a4ce60c8d5598b1ee4fd8598766442e5a3ffd97448469d22a9787ba3088cbe3a"
+    },
+    {
+      "purpose": "N04字段未通过",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-run-preparation-20261028/bound/file_verify/n04-outputs-readonly-1/delivered_fields_readonly.json",
+      "bytes": 4370,
+      "sha256": "f231ea6ca25f01c46321ae00b22738f592b4e63d699399e51df2ba508789e709"
+    },
+    {
+      "purpose": "精确停止N04派发器",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/single-case-v15-preparation-20261028/stop-n04-1/result.json",
+      "bytes": 604,
+      "sha256": "469c3a5a398f4c5c66b2a5f2aa58d09e6aad58ccb653a6dd8b1ec111e0508ec1"
+    },
+    {
+      "purpose": "已发生失败与静态诊断区分",
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file8-source-observation-run-preparation-20261028/N04_DIAGNOSIS.md",
+      "bytes": 5375,
+      "sha256": "7151a9f6ba9ae1bf8cbb096beb196bc823981ab1408c5fdce77e371547598240"
+    }
+  ]
+}

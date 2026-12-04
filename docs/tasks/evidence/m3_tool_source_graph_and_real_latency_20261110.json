@@ -1,0 +1,242 @@
+{
+  "profile": "gridcrew.m3.acceptance-progress.v1",
+  "recorded_date": "2026-11-10",
+  "stage": "S5",
+  "accepted": false,
+  "formal_scores": 0,
+  "required_case_runs": 720,
+  "source_sha256": "ccdab25fccc6a515cf23b9e2e8b65a760c04c13d129be0cbe7c0dfd260827749",
+  "latest_real_run": {
+    "run_id": "34640952-ba7d-5d53-a905-9fdf250daa6f",
+    "closed_root_tasks": 31,
+    "unstarted_assignments": 149,
+    "N02_seconds": 69.839378671,
+    "N07_round1_seconds": 87.054096666,
+    "N07_round3_seconds": 100.320450172,
+    "normal_latency_threshold_seconds": 90,
+    "result": "failed_latency_not_a_valid_scored_round",
+    "all_terminal_histories": 32,
+    "namespace_idle": true,
+    "ten_owned_business_apps_closed": true,
+    "controller_normal_logout_exit_code": 0
+  },
+  "separate_diagnostic": {
+    "run_id": "0506599e-600a-523b-ab2e-6ff81f202df0",
+    "completed_root_tasks": 1,
+    "unstarted_assignments": 179,
+    "acceptance_evidence": false,
+    "source_reads_per_tool_step": 34,
+    "authorization_checks_per_tool_step": 1844,
+    "owned_business_apps_closed": true,
+    "namespace_idle": true,
+    "controller_exit_code": 0
+  },
+  "changes": [
+    "Use the existing fresh bounded Registry graph reader in document authorization source capture; live owner/scope/grant checks remain around version I/O. No permission or source fact cache.",
+    "Update eleven current migration-head assertions to 0106; original historical migration parent/content guards are unchanged.",
+    "Format README and exclude six original synthetic request/evidence archives from automatic formatting, retaining their exact bytes."
+  ],
+  "verification": {
+    "tool_authorization_graph_and_regressions": {
+      "passed": 317,
+      "failed": 0,
+      "skipped": 0,
+      "known_deprecation_warning": 1,
+      "result_sha256": "fcf8eb1d1216bb2ef989b6b9d0ea5e84a309650ed6336ab1a2de2971f5916ef6"
+    },
+    "migration_and_preparation_checks_passed": 124,
+    "mypy_sources_passed": 2,
+    "Ruff": "passed",
+    "current_prettier_check": "passed",
+    "readonly_three_closed_dispatch_sources": [
+      {
+        "dispatch_id": "6e209da4-e64c-5f6b-ac60-15d15815498a",
+        "same_source_values": true,
+        "median_seconds": {
+          "old": 0.08383904211223125,
+          "new": 0.05486033298075199
+        },
+        "query_counts": {
+          "old": [
+            96,
+            96,
+            96,
+            96,
+            96
+          ],
+          "new": [
+            63,
+            63,
+            63,
+            63,
+            63
+          ]
+        },
+        "samples": {
+          "old": [
+            0.13305929210036993,
+            0.08129033306613564,
+            0.08383904211223125,
+            0.08141704089939594,
+            0.0874013751745224
+          ],
+          "new": [
+            0.06045991741120815,
+            0.05559320794418454,
+            0.05486033298075199,
+            0.054165208246558905,
+            0.05386208277195692
+          ]
+        }
+      },
+      {
+        "dispatch_id": "b68673ed-d939-5f8a-9eb7-31ebcf381a22",
+        "same_source_values": true,
+        "median_seconds": {
+          "old": 0.08479820797219872,
+          "new": 0.05726562486961484
+        },
+        "query_counts": {
+          "old": [
+            96,
+            96,
+            96,
+            96,
+            96
+          ],
+          "new": [
+            63,
+            63,
+            63,
+            63,
+            63
+          ]
+        },
+        "samples": {
+          "old": [
+            0.0818757088854909,
+            0.09453366603702307,
+            0.1121582081541419,
+            0.08263941621407866,
+            0.08479820797219872
+          ],
+          "new": [
+            0.06579479109495878,
+            0.06231787474825978,
+            0.05726562486961484,
+            0.056795790791511536,
+            0.055254040751606226
+          ]
+        }
+      },
+      {
+        "dispatch_id": "e9a22e10-e70a-5deb-be62-d98ba962bce6",
+        "same_source_values": true,
+        "median_seconds": {
+          "old": 0.08369470899924636,
+          "new": 0.05383170768618584
+        },
+        "query_counts": {
+          "old": [
+            96,
+            96,
+            96,
+            96,
+            96
+          ],
+          "new": [
+            63,
+            63,
+            63,
+            63,
+            63
+          ]
+        },
+        "samples": {
+          "old": [
+            0.08369470899924636,
+            0.08958262484520674,
+            0.08080366579815745,
+            0.08242291677743196,
+            0.09450766630470753
+          ],
+          "new": [
+            0.05554283317178488,
+            0.05359745817258954,
+            0.05383170768618584,
+            0.0530584161169827,
+            0.054800540674477816
+          ]
+        }
+      }
+    ],
+    "profile_limit": "Each source capture saves about 0.03 seconds; this does not establish whole-Task latency compliance.",
+    "frontend_software_supporting": {
+      "tests_passed": 566,
+      "lint_typecheck_build_secret_license_checks": "passed",
+      "full_S7": false
+    },
+    "full_python_software": "15627 selection still running in a fresh clone of 57225ad4; observed stale-head failures retained and fixed separately; no complete pass claimed.",
+    "S7_prerequisite_limit": "The supporting clone reused the same pinned native SDK dependency after two fresh downloads timed out. This does not meet final S7 fresh-download prerequisite."
+  },
+  "immutable_archive_bytes": [
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_resources/synthetic_requests_v1.json",
+      "sha256": "d60b83b29e9f41ec10284cb5176941965c1404e69de5332635527ec2efd68d39",
+      "original_bytes_preserved": true
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_resources/synthetic_requests_v2.json",
+      "sha256": "64b66ca6b90444c72b34c078def64555ceb9074880611bf7a458e71f6fb00442",
+      "original_bytes_preserved": true
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_resources/synthetic_requests_v3.json",
+      "sha256": "bb9d8b46c589847aa3591a81b2af1a60d9d94196fedcc0af3ed16471c85d2d2c",
+      "original_bytes_preserved": true
+    },
+    {
+      "path": "tests/fixtures/m3_approval_source_case.json",
+      "sha256": "234eee8f6e62198cb2e501121608eb96b561f55cd1de025dc69aef3f564042a5",
+      "original_bytes_preserved": true
+    },
+    {
+      "path": "tests/fixtures/m3_document_governance/captured_case.json",
+      "sha256": "c3aa76e8c45987e38cc3dd934b46135bf60f6e7511dfec3788d1345897ff8f48",
+      "original_bytes_preserved": true
+    },
+    {
+      "path": "tests/fixtures/m3_prompt26_input_limit_20261108.json",
+      "sha256": "1a73881a71ede6e8070bb87343b2927fda047a9aae5bb761129fa91fb7faf1ca",
+      "original_bytes_preserved": true
+    }
+  ],
+  "not_changed": [
+    "Original three employees and four candidates, original Goal/source bytes, scoring code and 720 scope",
+    "500/100/30/1 CNY bounds, 8000/4096/60000 tokens and at most two actual requests",
+    "Models, permissions, existing data, Temporal authority and Model/Tool Gateway boundaries"
+  ],
+  "remaining": [
+    "Resolve whole-Task normal latency and complete four valid 180-case runs and formal scoring",
+    "Same browser employee assembly/publish/onboard/formal Task/artifact/evidence/version-governance flow",
+    "Real same-Call failover and approved isolated write",
+    "Remaining S6, full fresh-clone/empty-volume M0-M3 S7 and 24-item mapping; S8 remains separately authorized"
+  ],
+  "pending_user_approval": null,
+  "test_baseline_alignment": {
+    "source_sha256": "fe401539914a2c38fc8d3f11b9617cf1e95814e173f0224eff023b041610966a",
+    "passed": 69,
+    "failed": 0,
+    "files": [
+      "tests/test_m3_privacy_witness_suite_migration.py",
+      "tests/test_m3_role_v4_migration.py",
+      "tests/test_m3_ordered_context_suite_migration.py",
+      "tests/test_m3_prior_fault_input_migration.py",
+      "tests/fixtures/m3_failed_history_semantics.json"
+    ],
+    "change": "Four remaining current-Head expectations updated to 0106. Only the explicitly synthetic stack template source location is aligned from 295 to the actual AST raise at line 310; all other fixture fields, production verifier and captured histories remain unchanged.",
+    "existing_four_Suite_v4_rules_still_exact": true,
+    "Run_POSTs": 0,
+    "models": 0
+  }
+}

@@ -1,0 +1,151 @@
+name: GridCrew quality gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: 24.18.0
+  PNPM_VERSION: 11.17.0
+  UV_VERSION: 0.12.16
+
+jobs:
+  baseline-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: 3.13.14
+      - name: Verify frozen documents and source baseline
+        # Pull requests use a detached merge commit; the local main-branch check
+        # belongs to milestone startup, not to validation of the PR snapshot.
+        run: >-
+          python scripts/verify_project_baseline.py --strict
+          --check-docx --check-prototype --check-archive
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Activate locked pnpm
+        run: corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm -r lint
+      - run: pnpm -r typecheck
+      - run: pnpm -r test
+      - run: pnpm -r build
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - run: uv python install 3.13.14
+      - run: uv sync --frozen --all-packages
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy .
+      - run: uv run pytest -m "not integration and not e2e"
+
+  architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - run: uv python install 3.13.14
+      - run: uv sync --frozen --all-packages
+      - run: uv run pytest tests/architecture
+      - name: Validate complete Compose topology
+        run: >-
+          docker compose --env-file .env.example --profile core
+          --profile observability --profile web
+          -f infra/compose/compose.yaml config --quiet
+
+  contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - run: corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate
+      - run: uv python install 3.13.14
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --frozen --all-packages
+      - run: pnpm contracts:check
+      - run: uv run pytest apps/api/tests/test_app.py packages/py/contracts/tests
+
+  integration-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GRIDCREW_ENV_FILE: .env.ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - run: corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate
+      - run: uv python install 3.13.14
+      - name: Use the verified main-branch invariant for this isolated checkout
+        run: git switch -C main
+      - name: Generate isolated non-placeholder verification settings
+        run: >-
+          python scripts/generate_m1_verification_env.py
+          --output .env.ci --project-name gridcrew-m1-ci --postgres-port 15432
+      - run: python scripts/gridcrew.py bootstrap
+      - name: Install the locked real browser
+        run: pnpm --filter @gridcrew/web exec playwright install --with-deps chromium
+      - run: python scripts/gridcrew.py up
+      - name: Verify M0 regression and the complete non-skippable M1 matrix
+        run: python scripts/gridcrew.py verify-m1
+      - name: Stop integration stack
+        if: always()
+        run: >-
+          docker compose --env-file .env.ci --profile core --profile observability
+          --profile web -f infra/compose/compose.yaml down --volumes
+
+  security-and-license:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - run: corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate
+      - run: uv python install 3.13.14
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --frozen --all-packages
+      - run: pnpm security
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m0-license-report
+          path: artifacts/licenses/license-report.json
+          if-no-files-found: error

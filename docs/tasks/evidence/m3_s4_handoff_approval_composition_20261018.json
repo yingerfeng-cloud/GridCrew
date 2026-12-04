@@ -1,0 +1,483 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "timezone": "Asia/Shanghai",
+  "recorded_at_utc": "2026-10-17T21:15:36.214431+00:00",
+  "input_head": "44027fa3998e2cce79a6e652341442fc920e6bdd",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "status": "increment_verified_goal_active_M3_not_signed",
+  "scope": "S4_actual_captured_handoff_formal_input_and_approval_commands_native_Task_composition_empty_negative_conditions_compatibility",
+  "sources": [
+    {
+      "path": "docs/architecture/M3_接管后审批组合与退回条件兼容增量_20261018.md",
+      "bytes": 3137,
+      "sha256": "6acb9611f8b5e50ada66d6326d7502e14f8eb927ded21d046281c41a3a4e1ea1"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 10523,
+      "sha256": "3265ad26b0772c09683f5a88265694af4ac723fee71a4d69af890a3d6d51dfe8"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_接管后审批组合与退回条件兼容执行记录.md",
+      "bytes": 4838,
+      "sha256": "176ae8fabc900d88496b5d06d9d19f72bfff1c64c927965e67dac4dc47c2b17f"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 37725,
+      "sha256": "41683a56a6c2aeef3e0f70ba8e878e7f655f02af8ac976976e223468786963ea"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 35930,
+      "sha256": "073d92029d8a48e52d15667fa0f52f5af139693a3f79c51046d60bfacd97d60d"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_review_sources.py",
+      "bytes": 6672,
+      "sha256": "549f38c366331953861c8cc9067bdf95e78479da6febeb4443d5263de962ac49"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_task_agent_review.py",
+      "bytes": 13738,
+      "sha256": "6d006a6dae04eb0ebc1854462d868d002344c960e1457cf6d2bd930076a27d57"
+    },
+    {
+      "path": "tests/fixtures/m3_handoff_approval.py",
+      "bytes": 9412,
+      "sha256": "95759069589c21f5e3ff79c2861a3cd6b235921f6fcfe01969dbca888ef5f13b"
+    },
+    {
+      "path": "workers/agent/tests/test_handoff_approval_composition_native.py",
+      "bytes": 14197,
+      "sha256": "635cdec51b7b0939126b991d69cc30d059f595ea2d5fdb3e8ac516d81bf5dc8d"
+    }
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-handoff-approval-20261018/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/build-persistence.log",
+      "bytes": 273,
+      "sha256": "c980540c87008f4e7367f35e0d4a253aa88d04687160775c174bd02734204028"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/contracts-final.log",
+      "bytes": 587,
+      "sha256": "d43ec3bfce9ee010b4b93c552a8ad112d1cf48804798e9e91658c10e5e1a8152"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/fixture-lint-initial.log",
+      "bytes": 5501,
+      "sha256": "e7e41428a18c27ad12646426b9ef54380857080b904dc38dab6ed0978c9dd945"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/format-final.log",
+      "bytes": 29,
+      "sha256": "15cb1f253f4744d1c8463f42ff62dcc610e1639a47d42e1284e49ede7fc2759b"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/freeze-final.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/lint-current.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/lint-initial.log",
+      "bytes": 11550,
+      "sha256": "e482e0812fc9c6236ec1b0e802dcbc10fa8fdc1f05adfdd6e6fde13f8cf9d2e5"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/lock-final.log",
+      "bytes": 29,
+      "sha256": "b3cbbdecaa83a53ff5e78261ae4c8cc922da87bb912b5c3dc9f2250a5d086c76"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/mypy-current.log",
+      "bytes": 45,
+      "sha256": "22cd2925b4e383c7c7351d05461126a149fd18dc5675ea165c2bdbe357df30bd"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/mypy-final.log",
+      "bytes": 45,
+      "sha256": "22cd2925b4e383c7c7351d05461126a149fd18dc5675ea165c2bdbe357df30bd"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/mypy-initial.log",
+      "bytes": 845,
+      "sha256": "015b53c96d7b63ae2c87e6d1b89696ea7a7a986d12af50f3401e83c73ae8244a"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/native-all-current.log",
+      "bytes": 16168,
+      "sha256": "53b917e6d20dc5377cbf1f60f6fed3dd610ad0f210ea7b602d9af210ea133460"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/native-final.log",
+      "bytes": 233,
+      "sha256": "5a428887025c5682b94ebe8f0d782adc0d5ecba97615afb6e789711eb72ddc70"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/native-first.log",
+      "bytes": 18246,
+      "sha256": "5c064beff3c58005457170c6e8afe95c7ec07b79c49927372b8f9c70a560c4bf"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/native-review-fix.log",
+      "bytes": 225,
+      "sha256": "ceb099aa9ea95c3181245052aa049b145cf8903e248860056e11735682deb73a"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/native-second.log",
+      "bytes": 18359,
+      "sha256": "70002f910621b41259e3ab795781c72a999e13dbc257d03c853c97cb70e88869"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/native-third.log",
+      "bytes": 220,
+      "sha256": "c3e8299d5f641745e099ec5efda8229ab8eb96522d45891a2b8aa4943537bf93"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/prettier-final.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/prettier-write-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/prettier-write.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/review-fix.log",
+      "bytes": 205,
+      "sha256": "f7f4726ca2dbda1ba0b2a8938350a059b46dc33efec07fdb7b5b26364ffdf651"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/secrets-final.log",
+      "bytes": 110,
+      "sha256": "62cb28b350d62c7cb14941db4fb7584005644b4e6f8bb0c370bc2d7add016cff"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/software-final.log",
+      "bytes": 5166,
+      "sha256": "20c13b07bd54d4a7f58cdd0d316ab507757c4a3e48abff37cab4d3814b9fc188"
+    }
+  ],
+  "junit": [
+    {
+      "path": ".tools/m3-handoff-approval-20261018/native-all-current.xml",
+      "bytes": 14288,
+      "sha256": "23bc9905b37b0bba41f378c65857f19f73355805779025796c23fe468981cd41"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/native-final.xml",
+      "bytes": 8054,
+      "sha256": "a38f5350791b5d7b254f1d2c1afc14ddc7e10d7c2354164617200cead528801d"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/native-first.xml",
+      "bytes": 7848,
+      "sha256": "02bd3f922b5bd44f52eac3bf61d5eabb7c014f37819c99fe0e2f6355e11d2dea"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/native-review-fix.xml",
+      "bytes": 463,
+      "sha256": "57a7398e24da267b23d8ea4c9dfad906ff97dc3d8e37ceb58e08037e6bf1385f"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/native-second.xml",
+      "bytes": 9707,
+      "sha256": "b35b331a4dbccf734b41d63c30fabc39eec5a4a74a00753c6866c47e8d577044"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/native-third.xml",
+      "bytes": 459,
+      "sha256": "98dba14dec0607fa6e4d4f51ec8858e381d7ee301122f26d1df9bb72784cd4fb"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/review-fix.xml",
+      "bytes": 8988,
+      "sha256": "4211d7d74499c3b7f1adb13c185a8e1ebfc5267a75cedabe2c60b8fa1c69a8d2"
+    },
+    {
+      "path": ".tools/m3-handoff-approval-20261018/software-final.xml",
+      "bytes": 1220942,
+      "sha256": "b1775fa87ba009376668736a3aae9f8523c9fab435a1356b41fd19ea3cc3a82d"
+    }
+  ],
+  "wheels": [
+    {
+      "wheel": ".tools/m3-handoff-approval-20261018/dist/gridcrew_persistence-0.0.0-py3-none-any.whl",
+      "sha256": "0132305e4cc8915b6998da0867fdd77c4c75415a3f1e4b152155f4d9888c4883",
+      "exact_modules": [
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_review_sources.py",
+          "sha256": "549f38c366331953861c8cc9067bdf95e78479da6febeb4443d5263de962ac49"
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "software": {
+      "passed": 4025,
+      "deselected": 410,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 352.28,
+      "selection": "not integration and not e2e",
+      "added_checks_net": 6,
+      "new_cases": [
+        "packages.py.persistence.tests.test_task_agent_review::test_negative_review_accepts_formal_empty_object_and_legacy_null_conditions_only[None]",
+        "packages.py.persistence.tests.test_task_agent_review::test_negative_review_accepts_formal_empty_object_and_legacy_null_conditions_only[conditions1]",
+        "packages.py.persistence.tests.test_task_agent_review::test_negative_review_accepts_formal_empty_object_and_legacy_null_conditions_only[conditions2]",
+        "packages.py.persistence.tests.test_task_agent_review::test_negative_review_accepts_formal_empty_object_and_legacy_null_conditions_only[conditions3]",
+        "packages.py.persistence.tests.test_task_agent_review::test_negative_review_accepts_formal_empty_object_and_legacy_null_conditions_only[]",
+        "packages.py.persistence.tests.test_task_agent_review::test_negative_review_accepts_formal_empty_object_and_legacy_null_conditions_only[False]"
+      ]
+    },
+    "focused_review": {
+      "exit_code": 0,
+      "passed": 49,
+      "seconds": 5.91,
+      "not_extra_unique_cases": true
+    },
+    "native": {
+      "passed": 41,
+      "deselected": 9,
+      "skipped": 0,
+      "seconds": 143.29,
+      "unique_cases": 41,
+      "new_cases": [
+        "workers.agent.tests.test_handoff_approval_composition_native::test_actual_captured_handoff_new_plan_and_independent_approval_compose_without_bypass[approved]",
+        "workers.agent.tests.test_handoff_approval_composition_native::test_actual_captured_handoff_new_plan_and_independent_approval_compose_without_bypass[conditions]",
+        "workers.agent.tests.test_handoff_approval_composition_native::test_actual_captured_handoff_new_plan_and_independent_approval_compose_without_bypass[restart]",
+        "workers.agent.tests.test_handoff_approval_composition_native::test_actual_captured_handoff_new_plan_and_independent_approval_compose_without_bypass[review_again]",
+        "workers.agent.tests.test_handoff_approval_composition_native::test_actual_captured_handoff_new_plan_and_independent_approval_compose_without_bypass[cancel]",
+        "workers.agent.tests.test_handoff_approval_composition_native::test_actual_captured_handoff_new_plan_and_independent_approval_compose_without_bypass[revoked_human]",
+        "workers.agent.tests.test_handoff_approval_composition_native::test_actual_captured_handoff_new_plan_and_independent_approval_compose_without_bypass[changed_context]"
+      ],
+      "compat_cases": [
+        "workers.agent.tests.test_agent_approval_round_native::test_original_human_child_consumes_real_subject_sources_and_strictly_replays[restart]",
+        "workers.agent.tests.test_task_agent_handoff_native::test_actual_Task_waits_for_human_handoff_and_replans_without_a_permission_grant[cancel]",
+        "workers.agent.tests.test_task_agent_handoff_native::test_actual_Task_waits_for_human_handoff_and_replans_without_a_permission_grant[early]",
+        "workers.agent.tests.test_task_agent_handoff_native::test_actual_Task_waits_for_human_handoff_and_replans_without_a_permission_grant[late]",
+        "workers.agent.tests.test_task_agent_handoff_native::test_actual_Task_waits_for_human_handoff_and_replans_without_a_permission_grant[replan]",
+        "workers.agent.tests.test_task_agent_handoff_native::test_actual_Task_waits_for_human_handoff_and_replans_without_a_permission_grant[requires_approval]",
+        "workers.agent.tests.test_task_agent_handoff_native::test_actual_Task_waits_for_human_handoff_and_replans_without_a_permission_grant[restart]",
+        "workers.agent.tests.test_task_agent_handoff_native::test_actual_Task_waits_for_human_handoff_and_replans_without_a_permission_grant[sensitive]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[approved]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[cancel]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[changes]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[conditions]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[expired]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[late]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[no_escalation]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[primary_revoked]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[restart]",
+        "workers.agent.tests.test_task_approval_escalation_native::test_actual_Task_timeout_selects_only_preassigned_escalation_without_new_model_or_credit[revoked]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[approved]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[cancel_after_replan]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[late_return]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[restart]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[sensitive]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[approved]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[cancel]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[cancel_pending]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[conditions]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[late_approval]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[rejected]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[restart]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[revoked]",
+        "workers.agent.tests.test_task_input_wait_native::test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_runs[cancel-registration]",
+        "workers.agent.tests.test_task_input_wait_native::test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_runs[complete]",
+        "workers.agent.tests.test_task_input_wait_native::test_original_Task_input_wait_update_resume_and_strict_replay[cancel]"
+      ],
+      "strict_parent_and_actual_human_child_Replay": true,
+      "CLI_pin": {
+        "path": "docs/tasks/evidence/m3_s4_temporal_cli_1_8_3_20261015.json",
+        "bytes": 1248,
+        "sha256": "036a2fd8326575689de615e7ca042480d85d7c6a9b2cfba702b74523d4f1215f"
+      },
+      "cli_version": "1.8.3",
+      "server_version": "1.31.2",
+      "binary_sha256": "b5855c2f9fa9f44c9ab6a84cf41f0278c58f90bd781e1467736ce3d197697f37",
+      "downloaded": false,
+      "UI_enabled": false,
+      "storage": "per_case_ephemeral_local_memory",
+      "earlier_positive_probes_not_extra_unique_cases": true
+    },
+    "software_native_completion_observation": "complete_JUnit_zero_failures_errors_skips_and_final_summary_processes_confirmed_terminated",
+    "other_integration_e2e_not_run": 369,
+    "mypy": {
+      "exit_code": 0,
+      "sources": 892
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "format": {
+      "exit_code": 0,
+      "sources": 1129
+    },
+    "generated_OpenAPI_TypeScript": {
+      "exit_code": 0,
+      "changed": false,
+      "byte_reproducible": true
+    },
+    "offline_wheels": {
+      "exit_code": 0,
+      "packages": 1,
+      "exact_changed_modules": 1
+    },
+    "lock": {
+      "exit_code": 0,
+      "packages": 110,
+      "changed": false
+    },
+    "design_freeze": {
+      "exit_code": 0,
+      "sources": 20,
+      "changed": false
+    },
+    "strict_baseline": {
+      "exit_code": 0,
+      "Word_prototype_archive_links": true,
+      "check_git_main_only_not_applicable": true
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "candidate_sources": 1514,
+      "ignored_actual_credentials_read": false
+    },
+    "frontend": {
+      "sources_changed": false,
+      "checks_this_increment": "not_repeated_no_UI_source_change",
+      "previous_offline_check_record": {
+        "path": "docs/tasks/evidence/m3_s4_agent_handoff_20261018.json",
+        "bytes": 69095,
+        "sha256": "24f15f7387e3e96532190112ebdc73dc2caae126057155ebfbafe3cd2e124eaa"
+      },
+      "preview_started": false,
+      "real_browser_acceptance": false
+    },
+    "implementation_plan": {
+      "only_one_progress_paragraph_prepended": true,
+      "previous_bytes_preserved": true
+    }
+  },
+  "verified_invariants": [
+    "Temporal_only_lifecycle_original_Task_and_HumanApprovalWorkflow",
+    "actual_initial_model_response_capture_decision_checker_and_handoff_plan_reader",
+    "formal_TaskCommandService_and_SqlTaskCommandStore_for_handoff_input_and_independent_approval",
+    "actual_native_open_binding_input_acceptance_and_current_revision_reader",
+    "new_response_capture_plan_and_subject_do_not_reuse_handoff_authority",
+    "fixed_independent_human_and_current_subject_digest_required",
+    "actual_formal_changes_requested_command_empty_object_matches_original_kernel_null_result",
+    "only_null_or_exact_empty_object_accepted_nonempty_object_array_string_bool_rejected",
+    "handoff_v4_review_v3_one_bounded_input_chain_third_capture_fresh_approval",
+    "same_Task_Release_model_policy_and_remaining_automatic_credit",
+    "approval_condition_propagated_through_original_approved_execution_reference",
+    "requester_revocation_or_input_tampering_after_capture_rejects_approval_no_steps",
+    "duplicate_input_Update_one_revision_approval_worker_restart_no_duplicate_execution",
+    "cancel_closes_pending_approval_preserves_provided_handoff_input",
+    "strict_Replay_parent_and_each_actual_human_child"
+  ],
+  "explicit_test_boundaries": [
+    "provider_responses_token_funding_SQL_IAM_blob_initial_qualification_outputs_projection_are_explicit_doubles",
+    "capture_checker_message_sources_formal_commands_open_accept_and_native_Task_human_kernel_are_actual_code",
+    "approved_step_and_delivery_source_checks_run_but_no_external_write_or_real_provider_claim",
+    "no_PostgreSQL_OIDC_S3_deployment_browser_or_complete_stage_acceptance_claim"
+  ],
+  "failure_history": [
+    {
+      "step": "first_native",
+      "observed": "SQL_fixture_missing_refresh_port",
+      "repair": "explicit_SQL_refresh_double_actual_acceptance_unchanged"
+    },
+    {
+      "step": "second_native",
+      "observed": "base_SQL_scalar_fixture_returned_WorkflowExecutionRun_row_instead_of_run_generation_integer",
+      "repair": "faithful_selected_scalar_type_receipt_identity_proofs_kept"
+    },
+    {
+      "step": "first_full_composition",
+      "observed": "approved_conditions_restart_passed_actual_formal_review_command_rejected_for_conditions_empty_object",
+      "repair": "production_reader_accepts_only_null_and_empty_object_six_software_cases_and_actual_formal_mixed_chain_passed"
+    }
+  ],
+  "warnings": ["existing_Starlette_AnyIO_deprecation"],
+  "M2_handoff": {
+    "document": {
+      "path": "docs/baseline/M2_M3_BASELINE_HANDOFF.md",
+      "bytes": 4279,
+      "sha256": "07ccb14ace77ecd2cf87bf0cc658fc05719d8672fb09d776eeafa7549c3dd6b5"
+    },
+    "product": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+    "content_import": "e9304f5eda64a1480dfd97a53d8a6d392d6b84d0",
+    "closeout": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "accepted_tag_preserved": true,
+    "restored_documents_exact": [
+      {
+        "path": "docs/tasks/GridCrew_M2_S8_整改与复验记录.md",
+        "bytes": 20319,
+        "sha256": "65c10af4273c6957b3aa3fc6c70db29032528f8ba7b4d9c424c601852a3ccb7f"
+      },
+      {
+        "path": "docs/tasks/evidence/m2_s8_remediation_references.json",
+        "bytes": 12977,
+        "sha256": "d76f21ab28a7e9ce5dbc11c93b17a220ffec6d904ff9772a6b141290fa2a4716"
+      },
+      {
+        "path": "docs/architecture/M2_API_PERMISSION_MATRIX.md",
+        "bytes": 9861,
+        "sha256": "6c1b87bb1a4a57366b9e91d535684b5c7aef84b6e0cdd5f23e22c61cf2ecba6f"
+      }
+    ],
+    "merge_history_rewrite_or_M2_worktree_mutation": false
+  },
+  "remaining": [
+    "isolated_real_preview_write_approval_target_parameter_binding_idempotence_unknown_receipts_compensation",
+    "real_primary_fallback_metering_quotes_billing_fixtures",
+    "three_round_evaluation_and_scoring",
+    "publication_gray_release_rollback",
+    "native_database_deployment_recovery_S7_24_final_gates",
+    "S8_separate_authorization"
+  ],
+  "authorizations_preserved": {
+    "synthetic_non_sensitive_only": true,
+    "currency": "CNY",
+    "limits": {
+      "total": "500",
+      "day": "100",
+      "round": "30",
+      "task": "1"
+    },
+    "Docker_PostgreSQL_validation": "paused",
+    "frontend_preview_backend": "paused",
+    "provider_calls_this_increment": 0,
+    "real_generations_this_increment": 0,
+    "real_generations_cumulative": 0,
+    "actual_credentials_read": false,
+    "pushed": false,
+    "remote_CI_run": false,
+    "goal_status": "active"
+  }
+}

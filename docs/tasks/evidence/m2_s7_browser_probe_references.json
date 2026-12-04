@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "stage": "S7-in-progress",
+  "candidate_commit": null,
+  "source_head": "614c130c3caf36dac795fa01da6d8f79d596f6fc",
+  "verification_scope": "isolated current-worktree browser subgate only; not fresh-clone or final verify-m2",
+  "project": "gridcrew-m2-verify-38b58c06e2ad",
+  "private_media_directory": "/var/folders/c7/2hr808j95834qjhmhfxzqwtm0000gn/T/gridcrew-m2-verify-om53f9hs",
+  "real_prerequisites": [
+    "PostgreSQL 18.4",
+    "SeaweedFS 4.47",
+    "Keycloak 26.7.4 OIDC",
+    "Temporal 1.31.2",
+    "Temporal Python SDK test server 1.30.0",
+    "Chrome via Playwright"
+  ],
+  "initial_attempt": {
+    "result": "failed",
+    "reason": "OIDC owner had only workspace-scoped member assignment; employee-release list correctly returned 200 with zero visible releases, so browser selection timed out",
+    "browser_expected": 0,
+    "browser_unexpected": 1,
+    "fix": "test fixture adds the same member role at the actual release organization scope and verifies server-side release visibility before browser run; product permissions unchanged"
+  },
+  "retry": {
+    "command": "SourceStack.resume_prerequisites(exact_private_directory).pytest('s7-real-browser-retry', ['tests/integration/test_m2_s7_task_browser.py'], environment=owned_environment)",
+    "exit_code": 0,
+    "python_integration": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "seconds": 25.57,
+      "report_sha256": "cbec9163c30dc3946a1317cf688e46fff589042dcd842a8d3387e7ed30e001fb",
+      "log_sha256": "4769d4912a62c4a19ac4cefc8e4f5f0e93d39ed4699994a89d89e7261314db33"
+    },
+    "nested_real_playwright": [
+      {
+        "spec": "m2-s7-task-create.spec.ts",
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "checks": "OIDC login, real release/artifact/version selection, actual API 202 and request fields, pending truth after refresh"
+      },
+      {
+        "spec": "m2-s7-task-result.spec.ts",
+        "expected": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "checks": "same original Task, completed native Run, downloaded byte SHA-256, server checksum and Evidence, refreshed completion"
+      }
+    ],
+    "native_checks": "Temporal closed History and strict Replay, SQL Task/deliverable, actual S3 download bytes and output checksum",
+    "warnings": "two upstream websockets deprecations; no test skip"
+  },
+  "code_at_browser_retry_sha256": {
+    "apps/web/src/TaskExecution.tsx": "e40b40252ec1e568dba3d9aa8844db5626933e491656058b4640675430563721",
+    "apps/web/src/api.ts": "1ff1c57dbda2421620424af42d6981b5b56b3acce9c834c93740623b26329f95",
+    "tests/integration/test_m2_s7_task_browser.py": "d15956d55474fe55e942dab32981e54c4da1e7325cd4f5dca419d024a3a0618e",
+    "tests/e2e/m2-s7-task-create.spec.ts": "4ffa9e9ba385a25225d0903fff5c51e51edba319408f8f31a4082d3c6d79dc76",
+    "tests/e2e/m2-s7-task-result.spec.ts": "50fa95d6803b69ce640ed5c15fe74036b26c3dd9e92b9181b8d52a781558f6fa",
+    "scripts/m2_verification_results.py": "148dc7a2f9ad7ab16afe5866a87cbb80cbce10b4bba60998f65d068de166bf4b",
+    "scripts/m2_verification_runner.py": "8ce5ee1cce6797d461a4f7ef120e4184fe9c23ab1b8621cbf3f1759e1025ebd6"
+  },
+  "code_hash_scope": "Historical bytes at the browser retry, not a claim that later S7 verifier edits have these hashes; final source consistency must be proved again.",
+  "resource_after": {
+    "project_containers": 0,
+    "project_volumes": 0,
+    "project_networks": 0,
+    "cleanup": "docker compose down --volumes --remove-orphans for this exact new project only; label-filtered Docker lists each empty",
+    "preexisting_resources": "not changed by this subgate; full before/after inventory comparison remains an S7 final gate"
+  },
+  "remaining": [
+    "unified verify-m2 entry and fresh clone with locked install",
+    "full M0/M1/M2 real integration and browser groups",
+    "persistence and four-state business restore plus restored-browser checks",
+    "0-skip final machine/human report and M2-01 through M2-20 evidence index",
+    "candidate freeze and S8 handoff only after all S7 gates"
+  ]
+}

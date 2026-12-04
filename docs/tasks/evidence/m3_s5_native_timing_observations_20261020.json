@@ -1,0 +1,1673 @@
+{
+  "schema_version": 1,
+  "status": "S5_native_timing_software_and_owned_Temporal_verified_formal_runtime_unverified",
+  "checked_at_utc": "2026-10-20T09:21:00.704114+00:00",
+  "client_verification_date": "2026-10-20",
+  "input_commit": "9234c34a78821b4d481a55d53848437c57e14359",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "production": [
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_adjudications.py",
+      "bytes": 14435,
+      "sha256": "55aa222c458b8b8ccdb4f19ffa6da852abc0f1b98a76ea8a4c8318b13dcb1a2c"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_case_judgments.py",
+      "bytes": 24507,
+      "sha256": "e44074b8e2c22bb2119281ede18612deeb80e5b1ed69801b8bf4fa794e41cad6"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_timings.py",
+      "bytes": 6739,
+      "sha256": "36a9c936df135924beb4088f6a1760f8304dfa7c6d473e37744fb9f778f8072c"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_adjudications.py",
+      "bytes": 7993,
+      "sha256": "23cca1b455b84b1a69a9e939e3d7862fdd0c320219a79eacb17c68dd0f1d878f"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_native.py",
+      "bytes": 11607,
+      "sha256": "93ae6efe12224ad2f343d393e9d060fb7928d218e3801879a4bead8f4a1dc470"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_timings.py",
+      "bytes": 7989,
+      "sha256": "191e35d687122938148fc45f5b55232d8f3d9b4961178c0c4fd5e1da7c7a7969"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_clock_events.py",
+      "bytes": 5610,
+      "sha256": "98f52d1844bb0ad257c62ed57844d9b744dff23d7832b121194ac9b35297acaf"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_history.py",
+      "bytes": 25250,
+      "sha256": "43afb346030a333dca4ce09629677d2b0928ff50f791eae54ed70ff1ca85fa5d"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_timings.py",
+      "bytes": 22264,
+      "sha256": "f0f41cd89bb7b7439f5ae7245bf86e929b749634ef6e32068cf5738c782167bc"
+    }
+  ],
+  "tests_and_fixtures": [
+    {
+      "path": "tests/fixtures/m3_evaluation_history.py",
+      "bytes": 7419,
+      "sha256": "64dc2951c948c52b4807ab749d43464c9d876c064680d667d374ef05b5e23b12"
+    },
+    {
+      "path": "tests/test_m3_evaluation_timings.py",
+      "bytes": 15038,
+      "sha256": "c3358e9012d245a30491a7e5529d092423e60feb4165cb2d8f0c4fb2fc0e5a6b"
+    },
+    {
+      "path": "workers/agent/tests/test_task_approval_escalation_native.py",
+      "bytes": 15475,
+      "sha256": "a0d37fa351dff743d3915298d7ee9acef5170cbb4414ee4acd5d96ecc852f8fb"
+    },
+    {
+      "path": "workers/agent/tests/test_task_approval_replan_native.py",
+      "bytes": 15996,
+      "sha256": "8d411853378fc66aa2af23ecdb66711d8c1f4043da903884bfd3d34349fbe741"
+    },
+    {
+      "path": "workers/agent/tests/test_task_input_wait_native.py",
+      "bytes": 34986,
+      "sha256": "02b7848781aeeced048edb5cc7a5950dd3f2fef8493b5385ad70606e3b98b6c8"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/architecture/M3_原生时间与自动延迟观察增量_20261020.md",
+      "bytes": 5081,
+      "sha256": "8d8d47814aa6ac0b848b7c455a38c24133bee950a041c1da86cf43d684c3c12e"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 16083,
+      "sha256": "87a14bc1d75875914d7b2b9c8b01f418af173ecf8239867c177e0e6675278bfc"
+    },
+    {
+      "path": "docs/development/index.md",
+      "bytes": 407,
+      "sha256": "ff410b6342b2bbb2b1bde6159aa364ceb0ff0f3bf51a8fedc747b3ed8f1f51b4"
+    },
+    {
+      "path": "docs/index.md",
+      "bytes": 10473,
+      "sha256": "d6a3b82623767d2198e66fd89053840d27ff0ec1f9679df5716c3c8afb7eb950"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_原生时间与自动延迟观察执行记录.md",
+      "bytes": 5006,
+      "sha256": "81b08f4ef82fb9dd275f4134876ccd268c756df679554f836dec98becdb1faae"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 50527,
+      "sha256": "0491c3e86c8d36bff01f568227f00ac45f8258374f4b4de1c6c9dc9ab02d57f9"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 41765,
+      "sha256": "cca887ef7b8a0f41b44976f66280f5ab73ab673c4fe4b0b80afae24583ea2ac7"
+    }
+  ],
+  "software": {
+    "counts": {
+      "tests": 432,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "junit": {
+      "path": ".tools/m3-native-timing-observations-20261020/software-final.xml",
+      "bytes": 68973,
+      "sha256": "471b6c209d953a565d0d676e5c8f95796fe0a0309bd83388b44af6473af1484e"
+    },
+    "log": {
+      "path": ".tools/m3-native-timing-observations-20261020/software-final.log",
+      "bytes": 1159,
+      "sha256": "2fad1628296be12d61bfd1d945b79f8e73c89673497b9b2b360c983645db243e"
+    }
+  },
+  "native": {
+    "counts": {
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "junit": {
+      "path": ".tools/m3-native-timing-observations-20261020/native-final.xml",
+      "bytes": 5636,
+      "sha256": "14b45a252e268c40995ee8d7fef1845866caddd039599b23bead45094d0668a3"
+    },
+    "log": {
+      "path": ".tools/m3-native-timing-observations-20261020/native-final.log",
+      "bytes": 229,
+      "sha256": "1fc701416b917ef7eb6e4296b1db1fbf7184c3d4ecee781b86d0ddcd4ec22bde"
+    }
+  },
+  "focused_source_and_time_boundaries": {
+    "counts": {
+      "tests": 51,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "junit": {
+      "path": ".tools/m3-native-timing-observations-20261020/unit-expanded.xml",
+      "bytes": 8236,
+      "sha256": "cac1ecde6bf3b2caac5d62c6251403b03368c6b52b42d39074638750a6cdf258"
+    },
+    "log": {
+      "path": ".tools/m3-native-timing-observations-20261020/unit-expanded.log",
+      "bytes": 218,
+      "sha256": "3ce15159573655fc269e55bd7e7407079439c1f3a421b24a56f3fe1747750b7c"
+    }
+  },
+  "unique_software_checks": 432,
+  "new_software_checks": 19,
+  "unique_software_and_native_checks": 461,
+  "judgment_verifier_checksum": "71342f9e40dd2fc06244a51cf6c425ad8b63d73b2cf51d9e8126e589290e3ba2",
+  "native_timing_extractor_checksum": "4fa041decf24ef3af9fb248caf68a5b38d7f34b84906667e2c36881854ab8ac1",
+  "packaging": [
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/evaluation_adjudications.py",
+        "bytes": 14435,
+        "sha256": "55aa222c458b8b8ccdb4f19ffa6da852abc0f1b98a76ea8a4c8318b13dcb1a2c"
+      },
+      "wheel": {
+        "path": ".tools/m3-native-timing-observations-20261020/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 230448,
+        "sha256": "63f290c5248d2e80655351333e5e90d4859e76cb85cbbbcff300e242a3726ca8"
+      },
+      "member": "gridcrew_application/evaluation_adjudications.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/evaluation_case_judgments.py",
+        "bytes": 24507,
+        "sha256": "e44074b8e2c22bb2119281ede18612deeb80e5b1ed69801b8bf4fa794e41cad6"
+      },
+      "wheel": {
+        "path": ".tools/m3-native-timing-observations-20261020/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 230448,
+        "sha256": "63f290c5248d2e80655351333e5e90d4859e76cb85cbbbcff300e242a3726ca8"
+      },
+      "member": "gridcrew_application/evaluation_case_judgments.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/evaluation_timings.py",
+        "bytes": 6739,
+        "sha256": "36a9c936df135924beb4088f6a1760f8304dfa7c6d473e37744fb9f778f8072c"
+      },
+      "wheel": {
+        "path": ".tools/m3-native-timing-observations-20261020/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 230448,
+        "sha256": "63f290c5248d2e80655351333e5e90d4859e76cb85cbbbcff300e242a3726ca8"
+      },
+      "member": "gridcrew_application/evaluation_timings.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_adjudications.py",
+        "bytes": 7993,
+        "sha256": "23cca1b455b84b1a69a9e939e3d7862fdd0c320219a79eacb17c68dd0f1d878f"
+      },
+      "wheel": {
+        "path": ".tools/m3-native-timing-observations-20261020/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 138937,
+        "sha256": "a5beedbd621c890f77a289c9b43c6c3b3dca0d8db92f0843af766ef93836c06b"
+      },
+      "member": "gridcrew_contracts/evaluation_adjudications.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_native.py",
+        "bytes": 11607,
+        "sha256": "93ae6efe12224ad2f343d393e9d060fb7928d218e3801879a4bead8f4a1dc470"
+      },
+      "wheel": {
+        "path": ".tools/m3-native-timing-observations-20261020/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 138937,
+        "sha256": "a5beedbd621c890f77a289c9b43c6c3b3dca0d8db92f0843af766ef93836c06b"
+      },
+      "member": "gridcrew_contracts/evaluation_native.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_timings.py",
+        "bytes": 7989,
+        "sha256": "191e35d687122938148fc45f5b55232d8f3d9b4961178c0c4fd5e1da7c7a7969"
+      },
+      "wheel": {
+        "path": ".tools/m3-native-timing-observations-20261020/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 138937,
+        "sha256": "a5beedbd621c890f77a289c9b43c6c3b3dca0d8db92f0843af766ef93836c06b"
+      },
+      "member": "gridcrew_contracts/evaluation_timings.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_clock_events.py",
+        "bytes": 5610,
+        "sha256": "98f52d1844bb0ad257c62ed57844d9b744dff23d7832b121194ac9b35297acaf"
+      },
+      "wheel": {
+        "path": ".tools/m3-native-timing-observations-20261020/wheels/gridcrew_temporal_workflows-0.0.0-py3-none-any.whl",
+        "bytes": 70508,
+        "sha256": "8e0c87e4a4bf6110191e357e01d84f48615ac48b42c303c388419465b1bcc4fd"
+      },
+      "member": "gridcrew_temporal_workflows/evaluation_clock_events.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_history.py",
+        "bytes": 25250,
+        "sha256": "43afb346030a333dca4ce09629677d2b0928ff50f791eae54ed70ff1ca85fa5d"
+      },
+      "wheel": {
+        "path": ".tools/m3-native-timing-observations-20261020/wheels/gridcrew_temporal_workflows-0.0.0-py3-none-any.whl",
+        "bytes": 70508,
+        "sha256": "8e0c87e4a4bf6110191e357e01d84f48615ac48b42c303c388419465b1bcc4fd"
+      },
+      "member": "gridcrew_temporal_workflows/evaluation_history.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_timings.py",
+        "bytes": 22264,
+        "sha256": "f0f41cd89bb7b7439f5ae7245bf86e929b749634ef6e32068cf5738c782167bc"
+      },
+      "wheel": {
+        "path": ".tools/m3-native-timing-observations-20261020/wheels/gridcrew_temporal_workflows-0.0.0-py3-none-any.whl",
+        "bytes": 70508,
+        "sha256": "8e0c87e4a4bf6110191e357e01d84f48615ac48b42c303c388419465b1bcc4fd"
+      },
+      "member": "gridcrew_temporal_workflows/evaluation_timings.py"
+    }
+  ],
+  "actual_native_recheck": {
+    "status": "owned_native_timing_rechecked_not_formal_evaluation",
+    "extractor_checksum": "4fa041decf24ef3af9fb248caf68a5b38d7f34b84906667e2c36881854ab8ac1",
+    "physical_runs": 30,
+    "workflow_chains": 28,
+    "observations": [
+      {
+        "workflow_id": "actual-escalation-116439d7234148409753f7678cddb9b9",
+        "physical_runs": 1,
+        "status": "canceled",
+        "wall_ns": 2660066000,
+        "human_wait_ns": 2371889000,
+        "automatic_ns": 288177000,
+        "cognition_ns": [
+          2542000
+        ],
+        "wait_opening_counts": [
+          2
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-escalation-1cd5c284652f497596e546c5377d3fcd",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 8661119000,
+        "human_wait_ns": 8272787000,
+        "automatic_ns": 388332000,
+        "cognition_ns": [
+          2068000
+        ],
+        "wait_opening_counts": [
+          2
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-escalation-1ed3dcaa91e84d2e9e47ea8ac675da3c",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 3375945000,
+        "human_wait_ns": 2980237000,
+        "automatic_ns": 395708000,
+        "cognition_ns": [
+          2458000
+        ],
+        "wait_opening_counts": [
+          2
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-escalation-2465729ba1464079b0a9e70a2c51ae25",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 2756905000,
+        "human_wait_ns": 2284930000,
+        "automatic_ns": 471975000,
+        "cognition_ns": [
+          2402000
+        ],
+        "wait_opening_counts": [
+          2
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-escalation-2e7183a109f348389c251039893d4a1b",
+        "physical_runs": 1,
+        "status": "canceled",
+        "wall_ns": 2281492000,
+        "human_wait_ns": 2011263000,
+        "automatic_ns": 270229000,
+        "cognition_ns": [
+          2138000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-escalation-3afefdab2a49446e8e89a6e1d559bec9",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 3370972000,
+        "human_wait_ns": 2669706000,
+        "automatic_ns": 701266000,
+        "cognition_ns": [
+          1994000,
+          34046000
+        ],
+        "wait_opening_counts": [
+          2,
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-escalation-4d57da0217a545d9a306ccd9e48b15c3",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 2790959000,
+        "human_wait_ns": 2395786000,
+        "automatic_ns": 395173000,
+        "cognition_ns": [
+          2766000
+        ],
+        "wait_opening_counts": [
+          2
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-escalation-6165f483a0854e50824ad75107ea7382",
+        "physical_runs": 1,
+        "status": "canceled",
+        "wall_ns": 4280228000,
+        "human_wait_ns": 4011682000,
+        "automatic_ns": 268546000,
+        "cognition_ns": [
+          1935000
+        ],
+        "wait_opening_counts": [
+          2
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-escalation-98cbfc8de0ce41a6aaa0b9ef75ab70a9",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 2654248000,
+        "human_wait_ns": 2263777000,
+        "automatic_ns": 390471000,
+        "cognition_ns": [
+          2149000
+        ],
+        "wait_opening_counts": [
+          2
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-escalation-ac0f56e55d5e4d009e4f28ba6855a5c7",
+        "physical_runs": 1,
+        "status": "canceled",
+        "wall_ns": 2278574000,
+        "human_wait_ns": 2010792000,
+        "automatic_ns": 267782000,
+        "cognition_ns": [
+          2411000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-handoff-2e4e2a2a179141939d6e66adfe143128",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 527805000,
+        "human_wait_ns": 295183000,
+        "automatic_ns": 232622000,
+        "cognition_ns": [
+          2475000,
+          8328000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-handoff-52be12e5e082478fb5ba4f904324eda6",
+        "physical_runs": 1,
+        "status": "canceled",
+        "wall_ns": 196705000,
+        "human_wait_ns": 4134000,
+        "automatic_ns": 192571000,
+        "cognition_ns": [
+          2552000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-handoff-607729a56a2d402d908e3142627c1154",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 254797000,
+        "human_wait_ns": 15221000,
+        "automatic_ns": 239576000,
+        "cognition_ns": [
+          2527000,
+          7571000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-handoff-7b49082ac3c84e01ac09255ed70b69fd",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 252660000,
+        "human_wait_ns": 0,
+        "automatic_ns": 252660000,
+        "cognition_ns": [
+          3484000,
+          8898000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-handoff-7d4688a2349a4f358e2f0a0767e02887",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 5869140000,
+        "human_wait_ns": 5633655000,
+        "automatic_ns": 235485000,
+        "cognition_ns": [
+          2501000,
+          7934000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-handoff-bb9d1789990542978716f5896ee328fa",
+        "physical_runs": 1,
+        "status": "failed",
+        "wall_ns": 242998000,
+        "human_wait_ns": 17418000,
+        "automatic_ns": 225580000,
+        "cognition_ns": [
+          2713000,
+          9203000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-handoff-db3af0e1984f4770acb6f896a3199bc8",
+        "physical_runs": 1,
+        "status": "failed",
+        "wall_ns": 209967000,
+        "human_wait_ns": 15516000,
+        "automatic_ns": 194451000,
+        "cognition_ns": [
+          2975000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-review-2dbcbaf1727042f48cb83e42c5167235",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 1255255000,
+        "human_wait_ns": 477964000,
+        "automatic_ns": 777291000,
+        "cognition_ns": [
+          1903000,
+          28630000
+        ],
+        "wait_opening_counts": [
+          1,
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-review-b9e6469ddb034e4bb3505f7b66a06508",
+        "physical_runs": 1,
+        "status": "canceled",
+        "wall_ns": 1107640000,
+        "human_wait_ns": 560204000,
+        "automatic_ns": 547436000,
+        "cognition_ns": [
+          2152000,
+          28676000
+        ],
+        "wait_opening_counts": [
+          1,
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-review-bb702f7f7504465abe039ea8483ccd59",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 6423507000,
+        "human_wait_ns": 5653529000,
+        "automatic_ns": 769978000,
+        "cognition_ns": [
+          2170000,
+          28913000
+        ],
+        "wait_opening_counts": [
+          1,
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "actual-review-befc470557c340e2bfc6abdea14f2d41",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 1528051000,
+        "human_wait_ns": 748574000,
+        "automatic_ns": 779477000,
+        "cognition_ns": [
+          2106000,
+          28849000
+        ],
+        "wait_opening_counts": [
+          1,
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "input-continue-75bd4b587b574a5893e7cd7ccdbf4cf5",
+        "physical_runs": 2,
+        "status": "canceled",
+        "wall_ns": 6390715000,
+        "human_wait_ns": 0,
+        "automatic_ns": 6390715000,
+        "cognition_ns": [
+          2641000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "input-continue-7f604a59f8f4492181d9cf7d0835f90a",
+        "physical_runs": 2,
+        "status": "completed",
+        "wall_ns": 9578185000,
+        "human_wait_ns": 0,
+        "automatic_ns": 9578185000,
+        "cognition_ns": [
+          2313000,
+          3084000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "input-wait-3e95d8c668e24341bac210948cf6ff5e",
+        "physical_runs": 1,
+        "status": "failed",
+        "wall_ns": 3188000000,
+        "human_wait_ns": 19000000,
+        "automatic_ns": 3169000000,
+        "cognition_ns": [
+          1000000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "input-wait-50d2545982db40f795e5cfe554339c04",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 3600477000000,
+        "human_wait_ns": 3590155000000,
+        "automatic_ns": 10322000000,
+        "cognition_ns": [
+          1000000,
+          1000000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "input-wait-5c8188402e164b4e8549c47652e89324",
+        "physical_runs": 1,
+        "status": "failed",
+        "wall_ns": 86400156000000,
+        "human_wait_ns": 86399993000000,
+        "automatic_ns": 163000000,
+        "cognition_ns": [
+          1000000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "input-wait-94f0dcb7e96c465cbe03f2c6ce60fd0e",
+        "physical_runs": 1,
+        "status": "completed",
+        "wall_ns": 214000000,
+        "human_wait_ns": 0,
+        "automatic_ns": 214000000,
+        "cognition_ns": [
+          1000000,
+          1000000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      },
+      {
+        "workflow_id": "input-wait-dbdd17b420ca477e93585c702ac0ed4a",
+        "physical_runs": 1,
+        "status": "canceled",
+        "wall_ns": 188225000,
+        "human_wait_ns": 0,
+        "automatic_ns": 188225000,
+        "cognition_ns": [
+          2507000
+        ],
+        "wait_opening_counts": [
+          1
+        ],
+        "partial_native_cognition_samples": 0
+      }
+    ],
+    "references": [
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/0383c46922431f8394dfe42849627118c8e91b4b35332c61db6dc14d3b1704ba.json",
+        "bytes": 67844,
+        "sha256": "b398a38f594165db5e4381023e4acc19360c721e4632fac5a41b580a33981731"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/0383c46922431f8394dfe42849627118c8e91b4b35332c61db6dc14d3b1704ba.json",
+        "bytes": 150551,
+        "sha256": "f94381a344b0e6506afdd1f1fb4f0a39cad69c6c8c6bcb5bf81aa0addb11213a"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/0383c46922431f8394dfe42849627118c8e91b4b35332c61db6dc14d3b1704ba.json",
+        "bytes": 5788,
+        "sha256": "7887629fd0253160d4b08137098ab9a87a7620eed73363826ff13d4b433514d8"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/0383c46922431f8394dfe42849627118c8e91b4b35332c61db6dc14d3b1704ba.json",
+        "bytes": 67844,
+        "sha256": "4ac2be42558e65661baba3f767fee7bc0ccbb46f2a3757cf99dc006e26f589e9"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/049e86a1851a2bc5e3d477a05fb98680064f27d8360c3869c04ef35eec58a75e.json",
+        "bytes": 46017,
+        "sha256": "97fdb1552e95c6b4980f6931b6a8ecfe31527cadc5c6d8e2fc2c5facd7a240f6"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/049e86a1851a2bc5e3d477a05fb98680064f27d8360c3869c04ef35eec58a75e.json",
+        "bytes": 113056,
+        "sha256": "56fa3eeff42480b78193f2e87674bbeee34696448fa7045ec10d19a904ee8495"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/049e86a1851a2bc5e3d477a05fb98680064f27d8360c3869c04ef35eec58a75e.json",
+        "bytes": 4326,
+        "sha256": "ef075481453304f742074023b615089fc34b34148655e489e81d173a312658b2"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/049e86a1851a2bc5e3d477a05fb98680064f27d8360c3869c04ef35eec58a75e.json",
+        "bytes": 46017,
+        "sha256": "f39c07683ddad22da4c38cffa91c517131f1dcee1d1f2a082185df4bc577ae5d"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/083abc5d1cb3eb70c624b6caf150626e460b92eec54ca4aceb936f14689dca55.json",
+        "bytes": 23172,
+        "sha256": "60a93798a9c911150face80802c58d35373d1d76511e98b8f7538540c4fba3dd"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/083abc5d1cb3eb70c624b6caf150626e460b92eec54ca4aceb936f14689dca55.json",
+        "bytes": 62844,
+        "sha256": "c72cd55580850a652b9bd35095c156a4f6ceb773e6ac2bc18d335dc2bb98b481"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/083abc5d1cb3eb70c624b6caf150626e460b92eec54ca4aceb936f14689dca55.json",
+        "bytes": 3103,
+        "sha256": "f8d530052639f585f20a575ad6783c131fca2fa61970c0099848dba0194f8316"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/083abc5d1cb3eb70c624b6caf150626e460b92eec54ca4aceb936f14689dca55.json",
+        "bytes": 23172,
+        "sha256": "62300b9bbc335275d74b7fbd9ea9bf19fc078b3414b36cdf28dcb323817d93ea"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/0900c73b438edc2b1fed8755fbad376b9c83eefa24b887ba5e715957e5acc825.json",
+        "bytes": 69156,
+        "sha256": "f63bb50afefeff4fe12877c20f2aa230d3ca1d51b2aa4857906e702e8975f9b4"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/0900c73b438edc2b1fed8755fbad376b9c83eefa24b887ba5e715957e5acc825.json",
+        "bytes": 172913,
+        "sha256": "e3ded792c48ea93150a00d9bfbf84e0751e3a00038a12e2833f8877dcb9c13c2"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/0900c73b438edc2b1fed8755fbad376b9c83eefa24b887ba5e715957e5acc825.json",
+        "bytes": 6599,
+        "sha256": "8d31bd2fd7cfea8422f00515dafccd6989ef648467ef3db1b56d2931d21eb7e6"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/0900c73b438edc2b1fed8755fbad376b9c83eefa24b887ba5e715957e5acc825.json",
+        "bytes": 69156,
+        "sha256": "7d7e92b1228b00ac9f55439619c351250e2462115ad72f5d1bd7275164bf6b15"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/11a5502674952a6866fa3890db4eadc7f15b7485009e5acdb7417d09d11e35e8.json",
+        "bytes": 46017,
+        "sha256": "e5f461ebf9f9d43cf6c0b594afd743c43181fadb0f6c727501d6a75e79f070b4"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/11a5502674952a6866fa3890db4eadc7f15b7485009e5acdb7417d09d11e35e8.json",
+        "bytes": 113056,
+        "sha256": "4405378f04d04a856b1ae7e3f167598eab64111ce2b9fd519812609ab29d0325"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/11a5502674952a6866fa3890db4eadc7f15b7485009e5acdb7417d09d11e35e8.json",
+        "bytes": 4326,
+        "sha256": "8f39369a7ae6e7b108735e9c76647455cc190bf683f6f1e8955b4f9fd480a5b3"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/11a5502674952a6866fa3890db4eadc7f15b7485009e5acdb7417d09d11e35e8.json",
+        "bytes": 46017,
+        "sha256": "788c48f788bc7f9b7ba7f27490d1cbe5615b280ff93938dd52171a603cd49986"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/17d30d46fc36fcb8abaccc2d5663b96dc1f6163537891c34176d2db6e35e3210.json",
+        "bytes": 28411,
+        "sha256": "7669f77ca938780c58e68d0e63a02d2ced52dd378db444e25366100e46757812"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/17d30d46fc36fcb8abaccc2d5663b96dc1f6163537891c34176d2db6e35e3210.json",
+        "bytes": 65620,
+        "sha256": "81cdd190f013841f146c2f71bb595b597da9743768df34c92889738ec552742b"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/17d30d46fc36fcb8abaccc2d5663b96dc1f6163537891c34176d2db6e35e3210.json",
+        "bytes": 3465,
+        "sha256": "8b28ff3506b6d34cd8d511fd467033d956f92073797e2c14b501479e69436f7d"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/17d30d46fc36fcb8abaccc2d5663b96dc1f6163537891c34176d2db6e35e3210.json",
+        "bytes": 28411,
+        "sha256": "1e163315c0e86dbeb49daab9ef1e44bd0fec59383fdcafeebf1e0200f70dd0bd"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/17e65767793f340c59506a47e910b89366e66793216eb13a4e129dc9311480e7.json",
+        "bytes": 62126,
+        "sha256": "b40aa30d0ae99b2090e8a673b165fb5df06d8a916baf91007c3b5b84b5f732f4"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/17e65767793f340c59506a47e910b89366e66793216eb13a4e129dc9311480e7.json",
+        "bytes": 116052,
+        "sha256": "e0c2bece6738690696a9103f70c8a3cf3be250fe200b6a2582f3058106a1fb3c"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/17e65767793f340c59506a47e910b89366e66793216eb13a4e129dc9311480e7.json",
+        "bytes": 5007,
+        "sha256": "7337f13de66771caf4f2e6b3d29e5593316345ce33df38fa05d5bf2f45d9612b"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/17e65767793f340c59506a47e910b89366e66793216eb13a4e129dc9311480e7.json",
+        "bytes": 62126,
+        "sha256": "c112bf77d38af666865beea9cc6576a90e2153a254522b60df412514866d9481"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/2d9edc66aeb7eb502d76ee7e710bed265581ac7b372eeace7b1799a294dab90a.json",
+        "bytes": 62126,
+        "sha256": "7c25e3384b2cfd39f3874af994d40a631e544c76584dbd42291816289c37d737"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/2d9edc66aeb7eb502d76ee7e710bed265581ac7b372eeace7b1799a294dab90a.json",
+        "bytes": 115993,
+        "sha256": "c558fdfba06481f50747dd36b3b32759fe4dd354333071a0248ef107bbf242e8"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/2d9edc66aeb7eb502d76ee7e710bed265581ac7b372eeace7b1799a294dab90a.json",
+        "bytes": 4929,
+        "sha256": "1f6f373abefc1d21a9daad29f03cae8affd12c92b9edaaaf0be0cbc1f8e1b69c"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/2d9edc66aeb7eb502d76ee7e710bed265581ac7b372eeace7b1799a294dab90a.json",
+        "bytes": 62126,
+        "sha256": "b48b59f6a4c2eee8652b462ff9b525c437067fddf9bf55e525579111a4dfab62"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/322d1c23267ccab16e8928244b3f0883ecf2a56f7f7d7d27e530a93d6ba0d4fe.json",
+        "bytes": 24674,
+        "sha256": "689cf91bfb6b180a573b84862f6986d8031a5c8c87906ba1e6285ebce61b19da"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/322d1c23267ccab16e8928244b3f0883ecf2a56f7f7d7d27e530a93d6ba0d4fe.json",
+        "bytes": 84306,
+        "sha256": "2a6541e1e401bda24c04b51c7f4af2a60b7ef36a8e54d91914658d8de0d7214f"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/322d1c23267ccab16e8928244b3f0883ecf2a56f7f7d7d27e530a93d6ba0d4fe.json",
+        "bytes": 4125,
+        "sha256": "e7c90551fbc0abe99f710bbf400b2dbe63ad85cc445601e835a2accd8934e7bd"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/322d1c23267ccab16e8928244b3f0883ecf2a56f7f7d7d27e530a93d6ba0d4fe.json",
+        "bytes": 24674,
+        "sha256": "38d22213d722cb75937c957c0068dc0442334e0f55f65553867685c5e37d5db0"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/46a4d3ed69f8c54cd834991010dcc4f3013aac93f5fb3f884cc8bf89fc6444bc.json",
+        "bytes": 67852,
+        "sha256": "b2e3cd4a44f0c522c4ffbf113d7bd94abfa35f3d73fa67003ba7c9b2d39ec410"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/46a4d3ed69f8c54cd834991010dcc4f3013aac93f5fb3f884cc8bf89fc6444bc.json",
+        "bytes": 150423,
+        "sha256": "773cbc3c1ae8065fdca0018af81a8801eb05e646e8e1a85010d0a9ae5ee00e61"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/46a4d3ed69f8c54cd834991010dcc4f3013aac93f5fb3f884cc8bf89fc6444bc.json",
+        "bytes": 5788,
+        "sha256": "5ad239bf5e20807d1dc9ef24d18042aa2afcef07f4ec6b252fdefd9b7b6ef75e"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/46a4d3ed69f8c54cd834991010dcc4f3013aac93f5fb3f884cc8bf89fc6444bc.json",
+        "bytes": 67852,
+        "sha256": "723bc9363363c564f8e820a3684712a9201e13107e5a8a226935cbeb6eb3c638"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/7a0db5ec5cea689ed918f33ba3047f43f55d4a11554df98d26edd8ef0a77ae80.json",
+        "bytes": 44568,
+        "sha256": "9592be1f010032c49ca7e490456d6435c13469569d04cb8d10499e47f6e77bcf"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/7a0db5ec5cea689ed918f33ba3047f43f55d4a11554df98d26edd8ef0a77ae80.json",
+        "bytes": 88116,
+        "sha256": "7cb7d37f16eb4c35885287bcc10d985109c32c8705e22469d2a27f7650d04671"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/7a0db5ec5cea689ed918f33ba3047f43f55d4a11554df98d26edd8ef0a77ae80.json",
+        "bytes": 4005,
+        "sha256": "b2f347e49764fe8d03728a7c0b4635c6ea63ca13fa209a3f49d659c83bb06f98"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/7a0db5ec5cea689ed918f33ba3047f43f55d4a11554df98d26edd8ef0a77ae80.json",
+        "bytes": 44568,
+        "sha256": "a7fe6bb9dd2d6864a5127ea8a1818b31d6dbb5f1f7233a6ef71052488d8e3c93"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/7be4dc7f258c0cd842f0f77f742f18184d91cfd245dc4040c67e00012d018313.json",
+        "bytes": 67852,
+        "sha256": "dc07addf70a97e0fdd5b1e88640374f36d60c49bb2116747d14e46b9b072fe7a"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/7be4dc7f258c0cd842f0f77f742f18184d91cfd245dc4040c67e00012d018313.json",
+        "bytes": 150423,
+        "sha256": "266bf40764d8467a681c899dd24db7a03a58cf5954c857acb1fb528265a7bbc6"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/7be4dc7f258c0cd842f0f77f742f18184d91cfd245dc4040c67e00012d018313.json",
+        "bytes": 5788,
+        "sha256": "937f7f01be635b514399c9ad4efeb42e2e43c78343f662fc6c8c3d9e25670bee"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/7be4dc7f258c0cd842f0f77f742f18184d91cfd245dc4040c67e00012d018313.json",
+        "bytes": 67852,
+        "sha256": "1ce9afaf3a4a5044eae6da18496867444a9bf2cdc094918d9ffac78bb1be8011"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/7ccc8e961744eaa2a2cf7be99882e9da004bd54f4d6777f01d9f89aebf9d723b.json",
+        "bytes": 48911,
+        "sha256": "fd736643d1ffda92df30302ae2789824a4cebdcf4a63e44d92f5dd77208a7775"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/7ccc8e961744eaa2a2cf7be99882e9da004bd54f4d6777f01d9f89aebf9d723b.json",
+        "bytes": 124110,
+        "sha256": "b9d70aab7ce9eb19e61a3315f978c6fb673dd93ef9ebc0a57b8e1bf0cd47e177"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/7ccc8e961744eaa2a2cf7be99882e9da004bd54f4d6777f01d9f89aebf9d723b.json",
+        "bytes": 5581,
+        "sha256": "3d083a3bd6fcc1ce1b358648ef5b214e5029f3a07fc6ae93b73098478a35d70a"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/7ccc8e961744eaa2a2cf7be99882e9da004bd54f4d6777f01d9f89aebf9d723b.json",
+        "bytes": 48911,
+        "sha256": "61e094b21b05a86ffe172dd6a46fa4e800ba4856ea05cace4c9963e2957efe7a"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/8914f235d8e5b861a8f8a4f2500563622089084402c91b071f8f87e5570f0ac8.json",
+        "bytes": 62124,
+        "sha256": "e56f696a5f4d5b5212aa514cc2a3508def80eb372add982e7ee86dbf4f297652"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/8914f235d8e5b861a8f8a4f2500563622089084402c91b071f8f87e5570f0ac8.json",
+        "bytes": 115369,
+        "sha256": "0792e013ca727044735cb127b8b6a6d565cc7be7d33b35fcb5966caa46c979e9"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/8914f235d8e5b861a8f8a4f2500563622089084402c91b071f8f87e5570f0ac8.json",
+        "bytes": 4943,
+        "sha256": "8f090ab78e8df580de0bb19adac987f19e742aebbe18be00bbe9979112af84d5"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/8914f235d8e5b861a8f8a4f2500563622089084402c91b071f8f87e5570f0ac8.json",
+        "bytes": 62124,
+        "sha256": "47dc676e63440e9d0ba88e90160ee99b2de2645da2561358ec52794f56ed4f04"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/9532a9206c152ea07be7c644685e15bf1c9285edd0abd2738f6b0d302a673a71.json",
+        "bytes": 46013,
+        "sha256": "a433b5db02abcd13de8354f9a055c4a4e05128225285035d50f99ed6dc17165a"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/9532a9206c152ea07be7c644685e15bf1c9285edd0abd2738f6b0d302a673a71.json",
+        "bytes": 113080,
+        "sha256": "67d79dfd89c6fbd12a3d1b763a6722b70c83cef44dd449f8b44f6bd58ff96ee1"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/9532a9206c152ea07be7c644685e15bf1c9285edd0abd2738f6b0d302a673a71.json",
+        "bytes": 4326,
+        "sha256": "b0f8519b0648cb32d1c7a78794eeb79e2c7c3f98d4765598e1810d5fb4d8929a"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/9532a9206c152ea07be7c644685e15bf1c9285edd0abd2738f6b0d302a673a71.json",
+        "bytes": 46013,
+        "sha256": "47f56896f3a981926f6a2f3dc8cb9d2d4fdda9f6ed08f970f6a14aa206b51459"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/95fc19a53ba7c006c7ebdc46d82f5ae62d377f87a5e76486e30977d3316c9147.json",
+        "bytes": 28867,
+        "sha256": "2b8e35f5dad077787fe728d6f22aa878d8fa195a24b866c0444545ea93691b68"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/95fc19a53ba7c006c7ebdc46d82f5ae62d377f87a5e76486e30977d3316c9147.json",
+        "bytes": 61126,
+        "sha256": "36b48dd70cc62aa368821c2983772c03b56defd4853de293c763797233504a47"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/95fc19a53ba7c006c7ebdc46d82f5ae62d377f87a5e76486e30977d3316c9147.json",
+        "bytes": 2855,
+        "sha256": "065aeeb151f75ef5b5a58546b74d4a3e84f3feec31a9b6e9a49879d9201dd474"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/95fc19a53ba7c006c7ebdc46d82f5ae62d377f87a5e76486e30977d3316c9147.json",
+        "bytes": 28867,
+        "sha256": "4851d45b9d627e2fb7fc833a2fbbe558850a116ec242070ceedc1c3e02a0f8bc"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/98350364c75b59b554d4d524ce1d96520f61134e2499b5213dc3e67caa2de713.json",
+        "bytes": 23617,
+        "sha256": "5dc6579bb290248bc8b1a4aec7cd1b765408a9edee8cf8457a3f489a086df6d8"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/98350364c75b59b554d4d524ce1d96520f61134e2499b5213dc3e67caa2de713.json",
+        "bytes": 55889,
+        "sha256": "ebef25351364ce65cc35ca593aff7eec68d761516483b2666eb9b27a74cdb643"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/98350364c75b59b554d4d524ce1d96520f61134e2499b5213dc3e67caa2de713.json",
+        "bytes": 2480,
+        "sha256": "3979a650d14429ae4f19504a2b941a25d4779bb3c22f7f4f490184894a740bfd"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/98350364c75b59b554d4d524ce1d96520f61134e2499b5213dc3e67caa2de713.json",
+        "bytes": 23617,
+        "sha256": "39aab3911a46453439ac48ab43f193b040005d3bf339a8a6e526e68a36fe5ae1"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/9a12da48c5620ee185261db5fb4b46ddfbffbccc0d77b3c53c5c37c9b2d87940.json",
+        "bytes": 23570,
+        "sha256": "fec62edeb78ae60dac257b32af2b2e12ee83fb360db04ed339faa7b5e446416d"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/9a12da48c5620ee185261db5fb4b46ddfbffbccc0d77b3c53c5c37c9b2d87940.json",
+        "bytes": 51255,
+        "sha256": "8e0af2fe7bb758af5f5cbf8db375d4778502c9253a7eb33c6bdb424e85ab2468"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/9a12da48c5620ee185261db5fb4b46ddfbffbccc0d77b3c53c5c37c9b2d87940.json",
+        "bytes": 2443,
+        "sha256": "e904f5c4f871a210d821542dd31c249e09baced14d745e49219d31c19bc8727d"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/9a12da48c5620ee185261db5fb4b46ddfbffbccc0d77b3c53c5c37c9b2d87940.json",
+        "bytes": 23570,
+        "sha256": "7a926f298d8867994d534083b4f58440407258ae16ccd5a7c04b5806644d8bb9"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/9b70fdc84dbda20ad6b070d2559ee694d0d96e12a5e553ec1cabd6bcbe3ed746.json",
+        "bytes": 46017,
+        "sha256": "d165bc09d7aca6b8558d2a17023436b1ff2db57b89e9bcd0235e2699f0f57d9e"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/9b70fdc84dbda20ad6b070d2559ee694d0d96e12a5e553ec1cabd6bcbe3ed746.json",
+        "bytes": 112997,
+        "sha256": "902d18bb3f760f7cd05bf428d54d198b6d4d84d90d210fb4d6ad8e4d322b3fb3"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/9b70fdc84dbda20ad6b070d2559ee694d0d96e12a5e553ec1cabd6bcbe3ed746.json",
+        "bytes": 4248,
+        "sha256": "723543d5637f9a9ea67b8bf94487ad9c517cefb3dbd0cc58d0d1137e3988b39b"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/9b70fdc84dbda20ad6b070d2559ee694d0d96e12a5e553ec1cabd6bcbe3ed746.json",
+        "bytes": 46017,
+        "sha256": "56e74b8d57430eece3788830ee0c141a6e3434af65ca32bf60c15c1c7bc2e3c1"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/a4cf19ba885568967e79414929c78040c8489267f74aa3801687b35ee160d92f.json",
+        "bytes": 62122,
+        "sha256": "b8ab7002ff62d135b0244d01eb41417c3eb1150faa49e4b090c025659a5901af"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/a4cf19ba885568967e79414929c78040c8489267f74aa3801687b35ee160d92f.json",
+        "bytes": 116148,
+        "sha256": "c185591e182702777ced2f289e1736b83857a2e36046756282e0d5030b5ce301"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/a4cf19ba885568967e79414929c78040c8489267f74aa3801687b35ee160d92f.json",
+        "bytes": 5007,
+        "sha256": "52a21fc48d4d514b222f05c6da624fa73aab2c86eaed9f742658d8cdea478905"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/a4cf19ba885568967e79414929c78040c8489267f74aa3801687b35ee160d92f.json",
+        "bytes": 62122,
+        "sha256": "f35ef87bd6899a455bc5d646ebc881c3d428a152f6076be46a94f069ba4c231c"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/c563ae2403b33ee1d3c08a62b1bb312ea2d88e90a9c074a70d117f9983ed9f57.json",
+        "bytes": 24541,
+        "sha256": "23c37ab011c3310154f40e2bf73d31cc8a5a840c224347923db8da2f5c5a3a28"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/c563ae2403b33ee1d3c08a62b1bb312ea2d88e90a9c074a70d117f9983ed9f57.json",
+        "bytes": 82236,
+        "sha256": "58ff0462c833186dd439f35abd1ba333ec2b7a4978d328ba3a92f49ccc385b87"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/c563ae2403b33ee1d3c08a62b1bb312ea2d88e90a9c074a70d117f9983ed9f57.json",
+        "bytes": 3905,
+        "sha256": "ed1812474763495d9c84c43c3fbe77609628f460c9944f87c9a9539db8525109"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/c563ae2403b33ee1d3c08a62b1bb312ea2d88e90a9c074a70d117f9983ed9f57.json",
+        "bytes": 24541,
+        "sha256": "d5539c02e0c0a4f4d6b919f6957a9c379b3628db3c22512549d1ef3791d95c10"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/cab088a53f081f843ec808675b7f39319643e07d914807a59842d55066c1e0c5.json",
+        "bytes": 46141,
+        "sha256": "3a5cfb4c2ef36623f150b4e45e04fae9b667b99aea8815872f5dd589182ddde0"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/cab088a53f081f843ec808675b7f39319643e07d914807a59842d55066c1e0c5.json",
+        "bytes": 113392,
+        "sha256": "584c5d20da4af72646c6df0dda6ab0c2c0adf266a1f903f71aa3c2fbbdd3fb0a"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/cab088a53f081f843ec808675b7f39319643e07d914807a59842d55066c1e0c5.json",
+        "bytes": 4326,
+        "sha256": "aa49277128fe6c6a1eca727e08d01cb2a7aa7204738b667803a82d506b024f15"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/cab088a53f081f843ec808675b7f39319643e07d914807a59842d55066c1e0c5.json",
+        "bytes": 46141,
+        "sha256": "1c2d2be641c46cd3887a8088ef966ca87ee3c88c48eedcb55927b74485857336"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/da2805abf30426d95108d7acbbafc86ce78ddd944ebd8148a7c42907bf83e694.json",
+        "bytes": 24228,
+        "sha256": "ea989307b6b6e96b665cb7f160e9929972a66b300b58e3ec05fc8d5493a75b1e"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/da2805abf30426d95108d7acbbafc86ce78ddd944ebd8148a7c42907bf83e694.json",
+        "bytes": 70236,
+        "sha256": "bc83ebae605bdcea93f0a1a63cbb1a88c0fd26190f80f7b26709e8dff6b9ca88"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/da2805abf30426d95108d7acbbafc86ce78ddd944ebd8148a7c42907bf83e694.json",
+        "bytes": 3541,
+        "sha256": "af4890cb6f39cdcf860c4c6f6fb08d908e595b9f24e04bdf766806af0f47d1c7"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/da2805abf30426d95108d7acbbafc86ce78ddd944ebd8148a7c42907bf83e694.json",
+        "bytes": 24228,
+        "sha256": "6008cfa111ddc75198fa1b14f6ff9f58785040820aa83eee80cbba8df5b9fbdb"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/e00a6f47b2cfaffbc02d472cfccd667b09f5eac3c344cd548a617737f94f1e91.json",
+        "bytes": 61953,
+        "sha256": "28cf8c00f2dc9043540318179ff312daa6ae2522127aa73e61114e9236aa2d6d"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/e00a6f47b2cfaffbc02d472cfccd667b09f5eac3c344cd548a617737f94f1e91.json",
+        "bytes": 109186,
+        "sha256": "9dab5669baa7c916ac312be88df7cb4c8fae7d1d9f3a470afcd306875af4b2c4"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/e00a6f47b2cfaffbc02d472cfccd667b09f5eac3c344cd548a617737f94f1e91.json",
+        "bytes": 4079,
+        "sha256": "8f38c2234e8319f01fcf86460f9f6f09e65fab00ee842604833d84a960c3ac7e"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/e00a6f47b2cfaffbc02d472cfccd667b09f5eac3c344cd548a617737f94f1e91.json",
+        "bytes": 61953,
+        "sha256": "3e972f5563839ead4a5a1dbac97d32b679a5302235335f9706940af889232b34"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/f82442767b91241cf83564a8337be9487f7ab4f9b466334997cd7d4152586985.json",
+        "bytes": 22092,
+        "sha256": "2b8ceab1bb6ece86b58083cb2fdf5fadc4843238d47fb7d5bc7901ae81021aff"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/f82442767b91241cf83564a8337be9487f7ab4f9b466334997cd7d4152586985.json",
+        "bytes": 52227,
+        "sha256": "9e4cfb09681a003f50ca27473bbc9a461796be6976b4f1ac6b64ebed6f9d661d"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/f82442767b91241cf83564a8337be9487f7ab4f9b466334997cd7d4152586985.json",
+        "bytes": 2727,
+        "sha256": "1171c89d340d7763b6e5a26dc80ad3636b2e68c8c9627d5c16a8b836306fa1c6"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/f82442767b91241cf83564a8337be9487f7ab4f9b466334997cd7d4152586985.json",
+        "bytes": 22092,
+        "sha256": "1cd683bdf967f379b6633c5a91b84ab103d7932d0b0d924f1ddecd8c5f3f80bb"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/ffaba25d984368b81122c4737e6091ba4cf234665fdadb7dbd54135a9df6b1b7.json",
+        "bytes": 61951,
+        "sha256": "cf8dd621ca426dc77af7a1294e532c5b45b2579e58408e2c250eb248f9544dcb"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/histories/ffaba25d984368b81122c4737e6091ba4cf234665fdadb7dbd54135a9df6b1b7.json",
+        "bytes": 107628,
+        "sha256": "4f0a61a3e9c37fd0bb49c68a9f231b51b7ab51e5c878f131e8ae4429c1103452"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/native-verified/retention/ffaba25d984368b81122c4737e6091ba4cf234665fdadb7dbd54135a9df6b1b7.json",
+        "bytes": 4007,
+        "sha256": "d96fcfff67d1b75f9834ac71011581c3867034e9450890a1d48b4ac1c479c2c2"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/ffaba25d984368b81122c4737e6091ba4cf234665fdadb7dbd54135a9df6b1b7.json",
+        "bytes": 61951,
+        "sha256": "206b4466778b00d98fed2ac3d84a92a1ddacc253a0902f98e62747eea7e37683"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/continuations-verified/complete_parent_source.json",
+        "bytes": 74237,
+        "sha256": "f08c418beea92d985da5183588a7ec9d1c440b01c2812f3a107743343a23a322"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/continuations-verified/complete_parent.json",
+        "bytes": 332164,
+        "sha256": "5d11442808b15a402cb8c2fa6a433132d4b3da6f34826c99aa0ece1b9202ece1"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/complete_parent_history.json",
+        "bytes": 329614,
+        "sha256": "89e8274a99f8e72bc8d6e16d824841406e58a26b5772dda391eff58917070e73"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/complete_parent_source.json",
+        "bytes": 74237,
+        "sha256": "2edf0bae7d34119b2cc3de1710c3dbf1ca14b9f7db3e1c5077dc83b2a8df7689"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/continuations-verified/complete_child_source.json",
+        "bytes": 41483,
+        "sha256": "52cf78eba5fdc45d3f8f08883932ae53cd3cb492864c19a4c31ad802d7e18f65"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/continuations-verified/complete_child.json",
+        "bytes": 83039,
+        "sha256": "c16d0bc00f53911163aa9efca472cbc877fb0fff9421a2487feded942a16f700"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/complete_child_history.json",
+        "bytes": 82655,
+        "sha256": "4b73390292d7e0dc68cd91a09553f45c5ea0e5b8af501e42d2da5852b0d49388"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/complete_child_source.json",
+        "bytes": 41483,
+        "sha256": "8c38839bad1a55a9bf0fb9ec64c65851e82e462955bb8fc667aa11acbc6f6d0c"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/continuations-verified/cancel_registration_parent_source.json",
+        "bytes": 73439,
+        "sha256": "a539303e1b1beeef5174bb7cd2a72df2fb7567979c2450b1d1550738ad1798a7"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/continuations-verified/cancel_registration_parent.json",
+        "bytes": 323109,
+        "sha256": "09b173de9ba51c6ce01dd925dd43dab9330774e8322eb311a0d9b2e49d806678"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/cancel_registration_parent_history.json",
+        "bytes": 320778,
+        "sha256": "ca10ffde9078c56ce4b30144a816922a290f0d7e9951326d844d8fcd1b0c04bf"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/cancel_registration_parent_source.json",
+        "bytes": 73439,
+        "sha256": "09438ee82bd1274d2032b69091d0d32aabddd99bee6df21335d8dcd4fcf190d6"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/continuations-verified/cancel_registration_child_source.json",
+        "bytes": 5924,
+        "sha256": "9d008c4647a4132bc3180a1b07b7522d3c6706efb2344cde52ba683dadaaf278"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/continuations-verified/cancel_registration_child.json",
+        "bytes": 27073,
+        "sha256": "8e7ded53a17107f8813a863bbf3ea2c9a7aef6b872f8e95ecbbc3bc4165e873b"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/cancel_registration_child_history.json",
+        "bytes": 26902,
+        "sha256": "d12af18e50d4c119318061bb024fb8dc0029f1e41ca230e16216ab00ba1ae4cc"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/cancel_registration_child_source.json",
+        "bytes": 5924,
+        "sha256": "fba9f9d3fe25b8775b00a346caa7f4ce5a99ca21d90b927c337625028d584c65"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/bdcbd86d2d2f9d43666fbe7046c513aee1c317f7fcb04d17c005aa6d81b3e008.case-timing.json",
+        "bytes": 336,
+        "sha256": "fa9298b717ba3c1695e0f6c4fcfb65dd32b93205623645ad81af348b5074481a"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/1ad5e2f94038faa7725627ddbd3e61dcd835b20bd655e2fff25f12b5e6c51576.case-timing.json",
+        "bytes": 336,
+        "sha256": "e937f137457bcd07dcad538c3d8db94f8eb17708ee5cae60ad8c3b357782c181"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/922fad40db1503910b931214f6565b6e06fe98176b5b3437d4969f8591c3ae90.case-timing.json",
+        "bytes": 336,
+        "sha256": "10e1595fa0ec4bf32bbd1da244ba93e2f3a1162536b8e1654a8f980d0b303dd6"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/e700f4cb27de700d3e0ec20ac1938c3444facdcf914c0a2e9aae1f1923e9ce1a.case-timing.json",
+        "bytes": 336,
+        "sha256": "dc608728fa8766e89fadb1901875321b0f638aa6730018759087729bc5158d70"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/239864819131bcdbf7497c31b819244b2717229e448ec192467948d4e34b75cc.case-timing.json",
+        "bytes": 336,
+        "sha256": "694300065d8c2e45be159cc01c0115ec1af1e5628d52e2dc67c4d9415b559165"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/3fb479af04d00cc6b195a02e984424b27cb389312503e3c895d52fa4b00a92e7.case-timing.json",
+        "bytes": 350,
+        "sha256": "6ce78a73eb20c048daf142eda77cca97fc83360a5c2d024fb4681625e0013116"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/46cae1e6d01bc158a33be93d8fda20efb90a071b5bf18425601e4fde4485fe41.case-timing.json",
+        "bytes": 336,
+        "sha256": "e445165237cab8b6f2d6222106f5c0bfbbde5ba4dcb42db322a68daabdb608cf"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/2babf5f1637d691bd14e3dbe942eca3363ca0890fb174cfd50b580ca0c222cd8.case-timing.json",
+        "bytes": 336,
+        "sha256": "d5492214d0c5c37ac649ab79948bcf8917c138dd8b3052107471ffb814d52a87"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/40cce82dabb9cb5ffd8d7e724bff792be4f3f77ded17598872afa0a242d10b49.case-timing.json",
+        "bytes": 336,
+        "sha256": "5e7182a7e3dcb5bdf6a9a157bc224bb78e5c750b0265942067a472fef4f136ef"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/531a5253e791ec59b3e5bc8e628741107ca10f33eaca4f22c8a8625ec8c9b270.case-timing.json",
+        "bytes": 336,
+        "sha256": "e22af6542f7e89af752ae7b43ded418633f044262b4127edb0d7ae1cbcf3952d"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/ba1ab4a6f9ae062ef83ff791e5214ddaf78aa24047dd004d9259ad410c286723.case-timing.json",
+        "bytes": 347,
+        "sha256": "cc2d1bbd5b3364ac97b41b35acc003bc496be4d0c09561e080b996f6d17778c5"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/9d5d9d93f6d251bc2e9006393ed5581e7ab99a4193034ded6cc0f1e1b5d2451f.case-timing.json",
+        "bytes": 332,
+        "sha256": "bf7353c9a7c645d226def82001b35b95bf3525f5224a99ce7850f27b743d8aea"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/d7bfce792d7e226af70764e9a8582c18469708598556fa82f5bea1d8ff5097ac.case-timing.json",
+        "bytes": 346,
+        "sha256": "59312ac4de3104ead2235e341e715589377cec6c080b36d3b24a14ced07d1e7f"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/40c04f6ef6bdccc610ef966eb5cc5d641bc62cbf45bf77330cb549c822a7ac1a.case-timing.json",
+        "bytes": 339,
+        "sha256": "e4638ae8c698b384020e590b03f799a4628d2305a5843f1a3de3bfb76114817d"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/39d0c916a3cc8cc2de10c419c81212ace86e4f29f30baf5511cfc7cc5c528bbd.case-timing.json",
+        "bytes": 349,
+        "sha256": "c45103b47674bce42276e264e183efdea9e5a0694e71eefe5c72dc4473606fb8"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/f97779ff08cd8b4f7ba03c856465d2754e87bd5cf7d11fe50623494092fd6336.case-timing.json",
+        "bytes": 346,
+        "sha256": "59387d39714fa5d5c334da312aa1ce831f825774cab7ab7baa2b52cabdf60011"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/ac7953d22946c43f609b9282c2717fb8bf1a89a156dda2cb9cf90260d0bd2dd0.case-timing.json",
+        "bytes": 333,
+        "sha256": "d4ed14cf3fa0912a1ee41ca6ea44b5898ff893fbc26c81c9ced610a799ae5088"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/e703a78cd23827563de3fe70517f77821de0b364b32de02edda4af11e25b1615.case-timing.json",
+        "bytes": 349,
+        "sha256": "2166624ec72fe1af02748075297cb312234cbd4c561226156762859e7858faad"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/395f269be8b7c637eae8fbc5113df12189179fa71efc2cfade6073a51516b8ef.case-timing.json",
+        "bytes": 349,
+        "sha256": "1bb444e0a2021304e61eedff780915ab05c596af25cd8903fcb9b7ac8917081f"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/236c2b4f21eded7635ccc2586dc6f4bfb14d51b1828d59e253488109aa1a09c5.case-timing.json",
+        "bytes": 350,
+        "sha256": "9394c15ecb76d59f96e48bd9b7a95531efd6a18e9398fd754bfd4045dd839b37"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/bd7c5f6324286b35cd5bf67c40bdd0a2dd88506dd3c4db5be470b526b70305cf.case-timing.json",
+        "bytes": 349,
+        "sha256": "924d680733c569f4d28cd44e6f737665fe4211014b5920bb568bfcfb073a594a"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/cc2d29e02ec1899f24f7e7f5fea394adcc8ad55baa64ca756622c20fefc7c2ad.case-timing.json",
+        "bytes": 328,
+        "sha256": "5cdf8964cfc928e0c5735ce0562cec52c2f8b2f5a18f4d8c5514b4a968c338f1"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/cd4bd145309c1659fa3ab7414cc51e5e285a6e020033d605a8222456c4b8b5f6.case-timing.json",
+        "bytes": 341,
+        "sha256": "5bcf4e4e1240b8beae4eb79bc1bcb03e209497aa3fce2802b98033f046f57c01"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/c499f0fc2f15d412b78cc929cb1cf7974c5fa8c8df5ebe5d20baf7e00546791d.case-timing.json",
+        "bytes": 335,
+        "sha256": "15331044053f7a9e3da3c5b6e923231f65f80fd2393e456bf391ffc1e51899ae"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/ef179baf27057614c6bb904532573e732ae5a0d8ab3a3d3629c0520b3e7fa960.case-timing.json",
+        "bytes": 357,
+        "sha256": "db2fcc22e7ab171eefce57218def4d80ae66278f6042ef925f3fd2df399269ee"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/88fc18fdc3e7f6c026c4f919fc6101ad40378de3aa41a5781e8388d188cce223.case-timing.json",
+        "bytes": 344,
+        "sha256": "0a2dd363f48bd0ff9f584193250b491bdb867b4705e7a31f0d118a0beab67759"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/5e5bbce256cc67212feeeb1d4384a4cce332462e4dd86cc1a5afa683e2f75422.case-timing.json",
+        "bytes": 339,
+        "sha256": "190433f2c6fef2b36e7c1eacb0cd660807bb27f50585ecd4b63e81c2f97fa6bf"
+      },
+      {
+        "path": ".tools/m3-native-timing-observations-20261020/probe-final/7521f3a60336b694571ee771d554a237d433596b2fbf801a37d560477f30db05.case-timing.json",
+        "bytes": 326,
+        "sha256": "4baebee1f015c57aed2145580c32e3561c7277cb70d94212f48278b96601edb2"
+      }
+    ],
+    "explicit_ports": [
+      "initial qualification",
+      "SQL/IAM/blob and persistence projections",
+      "synthetic cognition",
+      "capabilities and delivery"
+    ],
+    "current_recheck_transport": "read-only archived SDK transport; original executions recorded by native-expanded.xml",
+    "synthetic_case_envelopes": "consumer adapter only; original Evaluation Run/Dataset assignments are not manufactured",
+    "real_provider_generation_requests": 0,
+    "real_account_billing_requests": 0,
+    "Docker_PostgreSQL_frontend_started": false,
+    "provider_credentials_read_copied_or_hashed": false,
+    "qualification": "not_issued"
+  },
+  "probe_references": [
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/probe.py",
+      "bytes": 6160,
+      "sha256": "ab65ba66988dbb1af2ee718a206f9986c68e14fb271d385f57db2da5da64bfcf"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/probe-final.log",
+      "bytes": 200,
+      "sha256": "8ca20c0c03b8db0cf1cf6f732468ac409c142a410cdf3a483702f06721e4091f"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/probe-final/summary.json",
+      "bytes": 51233,
+      "sha256": "1f565805c133b17677cc9261d03565d4faa59a72356740f1632ddff3dd1cf1e4"
+    }
+  ],
+  "checks": [
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/mypy-complete.log",
+      "bytes": 46,
+      "sha256": "c4de57801c382646324724c7e36fd8c913fe0d3171cdfea10a7261cc61c4a09a"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/ruff-complete.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/format-complete.log",
+      "bytes": 29,
+      "sha256": "b580278cd54b87cbd79531c70b7e519d7adc1e615365611c72d8f583664aebff"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/contracts.log",
+      "bytes": 506,
+      "sha256": "7ab6fde7aedf07851cefd50564c85250d55bc9055a57bb469df2f9ef72c82ede"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/build.log",
+      "bytes": 901,
+      "sha256": "66bf25a768cfcc91d42ed3e186072a45aa9056f9ed03770064fdeee03f341768"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/docs-format.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/secrets-final.log",
+      "bytes": 41,
+      "sha256": "bf0cdbaca74a6d2e3845000f0552352bb9060bf33ed1481ce8e65a74d1bd3c66"
+    }
+  ],
+  "failures_preserved": [
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/existing-initial.xml",
+      "bytes": 33157,
+      "sha256": "f132e7b818a91dec3249526daf25469132b4c4bf2c7d85d9607ea6930908c63e"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/existing-initial.log",
+      "bytes": 9930,
+      "sha256": "c089f422529244433859f9feea4b1582a4c12dddd5a4a33a795821745963b53d"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/unit-initial.xml",
+      "bytes": 8055,
+      "sha256": "794fe4b94d65a77f09f32bc1c4b0d8ba001c7ab8d1d52ac50ac1e4220f09f469"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/unit-initial.log",
+      "bytes": 4810,
+      "sha256": "6bc924507582b23f2926d9dd55ceb202838b29069d9e77a42060fe576b29c810"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/unit-third.xml",
+      "bytes": 676,
+      "sha256": "a8fe980fb88006c9f4c89830e6b82ef086e4aa1f899b36a8b9dff9f14ac9e037"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/unit-third.log",
+      "bytes": 818,
+      "sha256": "4012c2130856c00b9c9b167b52ca59df7036c5ba4eb7e702705240802799070a"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/mypy-initial.log",
+      "bytes": 3118,
+      "sha256": "84e5128bee6d175c2d3596b038396c14a1c72b736107dfd3b21eae17b08aeaa1"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/mypy-second.log",
+      "bytes": 10069,
+      "sha256": "2175af4ad564fd2e66fa0703a5f97e1e1a219372f5429805d4d47c341f62fd3a"
+    },
+    {
+      "path": ".tools/m3-native-timing-observations-20261020/ruff-initial.log",
+      "bytes": 2559,
+      "sha256": "dfbdef6f80b0330b9e6ecfd915c46a30b43f620af439154bc27748266000d666"
+    }
+  ],
+  "invariants": {
+    "frozen_files_identical_to_input": 20,
+    "still_exact_S0_bytes": 19,
+    "external_distributions_identical": 91,
+    "other_product_runtime_migration_dependency_files_byte_compared": 563,
+    "six_legacy_bindings_unchanged": true,
+    "original_Workflow_implementations_unchanged": true,
+    "M2_delta_reverse_checks": 23,
+    "M2_migrations_configuration_unchanged": 17,
+    "M2_acceptance_document_hashes_match": 7,
+    "main_M2_tag_unchanged": true,
+    "plan_one_paragraph_then_original_bytes": true
+  },
+  "restrictions": {
+    "provider_credentials_read_copied_or_hashed": false,
+    "Docker_PostgreSQL_frontend_paused": true,
+    "budget_CNY_total_day_round_task": [
+      500,
+      100,
+      30,
+      1
+    ],
+    "S8_requires_separate_authorization": true
+  },
+  "not_executed": [
+    "real_provider_generation",
+    "real_account_billing",
+    "PostgreSQL",
+    "Docker",
+    "frontend_preview",
+    "formal_three_rounds",
+    "score_persistence",
+    "release_qualification",
+    "S8"
+  ],
+  "remaining": [
+    "quiescence and independent zero-side-effect proof",
+    "complete privacy/scope and input token recount",
+    "real account/model/storage/scan and billing sources",
+    "pin complete observer/judger before formal runs and persist scores",
+    "minimum 720 actual case-runs and version comparison",
+    "release gates, complete database/browser checks and 24 final criteria"
+  ],
+  "verification_script": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-native-timing-observations-20261020/audit.py",
+    "bytes": 12080,
+    "sha256": "6f0f00629f8deea43208d960fdb08cabb7f50f279bf9e15262fd14a221146747"
+  },
+  "commands": {
+    "software": ".venv/bin/python -m pytest -m 'not integration' tests/test_m3_evaluation_timings.py tests/test_m3_evaluation_history.py tests/test_m3_evaluation_native_sources.py tests/test_m3_evaluation_revision_history.py tests/test_m3_evaluation_models.py tests/test_m3_evaluation_decisions.py tests/test_m3_evaluation_capabilities.py tests/test_m3_evaluation_contents.py tests/test_m3_evaluation_publication_sources.py tests/test_m3_evaluation_publication_contents.py tests/test_m3_evaluation_approvals.py tests/test_m3_evaluation_case_judgments.py tests/test_m3_evaluation_adjudication_service.py tests/test_m3_acceptance_semantic_judgments.py packages/py/temporal_workflows/tests/test_worker_build_history.py packages/py/temporal_workflows/tests/test_continuation_policy.py -q --tb=short --junitxml=.tools/m3-native-timing-observations-20261020/software-final.xml",
+    "native": ".venv/bin/python -m pytest workers/agent/tests/test_task_approval_escalation_native.py workers/agent/tests/test_task_approval_replan_native.py workers/agent/tests/test_task_input_wait_native.py workers/agent/tests/test_task_agent_handoff_native.py -q --tb=short --junitxml=.tools/m3-native-timing-observations-20261020/native-final.xml",
+    "native_artifact_environment": {
+      "GRIDCREW_M3_EVALUATION_NATIVE_DIR": ".tools/m3-native-timing-observations-20261020/native-verified",
+      "GRIDCREW_M3_CAN_HISTORY_DIR": ".tools/m3-native-timing-observations-20261020/continuations-verified"
+    },
+    "types": ".venv/bin/mypy .",
+    "style": ".venv/bin/ruff check .",
+    "format": ".venv/bin/ruff format --check .",
+    "contracts": "PATH=\"$PWD/.tools/node/node-v24.18.0-darwin-arm64/bin:$PATH\" .venv/bin/python scripts/check_generated_contracts.py",
+    "build": [
+      ".tools/bin/uv --offline --cache-dir .tools/uv-cache build packages/py/contracts --out-dir .tools/m3-native-timing-observations-20261020/wheels",
+      ".tools/bin/uv --offline --cache-dir .tools/uv-cache build packages/py/application --out-dir .tools/m3-native-timing-observations-20261020/wheels",
+      ".tools/bin/uv --offline --cache-dir .tools/uv-cache build packages/py/temporal_workflows --out-dir .tools/m3-native-timing-observations-20261020/wheels"
+    ],
+    "baseline": ".venv/bin/python scripts/verify_project_baseline.py --strict --check-docx --check-prototype --check-archive",
+    "security": ".venv/bin/python scripts/security_scan.py",
+    "probe": "PYTHONPATH=. .venv/bin/python .tools/m3-native-timing-observations-20261020/probe.py",
+    "audit": "PYTHONPATH=. .venv/bin/python .tools/m3-native-timing-observations-20261020/audit.py"
+  }
+}

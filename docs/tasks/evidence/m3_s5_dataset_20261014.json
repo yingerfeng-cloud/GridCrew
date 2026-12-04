@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "input_commit": "6a7a08e",
+  "scope": "M3 evaluation dataset version management and current source validation",
+  "status": "software_verified_native_dataset_suite_and_evaluation_pending",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "s8": "separate_authorization_required"
+  },
+  "facts": {
+    "dataset_api_and_ui_composed": true,
+    "dataset_version_count_fixed_cases": 60,
+    "required_actual_fixture_versions": 20,
+    "client_answers_thresholds_or_passed_accepted": false,
+    "automatic_admin_evaluation_grant": false,
+    "qualification": "registered_sources_runtime_validation_pending",
+    "migration_prepared": "0029_m3_evaluation_datasets",
+    "migration_applied": false,
+    "actual_database_dataset_created_in_batch": false,
+    "real_browser_or_source_http_run_in_batch": false,
+    "suite_or_evaluation_run_created": false,
+    "publication_or_activation_created": false,
+    "docker_run": false,
+    "model_calls_in_batch": 0,
+    "cost_cny_in_batch": 0,
+    "new_external_dependency": false,
+    "s5_passed": false,
+    "m3_complete": false
+  },
+  "verification": {
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 1300,
+      "deselected": 257,
+      "seconds": 21.74,
+      "scope": "integration/e2e excluded"
+    },
+    "frontend": {
+      "exit_code": 0,
+      "passed": 117,
+      "files": 12,
+      "seconds": 5.85,
+      "new_tests": 2,
+      "scope": "jsdom and explicit API doubles"
+    },
+    "targeted": {
+      "exit_code": 0,
+      "passed": 17,
+      "seconds": 0.75,
+      "scope": "6 dataset service, 4 source reader, 4 SQL composition, 3 API contract; explicit doubles"
+    },
+    "mypy": {
+      "exit_code": 0,
+      "sources": 488
+    },
+    "ruff_format_typescript_lint": {
+      "exit_code": 0
+    },
+    "contracts_reproducibility": {
+      "exit_code": 0
+    },
+    "unchanged_existing_openapi_schema_or_path_semantics": true,
+    "s0_freeze": {
+      "exit_code": 0,
+      "original_sources": 20
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "sources_before_record_added": 871,
+      "sources": 873
+    },
+    "offline_migration": {
+      "exit_code": 0,
+      "head": "0029_m3_evaluation_datasets",
+      "applied": false
+    },
+    "wheel_build": {
+      "exit_code": 0,
+      "offline": true,
+      "preset_bytes": 118802,
+      "preset_sha256": "3e9535e9ba90c441078b6b7a6d62dc49b28e09640938f3e624887b0cd832e54e"
+    },
+    "vite_build": {
+      "exit_code": 0,
+      "main_js_kb": 1251.74,
+      "main_js_gzip_kb": 388.41,
+      "warning_threshold_kb": 500,
+      "warning_preserved": true
+    }
+  },
+  "native_case": {
+    "path": "tests/integration/test_m3_evaluation_datasets.py",
+    "status": "prepared_not_run",
+    "coverage": "transaction cannot commit dataset without twenty actual fixture rows"
+  },
+  "log_directory": ".tools/m3-s5-dataset-20261013",
+  "modified_files": [
+    "apps/api/src/gridcrew_api/app.py",
+    "apps/api/src/gridcrew_api/evaluation_dataset_routes.py",
+    "apps/api/src/gridcrew_api/runtime.py",
+    "apps/api/tests/test_app.py",
+    "apps/api/tests/test_evaluation_dataset_routes.py",
+    "apps/api/tests/test_session_csrf.py",
+    "apps/web/src/EvaluationDatasets.tsx",
+    "apps/web/src/PlatformWorkspace.tsx",
+    "apps/web/tests/EvaluationDatasets.test.tsx",
+    "docs/tasks/GridCrew_M3_S5_评测数据集版本管理执行记录.md",
+    "docs/tasks/evidence/m3_s5_dataset_20261014.json",
+    "docs/tasks/index.md",
+    "migrations/versions/0029_m3_evaluation_datasets.py",
+    "packages/py/application/src/gridcrew_application/evaluation_catalog.py",
+    "packages/py/application/src/gridcrew_application/evaluation_datasets.py",
+    "packages/py/application/src/gridcrew_application/evaluation_resources/synthetic_dataset_v1.json",
+    "packages/py/application/src/gridcrew_application/evaluation_sources.py",
+    "packages/py/application/src/gridcrew_application/policy.py",
+    "packages/py/application/tests/test_evaluation_dataset_service.py",
+    "packages/py/application/tests/test_evaluation_source_reader.py",
+    "packages/py/contracts/src/gridcrew_contracts/evaluation_datasets.py",
+    "packages/py/persistence/src/gridcrew_persistence/__init__.py",
+    "packages/py/persistence/src/gridcrew_persistence/evaluation_dataset_models.py",
+    "packages/py/persistence/src/gridcrew_persistence/evaluation_datasets.py",
+    "packages/py/persistence/src/gridcrew_persistence/evaluation_sources.py",
+    "packages/py/persistence/src/gridcrew_persistence/event_delivery.py",
+    "packages/py/persistence/src/gridcrew_persistence/source_read_models.py",
+    "packages/py/persistence/tests/test_sql_evaluation_datasets.py",
+    "packages/ts/contracts/openapi.json",
+    "packages/ts/contracts/src/generated.ts",
+    "tests/integration/test_m3_evaluation_datasets.py",
+    "tests/integration/test_m3_registry_migrations.py"
+  ]
+}

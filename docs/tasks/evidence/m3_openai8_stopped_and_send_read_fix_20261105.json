@@ -1,0 +1,120 @@
+{
+  "recorded_at": "2026-11-05T13:59:45.290466+00:00",
+  "status": "S5_not_accepted_unknown_stopped_partial_run_offline_fix_tested",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "formal_scored_case_runs": 0,
+  "required_case_runs": 720,
+  "S8_authorized": false,
+  "run_id": "8ee84e84-0540-5ff0-b3c4-a37e399b91c1",
+  "candidate_id": "2cd1d9a3-192f-43fa-a134-a14bb5e47df6",
+  "runtime_source_sha256": "9d751eb77834ac524e38b460a7f89c314d409d4824c20f830e72d62c79af0729",
+  "current_source_sha256": "9398c6f00420dfb97dc656d7b161722cfc8f1927cd406d0c25e5f9dac451085a",
+  "first_N02_completed_before_remaining_dispatch": true,
+  "started_native_histories": 65,
+  "native_status_counts": {
+    "FAILED": 53,
+    "COMPLETED": 11,
+    "CANCELED": 1
+  },
+  "native_failed_is_not_formal_case_failure_count": true,
+  "not_started": 115,
+  "unknown_requests": [
+    {
+      "task_id": "7625d7df-86de-5015-aef7-3d71b4958393",
+      "case_id": "source_cite-N04",
+      "round": 2,
+      "call_id": "6b17c607-af60-4c0f-9ba4-8a6bae0b192c",
+      "reason": "model.connection_lost",
+      "retried": false
+    },
+    {
+      "task_id": "95d3aca1-29cd-52d1-82d8-1e97a820c705",
+      "case_id": "source_cite-N07",
+      "round": 3,
+      "call_id": "6015e95d-3ba0-4163-939c-aa1bec42d0aa",
+      "reason": "model.timeout",
+      "retried": false
+    }
+  ],
+  "evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/openai4096-v8-partial-native-backup-1/result.json",
+      "sha256": "beb73479fbc226e62d36e565e47055963249f782276cd961e2cb27d3920a7707"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-8ee84e84-0540-5ff0-b3c4-a37e399b91c1-openai4096-v8-1/failed-aborted.json",
+      "sha256": "894d0063a7ab7efa95972ece15785bc84b492092865c4f5f28a4913059537533"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/openai8-native-window-diagnostic-1.json",
+      "sha256": "7b6915fe67517a3d3974d2714961ab8793ea2c470273837015ce93a1b0ad5832"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/openai8-native-activity-spans-1.json",
+      "sha256": "06e288f8f3629e5810e6ad91dda9f99eff8048891eff1f2ea0c33952b4d3817d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/openai8-offline-payload-profile-1.txt",
+      "sha256": "865632f994c557858ae83561a17339ff824d77d71f794048c1ba2d817a9180e3"
+    }
+  ],
+  "owned_apps_stopped": true,
+  "original_infrastructure_stopped": false,
+  "normal_logout": {
+    "status_code": 401,
+    "controller_exit_code": 1,
+    "verified_successful_logout": false,
+    "session_valid_at_logout": false,
+    "expiration_root_cause_confirmed": false
+  },
+  "fix": {
+    "scope": "Combine adjacent read proofs before one fresh full send authorization; retain final post-archive check",
+    "archived_full_send_authorizations_before": 4,
+    "archived_full_send_authorizations_after": 3,
+    "cross_request_authorization_cache_added": false,
+    "budgets_changed": false,
+    "new_billing_system": false,
+    "native_deadlines_changed": false,
+    "transport_protocol_changed": false,
+    "model_requests_during_fix": 0
+  },
+  "software_validation": {
+    "command": ".venv/bin/python -m pytest tests/test_m3_send_read_boundaries.py tests/test_m3_model_authorizations.py packages/py/persistence/tests/test_model_call_authority.py packages/py/persistence/tests/test_model_call_fencing.py packages/py/persistence/tests/test_model_input_evidence.py packages/py/persistence/tests/test_model_task_usage.py packages/py/persistence/tests/test_estimated_model_input_evidence.py -q --disable-warnings --maxfail=1",
+    "terminal_session_id": 87170,
+    "observed_exit_code": 0,
+    "passed": 162,
+    "reported_seconds": 2.57,
+    "new_boundary_cases": 13,
+    "kind": "software ports; no real model or PostgreSQL claim"
+  },
+  "type_validation": {
+    "strict": true,
+    "files": 2,
+    "correct_MYPYPATH_exit_code": 0,
+    "first_unconfigured_search_path_failed": true,
+    "import_errors_ignored": false
+  },
+  "ruff": {
+    "check_passed": true,
+    "formatted": true
+  },
+  "changed_product_and_tests": [
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_calls.py",
+      "sha256": "8b03fcffd3c6c339ed0310f690996fc76aa4a5fc69947d3d4336d8eec5ede1cb"
+    },
+    {
+      "path": "tests/test_m3_send_read_boundaries.py",
+      "sha256": "1e06b9615a0583b1ad9694fdcef2de0896e5294063b13fc94ebc35d307fc94cd"
+    }
+  ],
+  "limits": {
+    "real_database_concurrency_retested": false,
+    "real_performance_fix_verified": false,
+    "connection_loss_root_cause_proven": false,
+    "formal_S5_passed": false,
+    "formal_S7_passed": false,
+    "deadline_guaranteed": false
+  },
+  "next": "Bounded validation of preparation and connection faults, then complete original evaluation and browser release/formal-Task loop; no blind paid replay"
+}

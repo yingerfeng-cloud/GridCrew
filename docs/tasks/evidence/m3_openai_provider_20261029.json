@@ -1,0 +1,164 @@
+{
+  "status": "source_adopted_default_closed_real_OpenAI_not_verified",
+  "previous_checkpoint_commit": "c374740",
+  "main_source_sha256": "1ff2617662b40229bbf69afd218400f984a8dd87f799da9a8e6c580a42028f96",
+  "isolated_postgresql_source_sha256": "1b2dc50343381d080ce466168955d8608c47978339d0f488f0a7fe54e40f0523",
+  "migration_prepared_and_independently_validated": "0086_m3_openai_provider",
+  "application_database_last_verified_head": "0085_m3_sandbox_task",
+  "application_database_migrated_this_increment": false,
+  "software_tests_passed": 602,
+  "strict_mypy_source_files": 1710,
+  "ruff_changed_python_files_passed": 22,
+  "generated_contracts_reproducible": true,
+  "contracts_tests_passed": 2,
+  "web_and_contracts_typecheck_passed": true,
+  "node_version": "24.18.0",
+  "pnpm_version": "11.17.0",
+  "initial_global_frontend_tool_versions_rejected": true,
+  "postgresql_distinct_cases_passed": 18,
+  "postgresql_first_pass": 15,
+  "postgresql_fixture_rechecks_passed": 3,
+  "postgresql_fixture_failure": "duplicate global m3-acceptance-v1 pool; original failures preserved; no production constraint weakened",
+  "postgresql_new_test_database_and_role_cleaned": true,
+  "all_existing_docker_resources_unchanged": true,
+  "new_dependencies": 0,
+  "existing_dependency_locks_unchanged": true,
+  "model_target": "openai.global.terra61.v1",
+  "model": "gpt-6.1-terra",
+  "provider_endpoint": "https://api.openai.com/v1",
+  "region_label": "global",
+  "credential_reference": "env:OPENAI_API_KEY",
+  "credential_process_only": true,
+  "credential_copied_or_written": false,
+  "OpenAI_model_or_account_requests_sent": 0,
+  "OpenAI_runtime_switched": false,
+  "OpenAI_policy_or_candidate_registered": false,
+  "OpenAI_account_access_verified": false,
+  "OpenAI_failover_verified": false,
+  "actual_bill_amount_unknown": true,
+  "budget_currency": "CNY",
+  "budget_caps": [
+    500,
+    100,
+    30,
+    1
+  ],
+  "new_policy_maximum_total_model_attempts": 3,
+  "fixed_test_budget_CNY_per_USD_assumption": "8.00",
+  "conversion_is_official_exchange_rate_or_account_quote": false,
+  "M3_accepted": false,
+  "S7_passed": false,
+  "S8_passed": false,
+  "modified_files": [
+    ".env.m3.example",
+    "PROJECT_STATUS.md",
+    "docs/architecture/adr/ADR-014-m3-usage-based-acceptance.md",
+    "docs/index.md",
+    "docs/runbooks/M3_OPENAI_PROVIDER.md",
+    "docs/runbooks/index.md",
+    "docs/tasks/GridCrew_M3_S5_单例沙箱真实闭环记录_20261029.md",
+    "docs/tasks/index.md",
+    "migrations/versions/0086_m3_openai_provider.py",
+    "packages/py/config/src/gridcrew_config/model_gateway.py",
+    "packages/py/config/src/gridcrew_config/model_targets.py",
+    "packages/py/contracts/src/gridcrew_contracts/model_calibration.py",
+    "packages/py/contracts/src/gridcrew_contracts/model_preparation.py",
+    "packages/py/contracts/src/gridcrew_contracts/model_reference_prices.py",
+    "packages/py/contracts/src/gridcrew_contracts/model_targets.py",
+    "packages/py/contracts/src/gridcrew_contracts/runtime_policies.py",
+    "packages/py/model_gateway/src/gridcrew_model_gateway/calibration.py",
+    "packages/py/model_gateway/src/gridcrew_model_gateway/chat_reply.py",
+    "packages/py/model_gateway/src/gridcrew_model_gateway/data/m3_model_price_reference_20261029.json",
+    "packages/py/model_gateway/src/gridcrew_model_gateway/http_transport.py",
+    "packages/py/model_gateway/src/gridcrew_model_gateway/reference_prices.py",
+    "packages/py/observability/src/gridcrew_observability/metric_privacy.py",
+    "packages/py/observability/src/gridcrew_observability/model.py",
+    "packages/py/observability/src/gridcrew_observability/privacy.py",
+    "packages/py/persistence/src/gridcrew_persistence/evaluation_start_admission.py",
+    "packages/py/persistence/src/gridcrew_persistence/model_calibration_models.py",
+    "packages/ts/contracts/openapi.json",
+    "packages/ts/contracts/src/generated.ts",
+    "scripts/m3_calibration_package.py",
+    "tests/test_m3_calibration_schema.py",
+    "tests/test_m3_openai_provider.py",
+    "workers/agent/src/gridcrew_worker_agent/model_calibration.py",
+    "workers/agent/src/gridcrew_worker_agent/model_telemetry.py"
+  ],
+  "references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/openai-provider-reviewed.patch",
+      "bytes": 70450,
+      "sha256": "99b0025aef20a559d8e3bb4f6d8584e807ae279b95ced4c1c7aedbbdb67a187b"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/review-validation.txt",
+      "bytes": 7094,
+      "sha256": "bbee532447b82871dace310b16d9ccb8f1f1dab0c5a7f7eab7815337011be2f3"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/main-tests.log",
+      "bytes": 752,
+      "sha256": "ca1d2625b57b862f4aa7fad2182f6aa4924b47ee60200b2747ba47f18422b828"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/main-mypy.log",
+      "bytes": 46,
+      "sha256": "049a146756ed18ea0fcc29a72c4aaf0b330d2e84a854b03eeeeeb3baf5d3234d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/postgres-plan.json",
+      "bytes": 2895,
+      "sha256": "e57a9d44d9e7f354c825890b988ff33381319d79599904a7260a8dad4a6fef81"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/postgres-execution-3ee40adcf590/result.json",
+      "bytes": 715,
+      "sha256": "a68f13f9643e7cc88e972fadebaa3473514fcf7710cee4d61a2674d233611ed1"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/postgres-execution-3ee40adcf590/pytest.xml",
+      "bytes": 58997,
+      "sha256": "803303322494ef7614f3ef43f6723d7b8193534e2f2859ff9e8e33692f41fd4d"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/repair-1/repair-plan.json",
+      "bytes": 2689,
+      "sha256": "c0f8fb4895064a94c976ec4660b261ae5e80af6f9b1b58da6f611cdb1551f03a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/postgres-repair-1/result.json",
+      "bytes": 570,
+      "sha256": "e4f323e9a37bd837485b7ccffdaff0d275e20196855438e2bf46d0eb40008950"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/postgres-repair-1/pytest.xml",
+      "bytes": 607,
+      "sha256": "789450d301be002046540f43667f1025459a2e967cc3f699c5993860ce821583"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/postgres-cleanup-1/result.json",
+      "bytes": 233,
+      "sha256": "8ce87c1be2cfbc3f54949859d79f9b3464809e23f0929de1b27495a9e874d4e9"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/postgres-cleanup-1/resources-after.json",
+      "bytes": 42435,
+      "sha256": "25248555bf6589e74afdd820fba3c6ac5921a5b8f44ab0b184cecd28dc0e8599"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/postgres-repair-1/test_openai_plan_without_original_task_and_funding_is_rejected_at_commit-preservation.json",
+      "bytes": 254458,
+      "sha256": "f5ab3e90ad6e204347bf540728f492825a0835180a0cff6c8a8a7b626afdf3b4"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/postgres-repair-1/test_openai_shared_graph_is_immutable_and_full_downgrade_preserves_history-preservation.json",
+      "bytes": 300467,
+      "sha256": "9a862d3af59762f324f4e5faaaf85f3ec383f641a5b84b62b697f1a9fc874670"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-openai-20261029/postgres-repair-1/test_run_document_guard_blocks_before_incomplete_graph_can_commit-preservation.json",
+      "bytes": 254458,
+      "sha256": "f5ab3e90ad6e204347bf540728f492825a0835180a0cff6c8a8a7b626afdf3b4"
+    }
+  ]
+}

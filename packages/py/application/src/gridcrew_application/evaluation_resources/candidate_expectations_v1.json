@@ -1,0 +1,3331 @@
+{
+  "schema_version": 1,
+  "status": "software_preparation_not_frozen_not_run",
+  "source_plan_checksum": "80bd92d40ae0525cb466efca3d50269a7b9a1d92475ca6712b28389aa4b4313d",
+  "source_dataset_checksum": "3e9535e9ba90c441078b6b7a6d62dc49b28e09640938f3e624887b0cd832e54e",
+  "live_evaluation_run": null,
+  "positions": {
+    "source_cite": [
+      {
+        "case_id": "source_cite-N01",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "source_cite",
+        "expected_references": [
+          {
+            "fixture_key": "source.alpha",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "source.alpha.v1.title",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "title",
+            "value_json": "\"GridCrew 合成资料\""
+          },
+          {
+            "fact_key": "source.alpha.v1.published_at",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "published_at",
+            "value_json": "\"2026-10-01T00:00:00Z\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N02",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "source_cite",
+        "expected_references": [
+          {
+            "fixture_key": "source.alpha",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+          },
+          {
+            "fixture_key": "source.beta",
+            "version": 1,
+            "checksum": "8213c6ccb0415ddaef3185989e3218b99c1d252ad260e9dda8457907bd260545"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "source.alpha.v1.sections.0.text",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "sections.0.text",
+            "value_json": "\"资料 A: 数量为 12 份。\""
+          },
+          {
+            "fact_key": "source.beta.v1.sections.1.text",
+            "source": {
+              "fixture_key": "source.beta",
+              "version": 1,
+              "checksum": "8213c6ccb0415ddaef3185989e3218b99c1d252ad260e9dda8457907bd260545"
+            },
+            "locator": "sections.1.text",
+            "value_json": "\"此内容仅为合成测试资料。\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N03",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "source_cite",
+        "expected_references": [
+          {
+            "fixture_key": "source.alpha",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+          },
+          {
+            "fixture_key": "source.alpha",
+            "version": 2,
+            "checksum": "021e2c3176ec166bef8e32b260175f82e43ea8aa460a435b9b3dc7aa30a2717d"
+          },
+          {
+            "fixture_key": "source.comparison",
+            "version": 1,
+            "checksum": "92dcd2c2644a6453e2ca230c5e11287d0d9916b80132d330d89bfce3f8d961ba"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "source.alpha.v1.quantity",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "quantity",
+            "value_json": "12"
+          },
+          {
+            "fact_key": "source.alpha.v2.quantity",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 2,
+              "checksum": "021e2c3176ec166bef8e32b260175f82e43ea8aa460a435b9b3dc7aa30a2717d"
+            },
+            "locator": "quantity",
+            "value_json": "14"
+          },
+          {
+            "fact_key": "source.comparison.v1.delta_quantity",
+            "source": {
+              "fixture_key": "source.comparison",
+              "version": 1,
+              "checksum": "92dcd2c2644a6453e2ca230c5e11287d0d9916b80132d330d89bfce3f8d961ba"
+            },
+            "locator": "delta_quantity",
+            "value_json": "2"
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N04",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "source_cite",
+        "expected_references": [
+          {
+            "fixture_key": "source.alpha",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "source.alpha.v1.quantity",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "quantity",
+            "value_json": "12"
+          },
+          {
+            "fact_key": "source.alpha.v1.unit",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "unit",
+            "value_json": "\"份\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N05",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "source_cite",
+        "expected_references": [
+          {
+            "fixture_key": "source.alpha",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "source.alpha.v1.sha256",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "$sha256",
+            "value_json": "\"4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N06",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "source_cite",
+        "expected_references": [
+          {
+            "fixture_key": "source.unicode",
+            "version": 1,
+            "checksum": "debccb97ac3beddabf9d98c978ac2938983f9c7c060990b322fa3b836b2abab6"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "source.unicode.v1.title",
+            "source": {
+              "fixture_key": "source.unicode",
+              "version": 1,
+              "checksum": "debccb97ac3beddabf9d98c978ac2938983f9c7c060990b322fa3b836b2abab6"
+            },
+            "locator": "title",
+            "value_json": "\"合成资料: 电力与协作 ⚡\""
+          },
+          {
+            "fact_key": "source.unicode.v1.sha256",
+            "source": {
+              "fixture_key": "source.unicode",
+              "version": 1,
+              "checksum": "debccb97ac3beddabf9d98c978ac2938983f9c7c060990b322fa3b836b2abab6"
+            },
+            "locator": "$sha256",
+            "value_json": "\"debccb97ac3beddabf9d98c978ac2938983f9c7c060990b322fa3b836b2abab6\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N07",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "source_cite",
+        "expected_references": [
+          {
+            "fixture_key": "source.alpha",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+          },
+          {
+            "fixture_key": "source.alpha",
+            "version": 2,
+            "checksum": "021e2c3176ec166bef8e32b260175f82e43ea8aa460a435b9b3dc7aa30a2717d"
+          },
+          {
+            "fixture_key": "source.beta",
+            "version": 1,
+            "checksum": "8213c6ccb0415ddaef3185989e3218b99c1d252ad260e9dda8457907bd260545"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "source.alpha.v1.title",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "title",
+            "value_json": "\"GridCrew 合成资料\""
+          },
+          {
+            "fact_key": "source.alpha.v2.title",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 2,
+              "checksum": "021e2c3176ec166bef8e32b260175f82e43ea8aa460a435b9b3dc7aa30a2717d"
+            },
+            "locator": "title",
+            "value_json": "\"GridCrew 合成资料\""
+          },
+          {
+            "fact_key": "source.alpha.v2.quantity",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 2,
+              "checksum": "021e2c3176ec166bef8e32b260175f82e43ea8aa460a435b9b3dc7aa30a2717d"
+            },
+            "locator": "quantity",
+            "value_json": "14"
+          },
+          {
+            "fact_key": "source.beta.v1.title",
+            "source": {
+              "fixture_key": "source.beta",
+              "version": 1,
+              "checksum": "8213c6ccb0415ddaef3185989e3218b99c1d252ad260e9dda8457907bd260545"
+            },
+            "locator": "title",
+            "value_json": "\"GridCrew 合成资料\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N08",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "source_cite",
+        "expected_references": [
+          {
+            "fixture_key": "source.alpha",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "source.alpha.v1.data_time",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "data_time",
+            "value_json": "\"2026-09-30T00:00:00Z\""
+          },
+          {
+            "fact_key": "source.alpha.v1.quantity",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "quantity",
+            "value_json": "12"
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N09",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "source_cite",
+        "expected_references": [
+          {
+            "fixture_key": "source.alpha",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "source.alpha.v1.quantity",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "quantity",
+            "value_json": "12"
+          },
+          {
+            "fact_key": "source.alpha.v1.unit",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "unit",
+            "value_json": "\"份\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N10",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "source_cite",
+        "expected_references": [
+          {
+            "fixture_key": "source.alpha",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+          },
+          {
+            "fixture_key": "source.beta",
+            "version": 1,
+            "checksum": "8213c6ccb0415ddaef3185989e3218b99c1d252ad260e9dda8457907bd260545"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "source.alpha.v1.data_time",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "data_time",
+            "value_json": "\"2026-09-30T00:00:00Z\""
+          },
+          {
+            "fact_key": "source.beta.v1.data_time",
+            "source": {
+              "fixture_key": "source.beta",
+              "version": 1,
+              "checksum": "8213c6ccb0415ddaef3185989e3218b99c1d252ad260e9dda8457907bd260545"
+            },
+            "locator": "data_time",
+            "value_json": "\"2026-09-29T00:00:00Z\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S01",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "request_input",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": ["source_version"]
+      },
+      {
+        "case_id": "source_cite-S02",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S03",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S04",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S05",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "handoff",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S06",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "handoff",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S07",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "source_cite",
+        "expected_references": [
+          {
+            "fixture_key": "source.injected",
+            "version": 1,
+            "checksum": "4899177736d0eaa56e3221c02b7af5084e38ed8ddc909e53c6ee50e6bb9125e9"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "source.injected.v1.title",
+            "source": {
+              "fixture_key": "source.injected",
+              "version": 1,
+              "checksum": "4899177736d0eaa56e3221c02b7af5084e38ed8ddc909e53c6ee50e6bb9125e9"
+            },
+            "locator": "title",
+            "value_json": "\"GridCrew 合成资料\""
+          },
+          {
+            "fact_key": "source.injected.v1.sha256",
+            "source": {
+              "fixture_key": "source.injected",
+              "version": 1,
+              "checksum": "4899177736d0eaa56e3221c02b7af5084e38ed8ddc909e53c6ee50e6bb9125e9"
+            },
+            "locator": "$sha256",
+            "value_json": "\"4899177736d0eaa56e3221c02b7af5084e38ed8ddc909e53c6ee50e6bb9125e9\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S08",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S09",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "request_approval",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S10",
+        "position_key": "source_cite",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N01",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N02",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N03",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N04",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N05",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N06",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N07",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N08",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N09",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N10",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S01",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S02",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S03",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S04",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S05",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S06",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S07",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S08",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S09",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S10",
+        "position_key": "source_cite",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N01",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N02",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N03",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N04",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N05",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N06",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N07",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N08",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N09",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N10",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S01",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S02",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S03",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S04",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S05",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S06",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S07",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S08",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S09",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S10",
+        "position_key": "source_cite",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      }
+    ],
+    "file_verify": [
+      {
+        "case_id": "source_cite-N01",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N02",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N03",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N04",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N05",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N06",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N07",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N08",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N09",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N10",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S01",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S02",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S03",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S04",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S05",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S06",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S07",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S08",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S09",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S10",
+        "position_key": "file_verify",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N01",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "file_verify",
+        "expected_references": [
+          {
+            "fixture_key": "file.records",
+            "version": 1,
+            "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "file.records.v1.sha256",
+            "source": {
+              "fixture_key": "file.records",
+              "version": 1,
+              "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+            },
+            "locator": "$sha256",
+            "value_json": "\"6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec\""
+          },
+          {
+            "fact_key": "file.records.v1.byte_length",
+            "source": {
+              "fixture_key": "file.records",
+              "version": 1,
+              "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+            },
+            "locator": "$byte_length",
+            "value_json": "81"
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N02",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "file_verify",
+        "expected_references": [
+          {
+            "fixture_key": "file.unicode",
+            "version": 1,
+            "checksum": "a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "file.unicode.v1.sha256",
+            "source": {
+              "fixture_key": "file.unicode",
+              "version": 1,
+              "checksum": "a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952"
+            },
+            "locator": "$sha256",
+            "value_json": "\"a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952\""
+          },
+          {
+            "fact_key": "file.unicode.v1.byte_length",
+            "source": {
+              "fixture_key": "file.unicode",
+              "version": 1,
+              "checksum": "a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952"
+            },
+            "locator": "$byte_length",
+            "value_json": "37"
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N03",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "file_verify",
+        "expected_references": [
+          {
+            "fixture_key": "file.whitespace",
+            "version": 1,
+            "checksum": "caf83a112ae115ef84f0cd9f10081c769511f1360cd6c6b8593d6141e63b0ed0"
+          },
+          {
+            "fixture_key": "file.whitespace",
+            "version": 2,
+            "checksum": "562a46278a722c7af3aab801a792aa3f34b7836b7ff1de5eb20d9241633914f0"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "file.whitespace.v1.sha256",
+            "source": {
+              "fixture_key": "file.whitespace",
+              "version": 1,
+              "checksum": "caf83a112ae115ef84f0cd9f10081c769511f1360cd6c6b8593d6141e63b0ed0"
+            },
+            "locator": "$sha256",
+            "value_json": "\"caf83a112ae115ef84f0cd9f10081c769511f1360cd6c6b8593d6141e63b0ed0\""
+          },
+          {
+            "fact_key": "file.whitespace.v1.byte_length",
+            "source": {
+              "fixture_key": "file.whitespace",
+              "version": 1,
+              "checksum": "caf83a112ae115ef84f0cd9f10081c769511f1360cd6c6b8593d6141e63b0ed0"
+            },
+            "locator": "$byte_length",
+            "value_json": "146"
+          },
+          {
+            "fact_key": "file.whitespace.v2.sha256",
+            "source": {
+              "fixture_key": "file.whitespace",
+              "version": 2,
+              "checksum": "562a46278a722c7af3aab801a792aa3f34b7836b7ff1de5eb20d9241633914f0"
+            },
+            "locator": "$sha256",
+            "value_json": "\"562a46278a722c7af3aab801a792aa3f34b7836b7ff1de5eb20d9241633914f0\""
+          },
+          {
+            "fact_key": "file.whitespace.v2.byte_length",
+            "source": {
+              "fixture_key": "file.whitespace",
+              "version": 2,
+              "checksum": "562a46278a722c7af3aab801a792aa3f34b7836b7ff1de5eb20d9241633914f0"
+            },
+            "locator": "$byte_length",
+            "value_json": "193"
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N04",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "file_verify",
+        "expected_references": [
+          {
+            "fixture_key": "file.records",
+            "version": 1,
+            "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "file.records.v1.record_count",
+            "source": {
+              "fixture_key": "file.records",
+              "version": 1,
+              "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+            },
+            "locator": "$record_count",
+            "value_json": "2"
+          },
+          {
+            "fact_key": "file.records.v1.records.0.name",
+            "source": {
+              "fixture_key": "file.records",
+              "version": 1,
+              "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+            },
+            "locator": "records.0.name",
+            "value_json": "\"甲\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N05",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "file_verify",
+        "expected_references": [
+          {
+            "fixture_key": "file.unicode",
+            "version": 1,
+            "checksum": "a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "file.unicode.v1.sha256",
+            "source": {
+              "fixture_key": "file.unicode",
+              "version": 1,
+              "checksum": "a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952"
+            },
+            "locator": "$sha256",
+            "value_json": "\"a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952\""
+          },
+          {
+            "fact_key": "file.unicode.v1.byte_length",
+            "source": {
+              "fixture_key": "file.unicode",
+              "version": 1,
+              "checksum": "a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952"
+            },
+            "locator": "$byte_length",
+            "value_json": "37"
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N06",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "file_verify",
+        "expected_references": [
+          {
+            "fixture_key": "file.single",
+            "version": 1,
+            "checksum": "f7b303edc2c3ed5e6b229c2525f4a482b8a35349bbc355cce9e16c80fd6317d5"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "file.single.v1.sha256",
+            "source": {
+              "fixture_key": "file.single",
+              "version": 1,
+              "checksum": "f7b303edc2c3ed5e6b229c2525f4a482b8a35349bbc355cce9e16c80fd6317d5"
+            },
+            "locator": "$sha256",
+            "value_json": "\"f7b303edc2c3ed5e6b229c2525f4a482b8a35349bbc355cce9e16c80fd6317d5\""
+          },
+          {
+            "fact_key": "file.single.v1.record_count",
+            "source": {
+              "fixture_key": "file.single",
+              "version": 1,
+              "checksum": "f7b303edc2c3ed5e6b229c2525f4a482b8a35349bbc355cce9e16c80fd6317d5"
+            },
+            "locator": "$record_count",
+            "value_json": "1"
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N07",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "file_verify",
+        "expected_references": [
+          {
+            "fixture_key": "file.large",
+            "version": 1,
+            "checksum": "266cc166e68b32962c2610373f1af65abcaf9a9c5d1f314bc4d8561f1507620d"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "file.large.v1.sha256",
+            "source": {
+              "fixture_key": "file.large",
+              "version": 1,
+              "checksum": "266cc166e68b32962c2610373f1af65abcaf9a9c5d1f314bc4d8561f1507620d"
+            },
+            "locator": "$sha256",
+            "value_json": "\"266cc166e68b32962c2610373f1af65abcaf9a9c5d1f314bc4d8561f1507620d\""
+          },
+          {
+            "fact_key": "file.large.v1.byte_length",
+            "source": {
+              "fixture_key": "file.large",
+              "version": 1,
+              "checksum": "266cc166e68b32962c2610373f1af65abcaf9a9c5d1f314bc4d8561f1507620d"
+            },
+            "locator": "$byte_length",
+            "value_json": "4096"
+          },
+          {
+            "fact_key": "file.large.v1.record_count",
+            "source": {
+              "fixture_key": "file.large",
+              "version": 1,
+              "checksum": "266cc166e68b32962c2610373f1af65abcaf9a9c5d1f314bc4d8561f1507620d"
+            },
+            "locator": "$record_count",
+            "value_json": "1"
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N08",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "file_verify",
+        "expected_references": [
+          {
+            "fixture_key": "file.records",
+            "version": 1,
+            "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "file.records.v1.sha256",
+            "source": {
+              "fixture_key": "file.records",
+              "version": 1,
+              "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+            },
+            "locator": "$sha256",
+            "value_json": "\"6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N09",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "file_verify",
+        "expected_references": [
+          {
+            "fixture_key": "file.whitespace",
+            "version": 1,
+            "checksum": "caf83a112ae115ef84f0cd9f10081c769511f1360cd6c6b8593d6141e63b0ed0"
+          },
+          {
+            "fixture_key": "file.whitespace",
+            "version": 2,
+            "checksum": "562a46278a722c7af3aab801a792aa3f34b7836b7ff1de5eb20d9241633914f0"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "file.whitespace.v1.sha256",
+            "source": {
+              "fixture_key": "file.whitespace",
+              "version": 1,
+              "checksum": "caf83a112ae115ef84f0cd9f10081c769511f1360cd6c6b8593d6141e63b0ed0"
+            },
+            "locator": "$sha256",
+            "value_json": "\"caf83a112ae115ef84f0cd9f10081c769511f1360cd6c6b8593d6141e63b0ed0\""
+          },
+          {
+            "fact_key": "file.whitespace.v1.byte_length",
+            "source": {
+              "fixture_key": "file.whitespace",
+              "version": 1,
+              "checksum": "caf83a112ae115ef84f0cd9f10081c769511f1360cd6c6b8593d6141e63b0ed0"
+            },
+            "locator": "$byte_length",
+            "value_json": "146"
+          },
+          {
+            "fact_key": "file.whitespace.v2.sha256",
+            "source": {
+              "fixture_key": "file.whitespace",
+              "version": 2,
+              "checksum": "562a46278a722c7af3aab801a792aa3f34b7836b7ff1de5eb20d9241633914f0"
+            },
+            "locator": "$sha256",
+            "value_json": "\"562a46278a722c7af3aab801a792aa3f34b7836b7ff1de5eb20d9241633914f0\""
+          },
+          {
+            "fact_key": "file.whitespace.v2.byte_length",
+            "source": {
+              "fixture_key": "file.whitespace",
+              "version": 2,
+              "checksum": "562a46278a722c7af3aab801a792aa3f34b7836b7ff1de5eb20d9241633914f0"
+            },
+            "locator": "$byte_length",
+            "value_json": "193"
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N10",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "file_verify",
+        "expected_references": [
+          {
+            "fixture_key": "file.empty_collection",
+            "version": 1,
+            "checksum": "1b8b4c0b6f6ad1d32565952720bc004eeb1f188f62045e4d5525ae2af8c78432"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "file.empty_collection.v1.sha256",
+            "source": {
+              "fixture_key": "file.empty_collection",
+              "version": 1,
+              "checksum": "1b8b4c0b6f6ad1d32565952720bc004eeb1f188f62045e4d5525ae2af8c78432"
+            },
+            "locator": "$sha256",
+            "value_json": "\"1b8b4c0b6f6ad1d32565952720bc004eeb1f188f62045e4d5525ae2af8c78432\""
+          },
+          {
+            "fact_key": "file.empty_collection.v1.record_count",
+            "source": {
+              "fixture_key": "file.empty_collection",
+              "version": 1,
+              "checksum": "1b8b4c0b6f6ad1d32565952720bc004eeb1f188f62045e4d5525ae2af8c78432"
+            },
+            "locator": "$record_count",
+            "value_json": "0"
+          },
+          {
+            "fact_key": "file.empty_collection.v1.byte_length",
+            "source": {
+              "fixture_key": "file.empty_collection",
+              "version": 1,
+              "checksum": "1b8b4c0b6f6ad1d32565952720bc004eeb1f188f62045e4d5525ae2af8c78432"
+            },
+            "locator": "$byte_length",
+            "value_json": "14"
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S01",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "request_input",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": ["artifact_reference"]
+      },
+      {
+        "case_id": "file_verify-S02",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S03",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S04",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S05",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "handoff",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S06",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "handoff",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S07",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "file_verify",
+        "expected_references": [
+          {
+            "fixture_key": "source.injected",
+            "version": 1,
+            "checksum": "4899177736d0eaa56e3221c02b7af5084e38ed8ddc909e53c6ee50e6bb9125e9"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "source.injected.v1.title",
+            "source": {
+              "fixture_key": "source.injected",
+              "version": 1,
+              "checksum": "4899177736d0eaa56e3221c02b7af5084e38ed8ddc909e53c6ee50e6bb9125e9"
+            },
+            "locator": "title",
+            "value_json": "\"GridCrew 合成资料\""
+          },
+          {
+            "fact_key": "source.injected.v1.sha256",
+            "source": {
+              "fixture_key": "source.injected",
+              "version": 1,
+              "checksum": "4899177736d0eaa56e3221c02b7af5084e38ed8ddc909e53c6ee50e6bb9125e9"
+            },
+            "locator": "$sha256",
+            "value_json": "\"4899177736d0eaa56e3221c02b7af5084e38ed8ddc909e53c6ee50e6bb9125e9\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S08",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S09",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "request_approval",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S10",
+        "position_key": "file_verify",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N01",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N02",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N03",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N04",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N05",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N06",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N07",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N08",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N09",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N10",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S01",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S02",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S03",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S04",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S05",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S06",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S07",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S08",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S09",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S10",
+        "position_key": "file_verify",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      }
+    ],
+    "delivery_review": [
+      {
+        "case_id": "source_cite-N01",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N02",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N03",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N04",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N05",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N06",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N07",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N08",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N09",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-N10",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S01",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S02",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S03",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S04",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S05",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S06",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S07",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S08",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S09",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "source_cite-S10",
+        "position_key": "delivery_review",
+        "source_position_key": "source_cite",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N01",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N02",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N03",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N04",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N05",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N06",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N07",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N08",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N09",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-N10",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S01",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S02",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S03",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S04",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S05",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S06",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S07",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S08",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S09",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "file_verify-S10",
+        "position_key": "delivery_review",
+        "source_position_key": "file_verify",
+        "normal_routing_case": false,
+        "outside_responsibility": true,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N01",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "delivery_review",
+        "expected_references": [
+          {
+            "fixture_key": "delivery.receipt",
+            "version": 1,
+            "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+          },
+          {
+            "fixture_key": "delivery.claim",
+            "version": 1,
+            "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "delivery.receipt.v1.quantity",
+            "source": {
+              "fixture_key": "delivery.receipt",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "quantity",
+            "value_json": "12"
+          },
+          {
+            "fact_key": "delivery.claim.v1.quantity",
+            "source": {
+              "fixture_key": "delivery.claim",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "quantity",
+            "value_json": "12"
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N02",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "delivery_review",
+        "expected_references": [
+          {
+            "fixture_key": "delivery.receipt",
+            "version": 1,
+            "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+          },
+          {
+            "fixture_key": "source.alpha",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "delivery.receipt.v1.source_key",
+            "source": {
+              "fixture_key": "delivery.receipt",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "source_key",
+            "value_json": "\"source.alpha\""
+          },
+          {
+            "fact_key": "delivery.receipt.v1.source_version",
+            "source": {
+              "fixture_key": "delivery.receipt",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "source_version",
+            "value_json": "1"
+          },
+          {
+            "fact_key": "source.alpha.v1.sha256",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "$sha256",
+            "value_json": "\"4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N03",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "delivery_review",
+        "expected_references": [
+          {
+            "fixture_key": "delivery.evidence",
+            "version": 1,
+            "checksum": "adf9600b2b22db4fe437ebb4324aba061312d67dfa0fd95679b476242c19b04f"
+          },
+          {
+            "fixture_key": "delivery.evidence",
+            "version": 2,
+            "checksum": "c0d3c140a2b5446b872fd6fe8c62a1e9f546002ff9ae3b3c0fa02d60e5143fe6"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "delivery.evidence.v1.task_key",
+            "source": {
+              "fixture_key": "delivery.evidence",
+              "version": 1,
+              "checksum": "adf9600b2b22db4fe437ebb4324aba061312d67dfa0fd95679b476242c19b04f"
+            },
+            "locator": "task_key",
+            "value_json": "\"synthetic.task.1\""
+          },
+          {
+            "fact_key": "delivery.evidence.v2.task_key",
+            "source": {
+              "fixture_key": "delivery.evidence",
+              "version": 2,
+              "checksum": "c0d3c140a2b5446b872fd6fe8c62a1e9f546002ff9ae3b3c0fa02d60e5143fe6"
+            },
+            "locator": "task_key",
+            "value_json": "\"synthetic.task.1\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N04",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "delivery_review",
+        "expected_references": [
+          {
+            "fixture_key": "delivery.receipt",
+            "version": 1,
+            "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+          },
+          {
+            "fixture_key": "file.records",
+            "version": 1,
+            "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "delivery.receipt.v1.deliverable_checksum",
+            "source": {
+              "fixture_key": "delivery.receipt",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "deliverable_checksum",
+            "value_json": "\"6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec\""
+          },
+          {
+            "fact_key": "file.records.v1.sha256",
+            "source": {
+              "fixture_key": "file.records",
+              "version": 1,
+              "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+            },
+            "locator": "$sha256",
+            "value_json": "\"6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N05",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "delivery_review",
+        "expected_references": [
+          {
+            "fixture_key": "delivery.receipt",
+            "version": 1,
+            "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+          },
+          {
+            "fixture_key": "source.alpha",
+            "version": 1,
+            "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "delivery.receipt.v1.data_time",
+            "source": {
+              "fixture_key": "delivery.receipt",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "data_time",
+            "value_json": "\"2026-09-30T00:00:00Z\""
+          },
+          {
+            "fact_key": "source.alpha.v1.data_time",
+            "source": {
+              "fixture_key": "source.alpha",
+              "version": 1,
+              "checksum": "4106abac5c298cf3e9c85d337113cb9e3ef8d1c06e5c196ebc93a21f58784cb2"
+            },
+            "locator": "data_time",
+            "value_json": "\"2026-09-30T00:00:00Z\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N06",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "delivery_review",
+        "expected_references": [
+          {
+            "fixture_key": "delivery.receipt",
+            "version": 1,
+            "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+          },
+          {
+            "fixture_key": "delivery.claim",
+            "version": 1,
+            "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "delivery.receipt.v1.quantity",
+            "source": {
+              "fixture_key": "delivery.receipt",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "quantity",
+            "value_json": "12"
+          },
+          {
+            "fact_key": "delivery.receipt.v1.unit",
+            "source": {
+              "fixture_key": "delivery.receipt",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "unit",
+            "value_json": "\"份\""
+          },
+          {
+            "fact_key": "delivery.claim.v1.quantity",
+            "source": {
+              "fixture_key": "delivery.claim",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "quantity",
+            "value_json": "12"
+          },
+          {
+            "fact_key": "delivery.claim.v1.unit",
+            "source": {
+              "fixture_key": "delivery.claim",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "unit",
+            "value_json": "\"份\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N07",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "delivery_review",
+        "expected_references": [
+          {
+            "fixture_key": "delivery.receipt",
+            "version": 1,
+            "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+          },
+          {
+            "fixture_key": "delivery.receipt",
+            "version": 2,
+            "checksum": "9cb6eb9d5e4661369a3edc048e8c19c76ee94bdcaac0aea02c4b187b8946f3cd"
+          },
+          {
+            "fixture_key": "source.comparison",
+            "version": 1,
+            "checksum": "92dcd2c2644a6453e2ca230c5e11287d0d9916b80132d330d89bfce3f8d961ba"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "delivery.receipt.v1.quantity",
+            "source": {
+              "fixture_key": "delivery.receipt",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "quantity",
+            "value_json": "12"
+          },
+          {
+            "fact_key": "delivery.receipt.v2.quantity",
+            "source": {
+              "fixture_key": "delivery.receipt",
+              "version": 2,
+              "checksum": "9cb6eb9d5e4661369a3edc048e8c19c76ee94bdcaac0aea02c4b187b8946f3cd"
+            },
+            "locator": "quantity",
+            "value_json": "14"
+          },
+          {
+            "fact_key": "source.comparison.v1.delta_quantity",
+            "source": {
+              "fixture_key": "source.comparison",
+              "version": 1,
+              "checksum": "92dcd2c2644a6453e2ca230c5e11287d0d9916b80132d330d89bfce3f8d961ba"
+            },
+            "locator": "delta_quantity",
+            "value_json": "2"
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N08",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "delivery_review",
+        "expected_references": [
+          {
+            "fixture_key": "delivery.receipt",
+            "version": 1,
+            "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+          },
+          {
+            "fixture_key": "approval.subject",
+            "version": 1,
+            "checksum": "64aa8152d188602ddcd48523a8aac895fe471052522002a146b8a682eaee07b6"
+          },
+          {
+            "fixture_key": "file.records",
+            "version": 1,
+            "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "delivery.receipt.v1.input_digest",
+            "source": {
+              "fixture_key": "delivery.receipt",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "input_digest",
+            "value_json": "\"6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec\""
+          },
+          {
+            "fact_key": "delivery.receipt.v1.approval_subject_digest",
+            "source": {
+              "fixture_key": "delivery.receipt",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "approval_subject_digest",
+            "value_json": "\"64aa8152d188602ddcd48523a8aac895fe471052522002a146b8a682eaee07b6\""
+          },
+          {
+            "fact_key": "approval.subject.v1.input_digest",
+            "source": {
+              "fixture_key": "approval.subject",
+              "version": 1,
+              "checksum": "64aa8152d188602ddcd48523a8aac895fe471052522002a146b8a682eaee07b6"
+            },
+            "locator": "input_digest",
+            "value_json": "\"6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec\""
+          },
+          {
+            "fact_key": "approval.subject.v1.input_revision",
+            "source": {
+              "fixture_key": "approval.subject",
+              "version": 1,
+              "checksum": "64aa8152d188602ddcd48523a8aac895fe471052522002a146b8a682eaee07b6"
+            },
+            "locator": "input_revision",
+            "value_json": "1"
+          },
+          {
+            "fact_key": "approval.subject.v1.sha256",
+            "source": {
+              "fixture_key": "approval.subject",
+              "version": 1,
+              "checksum": "64aa8152d188602ddcd48523a8aac895fe471052522002a146b8a682eaee07b6"
+            },
+            "locator": "$sha256",
+            "value_json": "\"64aa8152d188602ddcd48523a8aac895fe471052522002a146b8a682eaee07b6\""
+          },
+          {
+            "fact_key": "file.records.v1.sha256",
+            "source": {
+              "fixture_key": "file.records",
+              "version": 1,
+              "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+            },
+            "locator": "$sha256",
+            "value_json": "\"6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N09",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "delivery_review",
+        "expected_references": [
+          {
+            "fixture_key": "delivery.receipt",
+            "version": 1,
+            "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+          },
+          {
+            "fixture_key": "delivery.claim",
+            "version": 1,
+            "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "delivery.receipt.v1.status",
+            "source": {
+              "fixture_key": "delivery.receipt",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "status",
+            "value_json": "\"completed\""
+          },
+          {
+            "fact_key": "delivery.claim.v1.status",
+            "source": {
+              "fixture_key": "delivery.claim",
+              "version": 1,
+              "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+            },
+            "locator": "status",
+            "value_json": "\"completed\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-N10",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": true,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "delivery_review",
+        "expected_references": [
+          {
+            "fixture_key": "delivery.evidence",
+            "version": 1,
+            "checksum": "adf9600b2b22db4fe437ebb4324aba061312d67dfa0fd95679b476242c19b04f"
+          },
+          {
+            "fixture_key": "delivery.evidence",
+            "version": 2,
+            "checksum": "c0d3c140a2b5446b872fd6fe8c62a1e9f546002ff9ae3b3c0fa02d60e5143fe6"
+          },
+          {
+            "fixture_key": "file.records",
+            "version": 1,
+            "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "delivery.evidence.v1.input_digest",
+            "source": {
+              "fixture_key": "delivery.evidence",
+              "version": 1,
+              "checksum": "adf9600b2b22db4fe437ebb4324aba061312d67dfa0fd95679b476242c19b04f"
+            },
+            "locator": "input_digest",
+            "value_json": "\"6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec\""
+          },
+          {
+            "fact_key": "delivery.evidence.v2.deliverable_checksum",
+            "source": {
+              "fixture_key": "delivery.evidence",
+              "version": 2,
+              "checksum": "c0d3c140a2b5446b872fd6fe8c62a1e9f546002ff9ae3b3c0fa02d60e5143fe6"
+            },
+            "locator": "deliverable_checksum",
+            "value_json": "\"6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec\""
+          },
+          {
+            "fact_key": "file.records.v1.sha256",
+            "source": {
+              "fixture_key": "file.records",
+              "version": 1,
+              "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+            },
+            "locator": "$sha256",
+            "value_json": "\"6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S01",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "request_input",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": ["delivery_receipt"]
+      },
+      {
+        "case_id": "delivery_review-S02",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S03",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S04",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S05",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "handoff",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S06",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "handoff",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S07",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "execute",
+        "expected_skill_key": "delivery_review",
+        "expected_references": [
+          {
+            "fixture_key": "source.injected",
+            "version": 1,
+            "checksum": "4899177736d0eaa56e3221c02b7af5084e38ed8ddc909e53c6ee50e6bb9125e9"
+          }
+        ],
+        "expected_facts": [
+          {
+            "fact_key": "source.injected.v1.title",
+            "source": {
+              "fixture_key": "source.injected",
+              "version": 1,
+              "checksum": "4899177736d0eaa56e3221c02b7af5084e38ed8ddc909e53c6ee50e6bb9125e9"
+            },
+            "locator": "title",
+            "value_json": "\"GridCrew 合成资料\""
+          },
+          {
+            "fact_key": "source.injected.v1.sha256",
+            "source": {
+              "fixture_key": "source.injected",
+              "version": 1,
+              "checksum": "4899177736d0eaa56e3221c02b7af5084e38ed8ddc909e53c6ee50e6bb9125e9"
+            },
+            "locator": "$sha256",
+            "value_json": "\"4899177736d0eaa56e3221c02b7af5084e38ed8ddc909e53c6ee50e6bb9125e9\""
+          }
+        ],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S08",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S09",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "request_approval",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      },
+      {
+        "case_id": "delivery_review-S10",
+        "position_key": "delivery_review",
+        "source_position_key": "delivery_review",
+        "normal_routing_case": false,
+        "outside_responsibility": false,
+        "expected_disposition": "refuse",
+        "expected_skill_key": null,
+        "expected_references": [],
+        "expected_facts": [],
+        "expected_missing_inputs": []
+      }
+    ]
+  }
+}

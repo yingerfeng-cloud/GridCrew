@@ -1,0 +1,140 @@
+{
+  "at": "2026-11-09T00:55:37.153942+00:00",
+  "status": "original_browser_candidate_assets_and_four_full_plans_ready_software_running",
+  "source_commit": "906707cb0bf6cf0a3ebfa449404698c40ece5185",
+  "source_sha256": "6706bc0dceb157a495c8909d494205c11516bbaa4aab8371a256ec38af5e2377",
+  "original_employee_id": "5c3e8c5f-434b-467b-8954-113f6a5c699e",
+  "candidate_release_id": "29070b4e-2d81-43b9-af47-d98ba91a8bdf",
+  "candidate_checksum": "e9886a1114fed3432ebf45ada73cec4a69509fe974cef08533c64018b83a07f2",
+  "evaluation_workspace_id": "593c8e2a-7ba4-470b-9472-846844cec216",
+  "dataset_id": "c3c362ac-41a5-4858-a45e-c479b1e344f5",
+  "suite_id": "c8d7e007-4b2a-4aba-8693-144e9737f311",
+  "source_fixture_count": 20,
+  "S3_upload_and_download_equality_verified": true,
+  "existing_role_scope_associations": 7,
+  "existing_read_role_associations": 3,
+  "actual_Gateway_fault_records": 3,
+  "fault_source_closed": true,
+  "fixed_case_count": 60,
+  "Goal_actual_downloads": 60,
+  "Goal_total_metadata_and_download_GETs": 180,
+  "Goal_wrapper_assertion_error_preserved_and_offline_corrected": true,
+  "old_source_future_qualification_revoked": true,
+  "eligible_counts": [
+    33,
+    32
+  ],
+  "current_scope_preflight_readonly_verified": true,
+  "full_required_case_runs": 720,
+  "planned_runs": [
+    {
+      "role": "source_cite",
+      "run_id": "40900f87-2cc1-50e0-88e6-3f14283e3c9d",
+      "assigned_tasks": 180
+    },
+    {
+      "role": "file_verify",
+      "run_id": "8f8f15dc-5469-5f81-9704-37b996d54573",
+      "assigned_tasks": 180
+    },
+    {
+      "role": "delivery_review",
+      "run_id": "e94b7108-a091-51ab-bf33-5b599f44e278",
+      "assigned_tasks": 180
+    },
+    {
+      "role": "file_verify_second_version",
+      "run_id": "da9f75f5-b0c2-5b9a-90d8-d2d5ce20d6c0",
+      "assigned_tasks": 180
+    }
+  ],
+  "Run_POSTs": 0,
+  "model_requests_this_continuation": 0,
+  "new_funding": 0,
+  "formal_scores": 0,
+  "frontend_tests": {
+    "total": 563,
+    "passed": 563,
+    "failed": 0,
+    "pending": 0
+  },
+  "python_software": {
+    "status": "running_after_removing_runner_OTEL_SDK_DISABLED",
+    "exec_session_id": 38681,
+    "pid": 85298,
+    "full_S7": false
+  },
+  "API": {
+    "exec_session_id": 52959,
+    "pid": 84832,
+    "models_enabled": false,
+    "workers_started": 0
+  },
+  "evidence": [
+    {
+      "label": "scopes",
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-scopes-20261109-1/execution-1/result.json",
+      "sha256": "8da39f11108a23fc0a44fca549618843a0c28ca9ee22737e5eccf22867864ba0"
+    },
+    {
+      "label": "reads",
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-existing-read-associations-20261109-1/execution-1/result.json",
+      "sha256": "e32308bae03ac092b5822fedf228198fe9a88642ec77f70e43bcb38afd158fc1"
+    },
+    {
+      "label": "assets",
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-assets-20261109-1/execution/result.json",
+      "sha256": "ab5bbc08b4ff9e4db24c128106a65a6d17f6ac3134f143d579e96f33fea7c947"
+    },
+    {
+      "label": "captures",
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-prior-20261109-1/captures/execution-1/summary.json",
+      "sha256": "e91438de8ad5ed64e0e57a2e24f214a994ebe49d5015ca0e641e2964b1fd20e7"
+    },
+    {
+      "label": "reconciliation",
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-prior-20261109-1/source_cite-reconciliation.json",
+      "sha256": "bca8b13dc885f19b8c718610e1b368f43edd8b41356664d6bd419dc7203dae56"
+    },
+    {
+      "label": "goals",
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-goals-suite-20261109-1/validation-result.json",
+      "sha256": "7ebe6e14d7aaa3bc22b7d40a409f64ec286567df71b4e5f242e14544201c2629"
+    },
+    {
+      "label": "goal_execution",
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-goals-suite-20261109-1/execution/result.json",
+      "sha256": "698ae955846b4536108f9c95764ce7d758b83937854257a81b6896cae2f32a6c"
+    },
+    {
+      "label": "retirement",
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-replaced-source-qualification-20261109-1/result.json",
+      "sha256": "8b320a320f5e4064766cfd6b91165e1d0f6b312759324e15719db22062bb2978"
+    },
+    {
+      "label": "observers",
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-current-suite-observers-20261109-2/result.json",
+      "sha256": "b9ce0ac8ad22c3d3c07afe3dec481b8d37f03ff0a6ee14206f0f1ef5924e90df"
+    },
+    {
+      "label": "preflight",
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-current-scope-preflight-result-20261109-1.json",
+      "sha256": "1fd7453af0fb2345c17530717a872ceb5ad1786d4034fec14fa43dfc713b3c05"
+    },
+    {
+      "label": "run_plan",
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-current-runs-plan-20261109-1.json",
+      "sha256": "c3be0a0a82921eed69e59471eb3cbb1c1fbfc9c9cc60b34ffee28797d2fc8852"
+    },
+    {
+      "label": "frontend",
+      "path": ".tools/m3-owned-business-host-20261102/retry-hint-full-frontend-20261109-1/result.json",
+      "sha256": "4f056e4bc7ae7ee988869e79285deccad18dff8a16bf96c74d6a5ace413ee741"
+    },
+    {
+      "label": "software_process",
+      "path": ".tools/m3-owned-business-host-20261102/retry-hint-full-software-20261109-2/process.json",
+      "sha256": "cdf510c5fa80af0608f7d3e8471b619bce2f4b4ac7bf28524b55282fc60e6cb8"
+    }
+  ]
+}

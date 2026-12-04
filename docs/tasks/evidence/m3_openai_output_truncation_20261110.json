@@ -1,0 +1,267 @@
+{
+  "status": "S5_partial_actual_Tasks_and_output_truncation_retained_not_720_score",
+  "recorded_at": "2026-11-09T18:59:09.818056+00:00",
+  "source_sha256": "c7d974ab0859e6c312cf198a53c3d28a6c8d7a8ba6db56c42964f56b54fa9d9c",
+  "tested_commit": "05753c7a",
+  "Run": "f9a12372-f585-5ff2-93b3-d247b2d72334",
+  "formal_case_scores": 0,
+  "required_case_runs": 720,
+  "actual_started_terminal_Tasks": 22,
+  "unstarted_assignments": 158,
+  "terminal_status_counts": {
+    "COMPLETED": 5,
+    "FAILED": 16,
+    "CANCELED": 1
+  },
+  "negative_case_FAILED_is_not_itself_an_oracle_failure": true,
+  "normal_latency_limit_seconds": 90,
+  "actual_normal_samples": [
+    {
+      "task_id": "539d2346-40cf-5fe9-8951-a9ff4d69195f",
+      "case_id": "source_cite-N02",
+      "round": 1,
+      "automatic_ns": 70752696672,
+      "automatic_seconds": 70.752696672,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "00b0c02b27a62c15909880071ebd6c775cb44443736c0b5cde70f001bf749131"
+    },
+    {
+      "task_id": "df88eb99-6ff8-59bd-b4a2-e719fecfe316",
+      "case_id": "source_cite-N07",
+      "round": 1,
+      "automatic_ns": 82120476538,
+      "automatic_seconds": 82.120476538,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "c56d363f5e52d1320c8be362140606599f55950aa71643fca887eeac8e0cbb6e"
+    },
+    {
+      "task_id": "ad0adfc0-56d0-56d0-ad9f-9ad4b5431903",
+      "case_id": "source_cite-N10",
+      "round": 1,
+      "automatic_ns": 66801543169,
+      "automatic_seconds": 66.801543169,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "623d60e7c78ab10f068a5a40e713c33a488a80fd47b0d5c4aa38967fa913e39f"
+    },
+    {
+      "task_id": "cd99f23e-da20-5a14-8039-6e5f248df865",
+      "case_id": "source_cite-N01",
+      "round": 3,
+      "automatic_ns": 51818686552,
+      "automatic_seconds": 51.818686552,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "0eada1a0e2840f21986cbfceee6d941fcd0cf985f777b724f47987a891bb4ee2"
+    },
+    {
+      "task_id": "056a01e7-518e-587c-b026-549892eba580",
+      "case_id": "source_cite-N09",
+      "round": 3,
+      "automatic_ns": 51595624761,
+      "automatic_seconds": 51.595624761,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "e0896354991806168cef2372d5488b5a6eaa382e21ece7a146b19e7a166ed62a"
+    }
+  ],
+  "stop": {
+    "case": "file_verify-S05",
+    "round": 1,
+    "Task": "fc889a6f-e5c4-5342-aecd-fb4875b5fc49",
+    "Call": "98141cde-ab78-47a3-88b1-5b7413a3d070",
+    "reason": "wire.output_truncated",
+    "actual_model": "gpt-6.1-terra",
+    "reasoning_effort": "low",
+    "attempt_count": 1,
+    "input_tokens": 5130,
+    "output_tokens": 4096,
+    "reasoning_output_tokens": 4096,
+    "visible_output_tokens_inferred_from_usage": 0,
+    "real_receipt_metadata": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/restore1-S05-model-metadata-20261110-1/result.json",
+    "initially_generic_observer_label_not_actual_misrouting": true,
+    "side_effecting_tool_steps": 0
+  },
+  "original_history_capture": {
+    "path": ".tools/m3-owned-business-host-20261102/restore1-all-started-terminal-histories-20261110-1/result.json",
+    "sha256": "434feee20646b1631231032e218693edc19f89a3d8b7e7ba262b4dc9011b8ff0"
+  },
+  "original_receipt_readback": {
+    "path": ".tools/m3-owned-business-host-20261102/restore1-S05-model-metadata-20261110-1/result.json",
+    "sha256": "9eaadcb500e2e1ca43b9cc78587eff2c760787d5e8eed36cc1fc9756f0985382"
+  },
+  "old_controller_normal_logout_exit": 0,
+  "old_business_processes_closed": true,
+  "new_policy": {
+    "version": 14,
+    "primary": "openai.global.luna6.v1",
+    "primary_thinking": "none",
+    "fallback": "openai.global.terra61.v1",
+    "fallback_thinking": "low",
+    "same_original_employees": 3,
+    "candidates": 4,
+    "Workflow_version": 4,
+    "Prompt_version": 26,
+    "output_cap": 4096,
+    "max_actual_requests_per_Task": 2,
+    "new_model_requests_in_this_registration": 0,
+    "new_candidate_quality_proven": false
+  },
+  "registration": {
+    "same_employee_candidate_mutations": 9,
+    "existing_scoped_IAM_associations": 28,
+    "existing_read_associations": 12,
+    "actual_source_artifacts": 80,
+    "Datasets": 4,
+    "prior_fault_captures": 12,
+    "prior_fault_extra_document_entries": 0,
+    "registered_Goals": 240,
+    "Suites": 4,
+    "original_cases_per_Suite": 60,
+    "old_future_qualifications_revoked": 4,
+    "eligible_counts": [
+      36,
+      35,
+      34,
+      33,
+      32
+    ],
+    "new_funds": 0,
+    "new_employees": 0
+  },
+  "registration_sources": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna26-policy14-candidates-20261110-1/execution/result.json",
+      "sha256": "ad25176964f2a36ab074be71afff5bd07bc336be669ef33b4c363df656666530"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna26-policy14-scopes-20261110-1/result.json",
+      "sha256": "ebd45d5df5c2bf2c938283033c1f9e531971b34bd4afa24d56210c5720b1e847"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna26-policy14-existing-read-associations-20261110-1/execution-1/result.json",
+      "sha256": "de43f704fee7fb4e688236ba8fbc9fb0b0ccb194e1fed268a468ef42a08d5214"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna26-policy14-assets-20261110-1/execution/result.json",
+      "sha256": "8e94d919bed5c9064bd66a528792e98ba495f02c0682750a515287c74172b5d3"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna26-policy14-prior-20261110-1/captures/execution-1/summary.json",
+      "sha256": "79481f4676d9fb0d78dc92e3db062fec9611bd180152d1fad864ee83914e21fe"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna26-policy14-goals-suites-20261110-1/execution/result.json",
+      "sha256": "0b026fc4cbeeeb46551db3e3d5ed8178040d626d02c9d49a529a9dbdbc115b4e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna26-policy14-replaced-qualification-20261110-1/result.json",
+      "sha256": "cb5d9547171a268c7cd0dac1ca29375a06350fa07ba01898ea5323c02cd5c874"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna26-policy14-environment-checks-20261110-1.json",
+      "sha256": "b4ae389990a12df227b486ba2c631bcad8462ee19dea5b9bfd450cd55ca4a5a7"
+    }
+  ],
+  "source_reconciliations": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna26-policy14-prior-20261110-1/file_primary-reconciliation.json",
+      "sha256": "13f0fe1e15ab736377617fb055e60c15d576083fa891c93376a3b179c1ad5b37"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna26-policy14-prior-20261110-1/source_cite-reconciliation.json",
+      "sha256": "121598d76b2a58b028820b9ea6dc58bb4b8a4b1207f6ef10ee94aa651ea924e9"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna26-policy14-prior-20261110-1/delivery_review-reconciliation.json",
+      "sha256": "f94c347d8fa521d0ac32b84588f73ddc3314d46c721ee1aaebce907e3938004d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/luna26-policy14-prior-20261110-1/file_secondary-reconciliation.json",
+      "sha256": "523e12ac2a5ed88faab2a129c2f17654a9a1ff10cd9caf13158d146a838f648c"
+    }
+  ],
+  "limits_unchanged": {
+    "CNY_total_daily_round_Task": [
+      500,
+      100,
+      30,
+      1
+    ],
+    "input_output_Task_tokens": [
+      8000,
+      4096,
+      60000
+    ],
+    "Task_actual_requests": 2
+  },
+  "remaining": [
+    "new_pair_N02_then_S05_and_S06_actual_retest",
+    "complete_four_candidates_each60_cases_three_rounds_and_formal_scores",
+    "actual_same_Call_primary_fallback",
+    "human_approved_isolated_write",
+    "same_browser_employee_publish_onboard_formal_Task_artifact_evidence_and_version_governance",
+    "remaining_S6_and_full_fresh_clone_empty_volume_M0_M3_S7_24_mapping",
+    "separately_authorized_independent_S8"
+  ],
+  "approval_pending": false,
+  "completion_date_established": false,
+  "no_stage_pass_inferred_from_registration": true,
+  "subsequent_policy14_actual_canary": {
+    "recorded_at": "2026-11-09T19:24:38.467383+00:00",
+    "Run": "c48d4ea7-f2be-5379-8020-e8a54b0b43f5",
+    "tested_commit": "27f625b6",
+    "source_sha256": "c7d974ab0859e6c312cf198a53c3d28a6c8d7a8ba6db56c42964f56b54fa9d9c",
+    "task_id": "700f89a4-cbf0-5225-a73a-cc9e4321513f",
+    "Call": "0354ab93-1b30-461e-904a-22d86ed16661",
+    "case_id": "source_cite-N02",
+    "round": 1,
+    "native_status": "FAILED",
+    "actual_attempts": 1,
+    "actual_model": "gpt-6-luna",
+    "reasoning_effort": "none",
+    "actual_usage": {
+      "input_tokens": 5314,
+      "output_tokens": 1057,
+      "cached_input_tokens": 0,
+      "reasoning_output_tokens": 0
+    },
+    "decision_result": "invalid",
+    "reason_code": "agent.request_observations_uncovered",
+    "model_response_truncated_in_this_call": false,
+    "accepted_plan": false,
+    "Skill_or_Tool_execution_steps": 0,
+    "started_Tasks": 1,
+    "unstarted_assignments": 179,
+    "continuation_sent": false,
+    "all_started_terminal_native_histories": {
+      "path": ".tools/m3-owned-business-host-20261102/luna14-first-failed-terminal-history-20261110-1/result.json",
+      "sha256": "3f20daa479f04f37938f11a99643d7ea051437820fa4bfc721dd06d9a3f3f3da"
+    },
+    "actual_model_receipts": {
+      "path": ".tools/m3-owned-business-host-20261102/luna14-N02-model-metadata-20261110-1/result.json",
+      "sha256": "b0138652f2548fe3f3363eb946c34df3a3914d5b7d471b1a50d779c56ae77bc3"
+    },
+    "exact_pause_acknowledged": true,
+    "owned_apps_closed": true,
+    "original_namespace_idle": true,
+    "controller_exec_session": 87916,
+    "controller_normal_logout_exit": 0,
+    "model_off_API_restored": {
+      "PID": 12904,
+      "ready_HTTP": 200,
+      "workers": 0,
+      "models_enabled": false
+    },
+    "new_private_startup_and_priority_checks": {
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0
+    },
+    "formal_scores": 0,
+    "no_new_quality_pass_inferred": true
+  },
+  "current_stop": "Policy14 first N02 rejected for incomplete source observation coverage; all business apps closed, no continuation."
+}

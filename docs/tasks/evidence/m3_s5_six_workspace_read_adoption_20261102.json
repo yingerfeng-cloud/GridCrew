@@ -1,0 +1,148 @@
+{
+  "profile": "gridcrew.m3.s5.six-workspace-read-adoption.v1",
+  "local_date": "2026-11-02",
+  "user_approval": "批准这六项并继续复验",
+  "product_commit": "f9a8f5c",
+  "source_sha256": "b6288a059a6fe7f60225b7dd3ec59029ff063a1bb49cd0125a289808fe0556f0",
+  "stage": "S5_incomplete",
+  "scope": "one evaluation:read policy, one role, four existing workspace assignments; no tenant or organization assignment",
+  "preflight": {
+    "path": ".tools/m3-real-source-read-20261102/iam-preflight-1/result.json",
+    "sha256": "b578b22b9778b37e364b3d122c49efad6d565b8b4d6fa8c447413649ae8c15e5",
+    "status": "actual_authenticated_four_scopes_and_existing_IAM_verified_no_IAM_POST",
+    "IAM_POSTs": 0,
+    "GET_requests": 28,
+    "normal_OIDC_session_used": true,
+    "OIDC_session_revoked": true,
+    "protected13_unknown_unchanged": true,
+    "unexpected_table_changes": []
+  },
+  "IAM_registration": {
+    "path": ".tools/m3-real-source-read-20261102/iam-execution-1/result.json",
+    "sha256": "21b0db5f027f5533a45c3d44923621c95edc738e2782310298a731ab11d8d6bc",
+    "status": "actual_single_action_policy_role_four_workspace_assignments_verified",
+    "IAM_POSTs": 6,
+    "assignments": 4,
+    "policy_id": "9ab3fbd6-1ad0-4f09-b472-f19f57a83079",
+    "role_id": "019b7abc-1b27-41ae-be88-3c8acd77de5c",
+    "GET_requests": 58,
+    "normal_OIDC_session_used": true,
+    "OIDC_session_revoked": true,
+    "protected13_unknown_unchanged": true,
+    "unexpected_table_changes": [],
+    "models": 0,
+    "Task_Run_Suite_starts": 0,
+    "budget_writes": 0,
+    "automatic_retry": false
+  },
+  "source_attempts": [
+    {
+      "path": ".tools/m3-real-source-read-20261102/execution-c7b5163-after-six-iam-1/result.json",
+      "sha256": "ae9155463baaf8563e24c6db9bbc8852e1f4877a0552dc9e4ff8742e8271320e",
+      "status": "failed",
+      "failed_stage": "native_round_1",
+      "error_type": "ReadOnlyViolation",
+      "error_code": "Temporal_client_method_blocked_before_send:data_converter",
+      "SQL_read_statements": 53,
+      "SQL_blocked_before_send": [],
+      "Temporal_read_calls": {
+        "describe": 2,
+        "fetch_history_events": 1
+      },
+      "S3_blocked": [],
+      "all141_protected13_unknown_functions_triggers_unchanged": true,
+      "model_requests": 0,
+      "provider_credentials_read": false,
+      "business_writes": 0,
+      "privacy_or_score_claimed": false
+    },
+    {
+      "path": ".tools/m3-real-source-read-20261102/execution-c7b5163-after-six-iam-2/result.json",
+      "sha256": "10cdd394597d9257602bf0b862bc2a186a1fb7051a72465515472ad7fa820454",
+      "status": "failed",
+      "failed_stage": "models_round_1",
+      "error_type": "ReadOnlyViolation",
+      "error_code": "SQL_write_or_unrecognized_statement_blocked_before_send",
+      "SQL_read_statements": 233,
+      "SQL_blocked_before_send": [
+        {
+          "keyword": "INSERT",
+          "sha256": "4f74cfe3128444187fb855b057c39b6e214575da513b7bb9673694fde0f77e3b"
+        }
+      ],
+      "Temporal_read_calls": {
+        "describe": 2,
+        "fetch_history_events": 1
+      },
+      "S3_blocked": [],
+      "all141_protected13_unknown_functions_triggers_unchanged": true,
+      "model_requests": 0,
+      "provider_credentials_read": false,
+      "business_writes": 0,
+      "privacy_or_score_claimed": false
+    }
+  ],
+  "source_read_completion_proven": false,
+  "API_shutdown": {
+    "path": ".tools/m3-owned-business-launcher-20261101/metadata-iam-f9a8f5c/api-stopped-1.json",
+    "sha256": "9dd866c8e2a50ed31385aa6c63b174922780897df7faff2ed1964f45ba119b96",
+    "pid": 86702,
+    "signal_sent": "SIGTERM",
+    "observed_exit_code": 143,
+    "termination_expected": true,
+    "port_36556_listener_after_exit": false
+  },
+  "old_runs_or_scores_modified": false,
+  "raw_originals_and_sessions": "private local references only; not committed",
+  "authorization_diagnostic": {
+    "path": ".tools/m3-real-source-read-20261102/model-denial-execution-1/authorization-denial-diagnostic.json",
+    "sha256": "8c3786ab907bbcd8bbad6c3d870038d7ef8fc10ba2952a9ee734012efa71dcaf",
+    "status": "actual_denied_request_snapshot_observed_normal_RO_rejection_preserved",
+    "normal_bridge_status": "failed",
+    "normal_failed_stage": "models_round_1",
+    "original_bridge_result": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-real-source-read-20261102/model-denial-execution-1/result.json",
+      "sha256": "3b98c5abf33b36f329631f42d980da726d4d2645128ab75d179e32172f994881"
+    },
+    "denial_summaries": [
+      {
+        "principal_id": "c7f3a4dd-3712-5705-8112-795990e385e2",
+        "action": "prompt_template:read",
+        "resource_type": "prompt_template",
+        "resource_id": "04e73dfe-d1df-458b-ba2f-91e902a891f5",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "owner_principal_id": null,
+        "resource_status": null,
+        "reason_code": "no_matching_policy",
+        "snapshot_subject_matches": true,
+        "original_grants_count": 37,
+        "relevant_grants": []
+      }
+    ],
+    "normal_audit_and_RO_rejection_preserved": true,
+    "all141_protected13_unknown_functions_triggers_unchanged": true,
+    "IAM_writes": 0,
+    "grants_issued": 0,
+    "model_requests": 0,
+    "full_snapshot": "private only, not copied into this evidence"
+  },
+  "supplemental_proposal": {
+    "document": "docs/tasks/GridCrew_M3_S5_组织共享配置只读补权与三案例接续方案_20261102.md",
+    "actions": [
+      "prompt_template:read",
+      "autonomy_policy:read"
+    ],
+    "scope": "one original organization, including its descendants; all bodies and versions of these two configuration kinds",
+    "new_domain_objects": 3,
+    "maximum_IAM_POSTs": 3,
+    "plan_sha256": "655aa195eeb6cc88234fd893693a33e09e8990ad59350d9693cbac9fbdd0b887",
+    "execution_authorized": false,
+    "new_IAM_POSTs_executed": 0,
+    "model_or_worker_starts": 0,
+    "tests": "9 pure payload and original policy-evaluator checks; no live grant verification"
+  }
+}

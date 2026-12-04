@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-11-12",
+  "status": "real_N09_canary_completed_not_formal_evaluation",
+  "source_sha256": "caff91ad0e46b3e0a52a36c56271391f2da88ce5f57d69ffe2a6bdb889cc1f9a",
+  "implementation_commit": "308f066a60c6f95273217557b95d0922ba514802",
+  "phase": "S5",
+  "full_M3_acceptance": false,
+  "formal_scores": "0/720",
+  "original_migration": "0110_m3_file_composition",
+  "original_data_and_constraints_preserved": true,
+  "prompt_version": 28,
+  "release_version": 54,
+  "release_id": "c4bc6531-87ac-4792-98d2-52a06f08c73b",
+  "task_id": "9d0bfecf-88c1-5188-ad64-f45a4b0c6979",
+  "native_run_id": "01a1cb67-3868-721d-a535-4f75c2b0c203",
+  "native_status": "COMPLETED",
+  "native_duration_seconds": 66.216496489,
+  "disposition": "execute",
+  "completed_file_Skill_steps": 2,
+  "Skill_Evidence_and_actual_source_bytes_verified": true,
+  "source_byte_lengths": [
+    146,
+    193
+  ],
+  "actual_sources_differ": true,
+  "Task_model_calls": 1,
+  "Task_model_attempts": 1,
+  "startup_probe_calls": 2,
+  "formal_score_contribution": 0,
+  "delivered_artifact_bytes": 4977,
+  "delivered_artifact_sha256": "8b6d6e849349521c651fff09b09e38fe7de3dff1ff08ffc0d0a7e50add389204",
+  "raw_transport_receipt_schema_validation": "not_checked",
+  "separate_decision_validation_result": "checked_candidate",
+  "old_failed_Runs_and_Tasks_preserved": true,
+  "restricted_IAM_associations_created": 7,
+  "existing_roles_policies_reused": true,
+  "old_file52_future_qualification_revoked": true,
+  "eligible_count_after_replacement": 32,
+  "runtime_state": "four_canary_execution_processes_stopped_normally; original API and four infrastructure services retained",
+  "API_contract": "synchronized five source-inventory caps; TypeScript regeneration and official contract check passed",
+  "limits_CNY": {
+    "total": 500,
+    "day": 100,
+    "round": 30,
+    "Task": 1
+  },
+  "maximum_output_tokens": 4096,
+  "maximum_Task_calls": 2,
+  "proofs": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt28-original-0110-application-20261111-1/result.json",
+      "sha256": "a3897c95d08e42a5d7a4c7dcaf39b646a883a7e3d9c25127b7b83f7b860218f3"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt28-file-canary-candidate-20261111-2/execution/result.json",
+      "sha256": "0e288ed6a20d1229cb385d992ca60abb6a9b9e86bf6716d6e52585d8d60d87e1"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt28-file-restricted-scopes-20261111-1/execution-1/result.json",
+      "sha256": "664d440dbff5d58e03112757e361fb7d00ea67203e702ef22fee7ff58bc69daf"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt28-file52-qualification-replacement-20261112-1/result.json",
+      "sha256": "ee5afc4f9b5cc5db9d8043585d85213381a0e50fdd1493ac8257f34524698650"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt28-N09-sandbox-20261112-1/result.json",
+      "sha256": "39e34e168c8528d4f8265809877f5f5de7456121f7ac232def6899948bdfc8d4"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt28-N09-observation-20261112-2/native-history.json",
+      "sha256": "c383df83d39cd8cfa97984082dee14b9a46f78f750b56ba210575c04e7226dc0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt28-N09-sandbox-result-verification-20261112-1/result.json",
+      "sha256": "7143a25ebdb8d1f03bf78711dd02064d440d17ce5cf4d4ad5053f0bd9be4d8c0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt28-N09-two-source-verification-20261112-1/result.json",
+      "sha256": "3fb884923446852fd2150efaeed18395f54ece4162700c739e6cfe6aa313c486"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt28-N09-sandbox-workers-20261112-1/stopped.json",
+      "sha256": "c9aa023bad7a92c3015e388aca175078f12ecc016d13d3bf65e02abedfb5c97c"
+    }
+  ],
+  "remaining": [
+    "complete source-window and infrastructure provenance for formal scoring",
+    "full 720 official evaluation",
+    "real provider recovery and approved write recovery",
+    "browser publication, activation and formal Task delivery",
+    "remaining S6/S7 and 24-item evidence mapping; S8 separately authorized"
+  ]
+}

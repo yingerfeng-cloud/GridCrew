@@ -1,0 +1,320 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "input_commit": "2bda2beb4fefd08291022b8d62b3cd2fcc99c776",
+  "status": "software_verified_runtime_gates_pending",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "s8": "separate_authorization_required"
+  },
+  "runtime_facts": {
+    "docker_run": false,
+    "native_database_run": false,
+    "oidc_browser_run": false,
+    "model_calls_in_batch": 0,
+    "external_tool_calls_in_batch": 0,
+    "cost_cny_in_batch": 0,
+    "evaluation_run_created": false,
+    "publication_created": false,
+    "activation_created": false,
+    "remote_ci_run": false,
+    "s2_passed": false,
+    "s3_passed": false,
+    "m3_complete": false
+  },
+  "local_logs": [
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/backend-format-final.log",
+      "bytes": 28,
+      "sha256": "fbebec239ab15b3c5b21255c1704ebc5780a6c5063176c18b362b014c1204007"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/backend-format.log",
+      "bytes": 28,
+      "sha256": "f0429f51e9f6d1de4d68a6fdda2d71d377edf19ab4433342af920971b0118d22"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/backend-software.log",
+      "bytes": 1925,
+      "sha256": "c170bdb8b02bcda338477cbc2ded24238ddb13710d183c6ae8ddd5396a2844cb"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/backend-types-final.log",
+      "bytes": 45,
+      "sha256": "23a457eab4f694cb67f8b82c48b69debcb310f0fd72e753318ad63a8f8cf6f36"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/backend-types-targeted.log",
+      "bytes": 1843,
+      "sha256": "b3c6234c9ae28686c02ac78f00cbfc340e982920dc36ea9f5ce47f8422cc21f5"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/backend-types-verified.log",
+      "bytes": 45,
+      "sha256": "23a457eab4f694cb67f8b82c48b69debcb310f0fd72e753318ad63a8f8cf6f36"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/backend-types.log",
+      "bytes": 586,
+      "sha256": "be1c128aefb5bf6f8c58f4ec058acc17edbb78c60237f46434d653a69c62a782"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/build-verified.log",
+      "bytes": 736,
+      "sha256": "40202759eb4d8b26cce4e77e3b0f065008a3894471ced99e6cb5a235330c38b2"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/build.log",
+      "bytes": 736,
+      "sha256": "ebde2634b9f65c538a174c02212d22b0dbd76547eecfdfedca4db357b4b2d8c6"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/contracts-check.log",
+      "bytes": 506,
+      "sha256": "3571e2f5f4a6ce4297bd1bb8885585484b96603b413217108845b0a4853fe086"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/contracts-generate.log",
+      "bytes": 443,
+      "sha256": "fa6b206a7356ab9f465c0601d7d24efff7a7605da80ec8c0cbc4646fe185377c"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/environment-targeted.log",
+      "bytes": 626,
+      "sha256": "5ed9c80a5d259bdb95834ea44e89f029900dfbde1c8f1d69a4d2418508902092"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/format-final.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/freeze-final.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/frontend-final.log",
+      "bytes": 1279,
+      "sha256": "f5725d960f21e78868cf4c0046fe460fb5213eb3d4b8418569138e9c8b4a104c"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/frontend-verified.log",
+      "bytes": 1354,
+      "sha256": "f392fc8fcd40155c1bc6e7caa32d3a229968133cce6fb18ab1840b32dfe1c708"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/frontend.log",
+      "bytes": 1279,
+      "sha256": "ef61a2d5230079dc04c0cf37e490e0d998ba7807a6ee560d68b0b4cb198c7919"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/lint-final.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/lint-verified.log",
+      "bytes": 51,
+      "sha256": "01f37e61ade2b5f008418b3fc73f16b2d1c9131fd6253039c3375e3f0ed421e0"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/lint.log",
+      "bytes": 432,
+      "sha256": "06610270621916cbc50c6ca77b2dfc484eb681a458c55adae9ae8cedb05e3396"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/ruff.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/secrets-final.log",
+      "bytes": 40,
+      "sha256": "77228d9d737b75d71b87a9ea5de4d91c655735498cd234108dc2167d5f0e31ac"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/secrets.log",
+      "bytes": 40,
+      "sha256": "2d24acdff5b06bec219f383386ec52eea2bfe9e32ee442b4a65fdfdb542d57fa"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/typecheck-final.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/typecheck-tests.log",
+      "bytes": 2932,
+      "sha256": "d7a0482ed20d582cf5d6e1b099af3bbc2ebedb4e8a94395c2a2df47fba58016f"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/typecheck-verified.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    },
+    {
+      "path": ".tools/m3-s2-dependency-preview-20261013/typecheck.log",
+      "bytes": 23,
+      "sha256": "29c5ee0f6b0b20dbb259b99d01276198c3d28190090706394608d4deda6d2c0b"
+    }
+  ],
+  "scope": "M3 S3 model input preflight composition; four actual proof implementations absent",
+  "source_files": [
+    {
+      "path": "packages/py/application/tests/test_model_call_identity.py",
+      "bytes": 2234,
+      "sha256": "7029819255502f515816c5685f87ae6958159dd7a832c56d3448cbe792141a90"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget.py",
+      "bytes": 17975,
+      "sha256": "783be75f26d5edf0ff5faebda605acf84f995de062d4eb29c5b18e4705d6056c"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_budget_admission.py",
+      "bytes": 11247,
+      "sha256": "e26d735aa471d7d42d8da059164c32b013e3feec926b6c91c5c2e274be70f6d8"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_call_authority.py",
+      "bytes": 7398,
+      "sha256": "1156f0bacd7d4ca1fa15e03874d4e9f7ea25a1d96c29f1172143a1dc690a0273"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_call_authority.py",
+      "bytes": 6971,
+      "sha256": "1c62ee211264a8edd29da6dcfac2be0c1441f2abf924349589786c2f16924ee7"
+    },
+    {
+      "path": "tests/fixtures/m3_model_call_inputs.py",
+      "bytes": 1881,
+      "sha256": "5ce52ce96ed5c9a6c352b282f86cd5b1f60859c63f6d280b0348717eed43c53d"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S3_模型输入预校验组合执行记录.md",
+      "bytes": 2976,
+      "sha256": "3bca41e9b7ef0cc128488bcdc88f54c4dd6d6a7d61b34008ea8149b56b25b86c"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 13936,
+      "sha256": "a71aac23e4024ed2f9f9205dc03bf8c3d746541f5f5049d566e2307799f410ba"
+    }
+  ],
+  "proof_implementation_status": {
+    "TaskExecutionProof": "not_implemented_not_wired",
+    "InputExportProof": "not_implemented_not_wired",
+    "ModelTargetProof": "not_implemented_not_wired",
+    "ReceiptObservationProof": "not_implemented_not_wired"
+  },
+  "runtime_wiring": {
+    "api": false,
+    "worker": false,
+    "supplier_transport": false
+  },
+  "verification": {
+    "targeted_preflight_and_identity": {
+      "exit_code": 0,
+      "passed": 11,
+      "seconds": 0.28,
+      "new_authority_tests": 8
+    },
+    "current_worktree_backend_software": {
+      "exit_code": 0,
+      "passed": 1189,
+      "deselected": 251,
+      "seconds": 20.38,
+      "scope": "shared with historical environment API and UI batch"
+    },
+    "mypy": {
+      "exit_code": 0,
+      "source_files": 442
+    },
+    "ruff_and_format": {
+      "exit_code": 0
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "exit_code": 0,
+      "original_sources": 20
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "source_files": 804
+    },
+    "diff_check": {
+      "exit_code": 0
+    }
+  },
+  "preflight_local_logs": [
+    {
+      "path": ".tools/m3-s3-preflight-20261013/mypy.log",
+      "bytes": 45,
+      "sha256": "1d8db5fbe6b385cb0fceb4dbc5dd7b53bbc1477fc7056f59310131bb680494b1"
+    },
+    {
+      "path": ".tools/m3-s3-preflight-20261013/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-s3-preflight-20261013/ruff.log",
+      "bytes": 39,
+      "sha256": "6f4e3c8cb6a43f32a8b47add0b65207f17bd814c84308623b3720ad789c0d769"
+    },
+    {
+      "path": ".tools/m3-s3-preflight-20261013/targeted-final.log",
+      "bytes": 99,
+      "sha256": "3099ae9e7a795f828c85665c7c857af4fcb2bbd9342bc7946180a9327b0d0b76"
+    },
+    {
+      "path": ".tools/m3-s3-preflight-20261013/targeted.log",
+      "bytes": 3025,
+      "sha256": "d957ef9f315d448fb01537ea98f3ed680f36b19cd07d15b578d90a8e7076fa13"
+    }
+  ],
+  "failures_preserved": [
+    {
+      "check": "initial targeted preflight",
+      "exit_code": 1,
+      "failed": 4,
+      "passed": 7,
+      "cause": "structural ActivityOperation fixture missing operation_id",
+      "resolution": "complete fixture; 11 targeted tests passed",
+      "log": ".tools/m3-s3-preflight-20261013/targeted.log"
+    }
+  ],
+  "boundaries": [
+    "ArtifactService byte/read verification does not grant model egress",
+    "Temporal execution chain existence is not current lifecycle permission",
+    "mandatory execution/export/target proofs; no permissive defaults",
+    "late receipt observation is separate from running a cancelled Task",
+    "software UUIDs are not registered facts",
+    "source fixture move does not alter frozen S0 evaluation sources"
+  ],
+  "remaining": [
+    "actual account allocation and verified charge authority",
+    "current Temporal activity/input/generation/cancellation proof",
+    "actual input export and target/price/credential proof",
+    "independent collector/receipt authority",
+    "durable send and charge aggregation; native concurrency/fault proof"
+  ]
+}

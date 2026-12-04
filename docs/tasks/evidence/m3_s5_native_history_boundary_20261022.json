@@ -1,0 +1,954 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "scope": "M3 S5 raw native History observation and descendant collection; software only",
+  "base_commit": "e4657a6ae72ac416d595c3877cb62e79f47cda07",
+  "source_sha256": "866953162afbb29dc8071c323507f78711a1fd1899e2b988d4b2d13cdd1e7190",
+  "verification_mode": "combined current-turn coverage; unchanged production code; not a single full run of final test sources",
+  "initial_batch": {
+    "label": "targeted-final",
+    "passed": 491,
+    "failed": 1,
+    "source_sha256": "07943e3cabad29769c77c2d956433e1795e5626cc7e6fff421108e4ee96d9fe6",
+    "collected": 492,
+    "failed_nodeids": [
+      "tests/test_m3_evaluation_timings.py::test_physical_run_gap_is_automatic_and_missing_run_clock_is_unknown"
+    ],
+    "json_and_junit_consistent": true
+  },
+  "final_affected_batch": {
+    "label": "affected-final",
+    "passed": 102,
+    "failed": 0,
+    "source_sha256": "866953162afbb29dc8071c323507f78711a1fd1899e2b988d4b2d13cdd1e7190"
+  },
+  "unique_cases_covered_with_passing_results": 492,
+  "unresolved_failed_cases": 0,
+  "changed_files_after_initial_batch": [
+    {
+      "path": "tests/test_m3_evaluation_timings.py",
+      "before_sha256": "c3358e9012d245a30491a7e5529d092423e60feb4165cb2d8f0c4fb2fc0e5a6b",
+      "after_sha256": "a4df1fef456abfcb3fb69fe7d99457ffdbccc1963972ba91b2960580aa6ece8d"
+    },
+    {
+      "path": "tests/test_m3_history_boundary.py",
+      "before_sha256": "01bf5784344dc9bf517b8263fe7942175ad373d0af9ae96a995a045791b9bf7c",
+      "after_sha256": "d577a480fa5f76e73caf94016c4df19c3ab8ba2ed26c5a82c2acb107b7877b09"
+    }
+  ],
+  "production_code_unchanged_between_batches": true,
+  "case_counts_by_file": {
+    "tests/test_m2_history_archive.py": 18,
+    "tests/test_m3_evaluation_approvals.py": 39,
+    "tests/test_m3_evaluation_case_judgments.py": 40,
+    "tests/test_m3_evaluation_history.py": 32,
+    "tests/test_m3_evaluation_input_rechecks.py": 23,
+    "tests/test_m3_evaluation_messages.py": 23,
+    "tests/test_m3_evaluation_native_sources.py": 35,
+    "tests/test_m3_evaluation_observer_execution.py": 8,
+    "tests/test_m3_evaluation_observer_pins.py": 13,
+    "tests/test_m3_evaluation_results.py": 29,
+    "tests/test_m3_evaluation_timings.py": 19,
+    "tests/test_m3_historical_counter_composition.py": 11,
+    "tests/test_m3_history_boundary.py": 83,
+    "tests/test_m3_history_boundary_judgments.py": 20,
+    "tests/test_m3_history_descendants.py": 35,
+    "tests/test_m3_input_recheck_judgments.py": 6,
+    "tests/test_m3_native_history_authorization.py": 58
+  },
+  "checks": [
+    {
+      "label": "affected-final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_history_boundary.py",
+        "tests/test_m3_evaluation_timings.py",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-history-boundary-20261022/increment-checks/affected-final/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-history-boundary-20261022/increment-checks/affected-final/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-history-boundary-20261022/increment-checks/affected-final/temporary"
+      ],
+      "exit_code": 0,
+      "source_sha256": "866953162afbb29dc8071c323507f78711a1fd1899e2b988d4b2d13cdd1e7190",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 4.443
+    },
+    {
+      "label": "baseline",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit_code": 0,
+      "source_sha256": "07943e3cabad29769c77c2d956433e1795e5626cc7e6fff421108e4ee96d9fe6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 37.646
+    },
+    {
+      "label": "contracts-final",
+      "command": [
+        ".venv/bin/python",
+        "scripts/check_generated_contracts.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "07943e3cabad29769c77c2d956433e1795e5626cc7e6fff421108e4ee96d9fe6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 3.497
+    },
+    {
+      "label": "format-corrected",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "866953162afbb29dc8071c323507f78711a1fd1899e2b988d4b2d13cdd1e7190",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.178
+    },
+    {
+      "label": "mypy-corrected",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "866953162afbb29dc8071c323507f78711a1fd1899e2b988d4b2d13cdd1e7190",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.372
+    },
+    {
+      "label": "mypy-final",
+      "command": [
+        ".venv/bin/mypy",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "07943e3cabad29769c77c2d956433e1795e5626cc7e6fff421108e4ee96d9fe6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.128
+    },
+    {
+      "label": "offline-package-final",
+      "command": [
+        ".venv/bin/python",
+        ".tools/m3-history-boundary-20261022/refresh_storage_package_final.py",
+        "--prepare",
+        "--expected-source-sha256",
+        "866953162afbb29dc8071c323507f78711a1fd1899e2b988d4b2d13cdd1e7190"
+      ],
+      "exit_code": 0,
+      "source_sha256": "866953162afbb29dc8071c323507f78711a1fd1899e2b988d4b2d13cdd1e7190",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 3.1
+    },
+    {
+      "label": "offline-package-final-review",
+      "command": [
+        ".venv/bin/python",
+        ".tools/m3-calibration-package-20261022/storage-fix-history-boundary-final/execute.py",
+        "review"
+      ],
+      "exit_code": 0,
+      "source_sha256": "866953162afbb29dc8071c323507f78711a1fd1899e2b988d4b2d13cdd1e7190",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.235
+    },
+    {
+      "label": "offline-package-refresh",
+      "command": [
+        ".venv/bin/python",
+        ".tools/m3-history-boundary-20261022/refresh_storage_package.py",
+        "--prepare",
+        "--expected-source-sha256",
+        "07943e3cabad29769c77c2d956433e1795e5626cc7e6fff421108e4ee96d9fe6"
+      ],
+      "exit_code": 0,
+      "source_sha256": "07943e3cabad29769c77c2d956433e1795e5626cc7e6fff421108e4ee96d9fe6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 3.62
+    },
+    {
+      "label": "offline-package-review",
+      "command": [
+        ".venv/bin/python",
+        ".tools/m3-calibration-package-20261022/storage-fix-history-boundary-verified/execute.py",
+        "review"
+      ],
+      "exit_code": 0,
+      "source_sha256": "07943e3cabad29769c77c2d956433e1795e5626cc7e6fff421108e4ee96d9fe6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 2.399
+    },
+    {
+      "label": "ruff-check",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "07943e3cabad29769c77c2d956433e1795e5626cc7e6fff421108e4ee96d9fe6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.347
+    },
+    {
+      "label": "ruff-corrected",
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "866953162afbb29dc8071c323507f78711a1fd1899e2b988d4b2d13cdd1e7190",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.172
+    },
+    {
+      "label": "ruff-format",
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit_code": 0,
+      "source_sha256": "07943e3cabad29769c77c2d956433e1795e5626cc7e6fff421108e4ee96d9fe6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 0.295
+    },
+    {
+      "label": "s0-freeze",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "07943e3cabad29769c77c2d956433e1795e5626cc7e6fff421108e4ee96d9fe6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 3.332
+    },
+    {
+      "label": "security",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit_code": 1,
+      "source_sha256": "07943e3cabad29769c77c2d956433e1795e5626cc7e6fff421108e4ee96d9fe6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.594
+    },
+    {
+      "label": "security-corrected",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "866953162afbb29dc8071c323507f78711a1fd1899e2b988d4b2d13cdd1e7190",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.647
+    },
+    {
+      "label": "targeted-final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_history_boundary.py",
+        "tests/test_m3_history_descendants.py",
+        "tests/test_m3_history_boundary_judgments.py",
+        "tests/test_m3_native_history_authorization.py",
+        "tests/test_m3_evaluation_native_sources.py",
+        "tests/test_m3_evaluation_history.py",
+        "tests/test_m3_evaluation_case_judgments.py",
+        "tests/test_m3_evaluation_approvals.py",
+        "tests/test_m3_evaluation_timings.py",
+        "tests/test_m3_evaluation_results.py",
+        "tests/test_m3_evaluation_observer_pins.py",
+        "tests/test_m3_evaluation_observer_execution.py",
+        "tests/test_m3_evaluation_messages.py",
+        "tests/test_m3_evaluation_input_rechecks.py",
+        "tests/test_m3_input_recheck_judgments.py",
+        "tests/test_m3_historical_counter_composition.py",
+        "tests/test_m2_history_archive.py",
+        "-m",
+        "not integration and not e2e",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-history-boundary-20261022/increment-checks/targeted-final/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-history-boundary-20261022/increment-checks/targeted-final/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-history-boundary-20261022/increment-checks/targeted-final/temporary"
+      ],
+      "exit_code": 1,
+      "source_sha256": "07943e3cabad29769c77c2d956433e1795e5626cc7e6fff421108e4ee96d9fe6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 922.957
+    },
+    {
+      "label": "timing-diagnosis",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_evaluation_timings.py::test_physical_run_gap_is_automatic_and_missing_run_clock_is_unknown",
+        "-q",
+        "-p",
+        "scripts.pytest_m2_results",
+        "--m2-result-file",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-history-boundary-20261022/increment-checks/timing-diagnosis/actual-results.json",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-history-boundary-20261022/increment-checks/timing-diagnosis/actual-junit.xml",
+        "--basetemp",
+        "/Users/joiefu/Project/GridCrew/.tools/m3-history-boundary-20261022/increment-checks/timing-diagnosis/temporary"
+      ],
+      "exit_code": 1,
+      "source_sha256": "07943e3cabad29769c77c2d956433e1795e5626cc7e6fff421108e4ee96d9fe6",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.414
+    },
+    {
+      "label": "security-artifact-final",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit_code": 0,
+      "source_sha256": "866953162afbb29dc8071c323507f78711a1fd1899e2b988d4b2d13cdd1e7190",
+      "source_unchanged": true,
+      "signals": [],
+      "duration_seconds": 1.45
+    }
+  ],
+  "code_files": [
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_history_boundaries.py",
+      "size_bytes": 4113,
+      "sha256": "65e18d6990a49ad91b7d5fdfd23c270a7cbd46ec9408d21ce23f32235dfb0331"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_history_boundary.py",
+      "size_bytes": 7833,
+      "sha256": "dcb744d7a3728124724c4ad0a8792662978041fcb14724c34dd8914eef4a370b"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_history_boundary.py",
+      "size_bytes": 11579,
+      "sha256": "bf40a308a83b364de229318329b216536e48f0e7122ad4111585cd0404caa2f7"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_history_descendants.py",
+      "size_bytes": 21970,
+      "sha256": "183fff4b748043d50a4a905905098e7a6fac48b959c6f7c764a24004b434f7b1"
+    },
+    {
+      "path": "tests/test_m3_history_boundary.py",
+      "size_bytes": 19970,
+      "sha256": "d577a480fa5f76e73caf94016c4df19c3ab8ba2ed26c5a82c2acb107b7877b09"
+    },
+    {
+      "path": "tests/test_m3_history_boundary_judgments.py",
+      "size_bytes": 8735,
+      "sha256": "183a05b7dc8ab6e6166d7c54dd0fb0c578f7e029630a8b5ed77a16fb5d458891"
+    },
+    {
+      "path": "tests/test_m3_history_descendants.py",
+      "size_bytes": 17805,
+      "sha256": "c3eb2bdcbf2cf8c6d74d5908ec03557090d3428552887c005a2ea37f23f53d68"
+    },
+    {
+      "path": "tests/test_m3_native_history_authorization.py",
+      "size_bytes": 25551,
+      "sha256": "5ce149c727bf5241389c8a0a0346ef2a39bbf1d14ae2ed31891afd94e9c43de7"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/evaluation_reads.py",
+      "size_bytes": 7312,
+      "sha256": "bc60427b813a34d2cc221436e766852b3181dfeb5728c0a32c77f0ed20550dea"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/runtime.py",
+      "size_bytes": 28722,
+      "sha256": "a92b27828b8c7c6f7206c560d1eb15dc69418f41b1c1b24c5b318a3b05e6ca1e"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_case_judgments.py",
+      "size_bytes": 27618,
+      "sha256": "bc292d2b7345223b9bad6da3b6edf568fb1bfce6caad2d54c713cf4ca6b8990c"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_native_sources.py",
+      "size_bytes": 16826,
+      "sha256": "db318c6a3c683882ac50808b480e94f51651ebf87e7a64e46ff693ba9042f172"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_native.py",
+      "size_bytes": 12763,
+      "sha256": "bd4a4c93133631db4be4d0144f1977533f00c9e80f73169d4e51834c782fb713"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/evaluation_history.py",
+      "size_bytes": 27919,
+      "sha256": "607bbe7dbe359bf0251e92623ae9fe53a58a283b3126f5607933ef27ddd2377f"
+    },
+    {
+      "path": "tests/fixtures/m3_evaluation_journal_closings.py",
+      "size_bytes": 14351,
+      "sha256": "68fe035dfa4d93036400f325662637bf41ad4d5b8e6c2c7f893f4d7d0fba48ea"
+    },
+    {
+      "path": "tests/fixtures/m3_evaluation_native_sources.py",
+      "size_bytes": 5005,
+      "sha256": "381dc27f03b6e50e6bede0cc2205e2e2c4631357d39ca405d67e3c2a3d342d6c"
+    },
+    {
+      "path": "tests/test_m3_evaluation_native_sources.py",
+      "size_bytes": 11468,
+      "sha256": "195fa01eff34d0afd1a9b124a642b8b3a247921b264da84adbdb679f944e1d04"
+    },
+    {
+      "path": "tests/test_m3_evaluation_timings.py",
+      "size_bytes": 15290,
+      "sha256": "a4df1fef456abfcb3fb69fe7d99457ffdbccc1963972ba91b2960580aa6ece8d"
+    },
+    {
+      "path": "tests/test_m3_historical_counter_composition.py",
+      "size_bytes": 11997,
+      "sha256": "0273d7bc69471e329e4cd9c513118f7b07c2deac6d16030425d952e80b016270"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/evaluation_sources.py",
+      "size_bytes": 8429,
+      "sha256": "0976503a8b94e30a69a1ce36d71c209f9b47882be868fe0a5496815e286a12ec"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/affected-final/start.json",
+      "size_bytes": 767,
+      "sha256": "2a5800727a13081b510b1228d723b08e54f98445c0d7976445baff22def0543b"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/affected-final/process.json",
+      "size_bytes": 42,
+      "sha256": "59e1a2c58739cba90b0b400d6471d178ffd29de23384eeab4c7005c9355cd26a"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/affected-final/result.json",
+      "size_bytes": 804,
+      "sha256": "5c4c90dc49df08af86bce8609d4e2245cf901e85240b0e8e966e1153b7e7c1b0"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/affected-final/stdout.log",
+      "size_bytes": 320,
+      "sha256": "51d30cbc320236db4ff8c5ae409a60778c4b8cd0857628c02a4510e257e38eba"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/affected-final/actual-results.json",
+      "size_bytes": 32882,
+      "sha256": "65d9a8feeefa31faf12d16a957ca99efb35fc74befef501265112d0b89bdf482"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/affected-final/actual-junit.xml",
+      "size_bytes": 17427,
+      "sha256": "1ca6144b7d2868e087d834de39ebae40e371cf2f713ee0f94704e811ecc852b2"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/baseline/start.json",
+      "size_bytes": 314,
+      "sha256": "5c31107dac096325cb9e59c5d647fcb135eec9f17e25840281fac0fbaa80ff67"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/baseline/process.json",
+      "size_bytes": 42,
+      "sha256": "8830f6eebb15bc9181711ae3c644784727dd25859064d3e4406cbaf6ff70a540"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/baseline/result.json",
+      "size_bytes": 352,
+      "sha256": "cf31fdd1fe1428641df22e6e0896aa9adc1ef6a630335fe4f642020b697973ca"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/baseline/stdout.log",
+      "size_bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/contracts-final/start.json",
+      "size_bytes": 232,
+      "sha256": "f348ae0efb5177a16149ef30b37c7b969ae0fd0e9bfc6abdf2931bd1179f7f45"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/contracts-final/process.json",
+      "size_bytes": 42,
+      "sha256": "57a28a5e1906a62596f68c9e4f3d18974eff51a2e98ea8c321015855d29a1ec7"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/contracts-final/result.json",
+      "size_bytes": 269,
+      "sha256": "fc7b435c9ac998cb95d50dba5a2136d06f2718f89319bb9356f9a3b6e19ba99f"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/contracts-final/stdout.log",
+      "size_bytes": 506,
+      "sha256": "bde94dda209f3620ee8e3230492d55e70ff6bf324eae933e3f7ab1a5c47a4832"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/format-corrected/start.json",
+      "size_bytes": 224,
+      "sha256": "02a8f3b1fb7ae1d699f667ebdb28246ddf1c548cb356796ac1784db83e9cf3a6"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/format-corrected/process.json",
+      "size_bytes": 42,
+      "sha256": "6352a22d3dec30634af83f4f8be08e3af40fb5b4c33c1648ca7eb0802fb6ce82"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/format-corrected/result.json",
+      "size_bytes": 261,
+      "sha256": "70b8bc298e45856c0d5511bec045c3d1b36a57d6495ac72563e318c39dfdbefb"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/format-corrected/stdout.log",
+      "size_bytes": 29,
+      "sha256": "9cb1783aa549ec20498a12aa4c8454f8cceb514d85b0271a103b37695a0a988b"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/mypy-corrected/start.json",
+      "size_bytes": 195,
+      "sha256": "7f5d0b7890d516deac02cefb00938cab76d01c2a644f933bfa6955d54b440851"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/mypy-corrected/process.json",
+      "size_bytes": 42,
+      "sha256": "4a3858b056603e297af2b8a89cc13cee862fbece9796f68872851f963de9857c"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/mypy-corrected/result.json",
+      "size_bytes": 232,
+      "sha256": "0b2e57a6d88f6c197aa47db38cfedba40dc583f50be1ca4ff619598b01416ef1"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/mypy-corrected/stdout.log",
+      "size_bytes": 46,
+      "sha256": "51d53c3ee708c7767378fbcfd726124b188c2ad1fbbf0d97900f7e60e38176de"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/mypy-final/start.json",
+      "size_bytes": 195,
+      "sha256": "4beb7ab42450fdf721bbb949033ae5a78ec6eef9413adb5c22fe7e5e159d1251"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/mypy-final/process.json",
+      "size_bytes": 42,
+      "sha256": "6c4916e4b7493ff2d2718530b9bcbb661aeb0c29750eb17c5490ff5922aa879a"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/mypy-final/result.json",
+      "size_bytes": 232,
+      "sha256": "4b17ab08f034cba7020488878b950571af38920ee4476ab12bd6a1b40e4b90ff"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/mypy-final/stdout.log",
+      "size_bytes": 46,
+      "sha256": "51d53c3ee708c7767378fbcfd726124b188c2ad1fbbf0d97900f7e60e38176de"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-final/start.json",
+      "size_bytes": 385,
+      "sha256": "e9d078c6fead02b57ab644654b96107003d028457e87fcb55b12096c19e324e0"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-final/process.json",
+      "size_bytes": 42,
+      "sha256": "61896b30b3f080793ae95a6f016ee83cbac5c2d618cf26a5676a70c8cd65405e"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-final/result.json",
+      "size_bytes": 420,
+      "sha256": "69a8379ae1a83c7ad1b7b9e63afb0b3487462bd999808b63694d18496b4e3f7e"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-final/stdout.log",
+      "size_bytes": 619,
+      "sha256": "006e849032f44cfe011e20cb981413b62e9383146d8d5ab4342cacb2835d4825"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-final-review/start.json",
+      "size_bytes": 294,
+      "sha256": "823f43064c5ecb4030ceac809e5db4149d6b372e93b643892b5954e7c52286d6"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-final-review/process.json",
+      "size_bytes": 42,
+      "sha256": "764f44d71dbc298610c501b35ea8d08cfde333c584ed7786e76271d8fbed437c"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-final-review/result.json",
+      "size_bytes": 331,
+      "sha256": "bd1436de1b5f36dadc0cbf3fa7b3304665e0e9ad59bc6955f1fda5343db15898"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-final-review/stdout.log",
+      "size_bytes": 182,
+      "sha256": "a369f22ec61c6e38f55418172bc291b1cc38ccdc7824af5c082985791281d5b7"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-refresh/start.json",
+      "size_bytes": 379,
+      "sha256": "6c9e0720821b4c0e98245b45bc9b324a623044220b6d6dd93051d65a7a496e3e"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-refresh/process.json",
+      "size_bytes": 42,
+      "sha256": "79339b49f05254972a43a3f98a142a91c300e743c6793812970fa7b118f89e01"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-refresh/result.json",
+      "size_bytes": 415,
+      "sha256": "2c716dd128542c3b75c5c9fb808856d62490f0be263caaa2402cd7119ba5c7d8"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-refresh/stdout.log",
+      "size_bytes": 619,
+      "sha256": "bc9d309aead64a165e22c00855cb6331e1c65d35a681f7f421c12467512e3ea0"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-review/start.json",
+      "size_bytes": 297,
+      "sha256": "235b2df2e868e61a03fb94a461852e6a181baa48f800da9b4657dca88e449d59"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-review/process.json",
+      "size_bytes": 42,
+      "sha256": "fcde2f3681fa582cfb3cc12fd04147b2cc06c139b7d2c642a2511f99dd9b3504"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-review/result.json",
+      "size_bytes": 334,
+      "sha256": "9b832ca5140ac722e0adbc782d31e0123694a471cfd691ff574f3806f41243ea"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/offline-package-review/stdout.log",
+      "size_bytes": 182,
+      "sha256": "1a82319086d8397e642b7bc369744804b68dbf0a3bbadaf2a9080a9170d6df3f"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/ruff-check/start.json",
+      "size_bytes": 208,
+      "sha256": "601a3b769df19f498133049dbdc8e4d8cec32ad6e82da4814636e84a765ee402"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/ruff-check/process.json",
+      "size_bytes": 42,
+      "sha256": "b3172b894582b827446c941920f1c23739b3faf5ff28d83718c779f397e1ff54"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/ruff-check/result.json",
+      "size_bytes": 245,
+      "sha256": "26808ebd6f4550a9289e95833b132afced19ea7e260ceebe2cee3461d3960662"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/ruff-check/stdout.log",
+      "size_bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/ruff-corrected/start.json",
+      "size_bytes": 208,
+      "sha256": "e175b3ac671e1f3e57a538fdd19da7a0b99731f1852a45173126bb08e28067fe"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/ruff-corrected/process.json",
+      "size_bytes": 42,
+      "sha256": "25def2665c1c0f7021cf64e6ea65972bab15ad9b43bc8af60b39172e9093799a"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/ruff-corrected/result.json",
+      "size_bytes": 245,
+      "sha256": "831859b4fed4b6774e606b79cf01c43291eb73c117573c8c9fca034a07843ffd"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/ruff-corrected/stdout.log",
+      "size_bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/ruff-format/start.json",
+      "size_bytes": 224,
+      "sha256": "f6a4363083fe50917d21c2438919eb048978af625367ed11786adacf36330393"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/ruff-format/process.json",
+      "size_bytes": 42,
+      "sha256": "6c1532681d56259658ad9d3f957d5d301cee6789499692dd189e764d882f8325"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/ruff-format/result.json",
+      "size_bytes": 261,
+      "sha256": "03ceee1944e8f216014621c1db489d2fb33f451ae69a591ab887fc8cf89cb1d1"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/ruff-format/stdout.log",
+      "size_bytes": 29,
+      "sha256": "9cb1783aa549ec20498a12aa4c8454f8cceb514d85b0271a103b37695a0a988b"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/s0-freeze/start.json",
+      "size_bytes": 233,
+      "sha256": "48f09ea5dc5419abdfc10ff76a15c599d6787e8984d3f76d344f3f425b19590a"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/s0-freeze/process.json",
+      "size_bytes": 42,
+      "sha256": "3eae9950c16e531f7f771d77524ce341e08c1fb199f8e82b0f2df562d7c14779"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/s0-freeze/result.json",
+      "size_bytes": 270,
+      "sha256": "73bd265354653e9851306337c410e40452ef4165b5f92ac051be5d85f7ffb2ad"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/s0-freeze/stdout.log",
+      "size_bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/security/start.json",
+      "size_bytes": 220,
+      "sha256": "ff382c726f1127659455eeded7a6de8be40da064d5c21453bd929e6c61a9e9f2"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/security/process.json",
+      "size_bytes": 42,
+      "sha256": "c4ace59fd9ef9f26881d47a88aeebbe67c734ff824558ca250e2d2257e028fe2"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/security/result.json",
+      "size_bytes": 257,
+      "sha256": "7198b75d80a2af2e306bbb1e5c858c95f8c3e4de3680f51cd72dc88379910462"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/security/stdout.log",
+      "size_bytes": 112,
+      "sha256": "2d7ac640885eb55b6e657812d0bbab7525fe2d963593b5c853b64bac16b97b2d"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/security-corrected/start.json",
+      "size_bytes": 220,
+      "sha256": "9cb474d5f6f76cd79f30af87e32b853223f122c2448d0a7fab3611e3cd7b7f5b"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/security-corrected/process.json",
+      "size_bytes": 42,
+      "sha256": "497e9fbd763f2215626fa969842b8283592bcdb7b1649b489195973cf0c6ee40"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/security-corrected/result.json",
+      "size_bytes": 257,
+      "sha256": "e018b223b5378012b34cf94278f9ee80a2271b98da06301be193af429a9ec1d9"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/security-corrected/stdout.log",
+      "size_bytes": 41,
+      "sha256": "d556ac6c3be958433ea88191f346e691dc405ea17919d276f14aa460c791a3e4"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/targeted-final/start.json",
+      "size_bytes": 1531,
+      "sha256": "aa02e18fda97876151f9dbcc3dfc4ef3f9f3806e9c8bfdb36c9d2e7cea0e8b69"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/targeted-final/process.json",
+      "size_bytes": 42,
+      "sha256": "2f8ab9a88c85b01eb5d3d7ce90197b900931fd8b58eccfeecd3c1b39c17ab802"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/targeted-final/result.json",
+      "size_bytes": 1570,
+      "sha256": "3ac5e070121311de53e1153f9fd4f3085907574d495dcdd4b44cb18fd89c5551"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/targeted-final/stdout.log",
+      "size_bytes": 4552,
+      "sha256": "9015dfd43f2a0523162b799a311995ca4158be5aa07866cc9593aa652045912f"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/targeted-final/actual-results.json",
+      "size_bytes": 151394,
+      "sha256": "41d82a9fdbd56fd2ecfb8c1a524e4afafc733b9b1761c5d15ff329494cbaf833"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/targeted-final/actual-junit.xml",
+      "size_bytes": 82986,
+      "sha256": "8c5d77dd97fe9578bbc66e51c736ca7efe49f9f5b974129757dbf3aa2b749a18"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/timing-diagnosis/start.json",
+      "size_bytes": 801,
+      "sha256": "7a11357f06b4924b1d19dfeb5b2d513d8d83b4151790c7a87eae227ba2be984a"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/timing-diagnosis/process.json",
+      "size_bytes": 42,
+      "sha256": "2ef2f4275339b46dbd52138710b88324243d9d0786816ae0c75fe0af2fd081e4"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/timing-diagnosis/result.json",
+      "size_bytes": 838,
+      "sha256": "145d5136ee62a9121ac9fee8e78b85c943d692bbfea0c76130d6784940dbe476"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/timing-diagnosis/stdout.log",
+      "size_bytes": 3523,
+      "sha256": "e82f8d39387685ecab3ea9270093763ba8a7985700e8ffe957b57df2288f2185"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/timing-diagnosis/actual-results.json",
+      "size_bytes": 427,
+      "sha256": "8f9ea8dfc70503e11a60ac1fec2a921c24c38382803d766c07cab4e98e52750b"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/timing-diagnosis/actual-junit.xml",
+      "size_bytes": 3754,
+      "sha256": "77cdfba82c5bd3e6094243e75ae442bc0015676ce20545a72a2147d926081cd3"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/test-correction.json",
+      "size_bytes": 369415,
+      "sha256": "f951a3f92083f323079a274cedbd32ac9745c612a51e3ea62a7415d1683b4f0f"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/security-artifact-final/start.json",
+      "size_bytes": 220,
+      "sha256": "9cb474d5f6f76cd79f30af87e32b853223f122c2448d0a7fab3611e3cd7b7f5b"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/security-artifact-final/process.json",
+      "size_bytes": 42,
+      "sha256": "409ec535235a40d410f97da20969f65d9f8b57f4f0d9fb0affe1f2238ae7e003"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/security-artifact-final/result.json",
+      "size_bytes": 256,
+      "sha256": "911aa6d1e6ab1da7f116784e59cfb6779b0e27f575527be71d77ad5557b542bb"
+    },
+    {
+      "path": ".tools/m3-history-boundary-20261022/increment-checks/security-artifact-final/stdout.log",
+      "size_bytes": 41,
+      "sha256": "1b953e5f43c01d35b9d73d560b2cc4c6ba03a1d5883fcee3502b8323aa1630d2"
+    }
+  ],
+  "offline_package_files": [
+    {
+      "path": ".tools/m3-calibration-package-20261022/storage-fix-history-boundary-final/review.json",
+      "size_bytes": 1298,
+      "sha256": "0174bf8d9bed106e393744e4df7fb3d7da3cefa26bbd862f02636e3d20e9fa47"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/storage-fix-history-boundary-final/application/plan.json",
+      "size_bytes": 2559,
+      "sha256": "3ff8a017514c9644e9cb11ad0f540efbbc9b86bb63998202a458519ae75026e2"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/storage-fix-history-boundary-final/intent/plan.json",
+      "size_bytes": 4014,
+      "sha256": "ec3d001d0f5ff129f8d9ed77e03129cb4168036044722de17bcbd84e673313c1"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/storage-fix-history-boundary-final/funding/plan.json",
+      "size_bytes": 1740,
+      "sha256": "672ddb943f2ea37fe66d549cf221e6cc8fcd68066fba769fdbb287a89f3d7f23"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/storage-fix-history-boundary-final/calibration/plan.json",
+      "size_bytes": 2391,
+      "sha256": "c3fec62effc0176e3674599a31a478ddecfe04c47c5cd8dea87160acc39a610e"
+    },
+    {
+      "path": ".tools/m3-calibration-package-20261022/storage-fix-history-boundary-final/execute.py",
+      "size_bytes": 5373,
+      "sha256": "d88911095388d27800877829ce1fb2d9d28454f3eca83719ccbccbdaa381813c"
+    }
+  ],
+  "runtime": {
+    "model_calls": 0,
+    "docker_operations": 0,
+    "database_operations": 0,
+    "storage_operations": 0,
+    "services_restarted": 0,
+    "frontend_started": false,
+    "privacy_pass_issued": false,
+    "milestone_accepted": false
+  },
+  "prior_full_software": {
+    "commit": "1e23c0240e0cf9de76e79ab1820ba8b0d77dd0d8",
+    "passed": 6499,
+    "includes_this_increment": false
+  },
+  "limits": [
+    "source and semantic coverage remain unknown",
+    "non-CAN retry/cron/reset descendant lineage unknown",
+    "archived fixtures are sanitized synthetic sources, not private-original privacy acceptance",
+    "runtime probe and next bounded calibration still awaiting prior pending approval"
+  ],
+  "controller_receipts": [
+    {
+      "check": "targeted-final",
+      "session_id": 13822,
+      "chunk_id": "e9b4e0",
+      "exit_code": 1
+    },
+    {
+      "check": "affected-final",
+      "session_id": 24789,
+      "chunk_id": "6662f1",
+      "exit_code": 0
+    },
+    {
+      "check": "mypy-corrected",
+      "session_id": 69225,
+      "chunk_id": "e4d8c9",
+      "exit_code": 0
+    },
+    {
+      "check": "security-corrected",
+      "session_id": 54524,
+      "chunk_id": "f2da83",
+      "exit_code": 0
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "@gridcrew/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite --host 127.0.0.1",
+    "lint": "eslint src tests vite.config.ts vitest.config.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test -c ../../playwright.config.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@gridcrew/contracts": "workspace:*",
+    "@gridcrew/ui": "workspace:*",
+    "@tanstack/react-query": "5.103.1",
+    "antd": "6.5.4",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "react-router": "8.3.1"
+  },
+  "devDependencies": {
+    "@gridcrew/config": "workspace:*",
+    "@playwright/test": "1.60.0",
+    "@testing-library/jest-dom": "7.0.1",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "@vitejs/plugin-react": "6.1.1",
+    "jsdom": "30.1.0",
+    "typescript": "5.9.3",
+    "vite": "8.1.5",
+    "vitest": "4.1.11"
+  }
+}

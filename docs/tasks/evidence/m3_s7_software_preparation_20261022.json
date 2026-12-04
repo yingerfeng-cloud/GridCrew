@@ -1,0 +1,889 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-21T23:54:56.315732+00:00",
+  "input_commit": "0cb9ab3f6d147c919e2c280f9bb7dafc1ddb9942",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "scope": "software_preparation_and_native_fixture_byte_preservation_not_complete_s7",
+  "source_files": [
+    {
+      "path": ".prettierignore",
+      "bytes": 1807,
+      "sha256": "b2d3625f3756673fe3ee0cfe0958be853fee2c82fffd52807b413efd12db9b07"
+    },
+    {
+      "path": "apps/web/tests/fixtures/employee-activations.json",
+      "bytes": 71442,
+      "sha256": "a8bb61eae94c4d19948f0217f3066cf8ec64fb1ec720011a6eb5d16436d1b8e1"
+    },
+    {
+      "path": "tests/test_m3_schedule_stopped_history.py",
+      "bytes": 1801,
+      "sha256": "8b46bf8e46934a8a78872cf87c2c47722e443467809afe5d7af8f9cf9eec402e"
+    }
+  ],
+  "calibration_design_implementation_approval_records": [
+    {
+      "path": "docs/tasks/GridCrew_M3_S3_首轮模型校准与计量来源澄清提案.md",
+      "bytes": 6418,
+      "sha256": "bc7be6a7c3222762883dd9e9ac4aa9c2bb445198356de6d192f71f497113813e"
+    },
+    {
+      "path": "docs/architecture/adr/ADR-013-m3-bounded-model-calibration.md",
+      "bytes": 4080,
+      "sha256": "49f714776b97b0f4ca288a11c86f8114396c244fde4c8ec0bb0fe3fbba8ffaec"
+    }
+  ],
+  "unchanged_originals": [
+    {
+      "path": "tests/fixtures/m3_history/approval_result_20261019/child.json",
+      "bytes": 27808,
+      "sha256": "2c8e9700af4ff1eff2a9cba0eccbc4cf7f7d8e2099b2cbdc32b1b1250998a276"
+    },
+    {
+      "path": "tests/fixtures/m3_history/approval_result_20261019/native.json",
+      "bytes": 62095,
+      "sha256": "2a57bd5e03c85daa3da46bb24c05f99b773fb5e39a2278aca09e343fa544f748"
+    },
+    {
+      "path": "tests/fixtures/m3_history/approval_result_20261019/parent.json",
+      "bytes": 118192,
+      "sha256": "6d1ab39b8a02be42850221f9660ae9a7fb59a3f49739d1f65f0b0e67fe3d5e95"
+    },
+    {
+      "path": "tests/fixtures/m3_schedule_patch_receipts/continued-native-results.json",
+      "bytes": 4355,
+      "sha256": "90e0c7007ae12899c8b94d0d486d612145bd0d407d39536579c3ba1b13b1a3e7"
+    },
+    {
+      "path": "tests/fixtures/m3_schedule_patch_receipts/continued-native-system-0.json",
+      "bytes": 18951,
+      "sha256": "a35d644d636845fdc0b9db66c1009aeac3329e532ae9cf503fd65907a87dc0bc"
+    },
+    {
+      "path": "tests/fixtures/m3_schedule_patch_receipts/continued-native-system-1.json",
+      "bytes": 25044,
+      "sha256": "0dbffd3cff03e013148918d2d024f13edce5df184ce1c2591241a083e6dbed5c"
+    },
+    {
+      "path": "tests/fixtures/m3_schedule_patch_receipts/direct-native-results.json",
+      "bytes": 4229,
+      "sha256": "b2befb6e5d811731533cc16e89ffb6d26315b5d421020bb7def4e4f89ce539d1"
+    },
+    {
+      "path": "tests/fixtures/m3_schedule_patch_receipts/direct-native-system-0.json",
+      "bytes": 18668,
+      "sha256": "051bf6611c8c411e097a7500eabc9830e727705b4b4c3b86fb025513834f7844"
+    },
+    {
+      "path": "tests/fixtures/m3_schedule_stop_native/native-stopped-occurrence.json",
+      "bytes": 13842,
+      "sha256": "310c355eeeb7466462fcbf0146602be4598e9146c6ac2c680e02e6259f34e019"
+    },
+    {
+      "path": "tests/fixtures/m3_history/approval_result_20261019/manifest.json",
+      "bytes": 3239,
+      "sha256": "e6b3ebac20029fb9522215b21cec1f78d32f14c2a452a060925423354d98810f"
+    },
+    {
+      "path": "tests/fixtures/m3_schedule_patch_receipts/fixture-index.json",
+      "bytes": 2780,
+      "sha256": "c797dd9dad5aafdb17f41db42042d409ca8df68a42c31567598e11cd353eb6ac"
+    },
+    {
+      "path": "tests/fixtures/m3_schedule_stop_native/fixture-index.json",
+      "bytes": 2058,
+      "sha256": "ddd49fa03aae508b86c95cec357dd94ada03c13db146694fdd71a465f6fa8d5e"
+    },
+    {
+      "path": "tests/fixtures/m3_schedule_stop_native/native-results.json",
+      "bytes": 1129,
+      "sha256": "d5e8fc12927f2bf67587a30fc8de8fd04ff924829d2dcf7c191d6b1c88abee19"
+    }
+  ],
+  "original_manifests": [
+    {
+      "path": "docs/tasks/evidence/m3_s5_historical_approval_results_20261019.json",
+      "bytes": 35334,
+      "sha256": "7af631d3db9b50c54e924af88da9fa5cd589c905557a703c5350a2d93e13a838"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_s5_schedule_patch_receipts_20261021.json",
+      "bytes": 29136,
+      "sha256": "7cf756f240b742fc1510b5c7ea1c13783d10d333455e59751c4032e675db39c6"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_s5_schedule_safe_stop_20261021.json",
+      "bytes": 38612,
+      "sha256": "05a2b6dfb5f5883feac72f75a827cc179331bf1a78319b7c6dfa3d0fa23d333c"
+    }
+  ],
+  "backend_input_fingerprint_before_replay_test_change": "41fd95d9092994abe721d60513da1f4d676c20e831b63d2e2080623fdb24bec2",
+  "backend_input_fingerprint_current": "c10dcbebe038f7b3b167f486900cb553e024a11107833f02fd8d9212b1264570",
+  "backend_changed_sources": [
+    "tests/test_m3_schedule_stopped_history.py"
+  ],
+  "checks": [
+    {
+      "label": "python-types",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "mypy",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:01:43.186462+00:00",
+      "duration_seconds": 0.8164854999631643,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/python-types-status.json",
+        "bytes": 184,
+        "sha256": "5f2e803e70aa4ea37c5ee06a9bf8151800205e30326134dada8a934fa0a70861"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/python-types.log",
+        "bytes": 46,
+        "sha256": "ab75c775358dc0cf19a8219b206b5d419d67f369edcdf7ec6562aca34d7ad618"
+      }
+    },
+    {
+      "label": "python-lint",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:01:43.178330+00:00",
+      "duration_seconds": 0.07804012508131564,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/python-lint-status.json",
+        "bytes": 198,
+        "sha256": "4d73fc6f39ec1a6d8547f302576bf02bf0b834dfd27451ffec58b44291201a91"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/python-lint.log",
+        "bytes": 19,
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      }
+    },
+    {
+      "label": "python-format",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:01:43.157612+00:00",
+      "duration_seconds": 0.13125487498473376,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/python-format-status.json",
+        "bytes": 214,
+        "sha256": "68ae879893a044667875db83fa5fe2a91ebbe4c8e17ff54a7288e16911afa27b"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/python-format.log",
+        "bytes": 29,
+        "sha256": "05ba4b31c5dbc76208b6a458d39a8019a91ea98b753e77010b727425448a1946"
+      }
+    },
+    {
+      "label": "dependency-licenses",
+      "command": [
+        ".venv/bin/python",
+        "scripts/license_gate.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:01:43.173990+00:00",
+      "duration_seconds": 0.3018767909379676,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/dependency-licenses-status.json",
+        "bytes": 184,
+        "sha256": "c9b3c28880203ad20cb76c4557d963e456ce4d80a1f2c2095462b862b49b1a3b"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/dependency-licenses.log",
+        "bytes": 131,
+        "sha256": "8cae486ae1da9653bf2c9313f7e9f67db9788cf644de995ff63db417e363a583"
+      }
+    },
+    {
+      "label": "workspace-format",
+      "command": [
+        "pnpm",
+        "exec",
+        "prettier",
+        "--check",
+        "."
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T23:03:29.779141+00:00",
+      "duration_seconds": 3.201637125108391,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/workspace-format-status.json",
+        "bytes": 192,
+        "sha256": "60273981c4ee68166095c90b2f61fd99c8a0be3a347370c44353a4404dab5e8e"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/workspace-format.log",
+        "bytes": 836,
+        "sha256": "0f7c467d091e5fca408cd1428cbb411b6afb4cef39374927808d54225321bbe5"
+      }
+    },
+    {
+      "label": "contracts-current",
+      "command": [
+        ".venv/bin/python",
+        "scripts/check_generated_contracts.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:03:29.775791+00:00",
+      "duration_seconds": 3.2469213330186903,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/contracts-current-status.json",
+        "bytes": 197,
+        "sha256": "ede3598226ab2850c960896deb0e672a07d748cfec397bcd8e2c8aaf1c650773"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/contracts-current.log",
+        "bytes": 506,
+        "sha256": "0cd5305b2cf45c2bea01e1e7a2a90e6ed26a0997cfab1e3658c233e94303eab9"
+      }
+    },
+    {
+      "label": "ts-contracts",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/contracts",
+        "exec",
+        "vitest",
+        "run",
+        "--reporter=default",
+        "--reporter=junit",
+        "--outputFile=/Users/joiefu/Project/GridCrew/.tools/m3-software-gate-20261022/ts-contracts.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:03:29.775293+00:00",
+      "duration_seconds": 0.578856666921638,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/ts-contracts-status.json",
+        "bytes": 371,
+        "sha256": "8680c2f8f8b31188355c4b86a760f7fc851f5acda5db46c1736e880136bec83f"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/ts-contracts.log",
+        "bytes": 588,
+        "sha256": "aa59bf4f661350690251bbab3a92e97340fcad8ab5f5e61ffd66ce8429c4c9b3"
+      },
+      "junit": {
+        "path": ".tools/m3-software-gate-20261022/ts-contracts.xml",
+        "bytes": 678,
+        "sha256": "3a5af711f52d5a377ffd8d95c2f61f69232ee1ae767f162297ffb4b1832d24bf"
+      },
+      "result": {
+        "cases": 2,
+        "passed": 2,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "typescript-types",
+      "command": [
+        "pnpm",
+        "-r",
+        "typecheck"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:06:32.877959+00:00",
+      "duration_seconds": 3.039113333914429,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/typescript-types-status.json",
+        "bytes": 167,
+        "sha256": "7e5974f9d7fe8db55d952d56e153752afdcc6f3b61f1e10fe8f57ca721c79f86"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/typescript-types.log",
+        "bytes": 269,
+        "sha256": "815e450a6172a40f1ef1479d0b62292e6d01fb1d921d6db1eba4bbbaf01d3dee"
+      }
+    },
+    {
+      "label": "typescript-lint",
+      "command": [
+        "pnpm",
+        "-r",
+        "lint"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:06:34.052758+00:00",
+      "duration_seconds": 5.4729039169615135,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/typescript-lint-status.json",
+        "bytes": 163,
+        "sha256": "6ac1d138f720a5e47761cca1d75f776f72456fdcf61e80236a3dff622819037d"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/typescript-lint.log",
+        "bytes": 259,
+        "sha256": "c7fa7f02dc0e252a33cd356b38be8b347a18010e71305d63c3281ab6900a4bcf"
+      }
+    },
+    {
+      "label": "ts-ui",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/ui",
+        "exec",
+        "vitest",
+        "run",
+        "--reporter=default",
+        "--reporter=junit",
+        "--outputFile=/Users/joiefu/Project/GridCrew/.tools/m3-software-gate-20261022/ts-ui.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:10:18.696922+00:00",
+      "duration_seconds": 0.8018989160191268,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/ts-ui-status.json",
+        "bytes": 358,
+        "sha256": "87c6625e6d2ee488a71d9ee3b450ba87f0b0cf7795b7bb6bc47f0212e2d83196"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/ts-ui.log",
+        "bytes": 572,
+        "sha256": "1850bb317ea123e9a2d21287749ccaa3dcdd723e8b0d2dd2a8d59290ea96a332"
+      },
+      "junit": {
+        "path": ".tools/m3-software-gate-20261022/ts-ui.xml",
+        "bytes": 496,
+        "sha256": "c59d505fc056ec6015fcf4a884ece03e30a3eb73b5f3b6ba46ce3d7177cd3c99"
+      },
+      "result": {
+        "cases": 1,
+        "passed": 1,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "frontend-fixture-format",
+      "command": [
+        "pnpm",
+        "exec",
+        "prettier",
+        "--write",
+        "apps/web/tests/fixtures/employee-activations.json"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:13:43.226631+00:00",
+      "duration_seconds": 0.45409158302936703,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/frontend-fixture-format-status.json",
+        "bytes": 242,
+        "sha256": "39cfe1148b1f6a5d5809289941d994c557510059630e5e8d4feb72acea5ecf2c"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/frontend-fixture-format.log",
+        "bytes": 55,
+        "sha256": "c4c8c14e81682767ee756e8f3eb1b39e4c5833345ec0adcd2a282108aec94039"
+      }
+    },
+    {
+      "label": "workspace-format-corrected",
+      "command": [
+        "pnpm",
+        "exec",
+        "prettier",
+        "--check",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:15:30.659764+00:00",
+      "duration_seconds": 5.214793667080812,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/workspace-format-corrected-status.json",
+        "bytes": 192,
+        "sha256": "a528ef0c0ad2b8471c5e27dccdd2dad1dd0082c1feceea3bb726354d8cfb80b7"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/workspace-format-corrected.log",
+        "bytes": 66,
+        "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+      }
+    },
+    {
+      "label": "web-all",
+      "command": [
+        "pnpm",
+        "--filter",
+        "@gridcrew/web",
+        "exec",
+        "vitest",
+        "run",
+        "--maxWorkers=2",
+        "--reporter=default",
+        "--reporter=junit",
+        "--outputFile=/Users/joiefu/Project/GridCrew/.tools/m3-software-gate-20261022/web-all.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:15:30.659774+00:00",
+      "duration_seconds": 43.655125416000374,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/web-all-status.json",
+        "bytes": 383,
+        "sha256": "f942b86e9b873464298e3514332e4465de7ef7a9799ba3cea805c5c143a2b3d3"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/web-all.log",
+        "bytes": 117655,
+        "sha256": "68db4b99e37978e0bcc4fae9ce4438c5bdce18a8befb1b7b77d4681c517a48f6"
+      },
+      "junit": {
+        "path": ".tools/m3-software-gate-20261022/web-all.xml",
+        "bytes": 160616,
+        "sha256": "fd2de11156439e2e7fa9ea409645568dc250a996bc1c227afb4e958641e27b94"
+      },
+      "result": {
+        "cases": 503,
+        "passed": 503,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "s0-current",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:15:30.659762+00:00",
+      "duration_seconds": 4.230249457992613,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/s0-current-status.json",
+        "bytes": 197,
+        "sha256": "6339ae97bc1ddac8224ea5eb445af6ecbb66f93d51a189eb3d4a46870eb3c564"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/s0-current.log",
+        "bytes": 74,
+        "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+      }
+    },
+    {
+      "label": "python-collection",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "--collect-only",
+        "-q",
+        "-m",
+        "not integration and not e2e",
+        "-p",
+        "scripts.pytest_no_skip"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:18:49.593044+00:00",
+      "duration_seconds": 3.360216125031002,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/python-collection-status.json",
+        "bytes": 293,
+        "sha256": "5919fb0f3565fff0bc2db0ee8b2b089cb3c03754b56703cf29e65f0ae8911488"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/python-collection.log",
+        "bytes": 2373341,
+        "sha256": "bf5a86d0b3573274b88f19647312a047f732ea5e73823618eea206d2ace2279d"
+      }
+    },
+    {
+      "label": "typescript-build",
+      "command": [
+        "pnpm",
+        "-r",
+        "build"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:27:09.933378+00:00",
+      "duration_seconds": 1.2453329169657081,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/typescript-build-status.json",
+        "bytes": 164,
+        "sha256": "4feb5cb6681796146e41eedee739dc51f282fc080b9f4ca5b8fc7c2bc6a60479"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/typescript-build.log",
+        "bytes": 1181,
+        "sha256": "2032d3e7a6ee1eb06cc7b72fdbd452a045224eede2c75734e228784d53d8f83a"
+      }
+    },
+    {
+      "label": "retained-source-regression",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_evaluation_approvals.py",
+        "tests/test_m3_schedule_archived_receipts.py",
+        "tests/test_m3_schedule_stopped_history.py",
+        "-p",
+        "scripts.pytest_no_skip",
+        "--tb=short",
+        "-q",
+        "--basetemp=/Users/joiefu/Project/GridCrew/.tools/m3-software-gate-20261022/retained-source-tmp",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-software-gate-20261022/retained-source-regression.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:36:55.908468+00:00",
+      "duration_seconds": 95.71788870904129,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/retained-source-regression-status.json",
+        "bytes": 604,
+        "sha256": "e4c94e06609cefd88ee305a1ae92dc984de381d2d27c089b5d41a690400342f8"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/retained-source-regression.log",
+        "bytes": 2265,
+        "sha256": "2219d165534de8c604c64976e2d3157e4eedc55927cafc94429a25d022575f23"
+      },
+      "junit": {
+        "path": ".tools/m3-software-gate-20261022/retained-source-regression.xml",
+        "bytes": 7025,
+        "sha256": "af10c763275a9a50c278aa1b3234da9f5807ae93586f0b4db2651b590acfa0a6"
+      },
+      "result": {
+        "cases": 44,
+        "passed": 44,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "replay-production-converter",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_schedule_stopped_history.py",
+        "-p",
+        "scripts.pytest_no_skip",
+        "--tb=short",
+        "-q",
+        "--basetemp=/Users/joiefu/Project/GridCrew/.tools/m3-software-gate-20261022/replay-converter-tmp",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-software-gate-20261022/replay-production-converter.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:40:06.553971+00:00",
+      "duration_seconds": 0.943689874955453,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/replay-production-converter-status.json",
+        "bytes": 510,
+        "sha256": "e893dd608d192503a29491f8f0823f7168f3a70da4ef576f74e7ccf60e4f933b"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/replay-production-converter.log",
+        "bytes": 1436,
+        "sha256": "c14def13a1a9aebe6510cb69915b96b52ee4d3c4eb278c6a042e8af138510065"
+      },
+      "junit": {
+        "path": ".tools/m3-software-gate-20261022/replay-production-converter.xml",
+        "bytes": 423,
+        "sha256": "bab532cdc29155d29ac42938729c0cfff89289af885a355298513b6f8a3e7351"
+      },
+      "result": {
+        "cases": 1,
+        "passed": 1,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "python-types-current",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "mypy",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:40:07.657744+00:00",
+      "duration_seconds": 0.8821406670613214,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/python-types-current-status.json",
+        "bytes": 184,
+        "sha256": "f87cce7c5d50267ecd32723e93387a11d5de40c6c549aee231865d2573f88af1"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/python-types-current.log",
+        "bytes": 46,
+        "sha256": "ab75c775358dc0cf19a8219b206b5d419d67f369edcdf7ec6562aca34d7ad618"
+      }
+    },
+    {
+      "label": "python-lint-current",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T23:40:08.700249+00:00",
+      "duration_seconds": 0.073113749967888,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/python-lint-current-status.json",
+        "bytes": 196,
+        "sha256": "9b63777c0835958cb7856f0c77a67b9466bffdf73eb74810fcc1965ac6dd9f38"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/python-lint-current.log",
+        "bytes": 544,
+        "sha256": "421f398f28b7bd765911ed48e68666106dfe46f322c5083ddd102bf8e6db1c01"
+      }
+    },
+    {
+      "label": "python-format-current",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T23:40:08.937484+00:00",
+      "duration_seconds": 0.03852133289910853,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/python-format-current-status.json",
+        "bytes": 214,
+        "sha256": "0a793b8d2f2640a8c6f7a3d2cf700f3c9240447b0494f0a1f834d547c8a3d4e0"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/python-format-current.log",
+        "bytes": 522,
+        "sha256": "cc3173974c3f8eb85c78847d52b6f04d283fa11446bbf27bd3711f2bb81ece93"
+      }
+    },
+    {
+      "label": "replay-final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_schedule_stopped_history.py",
+        "-p",
+        "scripts.pytest_no_skip",
+        "--tb=short",
+        "-q",
+        "--basetemp=/Users/joiefu/Project/GridCrew/.tools/m3-software-gate-20261022/replay-final-tmp",
+        "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-software-gate-20261022/replay-final.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:40:38.924426+00:00",
+      "duration_seconds": 1.0383857080014423,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/replay-final-status.json",
+        "bytes": 492,
+        "sha256": "c06b1992b3b5fecf7406e93919fa0927f7f3302d4ae6ea4830e75be29fede529"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/replay-final.log",
+        "bytes": 1421,
+        "sha256": "6f33712d2fc6ed71e915fe97856203407813c7fff548f07921e1d0f3e2a6ae42"
+      },
+      "junit": {
+        "path": ".tools/m3-software-gate-20261022/replay-final.xml",
+        "bytes": 423,
+        "sha256": "9fa64e6abd57638775e7d2af6d5e41268e3c518578795e8a4b205a5152bae6bd"
+      },
+      "result": {
+        "cases": 1,
+        "passed": 1,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "label": "python-lint-final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:40:38.923880+00:00",
+      "duration_seconds": 0.07895887503400445,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/python-lint-final-status.json",
+        "bytes": 198,
+        "sha256": "086ad185086b0f9cdd8d5991b0eb0609acfddfeef655b2490e706d6a39ecd910"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/python-lint-final.log",
+        "bytes": 19,
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      }
+    },
+    {
+      "label": "python-format-final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:40:38.950611+00:00",
+      "duration_seconds": 0.07778774993494153,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/python-format-final-status.json",
+        "bytes": 214,
+        "sha256": "8ca8aec29d13017a02a9287fb4a3e56afa346f496ae155e091a558c449046f9a"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/python-format-final.log",
+        "bytes": 29,
+        "sha256": "28320fbcb7bb7711cd282a273396869e644ceb4b9b3df5dea7568a6a34b2821d"
+      }
+    },
+    {
+      "label": "python-types-final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "mypy",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T23:40:38.931981+00:00",
+      "duration_seconds": 0.5606991249369457,
+      "status": {
+        "path": ".tools/m3-software-gate-20261022/python-types-final-status.json",
+        "bytes": 184,
+        "sha256": "c7bd55ab9ba9d1a078fb1b27c3524e2519fd8a17bda15521124ad40881a6824a"
+      },
+      "log": {
+        "path": ".tools/m3-software-gate-20261022/python-types-final.log",
+        "bytes": 46,
+        "sha256": "ab75c775358dc0cf19a8219b206b5d419d67f369edcdf7ec6562aca34d7ad618"
+      }
+    }
+  ],
+  "private_refs": [
+    {
+      "path": ".tools/m3-software-gate-20261022/run.py",
+      "bytes": 649,
+      "sha256": "ad80a33cefc8790dac392e2ee18ddc3d6a438dc74fe251611696250fbce6d5d1"
+    },
+    {
+      "path": ".tools/m3-software-gate-20261022/build_evidence.py",
+      "bytes": 8846,
+      "sha256": "4d894f0b7730d6b09ed5c246c5a58d892762d6fd0ecbef52668164b8766302ad"
+    },
+    {
+      "path": ".tools/m3-software-gate-20261022/archived-fixtures-before.json",
+      "bytes": 1903,
+      "sha256": "177f53ed8bc8cb901d8e786842ebd6876995bf353eb45fbcb126ddab4d83410d"
+    },
+    {
+      "path": ".tools/m3-software-gate-20261022/archived-fixtures-pins-before.json",
+      "bytes": 2954,
+      "sha256": "ef0e0e1f45b39d33f21ba8b24dae21b36467e023f74af512af9d0837265f6096"
+    },
+    {
+      "path": ".tools/m3-software-gate-20261022/employee-activations-before.json",
+      "bytes": 71602,
+      "sha256": "2f654e67bae7c5931ef4f18df42d888123198eb4373c4ba78e0fd3236928d8bc"
+    },
+    {
+      "path": ".tools/m3-software-gate-20261022/python-all-first.log",
+      "bytes": 5527,
+      "sha256": "35165ef43336a7a5f3ab5ee8973961517ca3a72ab579f7df149173c8d703ab3b"
+    },
+    {
+      "path": ".tools/m3-software-gate-20261022/python-all-first-terminal-observation.json",
+      "bytes": 678,
+      "sha256": "13ff57b0d0c3105192d8f3b32e1604efe92660293fe7e3078da807e500149a02"
+    },
+    {
+      "path": ".tools/m3-software-gate-20261022/post-timeout-process-observation.json",
+      "bytes": 86,
+      "sha256": "d84568265614308aba80acb6c58de6cc11e5d7360ffe4df30b04d95c010f3c94"
+    },
+    {
+      "path": ".tools/m3-software-gate-20261022/post-timeout-exact-native-process-observation.json",
+      "bytes": 301,
+      "sha256": "278733b1eb12e82b95be77916959bfa80d7d5d74da6f1a95c35c3dd3303d5883"
+    },
+    {
+      "path": ".tools/m3-software-gate-20261022/approved-m3-source-scope.json",
+      "bytes": 346,
+      "sha256": "f04e4d43a3acb74e8fd9a040fdb3f900254ad5e9ef608cd228cbba71e7854e2b"
+    }
+  ],
+  "supplemental_legacy_git_check": {
+    "exit": 1,
+    "scope": "M-1C main-only policy; not the approved M3 branch policy",
+    "status": {
+      "path": ".tools/m3-software-gate-20261022/baseline-committed-status.json",
+      "bytes": 298,
+      "sha256": "a8aad2ca12706bd251527474cd3604872d7a363515aa7d050b01d672fcf4b1b8"
+    },
+    "log": {
+      "path": ".tools/m3-software-gate-20261022/baseline-committed.log",
+      "bytes": 110,
+      "sha256": "7ada08326a2e8f39f123069d5c362df3adba69addd21c08e8d8340e409bb6717"
+    },
+    "approved_m3_source_scope": {
+      "path": ".tools/m3-software-gate-20261022/approved-m3-source-scope.json",
+      "bytes": 346,
+      "sha256": "f04e4d43a3acb74e8fd9a040fdb3f900254ad5e9ef608cd228cbba71e7854e2b"
+    }
+  },
+  "validation_limits": {
+    "typescript_package_cases": 506,
+    "web_cases_included_in_typescript_total": 503,
+    "retained_source_cases": 44,
+    "overlapping_replay_case_rechecked_with_production_converter": 1,
+    "replay_repeat_not_added_to_distinct_case_count": true,
+    "python_discovered_selected_cases": 6041,
+    "python_discovered_excluded_integration_e2e_cases": 523,
+    "full_python_run_passed": false,
+    "full_python_run_terminal": "1800-second wrapper TimeoutExpired; no JUnit; no verified passing case count",
+    "partial_stdout_not_counted_as_passing_cases": true,
+    "originals_preserved_against_previous_proof_and_input_commit": 13,
+    "frontend_fixture_changed_json_values": false,
+    "fresh_clone_and_frozen_install_executed": false,
+    "complete_s7_or_unified_m0_m3_acceptance_passed": false,
+    "calibration_design_and_implementation_approved": true,
+    "calibration_entry_implemented": false,
+    "calibration_runtime_approved_or_enabled": false,
+    "real_model_calls_docker_oidc_postgresql_s3_preview_runs": 0
+  },
+  "post_manifest_verification_paths": [
+    ".tools/m3-software-gate-20261022/baseline-final-status.json",
+    ".tools/m3-software-gate-20261022/security-final-status.json",
+    ".tools/m3-software-gate-20261022/evidence-qualified-status.json"
+  ]
+}

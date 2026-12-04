@@ -1,0 +1,52 @@
+{
+  "scope": "owned-native-worker-health-probes-only",
+  "captured_date": "2026-09-28",
+  "server": "1.31.2",
+  "sdk": "1.30.0",
+  "producer": "tests/integration/test_m2_worker_health.py",
+  "capture": "read-only ListNamespaces/ListWorkflowExecutions/fetch_history on the exact owned loopback server",
+  "last_committed_source": "701b19b9de2f285a0f81d0720f77795bb6c5af4f",
+  "s6_source_uncommitted": true,
+  "business_task_evidence": false,
+  "history_archive": false,
+  "candidate_frozen": false,
+  "references": [
+    {
+      "namespace": "s6-worker-health-98534983f47041159470a75520016ab4",
+      "workflow_id": "s6-owned-health-smoke-783db3ec-c3b1-4976-bff6-eb91a1ab5d60",
+      "run_id": "01a0e7bf-afcb-7dbe-8e22-4adb586db477",
+      "native_status": "FAILED",
+      "native_close_time": "2026-09-28T11:21:57.498910+00:00",
+      "history_event_count": 17,
+      "last_event_type": 3,
+      "reason": "actual S3 probe hit the unavailable local system proxy; failure retained, not erased"
+    },
+    {
+      "namespace": "s6-worker-health-7d80ff4f007047e989200fac0bc58a69",
+      "workflow_id": "s6-owned-health-smoke-8a13f45c-9770-4c8d-87c5-8761db73584a",
+      "run_id": "01a0e7c0-fd10-7cb2-ab75-02d74e7dd84d",
+      "native_status": "COMPLETED",
+      "native_close_time": "2026-09-28T11:23:00.907027+00:00",
+      "history_event_count": 17,
+      "last_event_type": 2
+    },
+    {
+      "namespace": "s6-worker-health-7d44dc7139944c54909c4c6b94b91e15",
+      "workflow_id": "s6-owned-health-smoke-8cff5160-0492-4c37-9516-840dcdb5a786",
+      "run_id": "01a0e7c3-7fbb-716b-b093-388f2c6ec41f",
+      "native_status": "COMPLETED",
+      "native_close_time": "2026-09-28T11:25:45.444826+00:00",
+      "history_event_count": 17,
+      "last_event_type": 2
+    },
+    {
+      "namespace": "s6-worker-health-37a5b729ef4f45f8bd41e360b3c14266",
+      "workflow_id": "s6-owned-health-smoke-8ded49fb-0b2c-44ee-a5e8-de0949e8aa57",
+      "run_id": "01a0e7c7-12dd-71a0-ad88-60109c4bac88",
+      "native_status": "COMPLETED",
+      "native_close_time": "2026-09-28T11:29:39.698369+00:00",
+      "history_event_count": 17,
+      "last_event_type": 2
+    }
+  ]
+}

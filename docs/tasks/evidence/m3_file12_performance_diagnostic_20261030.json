@@ -1,0 +1,128 @@
+{
+  "status": "performance_diagnostic_failed_structural_fix_software_validated_not_runtime_adopted",
+  "profiled_source_sha256": "9303ae10f8c8ab812c2f96b0b02dfc71c6faeb206f260eac3013a8ee3f90d563",
+  "software_candidate_source_sha256": "831eafb5766350a275e732c3124341d47e3f4d223881838b3e7c91c80399c4a4",
+  "evaluation_run_id": "71cf79cb-28aa-56fc-a3fb-1d0ac000679c",
+  "task_id": "ba4dd9a9-035e-5adf-b6b4-a6a8a8feccd6",
+  "native_run_id": "01a18a4b-6ead-7494-a89c-3ff63e37b323",
+  "native_status": "FAILED",
+  "native_seconds": 255.611,
+  "model_requests": 1,
+  "usage": {
+    "input_tokens": 5268,
+    "output_tokens": 1124,
+    "reasoning_output_tokens": 56
+  },
+  "delivery_count": 0,
+  "other179_pending_attempt0": true,
+  "old_File9_dispatch_hash": "834bceab026f6a9958a25b6574e0521c5dd9a2738d6c9adde641a7c1653face9",
+  "native_failure_reconciled": true,
+  "ordinary_workers_restored": {
+    "tool": 19800,
+    "artifact": 20086
+  },
+  "remaining_native_workflow": "only owned Agent evaluation control Run71; all179 cases undispatched",
+  "native_deadlines_or_IAM_limits_changed": false,
+  "whole_Task_performance_passed": false,
+  "M3_stage": "S5",
+  "M3_accepted": false,
+  "diagnostic_limits": [
+    "cProfile includes startup/idle/retries and extra overhead; not formal normal P95 evidence",
+    "async/greenlet profiler call counts include resumes; only synchronous task_agent_plan303 used as rebuild count",
+    "two broad fixture profile cases remained536 rebuilds and approximately46sec; no wholegraph speedup proven"
+  ],
+  "structural_fix": {
+    "same_source_dependency_reads_before": 6,
+    "after": 4,
+    "complete_graph_reads": 2,
+    "current_checks": 2,
+    "different_source_fallback_total_reads": 6,
+    "IAM_cache": false,
+    "software_tests": 108,
+    "root_broader_regression": {
+      "passed": 125,
+      "errors": 0,
+      "failures": 0,
+      "seconds": 79.19,
+      "overlaps_108_not_summed": true
+    },
+    "ten_runtime_binding_pins_unchanged": true,
+    "target_paired_fixture": {
+      "pairs": 5,
+      "all_return_fields_equal": true,
+      "source_entries_before_after": [
+        6,
+        4
+      ],
+      "median_before_seconds": 0.07372637488879263,
+      "median_after_seconds": 0.05481329211033881,
+      "ratio_new_old": 0.7434692427644525,
+      "whole_Task_speedup_proven": false
+    },
+    "ruff_format_files": 4
+  },
+  "SQL_alternatives": "Both complete PG snapshot equivalence checks passed20pairs; oneSQL andtwoSQL variants slower and rejected, originalreader restored.",
+  "preparation_failures": [
+    "observer1 local receipt variable shadowing; repaired observer2 watched same Task/Run, no resend",
+    "PG comparator initially labeled service executor as digital_employee; old/new both denied, corrected using actual employee principal and database types",
+    "first exact reconciliation preparation called a source-bound saved_registration derivation after code changed; stopped before mutation, then used the fixed typed persisted receipt for canonical reconciliation"
+  ],
+  "references": {
+    ".tools/m3-runtime-profile-20261030/revision-2/profile/tool/runtime.pstats": {
+      "bytes": 3496624,
+      "sha256": "fd5c8b139f129b492719a0e17027388855ae13e11a4e56585f0138890b3fd062"
+    },
+    ".tools/m3-runtime-profile-20261030/revision-2/profile/artifact/runtime.pstats": {
+      "bytes": 2956542,
+      "sha256": "97309354ebb2c9c657d392aae8ef4cb659fa8d66d76343de5b7cc9d14533cee2"
+    },
+    ".tools/m3-runtime-profile-20261030/revision-3/final-restored-readback.json": {
+      "bytes": 3614,
+      "sha256": "e3fd2c4e0d76df4ec1e649475ec715f98a660194afb8bf69fa07cbd7f8daf93e"
+    },
+    ".tools/m3-runtime-profile-20261030/selected-failure-reconciliation.json": {
+      "bytes": 358,
+      "sha256": "0856295416127151f75216bba6102951d7ab92f6be0ddcf242b8b82682f08a15"
+    },
+    ".tools/m3-runtime-profile-20261030/authorization-alternatives-decision.json": {
+      "bytes": 1256,
+      "sha256": "749055fa2e25c23720b412fe5d6a461569bc28e5aa7082eeb359a1315211ccef"
+    },
+    ".tools/m3-runtime-profile-20261030/actual-PG-paired-1.json": {
+      "bytes": 7178,
+      "sha256": "b7f556c4159a3003d4681437d4875b3fc13b3a34aaa274dc5b703fd90a07789d"
+    },
+    ".tools/m3-runtime-profile-20261030/actual-PG-paired-2.json": {
+      "bytes": 7176,
+      "sha256": "368ecf817a84ab24d9ab359bcf6a6d7ad0332b8d8252d8f16196c2cde65a2952"
+    },
+    ".tools/m3-runtime-profile-20261030/cheap-graph-comparison-1.json": {
+      "bytes": 354,
+      "sha256": "3e321a114d41ae8a848c0de224e6bc41347292dab487ba13c201c78654469d32"
+    },
+    ".tools/m3-runtime-profile-20261030/checked-output-source-reuse-validation.json": {
+      "bytes": 2019,
+      "sha256": "f6eac1a1267af26a12d56f6e31570886964a335a577ced70bbc61f3b60244409"
+    },
+    ".tools/m3-file12-witness-v2-20261030/full180/formal-N04-helper-v2/formal-N04/observation-1/summary.json": {
+      "bytes": 3729,
+      "sha256": "440cf19a3832cc3bef29fca0ef16f5c02f5b152a0e735dc9b7048764b2b964a9"
+    },
+    ".tools/m3-file12-witness-v2-20261030/full180/formal-N04-helper-v2/formal-N04/observation-2/summary.json": {
+      "bytes": 5010,
+      "sha256": "f7f643f7b2c61749b0f4d00f509dc903f756640b2511874959e63b9113b14bf0"
+    },
+    ".tools/m3-runtime-profile-20261030/target-check-paired-1.json": {
+      "bytes": 3072,
+      "sha256": "3c3ee93a1eb353c51ebd638263f4fe695ce02298d1a976df406f3a270cc8edd0"
+    },
+    ".tools/m3-runtime-profile-20261030/root-regression.xml": {
+      "bytes": 20605,
+      "sha256": "5cbd64613e2cfdb53cc60f4162dcb43d0faa4246a0970d9fdd41b19e1e33354f"
+    },
+    ".tools/m3-runtime-profile-20261030/checked-output-source-reuse.patch": {
+      "bytes": 16912,
+      "sha256": "793456f3c402c7f840da2d708248925276f23351412da4593a530153df091e93"
+    }
+  }
+}

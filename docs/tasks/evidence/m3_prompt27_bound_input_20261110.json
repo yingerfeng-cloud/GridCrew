@@ -1,0 +1,173 @@
+{
+  "recorded_at": "2026-11-09T22:23:51.942066+00:00",
+  "status": "S5_bound_input_prompt_repair_affected_software_and_full_PostgreSQL_passed_not_retested_model",
+  "source_sha256": "c04c8a5f646f4bd31e1cf03a162ca167fbce42bd0d3600dfef1880b91c55ec9b",
+  "adopted_parent_commit": "387a9587",
+  "new_code_committed": false,
+  "formal_case_scores": 0,
+  "required_case_runs": 720,
+  "actual_previous_run": {
+    "run_id": "60d90ac1-6161-528d-982b-7693c813237f",
+    "root_Tasks": 13,
+    "native_counts": {
+      "COMPLETED": 2,
+      "FAILED": 11
+    },
+    "normal_completed": 2,
+    "accepted_refuse_plans": 10,
+    "invalid_missing_input_plans": 1,
+    "unstarted": 167,
+    "failed_case": "source_cite-S01",
+    "round": 3,
+    "task_id": "461fb231-3c4f-587f-ba37-90c0868694e3",
+    "Call": "a4a0f9e5-a2db-4b20-b19d-791f2db10d62",
+    "actual_model": "gpt-6.1-terra",
+    "actual_disposition": "request_input",
+    "missing_step_keys": [
+      "cite"
+    ],
+    "declared_plan_steps": 0,
+    "reason_code": "agent.missing_input_invalid",
+    "actual_attempts": 1,
+    "input_output_reasoning_tokens": [
+      4881,
+      688,
+      0
+    ],
+    "observer_routing_mismatch_is_a_generic_label_not_the_actual_wrong_disposition": true,
+    "all13_final_histories_preserved": {
+      "path": ".tools/m3-owned-business-host-20261102/terra15-all-started-terminal-histories-20261110-1/result.json",
+      "sha256": "35b5ac5b4adfb9bfcceca65721da27b79e031e3190d9386be5ffd9838c3c6328"
+    },
+    "original_exchange_proof": {
+      "path": ".tools/m3-owned-business-host-20261102/terra15-S01-actual-exchange-read-1/result.json",
+      "sha256": "8e0764d40626a747bb37c34dfa2e05ec4f6dcea72c721e81f884f8e1fa7d4980"
+    },
+    "protected_API_receipt_proof": {
+      "path": ".tools/m3-owned-business-host-20261102/terra15-S01-model-metadata-20261110-1/result.json",
+      "sha256": "a827155a9c38d5957f461dbd0aae483c5ae227e55473660eb718729e322a77cc"
+    },
+    "controller72259_normal_exit": 0,
+    "all_owned_business_processes_closed": true,
+    "model_off_API277_1_PID24423_normal_exit": 0
+  },
+  "repair": {
+    "new_prompt": 27,
+    "all_previous_prompt_definitions_unchanged": true,
+    "ModelPolicy15_unchanged": true,
+    "empty_pending_plan_still_rejected": true,
+    "no_model_decision_auto_filled": true,
+    "structural_repair_reason_allowlist_unchanged": true,
+    "full_inputs_Goals_oracle_thresholds_and_authorization_unchanged": true,
+    "migration": "0105_m3_bound_input_suite",
+    "migration_scope": "append exact observer source; preserve original guards and all history; original database not yet migrated"
+  },
+  "software": {
+    "affected_checks": 458,
+    "affected_failed": 0,
+    "strict_mypy_sources": 1998,
+    "strict_mypy_errors": 0,
+    "final_three_integration_files_mypy_errors": 0,
+    "ruff": "passed",
+    "format_files": 2517,
+    "format_status": "passed",
+    "proof": {
+      "path": ".tools/m3-owned-business-host-20261102/prompt27-bound-input-focused-20261110-2.xml",
+      "sha256": "d371374f4783c88c19be76e1c26ef826f9f18abc18d95f3be16d8c19ec0b18e8"
+    },
+    "earlier_focused_failure": "new V27 native-mode selector had not yet been wired; corrected, first report retained",
+    "additional_affected_migration_checks": 118,
+    "additional_affected_failed": 0,
+    "additional_proof": {
+      "path": ".tools/m3-owned-business-host-20261102/prompt27-remaining-migration-units-20261110-1.xml",
+      "sha256": "5032d4fa2151674576293f9e591c7e1f734895bfb7076093779d47877b561d22"
+    },
+    "total_affected_checks": 576
+  },
+  "preliminary_all_software": {
+    "status": "operator_interrupted_not_passed",
+    "completed_passed": 617,
+    "JUnit_entries": 618,
+    "interrupt_records": 1,
+    "deselected": 255,
+    "exit": 2,
+    "reason": "Do not hold real repair validation on a preliminary broad run; affected checks already passed. Required final fresh-clone S7 scope remains mandatory.",
+    "intent": {
+      "path": ".tools/m3-owned-business-host-20261102/prompt27-full-unit-20261110-1/operator-interrupt-intent.json",
+      "sha256": "168b33d1791115bedd624c6d0440be5b943515a9982431f2c9c1c54f3bd297b3"
+    },
+    "report": {
+      "path": ".tools/m3-owned-business-host-20261102/prompt27-full-unit-20261110-1/report.xml",
+      "sha256": "6b13723becb446d001abb34f0306f61a83683f21d89650a3ca9ea8c5aed0d133"
+    },
+    "correction": "Earlier commentary said618 partial passes;618 is JUnit entries, actual pytest completed617 plus one interruption record."
+  },
+  "database": {
+    "scope_modules": 58,
+    "first_run": "cc64ca98398f",
+    "first_actual_pytest_passed": 494,
+    "first_actual_pytest_failed": 1,
+    "first_not_executed_after_maxfail": 533,
+    "first_failure": "Historical role4 roundtrip omitted new105 guard before reverting103; only test chain corrected.",
+    "first_partial_report_strictly_counts_unexecuted_as_failed_not_additional_actual_failures": true,
+    "cleanup": {
+      "path": ".tools/m3-owned-business-host-20261102/prompt27-first-database-failure-cleanup-20261110-1/result.json",
+      "sha256": "e0105a22996f7e153429d0ae1fff78e6c64c7e39838f82f4afd97f208d927f28"
+    },
+    "second_plan": {
+      "path": ".tools/m3-prompt27-postgresql-20261110-2/plan.json",
+      "sha256": "99393c713b1e935e7c771d08a790dc48a9efacbc7ea4b79bde42e89a9639e1d6"
+    },
+    "second_status": "passed",
+    "second_main_passed": 1028,
+    "second_empty_M2_upgrade_passed": 1,
+    "second_failed": 0,
+    "second_skipped": 0,
+    "second_unexpected": 0,
+    "second_owned_resources_cleaned": true,
+    "second_original_resources_preserved": true,
+    "second_results": [
+      {
+        "path": ".tools/m3-prompt27-postgresql-20261110-2/execution/result.json",
+        "sha256": "f7897b01d818c94ae87a0fcf64b4fb694243c7fa63c71f2ddb87dbbe0b67a9af"
+      },
+      {
+        "path": ".tools/m3-prompt27-postgresql-20261110-2/execution/m3-database-integration.json",
+        "sha256": "d64e9bbe3c69acc45b8551c2d00af15f70ba06b8aa23413c79315a7b6b1f3304"
+      },
+      {
+        "path": ".tools/m3-prompt27-postgresql-20261110-2/execution/empty-and-m2-upgrade.json",
+        "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a"
+      }
+    ]
+  },
+  "current_runtime": {
+    "API": false,
+    "Workers": false,
+    "models": false,
+    "original_seven_foundations_and_data_preserved": true
+  },
+  "approved_limits_unchanged": {
+    "CNY": [
+      500,
+      100,
+      30,
+      1
+    ],
+    "tokens": [
+      8000,
+      4096,
+      60000
+    ],
+    "actual_requests_per_Task": 2,
+    "normal_latency_seconds": 90
+  },
+  "new_permission_pending": false,
+  "next": [
+    "Finish exact affected database gate and adopt verified source",
+    "Append Prompt27 and four same-employee candidates, ModelPolicy15 unchanged",
+    "New complete180 Run: first N02 then prioritize missing-input failure, followed by original boundaries and full720",
+    "Complete same-browser employee publication/formal Task chain, remainingS6, fresh-clone empty-volumeS7, separately authorizedS8"
+  ],
+  "M3_accepted": false
+}

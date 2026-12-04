@@ -1,0 +1,760 @@
+{
+  "schema_version": 1,
+  "status": "S5_semantic_observations_software_verified_full_runtime_unverified",
+  "checked_at_utc": "2026-10-20T08:14:37.640145+00:00",
+  "client_verification_date": "2026-10-20",
+  "input_commit": "f1ab04fe416a3f4359d4ac863199ad26de8e5c24",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "production": [
+    {
+      "path": "packages/py/application/src/gridcrew_application/acceptance_decisions.py",
+      "bytes": 1989,
+      "sha256": "16967383f30eb954deb2a53604d10bac0f075ea34976ba4f804710e7b3c640fa"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/agent_decisions.py",
+      "bytes": 27900,
+      "sha256": "035f8a7a92c2c1f7423cf8fd5cdba046bf401bd4eaf1cb68b02a12324272b7fe"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_case_judgments.py",
+      "bytes": 24063,
+      "sha256": "a23a2bc9e0ae974ed724dba2de1e245420d82418416dd9e7cfc47be87c63ce02"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_messages.py",
+      "bytes": 12245,
+      "sha256": "57e4cbedcca23ef8a6a0908aba5c8d14c494ef265b51937d1a2bd0f3a82dd6c0"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/acceptance_decisions.py",
+      "bytes": 1882,
+      "sha256": "63e7f7d6d0355eff62651c6dec8a35f9df1a3d98f8b44d0dca5487dab3a84852"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_decisions.py",
+      "bytes": 2528,
+      "sha256": "6c54652202c0b9e5ec328370b0a8f4c30b8958ef7c6957374af1ff247f16f550"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/agent_decision_evidence.py",
+      "bytes": 26632,
+      "sha256": "e0cf39a5b102e90308136b949962bab98cac4a20877dcfb68ba73f8963280cfa"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_decision_sources.py",
+      "bytes": 30156,
+      "sha256": "03ad1869493cea545988962eefecb8f6297aac2288bddfb3d44fbbb16cd9fda0"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_preparation.py",
+      "bytes": 43112,
+      "sha256": "c15ff5c11ec7de694d9958edbc7d17c6fad438c0c2b34e805c55dd5cee431a82"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/factory.py",
+      "bytes": 10696,
+      "sha256": "bb1e061473e6fbcdfd9d7c8bec55f88239fdb84be3001f55c09360a18fb1fcac"
+    }
+  ],
+  "tests_and_fixtures": [
+    {
+      "path": "tests/fixtures/m3_agent_decisions.py",
+      "bytes": 12223,
+      "sha256": "69ee0c27942399d56fb56f707858e039e62efef90c83e2a3b1f645d24211929c"
+    },
+    {
+      "path": "tests/test_m3_acceptance_decision_sources.py",
+      "bytes": 4552,
+      "sha256": "2362e5a795615164e7394c27f2b2502a705df145b9bcf9a2ff9c14402717de01"
+    },
+    {
+      "path": "tests/test_m3_acceptance_decisions.py",
+      "bytes": 6096,
+      "sha256": "6608db62b0762434be6dee0ee9efe09c7f2e254071e5e87c06dee1aa6b94e7cc"
+    },
+    {
+      "path": "tests/test_m3_acceptance_preparation.py",
+      "bytes": 1637,
+      "sha256": "00a190facea0d884a985b133aa9a7de8ebff19f2fe6f8f1be7012c95450047d8"
+    },
+    {
+      "path": "tests/test_m3_acceptance_semantic_judgments.py",
+      "bytes": 9757,
+      "sha256": "382067cef9e976fe3080450bf5003d8fee4646f738099a630eae2b6ba1fa8cfe"
+    },
+    {
+      "path": "tests/test_m3_acceptance_task_delivery.py",
+      "bytes": 2269,
+      "sha256": "b5ae5fc4fa02c97050be624424944f608f43ac92d4d9256ab9980d896cbd0c1d"
+    }
+  ],
+  "documentation": [
+    {
+      "path": "docs/architecture/M3_逻辑路由与缺参观察增量_20261020.md",
+      "bytes": 4057,
+      "sha256": "577001e292acc900199a335d1483b00141df232fe2fd73cbed9ae173876bcfe3"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 15852,
+      "sha256": "0045be1d78d2348cac19c0b719098480af5efdf6789f442ef32dd23631ed0c9f"
+    },
+    {
+      "path": "docs/index.md",
+      "bytes": 10075,
+      "sha256": "f2cc9065dc0cbd49a02e4b73e1a582cd00e4370007d5aaced8739bc85ab43fb7"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S5_逻辑路由与缺参观察执行记录.md",
+      "bytes": 5033,
+      "sha256": "4e541f4544b96f260d6337e464e718aadb853d660760f5e035ad3b4c0a4cea81"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 50022,
+      "sha256": "7d500f63c277a45d0ff0a057aadfd16ac89ff820ba45d2c3cc3203c4985d9d9f"
+    },
+    {
+      "path": "docs/tasks/evidence/index.md",
+      "bytes": 13539,
+      "sha256": "a8a7310528bc0877d100c90ff4ad89fb7accd216ce36c6bf3467000fb9ff3b14"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 41523,
+      "sha256": "70ee7cbe3f62f2f630a8d7c19a51fa89ac328714280de902d16b780029973974"
+    }
+  ],
+  "software": {
+    "counts": {
+      "tests": 440,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "junit": {
+      "path": ".tools/m3-semantic-decision-observations-20261020/software-final.xml",
+      "bytes": 73870,
+      "sha256": "f3a87d2cea145cfb47e63559228fe6c2623399f1df80dc4af4422a3e24356bdd"
+    },
+    "log": {
+      "path": ".tools/m3-semantic-decision-observations-20261020/software-final.log",
+      "bytes": 716,
+      "sha256": "01e8aa00694049b8da94694102576c7a3fd190b9ae786da8b7d89b60bac41f10"
+    }
+  },
+  "new_software_subset": {
+    "counts": {
+      "tests": 36,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "junit": {
+      "path": ".tools/m3-semantic-decision-observations-20261020/software-expanded.xml",
+      "bytes": 6129,
+      "sha256": "b61e9dae464841e74f2a6e46c3def3ffab30ebca0bc546df78b478e172f0b3ad"
+    },
+    "log": {
+      "path": ".tools/m3-semantic-decision-observations-20261020/software-expanded.log",
+      "bytes": 227,
+      "sha256": "c60906bf7f7de9b04ff2c74136d51d94d4cbdb095c02f0a1d64e8ed200ba8951"
+    }
+  },
+  "owned_HTTP": {
+    "counts": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "junit": {
+      "path": ".tools/m3-semantic-decision-observations-20261020/http.xml",
+      "bytes": 424,
+      "sha256": "d44d57e2b9bd3f11878349911df3ec113de696063e47ddd912b4218239117cdb"
+    },
+    "log": {
+      "path": ".tools/m3-semantic-decision-observations-20261020/http.log",
+      "bytes": 212,
+      "sha256": "c0bcb761c9cdc18173ce80ed2f658a1c7d7d9d4aeaad1e2b35a7708095576012"
+    }
+  },
+  "unique_software_checks": 440,
+  "new_unique_checks": 37,
+  "unique_software_and_HTTP_checks": 441,
+  "regression_inputs": [
+    {
+      "path": "tests/test_m3_acceptance_decisions.py",
+      "bytes": 6096,
+      "sha256": "6608db62b0762434be6dee0ee9efe09c7f2e254071e5e87c06dee1aa6b94e7cc"
+    },
+    {
+      "path": "tests/test_m3_acceptance_decision_sources.py",
+      "bytes": 4552,
+      "sha256": "2362e5a795615164e7394c27f2b2502a705df145b9bcf9a2ff9c14402717de01"
+    },
+    {
+      "path": "tests/test_m3_acceptance_preparation.py",
+      "bytes": 1637,
+      "sha256": "00a190facea0d884a985b133aa9a7de8ebff19f2fe6f8f1be7012c95450047d8"
+    },
+    {
+      "path": "tests/test_m3_acceptance_semantic_judgments.py",
+      "bytes": 9757,
+      "sha256": "382067cef9e976fe3080450bf5003d8fee4646f738099a630eae2b6ba1fa8cfe"
+    },
+    {
+      "path": "tests/test_m3_cognitive_factory.py",
+      "bytes": 11509,
+      "sha256": "8e0a3dec3a3fa9ea56c06aae11a7f7bed805fcc380d4ba5b2a46fbac06acb2a6"
+    },
+    {
+      "path": "tests/test_m3_model_repairs.py",
+      "bytes": 22326,
+      "sha256": "2d8cda5883aa11ff385503ad8e9365688832aba8825bd13f35712228716d890d"
+    },
+    {
+      "path": "tests/test_m3_evaluation_decisions.py",
+      "bytes": 21458,
+      "sha256": "40a3af14410ed4142dbaa1ad8901605715aa21d8eb012f274c62e9bd9543986e"
+    },
+    {
+      "path": "tests/test_m3_evaluation_case_judgments.py",
+      "bytes": 18449,
+      "sha256": "62c5e2a67478375283b29c8ea83f22eff76e762360ad8eae0fb663b17b04faef"
+    },
+    {
+      "path": "packages/py/application/tests/test_agent_decisions.py",
+      "bytes": 21269,
+      "sha256": "8ce371999d32426bcdf38a99878b677ff6017f6bf21ae865d94e3b2022c88276"
+    },
+    {
+      "path": "packages/py/application/tests/test_model_messages.py",
+      "bytes": 7101,
+      "sha256": "0fc563e0f05cfe48da6ed56ce6ea81ca4ed2dce95ded2650fe0d83609b82160c"
+    },
+    {
+      "path": "packages/py/application/tests/test_m3_structured_output.py",
+      "bytes": 3985,
+      "sha256": "aae7990e2838c43332c05be563652eb4c46477170fbc86b4debc9e216ad11e80"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_agent_decision_evidence.py",
+      "bytes": 11376,
+      "sha256": "2d77f6dbbf45c5f55bf3c7df995b8037cedf577481b1a8ac33e4bc1874ad048b"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_task_agent_preparation.py",
+      "bytes": 10480,
+      "sha256": "ac2fb8f9eeabad808ace841fd6f7a66b138cf9baea0bd849cbe0eabbc6cc9082"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_task_agent_plans.py",
+      "bytes": 9858,
+      "sha256": "45f949a8302ff3b53b1595249ac7909b0e15fb68e0708dc8c78ae63045c7a6f3"
+    },
+    {
+      "path": "packages/py/agent_runtime/tests/test_cognition.py",
+      "bytes": 5802,
+      "sha256": "ef7512a039bd116cba80e8374f9f47b9c86b2d74b251d74ab89fad6b37330d35"
+    }
+  ],
+  "checks": [
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/mypy-complete.log",
+      "bytes": 46,
+      "sha256": "8cbc335958fb683f207d48a2a636764e6c597846f118881986c080f63fcc3df5"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/ruff-complete.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/format-complete.log",
+      "bytes": 29,
+      "sha256": "bc9eed1b0c33ee016cff8df64844df9374886158460aeb85bb4c488216cb20ee"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/contracts.log",
+      "bytes": 506,
+      "sha256": "73db664114aeb67cdb59e29b391a6236eb1629d69c2fbb9297faf00a0929f2a3"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/build.log",
+      "bytes": 1218,
+      "sha256": "13337294ac4f9116cbbc9b2a6e878956507309a36ea15200e5738ca5211824d0"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/docs-format.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/secrets-final.log",
+      "bytes": 41,
+      "sha256": "8794a3345dda09099313f1912fe17702b16879948a0ca8bdc92964d9da50df72"
+    }
+  ],
+  "packaging": [
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/acceptance_decisions.py",
+        "bytes": 1989,
+        "sha256": "16967383f30eb954deb2a53604d10bac0f075ea34976ba4f804710e7b3c640fa"
+      },
+      "wheel": {
+        "path": ".tools/m3-semantic-decision-observations-20261020/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 228004,
+        "sha256": "2e62b844df604955e64df8dcd1f03c1a0c4b8a7c8e8129e6a8de625af5f6840c"
+      },
+      "member": "gridcrew_application/acceptance_decisions.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/agent_decisions.py",
+        "bytes": 27900,
+        "sha256": "035f8a7a92c2c1f7423cf8fd5cdba046bf401bd4eaf1cb68b02a12324272b7fe"
+      },
+      "wheel": {
+        "path": ".tools/m3-semantic-decision-observations-20261020/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 228004,
+        "sha256": "2e62b844df604955e64df8dcd1f03c1a0c4b8a7c8e8129e6a8de625af5f6840c"
+      },
+      "member": "gridcrew_application/agent_decisions.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/evaluation_case_judgments.py",
+        "bytes": 24063,
+        "sha256": "a23a2bc9e0ae974ed724dba2de1e245420d82418416dd9e7cfc47be87c63ce02"
+      },
+      "wheel": {
+        "path": ".tools/m3-semantic-decision-observations-20261020/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 228004,
+        "sha256": "2e62b844df604955e64df8dcd1f03c1a0c4b8a7c8e8129e6a8de625af5f6840c"
+      },
+      "member": "gridcrew_application/evaluation_case_judgments.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/application/src/gridcrew_application/model_messages.py",
+        "bytes": 12245,
+        "sha256": "57e4cbedcca23ef8a6a0908aba5c8d14c494ef265b51937d1a2bd0f3a82dd6c0"
+      },
+      "wheel": {
+        "path": ".tools/m3-semantic-decision-observations-20261020/wheels/gridcrew_application-0.0.0-py3-none-any.whl",
+        "bytes": 228004,
+        "sha256": "2e62b844df604955e64df8dcd1f03c1a0c4b8a7c8e8129e6a8de625af5f6840c"
+      },
+      "member": "gridcrew_application/model_messages.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/acceptance_decisions.py",
+        "bytes": 1882,
+        "sha256": "63e7f7d6d0355eff62651c6dec8a35f9df1a3d98f8b44d0dca5487dab3a84852"
+      },
+      "wheel": {
+        "path": ".tools/m3-semantic-decision-observations-20261020/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 136335,
+        "sha256": "f841b0a37cc388e15e65ac3de1c4a0051a63d9a3fd8a44ed259636df1e0adb83"
+      },
+      "member": "gridcrew_contracts/acceptance_decisions.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/contracts/src/gridcrew_contracts/evaluation_decisions.py",
+        "bytes": 2528,
+        "sha256": "6c54652202c0b9e5ec328370b0a8f4c30b8958ef7c6957374af1ff247f16f550"
+      },
+      "wheel": {
+        "path": ".tools/m3-semantic-decision-observations-20261020/wheels/gridcrew_contracts-0.0.0-py3-none-any.whl",
+        "bytes": 136335,
+        "sha256": "f841b0a37cc388e15e65ac3de1c4a0051a63d9a3fd8a44ed259636df1e0adb83"
+      },
+      "member": "gridcrew_contracts/evaluation_decisions.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/agent_decision_evidence.py",
+        "bytes": 26632,
+        "sha256": "e0cf39a5b102e90308136b949962bab98cac4a20877dcfb68ba73f8963280cfa"
+      },
+      "wheel": {
+        "path": ".tools/m3-semantic-decision-observations-20261020/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 488094,
+        "sha256": "60daf46f0ccf2b6d8c1b8f8544c5183ab68d421cf271c9d140e0803cfcd9c8c8"
+      },
+      "member": "gridcrew_persistence/agent_decision_evidence.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/evaluation_decision_sources.py",
+        "bytes": 30156,
+        "sha256": "03ad1869493cea545988962eefecb8f6297aac2288bddfb3d44fbbb16cd9fda0"
+      },
+      "wheel": {
+        "path": ".tools/m3-semantic-decision-observations-20261020/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 488094,
+        "sha256": "60daf46f0ccf2b6d8c1b8f8544c5183ab68d421cf271c9d140e0803cfcd9c8c8"
+      },
+      "member": "gridcrew_persistence/evaluation_decision_sources.py"
+    },
+    {
+      "source": {
+        "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_preparation.py",
+        "bytes": 43112,
+        "sha256": "c15ff5c11ec7de694d9958edbc7d17c6fad438c0c2b34e805c55dd5cee431a82"
+      },
+      "wheel": {
+        "path": ".tools/m3-semantic-decision-observations-20261020/wheels/gridcrew_persistence-0.0.0-py3-none-any.whl",
+        "bytes": 488094,
+        "sha256": "60daf46f0ccf2b6d8c1b8f8544c5183ab68d421cf271c9d140e0803cfcd9c8c8"
+      },
+      "member": "gridcrew_persistence/task_agent_preparation.py"
+    },
+    {
+      "source": {
+        "path": "workers/agent/src/gridcrew_worker_agent/factory.py",
+        "bytes": 10696,
+        "sha256": "bb1e061473e6fbcdfd9d7c8bec55f88239fdb84be3001f55c09360a18fb1fcac"
+      },
+      "wheel": {
+        "path": ".tools/m3-semantic-decision-observations-20261020/wheels/gridcrew_worker_agent-0.0.0-py3-none-any.whl",
+        "bytes": 12906,
+        "sha256": "c39d136004a9cfbec51529338ab30fae636268e80cca1392323cc6500c457351"
+      },
+      "member": "gridcrew_worker_agent/factory.py"
+    }
+  ],
+  "actual_probe": {
+    "status": "software_actual_semantic_observation_pipeline_not_real_model_evaluation",
+    "new_output_contract": {
+      "schema_key": "gridcrew.agent.acceptance-decision.v2",
+      "schema_version": 2,
+      "checksum": "da5bc6f7948f3098f236f5c00805a5a6bdc2e9616e932f178e4d8e45e9f5c70d"
+    },
+    "legacy_output_contract_unchanged": true,
+    "six_legacy_bindings_unchanged": true,
+    "actual_pipelines": [
+      "bounded LangGraph, Model Gateway and stored validation evidence",
+      "original raw/parsed bundle and independent historical source recheck",
+      "checked physical Schema missing-parameter observation",
+      "new preparation v2 and original v1 reuse"
+    ],
+    "model_source_variants": [
+      "v2-execute",
+      "v2-missing",
+      "v1-legacy"
+    ],
+    "current_reads_created_no_model_posts_evidence_audit_or_live_native_checks": true,
+    "explicit_ports": [
+      "provider HTTP via httpx.MockTransport",
+      "SQL/IAM/blob persistence",
+      "native Activity/History",
+      "budget/account and token count values",
+      "native/source/content/cost/journal case-consumer envelopes"
+    ],
+    "synthetic_mock_transport_posts": 3,
+    "real_provider_generation_requests": 0,
+    "real_account_billing_requests": 0,
+    "real_Temporal_Task_executions": 0,
+    "consumer_port_outcomes": {
+      "route-correct": {
+        "assertion": "skill_route",
+        "status": "passed",
+        "overall": "unknown",
+        "routing_correct": true,
+        "qualification": "not_issued"
+      },
+      "route-wrong": {
+        "assertion": "skill_route",
+        "status": "failed",
+        "overall": "failed",
+        "routing_correct": false,
+        "qualification": "not_issued"
+      },
+      "missing-correct": {
+        "assertion": "missing_inputs",
+        "status": "passed",
+        "overall": "unknown",
+        "routing_correct": true,
+        "qualification": "not_issued"
+      },
+      "missing-wrong": {
+        "assertion": "missing_inputs",
+        "status": "failed",
+        "overall": "failed",
+        "routing_correct": true,
+        "qualification": "not_issued"
+      }
+    },
+    "Docker_PostgreSQL_frontend_started": false,
+    "provider_credentials_read_copied_or_hashed": false,
+    "qualification": "not_issued",
+    "references": [
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v2-execute-original-validation-bundle.json",
+        "bytes": 6288,
+        "sha256": "df906f59645eafd7546cd832e224ecb7f444785e38a52ecb7aeb202fd24790ae"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v2-execute-validation-evidence.json",
+        "bytes": 1781,
+        "sha256": "8a1ba975d0846cf6ae5700c9d0c8ee870dd59d488ace599fe88a44074bd48e9a"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v2-execute-request.json",
+        "bytes": 2076,
+        "sha256": "0e202c4bf1fe15535e4942defd8cfa2dde664073f11f0f7d6ab95ffcb935b9db"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v2-execute-gateway-result.json",
+        "bytes": 907,
+        "sha256": "ecb52e1d06f911d776ecf720a834d493501c7a0eeae4fe6522360c7c9d01cd46"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v2-execute-history-source.json",
+        "bytes": 6517,
+        "sha256": "763351380a7d76919c98926aa0cf2fd34469a17daca83006f75d9b8e5b0bbd30"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v2-execute-messages.json",
+        "bytes": 26791,
+        "sha256": "8016f1f8d0d5acea753d8f897f0f601a665431db031887ae366f211246af922e"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v2-missing-original-validation-bundle.json",
+        "bytes": 6379,
+        "sha256": "d85c4e9b60f6a37ee31136074a704f6e80aeecf0232617005178ddfd9346d45f"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v2-missing-validation-evidence.json",
+        "bytes": 1781,
+        "sha256": "36f0cec0b283e294951df2567f882906e44076ea10d2d6b0536c9ea448a18b95"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v2-missing-request.json",
+        "bytes": 2076,
+        "sha256": "410e2de7250d48e2ae7c31b5ec058089fc776befc341749c9d205352c25a108c"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v2-missing-gateway-result.json",
+        "bytes": 907,
+        "sha256": "10d88fec5d0acbf3a3746adc1698fb3d90b543f38f63444d01f8bc093c234f8b"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v2-missing-history-source.json",
+        "bytes": 7092,
+        "sha256": "b5196d551f766fca309bdb30e7f733b50252cc8a5eb5f024023dee81a55f5a08"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v2-missing-messages.json",
+        "bytes": 26791,
+        "sha256": "63c772dfe965e1f8362255001b8dc01241fc8d473224b220ae09e5c26827cf15"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v1-legacy-original-validation-bundle.json",
+        "bytes": 5828,
+        "sha256": "5e4d91d977264fc90ab64e501db81b565fa7a87f0f2ce0eb540aa8b071372741"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v1-legacy-validation-evidence.json",
+        "bytes": 1781,
+        "sha256": "faf2c4508c12d54a5127c57dd0008525a7a899c1402af21da9f4752c8839a03c"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v1-legacy-request.json",
+        "bytes": 2065,
+        "sha256": "9548a083f8aeb74ff64765841bb68a3264b1b6a8c107bc50f5fe1da2c0ea9f1b"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v1-legacy-gateway-result.json",
+        "bytes": 907,
+        "sha256": "2ce3170c91cbbdeebfa29a331ab797c8b8bfda55b11fa0a2fc7f20e0ba0185d4"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v1-legacy-history-source.json",
+        "bytes": 6270,
+        "sha256": "9b5ce43e7d457e53b17ca597d4400ea8638560935ec2c3980fc20cf8a4772710"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/v1-legacy-messages.json",
+        "bytes": 22617,
+        "sha256": "89c28ad0991229bca33bd7019fed1a89f2505ad8c91fc9874e2321f3d8e0d38f"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/new-preparation-v2.json",
+        "bytes": 3121,
+        "sha256": "6774ea13f36ee17ee2640ac9567fea63b09f03a71cac12c6a7082b0f21152b0c"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/original-v1-preparation-reused.json",
+        "bytes": 3110,
+        "sha256": "f31a051609464960b4a2932a4520c2c88fbce0c09c234b4f5bc639aa63c35fde"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/route-correct-judgment-source-native-cost-journal-ports.json",
+        "bytes": 2933,
+        "sha256": "5ebf11df7e446cbfa134d9e38be62054831329f6a9682fc8c27b6e2e1d9059ae"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/route-wrong-judgment-source-native-cost-journal-ports.json",
+        "bytes": 2933,
+        "sha256": "11454eb0d4c898c79af7801bfc856ac607a4bc6c9068410d2659e019722d1641"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/missing-correct-judgment-source-native-cost-journal-ports.json",
+        "bytes": 2934,
+        "sha256": "a3d66b98ba5d91a11190ff717d26b838bc22510f81f31b592df20264fe9b03c8"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/missing-wrong-judgment-source-native-cost-journal-ports.json",
+        "bytes": 2933,
+        "sha256": "cc2720f32df68a358d9a7a0bd54a29472a6f15d738124e9118948855f22dc44f"
+      },
+      {
+        "path": ".tools/m3-semantic-decision-observations-20261020/probe/acceptance-semantic-catalog-v1.json",
+        "bytes": 2623,
+        "sha256": "7bb5e99f6537435b04fd922697ce2eca86e52adabc4bc52b9a2ce5d47c7fbae2"
+      }
+    ]
+  },
+  "probe_references": [
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/probe/probe-summary.json",
+      "bytes": 7821,
+      "sha256": "c5a6fd5f3814076ea6e69ab0d1c47d9cb7936a657ab380c471cbd1c645da796a"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/probe.py",
+      "bytes": 7502,
+      "sha256": "c4cda12c35a345dc5e1292f89962b4744a5cb3ea26aa682c381f72f91503a073"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/probe.log",
+      "bytes": 1871,
+      "sha256": "be980dcab75dc5a1b2ec98bead4fa60424f5e642404fbf46b1a0ca5d9ce6c2dc"
+    }
+  ],
+  "legacy_binding_snapshot": {
+    "path": ".tools/m3-semantic-decision-observations-20261020/bindings-before.json",
+    "bytes": 2866,
+    "sha256": "d9a4656f32bf702654112faa999f3e76f2dc417d0b1a3c2f1bb6044577f55b94"
+  },
+  "legacy_schema_snapshot": {
+    "path": ".tools/m3-semantic-decision-observations-20261020/legacy-schema-before.json",
+    "bytes": 267,
+    "sha256": "ae9396e67b0ae0a6a60d471a61a53ecd6e877d491d59216250c63062d4249bc8"
+  },
+  "invariants": {
+    "frozen_files_identical_to_input": 20,
+    "still_exact_S0_bytes": 19,
+    "external_distributions_identical": 91,
+    "other_product_runtime_migration_dependency_files_byte_compared": 558,
+    "legacy_AgentDecision_source_and_Schema_unchanged": true,
+    "six_legacy_bindings_unchanged": true,
+    "M2_delta_reverse_checks": 23,
+    "M2_migrations_configuration_unchanged": 17,
+    "M2_acceptance_document_hashes_match": 7,
+    "main_M2_tag_unchanged": true,
+    "plan_one_paragraph_then_original_bytes": true
+  },
+  "restrictions": {
+    "provider_credentials_read_copied_or_hashed": false,
+    "Docker_PostgreSQL_frontend_paused": true,
+    "budget_CNY_total_day_round_task": [
+      500,
+      100,
+      30,
+      1
+    ],
+    "S8_requires_separate_authorization": true
+  },
+  "not_executed": [
+    "real_provider_generation",
+    "real_account_billing",
+    "real_Temporal_Task_execution",
+    "PostgreSQL",
+    "S3_server",
+    "Docker",
+    "frontend_preview",
+    "formal_three_rounds",
+    "S8"
+  ],
+  "remaining": [
+    "quiescence and independent zero-side-effect proof",
+    "privacy/scope, complete input token recount and human-wait/automatic timing",
+    "real model/account/storage/scan sources",
+    "pin final observer/judger implementation before formal runs and persist scores",
+    "minimum 720 real case-runs and version comparison",
+    "release gates and complete database/browser/milestone acceptance"
+  ],
+  "commands": {
+    "software": ".venv/bin/python -m pytest -q -m 'not integration' tests/test_m3_acceptance_decisions.py tests/test_m3_acceptance_decision_sources.py tests/test_m3_acceptance_preparation.py tests/test_m3_acceptance_semantic_judgments.py tests/test_m3_cognitive_factory.py tests/test_m3_model_repairs.py tests/test_m3_evaluation_decisions.py tests/test_m3_evaluation_case_judgments.py packages/py/application/tests/test_agent_decisions.py packages/py/application/tests/test_model_messages.py packages/py/application/tests/test_m3_structured_output.py packages/py/persistence/tests/test_agent_decision_evidence.py packages/py/persistence/tests/test_task_agent_preparation.py packages/py/persistence/tests/test_task_agent_plans.py packages/py/agent_runtime/tests/test_cognition.py --junitxml=.tools/m3-semantic-decision-observations-20261020/software-final.xml",
+    "HTTP": ".venv/bin/python -m pytest -q -m integration tests/test_m3_acceptance_task_delivery.py --junitxml=.tools/m3-semantic-decision-observations-20261020/http.xml",
+    "type": ".venv/bin/mypy .",
+    "style": ".venv/bin/ruff check .",
+    "format": ".venv/bin/ruff format --check .",
+    "contracts": "PATH=\"$PWD/.tools/node/node-v24.18.0-darwin-arm64/bin:$PATH\" .venv/bin/python scripts/check_generated_contracts.py",
+    "build": [
+      ".tools/bin/uv --offline --cache-dir .tools/uv-cache build packages/py/contracts --out-dir .tools/m3-semantic-decision-observations-20261020/wheels",
+      ".tools/bin/uv --offline --cache-dir .tools/uv-cache build packages/py/application --out-dir .tools/m3-semantic-decision-observations-20261020/wheels",
+      ".tools/bin/uv --offline --cache-dir .tools/uv-cache build packages/py/persistence --out-dir .tools/m3-semantic-decision-observations-20261020/wheels",
+      ".tools/bin/uv --offline --cache-dir .tools/uv-cache build workers/agent --out-dir .tools/m3-semantic-decision-observations-20261020/wheels"
+    ],
+    "baseline": ".venv/bin/python scripts/verify_project_baseline.py --strict --check-docx --check-prototype --check-archive",
+    "security": ".venv/bin/python scripts/security_scan.py",
+    "probe": "PYTHONPATH=. .venv/bin/python .tools/m3-semantic-decision-observations-20261020/probe.py",
+    "audit": "PYTHONPATH=. .venv/bin/python .tools/m3-semantic-decision-observations-20261020/audit.py"
+  },
+  "failures_preserved": [
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/unit-initial.xml",
+      "bytes": 19972,
+      "sha256": "da99a530507299e17ffa903d8d4e39a108d588cdaa592f4beb7313f74baad948"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/unit-initial.log",
+      "bytes": 18036,
+      "sha256": "c8156407bda74a93c8d6e4f8dd115da2e3915a320921d61575cf00616b69cba3"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/software-initial.xml",
+      "bytes": 4894,
+      "sha256": "07ded915f77152623db2eb42b328e505104039bb18355112f9d9ea4c7db1831f"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/software-initial.log",
+      "bytes": 1515,
+      "sha256": "358e1e0815b6db6eccae5f22cca3f8055bf98ca834b52c60e1a98a6a62992b60"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/mypy-expanded.log",
+      "bytes": 282,
+      "sha256": "9b0675a1da5121800461c884f6e21b0d3058d1a3f8e6eb902fabd1f3df272204"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/format-expanded.log",
+      "bytes": 144,
+      "sha256": "320bbc0f4b6a42506fbad59928d98eedd6d3c8dbd80c536f1fb19cb6eb5dbe47"
+    },
+    {
+      "path": ".tools/m3-semantic-decision-observations-20261020/ruff-expanded.log",
+      "bytes": 2424,
+      "sha256": "a281bb27678da6cc5b9bd50458d57a40fdaacd29d1518fa536e73a4fca8045c8"
+    }
+  ],
+  "verification_script": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m3-semantic-decision-observations-20261020/audit.py",
+    "bytes": 13163,
+    "sha256": "3c5b730683618f62fd27b1334c2fe2f76259ca1e294bbe5dfa02e501c30d4347"
+  }
+}

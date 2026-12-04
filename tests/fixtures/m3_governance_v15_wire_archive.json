@@ -1,0 +1,48 @@
+{
+  "source_commit": "7fabfb3",
+  "source_fingerprint": "b0bcd2e4243df7512978e0e61eb89a8ff421de93cf7b5d7f9c8cd650463bb494",
+  "vectors": [
+    {
+      "profile": "gridcrew.model.trusted-governance.v15",
+      "provider": "openai",
+      "repair": false,
+      "messages_sha256": "730d7b462f11344be0ff0f82463ebe0ace1eba341f47e2312f80566ae9734509",
+      "wire_sha256": "04a8781f6b8a18584a03ef3789b81b0a7d7badbd8179c4943e51c2723a47a240"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v15",
+      "provider": "ark",
+      "repair": false,
+      "messages_sha256": "730d7b462f11344be0ff0f82463ebe0ace1eba341f47e2312f80566ae9734509",
+      "wire_sha256": "7a37aeabbf1eba729272f278f5c43ca29c56daffc68b3ad56b99bd8f4044e918"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v15",
+      "provider": "bailian",
+      "repair": false,
+      "messages_sha256": "730d7b462f11344be0ff0f82463ebe0ace1eba341f47e2312f80566ae9734509",
+      "wire_sha256": "1b12d6c5c62df6bbbd5f8f6b3bbb2b76666fd1d5c2bf4d86adaf8e47fa2ce453"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v15",
+      "provider": "openai",
+      "repair": true,
+      "messages_sha256": "192ae54ee72400c4c41f208ca69cb4ec88c7c8c7d94c3f5fd368a38ee841b8c8",
+      "wire_sha256": "2e17e113ab4965b44b96cb1834d19b91230452d8121b86f618dfbd2daab91946"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v15",
+      "provider": "ark",
+      "repair": true,
+      "messages_sha256": "192ae54ee72400c4c41f208ca69cb4ec88c7c8c7d94c3f5fd368a38ee841b8c8",
+      "wire_sha256": "ad0bd834cc8ea6bf92dd820e566c487e5f2409cc15c001fd03d3b51432b6164c"
+    },
+    {
+      "profile": "gridcrew.model.trusted-governance.v15",
+      "provider": "bailian",
+      "repair": true,
+      "messages_sha256": "192ae54ee72400c4c41f208ca69cb4ec88c7c8c7d94c3f5fd368a38ee841b8c8",
+      "wire_sha256": "b7ba13a1888a8d2222a369d677db768fc139c135ce833ed3fd52d7f636fd8212"
+    }
+  ]
+}

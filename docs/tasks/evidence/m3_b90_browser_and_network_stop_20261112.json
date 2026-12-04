@@ -1,0 +1,129 @@
+{
+  "observed_at": "2026-11-12T09:59:51.164213+00:00",
+  "status": "current_product_browser_passed_M3_not_accepted_network_stop_preserved",
+  "product_commit": "b90cd36f5ca40df2e019b4e53faa38af3f8d2aff",
+  "source_sha256": "558ea9a1d7c5fd0d930e90afeae21d4a8daee452028f5cd485240c8c22bf98ea",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "M3_complete": false,
+  "formal_scores": 0,
+  "required720": 720,
+  "current_stage": "S5",
+  "software": {
+    "fresh_locked_clone": true,
+    "actual_passed": 16175,
+    "skipped_or_unexpected_accepted": false,
+    "complete_engineering_gate_passed": false,
+    "no_repeat_of_unchanged_passed_selection": true,
+    "summary": {
+      "path": "/private/var/folders/c7/2hr808j95834qjhmhfxzqwtm0000gn/T/gridcrew-m2-verify-1fkp79kw/python-software/summary.json",
+      "sha256": "de3552d2bd4bac870a72ef9e85edd374842dd3b7307fda3f1c3fce1eee227e62"
+    }
+  },
+  "strict_replay": {
+    "actual_histories": 196,
+    "passed": 196,
+    "failed": 0,
+    "current_source": true,
+    "does_not_requalify_old_privacy_windows": true,
+    "proof": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/current-b90-real-history-strict-replay-20261112-1/strict-replay-1/result.json",
+      "sha256": "0c108f1cd10c89a7d59b3a7543bacc2c08603ec855c808eacb4e89455ff21560"
+    }
+  },
+  "actual_browser": {
+    "roles": [
+      "source_cite",
+      "file_verify",
+      "delivery_review"
+    ],
+    "passed": 3,
+    "failed": 0,
+    "seconds": 56.2,
+    "new_model_requests": 0,
+    "scope": [
+      "real platform template and position/employee",
+      "eight configuration screens",
+      "saved versions and reload/resume",
+      "file-role concurrent revision409 and local changes preserved",
+      "immutable candidate exact readback",
+      "unqualified publication/activation controls blocked"
+    ],
+    "full_publication_and_formal_Task_browser_not_yet_verified": true,
+    "session_revoked": true,
+    "private_session_file_deleted": true,
+    "result": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/b90-real-browser-assembly-20261112-1/result.json",
+      "sha256": "39db5fafb8907d27e6794da1d0277b52572a97d1e0aed06ceb55257e3e1b60f9"
+    },
+    "log": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/b90-real-browser-assembly-20261112-1/browser.log",
+      "sha256": "310b9a4f59ec756f76d19f2c6e675ca487b5e52d714e5c72a91cbb1b5e339e7a"
+    }
+  },
+  "actual_first_Task": {
+    "run_id": "d3132e5d-7224-5378-9dfd-76850f49bf9f",
+    "registered_assignments": 180,
+    "native_failed": 1,
+    "not_started": 179,
+    "case_id": "source_cite-N02",
+    "task_id": "20fe9317-6d52-5541-8646-0225002a5fce",
+    "call_id": "c313bc76-9d5a-4a09-ac46-95cd0195436f",
+    "native_event_count": 31,
+    "outcome": "unknown",
+    "reason_code": "model.connection_lost",
+    "provider_HTTP_response_obtained": false,
+    "original_request_resent": false,
+    "remaining_179_released": false,
+    "controller_session16705": "terminal normal exit0 after failure abort and normal OIDC logout",
+    "valid_business_seal_or_formal_score": false,
+    "connect_error": {
+      "original": {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-launcher-v65-20261111/owned-d3132e5d-7224-5378-9dfd-76850f49bf9f/agent/receiver/telemetry-agent-79dc2e1bf58540a6b202593e47fe2e2f/000035-traces-baaf90165535f06e481cfc0bd388cd606710b4e8c8385ca3e22ffd45f1460689.pb",
+        "sha256": "baaf90165535f06e481cfc0bd388cd606710b4e8c8385ca3e22ffd45f1460689"
+      },
+      "span": "gridcrew.model.exchange",
+      "exception_type": "ConnectError",
+      "duration_ms": 10844.908
+    },
+    "original": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-b90-first-unknown-originals-20261112-1/result.json",
+      "sha256": "be08cd6dd625e421742223fbcc62b222031d10ddd9b81b515e990364546e2bab"
+    },
+    "operator_did_not_rewrite_unknown_receipt_or_release_hold": true
+  },
+  "S7": {
+    "empty_database_migration_head": "0110_m3_file_composition",
+    "source_and_three_restore_gates": "not_completed",
+    "dependency": "temporalio/ui:2.54.1@sha256:ff0943fe532b8e33c46cd28b29e81e0ce0b6f55b9ee50a38ef1b437cc4de3fa5",
+    "Docker_dependency_attempt": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/S7-temporal-ui-exact-image-pull-20261112-1/result.json",
+      "sha256": "ec0766d49cc6373912cb1e9d56a65d02a4c53b8c740daef0c766189c039c2c58"
+    },
+    "separate_explicit_host_proxy_probe": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/S7-host-route-exact-image-20261112-1/result.json",
+      "sha256": "ff2b328d5d26ddf900ce511f49521221cdde8278560ef2c2ea9e83dfe67e8576"
+    },
+    "exact_failed_scope_closed": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/S7-failed-scope-exact-close-20261112-2/result.json",
+      "sha256": "5834f3f3ee307b4b451623b756c2b22e8bbb5053816dd1e8b31c0cf6b4d6414d"
+    },
+    "preexisting_Docker_resources_unchanged": true,
+    "current_fresh_clone_preserved": "/private/var/folders/c7/2hr808j95834qjhmhfxzqwtm0000gn/T/gridcrew-m2-fresh-_jlwfzxv/checkout"
+  },
+  "current_preview": {
+    "web": "http://127.0.0.1:52219/account?view=employees",
+    "API": "http://127.0.0.1:36556",
+    "models_and_workers": false
+  },
+  "remaining_full_scope": [
+    "720 real formal case scores and version comparison",
+    "browser publication/onboarding/formal Task/Artifact/Evidence/governance",
+    "valid real fallback Task and approved write/recovery",
+    "remaining S6 restart/unknown/DR and old M2 compatibility",
+    "all remaining S7 fresh-clone/empty-volume integration and restoration gates",
+    "all24 final item conjunction",
+    "S8 separate authorization and independent report"
+  ],
+  "no_repeated_model_retry_pending_network_restoration": true,
+  "new_IAM_or_budget_changes": 0
+}

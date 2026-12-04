@@ -1,0 +1,33 @@
+[project]
+name = "gridcrew-dispatcher"
+version = "0.0.0"
+description = "GridCrew authorized Temporal command dispatcher"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "gridcrew-application",
+  "gridcrew-config",
+  "gridcrew-contracts",
+  "gridcrew-observability",
+  "gridcrew-object-store",
+  "gridcrew-persistence",
+  "gridcrew-temporal-workflows",
+  "gridcrew-tool-gateway",
+  "temporalio==1.30.0",
+]
+
+[tool.uv.sources]
+gridcrew-application = { workspace = true }
+gridcrew-config = { workspace = true }
+gridcrew-contracts = { workspace = true }
+gridcrew-observability = { workspace = true }
+gridcrew-object-store = { workspace = true }
+gridcrew-persistence = { workspace = true }
+gridcrew-temporal-workflows = { workspace = true }
+gridcrew-tool-gateway = { workspace = true }
+
+[project.scripts]
+gridcrew-dispatcher = "gridcrew_dispatcher.main:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

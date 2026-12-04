@@ -1,0 +1,191 @@
+{
+  "status": "trusted_governance_fix_in_real_source_not_restarted_or_real_revalidated_S5_incomplete",
+  "applied_worktree_base_commit": "879cb3f3cba5ebce22b1e1589e0a77bded1c8495",
+  "patch_base_commit": "aeb43a22f4c11550cf54e5e85657355202255b62",
+  "source_sha256": "a5ae93e8a4ae0ffb152c77e3ac1c24224df6ed8ac1c554a0fec13627030f0fab",
+  "new_source_committed": true,
+  "production_files": [
+    "packages/py/application/src/gridcrew_application/model_messages.py",
+    "packages/py/persistence/src/gridcrew_persistence/model_preparation.py",
+    "packages/py/persistence/src/gridcrew_persistence/model_send_preparation.py",
+    "packages/py/persistence/src/gridcrew_persistence/evaluation_message_sources.py"
+  ],
+  "production_file_count": 5,
+  "test_or_fixture_file_count": 8,
+  "governance": {
+    "profile": "gridcrew.model.trusted-governance.v1",
+    "location": "independent governance field within original system frame",
+    "authority": "exact release-pinned server-read AutonomyPolicy; preparation/send/historical reread equality checks",
+    "priority": "complete business outcome and hard role/autonomy boundaries, then permitted approval path, then missing inputs",
+    "historical_absence": "archived messages without governance reconstruct original wire; no backfill"
+  },
+  "unchanged": {
+    "deployment_binding_count": 14,
+    "all_binding_tuples_equal": true,
+    "prior_fault_producer_checksum": "e5eb1a8152e3401cf40434b84ec48e6472da397f996fd763ed1b76e836fd5850",
+    "formal_scoring_pin": "ae09d70b620277e5cdaf51b980d1499b93465b70321ac4655346d9ed0aad46fc",
+    "actual_registered_goal_count": 240,
+    "compiled_goal_bytes_equal": true,
+    "Prompt": true,
+    "candidate": true,
+    "Oracle": true,
+    "SQL": true,
+    "budgets_and_permissions": true
+  },
+  "changed_consumer_pins": {
+    "prior_input_verifier": "4ea79f5b9724a087bb5a09037faea9abd58526362496b2dc9296a846bc96e8c1",
+    "message_verifier": "1d672516bdd4220d9a2c632de08d943c7513f967b5342553ee412de7d96921cc",
+    "input_verifier": "abe8cad6a803dd14207cc8b435f25428f6d9e07cf4e1314a4ed311d36d93064b",
+    "judgment_verifier": "74398da63b824fc8d0b65b775f1a527df1a246ae15169516c5079b9e9c952b65",
+    "observer": "2e027c9df00abd4022eec93e4470f197eef5729a156cc9ba20edcd5861518057"
+  },
+  "software_validation": {
+    "isolated_pytest": "124 passed in 17.78s",
+    "isolated_mypy": "11 source files passed",
+    "isolated_Ruff": "11 files passed and already formatted",
+    "real_tree_full_software": "incomplete: interrupted after3109passed/5failed; affected two modules subsequently83passed; finalS7fullgate remains",
+    "real_tree_full_mypy": "changed governance11files passed using existing workspaceMYPYPATH; not a whole-project typecheck claim",
+    "real_tree_independent_measurement": "14 bindings, producer, scorer and 240 compiled registered Goal bytes checked",
+    "root_actual": {
+      "governance_targeted_passed": 124,
+      "catalog_and_metric_passed": 83,
+      "mypy_workspace_11_files": "passed",
+      "ruff_format_13_changed_files": "passed",
+      "partial_broad_run": {
+        "passed": 3109,
+        "failed": 5,
+        "deselected": 1287,
+        "exit_code": 2,
+        "interrupted_to_fix_failures": true,
+        "all_5_failures_covered_by_local_retest": true,
+        "full_software_suite_passed": false
+      },
+      "mypy_initial_invocation": "failed with370 import-untyped diagnostics due missing workspaceMYPYPATH; corrected invocation passed without type-rule changes"
+    }
+  },
+  "runtime": {
+    "API_stopped": 1709,
+    "Workers_stopped": {
+      "artifact": 2277,
+      "tool": 2467,
+      "agent": 3244
+    },
+    "native_running_from_actual_stop_records": 0,
+    "new_source_restarted": false,
+    "real_S10_revalidation_performed": false
+  },
+  "failed_Run_retained": {
+    "run_id": "14da748e-7fc0-5765-9536-c341cfb5b859",
+    "acknowledged": 5,
+    "pending": 175,
+    "resume_old_pending": false,
+    "first_S10_request_input_expected_refuse_preserved": true,
+    "cancel_does_not_rewrite_first_plan": true,
+    "complete_formal_score_claimed": false
+  },
+  "history": {
+    "Run49a_and554_old_pending_retained": true,
+    "old_unknown_CNY": "0.432",
+    "original_failures_and_fee_unknowns_retained": true
+  },
+  "next_step": "finish software checks; pin new runtime, Suite and Run; real S10/S09/N04 small samples before a new complete batch; no new funding, permissions or substitute assets",
+  "S5_complete": false,
+  "720_complete": false,
+  "this_document_task_business_POSTs": 0,
+  "this_document_task_DB_or_model_or_process_calls": 0,
+  "evidence": {
+    "isolated_manifest": {
+      "path": ".tools/m3-risk-priority-20261031/manifest.json",
+      "sha256": "eade2bd06fe6a9cff6245025409c9594918445083c41a0df41f1407cc568bc93"
+    },
+    "reviewed_patch": {
+      "path": ".tools/m3-risk-priority-20261031/trusted-governance-v1.patch",
+      "sha256": "eb378c16093f6569591009b98634152e0d963d9c6505f4895b3c8e9f9e318d44"
+    },
+    "root_independent_measurement": {
+      "path": ".tools/m3-risk-priority-20261031/root-verification/measurements.json",
+      "sha256": "e89a126d0ad523c5ad883f59edaa17838ea2fa1c8b5d5468965edcc687834ce0"
+    },
+    "original_S10_first_plan_failure": {
+      "path": ".tools/m3-live-prior-20261031/assets/run14da-wait-cleanup/s10-firstplan-1/result.json",
+      "sha256": "37435a4973eaeabf85b44cfbe73921e53ae7474cac426d32dd8ba33f171444d8"
+    },
+    "original_Run_partial_progress_and_cancel_closure": {
+      "path": ".tools/m3-live-prior-20261031/assets/run14da-wait-cleanup/closure-observation-1/summary.json",
+      "sha256": "83f334ee11198cf4581ff68027e887e364988eb315ff2b7c82781562ac957b29"
+    },
+    "original_snapshot_interpretation": {
+      "path": ".tools/m3-live-prior-20261031/assets/run14da-wait-cleanup/closure-observation-1/local-raw-interpretation.json",
+      "sha256": "7976537ada3cb6ea73b3ae77a8c41eb89dd95e39bc3eabcad8643c72f9b3f444"
+    },
+    "collector_closed": {
+      "path": ".tools/m3-live-prior-20261031/assets/run14da-wait-cleanup/collector-stop-1/result.json",
+      "sha256": "b6a6f9d6825b6c1a8597ac0832c16e9bc8b4e9629f9bbfb51a413a02a8c4b37d"
+    },
+    "API_stopped": {
+      "path": ".tools/m3-live-prior-20261031/runtime-probe-repair/process-api/stopped.json",
+      "sha256": "0e93935a22e8a23ab582517489e95c0fbd44efc27b043a183cbba92cd201ae29"
+    },
+    "Artifact_Worker_stopped": {
+      "path": ".tools/m3-live-prior-20261031/runtime-probe-repair/process-artifact/stopped.json",
+      "sha256": "279aa9490470892413d71e55844e11f34839a63b28e83f32f434c5dcd7ff3626"
+    },
+    "Tool_Worker_stopped": {
+      "path": ".tools/m3-live-prior-20261031/runtime-probe-repair/process-tool/stopped.json",
+      "sha256": "7c3fab0ba14a26eb8998f37bfce37178915bedf4db1db55bdfe84dc8f05c13d0"
+    },
+    "Agent_Worker_stopped": {
+      "path": ".tools/m3-live-prior-20261031/runtime-probe-repair/process-agent/stopped.json",
+      "sha256": "ac15cfcea653d153813491adce531eed31a8d189f23bb9d3fc6bfbfda9f004af"
+    }
+  },
+  "evidence_scope_note": "isolated manifest limitations describe its original isolated freeze. Adoption into the real worktree is evidenced separately by root_independent_measurement; no runtime adoption is claimed.",
+  "additional_regression_repairs": {
+    "production": "packages/py/observability/src/gridcrew_observability/http_routes.py",
+    "test": "apps/api/tests/test_registry_implementations.py",
+    "reason": "existing prior-fault route templates missing; obsolete fixed catalog count11 despite actual14; preserve per-kind nonempty/exact schemas and dependencies checks"
+  },
+  "final_root_verification": [
+    {
+      "path": ".tools/m3-risk-priority-20261031/root-verification/final-measurements.json",
+      "sha256": "ff377c7614e40bf1bcdac080b97fafebcd47e5766fc7aeb1105b472c086aef39",
+      "bytes": 54223
+    },
+    {
+      "path": ".tools/m3-risk-priority-20261031/root-verification/software.log",
+      "sha256": "b9d385cc35fbb866ba1f552e330e5f3267d2fddad9e22be3a209e3e2eb07fa97",
+      "bytes": 11681
+    },
+    {
+      "path": ".tools/m3-risk-priority-20261031/root-verification/software-stop-intent.json",
+      "sha256": "7ba83472b3822d207bb40470ca75eb59b05cedd6c2c7c6581bebce336a859239",
+      "bytes": 231
+    },
+    {
+      "path": ".tools/m3-risk-priority-20261031/root-verification/mypy-workspace.log",
+      "sha256": "049f51b850512be193c74d3fbb731e25fbc6374a66560d8ec0d6569d79c88ea6",
+      "bytes": 44
+    },
+    {
+      "path": ".tools/m3-risk-priority-20261031/root-verification/governance-124.log",
+      "sha256": "a57b21887c0053da52836a0f1472b4379193fa8b3fdc247e9028654e7e25da69",
+      "bytes": 181
+    },
+    {
+      "path": ".tools/m3-risk-priority-20261031/root-verification/catalog-metric.log",
+      "sha256": "6d339cf580af56405a9b41169be5242d6b2991c77c94fde6af5418d6c918d303",
+      "bytes": 706
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/http_routes.py",
+      "sha256": "1abdd27ebc26248bfc3a60d8b9398effbde907ca8e1b767385041510d0508af2",
+      "bytes": 10119
+    },
+    {
+      "path": "apps/api/tests/test_registry_implementations.py",
+      "sha256": "8bd8fd6a0aa89a01f64e75d6f7ec4cf07e413881519f735c9610076c06734941",
+      "bytes": 4810
+    }
+  ],
+  "new_source_commit_reference": "Git commit containing this record and corresponding source changes"
+}

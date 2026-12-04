@@ -1,0 +1,51 @@
+{
+  "checked_at": "2026-11-09T06:22:27.084498+00:00",
+  "stage": "S5",
+  "root_commit": "d82532290913c2198d017321afb0b9316aec9e1d",
+  "root_source_sha256": "3016db2df95f3cba735da9c84b4f4c696d56a1360a36a25aab6a8461f728b213",
+  "formal_scored": 0,
+  "required_case_runs": 720,
+  "full_python_gate": {
+    "exec_session": 10252,
+    "status": "live_with_four_input_wait_fixture_failures",
+    "selection": 15266,
+    "last_observed_percent": 32,
+    "not_passed": true
+  },
+  "isolated_reproduction": {
+    "failed": 1,
+    "root_cause": "PlanSource double expected TaskAgentDecisionRequest without the new native read_execution_profile metadata; its exact equality assertion failed before p.opened."
+  },
+  "isolated_test_only_fix": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "root_adopted": false,
+    "description": "Bind the expected fixture request to the actual Workflow-selected profile after asserting every other field remains identical. Native proof/source equality, input revisions, timeout/cancel and strict Replay assertions remain."
+  },
+  "models_sent": 0,
+  "root_product_or_tests_changed": false,
+  "files": [
+    {
+      "path": ".tools/m3-readonly-dag-20261109/input-wait-baseline-1.log",
+      "sha256": "e2fd1bf103966258c4cd3374919a3b39380bfe62720a567e9bf7c0cea7f17c56"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/input-wait-baseline-1.xml",
+      "sha256": "0af271c675e56da7925100388c5da62e49589d977412bcb1a77f4e402a39a127"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/input-wait-profile-fix-1.log",
+      "sha256": "6d44d8eb8327aee1f8eda10c23e1343bf72be0a8a762a7312afd1599a1d171cb"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/input-wait-profile-fix-1.xml",
+      "sha256": "008b53676cfd4c26634a6a3b7322dabb2f3db3b928fdb466ff44393fc7b440eb"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/candidate-v2/workers/agent/tests/test_task_input_wait_native.py",
+      "sha256": "b72c1ae14ddd79b1119bd9f8b10dbe040f586c10120f910fa5f36470f834f750"
+    }
+  ],
+  "next": "Preserve live root software gate. On terminal status, adopt the proven test-only correction, rerun affected tests and qualify current source without restarting previously successful unrelated work; then current-source N02 followed by original N07, all180/720 retained."
+}

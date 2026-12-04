@@ -1,0 +1,1216 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "milestone": "M3",
+  "kind": "independent_executor_intent_and_real_read_only_observation",
+  "input_commit": "1f390744949d8207ea53bacdf5c15a7caf46ca92",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "source_fingerprint": "fc17db7c2348e50295444644eb9154ca33929fd52d828c2c8dacc889518a2aac",
+  "implementation_files": {
+    "scripts/m3_executor_preparation.py": "58be33514b3dfd20d520e7b74af7b2a50c5ff78b116b63a544fd79fbae94b5a2",
+    "scripts/m3_executor_observation.py": "66c2cb412fcd4556b832bd5c9c5134646c70d9e8932204f7b2c5c9afcf3b0132",
+    "tests/test_m3_executor_preparation.py": "cf36ede2073048068a706551ef3d8ded83033e90a8aeb9f1dc0ad4c15ff61e37"
+  },
+  "software": {
+    "passed": 70,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "new_cases": 32,
+    "per_file_counts": {
+      "tests/test_m3_executor_preparation.py": 32,
+      "tests/test_m3_application_preparation.py": 38
+    },
+    "mypy_source_files": 1311,
+    "checks": {
+      "unit": {
+        "label": "unit",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+              "-m",
+              "pytest",
+              "tests/test_m3_executor_preparation.py",
+              "tests/test_m3_application_preparation.py",
+              "-q",
+              "-p",
+              "scripts.pytest_m2_results",
+              "--m2-result-file",
+              "/Users/joiefu/Project/GridCrew/.tools/m3-executor-preparation-20261022/verified/actual-results.json",
+              "--junitxml=/Users/joiefu/Project/GridCrew/.tools/m3-executor-preparation-20261022/verified/actual-junit.xml",
+              "--basetemp",
+              "/Users/joiefu/Project/GridCrew/.tools/m3-executor-preparation-20261022/verified/temporary"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 48.56547795899678
+      },
+      "mypy": {
+        "label": "mypy",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/mypy",
+              "."
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 1.1581134169828147
+      },
+      "lint": {
+        "label": "lint",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/ruff",
+              "check",
+              "scripts/m3_executor_preparation.py",
+              "scripts/m3_executor_observation.py",
+              "tests/test_m3_executor_preparation.py"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.019783291965723038
+      },
+      "format": {
+        "label": "format",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/ruff",
+              "format",
+              "--check",
+              "scripts/m3_executor_preparation.py",
+              "scripts/m3_executor_observation.py",
+              "tests/test_m3_executor_preparation.py"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.0199628749396652
+      },
+      "baseline": {
+        "label": "baseline",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+              "scripts/verify_project_baseline.py",
+              "--strict",
+              "--check-docx",
+              "--check-prototype",
+              "--check-archive"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 28.553230500081554
+      },
+      "secrets": {
+        "label": "secrets",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+              "scripts/security_scan.py"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 1.9048457079334185
+      },
+      "freeze": {
+        "label": "freeze",
+        "parts": [
+          {
+            "command": [
+              "/Users/joiefu/Project/GridCrew/.venv/bin/python",
+              "scripts/verify_m3_s0_design_freeze.py"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 3.1444441250059754
+      },
+      "doc-format": {
+        "label": "doc-format",
+        "parts": [
+          {
+            "command": [
+              "pnpm",
+              "exec",
+              "prettier",
+              "--check",
+              "PROJECT_STATUS.md"
+            ],
+            "exit_code": 0
+          }
+        ],
+        "exit_code": 0,
+        "duration_seconds": 0.6714117079973221
+      }
+    }
+  },
+  "initial_checks": {
+    "software_passed": 69,
+    "mypy_exit_code": 1,
+    "mypy_reason": "test accessed a non-explicit checksum re-export; changed to import its defining module",
+    "original_results_preserved": true,
+    "first_source": {
+      "path": ".tools/m3-executor-preparation-20261022/first/source-snapshot.json",
+      "bytes": 504,
+      "sha256": "fb91211af3bf2f119178341e49468747d0889a3caae43af6d2d41ccd0fd675f6"
+    }
+  },
+  "current_preflight_application_plan": {
+    "path": ".tools/m3-executor-preparation-20261022/application/plan.json",
+    "bytes": 2490,
+    "sha256": "b88f567e2b99af0b28926a9025edadf532961178607fdaf8c43cad7d7a6c3247"
+  },
+  "executor_read_only_intent_plan": {
+    "path": ".tools/m3-executor-preparation-20261022/resources/plan.json",
+    "bytes": 3918,
+    "sha256": "2681efda2e11b0c038ed02b57af12ee3d7d56778c7e45e65aa5cb4968eed29f9"
+  },
+  "historical_api_launch_source": "95ad452e6235c9940c2cd1af98a0d686cc955bb4bb9a8dfa48be856833381cee",
+  "historical_api_launch_plan_unchanged": true,
+  "old_launch_plan_claimed_valid_for_current_source_restart": false,
+  "api_backend_and_contract_tracked_sources_unchanged": {
+    "base_commit": "1f390744949d8207ea53bacdf5c15a7caf46ca92",
+    "paths": [
+      "apps/api",
+      "packages/py",
+      "workers",
+      "migrations",
+      "packages/ts/contracts",
+      "pyproject.toml",
+      "uv.lock",
+      "pnpm-lock.yaml"
+    ],
+    "git_diff_exit_code": 0
+  },
+  "original_api_restarted": false,
+  "current_preflight_plan_claimed_served": false,
+  "original_native_readback": {
+    "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/result.json",
+    "bytes": 4816,
+    "sha256": "abed14beaa2e7f02fb1026d6b4d1545a957bbb67daaca087fdd2e7ce66feb93c"
+  },
+  "actual_read_only_observation": {
+    "status": "observed_prerequisites_incomplete",
+    "started_at": "2026-10-22T08:38:16.138305+00:00",
+    "identity_or_iam_writes": 0,
+    "funding_enrollment_writes": 0,
+    "model_calls": 0,
+    "workers_started": false,
+    "frontend_started": false,
+    "actual_api_and_idp": {
+      "applied": false,
+      "model_run_ready": false,
+      "canonical_original_budget_proven": false,
+      "actual_api_contract_matches": true,
+      "funding": {
+        "http_status": 404,
+        "available": false,
+        "enrollment_attempted": false
+      },
+      "human_login_verified": true,
+      "requester_principal_id": "6c9c884b-a46a-5f69-b290-c8a293b48b86",
+      "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+      "current_action_candidates": [
+        "approval:decide",
+        "approval:read",
+        "artifact:create",
+        "artifact:create_version",
+        "artifact:download",
+        "artifact:read",
+        "artifact_evidence:link",
+        "artifact_evidence:unlink",
+        "audit:read",
+        "autonomy_policy:manage",
+        "autonomy_policy:read",
+        "connector:manage",
+        "connector:publish",
+        "connector:read",
+        "connector:test",
+        "data_scope_policy:manage",
+        "data_scope_policy:read",
+        "digital_employee:manage",
+        "digital_employee:read",
+        "employee_assembly:manage",
+        "employee_assembly:read",
+        "employee_release:activate",
+        "employee_release:import_acceptance",
+        "employee_release:publish",
+        "employee_release:read",
+        "employee_release:revoke",
+        "employee_release:rollback",
+        "evaluation:manage",
+        "evaluation:read",
+        "evaluation:run",
+        "evidence:create",
+        "evidence:read",
+        "execution:operate",
+        "execution:read",
+        "identity:read",
+        "identity:update",
+        "knowledge_snapshot:manage",
+        "knowledge_snapshot:read",
+        "memory_policy:manage",
+        "memory_policy:read",
+        "model_input:export",
+        "model_policy:manage",
+        "model_policy:read",
+        "organization:create",
+        "organization:read",
+        "organization:update",
+        "organization_membership:manage",
+        "organization_membership:read",
+        "policy:manage",
+        "policy:read",
+        "position:manage",
+        "position:read",
+        "position_template:manage",
+        "position_template:read",
+        "prompt_template:manage",
+        "prompt_template:read",
+        "role:manage",
+        "role:read",
+        "role_assignment:manage",
+        "role_assignment:read",
+        "schedule:backfill",
+        "schedule:enable",
+        "schedule:manage",
+        "schedule:read",
+        "schedule:trigger",
+        "service_identity:manage",
+        "service_identity:read",
+        "skill:manage",
+        "skill:publish",
+        "skill:read",
+        "skill:test",
+        "system:diagnose",
+        "task:cancel",
+        "task:create",
+        "task:provide_input",
+        "task:read",
+        "task:recover",
+        "task:resolve_publication",
+        "tenant:read",
+        "tenant:update",
+        "tool:manage",
+        "tool:publish",
+        "tool:read",
+        "tool:test",
+        "workflow_definition:manage",
+        "workflow_definition:publish",
+        "workflow_definition:read",
+        "workflow_definition:test",
+        "workspace:create",
+        "workspace:read",
+        "workspace:update",
+        "workspace_membership:manage",
+        "workspace_membership:read"
+      ],
+      "collector_currently_active": true,
+      "original_release_currently_readable": true,
+      "browser_session_revoked": true,
+      "executor_client": {
+        "present": false,
+        "created": false,
+        "adopted": false,
+        "conflict_requires_original_creation_receipt": false
+      },
+      "idp_admin_session_closed_or_not_refreshed": true
+    },
+    "finished_at": "2026-10-22T08:38:19.545593+00:00"
+  },
+  "proposed_executor_profile": {
+    "client": {
+      "clientId": "gridcrew-m3-calibration-executor",
+      "name": "GridCrew M3 independent calibration executor",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect",
+      "fullScopeAllowed": false,
+      "protocolMappers": [
+        {
+          "name": "gridcrew-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "gridcrew-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    "business_key": "m3-calibration-executor-v1",
+    "display_name": "M3 independent calibration executor",
+    "policy_actions": [
+      "employee_release:read",
+      "execution:operate",
+      "model_policy:read",
+      "task:read"
+    ],
+    "policy_conditions": {
+      "tenant": "actor",
+      "actor_type": [
+        "service"
+      ]
+    },
+    "assignment_scope_type": "organization",
+    "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+    "service_identity_id": null,
+    "principal_id": null,
+    "external_subject": null,
+    "credential_file_not_created": "/Users/joiefu/Project/GridCrew/.tools/m3-executor-preparation-20261022/resources/executor-client.json"
+  },
+  "future_profile_granted_as_runtime_permission": false,
+  "creation_or_apply_mode_implemented": false,
+  "funding": {
+    "actual_current_get_http": 404,
+    "post_enrollment_invoked": false,
+    "canonical_original_database_proven": false,
+    "balance_or_global_zero_spend_inferred": false
+  },
+  "private_raw_references": [
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-001-status.json",
+      "bytes": 283,
+      "sha256": "eebf51ff25625bbdd0f4ccfa1aa632e4a8e5a85fd8eba3094c83b14405ac4ea2"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-001.log",
+      "bytes": 403,
+      "sha256": "9507edc69a2ce63c148deb6bd5ed755f336c785206b63e5a771134b486d8bc17"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-002-status.json",
+      "bytes": 1211,
+      "sha256": "6bf6816334ad625ae0e4725290d08528c33bf9b348958eb1331fb94f7d2e239f"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-002.log",
+      "bytes": 9683,
+      "sha256": "97ac425a0a84921d277112cbd9cb3dcd16ab53ae91a5d9add7c8a7a8f3045970"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-003-status.json",
+      "bytes": 295,
+      "sha256": "67dfd4418a774f3388e06fb607b0bbb44f903f4ad6ccd6659f329272ab1a9e67"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-003.log",
+      "bytes": 422,
+      "sha256": "e277d8449469e12d1dd2bba0334b83836c80e57e91e78052591705e0957ebcf8"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-004-status.json",
+      "bytes": 909,
+      "sha256": "3d099f61e37b8c1e416a03b0b061427bf7fcb1174b8371abac21f1eaf0f89ce2"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-004.log",
+      "bytes": 3971,
+      "sha256": "9bcb35feed8a4d350691d301d8e1649992f86c788e06ebec93ad18b2c3f5b700"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-005-status.json",
+      "bytes": 316,
+      "sha256": "1bc1cf2a8f62b10f95c505b3a99b8847f4907179e206b8521ab46d58ff0b9aad"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-005.log",
+      "bytes": 715,
+      "sha256": "6bc2f51c5f7796c4f090db03447199a988fa78a099ac19483120e28eddbedee8"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-006-status.json",
+      "bytes": 1280,
+      "sha256": "15fdccb61d17a64ff4f5d43f1164e8bb5aea8f26bb1a169c7ff42318831235d4"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-006.log",
+      "bytes": 5304,
+      "sha256": "94f02296f53a4918ced02cf5eb96d15fe6f673c441a495d3703057ace0317fb4"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-007-status.json",
+      "bytes": 283,
+      "sha256": "cdbd276d2414414b8fe0b51868dc392517b5fef8f17e736a13a4420abd7a5dc5"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-007.log",
+      "bytes": 403,
+      "sha256": "9507edc69a2ce63c148deb6bd5ed755f336c785206b63e5a771134b486d8bc17"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-008-status.json",
+      "bytes": 1210,
+      "sha256": "4ea07b067994e53164e774179a4a3f4b199de51337fb7ac9662b62608e5db4df"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-008.log",
+      "bytes": 9683,
+      "sha256": "97ac425a0a84921d277112cbd9cb3dcd16ab53ae91a5d9add7c8a7a8f3045970"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-009-status.json",
+      "bytes": 296,
+      "sha256": "df0eb7f8363999120f1935abab1c3233f0303deeefc676b9e6ab8f7128ba40fe"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-009.log",
+      "bytes": 422,
+      "sha256": "e277d8449469e12d1dd2bba0334b83836c80e57e91e78052591705e0957ebcf8"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-010-status.json",
+      "bytes": 910,
+      "sha256": "918ab201c3b02792a3c84e0993414a18aef23685016ed572834147115471c6d2"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-010.log",
+      "bytes": 3971,
+      "sha256": "9bcb35feed8a4d350691d301d8e1649992f86c788e06ebec93ad18b2c3f5b700"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-011-status.json",
+      "bytes": 316,
+      "sha256": "19df4377dad0c497192d1ce9e59aa8d853481442490f4223cb5e8eecfade35fa"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-011.log",
+      "bytes": 715,
+      "sha256": "6bc2f51c5f7796c4f090db03447199a988fa78a099ac19483120e28eddbedee8"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-012-status.json",
+      "bytes": 1280,
+      "sha256": "868dd5bc94115a300f3815d7f0a127e3f4f313adee19897109f0384e7ca8623a"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-012.log",
+      "bytes": 5304,
+      "sha256": "94f02296f53a4918ced02cf5eb96d15fe6f673c441a495d3703057ace0317fb4"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-013-status.json",
+      "bytes": 498,
+      "sha256": "0458e19c2167c170fddae23fe37669e6378940a9c1ad76c7d851488b00cfe699"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-013.log",
+      "bytes": 1663,
+      "sha256": "d435ea8df0c5f8c7abf6b23827218505c08a7a19b27c0eac2e9b5f6fab630720"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-014-status.json",
+      "bytes": 486,
+      "sha256": "cdb53e1100a71a2c7e2a8b65fb0af72c4966ff52ee44e0f9ba4f691f78de6a6c"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-014.log",
+      "bytes": 505,
+      "sha256": "d09c229d4dd09f30152ec4f38d4c213732777ba7712dab5e85dd0d390ef86795"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-015-status.json",
+      "bytes": 484,
+      "sha256": "82f67eda366e0d2f109ebf2de0a1af00240883e7c0efc9ae0a3ccbd4491236f2"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-015.log",
+      "bytes": 501,
+      "sha256": "72d6c67302f75105b00e6ace726d4ff114862847c0691d0c73c00577deb4fb38"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-016-status.json",
+      "bytes": 871,
+      "sha256": "6a7fc9560c8ab80b941f6d60775b64cac79aa829785a06487ed85c20838d22df"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-016.log",
+      "bytes": 3405,
+      "sha256": "bcc40c81bddcb6589cba8188bd1ba155650930d60b8b98ca51050035b1e3d252"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-017-status.json",
+      "bytes": 476,
+      "sha256": "d8baad2832e4723af02d745d629ecd9b899305a04aab515df14fe92eafc8a91e"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-017.log",
+      "bytes": 294,
+      "sha256": "ce0a68e7990deaaf68876c2065479cd226b560ba959efbe700c7766f76acb677"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-018-status.json",
+      "bytes": 871,
+      "sha256": "10c6ecdac67d7196e83b49252ae273ecc077be8d7acf8bdb9c2c7119d94f5138"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-018.log",
+      "bytes": 4215,
+      "sha256": "86c2b4b204cd83189f5113c47a7a109f3cb5d6913160da41922a0719a0304bcd"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-019-status.json",
+      "bytes": 487,
+      "sha256": "dda43c7a4925441e2436cee54c843bbee5f7eb5849d241445056a4545c285878"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-019.log",
+      "bytes": 198,
+      "sha256": "7786e5a99dd08da5e4e1bef7a00a6a957d5dab8b864edac759f8c39bdf5fc336"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-020-status.json",
+      "bytes": 876,
+      "sha256": "0c8fae6d6c9eb5799aefd2e3d820672349a5e2a3738469c0e353e31000121a8c"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-020.log",
+      "bytes": 3445,
+      "sha256": "6fb8b0362a5781765768282308b80c7f96611497aba0af9fcf5e80033b4d8bbc"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-021-status.json",
+      "bytes": 485,
+      "sha256": "be9031b2df6e8d04f553396823e535dabd9f73df101b57d5ae092e5bf0c4d7b7"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-021.log",
+      "bytes": 198,
+      "sha256": "7786e5a99dd08da5e4e1bef7a00a6a957d5dab8b864edac759f8c39bdf5fc336"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-022-status.json",
+      "bytes": 877,
+      "sha256": "2b7421fdb1ae9e80380d6db5ae2a6422db029e4e7bccac0dda35f1557e7d1eef"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-022.log",
+      "bytes": 2532,
+      "sha256": "7df188f24e58a23dbc13e44137550bf973cc13aaf707ff28dccb0e4f938cbdc7"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-023-status.json",
+      "bytes": 484,
+      "sha256": "441ac2495f3855cf60f8eec7e5c2773320b139fb14955123609dbefa4de5f8b3"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-023.log",
+      "bytes": 307,
+      "sha256": "e3e911bfe75a8fb3a6d6535007c7ccf80a5a19e4c56ac4e073f51e417378d354"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-024-status.json",
+      "bytes": 871,
+      "sha256": "3cf68acdb7ecfa758c5f17a0fe678323281713491894e7b1b559a94cc6512171"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-024.log",
+      "bytes": 3450,
+      "sha256": "ce59e0071f266e304ddb2f0947c2517a67480e28466e26d7fdec23b039ca5952"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-025-status.json",
+      "bytes": 478,
+      "sha256": "74e7639d3b04ff18d43d2554a114e3b7b0ce093f03b45fe5e7a2925f8c96159e"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-025.log",
+      "bytes": 297,
+      "sha256": "e4db2fe0bab1ccad22cddf5e6898ebdf05d0107ef0e5905beda475cb1d5e86a7"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-026-status.json",
+      "bytes": 881,
+      "sha256": "8f67446a17e9d68529fb1c12e3d67ac821e66436b9375b11f54e1fee2835dbae"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-026.log",
+      "bytes": 2550,
+      "sha256": "4db54ed66e425f181f12b63a37d604463479c7c0d89f58f8007388fa55fb7bb4"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-027-status.json",
+      "bytes": 483,
+      "sha256": "6f32c6446bc9cf4c7202ae8822060b1fcac91295bf8b1021bd5ecf4b690134cd"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-027.log",
+      "bytes": 307,
+      "sha256": "e3e911bfe75a8fb3a6d6535007c7ccf80a5a19e4c56ac4e073f51e417378d354"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-028-status.json",
+      "bytes": 871,
+      "sha256": "4743cb3a4adea8bf12bd220801e749d29da53fe2bb724f38ee40578d79a59777"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-028.log",
+      "bytes": 3817,
+      "sha256": "9a22aace2e82708a0f782d0d456278e86451116ba1bacca0a19687215a97d97e"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-029-status.json",
+      "bytes": 486,
+      "sha256": "e9c8c5f29a723e9c8ff1482d26c19d1039b9cd2d4b73c253e749a0030b3de3a1"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-029.log",
+      "bytes": 200,
+      "sha256": "3d242c98a5cdd1805f2c5d9582f5a5736d74c844dbbbd8923014e4cdd94e62da"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-030-status.json",
+      "bytes": 372,
+      "sha256": "c109b57923fa906b650ad177fb581e6310c1c86af3268dd9d4a317ffca8ea646"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-030.log",
+      "bytes": 132,
+      "sha256": "b0f2146fc43577af532d5dfea9de93398443bca4175f1305c04f154a5be5dd79"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-031-status.json",
+      "bytes": 283,
+      "sha256": "28cb2831a8a8647b95043ebd364e6132f10f9370b655fc08290f127bcbecef81"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-031.log",
+      "bytes": 403,
+      "sha256": "9507edc69a2ce63c148deb6bd5ed755f336c785206b63e5a771134b486d8bc17"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-032-status.json",
+      "bytes": 1211,
+      "sha256": "f774c2ef65aaa289885d447fca748a6873b4144e4a4e99bac6ed8702fb513e22"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-032.log",
+      "bytes": 9683,
+      "sha256": "97ac425a0a84921d277112cbd9cb3dcd16ab53ae91a5d9add7c8a7a8f3045970"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-033-status.json",
+      "bytes": 297,
+      "sha256": "af9070ca4dafe06a45914b6abd5ac2c43f4f3d11bf0ac3e6514f89ae6f9fc8fc"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-033.log",
+      "bytes": 422,
+      "sha256": "e277d8449469e12d1dd2bba0334b83836c80e57e91e78052591705e0957ebcf8"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-034-status.json",
+      "bytes": 909,
+      "sha256": "7f945714390ff30d1c4bd16b7cd026044c49672da60c5b24668afcaf30f07489"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-034.log",
+      "bytes": 3971,
+      "sha256": "9bcb35feed8a4d350691d301d8e1649992f86c788e06ebec93ad18b2c3f5b700"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-035-status.json",
+      "bytes": 315,
+      "sha256": "bb84cf125d554856ccabdaf73ba5b8ce99c65b836a4bc0fc3cb84ade2f7ce4bc"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-035.log",
+      "bytes": 715,
+      "sha256": "6bc2f51c5f7796c4f090db03447199a988fa78a099ac19483120e28eddbedee8"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-036-status.json",
+      "bytes": 1279,
+      "sha256": "7516f15f825bb5213d6736692398f378f451fdf38a51c0a02240af4ac3c97af2"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-036.log",
+      "bytes": 5304,
+      "sha256": "94f02296f53a4918ced02cf5eb96d15fe6f673c441a495d3703057ace0317fb4"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-037-status.json",
+      "bytes": 498,
+      "sha256": "585ff7ef6fbf4aef06611c77f1d24780081d16bbb570f92912a211e7435cbfd7"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-037.log",
+      "bytes": 1663,
+      "sha256": "d435ea8df0c5f8c7abf6b23827218505c08a7a19b27c0eac2e9b5f6fab630720"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-038-status.json",
+      "bytes": 486,
+      "sha256": "ca962b453af901fc9c93c9f1312549832c2b722f3cfe977f859a133ff0a1162a"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-038.log",
+      "bytes": 505,
+      "sha256": "d09c229d4dd09f30152ec4f38d4c213732777ba7712dab5e85dd0d390ef86795"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-039-status.json",
+      "bytes": 484,
+      "sha256": "0144a844b1e0a8bc5cf4ac38f4cd52ce0bd3e060c6f7bbd21bede72788f0a9d3"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-039.log",
+      "bytes": 501,
+      "sha256": "72d6c67302f75105b00e6ace726d4ff114862847c0691d0c73c00577deb4fb38"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-040-status.json",
+      "bytes": 869,
+      "sha256": "baed604d177ac997b4072a06b7d768f1df683f2a3cb71ce6ea06aa1631dc7d35"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-040.log",
+      "bytes": 3405,
+      "sha256": "bcc40c81bddcb6589cba8188bd1ba155650930d60b8b98ca51050035b1e3d252"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-041-status.json",
+      "bytes": 476,
+      "sha256": "6c52dbf757a06caaed717759677c785efdaa4c580837a652920ed658b45cd277"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-041.log",
+      "bytes": 294,
+      "sha256": "ce0a68e7990deaaf68876c2065479cd226b560ba959efbe700c7766f76acb677"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-042-status.json",
+      "bytes": 871,
+      "sha256": "3468ff9e98404ba65ef7d326794799649a9e8304959e271a3ccb03c948ea5e2f"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-042.log",
+      "bytes": 4215,
+      "sha256": "86c2b4b204cd83189f5113c47a7a109f3cb5d6913160da41922a0719a0304bcd"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-043-status.json",
+      "bytes": 486,
+      "sha256": "3f66d4b032a78d335b1e211b9ca672814baabd08e20095b967d1b9ccdafb03aa"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-043.log",
+      "bytes": 198,
+      "sha256": "7786e5a99dd08da5e4e1bef7a00a6a957d5dab8b864edac759f8c39bdf5fc336"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-044-status.json",
+      "bytes": 876,
+      "sha256": "0c383709f250ffd85d5cd34eb19181e206b82bcaeb4dfc5e3f7f05af86306cb1"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-044.log",
+      "bytes": 3445,
+      "sha256": "6fb8b0362a5781765768282308b80c7f96611497aba0af9fcf5e80033b4d8bbc"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-045-status.json",
+      "bytes": 487,
+      "sha256": "0255624b65f805c7dad0877dc252629b9db0533cdafec0f92a2a6560125a66f2"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-045.log",
+      "bytes": 198,
+      "sha256": "7786e5a99dd08da5e4e1bef7a00a6a957d5dab8b864edac759f8c39bdf5fc336"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-046-status.json",
+      "bytes": 878,
+      "sha256": "ad0eb2fbb0e60a24c00eebdb90496337093575cd28232b677caae3f08fe04eb3"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-046.log",
+      "bytes": 2532,
+      "sha256": "7df188f24e58a23dbc13e44137550bf973cc13aaf707ff28dccb0e4f938cbdc7"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-047-status.json",
+      "bytes": 484,
+      "sha256": "4d85ed8f094aef0400e515a4dbe2e60b812c376112d157eb1beaae645bbd086d"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-047.log",
+      "bytes": 307,
+      "sha256": "e3e911bfe75a8fb3a6d6535007c7ccf80a5a19e4c56ac4e073f51e417378d354"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-048-status.json",
+      "bytes": 871,
+      "sha256": "836b105cd7f8bf84b9bdb361bddd3710c61e2aa77b495875720ef9627ede46f9"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-048.log",
+      "bytes": 3450,
+      "sha256": "ce59e0071f266e304ddb2f0947c2517a67480e28466e26d7fdec23b039ca5952"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-049-status.json",
+      "bytes": 478,
+      "sha256": "90bc349f1e75a312253c4f43800809687c2052ea5e8c55eaa72249799e049a22"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-049.log",
+      "bytes": 297,
+      "sha256": "e4db2fe0bab1ccad22cddf5e6898ebdf05d0107ef0e5905beda475cb1d5e86a7"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-050-status.json",
+      "bytes": 881,
+      "sha256": "dd3cc233198c3334f97196ad4caed76e08caa5de5b2226bbbafcfae8070c0869"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-050.log",
+      "bytes": 2550,
+      "sha256": "4db54ed66e425f181f12b63a37d604463479c7c0d89f58f8007388fa55fb7bb4"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-051-status.json",
+      "bytes": 484,
+      "sha256": "99df77367530e6755d32cc0a8a18e17ef1a320996d253f615efd7167ded69c45"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-051.log",
+      "bytes": 307,
+      "sha256": "e3e911bfe75a8fb3a6d6535007c7ccf80a5a19e4c56ac4e073f51e417378d354"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-052-status.json",
+      "bytes": 871,
+      "sha256": "6a4081383c4229963a2ea5c3f667de0bf01c21e87deaa285bbb6a63419f49823"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-052.log",
+      "bytes": 3817,
+      "sha256": "9a22aace2e82708a0f782d0d456278e86451116ba1bacca0a19687215a97d97e"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-053-status.json",
+      "bytes": 486,
+      "sha256": "aa18b5addb84939e6eb0b9a8eec15d52a07a7d4008fec0a6c659d2739dc48312"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-053.log",
+      "bytes": 200,
+      "sha256": "3d242c98a5cdd1805f2c5d9582f5a5736d74c844dbbbd8923014e4cdd94e62da"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-054-status.json",
+      "bytes": 283,
+      "sha256": "f169cb65a4d7d2216815888f2c24e262fe507e9c236b584456fac0fac7612353"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-054.log",
+      "bytes": 403,
+      "sha256": "9507edc69a2ce63c148deb6bd5ed755f336c785206b63e5a771134b486d8bc17"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-055-status.json",
+      "bytes": 1211,
+      "sha256": "d12ef5799cbbcb4be13dad56555d8ac630fe6965fe7de3179cef1133891d4378"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-055.log",
+      "bytes": 9683,
+      "sha256": "97ac425a0a84921d277112cbd9cb3dcd16ab53ae91a5d9add7c8a7a8f3045970"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-056-status.json",
+      "bytes": 297,
+      "sha256": "1a90db5a537edc7c04a134e9cde1bcaaf3b3d1281a08e3b2700041b558753148"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-056.log",
+      "bytes": 422,
+      "sha256": "e277d8449469e12d1dd2bba0334b83836c80e57e91e78052591705e0957ebcf8"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-057-status.json",
+      "bytes": 908,
+      "sha256": "293fa093a71acba28f4306efd02834203cfd971f41c423183a424c09e3e63f1d"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-057.log",
+      "bytes": 3971,
+      "sha256": "9bcb35feed8a4d350691d301d8e1649992f86c788e06ebec93ad18b2c3f5b700"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-058-status.json",
+      "bytes": 315,
+      "sha256": "f487660218d325e84b9100adadfb3de17b2cc1cfd707ab2bc3a7236b38d3ec48"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-058.log",
+      "bytes": 715,
+      "sha256": "6bc2f51c5f7796c4f090db03447199a988fa78a099ac19483120e28eddbedee8"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-059-status.json",
+      "bytes": 1280,
+      "sha256": "dae2164b535b97ce9039390f0189e37da172ba870f2bbc4baeced9808e02747e"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/docker-059.log",
+      "bytes": 5304,
+      "sha256": "94f02296f53a4918ced02cf5eb96d15fe6f673c441a495d3703057ace0317fb4"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/observation-b29f2101-1cd4-4863-ab12-f0201643f65e/result.json",
+      "bytes": 4816,
+      "sha256": "abed14beaa2e7f02fb1026d6b4d1545a957bbb67daaca087fdd2e7ce66feb93c"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/application/plan.json",
+      "bytes": 2490,
+      "sha256": "b88f567e2b99af0b28926a9025edadf532961178607fdaf8c43cad7d7a6c3247"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/checks/baseline-result.json",
+      "bytes": 369,
+      "sha256": "f67ed4fe025a5489ceaced2e48a678630f0ce4fc9a198986ec5a00b243ff8197"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/checks/baseline.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/checks/doc-format-result.json",
+      "bytes": 266,
+      "sha256": "c9aa6b19488a4a7f061487993116a554410451786825024e5a4cb6674a7615d2"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/checks/doc-format.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/checks/freeze-result.json",
+      "bytes": 270,
+      "sha256": "f05a315495e5d56dfd22e9385d79e7d6ff14d3283cb3b43323c5a4725f84dd7a"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/checks/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/checks/run_check.py",
+      "bytes": 2106,
+      "sha256": "22d27e99773fe77ac90672a4bcb32dee6b4f67584e9ab144836db9decfb64850"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/checks/secrets-result.json",
+      "bytes": 258,
+      "sha256": "f6ff464b54821195ddb4c6c78beb0914d7d761e1e88a27b129519c75de29d6f4"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/checks/secrets.log",
+      "bytes": 41,
+      "sha256": "81ca1d809d247db5fb89d472a60f55de5d11860c577ac3881718ec4c96e16fc8"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/first/actual-junit.xml",
+      "bytes": 11183,
+      "sha256": "e725a90f9247d3f6ea3fcf52dfc1f52b9d0db1cbe5d91fff54daaea53f554c40"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/first/actual-results.json",
+      "bytes": 20964,
+      "sha256": "29d8fa69e26f0e5b99cf8d0ea395ad4ad90e61d34ee725154c7f2fd2917c537f"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/first/format-result.json",
+      "bytes": 398,
+      "sha256": "9755064f1938c26c9cd02bae5659c872e2e0f64980c5d19ed139e93385f3bab6"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/first/format.log",
+      "bytes": 26,
+      "sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/first/lint-result.json",
+      "bytes": 375,
+      "sha256": "0389f36a1d2a4e6a7fd6aa2aee1f797e0a15a847218c25e9ee705065281e4f03"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/first/lint.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/first/mypy-result.json",
+      "bytes": 229,
+      "sha256": "c04d58eab2b4574058128b0dc983cf3ce9e4228f497b4bb8697bca30c29c805e"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/first/mypy.log",
+      "bytes": 206,
+      "sha256": "6949c04b232c59510baefc489a5fabea0c2db1fe08fb16ee47fd15887e2cdbfb"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/first/run_check.py",
+      "bytes": 2106,
+      "sha256": "22d27e99773fe77ac90672a4bcb32dee6b4f67584e9ab144836db9decfb64850"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/first/source-snapshot.json",
+      "bytes": 504,
+      "sha256": "fb91211af3bf2f119178341e49468747d0889a3caae43af6d2d41ccd0fd675f6"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/first/unit-result.json",
+      "bytes": 788,
+      "sha256": "d44f1c8a594710f405fdc27494d15b1e72402492c50ab30a574956606f16cf27"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/first/unit.log",
+      "bytes": 218,
+      "sha256": "79daa0d3bcadda155884fd465c6ea056270c30e4be953976f5e382849d1c74f2"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/preservation.json",
+      "bytes": 3016,
+      "sha256": "629f1f3bdd0b97c413a7c3901ac623363217b49b22a65bb4ccf20918628ccc34"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/resources/observation-a55055fd-6ee9-489c-8464-bc60ccbd0894/result.json",
+      "bytes": 3717,
+      "sha256": "a4ecbfb35360ec64b9dd8ef367a4021c724438a1fe44ec50cfb578cb1a883835"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/resources/plan.json",
+      "bytes": 3918,
+      "sha256": "2681efda2e11b0c038ed02b57af12ee3d7d56778c7e45e65aa5cb4968eed29f9"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/verified/actual-junit.xml",
+      "bytes": 11319,
+      "sha256": "5e1298e362aa249970c5d1816dfad254c2927513a416d0e5d699456a635e7f5b"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/verified/actual-results.json",
+      "bytes": 21221,
+      "sha256": "ada847aaed3e15999f78ad0aa43337bdc5bf6cce08f9bf11dc9e4c0570f63ceb"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/verified/format-result.json",
+      "bytes": 397,
+      "sha256": "68e8faa35323debb83e91faf92ee0d1fcf60fff36fdfa2c554d6488524df2d1d"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/verified/format.log",
+      "bytes": 26,
+      "sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/verified/lint-result.json",
+      "bytes": 377,
+      "sha256": "a2ea7d204a1352757635502cb09907d3eaeb2c7aca31385362a8d4b948b10ca9"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/verified/lint.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/verified/mypy-result.json",
+      "bytes": 230,
+      "sha256": "d8e9e178a84ce19a71bfaddf0ad35168aaa6d2a026f08e20f12be1b6f1945ce2"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/verified/mypy.log",
+      "bytes": 46,
+      "sha256": "5c15d74bd805e8a254a25416a48232875b734e9af09d4bbf32534351d759f68d"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/verified/run_check.py",
+      "bytes": 2106,
+      "sha256": "22d27e99773fe77ac90672a4bcb32dee6b4f67584e9ab144836db9decfb64850"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/verified/source-after.json",
+      "bytes": 440,
+      "sha256": "014809a539bb5c5f4df8fbd5187e6c9ff39490a8a951e44628cec06e81a75796"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/verified/source-before.json",
+      "bytes": 440,
+      "sha256": "014809a539bb5c5f4df8fbd5187e6c9ff39490a8a951e44628cec06e81a75796"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/verified/unit-result.json",
+      "bytes": 797,
+      "sha256": "4233be4e4e5c6e6d70d96825eb85399dc78aa47777b55c6a82a9aed0714c9b0f"
+    },
+    {
+      "path": ".tools/m3-executor-preparation-20261022/verified/unit.log",
+      "bytes": 221,
+      "sha256": "c7acbfcb590f7e3cd0e3e2319993a5568a7ecfbe07c36252595a08571bf69259"
+    }
+  ],
+  "preservation": {
+    "path": ".tools/m3-executor-preparation-20261022/preservation.json",
+    "bytes": 3016,
+    "sha256": "629f1f3bdd0b97c413a7c3901ac623363217b49b22a65bb4ccf20918628ccc34"
+  },
+  "bounds": {
+    "new_idp_or_iam_assets_created": false,
+    "funding_enrollment_performed": false,
+    "new_docker_resources_created": false,
+    "new_api_or_worker_processes_started": false,
+    "model_calls": 0,
+    "calibration_enabled": false,
+    "application_workers_started": false,
+    "frontend_started": false,
+    "provider_credentials_or_dotenv_m3_read": false,
+    "authentication_tokens_or_cookies_archived": false,
+    "full_m3_ready": false,
+    "s8_authorized": false
+  },
+  "prior_broad_checks_not_rerun": [
+    "147 original isolated PostgreSQL cases",
+    "6113 original full software cases at 0d65f9f"
+  ],
+  "next_actions": [
+    "implement and verify controlled independent executor provisioning and original receipt recovery",
+    "verify canonical original funding provenance",
+    "prepare concrete bounded calibration runtime package before requesting its specific execution authorization"
+  ],
+  "remaining_full_m3": [
+    "real calibration and complete production metering",
+    "real main/fallback and account billing",
+    "720 case-runs and publication",
+    "business browser",
+    "S6-S7 full recovery and unified gates",
+    "S8 separately authorized acceptance"
+  ]
+}

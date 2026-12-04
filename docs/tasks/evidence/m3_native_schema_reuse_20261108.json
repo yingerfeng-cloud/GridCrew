@@ -1,0 +1,36 @@
+{
+  "status": "native_schema_optimization_software_verified_real_performance_pending",
+  "source_sha256": "e88ee96b89591f34ce5355b86332cc74b7e8a943c21bf6a976b9d119f1c2f05f",
+  "product_files": [
+    "packages/py/model_gateway/src/gridcrew_model_gateway/native_output.py"
+  ],
+  "test_files": [
+    "tests/test_m3_native_schema_materialization.py"
+  ],
+  "regression_tests": 1818,
+  "failed": 0,
+  "skipped": 0,
+  "wire_equivalence_cells": 720,
+  "wire_equivalence_is_software_not_formal_scoring": true,
+  "strict_production_types_passed": true,
+  "ruff_passed": true,
+  "format_passed": true,
+  "cache_maxsize": 32,
+  "cache_input_bytes_max": 65536,
+  "larger_inputs_keep_uncached_behavior": true,
+  "cached_values": "immutable ordered JSON input and result bytes only; every caller gets a fresh object",
+  "checks_unchanged": [
+    "model context identity",
+    "current authorization",
+    "complete source bytes and receipts",
+    "JSON schema and semantics",
+    "frozen cases and thresholds",
+    "budget",
+    "Temporal lifecycle"
+  ],
+  "new_migrations_or_IAM_or_candidates_or_funding": false,
+  "formal_scores": 0,
+  "real_performance_passed": false,
+  "previous_failure_seconds": "97.527186448",
+  "next": "fresh observer versions and one original full180 Run; N02 then priority N03"
+}

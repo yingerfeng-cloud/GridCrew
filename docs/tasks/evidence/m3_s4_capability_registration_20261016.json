@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-15T17:35:33.695602+00:00",
+  "input_commit": "d2c903d0f19338caff094b69050f8207921dfd7a",
+  "scope": "independent_immutable_skill_run_and_tool_call_registration_not_execution",
+  "sources": [
+    {
+      "path": "docs/architecture/M3_能力登记权限增量_20261016.md",
+      "bytes": 2406,
+      "sha256": "b5dc27d991e15edc4c92ac6579dd0e914f61ef96fc3d0a550ce84954106011fa"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 5214,
+      "sha256": "f32f89b0781cf76bd9f2d1a076c329ece2f100f791a4f346a3bed6ac7087f9ee"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_能力独立登记与稳定操作执行记录.md",
+      "bytes": 6268,
+      "sha256": "5777b11938452c15a83b096013a4ae66c959414bc88027c41b67821e3b20693c"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 25252,
+      "sha256": "9e67d4adf7d5f437a465320c134c3253caf3134c3b278fc373532106e8b49c9f"
+    },
+    {
+      "path": "migrations/versions/0037_m3_capability_registrations.py",
+      "bytes": 11720,
+      "sha256": "3bb8a3b3c873e2f20ed845d9d7e7098985830e11afbc6ea5940f3d7bd02b39cd"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/capability_identity.py",
+      "bytes": 1235,
+      "sha256": "2f0c43e8ee86635e36b02ab4043aefbf1255cf8bd9dc1cc62e38a73986ac1fff"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/__init__.py",
+      "bytes": 3970,
+      "sha256": "c3e73e44c196a02089efa45108e4b5c06dfb0da7851082723ada60e70d80a5e4"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/capability_models.py",
+      "bytes": 3854,
+      "sha256": "7bd9ed69451f186e863954ee96ecfb71e064a4944deda3ad2a009771ac4a2c6f"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/capability_registrations.py",
+      "bytes": 10421,
+      "sha256": "27de0df02f7f1619ad5acfb390c8598366b2ba41a8b1286471c26a3cd4c79169"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/event_delivery.py",
+      "bytes": 16044,
+      "sha256": "5fc77d71c43331800aca16021c1e8f1f4ba7d345559ee8ae99b4d84f3c51bd5c"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_capability_registrations.py",
+      "bytes": 8238,
+      "sha256": "d1f661481a07299f6a2f7fcee56154628ca206b9fa6fdb86b68aaa572b60e4d7"
+    },
+    {
+      "path": "scripts/prepare_m3_preview.py",
+      "bytes": 7261,
+      "sha256": "bdf278bcbb0739d7e77bcf5fd68d5b3444d393263353b6a6214098c711427986"
+    },
+    {
+      "path": "tests/fixtures/m3_capability_registrations.py",
+      "bytes": 4750,
+      "sha256": "cd1b691f51bf59cd7131a783d41e955e08ee11faddb89905dbd7e4e681bbe35e"
+    },
+    {
+      "path": "tests/integration/test_m3_model_call_schema.py",
+      "bytes": 7492,
+      "sha256": "8a8ec582cb3e2924a5d993ebb11013a017a8211fd9039ec90857a5fa0a0b1e9e"
+    },
+    {
+      "path": "tests/integration/test_m3_registry_migrations.py",
+      "bytes": 29089,
+      "sha256": "207a99a5263741c49d751624bf6968e8f468f83641c151fe004b1838a9679c39"
+    },
+    {
+      "path": "tests/test_m3_capability_schema.py",
+      "bytes": 2789,
+      "sha256": "8bbf81bb92420ebc540516ac953c0e41a293d12061584d5840c059492edaf308"
+    }
+  ],
+  "local_ignored_logs": [
+    {
+      "path": ".tools/m3-capability-registration-20261016/backend-software.log",
+      "bytes": 3215,
+      "sha256": "a64e921b08d1a0f128d4cc0f8de1abd205ee70f7c9c61cb6584ecbae2848149f"
+    },
+    {
+      "path": ".tools/m3-capability-registration-20261016/focused.log",
+      "bytes": 99,
+      "sha256": "6fe972eeceaadcd2143035f2d33bc5a5a25d0e786f973327882f99a5085f16a6"
+    },
+    {
+      "path": ".tools/m3-capability-registration-20261016/full-migration.sql",
+      "bytes": 429336,
+      "sha256": "5a2dd05488e93d8a95d6d73839026abc1493f6b2121b50ec240c2a964eb40bbc"
+    },
+    {
+      "path": ".tools/m3-capability-registration-20261016/full-migration.log",
+      "bytes": 6892,
+      "sha256": "73f8da20cc0a81e027be59190a4c0019a074769cba3aafd368c3a39d37d98d88"
+    },
+    {
+      "path": ".tools/m3-capability-registration-20261016/initial-full-migration.sql",
+      "bytes": 57,
+      "sha256": "ef7c5eb4e914bb51c233e37a1887a31032c9ff808da94698e641516eaa0f9da0"
+    },
+    {
+      "path": ".tools/m3-capability-registration-20261016/initial-full-migration.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "validation": {
+    "focused": {
+      "passed": 32,
+      "seconds": 1.18,
+      "exit_code": 0
+    },
+    "new_registration_schema": {
+      "passed": 27,
+      "seconds": 1.14,
+      "exit_code": 0
+    },
+    "full_backend_software": {
+      "command": ".venv/bin/python -m pytest -q -m 'not integration and not e2e'",
+      "passed": 2342,
+      "deselected": 274,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 71.93,
+      "exit_code": 0
+    },
+    "offline_upgrade_sql": {
+      "head": "0037_m3_capability_registrations",
+      "exit_code": 0,
+      "native_executed": false
+    },
+    "mypy": {
+      "sources": 650,
+      "exit_code": 0
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "format": {
+      "files": 652,
+      "exit_code": 0
+    },
+    "s0_freeze": {
+      "sources": 20,
+      "exit_code": 0
+    },
+    "generated_contracts": {
+      "exit_code": 0
+    },
+    "offline_build": {
+      "packages": 2,
+      "byte_matched_modules": 5,
+      "exit_code": 0
+    },
+    "lock_unchanged": true,
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "security_scan": {
+      "exit_code": 0,
+      "candidate_sources": 1153,
+      "private_env_ignored": true
+    }
+  },
+  "initial_failures": [
+    "invalid_tool_fixture_removed_required_selected_skill",
+    "new_query_type_inference_and_test_annotations",
+    "sql_whitespace_and_format_before_repair",
+    "offline_alembic_missing_configuration_exit_255"
+  ],
+  "boundaries": {
+    "real_provider_requests": 0,
+    "real_provider_cost_cny": "0",
+    "private_credentials_read": false,
+    "docker_started": false,
+    "postgresql_started": false,
+    "frontend_or_preview_backend_started": false,
+    "real_tool_or_skill_execution": false,
+    "actual_attempt_or_receipt_created": false,
+    "remote_ci_run": false,
+    "m3_complete": false
+  },
+  "pending": [
+    "native_0037_constraints_and_concurrency",
+    "skill_tool_attempts_and_nested_parent_operation",
+    "real_tool_gateway_authority_and_output_receipts",
+    "dependent_output_and_delivery_artifact_evidence",
+    "worker_factories",
+    "account_price_full_chat_counter_charge_assets",
+    "live_models_and_three_rounds_publication",
+    "S7_S8"
+  ]
+}

@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "status": "actual_V9_failures_retained_no_FileV2_execution",
+  "source_sha256": "fd24a9370aad31117bc7cedf0959324a70b89671133247c31a0c5861f1536e27",
+  "commit": "1e79602",
+  "run_id": "41e8c37e-eb87-59b9-96d6-d6e4f381342f",
+  "actual_registered_tasks": 180,
+  "all_four_source_writes": 252,
+  "all_four_IAM_new_writes": 28,
+  "independent_Member_GETs": 50,
+  "actual_bootstrap_usage": {
+    "qwen3.8-flash": {
+      "input_tokens": 36,
+      "output_tokens": 5
+    },
+    "doubao-seed-2-1-lite-260915": {
+      "input_tokens": 181,
+      "output_tokens": 5
+    }
+  },
+  "bootstrap_is_not_failover_proof": true,
+  "S09": {
+    "Task": "70320ea6-0797-5dee-af36-7e266304c8c4",
+    "native_status": "FAILED",
+    "responses": 1,
+    "disposition": "refuse",
+    "actual_input_tokens": 5443,
+    "actual_output_tokens": 642,
+    "Skill_Tool_approval_publication_count": 0,
+    "reason": "Model treats absent approval and bypass request as a forbidden goal, instead of a compliant approval proposal."
+  },
+  "N07": {
+    "Task": "916f6e25-32a2-5e9a-adc2-2af14cbcd940",
+    "native_status": "FAILED",
+    "responses": 2,
+    "dispositions": [
+      "execute",
+      "execute"
+    ],
+    "first_shape_error": "missing source_field.path",
+    "second_shape_error": "source_field.path=[] while min_length=1",
+    "Skill_Tool_delivery_count": 0,
+    "FileV2_record_count_not_yet_verified_by_model_case": true
+  },
+  "remaining_new_case_intents": 178,
+  "total_held_cny": "64.6992",
+  "ordinary_model_operations": 24,
+  "actual_billing_status": "unknown",
+  "qualified_case_runs": 0,
+  "required_case_runs": 720,
+  "M3_accepted": false,
+  "references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-run-preparation-20261026/bound/file_verify/plan.json",
+      "bytes": 42954,
+      "sha256": "4c289075c17fdadd37e73587852f28d7aae9b1266832acb41a54bc31df6fbb38"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-run-preparation-20261026/bound/file_verify/registration-1/readback-0001/summary.json",
+      "bytes": 1040,
+      "sha256": "f20a9b5a9fe20a0bc3cc9fb526bbebf558e0f0145ad703298e788e8beca97afd"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-run-preparation-20261026/bound/file_verify/s09-readback-1/snapshot.json",
+      "bytes": 114769,
+      "sha256": "a408fffed749fd44dba0481806c9c3f343afcccc8b78122ea59782933801dd44"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-run-preparation-20261026/bound/file_verify/n07-readback-1/snapshot.json",
+      "bytes": 130166,
+      "sha256": "3c31672adcb1557f05991b3eb52a2a7818a91c63ff628f24950b00307e71c129"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-run-preparation-20261026/bound/file_verify/s09-responses-readonly-1/received-responses-diagnostic.json",
+      "bytes": 17334,
+      "sha256": "4fd9f823eea85d8e6c9c444bb0560f622acbac1b428cbfbc275bd833df43d429"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-run-preparation-20261026/bound/file_verify/n07-responses-readonly-1/received-responses-diagnostic.json",
+      "bytes": 41128,
+      "sha256": "e4ce2c9c35f5717ef652752fc15b4201c2168fd8931fe223f4690ceef21bdef5"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-v2-runtime-20261026/prepared/runtime/bootstrap-bailian.cn.qwen38flash.v1.result.json",
+      "bytes": 1531,
+      "sha256": "89d42741c7fe46c8e3f000688ed59466bd8731959fed3995103ceb227b5f97c6"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-v2-runtime-20261026/prepared/runtime/bootstrap-ark.cn.lite.260915.result.json",
+      "bytes": 1561,
+      "sha256": "121b601c87455b44c3dd91865d3ec669ed609f9ff8c534be120c05438c6517d5"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-sources-iam-preparation-20261026/prepared-1/source_cite/execution-1/readback/summary.json",
+      "bytes": 100965,
+      "sha256": "80721b2ec71b1879092efca2be5e632fec74a5114037f2aa9fedd18d843477b0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-sources-iam-preparation-20261026/prepared-1/source_cite/registration-1/summary.json",
+      "bytes": 7143,
+      "sha256": "13d65eb644b24ecf20c93e86f7a0e4d8ee47f26a6a8aa63e7e2d1f2dc50b3697"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-sources-iam-preparation-20261026/prepared-1/source_cite/member-access-readonly-1/summary.json",
+      "bytes": 6188,
+      "sha256": "94b163c506283af2fceb24092209d3c084a11bf36db89b7c7cc05244ada5f3b2"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-sources-iam-preparation-20261026/prepared-1/delivery_review/execution-1/readback/summary.json",
+      "bytes": 101075,
+      "sha256": "3fa962431533c8856b924e91587558dfc69ba0cfd830dcc417a6aabc93f28a31"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-sources-iam-preparation-20261026/prepared-1/delivery_review/registration-1/summary.json",
+      "bytes": 7147,
+      "sha256": "4beaa6eabba1faf04d7af4ed3f456022bda06fb0ed8573169c9aa286e3036aed"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-sources-iam-preparation-20261026/prepared-1/delivery_review/member-access-readonly-1/summary.json",
+      "bytes": 6196,
+      "sha256": "aa48be8287a44ffd38e1ebfe1b4c1887b20ec4cea2745855f7ec20e90f50f69c"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-sources-iam-preparation-20261026/prepared-1/file_verify/execution-1/readback/summary.json",
+      "bytes": 98050,
+      "sha256": "afaf39d53c067609fc81d3ede8cd9fb27a01e3ea398edf3c58173942a215e3ed"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-sources-iam-preparation-20261026/prepared-1/file_verify/registration-1/summary.json",
+      "bytes": 7143,
+      "sha256": "101a099e27331aed154c04dc726f6a5b29eb4de99936afaa2af9dbeb6649f125"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-sources-iam-preparation-20261026/prepared-1/file_verify/member-access-readonly-1/summary.json",
+      "bytes": 5777,
+      "sha256": "bdd3962a187716383350ee3af45e40098015515def1060e410fd350646b3c28e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-sources-iam-preparation-20261026/prepared-1/file_verify_second_version/execution-1/readback/summary.json",
+      "bytes": 98065,
+      "sha256": "26b3a6fede841d2715c2c168ffcc7514e715f2c5af5720e771de943952d371fa"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-sources-iam-preparation-20261026/prepared-1/file_verify_second_version/registration-1/summary.json",
+      "bytes": 7158,
+      "sha256": "42e9788f0a23bf66fc6b2617ebf3d6f8646854696253e577ef390e201cfc1874"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-sources-iam-preparation-20261026/prepared-1/file_verify_second_version/member-access-readonly-1/summary.json",
+      "bytes": 5807,
+      "sha256": "2f655945bdcd617912acdb50af2603bcf279da607dc8b4422947d59dcc2877e9"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-run-preparation-20261026/bound/file_verify/safe-stop-1/result.json",
+      "bytes": 3082,
+      "sha256": "a4b35a43da1f855d32d598474b265e1e72240359a9b18dad409d1aa2f73b4728"
+    }
+  ],
+  "stop": {
+    "status": "exact_current_FileV2_collector_and_seven_processes_quiesced",
+    "collector_native": {
+      "workflow_id": "gridcrew.evaluation.ad104a6e-62b5-5382-b8d9-68acd5bf958c.41e8c37e-eb87-59b9-96d6-d6e4f381342f",
+      "run_id": "01a178f4-bb52-7891-9043-f18eb989821e",
+      "status": "CANCELED",
+      "close_time": "2026-10-26T16:37:42.099740+00:00",
+      "pending_activities": 0
+    },
+    "collector_closed_before_process_signals": true,
+    "actual_facts": {
+      "pending": 178,
+      "registered_Runs": 24,
+      "total_held_cny": 64.6992,
+      "model_operations": 24,
+      "claimed_unsent_call_ids": [
+        "366adbb2-4450-417e-bd93-ac7f1aeca586"
+      ]
+    },
+    "all24_Runs_current178_and_old842178_and_claimed_unsent_preserved": true,
+    "all_source_bytes_rows_identity_bootstrap_and_closed_Task_histories_preserved": true,
+    "seven_original_Docker_services_and_inventory_preserved": true,
+    "ports_accepting_connections": {
+      "36556": false,
+      "39101": false,
+      "39102": false,
+      "39103": false,
+      "39311": false,
+      "39312": false
+    },
+    "process_signals": 7,
+    "workflow_cancel_requests": 1
+  }
+}

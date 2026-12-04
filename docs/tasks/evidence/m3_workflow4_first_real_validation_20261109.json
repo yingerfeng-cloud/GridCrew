@@ -1,0 +1,89 @@
+{
+  "Run_state": {
+    "OIDC_owner_exit": 0,
+    "assigned": 180,
+    "continue_sent": false,
+    "model_off_API_restored_ready_HTTP": 200,
+    "native_failed": 1,
+    "new_starts_paused": true,
+    "not_started": 179,
+    "original_foundations_retained": true,
+    "owned_apps_closed": true
+  },
+  "evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow4-same-employee-candidates-20261109-1/execution/result.json",
+      "sha256": "c9655ffcd39f765bd23575175152fb4555c994a7e08a4ecb7694dbe63ea94205"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow4-assets-20261109-1/execution/result.json",
+      "sha256": "351a66ce1bbbcc3429fea5b59308426fb6c0aeec7953aa780082122adfc2687a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow4-prior-20261109-1/captures/execution-1/summary.json",
+      "sha256": "277273bddfb4fa681a6d770f5353871fbe899867af4d974fa549ef6d5e0463b5"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow4-goals-suites-20261109-1/execution/result.json",
+      "sha256": "5aa425d0afe49acf9ff36ca399e8ea047e8c776a7c0ae580893f0f2f2bac25b2"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-current-runs-preparation-20261109-8/result.json",
+      "sha256": "39e86eecc05d06252c151acbc68c5de045ad3d2a4f70451efd267ef2a5425f14"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/parallel53-checkpoint-and-priority-20261109-1.xml",
+      "sha256": "284028f434f6a058c31702e527e9c31c453c63476e677ea19cc9cb725b675f57"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/parallel53-generated-writer-coupling-20261109-1.json",
+      "sha256": "3668b347ef78b0784ab161b51546a444be9f8041c6323a85e8491c4c87a96e78"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow4-N02-original-failure-20261109-1/result.json",
+      "sha256": "7befdc1c95280cf5164d00909d23c1eb8937d6a80f66ffebd9d04a4d16e1a1bc"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-43d07346-f2f0-51be-bd16-1e9e7e764804-parallel53-wf4p1/failed-aborted.json",
+      "sha256": "2794353c76045a254e8ae4f4a0425ab3cea2abb25c445b412977b7f5a61e2e84"
+    }
+  ],
+  "formal_scores": "0/720",
+  "new_scoped_assets": {
+    "Datasets": 4,
+    "actual_gateway_prior_captures": 12,
+    "candidates": 4,
+    "original_case_Goals": 240,
+    "original_fixture_artifacts": 80,
+    "original_rule_Suites": 4
+  },
+  "real_Run": {
+    "case_id": "source_cite-N02",
+    "disposition": "execute",
+    "formal_score": false,
+    "history": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/workflow4-N02-original-failure-20261109-1/history.json",
+    "native_failure": "GridCrewInvalidTaskFact: Capability context, facts or limits rejected the step",
+    "native_status": "FAILED",
+    "requires_approval": false,
+    "run_id": "43d07346-f2f0-51be-bd16-1e9e7e764804",
+    "source_site": "gridcrew_temporal_workflows.task_agent_execution._verified:330",
+    "task_id": "e13f23f0-42ae-5b39-8e7e-80e4edc4091f",
+    "underlying_cause": "not_yet_established; two sibling Tool logs record TimeoutError"
+  },
+  "recorded_at": "2026-11-09T09:47:04.467156+00:00",
+  "remaining": [
+    "full720_real_evaluation",
+    "real_same_Call_fallback_and_positive_approved_write",
+    "original_browser_employee_publish_onboard_formal_Task_Artifact_Evidence_version_governance",
+    "remaining_S6_recovery",
+    "full_S7_fresh_clone_empty_volumes_M0_M3_24_acceptance_map",
+    "S8_separate_authorization"
+  ],
+  "software_checks": {
+    "actual_generated_writer_consumer_couplings": 4,
+    "checkpoint_and_priority_tests_passed": 19
+  },
+  "source_commit": "6d838ab2",
+  "source_sha256": "5fefcb7c58358f4daa57eceae1a74674ab418296b88efae1b5291c8c34caadb8",
+  "status": "actual_first_N02_failed_no_M3_acceptance"
+}

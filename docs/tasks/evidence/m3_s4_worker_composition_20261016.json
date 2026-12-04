@@ -1,0 +1,165 @@
+{
+  "profile": "gridcrew.m3.worker-preparation-composition.software-native.v1",
+  "date": "2026-10-16",
+  "input_commit": "7b24ab8fe8f3b3e2f97c8fa77e8b7ab696ad6df9",
+  "milestone_complete": false,
+  "software": {
+    "added": 18,
+    "focused_passed": 53,
+    "focused_seconds": "10.27",
+    "passed": 2230,
+    "deselected": 273,
+    "skipped": 0,
+    "warnings": 1,
+    "seconds": "55.26"
+  },
+  "native_preparation": {
+    "passed": 4,
+    "seconds": "2.86",
+    "new_default_factory_cases": 2,
+    "direct_composition_cases_retained": 2,
+    "actual_task_control_and_sql_preparer_code": true,
+    "actual_sdk_query_describe_and_replay": true,
+    "sql_iam_qualification_policy_artifact_and_model_doubles": true,
+    "model_port_returns_unresolved": true,
+    "task_success_claimed": false,
+    "actual_production_database_or_provider_used": false
+  },
+  "factory_composition": {
+    "tool_default_preparer": true,
+    "dispatcher_default_evaluation_qualification": true,
+    "shared_packaged_deployment_catalog": true,
+    "caller_supplies_installed_workflow_resources": true,
+    "agent_default_gateway_factory": false,
+    "plan_control_factory": false,
+    "capability_delivery_factory": false,
+    "public_evaluation_start_enabled": false
+  },
+  "dependency_checks": {
+    "exact_existing_first_party_edges_added": 4,
+    "external_records_unchanged": 91,
+    "full_other_lock_fields_preserved": true,
+    "frozen_offline_sync_passed": true,
+    "internal_packages_rebuilt_during_sync": 2,
+    "new_external_packages": 0,
+    "new_migrations": 0
+  },
+  "checks": {
+    "mypy_sources": 637,
+    "ruff_formatted_files": 639,
+    "strict_baseline_passed": true,
+    "s0_frozen_sources": 20,
+    "openapi_typescript_reproducible": true,
+    "offline_wheels": 4,
+    "wheel_source_modules": 6,
+    "diff_check_passed": true,
+    "secret_scan_passed": true,
+    "secret_scan_sources": 1128,
+    "docker_executed": false,
+    "postgresql_executed": false,
+    "frontend_started": false,
+    "credential_file_accessed": false
+  },
+  "commands": [
+    ".venv/bin/python -m pytest -q -m 'not integration and not e2e'",
+    ".venv/bin/python -m pytest -q workers/agent/tests/test_task_preparation_native.py",
+    ".venv/bin/python -m pytest -q tests/test_m3_worker_factories.py tests/test_m2_worker_startup_cleanup.py tests/test_m3_design_freeze.py",
+    ".tools/bin/uv --cache-dir .tools/uv-cache lock --offline",
+    ".tools/bin/uv --cache-dir .tools/uv-cache sync --frozen --offline",
+    ".venv/bin/mypy apps packages workers tests scripts migrations",
+    ".venv/bin/ruff check apps packages workers tests scripts migrations",
+    ".venv/bin/ruff format --check apps packages workers tests scripts migrations",
+    ".venv/bin/python scripts/verify_m3_s0_design_freeze.py",
+    ".venv/bin/python scripts/verify_project_baseline.py --strict",
+    ".venv/bin/python scripts/check_generated_contracts.py"
+  ],
+  "real_provider_requests": 0,
+  "real_provider_cost_cny": "0",
+  "deferred_by_user": [
+    "Docker verification",
+    "frontend and preview backend"
+  ],
+  "remaining": [
+    "Agent persistent Model Gateway and cognition factory",
+    "real account/price/counter assets",
+    "plan read/capability/delivery control factories",
+    "database/object-storage/funding/input native validation",
+    "SkillRun/ToolCall/output receipts and per-step Gateway authorization",
+    "input/approval/handoff/continue-as-new",
+    "real primary/backup/repair/costs",
+    "three complete evaluation rounds/version comparison/publication/activation/rollout/rollback",
+    "browser",
+    "S7 and separately authorized S8",
+    "remote CI"
+  ],
+  "files": [
+    {
+      "path": "apps/api/src/gridcrew_api/registry_catalog.py",
+      "sha256": "ec4201037b98002b0407b41d319d7847c4829dbc0b916cc1c7881ef747fe3afb"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_任务准备与调度默认工厂执行记录.md",
+      "sha256": "87ae4d65e8a5fbde34aebb652f04cb399f9d7780d21078c636313111ca47f3b8"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_s4_before_worker_composition_20261016.lock",
+      "sha256": "7b0ba859078790cd45d1168d11bbbe05812b9817e407672129e0fe507dc158c5"
+    },
+    {
+      "path": "docs/tasks/evidence/m3_s4_worker_composition_lock_extension_20261016.json",
+      "sha256": "209e3149da0a386d295645ec4a46ff4d8939712c06cac3d5d884f3388fbdfd64"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "54dc26dbab19806cfbacfa5fb919228bdf48d122b943b0d4c725c83164c1dfb8"
+    },
+    {
+      "path": "packages/py/tool_gateway/src/gridcrew_tool_gateway/deployment_catalog.py",
+      "sha256": "da1eb203f319a90f5668c0819632a5ba4275fba495dbd5398b87857ce68335cd"
+    },
+    {
+      "path": "scripts/verify_m3_s0_design_freeze.py",
+      "sha256": "c681897b750f4e509b41a33c38ca6da7dd16644a4b619668dce43189899fe549"
+    },
+    {
+      "path": "tests/test_m3_design_freeze.py",
+      "sha256": "dbc8c4dd684c770944753b1b4d42661386f6b4c8d96d6ca437ec424faac2786c"
+    },
+    {
+      "path": "tests/test_m3_worker_factories.py",
+      "sha256": "68dfad8d9aa5e59a0bfde35cf3521a9aa41c998f71a2a950594d17e046a22f3d"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "9e1ea71adc9c8819da2757a4fb2464ecd9c5d5387f69b6e367641274ae2a470b"
+    },
+    {
+      "path": "workers/agent/tests/test_task_preparation_native.py",
+      "sha256": "301dfb48c18ef64e55b538f943ae38861c192262c6ecb7176d584c97836add57"
+    },
+    {
+      "path": "workers/dispatcher/pyproject.toml",
+      "sha256": "9f98c0d127601a7534b9023235cf454993d569e7e78d507b9e710d14c9d83c69"
+    },
+    {
+      "path": "workers/dispatcher/src/gridcrew_dispatcher/factory.py",
+      "sha256": "9d4fcbcd9728a9d6e6ea0f8d5e6f236b2dda274d0c0414ddd0aee0c2472720d7"
+    },
+    {
+      "path": "workers/dispatcher/src/gridcrew_dispatcher/main.py",
+      "sha256": "35d8417d5f310f3b2534dcfe64139c3893b1728c747ef257e0b5417c06457b15"
+    },
+    {
+      "path": "workers/tool/pyproject.toml",
+      "sha256": "e7ad3da3f1796fe6d970aa80e8c90ae78ea8f83a2d820d15e9caff8f6751b1fe"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/factory.py",
+      "sha256": "413720fd6599bb6260b2fb392bb5acf5a16f7e0f5f60bd552ea879e03ffcbc33"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/main.py",
+      "sha256": "c3a1f24120c215cbb6b5f2dda745bf57ad35dad1e2615e278b18a9ffc1d43690"
+    }
+  ]
+}

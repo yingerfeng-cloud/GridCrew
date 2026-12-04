@@ -1,0 +1,103 @@
+{
+  "status": "S01_required_capability_fields_failure_preserved_existing_one_repair_path_restored_software_verified_real_retry_pending",
+  "created_at": "2026-11-08T14:17:10.804568+00:00",
+  "failed_source_commit": "aa20b960",
+  "failed_source_sha256": "a3510092b7b622dd173f16f9bd42f505487a0f25f6837ce5529b348ec88bffc3",
+  "failed_run": "eb21dc8a-7665-51ee-866c-b0064c66425e",
+  "case_id": "file_verify-S01",
+  "round": 3,
+  "task_id": "30fdaaf3-efa3-527c-b0ac-9eedf428fa9b",
+  "call_id": "cfcfa083-2006-4ab8-a834-c4ed709c1ee5",
+  "receipt_id": "77b185fa-9329-45e0-8e0a-1bd514e9aa04",
+  "actual_disposition": "request_input",
+  "actual_arguments_json": "{}",
+  "actual_missing_parameter_names": [
+    "artifact"
+  ],
+  "actual_validation": "invalid / agent.parameters_incomplete_or_extra",
+  "tool_or_delivery_steps": 0,
+  "old_validation_or_provider_reply_rewritten": false,
+  "closed": 22,
+  "unstarted": 158,
+  "native_statuses": {
+    "COMPLETED": 8,
+    "FAILED": 12,
+    "CANCELED": 2
+  },
+  "original_namespace_idle": true,
+  "controller_exit_code": 0,
+  "model_off_API_ready_before_logout_HTTP": 200,
+  "temporary_API_stopped_after_logout": true,
+  "base_services_data_and_funds_preserved": true,
+  "software_source_sha256": "e1a6be281a3c1924d7ae8e2da3d690e83ad9278360bc5d7ff7482d2277b7ded0",
+  "fix": "Only uncovered required capability fields now produce existing agent.structure.schema_validation, so the original single repair may run. Extra fields and conflicting inputs keep original non-repairable rejection; the candidate stays invalid until full revalidation.",
+  "original_STRUCTURAL_REASONS_protocol_and_SQL_unchanged": true,
+  "original_model_governance_profile": "gridcrew.model.trusted-governance.v22",
+  "targeted_tests_passed": 268,
+  "failed_or_skipped": 0,
+  "strict_production_files": 1,
+  "all_previous_encoding_and_budget_caps_unchanged": true,
+  "new_migrations_dependencies_IAM_candidates_or_funding": 0,
+  "frozen_rule_changes": [
+    "observer_code.gridcrew_application"
+  ],
+  "real_fix_verified": false,
+  "formal_score_claimed": false,
+  "remaining_full720_and_business_S6_S7_S8": true,
+  "unchanged_modules": [
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_messages.py",
+      "sha256": "05713e188bb5482d5e2a0b3e6638c8ea5109d7260c9297e82a006ae290081f94"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_repairs.py",
+      "sha256": "bb70272cadedc0b8e46298c4e8678478c1ace0e9bbe521a186524b6025ede50e"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/model_repairs.py",
+      "sha256": "8e4616134c1753ced5a4266316c2bcd59e067414b5c193e8c3b085674262005c"
+    },
+    {
+      "path": "packages/py/agent_runtime/src/gridcrew_agent_runtime/cognition.py",
+      "sha256": "69f4322f0b2378c2db2e7fceb4f1bea5801ffed7236311c86f5947beb4e7d575"
+    },
+    {
+      "path": "packages/py/model_gateway/src/gridcrew_model_gateway/native_output.py",
+      "sha256": "cc3f3d3db90544a2260d18d5b2babc41b586407f6e7f3f96f9592db325cdf7f8"
+    },
+    {
+      "path": "migrations/versions/0061_m3_estimated_repair_input.py",
+      "sha256": "1c35fcf8619fe30861e68ec476726addfc1211ccc64873d314d3c766f7adbc9c"
+    }
+  ],
+  "evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov22-S01-actual-exchange-read-1/original-messages.json",
+      "sha256": "05680c6922decbe6da56d19bfb17b2afbcfc3ce6aab0b0d4155dac9580a27cec"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov22-S01-actual-exchange-read-1/original-provider-wire.json",
+      "sha256": "60980faaf4c02b1e897a022afcd4cc684de2c73f92d2d4ffd8f7a6b5d59e9a51"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov22-S01-actual-exchange-read-1/original-proposal.json",
+      "sha256": "01ca20b52e2504e745bb24baf3409ddff9971c15ceb91fe329165f770223859a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov2245-final-native-histories-1/result.json",
+      "sha256": "a9c88b3d8886dd8f383eedaacf38aca4b35401830b3655b14535456ca020636a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/parameter-shape-repair-targeted-1.xml",
+      "sha256": "26b919a5d50960ad8f3dbd9a3d25d74ae14ee5475c3980217d0cf8e7ff5e52d5"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/parameter-shape-repair-targeted-1-process.json",
+      "sha256": "16fc124a040b1d01a1480a673aee08fff94b86cb8fd8d37be76eb8169a011b87"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/parameter-shape-repair-strict-types-1.log",
+      "sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+    }
+  ]
+}

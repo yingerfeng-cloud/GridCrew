@@ -1,0 +1,1264 @@
+{
+  "schema_version": 1,
+  "status": "postgresql_only_passed_not_full_m3_acceptance",
+  "recorded_at": "2026-10-21T13:32:22.791009+00:00",
+  "input_commit": "7f22f3f7029675243787582a3c3741fad0184ac1",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "user_authorization": "允许这次独立数据库复验",
+  "scope": "one isolated PostgreSQL, dedicated volume/network, 129 required database cases; no frontend/models",
+  "runtime_verification": {
+    "source_sha256": "b4995aba18503815c573d6312cc33b2e8d8e0984569611897aff8283adbb56bb",
+    "migration_head": "0051_m3_schedule_occurrence",
+    "migration_files": 51,
+    "database_modules": 18,
+    "passed": 129,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "empty_and_m2_upgrade_passed": 1,
+    "remaining_distinct_passed": 128,
+    "cases_per_module": {
+      "tests/integration/test_m3_assembly_candidate_api.py": 8,
+      "tests/integration/test_m3_assembly_draft_api.py": 8,
+      "tests/integration/test_m3_assembly_migrations.py": 13,
+      "tests/integration/test_m3_budget_task_binding.py": 1,
+      "tests/integration/test_m3_environment_api.py": 10,
+      "tests/integration/test_m3_evaluation_datasets.py": 1,
+      "tests/integration/test_m3_evaluation_suites.py": 1,
+      "tests/integration/test_m3_knowledge_api.py": 11,
+      "tests/integration/test_m3_model_budget.py": 1,
+      "tests/integration/test_m3_model_budget_admission.py": 1,
+      "tests/integration/test_m3_model_call_schema.py": 9,
+      "tests/integration/test_m3_platform_handlers.py": 6,
+      "tests/integration/test_m3_position_blueprints.py": 2,
+      "tests/integration/test_m3_registry_api.py": 15,
+      "tests/integration/test_m3_registry_migrations.py": 23,
+      "tests/integration/test_m3_release_execution_schema.py": 5,
+      "tests/integration/test_m3_runtime_policy_api.py": 11,
+      "tests/integration/test_m3_task_delivery_constraints.py": 3
+    },
+    "test_cases": [
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_empty_upgrade_and_m2_upgrade_preserve_all_existing_rows",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_evaluation_native_transport_guards_are_installed",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_evaluation_results_have_exact_scoped_keys_and_deferred_complete_graph",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_document_transport_has_scoped_keys_and_atomic_immutable_guards",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_evaluation_assignment_tables_have_scoped_keys_and_immutable_graph_guards",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_case_input_cannot_be_forged_without_frozen_scoped_artifact[unknown-case]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_case_input_cannot_be_forged_without_frozen_scoped_artifact[source_cite-N01]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_model_preparation_guards_are_installed",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_agent_decision_evidence_triggers_are_installed",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_agent_validation_cannot_be_forged_without_actual_model_graph",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_registry_constraints_and_runtime_role_cannot_overwrite[skill-skills-skill_versions]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_registry_constraints_and_runtime_role_cannot_overwrite[workflow-workflow_definitions-workflow_definition_versions]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_registry_constraints_and_runtime_role_cannot_overwrite[tool-tools-tool_versions]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_registry_constraints_and_runtime_role_cannot_overwrite[connector-connectors-connector_versions]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_independent_policy_versions_are_immutable[model_policies-model_policy_versions]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_independent_policy_versions_are_immutable[autonomy_policies-autonomy_policy_versions]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_independent_policy_versions_are_immutable[memory_policies-memory_policy_versions]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_independent_policy_versions_are_immutable[data_scope_policies-data_scope_policy_versions]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_independent_policy_versions_are_immutable[prompt_templates-prompt_template_versions]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_knowledge_references_require_existing_matching_source_and_scope",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_connector_binding_rejects_fake_version_and_inline_credentials",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_cross_tenant_organization_and_dependency_guards",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_migrations.py::test_downgrade_refuses_existing_registry_history",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_registry_crud_scopes_cursor_and_rejection_has_no_business_effect[skills]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_registry_crud_scopes_cursor_and_rejection_has_no_business_effect[workflow-definitions]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_registry_crud_scopes_cursor_and_rejection_has_no_business_effect[tools]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_registry_crud_scopes_cursor_and_rejection_has_no_business_effect[connectors]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_real_workflow_binding_version_idempotency_unready_and_field_guards",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_dependency_read_authorization_owner_change_and_disable_guards",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_replayed_metadata_creates_no_extra_audit_or_outbox",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_corrupt_stored_version_is_detected_without_exporting_its_body",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_membership_and_owner_revocation_and_concurrent_cas",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_all_registry_families_authentication_and_browser_mutation_preconditions",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_implementation_catalog_target_scope_manage_and_revocation_no_business_effect[skills]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_implementation_catalog_target_scope_manage_and_revocation_no_business_effect[workflow-definitions]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_implementation_catalog_target_scope_manage_and_revocation_no_business_effect[tools]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_implementation_catalog_target_scope_manage_and_revocation_no_business_effect[connectors]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_registry_api.py::test_packaged_document_connector_has_real_registry_version_binding",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_canonical_golden_bytes_and_closed_gate[False]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_canonical_golden_bytes_and_closed_gate[True]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[missing]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[sha]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[scope]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[cycle]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[edges]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[roots]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[workflow]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_candidate_rejects_incomplete_damaged_or_cyclic_closure[draft]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_position_history_is_append_only_and_downgrade_refuses_loss",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_qualification_reads_real_context_and_current_identity",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_migrations.py::test_revocation_requires_matching_append_only_fact",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_save_resume_immutable_revisions_and_original_replay",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_permission_scopes_cursor_and_incomplete_candidate",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_concurrent_save_has_one_winner_and_no_lost_update",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_real_policy_selection_and_missing_or_cross_scope_ref_reject",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_owner_change_and_employee_disable_are_current_guards",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_all_draft_methods_enforce_authentication_and_mutation_origin",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_draft_body_remains_in_scoped_revision_not_audit_or_outbox",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_draft_api.py::test_replay_does_not_expose_previous_organization_after_employee_move",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_complete_candidate_freezes_graph_and_creates_separate_denied_identity",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_concurrent_requests_share_receipt_and_serialize_release_numbers",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_stale_revision_and_transitive_permission_or_availability_denial_have_no_facts",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_historical_replay_rechecks_current_permissions_after_draft_advances",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_candidate_history_keeps_original_revision_and_serializes_same_public_release",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_history_and_public_release_crop_transitive_reads_after_role_withdrawal",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_candidate_scope_does_not_follow_the_employees_new_organization",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_assembly_candidate_api.py::test_rejected_release_insert_rolls_back_sandbox_identity_and_every_business_fact",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_position_blueprints.py::test_three_real_template_copies_have_provenance_and_prefill_real_drafts",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_position_blueprints.py::test_native_blueprint_guard_rejects_modified_provenance_and_permission_claim",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_policy_scoped_crud_versions_replay_and_cas[model-policies]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_policy_scoped_crud_versions_replay_and_cas[autonomy-policies]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_policy_scoped_crud_versions_replay_and_cas[memory-policies]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_policy_scoped_crud_versions_replay_and_cas[data-scope-policies]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_policy_scoped_crud_versions_replay_and_cas[prompt-templates]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_data_scope_dependencies_are_real_immutable_fks",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_policy_claims_and_owner_scope_reject_without_business_effect",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_prompt_body_does_not_escape_to_audit_or_outbox",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_old_automatic_baseline_cannot_authorize_m3",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_data_scope_cannot_select_unheld_permissions",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_runtime_policy_api.py::test_all_policy_methods_use_authentication_and_post_origin_guard",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_knowledge_api.py::test_real_sources_are_pinned_and_audit_contains_only_receipt",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_knowledge_api.py::test_permissions_and_bad_source_refs_reject_without_business_effects",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_knowledge_api.py::test_current_source_permission_revocation_crops_the_whole_snapshot",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_knowledge_api.py::test_changed_source_status_blocks_reads_and_new_snapshots",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_knowledge_api.py::test_parallel_creation_has_one_idempotent_snapshot",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_knowledge_api.py::test_typed_manifest_requires_exact_rows_and_actual_source_time",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_knowledge_api.py::test_three_methods_authenticate_and_creation_rejects_cross_origin",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_knowledge_api.py::test_org_knowledge_selection_reauthorizes_sources_on_draft_read",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_knowledge_api.py::test_typed_history_cannot_lose_manifest_protection_by_downgrade",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_knowledge_api.py::test_historical_knowledge_pin_and_replay_survive_new_current_version",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_knowledge_api.py::test_scope_denial_precedes_parsing_other_organization_legacy_body",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_environment_api.py::test_create_hides_protected_configuration_in_api_audit_and_outbox",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_environment_api.py::test_revisions_cas_original_receipt_and_historical_reference",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_environment_api.py::test_scope_owner_source_permissions_and_target_scope_reject_without_mutation",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_environment_api.py::test_concurrent_revisions_have_one_winner",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_environment_api.py::test_draft_selection_and_target_retirement_require_current_admission",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_environment_api.py::test_authentication_and_origin_guards_cover_five_methods",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_environment_api.py::test_target_discovery_scope_revocation_and_safe_projection",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_environment_api.py::test_bad_pins_and_cursor_reuse_are_rejected",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_environment_api.py::test_typed_snapshot_columns_cannot_diverge",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_environment_api.py::test_environment_history_cannot_lose_snapshot_protection",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_platform_handlers.py::test_source_api_persists_metadata_and_audit_without_task_or_registry_mutations",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_platform_handlers.py::test_source_association_uses_real_metadata_bytes_fk_and_one_transaction",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_platform_handlers.py::test_registered_skills_execute_real_file_and_http_results",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_platform_handlers.py::test_current_skill_test_permission_denial_performs_zero_io",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_platform_handlers.py::test_corrupt_actual_source_bytes_never_become_verified_result",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_platform_handlers.py::test_skill_registration_requires_actual_tool_dependency",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_model_call_schema.py::test_capability_registration_roots_have_independent_scoped_fk_and_immutable_guards",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_model_call_schema.py::test_file_dispatch_has_actual_attempt_graph_and_immutable_guards",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_model_call_schema.py::test_document_dispatch_has_actual_attempt_environment_and_immutable_guards",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_model_call_schema.py::test_original_task_inputs_and_preparation_have_native_immutable_guards",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_model_call_schema.py::test_model_journal_has_concrete_scoped_references_and_enabled_guards",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_model_call_schema.py::test_model_send_binding_has_exact_attempt_fk_and_append_only_guards",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_model_call_schema.py::test_model_input_evidence_has_scoped_fk_and_native_immutable_guards",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_model_call_schema.py::test_capability_attempts_have_concrete_run_refs_and_deferred_counter_guards",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_model_call_schema.py::test_capability_results_have_scoped_output_graph_and_atomic_evidence_guard",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_model_budget.py::test_atomic_holds_unknown_duplicate_extra_charges_and_immutable_history",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_model_budget_admission.py::test_real_m2_import_cannot_reach_model_budget_allocation",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_budget_task_binding.py::test_task_round_binding_uses_real_fk_and_cannot_be_reassigned_or_deleted",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_evaluation_datasets.py::test_dataset_commit_requires_all_real_fixture_rows",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_evaluation_suites.py::test_suite_cannot_register_client_claimed_pass_without_exact_rules",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_task_delivery_constraints.py::test_delivery_additive_indexes_and_deferred_guards_exist_on_real_postgres",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_task_delivery_constraints.py::test_unrelated_or_ordinary_evidence_cannot_become_task_delivery[False]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_task_delivery_constraints.py::test_unrelated_or_ordinary_evidence_cannot_become_task_delivery[True]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_release_execution_schema.py::test_publication_and_execution_facts_are_scoped_deferred_and_append_only[employee_publication_operations-employee_publication_operation_immutable-publication_operation_native_intent]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_release_execution_schema.py::test_publication_and_execution_facts_are_scoped_deferred_and_append_only[formal_task_bindings-formal_task_binding_immutable-formal_task_source]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_release_execution_schema.py::test_publication_and_execution_facts_are_scoped_deferred_and_append_only[formal_schedule_revision_bindings-formal_schedule_revision_immutable-formal_schedule_pin_graph]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_release_execution_schema.py::test_publication_and_execution_facts_are_scoped_deferred_and_append_only[formal_schedule_occurrence_sources-formal_schedule_occurrence_immutable-formal_schedule_occurrence_source]",
+        "outcome": "passed"
+      },
+      {
+        "nodeid": "tests/integration/test_m3_release_execution_schema.py::test_activation_receipts_actor_scope_and_migrator_privileges_are_installed",
+        "outcome": "passed"
+      }
+    ],
+    "source_file_corrections_at_runtime": [
+      {
+        "path": "migrations/versions/0047_m3_employee_publication.py",
+        "before_sha256": "0946b49e76d7141f6d037104c0320a4f8597d07ca64e3e87e3a24931a81aa998",
+        "after_sha256": "2156968fe40b4399a194f656d226c505b7fb00a74d9f7eeaea19f97d15898801"
+      },
+      {
+        "path": "scripts/m3_database_support.py",
+        "before_sha256": "323ffebdb349d96b77cacd0fe7fd91375f292facca8e19af54f70e7720a3605c",
+        "after_sha256": "c9798934a25b6a7bd0d640f6d34e3d598c4d27f0c37f291daf42cfdff95383fb"
+      },
+      {
+        "path": "scripts/verify_m3_database.py",
+        "before_sha256": "8137bc7fc2eb3dc92c378bd3e2ed9931648d161302b1bda554e8ff0588a5360f",
+        "after_sha256": "e7fbaef58e6281cdaa71be26949825e5cc3395226dff4dfaea970ee090231353"
+      },
+      {
+        "path": "tests/integration/test_m3_assembly_migrations.py",
+        "before_sha256": "d1f84519377a41adc0bdc2f3ddb2f6126a8f68b4155e15fbfe04dbd77532ceec",
+        "after_sha256": "444275f64480fd93a299fcac0ecc0ac3b2b102e105e6627c7d1440b7833be82b"
+      },
+      {
+        "path": "tests/integration/test_m3_budget_task_binding.py",
+        "before_sha256": "b5bf58667431dcf4bd31fe5e376165f61ec8f35048b6b9212b5f709d4bd309ba",
+        "after_sha256": "2e4eb14f0c47821c4701ef115e8f94180b171c51b3f625061f210b2bb5558f4b"
+      },
+      {
+        "path": "tests/integration/test_m3_environment_api.py",
+        "before_sha256": "58596f133c60d9a34e0836da5d81b1f1f35b15cd78b914b19ae728db36020352",
+        "after_sha256": "dcb0a29cd0d3357a708543a6f9358e97012f2b91d2f32251e3ba75387e2dd271"
+      },
+      {
+        "path": "tests/integration/test_m3_knowledge_api.py",
+        "before_sha256": "6976a3fbc8be09354fac2d2a6e6fd603d6c97a6356134e64a9b4e10182d213a8",
+        "after_sha256": "34bd25efe3b3c96dee8344db3305e6212a5d9813ecf489e7e46b408a11633fda"
+      },
+      {
+        "path": "tests/integration/test_m3_model_budget.py",
+        "before_sha256": "27d51ea5904a6b47964cddc8d73f753014db887a7a09873a224d92a44c3348ae",
+        "after_sha256": "669d5e9f1f3176923e818e11faca435d1675db86ba87fcd245f14537c483b600"
+      },
+      {
+        "path": "tests/integration/test_m3_model_call_schema.py",
+        "before_sha256": "461fc26f47dcc5d9e1e79f51ea283e6d81ea5f093405796c0e8cc6e52f498eb7",
+        "after_sha256": "6171c14fc26565919afde7d78f534574082b4474a5c62643f9d7a0304e2abbf1"
+      },
+      {
+        "path": "tests/integration/test_m3_registry_migrations.py",
+        "before_sha256": "2b27797b1401bfa3f7cd770e9c7f78edb57e821f1a95872dfc4fd126f621094c",
+        "after_sha256": "1370bb2b82be0c5b55cad6320a9a6b9e2243da15a25a4cf5dd852664f0b9bf90"
+      },
+      {
+        "path": "tests/integration/test_m3_release_execution_schema.py",
+        "before_sha256": "913f35a1d8653324ef962c8c76a89f4d012241907e3ffd6bcbcdb5b6351fc207",
+        "after_sha256": "6fa85d43290225e4f155b11d958ac99c0fb31922bd8797b11223283f56ed054a"
+      },
+      {
+        "path": "tests/test_m3_database_validation.py",
+        "before_sha256": "e21d91b240a67da6d7ea5425d875baaa803bca043ce8694131cdb3c5e8acf5e8",
+        "after_sha256": "478f392219c5a94ddf2aef9811b2440be681341085a8fe026a5d8bb8d37d45d9"
+      }
+    ]
+  },
+  "failures_retained": [
+    {
+      "execution": "execution",
+      "stage": "startup inventory",
+      "executed_cases": 0,
+      "reason": "default bridge id differs after native Docker Desktop Resource Saver wake"
+    },
+    {
+      "execution": "continuation-001",
+      "stage": "migrate-empty",
+      "executed_cases": 0,
+      "reason": "never-published 0047 SQL excess parenthesis"
+    },
+    {
+      "execution": "repair-001",
+      "passed": 108,
+      "failed": 21,
+      "reason": "role connection, internal char decoding, outdated revocation/downgrade fixtures, singleton-pool isolation"
+    },
+    {
+      "execution": "repair-002",
+      "passed": 127,
+      "failed": 2,
+      "reason": "target downgrade fixture lacked Alembic EnvironmentContext"
+    }
+  ],
+  "resources": {
+    "image": "postgres:18.4-bookworm@sha256:882236b897e39051d2368c5ccc6cda944904723506b2dfc97f2a8f5bc9afa382",
+    "run": "4bf8911e03da",
+    "project": "gridcrew-m3-db-4bf8911e03da",
+    "container": "gridcrew-m3-db-4bf8911e03da-postgres",
+    "network": "gridcrew-m3-db-4bf8911e03da-net",
+    "volume": "gridcrew-m3-db-4bf8911e03da-data",
+    "port": 54139,
+    "compose_up_count": 1,
+    "repeated_compose_up": false,
+    "all_original_containers_stopped": true,
+    "raw_cached_original_equals_final": false,
+    "observed_bridge_id_before": "a3f7f8a0cab75108fc567330e20846fd10dc68879e5ac36b4ee4587012709e2c",
+    "observed_bridge_id_after": "2818a736b09e3d60643534db51d3e01f6124b7538b55e68c1c3f2b1a8daaaf9b",
+    "native_cause_proof": "pack/continuation-001/wake-proof.json",
+    "other_original_resources_unchanged": true,
+    "after_wake_baseline_equals_final": true,
+    "final_counts": {
+      "containers": 25,
+      "volumes": 11,
+      "networks": 10
+    },
+    "owned_resources_cleaned": true,
+    "global_docker_settings_changed": false
+  },
+  "post_runtime_source_changes": [
+    {
+      "path": "scripts/m3_database_support.py",
+      "bytes": 11604,
+      "sha256": "038bed553a74adbd18c3386358ef54fb3e544ded0ecb64c8f741a0eb891faa22",
+      "runtime_sha256": "c9798934a25b6a7bd0d640f6d34e3d598c4d27f0c37f291daf42cfdff95383fb",
+      "scope": "verification helper or offline freeze checks only"
+    },
+    {
+      "path": "scripts/verify_m3_s0_design_freeze.py",
+      "bytes": 25498,
+      "sha256": "1404f7dcfe237ab92e8d6c62793ef0ec6f05c5ef5a9d3277b062f08b9dcaf7ef",
+      "runtime_sha256": "468551f6da388bd5df46b03d252901172f81fb9aacf8589f49169434f60f98e5",
+      "scope": "verification helper or offline freeze checks only"
+    },
+    {
+      "path": "tests/test_m3_design_freeze.py",
+      "bytes": 13487,
+      "sha256": "e92b74396312dfe2dd07209a3fe535aacfd7a67b302f7b30cff12913a7dd959b",
+      "runtime_sha256": "f75d5af265b32dea88dcafc3671562d15e9dd1f4df2ca225eb305530e8b2843f",
+      "scope": "verification helper or offline freeze checks only"
+    }
+  ],
+  "post_runtime_helper_validation": {
+    "passed": 113,
+    "failed": 0,
+    "scope": "offline gate, runtime-target rejection, publication/activation schema and exact frozen-lock checks"
+  },
+  "protections": {
+    "unchanged_refs": {
+      "main": "b7688ca66e45bab30940a2e53b13479adc6487a6",
+      "refs/heads/codex/m2-s8-remediation-20261007": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+      "refs/tags/codex/m2-s8-accepted-20261008": "fd325f025db950d0a24dc1adaad7c009d74057df"
+    },
+    "unchanged_migrations": 50,
+    "corrected_never_published_migration": ["migrations/versions/0047_m3_employee_publication.py"],
+    "s0_original_manifest_rewritten": false,
+    "current_uv_lock_changed_this_increment": false,
+    "exact_frozen_external_records_unchanged": 91,
+    "original_s0_files_direct_hash_matches": 19,
+    "prior_internal_reader_edge_commit": "5be1379e27f125e3d9a1f918a8dd33689cceae8e",
+    "prior_lock_checker_failure_retained": true
+  },
+  "actual_model_credentials_read_or_hashed": false,
+  "private_database_environment_contents_exported_or_hashed": false,
+  "model_generation_calls": 0,
+  "model_cost_cny": 0,
+  "frontend_or_preview_started": false,
+  "remote_ci_run": false,
+  "s8_authorized": false,
+  "modified_files": [
+    "PROJECT_STATUS.md",
+    "docs/index.md",
+    "docs/runbooks/M3_DATABASE_VALIDATION.md",
+    "docs/runbooks/index.md",
+    "docs/tasks/GridCrew_M3_S5_数据库复验入口准备记录.md",
+    "docs/tasks/GridCrew_M3_S5_独立数据库复验执行记录.md",
+    "docs/tasks/GridCrew_M3_实施计划.md",
+    "docs/tasks/evidence/m3_s5_before_evaluation_reader_20261021.lock",
+    "docs/tasks/evidence/m3_s5_database_runtime_20261021.json",
+    "docs/tasks/evidence/m3_s5_evaluation_reader_lock_extension_20261021.json",
+    "docs/tasks/index.md",
+    "migrations/versions/0047_m3_employee_publication.py",
+    "scripts/m3_database_support.py",
+    "scripts/verify_m3_database.py",
+    "scripts/verify_m3_s0_design_freeze.py",
+    "tests/integration/test_m3_assembly_migrations.py",
+    "tests/integration/test_m3_budget_task_binding.py",
+    "tests/integration/test_m3_environment_api.py",
+    "tests/integration/test_m3_knowledge_api.py",
+    "tests/integration/test_m3_model_budget.py",
+    "tests/integration/test_m3_model_call_schema.py",
+    "tests/integration/test_m3_registry_migrations.py",
+    "tests/integration/test_m3_release_execution_schema.py",
+    "tests/test_m3_database_validation.py",
+    "tests/test_m3_design_freeze.py"
+  ],
+  "evidence": [
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/execution/result.json",
+      "bytes": 200,
+      "sha256": "d2c0b3dc935f1c5f1fc4f2d57e3bcd925b572076c88f1daeb8b63b5c5f5c8448"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/execution/failure.txt",
+      "bytes": 502,
+      "sha256": "4e202300669a8395de3a94d145f3e1f3326a4e97877eb647e0eebe549a6284a4"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/execution/resources-before.json",
+      "bytes": 21025,
+      "sha256": "5cd61c9c8283cee3d210a18dbc45288ebf33cf53a640b8dba38f7087768caf1f"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/execution/resources-at-failure.json",
+      "bytes": 23151,
+      "sha256": "a1352de3d7876d0c64bb5fc84efb0fc423f634d804d966f948944147704d5026"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/execution/started.json",
+      "bytes": 73,
+      "sha256": "3a4bfa57030cb64a0761d2382b192de069b9638bf82ff84492fdddcfe6b39806"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/diagnosis-readonly/summary.json",
+      "bytes": 1524,
+      "sha256": "ff6004e988cfb25beb487aa89ceffaab206df5ba65e6aae4c4799b3cc50f1fae"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/continuation-001/result.json",
+      "bytes": 275,
+      "sha256": "b93d0ea686c92aba57a4a2375b7151541bc5a13655cd5185b5df4230452deed8"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/continuation-001/failure.txt",
+      "bytes": 555,
+      "sha256": "584b8819500d20c5481bbd9ea1f3019b03a580f9217fa5b6118e7b1a9de60074"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/continuation-001/resources-at-failure.json",
+      "bytes": 23151,
+      "sha256": "a1352de3d7876d0c64bb5fc84efb0fc423f634d804d966f948944147704d5026"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/continuation-001/resources-baseline-after-wake.json",
+      "bytes": 21025,
+      "sha256": "d587c589e4978e11b59f3b5785035ce208780ea965955239a179392d8acdc717"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/continuation-001/owned-resources.json",
+      "bytes": 215,
+      "sha256": "88a1aa52391ebc1e993d320da09d0efe114953b908df543e6e922d52a2be1c4e"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/continuation-001/wake-proof.json",
+      "bytes": 1175,
+      "sha256": "a623883fea4ff7d65d082ff86167165a5e86c82ba07223572a3d4fb6f8a224b7"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/continuation-001/started.json",
+      "bytes": 147,
+      "sha256": "d148c56d1fa00451f25ac0ff51c60904a89ec7f56e0cddfbee36a061ad016cec"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/continuation-001/migrate-empty.log",
+      "bytes": 14419,
+      "sha256": "fa76c0ab91f8233f40196c36be5f4eb317946a68712d4e9d9083bf5d894e7cda"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/continuation-001/migrate-empty-status.json",
+      "bytes": 298,
+      "sha256": "8cd6e0590988ddd01cc92a52a0d6ec4c547d16452fd7c19439f20636aead61d0"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-001/result.json",
+      "bytes": 413,
+      "sha256": "b9a82b2240e7811f3cb828e6f32547d5ba32ee7d998374321a2dd64feda131de"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-001/failure.txt",
+      "bytes": 880,
+      "sha256": "a73298c751b1d8da2622370ff792c41912acbbbb6e5734dc34d73cf2b2a8b308"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-001/resources-at-failure.json",
+      "bytes": 23151,
+      "sha256": "a1352de3d7876d0c64bb5fc84efb0fc423f634d804d966f948944147704d5026"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-001/owned-resources.json",
+      "bytes": 215,
+      "sha256": "88a1aa52391ebc1e993d320da09d0efe114953b908df543e6e922d52a2be1c4e"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-001/started.json",
+      "bytes": 285,
+      "sha256": "7e5d5a7f8fd475ec59887d2857141e86110803c76464e6cbea3d6c3a83e0972c"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-001/migrate-empty.log",
+      "bytes": 9473,
+      "sha256": "a6a5392b6dd85d4b32c42a7fd21bb622141fa0e00cc837348505dc617ab2029b"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-001/migrate-empty-status.json",
+      "bytes": 299,
+      "sha256": "c14a75f9a095448390d28f13c87c531fddc7267bf4b4bfde09f814cbdd711c73"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-001/schema-check.log",
+      "bytes": 719,
+      "sha256": "f53f6df9f18f5f13c72948cce8e94ee70bb40b3a5025fb39517ba54e42e38052"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-001/schema-check-status.json",
+      "bytes": 262,
+      "sha256": "8ad4ed1d57eba9d552b833b1e08bea3cf86023b71242b3fb5c853c8fe6c093d7"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-001/empty-and-m2-upgrade.json",
+      "bytes": 439,
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-001/empty-and-m2-upgrade-status.json",
+      "bytes": 601,
+      "sha256": "c362eb1a4594df36f1c9874b5328086d4046a572c242a026e83bfcdee773c9bf"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-001/m3-database-integration.json",
+      "bytes": 39203,
+      "sha256": "fac9f9daf733d851bdf9215c09321c00d736e831ee8bbac197cc157541b3c69b"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-001/m3-database-integration-status.json",
+      "bytes": 1607,
+      "sha256": "e927cfdc01f502a97efeddf49a923fd33e6b269785303147c7ee08b23265476d"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-001/m3-database-integration.log",
+      "bytes": 154431,
+      "sha256": "f7bb364ac0b3816ca132b235d9e7748d796ef46370124f808447d0f6a43f61a5"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-002/result.json",
+      "bytes": 407,
+      "sha256": "2464318992c28cb37d665917809d22fd0c9d1466c5157c9e3dcef980529cf4a2"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-002/failure.txt",
+      "bytes": 880,
+      "sha256": "2b18ef1686d09e8b3aec4f08c47bf8e25cca996341f2dba6b5efa738a251e426"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-002/resources-at-failure.json",
+      "bytes": 23151,
+      "sha256": "a1352de3d7876d0c64bb5fc84efb0fc423f634d804d966f948944147704d5026"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-002/owned-resources.json",
+      "bytes": 215,
+      "sha256": "88a1aa52391ebc1e993d320da09d0efe114953b908df543e6e922d52a2be1c4e"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-002/started.json",
+      "bytes": 279,
+      "sha256": "7e5bc56d285d914ad0fbde31b7df8145528e0f848245540864eca77b0c0a4eb0"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-002/migrate-empty.log",
+      "bytes": 9473,
+      "sha256": "a6a5392b6dd85d4b32c42a7fd21bb622141fa0e00cc837348505dc617ab2029b"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-002/migrate-empty-status.json",
+      "bytes": 299,
+      "sha256": "07376dcfb9f613c9360f6fe3c0f13f01290c5412b7f3ac54f40fd173abed0b7c"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-002/schema-check.log",
+      "bytes": 719,
+      "sha256": "f53f6df9f18f5f13c72948cce8e94ee70bb40b3a5025fb39517ba54e42e38052"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-002/schema-check-status.json",
+      "bytes": 262,
+      "sha256": "8612e72c824b40be5b0b9f8d8f988537c91faee137dfe6d8a02ab9fd51628b61"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-002/empty-and-m2-upgrade.json",
+      "bytes": 439,
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-002/empty-and-m2-upgrade-status.json",
+      "bytes": 600,
+      "sha256": "85f7cc5f7e3be02065fb89c46552f6d3fe61427d87396227edcfdfb87f076d25"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-002/m3-database-integration.json",
+      "bytes": 39202,
+      "sha256": "75a415e68ec6f0749a840b6bab7462b2a9d4d7430161faeedf5d2c84ce83636d"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-002/m3-database-integration-status.json",
+      "bytes": 1607,
+      "sha256": "2409c4c3c921153833b34ddb41a135771fc8a7e43b87c732777e475c2051fb56"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-002/m3-database-integration.log",
+      "bytes": 9610,
+      "sha256": "4a26fbd4a040256d7ac0072d11697b0c2153abd8816956aa64d9bef6965dd747"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-003/result.json",
+      "bytes": 26838,
+      "sha256": "e814a002ba1b60220e84334222d72cb72296b9a7bf504a07c149eaf01b65bcd3"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-003/resources-after.json",
+      "bytes": 21025,
+      "sha256": "10cfc4c92ae1b586fa3f59997a03014cc047c5143e26ea38947dadf036675584"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-003/owned-resources.json",
+      "bytes": 215,
+      "sha256": "88a1aa52391ebc1e993d320da09d0efe114953b908df543e6e922d52a2be1c4e"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-003/started.json",
+      "bytes": 279,
+      "sha256": "5d09ad73580565da50c3301752d31f2415d6fb459acf9dbfd1102d0649799c7c"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-003/migrate-empty.log",
+      "bytes": 9473,
+      "sha256": "a6a5392b6dd85d4b32c42a7fd21bb622141fa0e00cc837348505dc617ab2029b"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-003/migrate-empty-status.json",
+      "bytes": 298,
+      "sha256": "3d71b48b2fe152c22e67843ca045a789cf67b033d879eb8f19ebdbc800f0f916"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-003/schema-check.log",
+      "bytes": 719,
+      "sha256": "f53f6df9f18f5f13c72948cce8e94ee70bb40b3a5025fb39517ba54e42e38052"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-003/schema-check-status.json",
+      "bytes": 261,
+      "sha256": "bf1f6ee47b0d0f2440f57eda497756ac6461a2a0b85757f9699c3ba98797ed3d"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-003/empty-and-m2-upgrade.json",
+      "bytes": 439,
+      "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-003/empty-and-m2-upgrade-status.json",
+      "bytes": 600,
+      "sha256": "036f4da1156cf63e998e9ae52c7ad9abc8511c70d755a487c491f5b69bdd4003"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-003/m3-database-integration.json",
+      "bytes": 39202,
+      "sha256": "c48f05f4b57a4991ea79f92bc2a89385931872b113bf9d177e0ab2fbac5ddfa3"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-003/m3-database-integration-status.json",
+      "bytes": 1606,
+      "sha256": "bfc4dd1cc03752f978f29f39662514af872fa2c5ecd5c00a71baab3a11550626"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/repair-003/m3-database-integration.log",
+      "bytes": 205,
+      "sha256": "0b87c8c78cce2b6db36ea4848856c03c7b76a872ebc82e312883061821f11236"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/plan.json",
+      "bytes": 2101,
+      "sha256": "913be187aaa9ef3f0b1f97977d41f0eecbadada6e32ba150b011141a993f131d"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/plan-repair-001.json",
+      "bytes": 2773,
+      "sha256": "e50e6e03471d0341ba86b4e3c83275add683630b57902e00c07bfcff9f9e86e8"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/plan-repair-002.json",
+      "bytes": 5570,
+      "sha256": "a56561e7412ae2e27ae98fbd7e3fc07797db2ec8051b97b7af4e3e54016da124"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/pack/plan-repair-003.json",
+      "bytes": 5570,
+      "sha256": "d32ddff1299c1b5f2868a209ecc72c32f8b939ee79a21686eced7898c47fe713"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/continue_owned_database.py",
+      "bytes": 8923,
+      "sha256": "ca170e72bf721881d35734383870911b99219d4ce1b79a2aa1d8d6f3d7b2cd93"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/check_retained_database.py",
+      "bytes": 7223,
+      "sha256": "3ad11a7a5963044a730ef42f472b86a104e36084983f58b3404c6e3f0d80cf69"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/freeze-final.log",
+      "bytes": 192,
+      "sha256": "3029210e8234e51d95e06ab7489098c75bc0375d46f7e455d4b8d45eb83bd0ad"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/freeze-final-status.json",
+      "bytes": 372,
+      "sha256": "5990dd8eb51a463ddc49bfd02d78dc014f3aef31ae0423601f68fc5bd6043ace"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/s0-final.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/s0-final-status.json",
+      "bytes": 198,
+      "sha256": "8f26ce2b32dd5fdadc35e8e407c4a37ca529d29bb056309c79b8af95d2b44601"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/security-final.log",
+      "bytes": 41,
+      "sha256": "a75b94b3bd56f0d15b55ba5ba74be49186bc801ea1593ad96e9ff6393e3f8381"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/security-final-status.json",
+      "bytes": 184,
+      "sha256": "0cbd779b43f7a10bf421f3e5547a967f0a6f2a862c2f5fe407ccab8ecb9624a0"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/ruff.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/ruff-status.json",
+      "bytes": 174,
+      "sha256": "16687f9ec58219834a425f18aad22fce1cbbe5db504817bc23a6fa0d04ec87e3"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/format.log",
+      "bytes": 29,
+      "sha256": "1cd45a317331f7e733cab6bf43743e1eec3db1d81aeb21b15025f641a161f915"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/format-status.json",
+      "bytes": 190,
+      "sha256": "faec1eedaf7578f9ed6c25abd91f6b9517d3614a4fe9ed2e1686895005bea5ce"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/mypy.log",
+      "bytes": 46,
+      "sha256": "1aef39d0ed20d253945de6ecbb2548294da10d03a665a3f8d691c588d5eec050"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/mypy-status.json",
+      "bytes": 160,
+      "sha256": "98a0c56b7b1765d6b9b90ab01dbd1fe045944a2b18c8c09004588067df3b8171"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/baseline.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/baseline-status.json",
+      "bytes": 210,
+      "sha256": "3de2e760462eaf97062bf67f5d113af645d4c9fa48fd8ca188f0ad36bdd25a67"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/security.log",
+      "bytes": 127,
+      "sha256": "7e3ed19b9dc74e3cf459e9fe604620fc58715a088149c28578747172d2e17742"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/security-status.json",
+      "bytes": 185,
+      "sha256": "dc9cffb8b8eb7f571242faef4192c8bbed4301db372ef135bca390c43dc7553f"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/s0.log",
+      "bytes": 61,
+      "sha256": "09bb8c4930f2d5a449e8cf1a8cd7d64cb92f35b6bbc2764e6c22181e9a5e081d"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/s0-status.json",
+      "bytes": 198,
+      "sha256": "61f980a8346a1868b92be831dbf731858c28d8b64d4e8b1effb2283b02e47300"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/ruff-final-runtime-status.json",
+      "bytes": 174,
+      "sha256": "118e6fe53491ba826935b8a91018b2163f9fd245558b4bb6e06d0a341d513dd4"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/ruff-final-runtime.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/format-final-runtime-status.json",
+      "bytes": 190,
+      "sha256": "dddf12671c319fb69a8f5a00508893bf580aadbbdd12bc82fe997b113b76695f"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/format-final-runtime.log",
+      "bytes": 29,
+      "sha256": "a9ab7c87b6d6885cf15e4822a782730a1235215f2d6ab44e24ea2e4296f720f9"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/mypy-final-runtime-status.json",
+      "bytes": 160,
+      "sha256": "cd38e970048134706be6ddf73d0e30562dedd5b2fd0557096edba8bd4addb492"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/mypy-final-runtime.log",
+      "bytes": 46,
+      "sha256": "1aef39d0ed20d253945de6ecbb2548294da10d03a665a3f8d691c588d5eec050"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/baseline-final-runtime-status.json",
+      "bytes": 211,
+      "sha256": "cf7b3a875b8b7d49386bcef61414ca9a388b47df69c713cad34ed9848fcb1cf7"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/baseline-final-runtime.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/security-final-runtime-status.json",
+      "bytes": 185,
+      "sha256": "36fb1bf9ba95c4b743b4f0cb4a9175fa1b4218886e5e127dcc66a06eca21fc5c"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/security-final-runtime.log",
+      "bytes": 41,
+      "sha256": "0b451ece4e13cdd383f6e94a6d90c6f5a267b1dfcd9735a239046ec62844284f"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/s0-final-runtime-status.json",
+      "bytes": 197,
+      "sha256": "3a72d4260fad87adea34e34496790b234a36002d9923f52397f43a96d29605db"
+    },
+    {
+      "path": ".tools/m3-database-validation-20261021/runtime-quality/s0-final-runtime.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    }
+  ],
+  "remaining": [
+    "real full-chat metering assets, primary/fallback/account and billing",
+    "complete three-round/version evaluations",
+    "browser, recovery and S6-S7 unified new-clone acceptance",
+    "separately authorized S8"
+  ],
+  "quality": {
+    "ruff-final-runtime": {
+      "exit": 0,
+      "duration_seconds": 0.07659187505487353,
+      "command": [".venv/bin/ruff", "check", "."]
+    },
+    "format-final-runtime": {
+      "exit": 0,
+      "duration_seconds": 0.12798341701272875,
+      "command": [".venv/bin/ruff", "format", "--check", "."]
+    },
+    "mypy-final-runtime": {
+      "exit": 0,
+      "duration_seconds": 1.1003658339614049,
+      "command": [".venv/bin/mypy", "."]
+    },
+    "baseline-final-runtime": {
+      "exit": 0,
+      "duration_seconds": 24.365633250097744,
+      "command": [".venv/bin/python", "scripts/verify_project_baseline.py", "--strict"]
+    },
+    "security-final-runtime": {
+      "exit": 0,
+      "duration_seconds": 1.6331364590441808,
+      "command": [".venv/bin/python", "scripts/security_scan.py"]
+    },
+    "s0-final-runtime": {
+      "exit": 0,
+      "duration_seconds": 2.957732499926351,
+      "command": [".venv/bin/python", "scripts/verify_m3_s0_design_freeze.py"]
+    },
+    "freeze-final": {
+      "exit": 0,
+      "duration_seconds": 122.28427083301358,
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_design_freeze.py",
+        "tests/test_m3_database_validation.py",
+        "tests/test_m3_employee_publication_schema.py",
+        "tests/test_m3_employee_activation_schema.py"
+      ]
+    }
+  },
+  "final_source_sha256": "36de59b71ae42a81a52cd08df05c94b0a70b72af27974ca238770b41c076d0c8"
+}

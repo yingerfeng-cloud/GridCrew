@@ -1,0 +1,136 @@
+{
+  "actual_failed_Task_facts": {
+    "Skill_attempts": 4,
+    "Skill_results": 1,
+    "Skills_registered": 4,
+    "Task": "e13f23f0-42ae-5b39-8e7e-80e4edc4091f",
+    "Tool_attempts": 4,
+    "Tool_results": 4,
+    "Tools_registered": 4,
+    "document_dispatches": 4,
+    "native_failed": true,
+    "not_started": 179
+  },
+  "base_commit": "6d838ab2",
+  "change": [
+    "Only read-only exact-existing-decision verification shares ModelCall and Task row locks in that exact session.",
+    "Mutable producers, sends, receipts and foreign sessions retain exclusive locks; no caller-controlled Settings/API flag.",
+    "No authorization, source-byte, native-proof, usage, budget, schema, dependency or history checks removed.",
+    "New lock implementation is included in decision-validation source identity."
+  ],
+  "diagnostic_limits": [
+    "Historical/native identity ports, saved cognition and synthetic delivery are explicit diagnostic doubles; no native diagnostic is a formal evaluation score.",
+    "The old-code full-kernel four-read diagnostic completed48 real native verifications. It did not cover the entire Skill/Gateway/publication path.",
+    "Full Skill preparation before adoption showed advisory-lock contention under a diagnostic2second lock timeout; retries and failures are retained and no before/after real latency success is claimed.",
+    "Post-change old-Task diagnostic was rejected because validation implementation identity changed. No old decision/evidence or checksum was overwritten to make it pass.",
+    "Initial database harness used a nonexistent Task.status field and stopped before reader locks; corrected runs and original incomplete report are retained."
+  ],
+  "evidence": [
+    {
+      "path": ".tools/m3-readonly-dag-20261109/shared-model-read-locks-final-unit-1.xml",
+      "sha256": "df6dcde049ebfbb8fe7bb17f794ff13453a053b2bb8598fe5ff9105a2b67b3c8"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/shared-model-read-locks-final-types-1.log",
+      "sha256": "37c14fc2e76d422fa6eb2d52c22af4dfb0a64f017592fe304e11416815e9957f"
+    },
+    {
+      "path": ".tools/m3-readonly-dag-20261109/shared-model-read-locks-postgres-3.json",
+      "sha256": "1e8259595dcd35a2c41c0d042480bad80ba0d9cfa285e4e34010004bf94e2713"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow4-N02-original-failure-20261109-1/registration-stage.json",
+      "sha256": "db2f17192474f6125b766a712b53b902681d2466b5f3e39bae679b8b25431bee"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow4-N02-original-failure-20261109-1/tool-stage.json",
+      "sha256": "43e8c4680a3ebc981a4e8c1e54e793b02d735a0e75deefebeca0b43017803eb5"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow4-N02-original-failure-20261109-1/dispatch-stage.json",
+      "sha256": "e36cd244884802303c655a6e8e53481820b26ecef4b34f21d8c0e3fc7421d3bc"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow4-N02-original-failure-20261109-1/result-publications-stage.json",
+      "sha256": "de8c4fceea69c68d6f1a72aeeb9a4f510069c266243723b50ea468d8abf2b736"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow4-N02-original-failure-20261109-1/actual-telemetry-timings.json",
+      "sha256": "c00b04d2654b6efc733b956f2907d5ab70388d31a59992c29a061512b7d9a074"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow4-four-read-profile-native-root-exclusive-20261109-1/result.json",
+      "sha256": "1680ddc203037f81a13d073d65e6b84a57552bcbe92dd563fb3b87ff66d4a2be"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow4-four-read-profile-native-root-prepare-shared-20261109-1/result.json",
+      "sha256": "33fda4f1444e24cafc145e36cf0059db11f8ad51b632f3b770bc73e2cca0f3cd"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/workflow4-four-read-profile-native-root-prepare-adopted-20261109-1/result.json",
+      "sha256": "6db112a17dc427b73e1bbf28a44d838ed75f442b254eb8b649e62df267cec8b2"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/cohort-runtime-255/refresh-result.json",
+      "sha256": "2d4b3f26f32d7707a3f63812141cd961f1ee04b299dd3267e6e74f5e54ca8167"
+    }
+  ],
+  "files": [
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/agent_decision_evidence.py",
+      "sha256": "8b8ec46f456f65c325f8d638f1f38488d172276ae0289075bdf3fe1c8c5c566e"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_observations.py",
+      "sha256": "a3cbf555070cb1ab2f29b46449370c4c02fe2b12a76b09f3039e40f97078d209"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_task_usage.py",
+      "sha256": "dbad0b66ae6ac3e97e8c375edab20b7e35b4f30f5f05624dacdb0ce6748737f6"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_read_locks.py",
+      "sha256": "f7f3f60a45e62ae798fb13441c322ff4eecdcef0dfe1697ede19f9e6f721b1e9"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_read_locks.py",
+      "sha256": "4c38cb609cf8e6ba7bdbf52646575731f5ae9bddd980418b9f564d2a46da8fa9"
+    }
+  ],
+  "formal_scores": "0/720",
+  "new_business_Tasks": 0,
+  "recorded_at": "2026-11-09T11:08:15.932713+00:00",
+  "remaining": [
+    "New-current-source Task N02 real validation, then N07 and original full180/720",
+    "real fallback and approved write",
+    "same original browser employee publication/onboarding/formal Task/artifact/evidence/governance",
+    "remaining S6 and full S7",
+    "S8 separate authorization"
+  ],
+  "source_sha256": "6903dd3275b02fe5ead4646480ad58be0cd8becb9a9b5f794952fa4fb0fcc253",
+  "status": "software_and_actual_PostgreSQL_read_lock_fix_qualified_real_Task_performance_unverified",
+  "this_continuation_models": 0,
+  "verification": {
+    "PostgreSQL": {
+      "SQL_writes": 0,
+      "blocked_writers": [
+        "model_call",
+        "Task"
+      ],
+      "exclusive_writer_acquired_after_readers": true,
+      "models": 0,
+      "new_Tasks": 0,
+      "original_Task": "e13f23f0-42ae-5b39-8e7e-80e4edc4091f",
+      "original_facts_unchanged": true,
+      "readers": 4,
+      "source_sha256": "6903dd3275b02fe5ead4646480ad58be0cd8becb9a9b5f794952fa4fb0fcc253",
+      "status": "actual_PostgreSQL_four_shared_readers_block_exclusive_writers_then_release"
+    },
+    "failures": 0,
+    "ruff_check_format": "passed",
+    "skipped": 0,
+    "software_tests": 117,
+    "strict_mypy_errors": 0,
+    "strict_mypy_sources": 1988
+  }
+}

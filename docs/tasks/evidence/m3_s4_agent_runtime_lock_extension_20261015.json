@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "scope": "planned_first_party_agent_runtime_only",
+  "base_path": "docs/tasks/evidence/m3_s4_before_agent_runtime_20261015.lock",
+  "base_bytes": 190174,
+  "base_sha256": "f454fff3e2b4f8be0ecadaded9d7c2c9b9ed7b43ae8afaaddf5f175d18fec3e8",
+  "implementation_path": "uv.lock",
+  "implementation_bytes": 191207,
+  "implementation_sha256": "7b0ba859078790cd45d1168d11bbbe05812b9817e407672129e0fe507dc158c5"
+}

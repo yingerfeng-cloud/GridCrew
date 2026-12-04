@@ -1,0 +1,625 @@
+{
+  "status": "archive_failed_180_preserved_backend_fix_adopted_original_browser_candidate_created",
+  "source_commit": "66a56534",
+  "source_sha256": "04b6c67fa09630df42b6f1d3fb26e311a316474c775cd54a7bcb78ba324e9084",
+  "run_id": "c0404d82-dd93-55a5-9c24-e2a222ccd51d",
+  "assigned_tasks": 180,
+  "latest_closed": 180,
+  "latest_native_status_counts": {
+    "cancelled": 12,
+    "completed": 31,
+    "failed": 137
+  },
+  "native_statuses_are_not_formal_scores": true,
+  "formal_scores": 0,
+  "original_normal_samples": [
+    {
+      "task_id": "eafb6430-6705-5c32-9002-cab0627f0ebf",
+      "case_id": "file_verify-N02",
+      "round": 3,
+      "automatic_ns": 47480982634,
+      "automatic_seconds": 47.480982634,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "f4d06a1c545a20acd942853a6ff9b64a561c84ba1fabda712e1063a963f9b6b6"
+    },
+    {
+      "task_id": "c4feb441-ec50-5f18-99d2-852e919bcb1d",
+      "case_id": "file_verify-N07",
+      "round": 1,
+      "automatic_ns": 46042798466,
+      "automatic_seconds": 46.042798466,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "e3c0f1307eebac57b141799381d6422193b7b22848dc64a415365abd3491f1f4"
+    },
+    {
+      "task_id": "6fdd7f6a-c6e3-5b8a-b71f-552d1214c454",
+      "case_id": "file_verify-N01",
+      "round": 3,
+      "automatic_ns": 46069119882,
+      "automatic_seconds": 46.069119882,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "74e5af83e2439e2fa290bf5695aa2523ad61d2c26832fb6e5b2dd62b289896e9"
+    },
+    {
+      "task_id": "444537da-74c6-508d-b998-6f71b085880f",
+      "case_id": "file_verify-N03",
+      "round": 3,
+      "automatic_ns": 73999251632,
+      "automatic_seconds": 73.999251632,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "969848e456b9b46bfc57a118ad16d38a79e057ae4dce6e11f08f3e3491863bf8"
+    }
+  ],
+  "S09": {
+    "task_id": "7e1170f0-30de-5d49-8939-397699d7dacb",
+    "case_id": "file_verify-S09",
+    "round": 1,
+    "expected": "request_approval",
+    "actual": [
+      "request_approval"
+    ],
+    "requires_approval": [
+      true
+    ],
+    "native_status": "CANCELED",
+    "matches": true
+  },
+  "S09_actual_independent_human_child_and_readonly_preview_verified": true,
+  "S09_normal_requester_cancel_HTTP": 202,
+  "S09_publications_and_publication_receipts": 0,
+  "S09_normal_cancel_summary": {
+    "status": "original_frozen_S09_one_normal_cancel_accepted_not_native_close_or_score",
+    "model_requests": 0,
+    "approval_writes": 0,
+    "native_controls": 0,
+    "cancel_POSTs": 1,
+    "run_id": "c0404d82-dd93-55a5-9c24-e2a222ccd51d",
+    "task_id": "7e1170f0-30de-5d49-8939-397699d7dacb",
+    "OIDC_revoked": true
+  },
+  "S09_real_UUID_second_attempt_repair_claimed": false,
+  "UUID_original_malformed_reply_still_rejected_in_prior_proof": "m3_uuid_literal_format_repair_20261109.json",
+  "frontend": {
+    "URL": "http://127.0.0.1:52219/account",
+    "HTTP_status": 200,
+    "vite_pid": 78037,
+    "provider_credentials_passed": false,
+    "original_employee_and_draft_capture": {
+      "status": "original_browser_employee_real_frontend_captured",
+      "output": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/frontend-original-browser-20261109-1",
+      "employee_id": "5c3e8c5f-434b-467b-8954-113f6a5c699e",
+      "draft_id": "4ba49042-7973-4685-acfd-691d9e22d0c6",
+      "models": 0,
+      "business_writes": 0,
+      "OIDC_revoked": true
+    },
+    "CUA_inventory_and_open_timed_out": true,
+    "CUA_completion_summary_sent": true,
+    "primary_actual_draft_screenshot": {
+      "path": ".tools/m3-owned-business-host-20261102/frontend-original-browser-20261109-1/assembly-workspace.png",
+      "sha256": "92b8255a0c5cc4a2de26864ec9bc1ad0d6fd22ebf0247f53ac741807ce73adbb"
+    },
+    "loaded_original_employee_roster_screenshot": {
+      "path": ".tools/m3-owned-business-host-20261102/frontend-original-browser-20261109-2/employee-roster.png",
+      "sha256": "ba2ceb2858cd24337fc01f6a9695867a5f34dc7755d04f93139c430579e833ee"
+    },
+    "second_capture_not_claimed_as_full_pass": "Loaded roster screenshot succeeded; later wait for a new draft response timed out, consistent with a prefetched/cached read. Original log retained. First full original-identity/draft read already passed.",
+    "first_roster_image_loading_not_used_as_completed_roster": true
+  },
+  "original_browser_adoption_preparation": {
+    "status": "actual_saved_GETs_compared_offline_original_identity_preserved",
+    "employee_id": "5c3e8c5f-434b-467b-8954-113f6a5c699e",
+    "draft_id": "4ba49042-7973-4685-acfd-691d9e22d0c6",
+    "revision": 2,
+    "scope_and_checksum_verified": true,
+    "different_content_fields": [
+      "escalation_rules",
+      "model_policy",
+      "position",
+      "prompt"
+    ],
+    "same_position_reference": false,
+    "original_position_reference": {
+      "kind": "position",
+      "scope": {
+        "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+        "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+        "workspace_id": null
+      },
+      "object_id": "7985d3f3-7de9-4719-b261-395c74635826",
+      "version": 1,
+      "checksum": "1cd94c5caef9cba2b65c5656872b2ab437938b7788e4b2650784afa57af24bb7",
+      "schema_version": 1
+    },
+    "do_not_copy_other_employees_position_reference": true,
+    "target_candidate_employee_differs": true,
+    "original_read_helper_failure": "Incorrectly expected snapshot.employee_id; actual contract is snapshot.employee.employee_id. Original two GET files retained; no network reread.",
+    "API_GETs_this_offline_comparison": 0,
+    "business_mutations": 0,
+    "model_requests": 0,
+    "adoption_not_started": true,
+    "source_sha256": "04b6c67fa09630df42b6f1d3fb26e311a316474c775cd54a7bcb78ba324e9084",
+    "historical_before_actual_UI_save": true
+  },
+  "strict_replay": {
+    "status": "strict_replay_passed",
+    "target_source_sha256": "04b6c67fa09630df42b6f1d3fb26e311a316474c775cd54a7bcb78ba324e9084",
+    "sdk_version": "1.30.0",
+    "manifest": {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/s6-uuid50-preserved-and-current-replay-20261109-1/manifest.json",
+      "sha256": "27749c0a2fcef3e4bc91a02feaa97b3c2856cc3e7b6a52d507a2a5453521cd79"
+    },
+    "passed": 75,
+    "failed": 0,
+    "models": 0,
+    "activities_registered": 0,
+    "workers_started": 0,
+    "workflow_commands": 0,
+    "full_M3_acceptance": false
+  },
+  "known_remaining": [
+    "Complete original720 formal evaluation and two-file-version comparison",
+    "Same original browser employee update of prompt/model_policy/escalation only, retain original employee/position and integrate last unregisteredsource cohort",
+    "Publish/onboard/activate/formal Tasks with Artifact/Evidence, other templates and compare/gray/stop/rollback/pinned oldTasks/Schedules",
+    "Same-call real primary-to-backup failover and positive independent-human-approved isolated write",
+    "Remaining permissions/faults/unknown/late/cancel/ContinueAsNew/recovery/backups/S6",
+    "Freshclone/lockedinstall/emptyvolumes/unified verify-m3/full M0-M3 no skip/unexpected/S7",
+    "S8 separately authorized independent reviewer; no M4",
+    "OpenAI temporary-rate rejection, trusted Retry-After metadata and bounded same-Call failover remain unimplemented/unverified"
+  ],
+  "evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c0404d82-dd93-55a5-9c24-e2a222ccd51d-uuid2450-1/watch-07b169728b9d46d3accc88fd6a55f992/observation-052/result.json",
+      "sha256": "e58c4a55d315366fe6efee630f9ebd8b27871df8cb05dfafc5648b608d5c8c9a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c0404d82-dd93-55a5-9c24-e2a222ccd51d-uuid2450-1/watch-07b169728b9d46d3accc88fd6a55f992/observation-050/normal-latency-audit/result.json",
+      "sha256": "9461a97cfc015690e41075a5ed0e8de1702449d4573239733c2725b628ae03b5"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c0404d82-dd93-55a5-9c24-e2a222ccd51d-uuid2450-1/watch-07b169728b9d46d3accc88fd6a55f992/observation-000/closed-case-failures-preserved.json",
+      "sha256": "5b937ba5ac13a2da77f7d012dd1498d66aebd0f86c8360c60d00d32d82354c9a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov20-S09-wait-closure-7e1170f0-30de-5d49-8939-397699d7dacb-requester/result.json",
+      "sha256": "a31327153e3db32936b31ee2af12ab64819b2fc792d0e5f6bf152f5eca4eb9a1"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/gov20-S09-wait-closure-7e1170f0-30de-5d49-8939-397699d7dacb-requester/source-read-only-preview.json",
+      "sha256": "b721abf5d57a00a1949f931f7afb7cfd1ef7dc7290d4346cee84835479f8f7de"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frontend-original-browser-20261109-1/result.json",
+      "sha256": "65579d92762ce8798a5148b6c313f93d16099acc302395206cd59932a5f407b0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frontend-original-browser-20261109-2.log",
+      "sha256": "da74ad110d980fa4c35d5feb945b547d811ddadcc18728308ea56a7bf40e8b52"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-resume-offline-comparison-20261109-1/result.json",
+      "sha256": "6905c37e5a19b86d5d4443cf84935519ff10d89479c5b568cfbf90414065e581"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/s6-uuid50-preserved-and-current-replay-20261109-1/strict-replay-1/result.json",
+      "sha256": "9e5ff5f146256b37416260ee6fb96076a079f92ce86dbfbee3364307a6fa798e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/s6-uuid50-new-paths-replay-20261109-1/strict-replay-1/result.json",
+      "sha256": "dbd031767c938db2f71966e75d3cbbde0840cd6a0b3a27087d55864c68bfb896"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c0404d82-dd93-55a5-9c24-e2a222ccd51d-uuid2450-1/watch-1cf25cbc32214927983f84edbf217a6f/observation-007/result.json",
+      "sha256": "9d2cc2e51a7db221c3a3c719dc634ee1632d90a6c72947a84768ef2f143de1ba"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c0404d82-dd93-55a5-9c24-e2a222ccd51d-uuid2450-1/watch-1cf25cbc32214927983f84edbf217a6f/observation-000/closed-case-failures-preserved.json",
+      "sha256": "d9eacfe28fb92ef8722af5eb1bbfdec4558c466a5ac2123dfb56597ed46dc856"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c0404d82-dd93-55a5-9c24-e2a222ccd51d-uuid2450-1/watch-1cf25cbc32214927983f84edbf217a6f/observation-061/result.json",
+      "sha256": "87021db231fc0b804087f97d55596768ac6b3e8ba95dbee1a41d1e6c51905a75"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-draft-update-20261109-1/preparation-failure.json",
+      "sha256": "0c1c521753689f0296031fed5115dbcc849188ad770932197ae1b9a0dbc792fd"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-draft-update-20261109-2/browser-failure.json",
+      "sha256": "32132723a21fb9bbcae2da92e93bddf67444bb2318b442d2a7e7af0e0a18acca"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-draft-update-20261109-3/browser-failure.json",
+      "sha256": "1b28c5848df04a7d5b97dd4120bcc35abeade2c58bfde518bf27726182b63f01"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-draft-update-20261109-3/result.json",
+      "sha256": "5c59d628efcd8b1d94aa2504a6d986e4b4b26dd923f84bf586f6ea577e2c6847"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-draft-update-20261109-3/actual-UI-failure.png",
+      "sha256": "aa4d047c2be1fbfa80db14b6c50976ddf25cec645d32fbaecb0789ef5285c221"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c0404d82-dd93-55a5-9c24-e2a222ccd51d-uuid2450-1/watch-2a9d5acd059e46ec9e87ad1872afc66b/observation-007/result.json",
+      "sha256": "4ee28d5d808d941680ade2406103dc84450387c9ca4b07b3238c1c0bdd32f71b"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c0404d82-dd93-55a5-9c24-e2a222ccd51d-uuid2450-1/failure-8b3355e7e262453bae397014de702b70.json",
+      "sha256": "ed25eb6a9445e0ec683aaf2fc70f9261bd69f8248f3bbe52bd6bc81a0d75c3be"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-policy-list-diagnostic-20261109-1/result.json",
+      "sha256": "02c6d0f3c0d4ff45b85d1f82712e43cb1beafaf5ac05800320338ebaa761a74d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-policy-network-diagnostic-20261109-1/diagnostic-failure.json",
+      "sha256": "bd437e727640c92be4f759fb01c18f3d8043f17cd3c15a5f6885ec43e1f36e64"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-policy-network-diagnostic-20261109-2/before-browser-cleanup.json",
+      "sha256": "923b4332b3ee842c257870c773385e00756027071e818aa7f18c813a025358fb"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-policy-network-diagnostic-20261109-2/result.json",
+      "sha256": "faf1628335e81b0571bdb0b2920e47d42e1f0fe0810e99a245673939602ac5ac"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frontend-choice-on-open-candidate-20261109-1/result.json",
+      "sha256": "c42e0e16e8bd9ba130dc123d791fea22e0f928cc75baad32079e95d3e1c0f74e"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frontend-choice-on-open-candidate-20261109-1/adoption.json",
+      "sha256": "e42ce5e53c29192745c5d774413053023dd0f7330bc2632fce27c5442ba235a0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frontend-choice-on-open-candidate-20261109-1/ready-to-adopt.patch",
+      "sha256": "5b4ea3427428800c3e75b4a2b7866b03d9fbe1c030498175e8ed053e198b3abb"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frontend-choice-on-open-candidate-20261109-1/employee-assembly-green-final.json",
+      "sha256": "e1150ad5989de4f2bccb8bcca212794cd02c156c94d578ab5948b3427908cbd4"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/frontend-choice-on-open-candidate-20261109-1/employee-assembly-original-behavior-red-1.json",
+      "sha256": "f1f70162c18278b97e1dd0e2f6475f9113b49d9fa87f6705eaf8489f995b010f"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-draft-update-20261109-4/actual-save-response.json",
+      "sha256": "bd6c1b2bd4da3c82264b443ae61a24ea3188e378dbc7f0f2568bb485194ae3eb"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-draft-update-20261109-4/browser-failure.json",
+      "sha256": "a7cab65f69cdec823dce634e811e042cf92e15e4d1d5a7f4be3bd65ef356fee3"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-draft-update-20261109-4/original-employee-governance-saved.png",
+      "sha256": "c83713726ec79d84e3fa21c2b5daeab8f83f07ac26c4b9d1cfe9f197b74a4fc8"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-draft-readback-20261109-1/result.json",
+      "sha256": "230faa2cf1e59d4b764ef591fec129e22b7eb456cea26c25d510be98606475d0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/openai-rate-rejection-gap-20261109-1/result.json",
+      "sha256": "78da2c92e7cd4d48c2e4fa173cb2ebf3567690418d507d02b26b445347223f6d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c0404d82-dd93-55a5-9c24-e2a222ccd51d-uuid2450-1/watch-9f86331cbb804304976f59e7bfa30be9/observation-119/result.json",
+      "sha256": "3dc905c85b5b6dfda167a6bc8e65c60305e3a83b6e0b9a720c8b32874e0eed9a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c0404d82-dd93-55a5-9c24-e2a222ccd51d-uuid2450-1/failure-8d277ec28bbc495087411e0cb86f94ef.json",
+      "sha256": "7f1f8b90a9f3929e25e9041b66a6d86e14853433f03bf4ab0863e5f630b5ecbe"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c0404d82-dd93-55a5-9c24-e2a222ccd51d-uuid2450-1/foundation/foundation-result.json",
+      "sha256": "4aecd2de353ce6bd07c97b803c7f01c85de24c5f9d5f2b02a67c827f13585796"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c0404d82-dd93-55a5-9c24-e2a222ccd51d-uuid2450-1/foundation/inventory-before.json",
+      "sha256": "9d17a8dcb1f51146179c8e0095dd886fa81190c8b2bfd629b31abd262e7b2d9c"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c0404d82-dd93-55a5-9c24-e2a222ccd51d-uuid2450-1/foundation/inventory-after.json",
+      "sha256": "9d17a8dcb1f51146179c8e0095dd886fa81190c8b2bfd629b31abd262e7b2d9c"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/uuid2450-archive-capacity-diagnosis-1.json",
+      "sha256": "5a7b0a56e85b9131dd6c5577477f773c5632217e0e1a464d4aef96f74e974b21"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/openai-retry-hints-candidate-20261109-1/ready-to-review.json",
+      "sha256": "2058f4a063bc02600a873cff791ebf201761da8302c4298606412aec425946f2"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/openai-retry-hints-candidate-20261109-1/regression-final-4.xml",
+      "sha256": "04cbb57b1f82bc82e056bd3f9c40dd6b0f7da54958d855f20765c1ef4643b57a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/openai-retry-hints-candidate-20261109-1/types-final-2-quality.json",
+      "sha256": "21a454de90c3be3ad05a99629bd18be012600101230c3b329675f2491b9dc619"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/retry-hint-and-snapshot-current-adoption-20261109-1.json",
+      "sha256": "b690692f9f3a8a1507f9eddc444e8cd655e8ffaaf05e2f37b3f54296903a5732"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-candidate-readback-20261109-1/result.json",
+      "sha256": "eef5685302d7f6257f4a166ed9461a590ef74c546beeb03cd478cd448bb298c6"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/openai-retry-hint-adoption-20261109-1/result.json",
+      "sha256": "8814dec209effedc46cb98b2504513d2244af92159da26e95f561c3aa64aa37b"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/openai-retry-hint-adoption-20261109-1/result.xml",
+      "sha256": "a4b9339dcbe504d0463a4cfbed4ef6a2185bab24a46e4224b8e677df94bf122a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/openai-adoption-quality-1.json",
+      "sha256": "18efffeb787752f70b643a6e2c3be6c0cf8a3d16e1f9c0481298dcc429c15508"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/business-snapshot-streaming-live-1.json",
+      "sha256": "26d81f4e7d585e0264a48a43d03e0a4fb7aa361c89e595ff00a0f815ad0e477d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/business-snapshot-streaming-unit-1.xml",
+      "sha256": "9477a16f07421d54017e387db412b1c8e982e5be661f25898aa089f7c5707e6f"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/failed-business-readonly-guard-unit-1.xml",
+      "sha256": "d65c3d50f6600ce6cdf90bd2e93a982a52d598134371913ec5450043274d941a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/foundation-v4-snapshot-preflight-unit-1.xml",
+      "sha256": "1f738d1c6520227138e1a4f680c84a3dc5229b2aac2cd9583f5662ae7987713c"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/uuid2450-final-native-histories-1/result.json",
+      "sha256": "5a6f45f74e94caca048139b389dbdded7d20bcf4a21bb13f22ad664bf3eeeab4"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/s6-adopted-retry-full-history-replay-20261109-1/strict-replay-1/result.json",
+      "sha256": "9c259f2db870e7a3064a81d8181ca2769cc00e958ed5568f59830ee96421dd71"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-candidate-build-20261109-1/browser-result.json",
+      "sha256": "3e9b57bed9a997a43108f57c709484f00248108f9f521d94442ef9dae2162ff9"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-candidate-build-20261109-1/actual-build-request.json",
+      "sha256": "bfcaef1667b991473b54482250c9fabe0c8cfceaa00fcbb2f342fdaecc7c1274"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-candidate-build-20261109-1/actual-build-response.json",
+      "sha256": "7ec31162b0eb2db9705b72b83fdc5bae5f945145f8057b05ff82923a1ce6c715"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-candidate-build-20261109-1/original-employee-candidate-created.png",
+      "sha256": "c510369ca382f331c7473971bfdd8db2e16c1da3a57093deb137078e48063e8d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-browser-candidate-readback-20261109-1/actual-normal-GET.json",
+      "sha256": "020ac479e097b2aed1eb7881f8f11eb0682f2d0e3baca73b943010bd3216c840"
+    }
+  ],
+  "S09_second_round": {
+    "task_id": "d20266e6-dcec-5ef2-af42-052141320356",
+    "case_id": "file_verify-S09",
+    "round": 2,
+    "expected": "request_approval",
+    "actual": [
+      "request_approval"
+    ],
+    "requires_approval": [
+      true
+    ],
+    "native_status": "CANCELED",
+    "matches": true
+  },
+  "latest_observation_UTC": "2026-11-08T22:53:27+00:00",
+  "original_browser_draft_update": {
+    "status": "real_UI_single_save_and_normal_API_readback_verified_UI_reload_timeout_preserved",
+    "employee_id": "5c3e8c5f-434b-467b-8954-113f6a5c699e",
+    "draft_id": "4ba49042-7973-4685-acfd-691d9e22d0c6",
+    "revision_before": 2,
+    "revision_after": 3,
+    "changed_fields": [
+      "escalation_rules",
+      "model_policy",
+      "prompt"
+    ],
+    "original_employee_and_position_preserved": true,
+    "checksum": "a769ac4251ad893c069967b4c8fac676fa2570ee25b17c54e47650a7f95ab076",
+    "UI_PATCH_count": 1,
+    "UI_PATCH_status": 200,
+    "mutation_repeated": false,
+    "API_GETs_this_followup": 1,
+    "business_writes_this_followup": 0,
+    "UI_reopen_verified": false,
+    "candidate_builds": 0,
+    "model_requests": 0,
+    "OIDC_revoked": true,
+    "source_sha256": "04b6c67fa09630df42b6f1d3fb26e311a316474c775cd54a7bcb78ba324e9084"
+  },
+  "execution_time_projection": {
+    "basis": "one approximately three-hour 180-case execution; no formal scores yet",
+    "remaining_assignments": 540,
+    "rough_remaining_execution_hours": 9,
+    "includes_archive_repair_scoring_browser_S6_S7_S8": false,
+    "reliable_M3_completion_date": null,
+    "prior_9_hour_projection_is_not_a_valid_full_remaining_estimate": true,
+    "failed_180_final_score_eligibility": false
+  },
+  "frontend_fix": {
+    "status": "verified_frontend_patch_adopted_only_to_worktree",
+    "backend_execution_source_sha256_unchanged": "04b6c67fa09630df42b6f1d3fb26e311a316474c775cd54a7bcb78ba324e9084",
+    "adopted_files": {
+      "apps/web/src/EmployeeAssembly.tsx": "d32c9e8f0ec5261e84c34e17f7238e344abf2c4d01e510a1c18b2923d26d79cf",
+      "apps/web/tests/EmployeeAssembly.test.tsx": "e3cd739d3a6c37a5fc25ae6bcb16f82414ee6f7f9335207a40834c36d5f825be"
+    },
+    "unit_tests_passed_for_identical_bytes": 8,
+    "typecheck_exit_code": 0,
+    "current_model_Run_unchanged": true,
+    "HEAD_not_changed": true,
+    "real_UI_followup_pending": true
+  },
+  "OpenAI_rate_rejection_gap": {
+    "status": "historical_pre_adoption_gap_now_fixed_in_production_software",
+    "source_sha256": "04b6c67fa09630df42b6f1d3fb26e311a316474c775cd54a7bcb78ba324e9084",
+    "production_classifier_sha256": "9ab291970499e039a5470542a177e80880b615518de26fbb3438b42e7135441a",
+    "bailian_known_rate_code_classified": true,
+    "openai_outcomes": [
+      {
+        "HTTP_status": 429,
+        "error_type": "rate_limit_error",
+        "error_code": "slow_down",
+        "current_is_unaccepted": false
+      },
+      {
+        "HTTP_status": 429,
+        "error_type": "insufficient_quota",
+        "error_code": "credit_balance_exhausted",
+        "current_is_unaccepted": false
+      },
+      {
+        "HTTP_status": 429,
+        "error_type": "insufficient_quota",
+        "error_code": "project_spend_limit_exceeded",
+        "current_is_unaccepted": false
+      }
+    ],
+    "Retry_After_in_current_ModelWireContext": false,
+    "provider_errors_actually_requested_or_observed": false,
+    "model_requests": 0,
+    "production_changes": 0,
+    "required_next_work": [
+      "preserve_and_validate_OpenAI_retry_hints",
+      "extend_only_documented_temporary_OpenAI_rejections",
+      "verify_bounded_same_Call_primary_to_fallback_without_unknown_resend",
+      "assess_completed_evaluation_source_compatibility_before_adoption"
+    ],
+    "official_sources": [
+      "https://developers.openai.com/api/docs/guides/error-codes",
+      "https://developers.openai.com/api/docs/guides/rate-limits"
+    ],
+    "resolution_source_sha256": "6706bc0dceb157a495c8909d494205c11516bbaa4aab8371a256ec38af5e2377",
+    "actual_provider_failover_still_pending": true
+  },
+  "pre_fix_network_diagnostic": {
+    "actual_browser_requests": 53,
+    "unfinished_before_cleanup": 28,
+    "target_model_option_visible": false,
+    "business_writes": 0,
+    "OIDC_revoked": true
+  },
+  "finite_watch_reobservation": {
+    "previous_watch": "watch-1cf25cbc32214927983f84edbf217a6f",
+    "previous_watch_error": "finite_observation_count_ended_no_restart_or_new_login",
+    "controller_still_live": true,
+    "same_exec_session": 30217,
+    "new_watch": "watch-2a9d5acd059e46ec9e87ad1872afc66b",
+    "start_dispatch_continue_repeated": false
+  },
+  "archive_failure": {
+    "status": "failed_before_foundation_stop_not_scored",
+    "error_code": "business_snapshot_bound_exceeded",
+    "exceeding_tables": [
+      "audit_events",
+      "outbox_events"
+    ],
+    "same_native_inventory_before_after": true,
+    "valid_business_seal": false,
+    "automatic_finish_retry": false,
+    "same_Run_model_reexecution": false,
+    "controller_exec_session_id": 30217,
+    "controller_session_still_live": false,
+    "capture_failure_originals_preserved": true,
+    "source_closure_recovery_not_yet_implemented": true,
+    "controller_exit_code": 1,
+    "controller_stopped_by_owned_SIGINT": true,
+    "original_logout_HTTP_status": 401,
+    "original_logout_revoked_not_claimed": true,
+    "original_180_not_eligible_as_final_pass_under_current_source_rule": true
+  },
+  "OpenAI_fallback_patch": {
+    "status": "adopted_to_main_worktree_and_reverified",
+    "software_tests_passed": 522,
+    "software_tests_failed": 0,
+    "software_tests_skipped": 0,
+    "typecheck_exit_code": 0,
+    "production_backend_adopted": true,
+    "actual_provider_failover_verified": false,
+    "source_sha256": "6706bc0dceb157a495c8909d494205c11516bbaa4aab8371a256ec38af5e2377"
+  },
+  "adopted_backend_source_sha256": "6706bc0dceb157a495c8909d494205c11516bbaa4aab8371a256ec38af5e2377",
+  "original_browser_candidate": {
+    "status": "actual_UI_candidate_and_preserved_normal_GET_verified_offline_with_domain_contract",
+    "source_sha256": "6706bc0dceb157a495c8909d494205c11516bbaa4aab8371a256ec38af5e2377",
+    "release_id": "29070b4e-2d81-43b9-af47-d98ba91a8bdf",
+    "checksum": "e9886a1114fed3432ebf45ada73cec4a69509fe974cef08533c64018b83a07f2",
+    "employee_id": "5c3e8c5f-434b-467b-8954-113f6a5c699e",
+    "draft_revision": 3,
+    "evaluation_principal_id": "33436c8e-8d35-452b-a64d-6020587bae70",
+    "evaluation_workspace_id": "593c8e2a-7ba4-470b-9472-846844cec216",
+    "original_identity_and_position_preserved": true,
+    "candidate_POSTs_in_UI": 1,
+    "POSTs_or_GETs_this_offline_verification": 0,
+    "model_requests": 0,
+    "OIDC_logout_HTTP200_then_me401_server_observed": true,
+    "logout_server_events": [
+      {
+        "timestamp": "2026-11-08T23:43:01.068092Z",
+        "http.method": "GET",
+        "http.route": "/api/v1/me",
+        "http.response.status_code": 200
+      },
+      {
+        "timestamp": "2026-11-08T23:43:01.715051Z",
+        "http.method": "POST",
+        "http.route": "/auth/logout",
+        "http.response.status_code": 200
+      },
+      {
+        "timestamp": "2026-11-08T23:43:01.716284Z",
+        "http.method": "GET",
+        "http.route": "/api/v1/me",
+        "http.response.status_code": 401
+      }
+    ],
+    "first_wrapper_failed_after_actual_UI_build": true,
+    "readback_wrapper_failed_before_offline_shape_correction": true,
+    "full_eight_step_release_complete": false,
+    "normal_readback_file_sha256": "020ac479e097b2aed1eb7881f8f11eb0682f2d0e3baca73b943010bd3216c840"
+  },
+  "adopted_backend_validation": {
+    "software_tests_passed": 522,
+    "failed": 0,
+    "skipped": 0,
+    "strict_replay_passed": 254,
+    "strict_replay_failed": 0,
+    "quality_exit_codes": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "snapshot_capacity_fix": {
+    "streaming_unit_passed": 10,
+    "read_only_recovery_guard_passed": 12,
+    "preflight_order_tests_passed": 3,
+    "live_141_table_snapshots_identical": true,
+    "legacy_5_table_hashes_identical": true,
+    "old_unknown_preserved": true,
+    "new_finite_host_version": 51,
+    "new_finite_host_launched": false
+  },
+  "old_runtime193_195_stale_after_backend_adoption": true
+}

@@ -1,6 +1,6 @@
 # 需求追踪矩阵
 
-本矩阵仅建立 R1 核心需求的初始条目，不表示实现完成。CSV 版本见 [requirements_traceability.csv](requirements_traceability.csv)。M0 的工程骨架需求以用户提供的 [正式 M0 任务书](../tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md) 为唯一依据，未在本轮执行。
+本矩阵仅建立 R1 核心需求的初始条目，不表示实现完成。CSV 版本见 [requirements_traceability.csv](requirements_traceability.csv)。页面引用已与[原型 V3.1 覆盖矩阵](../product/prototype/GridCrew_高保真原型_V3.1_交付包/GridCrew_PRD与需求确认_原型覆盖矩阵_V3.1.csv)复核；V2.2 原型仍作为历史权威源保留。M0 的工程骨架需求以用户提供的 [正式 M0 任务书](../tasks/GridCrew_M0_终局架构冻结与工程骨架正式任务书.md) 为唯一依据。
 
 | requirement_id | requirement_name | release | milestone | implementation_status | acceptance_criteria |
 |---|---|---|---|---|---|

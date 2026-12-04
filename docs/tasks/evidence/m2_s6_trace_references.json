@@ -1,0 +1,114 @@
+{
+  "scope": "owned-s6-api-approval-browser-native-trace-subgate",
+  "captured_date": "2026-09-28",
+  "server": "1.31.2",
+  "sdk": "1.30.0",
+  "producer": "tests/integration/test_m2_trace_delivery.py",
+  "capture": "actual Task/Run/SQL fact/S3 hash assertions and actual Jaeger API; no synthetic spans",
+  "last_committed_source": "701b19b9de2f285a0f81d0720f77795bb6c5af4f",
+  "s6_source_uncommitted": true,
+  "history_archive": false,
+  "candidate_frozen": false,
+  "last_subgate": { "passed": 8, "skipped": 0, "exit_code": 0, "duration_seconds": 51.34 },
+  "followup_verification": {
+    "old_source_upgrade_and_continuation": {
+      "passed": 5,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration_seconds": 35.92,
+      "includes_software_metadata_boundary": true
+    },
+    "prior_business_regression": {
+      "passed": 36,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration_seconds": 193.11
+    },
+    "engineering_check": {
+      "python_passed": 317,
+      "python_integration_e2e_deselected": 96,
+      "frontend_passed": 15,
+      "exit_code": 0
+    },
+    "readonly_owned_current_run_audit": {
+      "trace_databases_preserved": 13,
+      "trace_empty_databases": 3,
+      "trace_tasks": 10,
+      "upgrade_continuation_tasks": 40,
+      "native_closed": 50,
+      "native_open": 0,
+      "native_unknown": 0,
+      "sql_current_run_not_closed": 0
+    }
+  },
+  "references": [
+    {
+      "database": "gridcrew_test_s6_trace_84d70194abca41cbb82558867a2afdf2",
+      "approval_channel": "api_session",
+      "command_id": "6cafd87b-e2cc-442b-8680-7326de4b6f7a",
+      "namespace": "s6-trace-a11cd2acf6f94cfab35cf05a2ce1d447",
+      "task_id": "3f007347-92aa-4dde-ae39-c1609f88dd39",
+      "workflow_id": "gc-task-v1-cb5f666b16d042078e33b02f70a0514a-3f00734792aa4ddeae39c1609f88dd39",
+      "run_id": "01a0e7f7-081f-78e2-8189-132f6419520d",
+      "start_trace_id": "c90078c1e400443ebf11021fe486d8a4",
+      "command_trace_id": "dcbc779d345bbf138be938b86b02e124",
+      "operation_id": "6049862e-1abd-599c-889e-c6c630b253bb",
+      "artifact_id": "1bdc0ffa-5f85-5f17-8e25-bf924d4f9684",
+      "evidence_id": "44f85689-8edd-554d-ac2a-f3914012ffba",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "audit_count": 8,
+      "outbox_count": 8,
+      "start_trace_spans": 28,
+      "command_trace_spans": 3,
+      "worker_exit_codes": [0, 0, 0]
+    },
+    {
+      "database": "gridcrew_test_s6_trace_11da7f60a23b44fd996246fde328e80e",
+      "approval_channel": "real_browser_ui",
+      "command_id": "17c7813e-e3a9-4aa5-9b65-9384c1ab62c5",
+      "namespace": "s6-trace-78cea94ad6684a88a67c3b75767d59ab",
+      "task_id": "691f1ab3-ec74-49ee-a270-a1fe15eb3c6f",
+      "workflow_id": "gc-task-v1-15857dd5589c418cb3deef3c114747e3-691f1ab3ec7449eea270a1fe15eb3c6f",
+      "run_id": "01a0e7f7-18f3-727e-b0bb-38889f617aa5",
+      "start_trace_id": "269de72c2b9088e9606aebe21dfd0933",
+      "command_trace_id": "7a485778a27e4ecd36adb6570e05787d",
+      "operation_id": "853fbc0f-0b53-5232-b80d-7e858874eaa7",
+      "artifact_id": "7d5d1315-1580-5377-b5f8-f3b20cdedc48",
+      "evidence_id": "f49ed833-7693-5f8d-9060-d50c0ae28413",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "audit_count": 8,
+      "outbox_count": 8,
+      "start_trace_spans": 28,
+      "command_trace_spans": 3,
+      "worker_exit_codes": [0, 0, 0]
+    }
+  ],
+  "failed_waiting_originals_resumed": [
+    {
+      "database": "gridcrew_test_s6_trace_f5bfe0652e75487193c99f60058b189b",
+      "namespace": "s6-trace-2ff943fef16d4f5d8fc516e5b5882060",
+      "task_id": "3c640d0b-07f6-4149-baed-56bdecd87a99",
+      "run_id": "01a0e7e9-24bb-7196-b6d3-95f902fdfeb4",
+      "state": "completed",
+      "original_run_preserved": true
+    },
+    {
+      "database": "gridcrew_test_s6_trace_c20337ff381a47e88b24d67ebd8edd7f",
+      "namespace": "s6-trace-7ec1b18f02754705ac36678ec991a936",
+      "task_id": "f17ec8d6-88ab-4531-a900-6c03f8d112da",
+      "run_id": "01a0e7ea-6936-7b93-9825-fa411b35db17",
+      "state": "completed",
+      "original_run_preserved": true
+    }
+  ],
+  "not_verified": [
+    "continue-as-new-trace-links",
+    "schedule-trace",
+    "all-fault-redaction",
+    "remaining-m2-metrics-alerts",
+    "temporal-coordinated-backup-restore",
+    "s6-full-conjunction",
+    "s7-fresh-environment-candidate",
+    "s8"
+  ]
+}

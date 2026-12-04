@@ -1,0 +1,446 @@
+:root {
+  color: #17233c;
+  background: #f4f7fa;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 8px;
+  left: 8px;
+  transform: translateY(-160%);
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: #ffffff;
+  background: #1677d2;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.app-shell {
+  min-height: 100vh;
+  background: linear-gradient(180deg, rgba(22, 119, 210, 0.035), transparent 260px), #f4f7fa;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 clamp(20px, 5vw, 72px);
+  border-bottom: 1px solid #e6ebf1;
+  background: rgba(255, 255, 255, 0.96);
+}
+
+.brand {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  color: #17233c;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.brand__mark {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #1677d2;
+  font-size: 13px;
+}
+
+.header-meta {
+  color: #617088;
+  font-size: 13px;
+}
+
+.health-page {
+  display: grid;
+  gap: 34px;
+  width: min(1180px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 56px 0 40px;
+}
+
+.account-page {
+  width: min(720px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 72px 0 40px;
+}
+
+.platform-page {
+  display: grid;
+  gap: 28px;
+  width: min(1280px, calc(100% - 40px));
+  margin: 0 auto;
+  min-width: 0;
+  padding: 24px 0 56px;
+}
+
+.session-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 1px solid #e6ebf1;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.session-identity {
+  display: grid;
+  gap: 4px;
+}
+
+.session-controls .ant-select {
+  min-width: 180px;
+}
+
+.workspace-layout {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+
+.workspace-nav {
+  position: sticky;
+  top: 20px;
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid #e6ebf1;
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.workspace-nav a {
+  display: block;
+  padding: 12px 16px;
+  border-radius: 8px;
+  color: #43516a;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.workspace-nav ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.workspace-nav a:hover {
+  background: #f4f7fa;
+}
+
+.workspace-nav a[aria-current="page"] {
+  color: #1264b0;
+  background: #eaf3fc;
+}
+
+.workspace-main,
+.workspace-area,
+.workspace-area > * {
+  min-width: 0;
+}
+
+.workspace-main > header {
+  margin-bottom: 24px;
+}
+
+.workspace-main > header h1 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+.workspace-main > header p {
+  margin: 0;
+  color: #617088;
+  line-height: 1.7;
+}
+
+.workspace-area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.workspace-area[hidden] {
+  display: none;
+}
+
+.workspace-area .ant-typography,
+.workspace-area .ant-descriptions-item-content,
+.workspace-area .ant-list-item-meta-description {
+  overflow-wrap: anywhere;
+}
+
+.workspace-area .ant-list-item-meta-content {
+  min-width: 0;
+}
+
+.platform-grid {
+  display: grid;
+  gap: 28px;
+}
+
+.platform-section h2 {
+  margin: 6px 0 0;
+}
+
+.object-grid,
+.artifact-workflow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.artifact-workflow {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.form-stack,
+.form-stack .ant-select {
+  width: 100%;
+}
+
+.scope-note {
+  margin: 16px 0 0;
+}
+
+.account-card {
+  border-color: #e6ebf1;
+  box-shadow: 0 20px 55px rgba(23, 35, 60, 0.08);
+}
+
+.account-card h1 {
+  margin: 10px 0 8px;
+}
+
+.account-controls,
+.account-controls .ant-select {
+  width: 100%;
+}
+
+.health-hero,
+.section-heading,
+.dependency-card__topline,
+.version-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.health-hero h1 {
+  margin: 8px 0 12px;
+  font-size: clamp(32px, 5vw, 48px);
+}
+
+.health-hero p {
+  max-width: 720px;
+  margin: 0;
+  color: #617088;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.eyebrow {
+  color: #1677d2;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.section-heading {
+  margin-bottom: 16px;
+}
+
+.section-heading h2 {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+
+.dependency-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dependency-card {
+  min-height: 112px;
+  border-color: #e6ebf1;
+}
+
+.dependency-card__topline {
+  margin-bottom: 16px;
+}
+
+.dependency-card p {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.request-context {
+  margin-top: 14px;
+}
+
+.request-context .ant-card-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+code {
+  overflow-wrap: anywhere;
+  color: #43516a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+}
+
+.version-strip {
+  justify-content: flex-start;
+  padding-top: 24px;
+  border-top: 1px solid #dfe6ee;
+}
+
+@media (max-width: 900px) {
+  .workspace-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .workspace-nav {
+    position: static;
+  }
+
+  .workspace-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .workspace-nav a {
+    padding: 10px 12px;
+  }
+
+  .session-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dependency-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .health-hero {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .artifact-workflow {
+    grid-template-columns: 1fr;
+  }
+
+  .object-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .app-header {
+    height: 56px;
+    padding: 0 16px;
+  }
+
+  .header-meta {
+    display: none;
+  }
+
+  .health-page {
+    width: min(100% - 28px, 1180px);
+    padding-top: 32px;
+  }
+
+  .dependency-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .platform-page {
+    width: min(100% - 28px, 1280px);
+    padding-top: 28px;
+  }
+
+  .object-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .version-strip {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+.assembly-field {
+  display: grid;
+  gap: 8px;
+  margin-block: 18px;
+}
+
+.roster-tools {
+  margin-block-end: 16px;
+}
+
+.roster-detail {
+  margin-block-start: 24px;
+  overflow-wrap: anywhere;
+}
+
+.assembly-schema {
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.source-preview {
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-block: 16px;
+}
+
+.assembly-editor {
+  margin-block-start: 24px;
+}
+
+.assembly-step {
+  margin-block: 24px;
+}
+
+.assembly-step .ant-alert,
+.assembly-editor > .ant-card-body > .ant-alert {
+  margin-block: 16px;
+}

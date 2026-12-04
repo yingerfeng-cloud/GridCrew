@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "input_head": "0e6834c25865b20414ac8090c27964a8bf3921bd",
+  "source_files": [
+    {
+      "path": "workers/dispatcher/src/gridcrew_dispatcher/schedule_client.py",
+      "bytes": 24347,
+      "sha256": "c92f567461f80980fd500eb8bab1ed93d16cc267ae522747532130a013ecb112"
+    },
+    {
+      "path": "workers/dispatcher/src/gridcrew_dispatcher/schedule_receipts.py",
+      "bytes": 9360,
+      "sha256": "b5ef9a56fc7966fa8e6550945b52c69cfbd3c9b6599c6e43a713279f77f1104d"
+    },
+    {
+      "path": "workers/dispatcher/src/gridcrew_dispatcher/schedule_dispatch.py",
+      "bytes": 24313,
+      "sha256": "288be75f28de43809f1f6123d2cea496d53142bf9b1d72db315a1c8ff7deba04"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/schedules.py",
+      "bytes": 82321,
+      "sha256": "1e38bf3bd04f90b167222ff25a6520b7926aa394bb5abe65c3f366c68d6c46a2"
+    },
+    {
+      "path": "tests/test_m3_schedule_native_receipts.py",
+      "bytes": 10494,
+      "sha256": "8c4eead5545e46dd1c5f0a0d36a6b571849abe080e8c717f2d141d297b7cf7af"
+    }
+  ],
+  "files": [
+    {
+      "file": "direct-native-results.json",
+      "source_path": ".tools/m3-schedule-reconciliation-20261021/native-final/direct/native-results.json",
+      "bytes": 4229,
+      "sha256": "b2befb6e5d811731533cc16e89ffb6d26315b5d421020bb7def4e4f89ce539d1"
+    },
+    {
+      "file": "direct-native-system-0.json",
+      "source_path": ".tools/m3-schedule-reconciliation-20261021/native-final/direct/native-system-0.json",
+      "bytes": 18668,
+      "sha256": "051bf6611c8c411e097a7500eabc9830e727705b4b4c3b86fb025513834f7844"
+    },
+    {
+      "file": "continued-native-results.json",
+      "source_path": ".tools/m3-schedule-reconciliation-20261021/native-final/continued/native-results.json",
+      "bytes": 4355,
+      "sha256": "90e0c7007ae12899c8b94d0d486d612145bd0d407d39536579c3ba1b13b1a3e7"
+    },
+    {
+      "file": "continued-native-system-0.json",
+      "source_path": ".tools/m3-schedule-reconciliation-20261021/native-final/continued/native-system-0.json",
+      "bytes": 18951,
+      "sha256": "a35d644d636845fdc0b9db66c1009aeac3329e532ae9cf503fd65907a87dc0bc"
+    },
+    {
+      "file": "continued-native-system-1.json",
+      "source_path": ".tools/m3-schedule-reconciliation-20261021/native-final/continued/native-system-1.json",
+      "bytes": 25044,
+      "sha256": "0dbffd3cff03e013148918d2d024f13edce5df184ce1c2591241a083e6dbed5c"
+    }
+  ],
+  "actual_native_server": "Temporal CLI 1.8.3 / Server 1.31.2; isolated localhost, no business workers",
+  "software_sources": "Original commands, configuration, IAM, publication and persistence use declared test ports; native histories/receipts are real. No Task/model/PostgreSQL/Docker/browser/preview acceptance."
+}

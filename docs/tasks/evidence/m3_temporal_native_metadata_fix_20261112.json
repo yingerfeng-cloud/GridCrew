@@ -1,0 +1,97 @@
+{
+  "recorded_at": "2026-11-12T00:10:23.644711+00:00",
+  "phase": "S5",
+  "M3_complete": false,
+  "formal_scores": 0,
+  "required_scores": 720,
+  "source_sha256": "837461493497494114e4c102ba70693bdc2dba824e3850ec296706bde3bf915e",
+  "scoring_code_checksum": "32022d48412d8b620a01ad8d6260e628b05fac1d8189088e0f43191ed74b45a9",
+  "privacy_witness_verifier_checksum": "42d9a07c35f268d836a2f581a00860864a8c9299cc61fe67eb666fa79fcc6744",
+  "observer_code_checksum": "958a4bfc17837374faa864c4fdc365ab8e3932d7e4f085451538815e63b493af",
+  "database_migration_needed": false,
+  "changes": [
+    "Exact pinned Temporal1.31.2 GetTaskQueue cancellation error and11-frame stack classified only with an independently bound native queue. Arbitrary errors, frames and fields remain unavailable.",
+    "Owned M3 Agent connect site reads one bounded actual SDK namespace metadata page, emits only names and IDs in its original native client record. Ordinary workers without owned capture do not query the directory.",
+    "Independent reader requires the original Agent PID/UID/role and current namespace; additional namespaces bind only fixed technical server queues/worker identity, never another business queue or permission."
+  ],
+  "regression": {
+    "original_41_modules": {
+      "tests": 904,
+      "failures": 13,
+      "errors": 0,
+      "skipped": 0
+    },
+    "original_passed": 891,
+    "exact_failed_nodeids_rerun_with_ps_and_loopback_permitted": {
+      "tests": 13,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "complete_selection_passed_across_two_runs": 904,
+    "failures_retained": true,
+    "models": 0,
+    "Docker_operations": 0
+  },
+  "static": [
+    {
+      "check": "ruff",
+      "exit_code": 0,
+      "output": "All checks passed!\n"
+    },
+    {
+      "check": "format",
+      "exit_code": 0,
+      "output": "10 files already formatted\n"
+    },
+    {
+      "check": "mypy",
+      "exit_code": 0,
+      "output": "Success: no issues found in 10 source files\n"
+    }
+  ],
+  "actual_component": {
+    "SDK_namespace_read": 3,
+    "original_container_epoch_unchanged": true,
+    "original_Temporal_suffix_records": 835,
+    "comparison_violations": 0,
+    "comparison_unavailable_codes": 0,
+    "old_context_remains_unavailable": true,
+    "historical_privacy_qualification": false,
+    "note": "Current independently observed directory validates component behavior only; it is not inserted into the old sealed source window."
+  },
+  "private_evidence": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/Temporal-metadata-source-regression-20261112-1/pytest.xml",
+      "sha256": "c4120967b8f58908e0b3cdd5623100b520663b99645ed3f96f8cfa9e0742dd60"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/Temporal-metadata-permitted-regressions-20261112-1/pytest.xml",
+      "sha256": "e9096f7e2745f2c571be8ed352175394d685d3f9b1243e5a28ce6b090acd974e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/Temporal-metadata-static-final-20261112-1/summary.json",
+      "sha256": "486031d9638904583a9b88ddf32d90ceba636362c75721d8f603b778e62ec707"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/original-Temporal-namespace-readonly-20261112-1/result.json",
+      "sha256": "34c490e60fd09233995ba48ecab872f64c92eda4a56118eee1e005e5949f5d21"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/original-Temporal-content-component-replay-20261112-1/result.json",
+      "sha256": "bb9b3daf6abf3cc3ef3b977b38dceefec834daadc6102d4879272898547a83be"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/temporal-public-source-verification-20261112-1/manifest.json",
+      "sha256": "fd2c60beeff8db94cb919ed21fc1ede4cf3a928d3c6aa2ff23d5151fd8e34e2a"
+    }
+  ],
+  "remaining": [
+    "Commit fixes and freeze matching runtime/Suite observer+witness bindings using existing actual candidates/Datasets/permissions. Old370-373 packages are stale.",
+    "Capture one complete real evaluation window with the actual namespace metadata present from startup, then finish all720 formal scores and required UI/S6/S7 gates.",
+    "S8 remains separately authorized; no M4."
+  ],
+  "new_models": 0,
+  "new_Tasks": 0,
+  "old_business_facts_modified": false
+}

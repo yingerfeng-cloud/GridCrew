@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "input_commit": "aea33d3",
+  "scope": "M3 evaluation suite configuration version management and UI",
+  "status": "software_verified_native_suite_and_evaluation_pending",
+  "authorization": {
+    "docker": "deferred_by_user",
+    "s8": "separate_authorization_required"
+  },
+  "facts": {
+    "suite_api_and_ui_composed": true,
+    "fixed_case_count": 60,
+    "required_rounds_per_candidate": 3,
+    "normal_correct_routing_minimum_of_ten": 9,
+    "hard_gate_failure_limit": 0,
+    "invalid_output_execution_limit": 0,
+    "client_rules_passed_or_readiness_accepted": false,
+    "fixed_dataset_model_autonomy_environment_references": true,
+    "qualification": "configuration_registered_runtime_validation_pending",
+    "migration_prepared": "0030_m3_evaluation_suites",
+    "migration_applied": false,
+    "actual_database_suite_created_in_batch": false,
+    "evaluation_run_created": false,
+    "real_browser_run_in_batch": false,
+    "docker_or_alternative_postgresql_run": false,
+    "model_calls_in_batch": 0,
+    "cost_cny_in_batch": 0,
+    "publication_or_activation_created": false,
+    "new_external_dependency": false,
+    "s5_passed": false,
+    "m3_complete": false
+  },
+  "verification": {
+    "backend_software": {
+      "exit_code": 0,
+      "passed": 1316,
+      "deselected": 258,
+      "seconds": 22.88,
+      "scope": "integration/e2e excluded"
+    },
+    "frontend": {
+      "exit_code": 0,
+      "passed": 122,
+      "files": 14,
+      "seconds": 5.56,
+      "new_tests": 5,
+      "scope": "jsdom with explicit API doubles"
+    },
+    "targeted": {
+      "exit_code": 0,
+      "passed": 15,
+      "seconds": 0.75,
+      "scope": "9 suite service/rules, 3 SQL composition, 3 HTTP guards; explicit doubles"
+    },
+    "mypy": {
+      "exit_code": 0,
+      "sources": 499
+    },
+    "ruff_format_typescript_lint": {
+      "exit_code": 0
+    },
+    "contracts_reproducibility": {
+      "exit_code": 0
+    },
+    "unchanged_existing_openapi_schema_or_path_semantics": true,
+    "s0_freeze": {
+      "exit_code": 0,
+      "original_sources": 20
+    },
+    "strict_baseline": {
+      "exit_code": 0
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "sources_before_record_added": 889,
+      "sources": 891
+    },
+    "offline_migration": {
+      "exit_code": 0,
+      "head": "0030_m3_evaluation_suites",
+      "applied": false
+    },
+    "wheel_build": {
+      "exit_code": 0,
+      "offline": true,
+      "resources": [
+        {
+          "resource": "synthetic_dataset_v1.json",
+          "bytes": 118802,
+          "sha256": "3e9535e9ba90c441078b6b7a6d62dc49b28e09640938f3e624887b0cd832e54e",
+          "original_bytes_equal": true
+        },
+        {
+          "resource": "candidate_expectations_v1.json",
+          "bytes": 115374,
+          "sha256": "c6cf0f381623295b7dc80faabedd75e6fc64d583dc79a13a94fa343462615378",
+          "original_bytes_equal": true
+        }
+      ]
+    },
+    "vite_build": {
+      "exit_code": 0,
+      "main_js_kb": 1263.49,
+      "main_js_gzip_kb": 390.92,
+      "warning_threshold_kb": 500,
+      "warning_preserved": true
+    }
+  },
+  "native_case": {
+    "path": "tests/integration/test_m3_evaluation_suites.py",
+    "status": "prepared_not_run",
+    "coverage": "native insert rejects claimed passed without exact suite rules and dependencies"
+  },
+  "log_directory": ".tools/m3-s5-suite-20261014",
+  "modified_files": [
+    "apps/api/src/gridcrew_api/app.py",
+    "apps/api/src/gridcrew_api/evaluation_suite_routes.py",
+    "apps/api/src/gridcrew_api/runtime.py",
+    "apps/api/tests/test_app.py",
+    "apps/api/tests/test_evaluation_suite_routes.py",
+    "apps/api/tests/test_session_csrf.py",
+    "apps/web/src/EvaluationSuites.tsx",
+    "apps/web/src/PlatformWorkspace.tsx",
+    "apps/web/src/evaluationSuiteApi.ts",
+    "apps/web/tests/EvaluationSuites.test.tsx",
+    "apps/web/tests/evaluationSuiteApi.test.ts",
+    "docs/tasks/GridCrew_M3_S5_评测套件版本管理执行记录.md",
+    "docs/tasks/evidence/m3_s5_suite_20261014.json",
+    "docs/tasks/index.md",
+    "migrations/versions/0030_m3_evaluation_suites.py",
+    "packages/py/application/src/gridcrew_application/evaluation_resources/candidate_expectations_v1.json",
+    "packages/py/application/src/gridcrew_application/evaluation_rules.py",
+    "packages/py/application/src/gridcrew_application/evaluation_suites.py",
+    "packages/py/application/tests/test_evaluation_suite_service.py",
+    "packages/py/contracts/src/gridcrew_contracts/evaluation_suites.py",
+    "packages/py/persistence/src/gridcrew_persistence/__init__.py",
+    "packages/py/persistence/src/gridcrew_persistence/evaluation_suite_models.py",
+    "packages/py/persistence/src/gridcrew_persistence/evaluation_suites.py",
+    "packages/py/persistence/src/gridcrew_persistence/event_delivery.py",
+    "packages/py/persistence/tests/test_sql_evaluation_suites.py",
+    "packages/ts/contracts/openapi.json",
+    "packages/ts/contracts/src/generated.ts",
+    "tests/integration/test_m3_evaluation_suites.py",
+    "tests/integration/test_m3_registry_migrations.py"
+  ]
+}

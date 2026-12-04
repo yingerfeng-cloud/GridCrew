@@ -1,0 +1,326 @@
+{
+  "schema_version": 1,
+  "evidence_epoch": "Development checks before the first 7436e15 candidate; final_scope_test_hashes records that epoch, not later fixture-only S8 revisions.",
+  "status": "authorized_m2_remediation_development_checks_passed_pending_frozen_candidate_independent_full_gate",
+  "original_candidate": "f760b29495c85ced3139e5da41c81c38d8ba1738",
+  "original_candidate_tree": "7ecba391d9878e6c61de931a25b52877fa3f0289",
+  "independent_acceptance_passed": false,
+  "m3": "not_started_by_this_task",
+  "real_development_phases": [
+    {
+      "label": "s8-scope-attempt2",
+      "scope": "resolved-scope fix and timeline; before subsequent unscoped-write refinement",
+      "result": {
+        "schema_version": 1,
+        "collected": [
+          "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_routes_reject_outside_targets_without_business_writes[empty-workspace]",
+          "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_routes_reject_outside_targets_without_business_writes[empty-organization]",
+          "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_routes_reject_outside_targets_without_business_writes[tenant-actor-workspace]",
+          "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_routes_reject_outside_targets_without_business_writes[tenant-actor-organization]"
+        ],
+        "test_cases": [
+          {
+            "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_routes_reject_outside_targets_without_business_writes[empty-workspace]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_routes_reject_outside_targets_without_business_writes[empty-organization]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_routes_reject_outside_targets_without_business_writes[tenant-actor-workspace]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_routes_reject_outside_targets_without_business_writes[tenant-actor-organization]",
+            "outcome": "passed"
+          }
+        ],
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      },
+      "result_sha256": "c31ded0a3b177dd1deb0a7798ca29b04d45fd4b7729980f33a85388719f44ee2",
+      "commands": [
+        {
+          "label": "s8-scope-attempt2",
+          "exit_code": 0,
+          "timed_out": false,
+          "seconds": 589.611,
+          "private_log_name": "s8-scope-attempt2.log",
+          "private_log_sha256": "13f9720678a40274c5c021575b662cb2fd1327fea4c24ac240077071284c04da",
+          "pytest": {
+            "passed": 4,
+            "failed": 0,
+            "skipped": 0,
+            "unexpected": 0,
+            "exit_code": 0,
+            "required_files": [
+              "tests/integration/test_m2_s8_access_scope.py"
+            ],
+            "test_cases": [
+              {
+                "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_routes_reject_outside_targets_without_business_writes[empty-workspace]",
+                "outcome": "passed"
+              },
+              {
+                "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_routes_reject_outside_targets_without_business_writes[empty-organization]",
+                "outcome": "passed"
+              },
+              {
+                "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_routes_reject_outside_targets_without_business_writes[tenant-actor-workspace]",
+                "outcome": "passed"
+              },
+              {
+                "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_routes_reject_outside_targets_without_business_writes[tenant-actor-organization]",
+                "outcome": "passed"
+              }
+            ]
+          }
+        }
+      ],
+      "groups": [
+        {
+          "file": "s8-scope-attempt2-organization-empty.scope.json",
+          "sha256": "0cf6587164f3ff236813f333e000d4bbbd9e5273fda3c54959d15323feec9679",
+          "scope": "organization",
+          "conditions": {},
+          "requests": 125,
+          "denied": 48,
+          "denied_business_unchanged": true
+        },
+        {
+          "file": "s8-scope-attempt2-organization-tenant-actor.scope.json",
+          "sha256": "123b0f665f2c2e058d34417f4948c6b0649e0056e10e0d7fb8d7501c3620ad1c",
+          "scope": "organization",
+          "conditions": {
+            "tenant": "actor"
+          },
+          "requests": 125,
+          "denied": 48,
+          "denied_business_unchanged": true
+        },
+        {
+          "file": "s8-scope-attempt2-workspace-empty.scope.json",
+          "sha256": "bb7fb0f5f008f10940d3273f093f49745f015af7ad9c9827bed6b7116f110710",
+          "scope": "workspace",
+          "conditions": {},
+          "requests": 113,
+          "denied": 72,
+          "denied_business_unchanged": true
+        },
+        {
+          "file": "s8-scope-attempt2-workspace-tenant-actor.scope.json",
+          "sha256": "605a41abfe0cae4ea77632ca4adf80ef4046e2eeaa1cce04cbf3c00360911ed8",
+          "scope": "workspace",
+          "conditions": {
+            "tenant": "actor"
+          },
+          "requests": 113,
+          "denied": 72,
+          "denied_business_unchanged": true
+        }
+      ]
+    },
+    {
+      "label": "s8-scope-attempt5",
+      "scope": "final read-only coarse-precheck fix; explicit development Evidence subset",
+      "result": {
+        "schema_version": 1,
+        "collected": [
+          "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_evidence_creation[empty-workspace]",
+          "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_evidence_creation[empty-organization]",
+          "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_evidence_creation[tenant-actor-workspace]",
+          "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_evidence_creation[tenant-actor-organization]"
+        ],
+        "test_cases": [
+          {
+            "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_evidence_creation[empty-workspace]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_evidence_creation[empty-organization]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_evidence_creation[tenant-actor-workspace]",
+            "outcome": "passed"
+          },
+          {
+            "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_evidence_creation[tenant-actor-organization]",
+            "outcome": "passed"
+          }
+        ],
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0
+      },
+      "result_sha256": "78d5d64ee08ae747a43ef3870cd5d16d4b148d77fe2cab052d8df72e250eab2f",
+      "commands": [
+        {
+          "label": "s8-scope-attempt5",
+          "exit_code": 0,
+          "timed_out": false,
+          "seconds": 51.937,
+          "private_log_name": "s8-scope-attempt5.log",
+          "private_log_sha256": "9b8b82ed24164a4656bff1e6aadfe240e44fec2db496e7184eb451649dabd91f",
+          "pytest": {
+            "passed": 4,
+            "failed": 0,
+            "skipped": 0,
+            "unexpected": 0,
+            "exit_code": 0,
+            "required_files": [
+              "tests/integration/test_m2_s8_access_scope.py"
+            ],
+            "test_cases": [
+              {
+                "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_evidence_creation[empty-workspace]",
+                "outcome": "passed"
+              },
+              {
+                "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_evidence_creation[empty-organization]",
+                "outcome": "passed"
+              },
+              {
+                "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_evidence_creation[tenant-actor-workspace]",
+                "outcome": "passed"
+              },
+              {
+                "nodeid": "tests/integration/test_m2_s8_access_scope.py::test_real_scoped_evidence_creation[tenant-actor-organization]",
+                "outcome": "passed"
+              }
+            ]
+          },
+          "scope": "development Evidence subset only, not full S8 acceptance",
+          "selection": [
+            "-k",
+            "real_scoped_evidence_creation"
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "file": "s8-scope-attempt5-organization-empty.evidence-scope.json",
+          "sha256": "ae562ef092adcbe685dedb650a913beffb75e40c571deabc102af32e5e5b6549",
+          "scope": "organization",
+          "conditions": {},
+          "requests": 6,
+          "denied": 3,
+          "denied_business_unchanged": true
+        },
+        {
+          "file": "s8-scope-attempt5-organization-tenant-actor.evidence-scope.json",
+          "sha256": "b07402f85b0caf45bc8a2ccb63572fe8616ba6ecdeb91f4126b6105fc9530485",
+          "scope": "organization",
+          "conditions": {
+            "tenant": "actor"
+          },
+          "requests": 6,
+          "denied": 3,
+          "denied_business_unchanged": true
+        },
+        {
+          "file": "s8-scope-attempt5-workspace-empty.evidence-scope.json",
+          "sha256": "8768181f525d2619fc080d5e1a61710b21c1dc2e6d6ad89bad03b3f3a58b8af3",
+          "scope": "workspace",
+          "conditions": {},
+          "requests": 6,
+          "denied": 4,
+          "denied_business_unchanged": true
+        },
+        {
+          "file": "s8-scope-attempt5-workspace-tenant-actor.evidence-scope.json",
+          "sha256": "c23d9cd13bfb0c7d844dcbae02e4904d25ca100e8968be9d432fe4986b09ba45",
+          "scope": "workspace",
+          "conditions": {
+            "tenant": "actor"
+          },
+          "requests": 6,
+          "denied": 4,
+          "denied_business_unchanged": true
+        }
+      ]
+    }
+  ],
+  "preserved_failed_attempts": [
+    {
+      "label": "s8-scope-attempt1",
+      "reason": "Missing real paused Schedule create-dispatch acknowledgement in new test fixture; first valid revision returned 409.",
+      "commands": [
+        {
+          "label": "s8-scope-attempt1",
+          "exit_code": 1,
+          "timed_out": false,
+          "seconds": 26.97,
+          "private_log_name": "s8-scope-attempt1.log",
+          "private_log_sha256": "4d6932806c7d7f47398124184526d54e1fbf163241ee0fc2a050541e4b013cea"
+        }
+      ]
+    },
+    {
+      "label": "s8-scope-attempt3",
+      "reason": "New Evidence test fixture had an extra baseline member grant; stopped before business HTTP.",
+      "commands": [
+        {
+          "label": "s8-scope-attempt3",
+          "exit_code": 1,
+          "timed_out": false,
+          "seconds": 1.765,
+          "private_log_name": "s8-scope-attempt3.log",
+          "private_log_sha256": "747f406addb8d95a1f52585711995db0202d5a00000df4b2f7682b9192258388"
+        }
+      ]
+    },
+    {
+      "label": "s8-scope-attempt4",
+      "reason": "New Evidence fixture called browser-only me with service bearer; stopped before business HTTP.",
+      "commands": [
+        {
+          "label": "s8-scope-attempt4",
+          "exit_code": 1,
+          "timed_out": false,
+          "seconds": 13.617,
+          "private_log_name": "s8-scope-attempt4.log",
+          "private_log_sha256": "e2faa8f29a6954555174ad792f26e2dfd6a2701efb4f4dc0bccc8d5f92fff32a"
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "project": "gridcrew-m2-verify-d8c526be419f",
+    "before_counts": {
+      "containers": 52,
+      "volumes": 61,
+      "networks": 13
+    },
+    "after_equals_before": true,
+    "resources_before_sha256": "a427deeb65496876a6613b8ac21a5c9014b0099b667928751add016189559397",
+    "resources_after_sha256": "a427deeb65496876a6613b8ac21a5c9014b0099b667928751add016189559397",
+    "commands": [
+      {
+        "label": "compose",
+        "arguments": [
+          "down",
+          "--volumes",
+          "--remove-orphans"
+        ],
+        "exit_code": 0,
+        "seconds": 3.556
+      }
+    ]
+  },
+  "durable_private_archive": {
+    "path": "/Users/joiefu/Project/GridCrew/.tools/m2-s8-closeout-20261007/regression",
+    "manifest_sha256": "be311cf729a05716dddc8b08a9d58952a44671a33882da38a65c2ad429990182",
+    "credential_files_must_not_enter_git": true
+  },
+  "final_scope_test_hashes": {
+    "test_m2_s8_access_scope.py": "64910894c0f2bc1761c81961651317c93df13db336df7573eb293c7da16810ce",
+    "m2_s8_scope_support.py": "536d6c51dba2a4d9bd54875819d9e7105ebd164a081b78505793acf4b3080c70"
+  }
+}

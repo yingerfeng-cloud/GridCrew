@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "input_commit": "cbfb5ad",
+  "scope": "controlled_input_evidence_and_atomic_send_binding",
+  "verification": {
+    "backend_software_passed": 1764,
+    "new_software_cases": 34,
+    "targeted_passed": 110,
+    "integration_e2e_deselected": 265,
+    "mypy_files_including_migrations": 562,
+    "ruff_formatted_files": 564,
+    "offline_wheels": 4,
+    "wheel_production_modules_byte_verified": 7,
+    "both_locks_unchanged": true,
+    "openapi_and_types_unchanged": true,
+    "migration_sql_offline_generated": true,
+    "native_head": "0032_m3_model_input_evidence"
+  },
+  "not_run": [
+    "docker",
+    "native_postgresql",
+    "live_object_store",
+    "actual_model_tokenization",
+    "real_model_http",
+    "real_oidc",
+    "frontend_preview",
+    "evaluation",
+    "publication",
+    "remote_ci"
+  ],
+  "model_requests": 0,
+  "model_fees_cny": "0",
+  "failures_preserved": [
+    "two_legacy_begin_send_tests_missing_new_input_parameter",
+    "secret_wrapper_equality_called_plaintext_getter_in_synthetic_test",
+    "test_dictionary_type_inference_corrected"
+  ],
+  "files": [
+    {
+      "path": "docs/tasks/GridCrew_M3_S3_模型输入证据与发送绑定执行记录.md",
+      "bytes": 6444,
+      "sha256": "42628706b1447b51203a03a3d0ced989afe370f5584884156ce6db9883889da9"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 20317,
+      "sha256": "5593ce8807c7ad04a71129cee4d5d7497b8dd2697d3d369cbc10f7cfe712af04"
+    },
+    {
+      "path": "migrations/versions/0032_m3_model_input_evidence.py",
+      "bytes": 6549,
+      "sha256": "10cd2d4a557924f233024c5889b49c801a003686bf922157f6eadd0f86c3ea9f"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_sending.py",
+      "bytes": 5323,
+      "sha256": "333d23f1370661947c1d084c292e9e510124683c37692f0bdf1df7e2736e3caf"
+    },
+    {
+      "path": "packages/py/application/tests/test_model_sending.py",
+      "bytes": 8271,
+      "sha256": "dff243ab1012c16f5e9d88d6d23e6bab0b4b8ea345e062973c470016a1d55805"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/model_sending.py",
+      "bytes": 2975,
+      "sha256": "211943200e342a4896de1464492af6960ee4b3bb66ddd98ebee4a146a66dd7cf"
+    },
+    {
+      "path": "packages/py/model_gateway/src/gridcrew_model_gateway/http_transport.py",
+      "bytes": 9984,
+      "sha256": "ee6de4b26d02871fc0182dd61a14d4b01c31c48c65a7d6bab2a4371f355b6a6c"
+    },
+    {
+      "path": "packages/py/model_gateway/tests/test_http_transport.py",
+      "bytes": 12547,
+      "sha256": "71747b2b9dcb923c03c4af516ef2b73d611a736e4900fa77e53cd6f1223aa9db"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_call_models.py",
+      "bytes": 7899,
+      "sha256": "9730e6c140d2d45982e9c8055378047b01f94bc4b1845fc03f0711cd76f28369"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_calls.py",
+      "bytes": 23885,
+      "sha256": "fa649fa7e8eb9f23f14fbf59f96481970f738958e6adc3d31379ad067b0aea11"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_input_evidence.py",
+      "bytes": 13999,
+      "sha256": "1039fb999f7731a25beb4eaf728c45e9ef753004e1d3f8a3f5f60f5a3c267dcd"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_observations.py",
+      "bytes": 20320,
+      "sha256": "fbb3269a74b654aabd106777f0eab287a43425527c2b06c3cb95906ef9d830c9"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_input_evidence.py",
+      "bytes": 13961,
+      "sha256": "5140970a49d2fa0134882c711bd82f2b25786ad299b7f2a1fa72e9b541b9d02e"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_transport_observations.py",
+      "bytes": 13311,
+      "sha256": "f8cb384993d3bb00476efec3f27eb1b610dabb5370cb405674e1d7df4f92fd85"
+    },
+    {
+      "path": "scripts/prepare_m3_preview.py",
+      "bytes": 7257,
+      "sha256": "eaec255a3b6cc624880842b6a5dda1a0b43917a7774f9e852236d7fbfc0e66e5"
+    },
+    {
+      "path": "tests/fixtures/m3_model_observation_store.py",
+      "bytes": 9032,
+      "sha256": "15c30b7760454b77a29bf6d35352fb7862d2acd2e4f0df5e8c2f8f387e8ad6e2"
+    },
+    {
+      "path": "tests/fixtures/m3_model_sending.py",
+      "bytes": 2871,
+      "sha256": "451513f7c6ae70280ac567e615cd8cbc09646285c5e01280458e50c59ebaa5c2"
+    },
+    {
+      "path": "tests/integration/test_m3_model_call_schema.py",
+      "bytes": 4877,
+      "sha256": "1c5a8e5b7eb843ecd5b4e55c05cdcaeee824a99faa34ec1c23c81f987ba5b62b"
+    },
+    {
+      "path": "tests/integration/test_m3_registry_migrations.py",
+      "bytes": 20105,
+      "sha256": "1dd5eb9845e018e5da7afebd2bb5adf67c3714e27740ffb714aa172a4aff0fe7"
+    }
+  ],
+  "next": "exact_token_counter_account_quote_refs_and_agent_semantic_runtime_composition"
+}

@@ -1,0 +1,260 @@
+{
+  "date": "2026-11-13",
+  "milestone": "M3",
+  "stage": "S5",
+  "accepted": false,
+  "formal_score_claimed": false,
+  "formal_cases": 0,
+  "required_cases": 720,
+  "product_commit": "699da78f",
+  "source_sha256": "699519b0132dd4acc56d07f4784e350c4489f57316745402d6e17ebf026a3d50",
+  "database_revision": "0114_m3_review_prompt30",
+  "changes": [
+    "Review result publication and reuse use the existing explicitly finished bounded read scope",
+    "Complete source/IAM/native/dependency facts are rechecked before leaving each read and before each publication write",
+    "No scope crosses publication callbacks; fallback full verification remains"
+  ],
+  "validation": {
+    "unique_related_checks": 128,
+    "proofs": [
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-review-read-scope-20261113-1/existing.xml",
+        "tests": 48,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-review-read-scope-20261113-1/review-projection.xml",
+        "tests": 25,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-review-read-scope-20261113-1/related.xml",
+        "tests": 55,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "path": "/Users/joiefu/Project/GridCrew/.tools/m3-review-read-scope-20261113-1/callback-counts.xml",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "mypy": "passed one changed source file",
+    "ruff": "passed",
+    "format": "passed",
+    "full_S7": false
+  },
+  "actual_v20_Terra_run": {
+    "id": "b5fd0114-fc27-507c-b504-4ae805c6bc2a",
+    "Task": "f09ec6d0-058e-5b8d-85ec-720c9a72c494",
+    "native_run": "01a1d3db-da6a-77b8-87de-b6320979ac22",
+    "native_status": "COMPLETED",
+    "events": 85,
+    "native_failures": [],
+    "seconds": 99.959563,
+    "normal_limit_seconds": 90,
+    "canary_accepted": false,
+    "completed": 1,
+    "not_started": 179,
+    "continue_sent": false,
+    "controller55875_exit": 0,
+    "owned_apps_stop_ack": true,
+    "activities": [
+      {
+        "activity": "gridcrew.execution.task.prepare.v1",
+        "id": "1",
+        "seconds": 0.284911
+      },
+      {
+        "activity": "gridcrew.agent.cognitive.model_step.v1",
+        "id": "m3-cognition-1-initial-plan",
+        "seconds": 44.069082
+      },
+      {
+        "activity": "gridcrew.task.agent.load_plan.v1",
+        "id": "m3-plan-1-initial-plan",
+        "seconds": 0.602912
+      },
+      {
+        "activity": "gridcrew.task.agent.execute_step.v1",
+        "id": "m3-capability-1-read_receipt",
+        "seconds": 17.236846
+      },
+      {
+        "activity": "gridcrew.task.agent.execute_step.v1",
+        "id": "m3-capability-1-read_source",
+        "seconds": 18.72933
+      },
+      {
+        "activity": "gridcrew.task.agent.execute_step.v1",
+        "id": "m3-capability-1-read_claim",
+        "seconds": 19.863801
+      },
+      {
+        "activity": "gridcrew.task.agent.execute_step.v1",
+        "id": "m3-capability-1-review_receipt",
+        "seconds": 13.638928
+      },
+      {
+        "activity": "gridcrew.task.agent.execute_step.v1",
+        "id": "m3-capability-1-review_source",
+        "seconds": 14.382616
+      },
+      {
+        "activity": "gridcrew.task.agent.deliver.v1",
+        "id": "m3-delivery-1-initial-plan",
+        "seconds": 20.468806
+      },
+      {
+        "activity": "gridcrew.task.agent.record_result.v1",
+        "id": "10",
+        "seconds": 0.048594
+      }
+    ],
+    "model_call": "6fe7e4e3-dc6e-4efe-b169-e43615df535a",
+    "actual_model": "gpt-6.1-terra",
+    "usage": {
+      "input_tokens": 5881,
+      "output_tokens": 2545,
+      "cached_input_tokens": 0,
+      "reasoning_output_tokens": 0
+    },
+    "models_sent_by_diagnostic": 0
+  },
+  "previous_C887": {
+    "seconds": 104.678861,
+    "decision_seconds": 43.551888,
+    "review_critical_seconds": 19.857371,
+    "not_an_equal_input_controlled_benchmark": true
+  },
+  "new_candidate": {
+    "release_id": "185f9d36-9c43-435b-8395-fb8b8ef72ad0",
+    "version": 21,
+    "workspace_id": "4b827ec0-7269-4188-baf6-db4bbc303a74",
+    "principal_id": "cd190f2d-d484-409f-8747-652dd7581176",
+    "model_policy": 16,
+    "primary": "openai.global.luna6.v1",
+    "fallback": "openai.global.terra61.none.v1",
+    "prompt": 30,
+    "role": 6,
+    "workflow": 4,
+    "source_pair_already_allowed": true,
+    "policy_draft_candidate_POSTs": 3,
+    "approved_scope_associations": 7,
+    "new_roles_or_policies_or_keys": 0,
+    "old_v20_future_only_revocation_POSTs": 1,
+    "eligible_contexts": 32,
+    "Dataset": "dafaaae8-1b76-4b12-95b7-89fa86a80820",
+    "Dataset_version": 1,
+    "Suite": "985fe7eb-c547-482f-97f1-b232dadef5f5",
+    "Suite_version": 1,
+    "same_original_fixture_bytes": 20,
+    "same_full_case_semantics": 60,
+    "actual_prior_faults": 3,
+    "independent_fault_reconciliation": true,
+    "source83120_stopped": true
+  },
+  "prospective_capacity": {
+    "status": "all120_registered30_initial_and_repair_inputs_within_8000_not_Task_acceptance",
+    "frames": 120,
+    "maximum_initial": 7848,
+    "maximum_repair": 7976,
+    "limit": 8000,
+    "not_actual_send_admission": true
+  },
+  "current_execution": {
+    "run_id": "5e3cdb4c-e767-5f94-85e7-a7c6604ff4cf",
+    "controller_session": 72643,
+    "controller_PID": 84521,
+    "status": "first_N02_failed_semantic_validation_apps_stopped_controller_exited0",
+    "initial_case_limit": 1,
+    "assignments": 180,
+    "remaining179_locked": true,
+    "Luna_acceptance_result": "failed",
+    "external_API83112_stopped_and_session87169_exit130": true,
+    "controller_script": "execute_governance_scope74.py",
+    "binding": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna16-review21-180-binding-20261113-2.json",
+    "old_controller52558_exit": 0,
+    "preparation_API_session58834_exit": 130,
+    "actual_registered_assignments": 180,
+    "dispatch_released": true,
+    "watch_canary_sent": true,
+    "native_Task": "f55fb337-f456-572f-85f7-11a7688e4e08",
+    "native_run": "01a1d458-553f-7ab6-a90e-a57644993d08",
+    "native_status": "FAILED",
+    "native_events": 31,
+    "native_seconds": 57.428459,
+    "decision_reason": "agent.missing_input_invalid",
+    "model_attempts": 2,
+    "actual_model": "gpt-6-luna",
+    "usage_per_attempt": [
+      {
+        "input_tokens": 5889,
+        "output_tokens": 2085
+      },
+      {
+        "input_tokens": 5951,
+        "output_tokens": 1778
+      }
+    ],
+    "completed_successfully": 0,
+    "failed": 1,
+    "not_started": 179,
+    "continue_sent": false,
+    "controller_exit": 0,
+    "cleanup_API_session43169_exit": 130,
+    "verified_application_PIDs_gone": 10,
+    "controller_and_cleanup_API_gone": true,
+    "API_port_reusable": true,
+    "observation": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-5e3cdb4c-e767-5f94-85e7-a7c6604ff4cf-luna16-review21-envfixed/watch-82dad7904ad94198ac1123b430473988/observation-000/result.json",
+    "originals": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna16-review21-first-failure-originals-20261113-1",
+    "stop_proof": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna16-review21-stopped-PIDs-readback-20261113-1.json"
+  },
+  "retained_failures": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna16-review21-actual120-capacity-20261113-1/result.json",
+      "reason": "Read-only diagnostic template retained old policy15; all60 rejected before model send. Corrected to actual16/principal21; output2 passes."
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/review-scope699-Run-preparation-20261113-2-failure.json",
+      "reason": "Old Suite1 code package pin differed after implementation fix. Appended old v20 Suite version2 normally; original version1 and failures retained."
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-5e3cdb4c-e767-5f94-85e7-a7c6604ff4cf-luna16-review21/failure-7db898d89b9043d8a78eac51dfc7b5b9.json",
+      "reason": "Controller52558 agent failed configured_targets_differ_from_prepared_plan before agent-attempt/bootstrap probes, Run registration or dispatch. Controlled process environment retained Terra-first ordering. Normal OIDC cleanup exited0."
+    }
+  ],
+  "limits": {
+    "total_cny": 500,
+    "daily_cny": 100,
+    "round_cny": 30,
+    "Task_cny": 1,
+    "input_tokens": 8000,
+    "output_tokens": 4096,
+    "requests_per_Task": 2,
+    "Task_tokens": 60000
+  },
+  "remaining": [
+    "Offline diagnosis of saved initial and repair decisions rejected as agent.missing_input_invalid; no blind repeat or relaxed validation",
+    "True complete720 evaluation and release/version judgments",
+    "Formal publish/onboard/Task browser flow",
+    "Remaining S6 and current-source complete S7/24 judgments"
+  ],
+  "S8_requires_separate_authorization": true,
+  "official_model_reference": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+  "environment_correction": {
+    "proof": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna16-review21-environment-preflight-20261113-1.json",
+    "result": "actual enabled process inventory and original prepared pair/price versions match; original credential reference reused; non-agent roles have no model key",
+    "model_calls": 0,
+    "new_candidates_or_assets_or_IAM": 0,
+    "old_failed_bootstrap_retained": true,
+    "same_unregistered_Run_id_reused": true
+  }
+}

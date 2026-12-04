@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-11-12",
+  "status": "source_remediation_implemented_and_checked_not_fresh_sealed_run",
+  "base_commit": "1700519f",
+  "source_sha256": "41aea1fd96468deb4c94429e2c54454eed690d363daeabf20987ba18a90a020a",
+  "scoring_code_checksum": "32022d48412d8b620a01ad8d6260e628b05fac1d8189088e0f43191ed74b45a9",
+  "privacy_witness_verifier_checksum": "29e68758ac44b98361d30d1412401b245577550eccf529e2bcc067dc17fd0149",
+  "schema_head": "0110_m3_file_composition",
+  "new_database_migration_required": false,
+  "M3_complete": false,
+  "formal_scores": "0/720",
+  "software_cases_passed": 800,
+  "native_producer_preflight_protection_tests_passed": 4,
+  "Ruff": "passed",
+  "mypy_source_files": 6,
+  "actual_readonly_export": {
+    "tenant_and_original_organization_only": true,
+    "retained_upload_rows": 21908,
+    "bytes": 10428488,
+    "database_writes": 0,
+    "current_read_not_old_sealed_proof": true
+  },
+  "original_content_replay": {
+    "Keycloak_fixed_shutdown_lines": 2,
+    "Temporal_fixed_poll_lines": 19,
+    "Temporal_max_age_lines": 12,
+    "Seaweed_cleanup_lines_bound_to_retained_metadata": 226,
+    "formal_privacy_verdict": false
+  },
+  "HTTP_root_cause": {
+    "total_original_exchanges": 1192,
+    "gap_exchanges": 61,
+    "extraneous_login_chains": 7,
+    "other_gaps": [
+      "interface self/scope/workspace reads without a business authorization envelope",
+      "three direct missing-approval probes"
+    ],
+    "remediation": "Only the existing original controller session may issue captured business API requests. Authenticate before opening, revoke after closing. UI and diagnostics use separate controlled windows; no credential body rule was relaxed.",
+    "old_source_still_invalid": true
+  },
+  "changes": [
+    "accept main only for the two pinned Keycloak shutdown templates",
+    "accept the exact pinned gRPC max_age shutdown literal only at the original SDK poll site",
+    "bind delayed Seaweed cleanup to a bounded scoped native M1 staging-history export",
+    "permit only the original filename or independently bound deleted direct child as cleanup trigger",
+    "seal equal staging metadata before/after restoration without changing the original seven-field database snapshot contract",
+    "pin both the reader and fixed readonly query in the witness source digest"
+  ],
+  "new_model_requests_after_N09": 0,
+  "runtime_state": "all canary app processes including old API stopped normally; original four infrastructure services retained",
+  "private_producer_sources": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/foundation_v5.py",
+      "sha256": "ffa667ce7502eb88cd5f579c77a0249ed5a0b0da609befc59b389531f05d89a6"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/host_bootstrap_io_v56.py",
+      "sha256": "460b58330f51e400a64d249d45ec3262e41278eecf877c2d1add93a784a9ed50"
+    }
+  ],
+  "proofs": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/complete-privacy-software-regression-20261112-1.xml",
+      "sha256": "8a61515fc4a9699938712c36d80f70455b4613b4e508ce16f112dec7f7e311a0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/foundation-staging-capacity-preflight-20261112-2.xml",
+      "sha256": "afb53d96742f7e2411a743ff3ce9bf445089c16fda53e51e04fac9e62e5ddbb0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/foundation-original-log-content-replay-20261112-1/result.json",
+      "sha256": "d89bd7b3e3641b643be6465b0d6e1b8ef82050779f250165fd8bf5d6e1d6ce99"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-scoped-staging-source-read-20261112-2/result.json",
+      "sha256": "6105eeb7a545f7fccddba69a69f8c58dec92cd3d65b7c314f88d31f4d4e3515b"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-scoped-staging-source-read-20261112-2/complete-content-replay.json",
+      "sha256": "0b3b277acf99e34492fa0ab88b1b3080b8b2eac87889de2e15c7bed15ceca907"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/original-HTTP-gap-metadata-20261112-1/provenance.json",
+      "sha256": "3ed3f0fb0de670bd9e6b8bc7c9ff40829037ec53bd35f4cf22efc072db49c01d"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/prompt28-old-API-normal-stop-20261112-1.json",
+      "sha256": "028e5620f5ad4d2c65f8d2c3ddaa567e8253e7e540b3af871762d0a511fa4737"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/preserved-foundation-sources-before-staging-20261112-1/index.json",
+      "sha256": "482c11f94b8d3a44c04bc8813b21f69da338fe8b7a860d0a14587fcee6b5dd25"
+    }
+  ],
+  "remaining": [
+    "prepare current-source packages and consistent candidate/Suite bindings",
+    "execute full720 with fresh complete protected sources",
+    "complete browser/formal Task, recovery, S6/S7 and final24-item evidence mapping; S8 separately authorized"
+  ]
+}

@@ -1,0 +1,2518 @@
+{
+  "schema_version": 1,
+  "recorded_date": "2026-10-01",
+  "scope": "S7 implementation evidence, not independent S8 acceptance",
+  "candidate_ref": "refs/tags/codex/m2-s7-candidate-20261001",
+  "candidate_resolution": "git rev-parse refs/tags/codex/m2-s7-candidate-20261001^{commit}",
+  "candidate_identity_note": "The S7 stage commit containing this evidence is selected by the frozen tag; the private verification commit is not the candidate.",
+  "private_media_directory": "/var/folders/c7/2hr808j95834qjhmhfxzqwtm0000gn/T/gridcrew-m2-acceptance-23q0xw73",
+  "command_log_private_directories": {
+    "verification_receipt": "/var/folders/c7/2hr808j95834qjhmhfxzqwtm0000gn/T/gridcrew-m2-acceptance-23q0xw73/continued-source-media",
+    "fresh_clone_receipt": "/var/folders/c7/2hr808j95834qjhmhfxzqwtm0000gn/T/gridcrew-m2-fresh-kuprsobk"
+  },
+  "private_artifacts": {
+    "implementation-results.json": {
+      "sha256": "f38797d1e8566b1ac1c3084d6534af58aecc1d63024c9d7281859dbd13cec33c",
+      "bytes": 202219
+    },
+    "implementation-report.md": {
+      "sha256": "09b78fda14e9917466863499b2882565af39c1672951fefed443b97b9fd39df9",
+      "bytes": 3000
+    },
+    "fresh-clone-results.json": {
+      "sha256": "2b8bb6029455859b7f4d4fcb89a04611e345bc67f4b3479c077624b48017104f",
+      "bytes": 1279
+    },
+    "working-snapshot.json": {
+      "sha256": "76a21708e83308d10e831ea58d1c058c069be28febce4177a20b10f1eb551b9b",
+      "bytes": 95203
+    },
+    "installed-stage.json": {
+      "sha256": "fab0222dbfcb658979cf7374fb556145785ab5f67cefed97c42d5137b82abcfb",
+      "bytes": 96132
+    },
+    "resources-before.json": {
+      "sha256": "a427deeb65496876a6613b8ac21a5c9014b0099b667928751add016189559397",
+      "bytes": 47602
+    },
+    "continuation-checks.json": {
+      "sha256": "5d796e90627a53cfa56f44145953f26afbed22779d8652629fcf688d062cdc3e",
+      "bytes": 537
+    },
+    "continued-source-media/gridcrew-m2-s6-dr-business-832c7qzh/business-restore-reference.json": {
+      "sha256": "9ef49533e40730f5ca49a976d40dd81538df2045c84164cab155410401639613",
+      "bytes": 4416
+    },
+    "continued-source-media/gridcrew-m2-s6-dr-business-832c7qzh/business-persistent-restore.json": {
+      "sha256": "08fe0f0fbe47ef5102bac7a8dea8649a8a66919360c88570f9db10824c4b8794",
+      "bytes": 641
+    },
+    "continued-source-media/gridcrew-m2-s6-dr-business-832c7qzh/business-cut-index.json": {
+      "sha256": "7093f46697ded542697fce2aadbc883ef4e42ca8b000691e80e3ccae5617d75a",
+      "bytes": 4911
+    },
+    "continued-source-media/gridcrew-m2-s6-dr-business-832c7qzh/business-backup/manifest.json": {
+      "sha256": "cc9a5701f904bfff1bd914197d3d8d09a5c87df47cb718d17744940b4f76474e",
+      "bytes": 78994
+    }
+  },
+  "gate_log_bytes_verified": true,
+  "verified_command_log_count": 40,
+  "verification_receipt": {
+    "schema_version": 1,
+    "s7_implementation_gate_passed": true,
+    "verification_commit": "7c7b08c350bb4fe106ba93b62870aa864e2bf5fb",
+    "candidate_commit": null,
+    "source_head": "614c130c3caf36dac795fa01da6d8f79d596f6fc",
+    "seconds": 1290.203,
+    "locked_files": {
+      "pnpm-lock.yaml": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663",
+      "uv.lock": "f7540288cf2460b78d6a8291f7af149c6e4a661aa1e73df3aa08b990f49e3752"
+    },
+    "gates": {
+      "quality": {
+        "passed": 624,
+        "failed": 0,
+        "skipped": 0,
+        "unexpected": 0,
+        "exit_code": 0,
+        "required_files": []
+      },
+      "source": {
+        "platform": {
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m1_artifact_failures.py",
+            "tests/integration/test_m1_artifact_pipeline.py",
+            "tests/integration/test_m1_audit_atomicity.py",
+            "tests/integration/test_m1_audit_read.py",
+            "tests/integration/test_m1_database_constraints.py",
+            "tests/integration/test_m1_evidence_authorization.py",
+            "tests/integration/test_m1_identity_management.py",
+            "tests/integration/test_m1_migrations.py",
+            "tests/integration/test_m1_observability.py",
+            "tests/integration/test_m1_outbox_delivery.py",
+            "tests/integration/test_m1_privilege_escalation.py",
+            "tests/integration/test_m1_role_matrix.py",
+            "tests/integration/test_m1_tenant_isolation.py",
+            "tests/integration/test_m1_workforce.py",
+            "tests/integration/test_migrations.py",
+            "tests/integration/test_oidc_human_login.py",
+            "tests/integration/test_oidc_service_identity.py",
+            "tests/integration/test_platform_smoke.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m1_artifact_failures.py::test_s3_success_database_failure_is_retryable_without_duplicate_version",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_artifact_failures.py::test_database_success_finalize_failure_stays_pending_and_retry_commits",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_artifact_pipeline.py::test_artifact_upload_is_durable_idempotent_and_downloadable",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_audit_atomicity.py::test_platform_mutations_are_idempotent_audited_and_atomic",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_audit_read.py::test_audit_reads_are_tenant_and_resource_scope_limited",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_database_constraints.py::test_cross_tenant_foreign_keys_and_scoped_repository",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_database_constraints.py::test_organization_ancestor_cycle_is_rejected",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_database_constraints.py::test_policy_versions_are_immutable",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_database_constraints.py::test_service_identity_requires_a_service_principal",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_database_constraints.py::test_application_role_cannot_rewrite_append_only_facts",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_database_constraints.py::test_sqlalchemy_optimistic_lock_rejects_stale_write",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_evidence_authorization.py::test_evidence_scope_and_link_require_independent_endpoint_authorization",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_identity_management.py::test_identity_membership_and_service_management_are_tenant_scoped",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_migrations.py::test_empty_m0_and_m1_migration_paths",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_observability.py::test_real_metrics_trace_and_sensitive_value_boundaries",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_outbox_delivery.py::test_outbox_delivery_and_competing_claims_are_durable",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_outbox_delivery.py::test_consumer_commit_before_ack_recovers_without_duplicate_effect",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_outbox_delivery.py::test_projection_rejects_stale_versions_and_poison_events_quarantine",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_privilege_escalation.py::test_role_policy_management_rejects_privilege_escalation",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_role_matrix.py::test_two_tenant_four_role_authorization_matrix",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_tenant_isolation.py::test_authorization_snapshot_and_denial_audit_are_tenant_scoped",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_workforce.py::test_workforce_lifecycle_is_versioned_scoped_and_fail_closed",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_migrations.py::test_migration_upgrade_downgrade_upgrade",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_oidc_human_login.py::test_real_authorization_code_pkce_login_maps_only_enabled_human",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_oidc_service_identity.py::test_real_service_token_maps_only_to_enabled_gridcrew_membership",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_platform_smoke.py::test_real_api_temporal_postgresql_and_s3_path_is_idempotent",
+              "outcome": "passed"
+            }
+          ]
+        },
+        "platform_browser": {
+          "passed": 3,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0,
+          "required_specs": [
+            "health.spec.ts",
+            "m1-login.spec.ts",
+            "m1-platform.spec.ts"
+          ],
+          "test_cases": [
+            {
+              "spec": "health.spec.ts",
+              "title": "shows real platform health and completes the Temporal smoke path",
+              "outcome": "passed"
+            },
+            {
+              "spec": "m1-login.spec.ts",
+              "title": "completes real OIDC login, tenant context, and logout",
+              "outcome": "passed"
+            },
+            {
+              "spec": "m1-platform.spec.ts",
+              "title": "completes the real M1 browser artifact and authorization workflow",
+              "outcome": "passed"
+            }
+          ]
+        },
+        "execution": {
+          "passed": 70,
+          "files": [
+            {
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_migrations.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_migrations.py::test_empty_and_m1_upgrade_downgrade_paths_preserve_m1_facts",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_cancel_update_probe.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_cancel_update_probe.py::test_real_server_rejects_self_cancel_but_accepts_native_client_cancel",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 3,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_continue_as_new.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_continue_as_new.py::test_formal_task_continue_as_new_preserves_chain_and_command_deduplication[8-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_continue_as_new.py::test_formal_task_continue_as_new_preserves_chain_and_command_deduplication[16-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_continue_as_new.py::test_formal_task_continue_as_new_preserves_chain_and_command_deduplication[8-True]",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_dispatch_quarantine_observation.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_dispatch_quarantine_observation.py::test_real_identity_conflict_is_quarantined_without_claiming_a_task_run",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_dispatcher_lifecycle.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_dispatcher_lifecycle.py::test_real_dispatcher_stop_finishes_inflight_start_without_claiming_next_task",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_dispatcher_observation.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_dispatcher_observation.py::test_real_dispatcher_metrics_read_only_scope_and_graceful_stop",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 2,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_execution_facts.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_execution_facts.py::test_controlled_release_import_is_idempotent_and_persists_real_references",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_execution_facts.py::test_release_tenant_scope_immutability_and_application_privileges",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 9,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_fault_trace_privacy.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[retry]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[activity_failure]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[workflow_failure]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[query_failure]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[update_failure]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[update_rejected]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[timeout]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[cancel]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_actual_uncaught_process_error_exits_nonzero_without_raw_chained_error",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_projection_order.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_projection_order.py::test_projection_keeps_same_state_rounds_and_audits_old_or_low_sequence",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 2,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_publisher_lifecycle.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_publisher_lifecycle.py::test_physical_publisher_drain_or_restart_keeps_inbox_and_task_facts[sigterm-drain]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_publisher_lifecycle.py::test_physical_publisher_drain_or_restart_keeps_inbox_and_task_facts[sigkill-restart]",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_reconcile_fairness.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_reconcile_fairness.py::test_open_execution_claim_rotates_past_old_unknown_runs",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_s5_legacy_replay.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_s5_legacy_replay.py::test_real_histories_before_s5_budget_and_order_markers_still_replay",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 4,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_s6_migrations.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_s6_migrations.py::test_fresh_s6_migrations_roundtrip_and_refuse_loss_of_existing_facts[None]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_s6_migrations.py::test_fresh_s6_migrations_roundtrip_and_refuse_loss_of_existing_facts[0014_m2_continued_runs]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_s6_migrations.py::test_fresh_s6_migrations_roundtrip_and_refuse_loss_of_existing_facts[0015_m2_worker_builds]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_s6_migrations.py::test_fresh_s6_migrations_roundtrip_and_refuse_loss_of_existing_facts[0016_m2_worker_build_scope]",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 10,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_schedule_sdk_probe.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_paused_schedule_create_verifies_uncertain_replay_and_identity",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_schedule_paused_manual_trigger_has_stable_source_metadata",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_schedule_patch_request_id_deduplicates_uncertain_trigger",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_schedule_same_window_backfill_preserves_nominal_occurrence_time",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_schedule_periodic_action_uses_nominal_whole_second",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_schedule_recent_actions_are_bounded_to_ten",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_schedule_overlap_policy_controls_waiting_action[1-1]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_schedule_overlap_policy_controls_waiting_action[2-2]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_daily_calendar_preserves_local_time_across_dst",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_interval_slots_use_epoch_phase_for_manual_identity_gap",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_sdk_runtime_fatal.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_sdk_runtime_fatal.py::test_running_real_sdk_fatal_drains_inflight_sibling_and_preserves_failure",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_task_compensation.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_task_compensation.py::test_real_cancel_compensates_delivery_once_and_fences_late_attempt[native]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_task_compensation.py::test_real_cancel_compensates_delivery_once_and_fences_late_attempt[command]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_task_compensation.py::test_real_cancel_compensates_delivery_once_and_fences_late_attempt[command_pending]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_task_compensation.py::test_real_cancel_compensates_delivery_once_and_fences_late_attempt[command_revoked]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_task_compensation.py::test_real_cancel_compensates_delivery_once_and_fences_late_attempt[command_recovery_receipt_lost]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_task_compensation.py::test_real_cancel_compensates_delivery_once_and_fences_late_attempt[command_recovery_retry_failed]",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 8,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_task_delivery.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_task_delivery.py::test_task_start_fact_is_atomic_idempotent_and_tenant_scoped",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_task_delivery.py::test_dispatch_rechecks_authorization_and_environment_before_temporal_start[authorization_revoked-authorization_revoked]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_task_delivery.py::test_dispatch_rechecks_authorization_and_environment_before_temporal_start[production_import-acceptance_release_production_forbidden]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_task_delivery.py::test_real_artifact_bytes_temporal_history_and_closed_fact_agree[none-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_task_delivery.py::test_real_artifact_bytes_temporal_history_and_closed_fact_agree[ack_loss-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_task_delivery.py::test_real_artifact_bytes_temporal_history_and_closed_fact_agree[http_timeout-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_task_delivery.py::test_real_artifact_bytes_temporal_history_and_closed_fact_agree[concurrent-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_task_delivery.py::test_real_artifact_bytes_temporal_history_and_closed_fact_agree[none-True]",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 5,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_trace_delivery.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_trace_delivery.py::test_real_api_transport_wait_command_and_worker_trace_facts[api-session]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_trace_delivery.py::test_real_api_transport_wait_command_and_worker_trace_facts[real-browser]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_trace_delivery.py::test_real_api_transport_wait_command_and_worker_trace_facts[continue-as-new]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_trace_delivery.py::test_real_api_transport_wait_command_and_worker_trace_facts[native-schedule]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_trace_delivery.py::test_real_api_transport_wait_command_and_worker_trace_facts[native-schedule-revoked]",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 4,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_worker_fault.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_worker_fault.py::test_owned_worker_dies_after_commit_and_restarts_without_duplicate_delivery[worker]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_worker_fault.py::test_owned_worker_dies_after_commit_and_restarts_without_duplicate_delivery[postgres]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_worker_fault.py::test_owned_worker_dies_after_commit_and_restarts_without_duplicate_delivery[seaweedfs]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_worker_fault.py::test_owned_worker_dies_after_commit_and_restarts_without_duplicate_delivery[late_attempt]",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 6,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_worker_health.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_worker_health.py::test_three_real_worker_entrypoints_poll_export_and_drain",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_worker_health.py::test_actual_native_namespace_validation_failure_exits_nonzero[agent]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_worker_health.py::test_actual_native_namespace_validation_failure_exits_nonzero[tool]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_worker_health.py::test_actual_native_namespace_validation_failure_exits_nonzero[artifact]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_worker_health.py::test_real_native_inflight_activity_drains_before_worker_shutdown_completes",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_worker_health.py::test_real_sdk_initialization_failure_drains_a_valid_sibling_worker",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 2,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_worker_upgrade.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_worker_upgrade.py::test_locked_time_skipping_metadata_is_scoped_even_without_started_workflow_id",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_worker_upgrade.py::test_original_waiting_input_and_approval_resume_across_actual_worker_source_upgrade",
+                  "outcome": "passed"
+                }
+              ]
+            }
+          ]
+        },
+        "execution_browser": {
+          "passed": 19,
+          "files": [
+            {
+              "passed": 17,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_approval_delivery.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[approved-False-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[conditionally_approved-False-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[changes_requested-False-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[rejected-False-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[approved-True-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[timeout_escalated-False-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[cancelled-False-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[cancel_vs_decision-False-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[approved-False-True]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[approval_revoked-False-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[requester_revoked_before_commit-False-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[approved_oidc-False-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[approved_lost_ack-False-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[input_timeout-False-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[input_timeout_race-False-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[approved_browser-False-False]",
+                  "outcome": "passed"
+                },
+                {
+                  "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[cancelled_browser-False-False]",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_s7_task_browser.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_s7_task_browser.py::test_real_task_browser_creates_then_reads_verified_delivery",
+                  "outcome": "passed"
+                }
+              ]
+            },
+            {
+              "passed": 1,
+              "failed": 0,
+              "skipped": 0,
+              "unexpected": 0,
+              "exit_code": 0,
+              "required_files": [
+                "tests/integration/test_m2_schedule_create.py"
+              ],
+              "test_cases": [
+                {
+                  "nodeid": "tests/integration/test_m2_schedule_create.py::test_schedule_create_is_paused_idempotent_and_rechecks_service_identity",
+                  "outcome": "passed"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "platform_restore": {
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m1_backup_restore.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m1_backup_restore.py::test_coordinated_backup_restores_only_to_empty_isolated_target",
+              "outcome": "passed"
+            }
+          ]
+        },
+        "browser": {
+          "passed": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0,
+          "required_specs": [
+            "m1-restored-environment.spec.ts"
+          ],
+          "test_cases": [
+            {
+              "spec": "m1-restored-environment.spec.ts",
+              "title": "uses restored identity, authorization, evidence, and artifact bytes",
+              "outcome": "passed"
+            }
+          ]
+        },
+        "source_project": "gridcrew-m2-verify-339c252606c4",
+        "target_project": "gridcrew-m2-platform-restore-14b32cb616a3",
+        "temporal_business_history_restored": false
+      },
+      "persistence_restore": {
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_persistence_restore.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_persistence_restore.py::test_real_four_database_acl_history_restore",
+              "outcome": "passed"
+            }
+          ]
+        },
+        "projects": [
+          "gridcrew-m2-s6-dr-36a664db5f52-source",
+          "gridcrew-m2-s6-dr-36a664db5f52-restore"
+        ]
+      },
+      "business_restore": {
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_business_restore.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_business_restore.py::test_original_business_tasks_restore_continue_without_duplicate",
+              "outcome": "passed"
+            }
+          ]
+        },
+        "browser": {
+          "passed": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0,
+          "required_specs": [
+            "m2-s7-restored-task.spec.ts"
+          ],
+          "test_cases": [
+            {
+              "spec": "m2-s7-restored-task.spec.ts",
+              "title": "restored browser reads all original tasks, Runs, delivered bytes and retained Evidence",
+              "outcome": "passed"
+            }
+          ]
+        },
+        "original_tasks": {
+          "schema_version": 1,
+          "tasks": [
+            {
+              "name": "completed",
+              "business_key": "owned-dr-completed-0a9daf7b48c140089c30537864e7f399",
+              "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+              "final_state": "completed",
+              "run_id": "01a0f53b-5ecf-7bae-b128-b901b1406dbf",
+              "task_id": "7325266e-6b46-423d-acc6-657958e92a63",
+              "workflow_id": "gc-task-v1-b1e8b3f60c2842a3800d47c4a2953a0f-7325266e6b46423dacc6657958e92a63"
+            },
+            {
+              "name": "waiting_input",
+              "business_key": "owned-dr-waiting-input-8642b8c53b344f32a0b7c9bb8de1bd7b",
+              "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+              "final_state": "completed",
+              "run_id": "01a0f53b-5f36-7bce-9b63-dba4bbbab1a7",
+              "task_id": "62016127-150e-4aea-8a1e-3ad4b26cb91e",
+              "workflow_id": "gc-task-v1-b1e8b3f60c2842a3800d47c4a2953a0f-62016127150e4aea8a1e3ad4b26cb91e"
+            },
+            {
+              "name": "waiting_approval",
+              "business_key": "owned-dr-waiting-approval-b73e1a03552940e6be324b3859b95e74",
+              "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+              "final_state": "completed",
+              "run_id": "01a0f53b-5fca-7aa0-9833-e99b6631190b",
+              "task_id": "18df73cb-1248-4d28-9337-212db0285b4d",
+              "workflow_id": "gc-task-v1-b1e8b3f60c2842a3800d47c4a2953a0f-18df73cb12484d289337212db0285b4d"
+            },
+            {
+              "name": "compensation_pending",
+              "business_key": "owned-dr-compensation-pending-f9e8d0327316449d8ff3c6640aa6cf13",
+              "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+              "final_state": "cancelled",
+              "run_id": "01a0f53b-6051-786e-973a-633e66a4ea61",
+              "task_id": "e00a5417-f4d2-4019-ab1c-bfd8fa3bfd16",
+              "workflow_id": "gc-task-v1-b1e8b3f60c2842a3800d47c4a2953a0f-e00a5417f4d24019ab1cbfd8fa3bfd16"
+            },
+            {
+              "name": "scheduled_completed",
+              "business_key": "schedule-13a9c8f6d2b94766902eaf77be41ef39-e22976eb6b3e3c55e33bac7297cf2045",
+              "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+              "final_state": "completed",
+              "run_id": "01a0f53b-d949-706b-a704-3532350fd62c",
+              "task_id": "ab9af3ca-76a1-4706-9de6-4c73a6e76b18",
+              "workflow_id": "gc-task-v1-b1e8b3f60c2842a3800d47c4a2953a0f-ab9af3ca76a147069de64c73a6e76b18"
+            }
+          ],
+          "browser_scope": "Read original tasks after HTTP/SDK recovery; not browser-driven recovery"
+        },
+        "projects": [
+          "gridcrew-m2-s6-dr-e97e00b1d771-source",
+          "gridcrew-m2-s6-dr-e97e00b1d771-restore"
+        ]
+      },
+      "resources": {
+        "before_counts": {
+          "containers": 52,
+          "volumes": 61,
+          "networks": 13
+        },
+        "after_equals_before": true,
+        "new_project_resources_remaining": 0
+      }
+    },
+    "commands": [
+      {
+        "label": "temporal-test-server-prerequisite",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 5.95,
+        "private_log_name": "temporal-test-server-prerequisite.log",
+        "private_log_sha256": "6d1a9bb9211a5f94ce3edf9b72601d2058f1402dcb7715b1b319997622373220"
+      },
+      {
+        "label": "quality",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 56.746,
+        "private_log_name": "quality.log",
+        "private_log_sha256": "4a854acc54b59409dba5fa8d6d8d9120ccd40a8ff9005fc1bcd6f314ccb6200f"
+      },
+      {
+        "label": "compose",
+        "arguments": [
+          "build",
+          "web",
+          "api",
+          "dispatcher",
+          "event-publisher",
+          "worker-agent",
+          "worker-tool",
+          "worker-artifact"
+        ],
+        "exit_code": 0,
+        "seconds": 23.431
+      },
+      {
+        "label": "compose",
+        "arguments": [
+          "run",
+          "--rm",
+          "--no-deps",
+          "migrate"
+        ],
+        "exit_code": 0,
+        "seconds": 2.16
+      },
+      {
+        "label": "compose",
+        "arguments": [
+          "up",
+          "-d",
+          "--no-deps",
+          "--wait",
+          "--wait-timeout",
+          "240",
+          "temporal-ui",
+          "jaeger",
+          "otel-collector",
+          "web",
+          "api",
+          "dispatcher",
+          "event-publisher",
+          "worker-agent",
+          "worker-tool",
+          "worker-artifact"
+        ],
+        "exit_code": 0,
+        "seconds": 22.314
+      },
+      {
+        "label": "bootstrap-identity",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 0.491,
+        "private_log_name": "bootstrap-identity.log",
+        "private_log_sha256": "127b4b7751e92c00db8aa1a0ed56154f0780ec6a6c540497ef7d068c6141598a"
+      },
+      {
+        "label": "platform-integration",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 16.668,
+        "private_log_name": "platform-integration.log",
+        "private_log_sha256": "377323843b799537d2a2a33b91bee891bb12fafd53ba0c06d77cf4da733f0bf1",
+        "pytest": {
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m1_artifact_failures.py",
+            "tests/integration/test_m1_artifact_pipeline.py",
+            "tests/integration/test_m1_audit_atomicity.py",
+            "tests/integration/test_m1_audit_read.py",
+            "tests/integration/test_m1_database_constraints.py",
+            "tests/integration/test_m1_evidence_authorization.py",
+            "tests/integration/test_m1_identity_management.py",
+            "tests/integration/test_m1_migrations.py",
+            "tests/integration/test_m1_observability.py",
+            "tests/integration/test_m1_outbox_delivery.py",
+            "tests/integration/test_m1_privilege_escalation.py",
+            "tests/integration/test_m1_role_matrix.py",
+            "tests/integration/test_m1_tenant_isolation.py",
+            "tests/integration/test_m1_workforce.py",
+            "tests/integration/test_migrations.py",
+            "tests/integration/test_oidc_human_login.py",
+            "tests/integration/test_oidc_service_identity.py",
+            "tests/integration/test_platform_smoke.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m1_artifact_failures.py::test_s3_success_database_failure_is_retryable_without_duplicate_version",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_artifact_failures.py::test_database_success_finalize_failure_stays_pending_and_retry_commits",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_artifact_pipeline.py::test_artifact_upload_is_durable_idempotent_and_downloadable",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_audit_atomicity.py::test_platform_mutations_are_idempotent_audited_and_atomic",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_audit_read.py::test_audit_reads_are_tenant_and_resource_scope_limited",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_database_constraints.py::test_cross_tenant_foreign_keys_and_scoped_repository",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_database_constraints.py::test_organization_ancestor_cycle_is_rejected",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_database_constraints.py::test_policy_versions_are_immutable",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_database_constraints.py::test_service_identity_requires_a_service_principal",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_database_constraints.py::test_application_role_cannot_rewrite_append_only_facts",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_database_constraints.py::test_sqlalchemy_optimistic_lock_rejects_stale_write",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_evidence_authorization.py::test_evidence_scope_and_link_require_independent_endpoint_authorization",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_identity_management.py::test_identity_membership_and_service_management_are_tenant_scoped",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_migrations.py::test_empty_m0_and_m1_migration_paths",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_observability.py::test_real_metrics_trace_and_sensitive_value_boundaries",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_outbox_delivery.py::test_outbox_delivery_and_competing_claims_are_durable",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_outbox_delivery.py::test_consumer_commit_before_ack_recovers_without_duplicate_effect",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_outbox_delivery.py::test_projection_rejects_stale_versions_and_poison_events_quarantine",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_privilege_escalation.py::test_role_policy_management_rejects_privilege_escalation",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_role_matrix.py::test_two_tenant_four_role_authorization_matrix",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_tenant_isolation.py::test_authorization_snapshot_and_denial_audit_are_tenant_scoped",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m1_workforce.py::test_workforce_lifecycle_is_versioned_scoped_and_fail_closed",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_migrations.py::test_migration_upgrade_downgrade_upgrade",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_oidc_human_login.py::test_real_authorization_code_pkce_login_maps_only_enabled_human",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_oidc_service_identity.py::test_real_service_token_maps_only_to_enabled_gridcrew_membership",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_platform_smoke.py::test_real_api_temporal_postgresql_and_s3_path_is_idempotent",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "platform-temporal-smoke",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 1.399,
+        "private_log_name": "platform-temporal-smoke.log",
+        "private_log_sha256": "39e2f6eb212096fe74b94ffbdfa79cd515175c9ad8e6aacc7066a8d50c78ce57"
+      },
+      {
+        "label": "platform-worker-recovery",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 11.575,
+        "private_log_name": "platform-worker-recovery.log",
+        "private_log_sha256": "85bc47896fc87061ab202603075f3db65189fbc54209dcb03ef4e98ae15b7fd0"
+      },
+      {
+        "label": "platform-browser",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 9.313,
+        "private_log_name": "platform-browser.stderr.log",
+        "private_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "private_report_name": "platform-browser.json",
+        "private_report_sha256": "035404db58df0e8918d90d8b4e85ddb1c2e5b538bd0a50b76b7cc47bb9750e08",
+        "playwright": {
+          "passed": 3,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0,
+          "required_specs": [
+            "health.spec.ts",
+            "m1-login.spec.ts",
+            "m1-platform.spec.ts"
+          ],
+          "test_cases": [
+            {
+              "spec": "health.spec.ts",
+              "title": "shows real platform health and completes the Temporal smoke path",
+              "outcome": "passed"
+            },
+            {
+              "spec": "m1-login.spec.ts",
+              "title": "completes real OIDC login, tenant context, and logout",
+              "outcome": "passed"
+            },
+            {
+              "spec": "m1-platform.spec.ts",
+              "title": "completes the real M1 browser artifact and authorization workflow",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "compose",
+        "arguments": [
+          "stop",
+          "web",
+          "api",
+          "dispatcher",
+          "event-publisher",
+          "worker-agent",
+          "worker-tool",
+          "worker-artifact"
+        ],
+        "exit_code": 0,
+        "seconds": 3.89
+      },
+      {
+        "label": "execution-00-m2-migrations",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 2.209,
+        "private_log_name": "execution-00-m2-migrations.log",
+        "private_log_sha256": "5059e8cab1917830313cc43d37cfdd4ecf17d2efd090c6732645c0ea98e41ff8",
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_migrations.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_migrations.py::test_empty_and_m1_upgrade_downgrade_paths_preserve_m1_facts",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-01-m2-cancel-update-probe",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 0.551,
+        "private_log_name": "execution-01-m2-cancel-update-probe.log",
+        "private_log_sha256": "4237eb8d30ab4e25d028ca343d50bfba364b7f76a907b73390b9601a16e46fe1",
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_cancel_update_probe.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_cancel_update_probe.py::test_real_server_rejects_self_cancel_but_accepts_native_client_cancel",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-02-m2-continue-as-new",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 33.24,
+        "private_log_name": "execution-02-m2-continue-as-new.log",
+        "private_log_sha256": "822c557b6259dc024ee9c8dc441259cfcb7a7e2af27ed22e126482eeab3ffc87",
+        "pytest": {
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_continue_as_new.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_continue_as_new.py::test_formal_task_continue_as_new_preserves_chain_and_command_deduplication[8-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_continue_as_new.py::test_formal_task_continue_as_new_preserves_chain_and_command_deduplication[16-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_continue_as_new.py::test_formal_task_continue_as_new_preserves_chain_and_command_deduplication[8-True]",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-03-m2-dispatch-quarantine-observation",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 18.471,
+        "private_log_name": "execution-03-m2-dispatch-quarantine-observation.log",
+        "private_log_sha256": "5fd3e32150b5c94a3048c9af01b018ff752cc12ad52f90c2b59b113a66e93d24",
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_dispatch_quarantine_observation.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_dispatch_quarantine_observation.py::test_real_identity_conflict_is_quarantined_without_claiming_a_task_run",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-04-m2-dispatcher-lifecycle",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 5.507,
+        "private_log_name": "execution-04-m2-dispatcher-lifecycle.log",
+        "private_log_sha256": "271381d899b9610893b3c7d232e2479a4783d76e418fb680765c96ef44d1e343",
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_dispatcher_lifecycle.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_dispatcher_lifecycle.py::test_real_dispatcher_stop_finishes_inflight_start_without_claiming_next_task",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-05-m2-dispatcher-observation",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 32.144,
+        "private_log_name": "execution-05-m2-dispatcher-observation.log",
+        "private_log_sha256": "681cbb5a64d8ad84cb22f0315cc378e9cc55c49585e57a91b5bf00b25a1e9144",
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_dispatcher_observation.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_dispatcher_observation.py::test_real_dispatcher_metrics_read_only_scope_and_graceful_stop",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-06-m2-execution-facts",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 0.807,
+        "private_log_name": "execution-06-m2-execution-facts.log",
+        "private_log_sha256": "6cc6aaa4ff8a632915934766b8ffae3d2f1aed8736956d7c2984926cc3243e81",
+        "pytest": {
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_execution_facts.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_execution_facts.py::test_controlled_release_import_is_idempotent_and_persists_real_references",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_execution_facts.py::test_release_tenant_scope_immutability_and_application_privileges",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-07-m2-fault-trace-privacy",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 13.682,
+        "private_log_name": "execution-07-m2-fault-trace-privacy.log",
+        "private_log_sha256": "2459325d761ab0ddb31a4435abe635d283f6b968112ec329994272770e6a21ce",
+        "pytest": {
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_fault_trace_privacy.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[retry]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[activity_failure]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[workflow_failure]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[query_failure]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[update_failure]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[update_rejected]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[timeout]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_native_sdk_faults_are_redacted_without_changing_outcome_or_history[cancel]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_fault_trace_privacy.py::test_actual_uncaught_process_error_exits_nonzero_without_raw_chained_error",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-08-m2-projection-order",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 1.246,
+        "private_log_name": "execution-08-m2-projection-order.log",
+        "private_log_sha256": "c3015b35bbe497af98bf5a2b3ceb02f809f7f7feb0377d20d0fae299787ed553",
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_projection_order.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_projection_order.py::test_projection_keeps_same_state_rounds_and_audits_old_or_low_sequence",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-09-m2-publisher-lifecycle",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 6.283,
+        "private_log_name": "execution-09-m2-publisher-lifecycle.log",
+        "private_log_sha256": "5630405dd4d0f4369f67122fae5d4bcf61c7c3f725288be0d1a55bcf51d0047e",
+        "pytest": {
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_publisher_lifecycle.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_publisher_lifecycle.py::test_physical_publisher_drain_or_restart_keeps_inbox_and_task_facts[sigterm-drain]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_publisher_lifecycle.py::test_physical_publisher_drain_or_restart_keeps_inbox_and_task_facts[sigkill-restart]",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-10-m2-reconcile-fairness",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 1.138,
+        "private_log_name": "execution-10-m2-reconcile-fairness.log",
+        "private_log_sha256": "6262dd4ae1e1610248aa7a1d90c86e6b7861110a1a434aeede186690d3652770",
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_reconcile_fairness.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_reconcile_fairness.py::test_open_execution_claim_rotates_past_old_unknown_runs",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-11-m2-s5-legacy-replay",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 5.141,
+        "private_log_name": "execution-11-m2-s5-legacy-replay.log",
+        "private_log_sha256": "c26b5f84fdb21dd8a152021f7e4a54b5abf35c98b0599aa80afb23809487fe0c",
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_s5_legacy_replay.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_s5_legacy_replay.py::test_real_histories_before_s5_budget_and_order_markers_still_replay",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-12-m2-s6-migrations",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 4.499,
+        "private_log_name": "execution-12-m2-s6-migrations.log",
+        "private_log_sha256": "d37fead1dab055ec24d4204af3fb7fdcbcae984187e0fd077d60ad06aa6285ce",
+        "pytest": {
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_s6_migrations.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_s6_migrations.py::test_fresh_s6_migrations_roundtrip_and_refuse_loss_of_existing_facts[None]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_s6_migrations.py::test_fresh_s6_migrations_roundtrip_and_refuse_loss_of_existing_facts[0014_m2_continued_runs]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_s6_migrations.py::test_fresh_s6_migrations_roundtrip_and_refuse_loss_of_existing_facts[0015_m2_worker_builds]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_s6_migrations.py::test_fresh_s6_migrations_roundtrip_and_refuse_loss_of_existing_facts[0016_m2_worker_build_scope]",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-13-m2-schedule-sdk-probe",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 5.995,
+        "private_log_name": "execution-13-m2-schedule-sdk-probe.log",
+        "private_log_sha256": "c2332ae5d1fa7f0f63e48c4c9b52c42116098cea6d3edf9b6ce272f57dacb230",
+        "pytest": {
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_schedule_sdk_probe.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_paused_schedule_create_verifies_uncertain_replay_and_identity",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_schedule_paused_manual_trigger_has_stable_source_metadata",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_schedule_patch_request_id_deduplicates_uncertain_trigger",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_schedule_same_window_backfill_preserves_nominal_occurrence_time",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_schedule_periodic_action_uses_nominal_whole_second",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_schedule_recent_actions_are_bounded_to_ten",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_schedule_overlap_policy_controls_waiting_action[1-1]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_schedule_overlap_policy_controls_waiting_action[2-2]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_daily_calendar_preserves_local_time_across_dst",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_schedule_sdk_probe.py::test_real_interval_slots_use_epoch_phase_for_manual_identity_gap",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-14-m2-sdk-runtime-fatal",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 11.29,
+        "private_log_name": "execution-14-m2-sdk-runtime-fatal.log",
+        "private_log_sha256": "02ef64963ecbc900121c3a194390e4a893e63d227740ddeeeda101a225f382a5",
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_sdk_runtime_fatal.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_sdk_runtime_fatal.py::test_running_real_sdk_fatal_drains_inflight_sibling_and_preserves_failure",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-15-m2-task-compensation",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 163.086,
+        "private_log_name": "execution-15-m2-task-compensation.log",
+        "private_log_sha256": "dd5ac04a4cb6665548ca3dc0d3b9e4edfde923577b41a655fa0bc68a70ef17f8",
+        "pytest": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_task_compensation.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_task_compensation.py::test_real_cancel_compensates_delivery_once_and_fences_late_attempt[native]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_task_compensation.py::test_real_cancel_compensates_delivery_once_and_fences_late_attempt[command]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_task_compensation.py::test_real_cancel_compensates_delivery_once_and_fences_late_attempt[command_pending]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_task_compensation.py::test_real_cancel_compensates_delivery_once_and_fences_late_attempt[command_revoked]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_task_compensation.py::test_real_cancel_compensates_delivery_once_and_fences_late_attempt[command_recovery_receipt_lost]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_task_compensation.py::test_real_cancel_compensates_delivery_once_and_fences_late_attempt[command_recovery_retry_failed]",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-16-m2-task-delivery",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 11.785,
+        "private_log_name": "execution-16-m2-task-delivery.log",
+        "private_log_sha256": "2fb3d8c9319a3c7989b872ae12e20d2e2572eb7dfb81f25569958afde4b97b49",
+        "pytest": {
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_task_delivery.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_task_delivery.py::test_task_start_fact_is_atomic_idempotent_and_tenant_scoped",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_task_delivery.py::test_dispatch_rechecks_authorization_and_environment_before_temporal_start[authorization_revoked-authorization_revoked]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_task_delivery.py::test_dispatch_rechecks_authorization_and_environment_before_temporal_start[production_import-acceptance_release_production_forbidden]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_task_delivery.py::test_real_artifact_bytes_temporal_history_and_closed_fact_agree[none-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_task_delivery.py::test_real_artifact_bytes_temporal_history_and_closed_fact_agree[ack_loss-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_task_delivery.py::test_real_artifact_bytes_temporal_history_and_closed_fact_agree[http_timeout-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_task_delivery.py::test_real_artifact_bytes_temporal_history_and_closed_fact_agree[concurrent-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_task_delivery.py::test_real_artifact_bytes_temporal_history_and_closed_fact_agree[none-True]",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-17-m2-trace-delivery",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 112.493,
+        "private_log_name": "execution-17-m2-trace-delivery.log",
+        "private_log_sha256": "1f59e0081e4b8eb7b2bbccd847933d1364a4d4a848c73decbccc9f53bc58d7fb",
+        "pytest": {
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_trace_delivery.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_trace_delivery.py::test_real_api_transport_wait_command_and_worker_trace_facts[api-session]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_trace_delivery.py::test_real_api_transport_wait_command_and_worker_trace_facts[real-browser]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_trace_delivery.py::test_real_api_transport_wait_command_and_worker_trace_facts[continue-as-new]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_trace_delivery.py::test_real_api_transport_wait_command_and_worker_trace_facts[native-schedule]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_trace_delivery.py::test_real_api_transport_wait_command_and_worker_trace_facts[native-schedule-revoked]",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-18-m2-worker-fault",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 89.184,
+        "private_log_name": "execution-18-m2-worker-fault.log",
+        "private_log_sha256": "123af49c66b76784b3b4190b5008841837ddf8cbaf4904f8573717ce26937b83",
+        "pytest": {
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_worker_fault.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_worker_fault.py::test_owned_worker_dies_after_commit_and_restarts_without_duplicate_delivery[worker]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_worker_fault.py::test_owned_worker_dies_after_commit_and_restarts_without_duplicate_delivery[postgres]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_worker_fault.py::test_owned_worker_dies_after_commit_and_restarts_without_duplicate_delivery[seaweedfs]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_worker_fault.py::test_owned_worker_dies_after_commit_and_restarts_without_duplicate_delivery[late_attempt]",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-19-m2-worker-health",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 33.867,
+        "private_log_name": "execution-19-m2-worker-health.log",
+        "private_log_sha256": "9c371e79759a25acb8daa94d2e0d12de97c91785ac14066552d0d8537312d803",
+        "pytest": {
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_worker_health.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_worker_health.py::test_three_real_worker_entrypoints_poll_export_and_drain",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_worker_health.py::test_actual_native_namespace_validation_failure_exits_nonzero[agent]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_worker_health.py::test_actual_native_namespace_validation_failure_exits_nonzero[tool]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_worker_health.py::test_actual_native_namespace_validation_failure_exits_nonzero[artifact]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_worker_health.py::test_real_native_inflight_activity_drains_before_worker_shutdown_completes",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_worker_health.py::test_real_sdk_initialization_failure_drains_a_valid_sibling_worker",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-20-m2-worker-upgrade",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 6.314,
+        "private_log_name": "execution-20-m2-worker-upgrade.log",
+        "private_log_sha256": "530470c5fdf632a1b53da8c4a2da5c20e62f326813f833bce77837f427873deb",
+        "pytest": {
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_worker_upgrade.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_worker_upgrade.py::test_locked_time_skipping_metadata_is_scoped_even_without_started_workflow_id",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_worker_upgrade.py::test_original_waiting_input_and_approval_resume_across_actual_worker_source_upgrade",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-browser-00-m2-approval-delivery",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 104.87,
+        "private_log_name": "execution-browser-00-m2-approval-delivery.log",
+        "private_log_sha256": "0fc40dd9adad4213d3feb79eec820bd3fcd07f72208dc93d1feae353c2220966",
+        "pytest": {
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_approval_delivery.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[approved-False-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[conditionally_approved-False-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[changes_requested-False-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[rejected-False-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[approved-True-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[timeout_escalated-False-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[cancelled-False-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[cancel_vs_decision-False-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[approved-False-True]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[approval_revoked-False-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[requester_revoked_before_commit-False-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[approved_oidc-False-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[approved_lost_ack-False-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[input_timeout-False-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[input_timeout_race-False-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[approved_browser-False-False]",
+              "outcome": "passed"
+            },
+            {
+              "nodeid": "tests/integration/test_m2_approval_delivery.py::test_approved_result_has_real_child_history_receipt_and_verified_bytes[cancelled_browser-False-False]",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-browser-01-m2-s7-task-browser",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 26.272,
+        "private_log_name": "execution-browser-01-m2-s7-task-browser.log",
+        "private_log_sha256": "ec4e762b573f05e5caf64eebc81178caa962178fc1e62e106c1e380045e5f2ed",
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_s7_task_browser.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_s7_task_browser.py::test_real_task_browser_creates_then_reads_verified_delivery",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "execution-browser-02-m2-schedule-create",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 127.698,
+        "private_log_name": "execution-browser-02-m2-schedule-create.log",
+        "private_log_sha256": "468cf9e22d85243cad5ffd726914a43155cfea767715cda96e4b4531c3ea4cb4",
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m2_schedule_create.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m2_schedule_create.py::test_schedule_create_is_paused_idempotent_and_rechecks_service_identity",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "compose",
+        "arguments": [
+          "stop",
+          "keycloak"
+        ],
+        "exit_code": 0,
+        "seconds": 1.344
+      },
+      {
+        "label": "platform-restore",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 9.503,
+        "private_log_name": "platform-restore.log",
+        "private_log_sha256": "7ab5f625589415337cf6b72ac00a2c4f3a0436d48219eb4bc788ba4797e54a56",
+        "pytest": {
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected": 0,
+          "exit_code": 0,
+          "required_files": [
+            "tests/integration/test_m1_backup_restore.py"
+          ],
+          "test_cases": [
+            {
+              "nodeid": "tests/integration/test_m1_backup_restore.py::test_coordinated_backup_restores_only_to_empty_isolated_target",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "platform-restore-browser",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 4.535,
+        "private_log_name": "platform-restore-browser.stderr.log",
+        "private_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "private_report_name": "platform-restore-browser.json",
+        "private_report_sha256": "0e50028c6e55c47408d6a3d3d4c781fd561b2da3434e858a8daab173897467ee",
+        "playwright": {
+          "passed": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0,
+          "required_specs": [
+            "m1-restored-environment.spec.ts"
+          ],
+          "test_cases": [
+            {
+              "spec": "m1-restored-environment.spec.ts",
+              "title": "uses restored identity, authorization, evidence, and artifact bytes",
+              "outcome": "passed"
+            }
+          ]
+        }
+      },
+      {
+        "label": "persistence-restore",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 66.21,
+        "private_log_name": "persistence-restore.log",
+        "private_log_sha256": "c0f05d5466d781063d7e0c9aff8a42f6981fc0bdb907f82c0d0385d1de97e66e"
+      },
+      {
+        "label": "business-restore",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 132.263,
+        "private_log_name": "business-restore.log",
+        "private_log_sha256": "68bc0abebff3472cb46fdd2629d73d6c716b78e62aa3f6fa0eb00a646c7f2cbb"
+      },
+      {
+        "label": "business-restore-browser",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 8.265,
+        "private_log_name": "business-restore-browser.stderr.log",
+        "private_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "private_report_name": "business-restore-browser.json",
+        "private_report_sha256": "9e20012be86c8e860722339a6af1d3eb8187e5cdf524f303347470169a776ffd",
+        "playwright": {
+          "passed": 1,
+          "skipped": 0,
+          "unexpected": 0,
+          "flaky": 0,
+          "required_specs": [
+            "m2-s7-restored-task.spec.ts"
+          ],
+          "test_cases": [
+            {
+              "spec": "m2-s7-restored-task.spec.ts",
+              "title": "restored browser reads all original tasks, Runs, delivered bytes and retained Evidence",
+              "outcome": "passed"
+            }
+          ]
+        }
+      }
+    ],
+    "remote_ci": "not_run",
+    "s8_independent_acceptance": "not_run",
+    "m3": "not_started"
+  },
+  "fresh_clone_receipt": {
+    "verification_commit": "7c7b08c350bb4fe106ba93b62870aa864e2bf5fb",
+    "candidate_commit": null,
+    "results": [
+      {
+        "label": "fresh-git-clone",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 0.457,
+        "private_log_name": "fresh-git-clone.log",
+        "private_log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "label": "fresh-pnpm-install",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 2.223,
+        "private_log_name": "fresh-pnpm-install.log",
+        "private_log_sha256": "5e32938699afe94b504680d87ff1b21973d5ffeba61587d5a1f899b47e590a30"
+      },
+      {
+        "label": "fresh-uv-sync",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 2.501,
+        "private_log_name": "fresh-uv-sync.log",
+        "private_log_sha256": "591996e708dee29303e726b568b9301c1ee5892d84a99edf4eae5d84401ff3a5"
+      },
+      {
+        "label": "unified-implementation",
+        "exit_code": 0,
+        "timed_out": false,
+        "seconds": 1295.553,
+        "private_log_name": "unified-implementation.log",
+        "private_log_sha256": "46465baa69809d43ed041087e6caf1bf6a49cbc5250f44b4bb4d355d690fd71b"
+      }
+    ],
+    "primary_source_matches_verified_files": true,
+    "primary_repository_modified": false
+  },
+  "verified_file_manifest_private_file": "working-snapshot.json",
+  "verified_file_manifest_sha256": "649e8413fc2572235b9da9f2a8dd1a71e17c19fd59eed86ac2580eaa2eb004e9",
+  "source_file_count": 549,
+  "counts": {
+    "python_software": 624,
+    "frontend_typescript": 19,
+    "platform_integration": 26,
+    "execution_integration": 70,
+    "browser_host_integration": 19,
+    "restore_integration": 3,
+    "required_unique_browser_specs": 10,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "explicit_non_acceptance_exclusion": "test_m2_retained_persistence_cut.py is a diagnostic of a fixed historical failed cut, not a new-clone acceptance fixture; all 118 currently registered acceptance integration cases ran.",
+  "four_state_restore_receipt": {
+    "backup_id": "7f0438df-e994-4afd-8981-82993b97142d",
+    "browser_e2e_proof": false,
+    "business_recovery_seconds": 42.103476707823575,
+    "candidate_commit": null,
+    "cut_index_sha256": "7093f46697ded542697fce2aadbc883ef4e42ca8b000691e80e3ccae5617d75a",
+    "cut_seconds": 2.68861,
+    "denied_and_duplicate_commands_no_fact_effect": true,
+    "duplicate_business_tasks": 0,
+    "duplicate_deliverables": 0,
+    "fresh_human_oidc_original_principals": true,
+    "gate": "S6 real four-state business restoration",
+    "gridcrew_tasks": 5,
+    "lost_original_deliverables": 0,
+    "lost_original_tasks": 0,
+    "original_compensation_recovered_and_duplicate_no_effect": true,
+    "original_immutable_fact_rows_preserved": {
+      "approval_decisions": 1,
+      "approvals": 2,
+      "artifact_versions": 4,
+      "audit_events": 33,
+      "employee_release_policy_references": 1,
+      "employee_releases": 1,
+      "evidence": 3,
+      "input_revision_artifacts": 0,
+      "input_revisions": 0,
+      "task_deliverables": 3,
+      "task_input_artifacts": 5,
+      "tasks": 5
+    },
+    "original_parent_runs_unchanged": true,
+    "owner_approval_and_recovery_denied": true,
+    "persistent_restore_seconds": 11.1498,
+    "restored_original_native_protobuf_sha256": {
+      "01a0f53b-5ecf-7bae-b128-b901b1406dbf": "e77d72eb4efa37534b99cf0304244ecb7801a3ef3afb57daae071205c0d02b74",
+      "01a0f53b-5f36-7bce-9b63-dba4bbbab1a7": "3de9412b7d2b2b454bdcf46a295c107ff4b604830fb41333f5127618db2f95c9",
+      "01a0f53b-5fca-7aa0-9833-e99b6631190b": "7e31448aa2ff8fe015c28d1232b0d7c008f4b206ae5399d32f33ba7c4b9858cb",
+      "01a0f53b-6051-786e-973a-633e66a4ea61": "be36da88929b767518ccae39f8b7116fe7460361e4b207b98e11d7eac7d7f59f",
+      "01a0f53b-605c-73b1-88e6-6e2e30e641ac": "34795eed81a8db7ffbe2db73a34be55c47c8872699ba44475f4e6f8811eaad0a",
+      "01a0f53b-647a-7828-be9d-71a464b93054": "e219ba6b85b8c7cf9921c1951e480ab3addeeef0f804bdde8e936b1d7a7ca630",
+      "01a0f53b-d863-7496-826e-fa1e1da4772b": "ee0bbc180b27dcafbb66aa7e494850f5bb21ad6bde6054a9934b060c43308317",
+      "01a0f53b-d949-706b-a704-3532350fd62c": "b0b43e4b57e007bfed9d7ff820c7b87095c01930da61949ec94e0bdc289cfa6b"
+    },
+    "s6_passed": false,
+    "s7_started": false,
+    "schedule_actions": 1,
+    "schedule_id": "gc-schedule-v1-b1e8b3f60c2842a3800d47c4a2953a0f-13a9c8f6d2b94766902eaf77be41ef39",
+    "schedule_paused": true,
+    "source_project": "gridcrew-m2-s6-dr-e97e00b1d771-source",
+    "source_unchanged": true,
+    "strict_native_replayed_runs": 9,
+    "target_keycloak_restart_count": 0,
+    "target_project": "gridcrew-m2-s6-dr-e97e00b1d771-restore",
+    "target_server_restart_count": 0,
+    "tasks": {
+      "compensation_pending": {
+        "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+        "final_state": "cancelled",
+        "run_id": "01a0f53b-6051-786e-973a-633e66a4ea61",
+        "task_id": "e00a5417-f4d2-4019-ab1c-bfd8fa3bfd16",
+        "workflow_id": "gc-task-v1-b1e8b3f60c2842a3800d47c4a2953a0f-e00a5417f4d24019ab1cbfd8fa3bfd16"
+      },
+      "completed": {
+        "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+        "final_state": "completed",
+        "run_id": "01a0f53b-5ecf-7bae-b128-b901b1406dbf",
+        "task_id": "7325266e-6b46-423d-acc6-657958e92a63",
+        "workflow_id": "gc-task-v1-b1e8b3f60c2842a3800d47c4a2953a0f-7325266e6b46423dacc6657958e92a63"
+      },
+      "scheduled_completed": {
+        "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+        "final_state": "completed",
+        "run_id": "01a0f53b-d949-706b-a704-3532350fd62c",
+        "task_id": "ab9af3ca-76a1-4706-9de6-4c73a6e76b18",
+        "workflow_id": "gc-task-v1-b1e8b3f60c2842a3800d47c4a2953a0f-ab9af3ca76a147069de64c73a6e76b18"
+      },
+      "waiting_approval": {
+        "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+        "final_state": "completed",
+        "run_id": "01a0f53b-5fca-7aa0-9833-e99b6631190b",
+        "task_id": "18df73cb-1248-4d28-9337-212db0285b4d",
+        "workflow_id": "gc-task-v1-b1e8b3f60c2842a3800d47c4a2953a0f-18df73cb12484d289337212db0285b4d"
+      },
+      "waiting_input": {
+        "checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+        "final_state": "completed",
+        "run_id": "01a0f53b-5f36-7bce-9b63-dba4bbbab1a7",
+        "task_id": "62016127-150e-4aea-8a1e-3ad4b26cb91e",
+        "workflow_id": "gc-task-v1-b1e8b3f60c2842a3800d47c4a2953a0f-62016127150e4aea8a1e3ad4b26cb91e"
+      }
+    }
+  },
+  "persistent_restore_receipt": {
+    "backup_id": "7f0438df-e994-4afd-8981-82993b97142d",
+    "business_rto_verified": false,
+    "completed_at": "2026-10-01T02:12:51.786004+00:00",
+    "four_database_content_and_acl_hashes_verified": true,
+    "namespace": "default",
+    "native_membership_retire_seconds": 7.855461624916643,
+    "object_hashes_verified": true,
+    "persistent_restore_seconds": 11.1498,
+    "schedules_must_remain_paused": true,
+    "schema": "gridcrew-m2-coordinated-backup-v1",
+    "source_unchanged_and_stopped": true,
+    "started_at": "2026-10-01T02:12:40.636210+00:00",
+    "target_project": "gridcrew-m2-s6-dr-e97e00b1d771-restore",
+    "task_resumption_verified": false
+  },
+  "restore_receipt_scope_note": "Original child receipts intentionally do not certify S6/S7 or browser recovery. The unified receipt and separate restored-browser results prove their respective gates.",
+  "resource_recheck": {
+    "before_counts": {
+      "containers": 52,
+      "volumes": 61,
+      "networks": 13
+    },
+    "after_counts": {
+      "containers": 52,
+      "volumes": 61,
+      "networks": 13
+    },
+    "exact_identity_state_and_network_match": true,
+    "new_project_resources_remaining": 0
+  },
+  "post_verification_delta_policy": "Only the report, evidence and documentation/status synchronization may differ from verified_file_manifest. No implementation, dependency, infrastructure, test or fixture bytes may change before freezing.",
+  "post_document_engineering_check": {
+    "command": "python scripts/gridcrew.py check",
+    "exit_code": 0,
+    "timed_out": false,
+    "seconds": 41.731,
+    "python_passed": 624,
+    "python_skipped": 0,
+    "python_unexpected": 0,
+    "frontend_typescript_passed": 19,
+    "ruff_formatted_files": 406,
+    "mypy_source_files": 316,
+    "secret_scanned_source_files": 551,
+    "node_license_packages": 380,
+    "python_license_packages": 69,
+    "strict_baseline_passed": true,
+    "private_log": "post-document/post-document-quality.log",
+    "private_log_sha256": "424b6bd00a35913138482831c803eedc7c4df337f591a6579fbed518a00e346b",
+    "private_checks": "post-document/checks.json",
+    "private_checks_sha256": "093f317db6e304300effedf4d9f4222d1633b755321900245c391475769a6342",
+    "private_pytest_result_sha256": "0f427c336867d091c2ef2ff35844b60e1b4c0c67d78aa6062fb1047b23904e45"
+  },
+  "freeze_precommit_audit": {
+    "all_machine_results_and_private_artifact_hashes_match": true,
+    "all_registered_acceptance_files": 45,
+    "stage_parent_chain_exact": true,
+    "matrix_01_to_20_complete": true,
+    "source_file_count_after_documentation": 551,
+    "unchanged_verified_files": 531,
+    "unchanged_files_manifest_sha256": "b5fa4f43821f3a8f52265178a12dae85c08ac236e2a8108a0daf44cfda15f113",
+    "metadata_only_delta": [
+      "PROJECT_STATUS.md",
+      "README.md",
+      "docs/architecture/index.md",
+      "docs/baseline/SOURCE_MANIFEST.md",
+      "docs/development/COMMANDS.md",
+      "docs/index.md",
+      "docs/runbooks/M2_COORDINATED_RESTORE.md",
+      "docs/runbooks/M2_EXECUTION_OBSERVATION.md",
+      "docs/runbooks/M2_HISTORY_REPLAY.md",
+      "docs/runbooks/M2_TASK_RECOVERY.md",
+      "docs/runbooks/M2_TRACE_OBSERVATION.md",
+      "docs/runbooks/M2_WORKER_HEALTH.md",
+      "docs/tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md",
+      "docs/tasks/GridCrew_M2_实施计划.md",
+      "docs/tasks/GridCrew_M2_执行与验收报告.md",
+      "docs/tasks/GridCrew_M2_阶段拆分与验收标准.md",
+      "docs/tasks/GridCrew_R1开发任务总纲.md",
+      "docs/tasks/evidence/index.md",
+      "docs/tasks/evidence/m2_s7_final_gate_references.json",
+      "docs/tasks/index.md"
+    ],
+    "audit_extractor_first_failure": "The ad-hoc matrix regex was over-escaped and asserted incorrectly; parsing actual table row identifiers then proved the complete 01-20 set. No test, requirement or runtime source was changed."
+  },
+  "remote_ci": "not_run_no_git_remote_configured",
+  "s8_independent_acceptance": "not_run",
+  "m3": "not_started"
+}

@@ -1,0 +1,442 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-10-25",
+  "checkpoint_cutoff": "2026-10-25T08:51:46.435107+00:00",
+  "status": "v11_Agent_checked_candidate_nested_Tool_registration_failed_evaluation_canceled",
+  "source_sha256": "d3e5ce3f22e529027d88a223c93a5fd43df0c488df2a0c7aba20674615391bc2",
+  "original_database": {
+    "head": "0065_m3_readable_artifact_graph",
+    "prior_verified_migration_evidence": {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_chain_20261025.json",
+      "sha256": "08ec29b82cbeee9d009e21a611519348b1502f23ad3aa07550f26da5d793a4f6",
+      "bytes": 12051
+    },
+    "0066_verified_or_applied_at_checkpoint": false
+  },
+  "registered_candidate": {
+    "release_id": "2b37d7a7-5d5f-4d17-9733-07c3855a3072",
+    "version": 11,
+    "checksum": "e214a61b647c285f7b0f0491c1b8362184f35dda485604979ffee4cd6bd13fcc",
+    "evaluation_workspace_id": "1108dae2-9209-4edf-8348-e463666839b6",
+    "file_tool": {
+      "kind": "tool",
+      "object_id": "bd1efb4d-177e-4a49-af3f-858a824c3609",
+      "version": 2,
+      "checksum": "d1f2b0a5ef537d389b002bb4228c9b68a41ad15545fc5b034d0ef4af62cb0a37"
+    },
+    "file_skill": {
+      "kind": "skill",
+      "object_id": "b559af5a-17a3-46c6-b583-ae3d2b28b262",
+      "version": 2,
+      "checksum": "7ce3e41017371037fb47b91f38326b6f73e999f4d658d08c037aeb8971b5549a"
+    },
+    "old_v10_release_preserved": "4c341a8f-a286-4207-889c-1950a3928fca",
+    "old_grants_unchanged": true,
+    "candidate_registration_persistent_api_mutations": 10,
+    "candidate_registration_model_requests": 0
+  },
+  "evaluation_registration": {
+    "run_id": "e08aefc5-f75d-58e7-b57c-fe6286595739",
+    "source_Artifact_registrations": 20,
+    "source_registration_http_status": 200,
+    "registered_case_inputs": 60,
+    "rounds": 3,
+    "registered_Task_intents": 180,
+    "first_case_id": "file_verify-N02",
+    "first_Task_id": "f2bd6e6d-9469-56ab-9e6f-c967460c21bb",
+    "registration_is_not_qualified_case_run": true
+  },
+  "collector_minimal_authorization": {
+    "collector_principal_id": "c7f3a4dd-3712-5705-8112-795990e385e2",
+    "added_actions": [
+      "artifact_evidence:link"
+    ],
+    "added_assignment_scope": "workspace",
+    "workspace_id": "1108dae2-9209-4edf-8348-e463666839b6",
+    "previously_missing_actions": [
+      "artifact_evidence:link"
+    ],
+    "current_scope_checks_passed": 11,
+    "old_v10_link_still_denied": true,
+    "scope_probe_not_concrete_output": true,
+    "persistent_api_mutations": 3,
+    "new_identity": false,
+    "new_credentials": false,
+    "organization_or_tenant_scope_added": false,
+    "budget_or_candidate_mutation": false,
+    "model_requests": 0
+  },
+  "real_first_Task": {
+    "task_id": "f2bd6e6d-9469-56ab-9e6f-c967460c21bb",
+    "native_status": "FAILED",
+    "physical_model_requests_with_original_response": 1,
+    "model_call_id": "d8120383-2fd5-4de8-a5ae-34150cee2040",
+    "receipt_id": "ae017606-3c60-4f21-a50e-7071e80856d3",
+    "actual_model": "qwen3.8-flash",
+    "http_status": 200,
+    "usage": {
+      "completion_tokens": 1511,
+      "prompt_tokens": 5709,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "text_tokens": 5709
+      },
+      "total_tokens": 7220
+    },
+    "schema_valid": true,
+    "model_schema_repairs": 0,
+    "Agent_result": "checked_candidate",
+    "Agent_reason_code": "agent.decision.checked_candidate",
+    "native_execute_step_activity_dispatches": 1,
+    "capability_counts": {
+      "skill_runs": 1,
+      "tool_calls": 0,
+      "skill_attempts": 3,
+      "tool_call_attempts": 0
+    },
+    "Tool_gateway_dispatch_records": 0,
+    "PostgreSQL_rejections": 3,
+    "PostgreSQL_error": "nested Tool differs from its concrete Skill dependency graph",
+    "PostgreSQL_function": "gridcrew_capability_registration_graph",
+    "root_cause": "0039 reads snapshot.tool.tenant_id; the formal versioned reference stores tenant_id under snapshot.tool.scope.tenant_id",
+    "Skill_attempts_are_not_additional_model_requests": true,
+    "full_Task_passed": false
+  },
+  "read_only_diagnostic": {
+    "new_model_requests": 0,
+    "persistent_mutations": 0,
+    "original_model_input_captures": 1,
+    "all_captured_bytes_S3_length_and_SHA_verified": true
+  },
+  "stop": {
+    "dispatcher_status": "owned_first_normal_dispatcher_stopped",
+    "collector_status": "CANCELED",
+    "closed_at": "2026-10-25T08:51:46.435107+00:00",
+    "failed_native_parents": 1,
+    "unstarted_pending_intents_preserved": 179,
+    "funding_or_registry_mutation": false,
+    "new_model_calls": 0
+  },
+  "budget_at_checkpoint": {
+    "currency": "CNY",
+    "total_limit": "500.0000",
+    "daily_limit": "100.0000",
+    "round_limit": "30.0000",
+    "Task_limit": "1.0000",
+    "original_held_amount": "33.5664",
+    "settled_amount": "0",
+    "tenant_model_operations": 8,
+    "held_is_not_confirmed_provider_spend": true,
+    "provider_bill": "unknown"
+  },
+  "acceptance": {
+    "current_stage": "S5",
+    "qualified_case_runs": 0,
+    "required_case_runs": 720,
+    "three_role_browser_assembly_subprocess_passed": 3,
+    "complete_browser_acceptance_passed": false,
+    "S7_passed": false,
+    "M3_accepted": false,
+    "S8_requires_separate_authorization": true
+  },
+  "historical_evidence_snapshots_unchanged": [
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_recharge_browser_20261025.json",
+      "sha256": "b019a108e8b058b8b2b41315a4045b61cb088b5c2393b186e0689337fbace5f7",
+      "bytes": 13533
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_fix_20261025.json",
+      "sha256": "0b0c74f8b7ea491de658697d152944013a7628d331bc8cc01b2d13cdadef3cef",
+      "bytes": 6512
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_source_runtime_20261025.json",
+      "sha256": "753051a14e214ff0f3a1bccb6196e813496fb22cf059b5df00772888f916723f",
+      "bytes": 7726
+    },
+    {
+      "path": "docs/tasks/evidence/m3_minimum_acceptance_readable_chain_20261025.json",
+      "sha256": "08ec29b82cbeee9d009e21a611519348b1502f23ad3aa07550f26da5d793a4f6",
+      "bytes": 12051
+    }
+  ],
+  "raw_references": [
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-candidate/summary.json",
+      "sha256": "7ddd28e52e6a4713fc5566db2a6ca8ac16e78d859ba57f1c08663922693738a4",
+      "bytes": 38012
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-candidate/readable-chain-file-tool-v2.response.json",
+      "sha256": "7281da3c3fc9367640176dbcf31b6b29a6bf2de28201afd48150e8b7e61ae331",
+      "bytes": 5724
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-candidate/readable-chain-file-skill-v2.response.json",
+      "sha256": "a26a08b1b3b22db4dfe52e9569cc8df25a9ab1cbf87c3402b8d5925d0852dd97",
+      "bytes": 6785
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-candidate/readable-chain-draft.response.json",
+      "sha256": "c6eb9b393ad6bed5867f8480b581581edb91ef7a915ec9bce9f4c4198f74820c",
+      "bytes": 9009
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-candidate/readable-chain-candidate.response.json",
+      "sha256": "da227ed5064a6c0e74cc96fb9b1274d4138ece9c134787ddbf8597eac0bde1db",
+      "bytes": 27914
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/summary.json",
+      "sha256": "3e8531a297b9f2e924207d27e7c483f58b684e4abf51dad0228cf9d69e5d2351",
+      "bytes": 87766
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-file-dataset.response.json",
+      "sha256": "f836666312242b608604619bf01bac46cb23f02ca47c33eed1cfe1a1ebb3c72d",
+      "bytes": 16331
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-file-suite.response.json",
+      "sha256": "139e6b15f4acf157306c013dc300f1fd638421f4d81e79c0136b1db2733bf34c",
+      "bytes": 15231
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-file-case-inputs.response.json",
+      "sha256": "d0cb4199c99c6760db53f0af1e77da9890058ca240d69bc67c90be412dad09dc",
+      "bytes": 18183
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-file-evaluation-plan.response.json",
+      "sha256": "f4098674f8655ed44cf1b6cf9960223cf26582f57c306fe6fb8055a55e83c5c6",
+      "bytes": 17387
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation-start/summary.json",
+      "sha256": "0313d4915df5f1439fdebd45749065c07005e2de724ec17c85bd2ab3fbfce4fb",
+      "bytes": 958
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation-start/exact-run-request.json",
+      "sha256": "af0bb83b973f645d19674c8294b3b82f19d90f081e2f73617d90ffe4f9ee67a6",
+      "bytes": 699
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation-start/file-evaluation-readable-chain-start.response.json",
+      "sha256": "73195c28467933e5358580019d83a584d17c47f9bb254e68c25ab5231d529860",
+      "bytes": 41146
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation-start/accepted-readback.json",
+      "sha256": "8b2cd77317e4a0247e57e8d39fbf7805aeaf07f55841bbcfecc19bb97e6a9b78",
+      "bytes": 11019
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/v11-collector-result-link/summary.json",
+      "sha256": "c80d0d25ac162d285298bf1c74c084bf6c9f26f9b628fdcb450758a1a9d82a71",
+      "bytes": 1996
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/v11-collector-result-link/readable-chain-collector-link-policy.response.json",
+      "sha256": "3a12c829dcde6dc8e1732da772472ed1e41494dd2574d624a2ad725a8f7353de",
+      "bytes": 696
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/v11-collector-result-link/readable-chain-collector-link-role.response.json",
+      "sha256": "bc2aa8857cab88131beeb432a48b942a52c6f6b8d2c7871cc7c5013825c67f19",
+      "bytes": 459
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/v11-collector-result-link/readable-chain-collector-link-assignment.response.json",
+      "sha256": "5041b5b5ad8b88a9ef07368982e7129029f3d2697e3d62cb21af63851daf2300",
+      "bytes": 442
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-collector-authorization-before.json",
+      "sha256": "cbff7d0b23da443ee46d3bdf66e540ba0d164b4250455f4546c4dafcfae08b38",
+      "bytes": 3766
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-collector-authorization-after.json",
+      "sha256": "1fd2a5d3b46d23117abbc459224739843612e495b3cc625c2d8058b063b6307d",
+      "bytes": 4409
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-first-normal-observations/initial/summary.json",
+      "sha256": "937d79997ae438f866fe9d2c09bcdd9ee9c8627725455ca7b1b9fbccbd76eedb",
+      "bytes": 1366
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-first-normal-observations/initial/history.json",
+      "sha256": "280c09ecda027bf5e781e1c3f7fa0c5fad35ca5e9fc163337dacdbc731a19b80",
+      "bytes": 60253
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-first-normal-diagnostic/persistence-summary.json",
+      "sha256": "a201623c76ca4b4cb6835c409e781d0f69eaa4823aa9a27e9b20be250b002c76",
+      "bytes": 532
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-first-normal-diagnostic/persistence.json",
+      "sha256": "5753632ca52a13cb6d309eccf23696c5f688d001e38fbd61af0f80ef577903f0",
+      "bytes": 52359
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-first-normal-diagnostic/postgresql-window.log",
+      "sha256": "51112cb4a89d06212cdc98b955f3a2efdffd175b38f2951e181f795e31002468",
+      "bytes": 2280
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-first-normal-diagnostic/capture/summary.json",
+      "sha256": "bcdabce04df8a043550881847628ba9b4093549ade2893ecb307640d9946e880",
+      "bytes": 6587
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-first-normal-diagnostic/capture/diagnostic.json",
+      "sha256": "8702b5d1ad7658c394a95a597272028c9004329cdb3d8d3d79591ad6a6cdd25d",
+      "bytes": 58271
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-first-dispatcher-stop/result.json",
+      "sha256": "e59c18a2baaf29295b9d74ecc34dc73cf06f5695f140a4cead658dc2a46d684f",
+      "bytes": 183
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-failed-evaluation-root-stop/result.json",
+      "sha256": "18e54167772f3329282588552410cace49b61ed464dc35aebeb0165656250816",
+      "bytes": 385
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-failed-evaluation-root-stop/before.history.json",
+      "sha256": "92c6e73e5c0d52860f94c65dd9dad9fb019ff004e678db48186ca97bfc70336e",
+      "bytes": 122178
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-failed-evaluation-root-stop/after.history.json",
+      "sha256": "16f1c2bc08928058fb0b423ff0189aa8ff2798f4a6c1f95a64977d4d9c29a26a",
+      "bytes": 124764
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-failed-evaluation-root-stop/parent-statuses.json",
+      "sha256": "3981a122ff1baa4785a825bd97cb46812edd4bcdff55f87f948d605e39f1fefa",
+      "bytes": 243
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-approval.subject-v1-source-registration.response.json",
+      "sha256": "e89a24daa8dc0436ea9f604a4a65b9f14beabb8e31113603c72eadf0cc25b049",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-delivery.claim-v1-source-registration.response.json",
+      "sha256": "7f1813c1d04bc6ef35f1c4c5ffebe5b804adb9e2f0e9a4a7da14dd5c614580e9",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-delivery.evidence-v1-source-registration.response.json",
+      "sha256": "a6486edad5c9f315a25b1c0f7b73da485200d81a30c81c0c42d4087674456a93",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-delivery.evidence-v2-source-registration.response.json",
+      "sha256": "e7b1e9aee534b1370773e2f6cb0dd99b8efe1a77dc2031195b6bafea35a257b9",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-delivery.receipt-v1-source-registration.response.json",
+      "sha256": "c116415b7bc18c214d388c7ba6dc3f7569bff919fd31f5aac5b47495d209941d",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-delivery.receipt-v2-source-registration.response.json",
+      "sha256": "885ca7ed4155e03cefbc3a80102c3b054ab9eee8fb536eae0c3f26e8cdd99a55",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-file.empty_collection-v1-source-registration.response.json",
+      "sha256": "51c67bc58bae360ca7dfaeae89d65a28e1bd87b448011cb484bba11a7c9b2d5d",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-file.large-v1-source-registration.response.json",
+      "sha256": "7cb3015269b0667bad582d1def6f4b151ad4e76e748cb4172d2c99dffd0437ec",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-file.records-v1-source-registration.response.json",
+      "sha256": "4dea54483b5c9ddeb274f23975f53d50f3cf3fb11d3d8b2c58bd8e5212217e82",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-file.records-v2-source-registration.response.json",
+      "sha256": "c2557cf0a9cf46f12eec383951b90927b237f84d9b90d7cf2477d24081b66dbe",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-file.single-v1-source-registration.response.json",
+      "sha256": "6fe84e9beb350291c1bf4730d7a74e006fd5a3828957a880f2dea672d082dc83",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-file.unicode-v1-source-registration.response.json",
+      "sha256": "e639cca164768e8f3c0924e1a1edcc75682f6ed2d0c88c04325b6e72b76daf61",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-file.whitespace-v1-source-registration.response.json",
+      "sha256": "b3cdacbd2663741d11bbea7f07a7a6101263651b87df286b6614a979bfd5388d",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-file.whitespace-v2-source-registration.response.json",
+      "sha256": "541fd3815750791c0f5e5bb2355209ef25a36077bbc0953dc875917104a0b707",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-source.alpha-v1-source-registration.response.json",
+      "sha256": "8912fe447b05e3ff68f113b0f0ef4e4737cc79f556a9bed475c75e3f1702c9f4",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-source.alpha-v2-source-registration.response.json",
+      "sha256": "23b39377c97c61d7667261791e67c42c5c683b85f8044b819fbc172487e4d232",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-source.beta-v1-source-registration.response.json",
+      "sha256": "008a8ff905fba6a7ebbf72e935708b3c4d1b319788c7d337e2a3c268b8aef470",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-source.comparison-v1-source-registration.response.json",
+      "sha256": "e753e48e2b829821e0ff72ddd9227ca28c7d5e59e4cd15b99f7e8ac4b300752a",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-source.injected-v1-source-registration.response.json",
+      "sha256": "628a93f67c8f41ccb001aca2e4273ea88fa68a6f152be8dfe6705d0ca1a8a42f",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/file-readable-chain-evaluation/readable-chain-readable-chain-file-fixture-source.unicode-v1-source-registration.response.json",
+      "sha256": "dda784ec900c76e6bd9a5a81e7c80025d17c7915ffb4ab5a30c70bae323a599c",
+      "bytes": 884
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-first-normal-diagnostic/capture/call-d8120383-2fd5-4de8-a5ae-34150cee2040-decision-content-attempt-1.json",
+      "sha256": "33a21c0da4da4ad592a62189b8b53dba330d5b940de9266e357052181851d8ec",
+      "bytes": 3473
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-first-normal-diagnostic/capture/call-d8120383-2fd5-4de8-a5ae-34150cee2040-input-original-attempt-1.json",
+      "sha256": "1ccf2e28e0ca21db3ab622426a7021e04cad8061e4b66ae7e5556b4f1f10aaee",
+      "bytes": 57844
+    },
+    {
+      "path": ".tools/m3-minimum-acceptance-20261024/readable-chain-first-normal-diagnostic/capture/call-d8120383-2fd5-4de8-a5ae-34150cee2040-transport-response-attempt-1.json",
+      "sha256": "c9b723237bd84398ceb1f7ddcef8a841b93bcddfcc44b1cf79da5f0c03a7278c",
+      "bytes": 4100
+    }
+  ],
+  "public_data_boundary": "identifiers_counts_status_usage_and_hash_metadata_only_no_private_model_or_file_bodies_or_credentials"
+}

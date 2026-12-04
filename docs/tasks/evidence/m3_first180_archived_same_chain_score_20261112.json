@@ -1,0 +1,79 @@
+{
+  "observed_at": "2026-11-11T22:30:37.220582+00:00",
+  "M3_stage": "S5",
+  "M3_accepted": false,
+  "source_sha256": "af7fb0515ff9c3a554c2fc3dee44c8a542e8538e4648e279ce0f8f50cad947db",
+  "product_commit": "2690c327",
+  "run_id": "47620666-c5d5-58eb-a7dd-e15f6211b082",
+  "native_terminal": {
+    "completed": 33,
+    "failed": 135,
+    "cancelled": 12
+  },
+  "all180_terminal": true,
+  "formal_scores": 0,
+  "required720": 720,
+  "normal_samples": 30,
+  "round_P95_seconds": [
+    77.026903759,
+    76.745509424,
+    76.138022285
+  ],
+  "P95_limit_seconds": 90,
+  "archived_business_sequence": 447107,
+  "archive_indexes": 28,
+  "source_checksum": "2c2f1afb32eab1cf9153eedc7f47d980b91075fbcf3d85b51a2361d95e765c04",
+  "business_controller_and_10_actors": "normal_exit0; original four services restored with same IDs/data",
+  "first_evaluator_failure": "EVALUATION_CLOSE source_fence_transport_or_protocol; preserved, no formal scores",
+  "source_closure_recovery": "same actual original SQLite journals/fence metadata-only endpoint, no imported rows or new identity; business checksums and row tuples unchanged; stopped normally",
+  "original_collection_id": "10740383-028a-56d8-bd1b-1a019e0f8a53",
+  "same_chain_recovery": {
+    "reset_before_event_id": 10,
+    "original_failed_native_run_id": "01a1cc84-7f8c-755e-892f-7711ed357f5e",
+    "new_native_run_id": "31616a3e-1f3a-40dd-bbd5-5769b9bbfc93",
+    "models": 0,
+    "new_business_Tasks_or_Run": false,
+    "current_activity": "gridcrew.evaluation.save_result.v1",
+    "complete": false
+  },
+  "real_browser": {
+    "employee_id": "5c3e8c5f-434b-467b-8954-113f6a5c699e",
+    "current_release_version": 7,
+    "models": 0,
+    "business_POSTs": 0,
+    "OIDC_revoked": true,
+    "publication_not_attempted": true,
+    "eight_step_complete": false
+  },
+  "next": "Wait original score; then exact other three not-started Runs, remaining browser lifecycle/S6/S7. S8 separate authorization. Never replay business Tasks for a technical score close error.",
+  "private_evidence": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-47620666-c5d5-58eb-a7dd-e15f6211b082-parallel65-p28clock/archived.json",
+      "sha256": "3aaf94c62d07dcd560c0a148e0b9a63001a430426b7e0e96d0a89054f3963da3"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/clock-fixed-476-closing-stage-diagnostic-20261112-2/receipt.json",
+      "sha256": "c5a5d1d585b2dd421eddc44b63ff47721aa74686c0c5440fc9a0912bd76882eb"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/closed-476-journal-metadata-20261112-1/stopped.json",
+      "sha256": "d51f1a3631910cd946bcb5e5981ae92eec6276859eb3bfe80b235e59012de8fb"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/clock-fixed-full180-score-47620666-c5d5-58eb-a7dd-e15f6211b082-recovery1/execution/native-reset-result.json",
+      "sha256": "f75c328bec631ce0444cbfab7a1b7936918bfbbb3eca12e573fc513fed0be94c"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/clock-fixed-476-score-recovery-native-20261112-2/result.json",
+      "sha256": "0103470f1411f4783b6c2edcde0b3d4f3cc7e4aab38ee0baffd67d3668240001"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/clock-fixed-476-real-browser-preview-20261112-2/result.json",
+      "sha256": "6219d8e743030f8ba47cd5739b43cb6d4274e6de28d5ca2af8e58a252db02583"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/clock-fixed-476-real-browser-preview-20261112-2/actual-ready-employee-page.png",
+      "sha256": "3938ed7718c6307cc43118d44cf514a5a39c15f56c9a1f79ede7085386ca7e63"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "status": "real_N02_failed_no_continuation_or_score",
+  "product_commit": "96c36b5e",
+  "source_sha256": "b45389c2a0ad9faf0c643b9ddfc5ea2611676d850bb833a73ad25476c8c73b38",
+  "Suite_version": 4,
+  "run_id": "809490ac-55eb-5959-9768-feef4c16280b",
+  "task_id": "89fa8b27-733c-5f1c-be4b-34922f1cac20",
+  "workflow_id": "gc-task-v1-ad104a6e62b55382b8d968acd5bf958c-89fa8b27733c5f1cbe4b34922f1cac20",
+  "native_run_id": "01a1d1e9-c328-7444-badd-1d8b0e7c2f10",
+  "native_status": "FAILED",
+  "events": 39,
+  "registered": 180,
+  "remaining_not_started": 179,
+  "Task_model_calls": 1,
+  "actual_model": "gpt-6.1-terra",
+  "usage": {
+    "input": 5661,
+    "output": 447
+  },
+  "checked_candidate": {
+    "disposition": "refuse",
+    "rationale": "当前装配能力未提供可用于该复核的完整引用和输入架构校验信息，无法安全制定可执行计划。",
+    "plan": []
+  },
+  "verified_actual_input": {
+    "review_refs": "full delivery JSON, declared pairs",
+    "capability_count": 6,
+    "physical_capability_reference_tuple_items": 3,
+    "capability_reference_checksum_visible": false,
+    "capability_input_schema_checksum_visible": false,
+    "full_typed_ref_protocol_still_required": true,
+    "interpretation": "concrete incomplete planning metadata; compatible with refusal wording, causal resolution still needs real retest"
+  },
+  "originals": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/role6-8094-first-failure-originals-20261113-1/result.json",
+      "sha256": "e57b647ac1707cf2d26752db6ce6f9ed36255346c0ff33bf9e5dc430e97fa452"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/role6-8094-first-failure-originals-20261113-1/native-history.json",
+      "sha256": "bfe089a0d6a298d5355b917f94b246f7efb1fae5206e10a336ded69c2a3820a0"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/role6-8094-first-failure-originals-20261113-1/actual-decision-bundle.json",
+      "sha256": "32f5fe1dc49eddeb49d2b68c3e98b2b6a71addb207c44858b843e14a19c71ef2"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/role6-8094-first-failure-originals-20261113-1/actual-input-bundle.json",
+      "sha256": "47a75eb4b2aa714ae4859f1cef2796fd4c5b460dea784bab179787a0c828d99c"
+    }
+  ],
+  "cleanup": {
+    "controller_session": 95825,
+    "controller_exit": 0,
+    "normal_OIDC_logout_after_API_restore": true,
+    "preparation_API_session": 20647,
+    "preparation_API_exit": 1,
+    "restored_API_session": 16278,
+    "restored_API_PID": 72496,
+    "restored_API_exit": 1,
+    "interrupt_errors_retained": true,
+    "restored_PID_gone_and_port36556_free_verified": true,
+    "original_persistent_services_retained": true
+  },
+  "formal_scores": 0,
+  "M3_complete": false
+}

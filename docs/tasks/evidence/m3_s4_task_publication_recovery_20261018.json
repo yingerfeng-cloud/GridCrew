@@ -1,0 +1,1609 @@
+{
+  "profile": "gridcrew.m3.task-publication-human-resolution.v1",
+  "status": "original_human_disposition_cleanup_and_recovery_History_verified_goal_active_S4_final_gates_pending",
+  "recorded_at": "2026-10-18T03:16:11.363332+00:00",
+  "input_head": "537b4f5d264bc5cb8306cf1c19cb99c6199b4707",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "goal_active": true,
+  "final_acceptance_claim": false,
+  "source_files": [
+    {
+      "path": "apps/api/src/gridcrew_api/app.py",
+      "bytes": 137559,
+      "sha256": "31e3c40e460785bc3c357120cdeda579ef0f01c3d9310f4d7578243c9a7e89da"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/execution_inspector.py",
+      "bytes": 3592,
+      "sha256": "2eaa9322fc0a3ec6fb26fa6690355ca0a8151a541719a75d1b16f6b6997b796d"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/private_evidence.py",
+      "bytes": 3069,
+      "sha256": "1889613aea8400adbe1b3163e27f175f5af94613c6129b5aee4343fa58ce75f9"
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/runtime.py",
+      "bytes": 26172,
+      "sha256": "162d14215fa356236f3dc332f6c0ce2f6a7d2a4a165ba51668b03dcd695b1614"
+    },
+    {
+      "path": "apps/api/tests/test_execution_inspector.py",
+      "bytes": 6165,
+      "sha256": "59e2c5ebedf7874c092c2e01a61c8badc15184e00f3b2d3ed3d785008f1a8382"
+    },
+    {
+      "path": "apps/api/tests/test_private_model_evidence.py",
+      "bytes": 4205,
+      "sha256": "4d20ceab9c18b2ecc719aa74d448339230b0352f71bbd40597e64d37e1c0c1cd"
+    },
+    {
+      "path": "apps/api/tests/test_publication_recovery_routes.py",
+      "bytes": 4122,
+      "sha256": "7859958270b2cda122d8128ba2e2ec02a77b8c70fea193271e9d9d7e7243a3a0"
+    },
+    {
+      "path": "docs/architecture/M3_Task发布人工处理与原恢复增量_20261018.md",
+      "bytes": 4972,
+      "sha256": "f3812e61c08c423f6c3184ccf39a87a9347ebafc44ed760e7912aab4849f5124"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 11963,
+      "sha256": "25edda5fde82bf2cb632653996412f0dd8671119c830c314ee63c00c62f9028e"
+    },
+    {
+      "path": "docs/runbooks/M3_PUBLICATION_RECOVERY.md",
+      "bytes": 3323,
+      "sha256": "3337a63a5fdde5199732271d57b8a92c26869cb30d585dbf7d0f78eaebf2bfc7"
+    },
+    {
+      "path": "docs/runbooks/index.md",
+      "bytes": 1140,
+      "sha256": "7bc72db5d9043d88a51297bd29dd6f6c4c5e9712707bca431fdb11af5ea3eae3"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_Task发布人工处理与原恢复执行记录.md",
+      "bytes": 5168,
+      "sha256": "b788b75409c804e77a45f272f1426a1d2678d4fe0f6cddd3ca27927e09299c56"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 40810,
+      "sha256": "a936c8367e011f4498633a4d007e66eeff8ebfdc29745df139e3c850427d9bf9"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 37425,
+      "sha256": "5e864761a6c89e8dc61f60f38414f5e69fe607cbec34d65145fb9ff9a68c836e"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/artifacts.py",
+      "bytes": 41614,
+      "sha256": "7e0b9198a445f851a2f28c1eeec8a08f88d965809e352d9634aab994825612ea"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/policy.py",
+      "bytes": 17278,
+      "sha256": "6f60a47213e672b6872a0e35178fabe949f15b89ef1f54639e8278eeb43e478a"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/task_commands.py",
+      "bytes": 26570,
+      "sha256": "e18843a73fbd141b94bca777160babb0bf5c403eb128ed13145f3ce16d0615bc"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/task_publication_recovery.py",
+      "bytes": 460,
+      "sha256": "c66a95e6fed2fa102a89ea86a2c40f0033291e466b96aa5eec1adebf71ebcf6d"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/execution.py",
+      "bytes": 11014,
+      "sha256": "faa53a1834b1f62c2044d8466cbac30dbfb18b98c09abf3039d8f2bf7c39b963"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_compensation.py",
+      "bytes": 1431,
+      "sha256": "848e390c50948612fae0f9624496a00152e8b5cc8e3fef62beb2959058f7e609"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_commands.py",
+      "bytes": 8512,
+      "sha256": "24e6b37038c906a03ba1e7c2cdfc0a69afab0979f41c1c536892a04b1da0962a"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_publication_recovery.py",
+      "bytes": 2972,
+      "sha256": "b9b67c71c082228334b256aab0f19948abb611af2999e67bb43a7c370361d238"
+    },
+    {
+      "path": "packages/py/contracts/tests/test_m3_publication_recovery_contracts.py",
+      "bytes": 3095,
+      "sha256": "9c8f5b485be8334a7f4a4c9247f0b93a6b844509cc28b180fc934fd32d9ab322"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/agent_compensation_facts.py",
+      "bytes": 4919,
+      "sha256": "3a604c3216d9a13e177f56b99b4e962898f41d6a19460eeb01166829dfabe501"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_control_facts.py",
+      "bytes": 20095,
+      "sha256": "4da0e8a487b134b2ffe4cd841feea7dab6a210eb7ef7fdb390e87d704ff7701a"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_controls.py",
+      "bytes": 30346,
+      "sha256": "a284a7bcf25ba67c99a20463890974ebe5c1216700da4c418f9c47ca674f2e38"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_lifecycle.py",
+      "bytes": 23673,
+      "sha256": "6f025394ecb27b69f062dfb28b7d9213986f70cac3db0204b359184a3996ad98"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_lifecycle_payloads.py",
+      "bytes": 1660,
+      "sha256": "b21509a9217284163f8543ab84ff196fba06a4ac9bfb3d09a5a45d0ccca21443"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_publication_recovery.py",
+      "bytes": 35787,
+      "sha256": "58a73c6d91c5d6e47a798f0e21fdd69763c2ba67b484703a772a11e34921440d"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_publication_resolution_safety.py",
+      "bytes": 6018,
+      "sha256": "5eabf4a3d9be357aa40733b4ebaf49280141603ac8760b724f99791627df79c8"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_task_publication_recovery.py",
+      "bytes": 5938,
+      "sha256": "f7fea049dfbe175560483d369ade4684e866a71016c891f97475dd810c927697"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task.py",
+      "bytes": 73669,
+      "sha256": "97d8c9465681c508ca55e22c909668bf6dd5ead4e54be790fba68b0d7ded9e2f"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent.py",
+      "bytes": 18336,
+      "sha256": "f4e8024fea1656db983373088dbc7d90b10db43f1eda77b30555ece695d7d3c1"
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "bytes": 913110,
+      "sha256": "4284dd3f364756dc86e44a016297cf0b0abb503637a492c51c6f42e33dc3db30"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "bytes": 589696,
+      "sha256": "e3b85b0c6b84d27eaf99deb2882bc4ef14b13c2372c9cbb61c6f91ecb96c3873"
+    },
+    {
+      "path": "tests/fixtures/m3_capability_registrations.py",
+      "bytes": 9101,
+      "sha256": "7b9437fdd5aeb0820d1db0f651c605d73c23179a82550ff391c67d190e6f80ce"
+    },
+    {
+      "path": "tests/fixtures/m3_publication_execution.py",
+      "bytes": 19125,
+      "sha256": "2a168cbc6f23616a3b607d9378390c8fe881439bf1035948bee3741da691a392"
+    },
+    {
+      "path": "tests/fixtures/m3_publication_previews.py",
+      "bytes": 19409,
+      "sha256": "40be73ca83c22fed61a6eb556a87acdcfacf6a0fc1c8a093eb9eabe7d59bbaa5"
+    },
+    {
+      "path": "tests/fixtures/m3_publication_recovery.py",
+      "bytes": 7195,
+      "sha256": "879675f62b569578175ee883a051207c97b517d0476d22107d4245e73ea2af0e"
+    },
+    {
+      "path": "tests/test_m3_task_agent_controls.py",
+      "bytes": 15097,
+      "sha256": "9fa1b3c7815383facb5bc8b85ca15c4b51ac225c39fa500ad8cbbd2dfa25a709"
+    },
+    {
+      "path": "workers/agent/tests/test_task_publication_recovery_native.py",
+      "bytes": 13338,
+      "sha256": "ba87011f824b5f329d9bfe892c6d3513e0d091c112ee9cb4559787a49e72f7b8"
+    },
+    {
+      "path": "workers/dispatcher/src/gridcrew_dispatcher/main.py",
+      "bytes": 29662,
+      "sha256": "3172eaa21eb29a6cf182f5ee7f2e51a5a359120d5e083f8ee3cad97b3385358e"
+    },
+    {
+      "path": "workers/dispatcher/tests/test_publication_recovery_receipt.py",
+      "bytes": 4704,
+      "sha256": "245f1cd3a786bc21e170416dfabf7c6eb5f69d3bca2157b54ca0a92588c19903"
+    }
+  ],
+  "source_verification": {
+    "input_head": "537b4f5d264bc5cb8306cf1c19cb99c6199b4707",
+    "candidate_files": 44,
+    "production_modules": 21,
+    "wheel_packages": 6,
+    "all_existing_OpenAPI_paths_and_schemas_preserved_except_optional_recovery_field": true,
+    "new_OpenAPI_paths": [
+      "/api/v1/tasks/{task_id}/publication-recovery"
+    ],
+    "new_OpenAPI_schemas": [
+      "DocumentPublicationReceipt",
+      "PublicationDisposition",
+      "TaskPublicationRecoveryView",
+      "TaskPublicationResolutionSelection"
+    ],
+    "lock_bytes_preserved": true,
+    "one_plan_paragraph_prior_bytes_preserved": true,
+    "M2_tag_docs_handoff_and_content_import_preserved": true,
+    "restored_M2_documents": [
+      {
+        "path": "docs/tasks/GridCrew_M2_S8_整改与复验记录.md",
+        "bytes": 20319,
+        "sha256": "65c10af4273c6957b3aa3fc6c70db29032528f8ba7b4d9c424c601852a3ccb7f"
+      },
+      {
+        "path": "docs/tasks/evidence/m2_s8_remediation_references.json",
+        "bytes": 12977,
+        "sha256": "d76f21ab28a7e9ce5dbc11c93b17a220ffec6d904ff9772a6b141290fa2a4716"
+      },
+      {
+        "path": "docs/architecture/M2_API_PERMISSION_MATRIX.md",
+        "bytes": 9861,
+        "sha256": "6c1b87bb1a4a57366b9e91d535684b5c7aef84b6e0cdd5f23e22c61cf2ecba6f"
+      }
+    ],
+    "default_catalog_implementations": 7,
+    "default_publication_Tool_absent": true,
+    "default_Agent_four_read_contracts": true
+  },
+  "wheels": [
+    {
+      "path": ".tools/m3-publication-recovery-20261018/dist/gridcrew_api-0.0.0-py3-none-any.whl",
+      "bytes": 58222,
+      "sha256": "22063e58034b88e41bbae866e300c24e79d0ad75c5078ec553e953fdd26789e7",
+      "exact_modules": [
+        {
+          "path": "apps/api/src/gridcrew_api/app.py",
+          "bytes": 137559,
+          "sha256": "31e3c40e460785bc3c357120cdeda579ef0f01c3d9310f4d7578243c9a7e89da"
+        },
+        {
+          "path": "apps/api/src/gridcrew_api/execution_inspector.py",
+          "bytes": 3592,
+          "sha256": "2eaa9322fc0a3ec6fb26fa6690355ca0a8151a541719a75d1b16f6b6997b796d"
+        },
+        {
+          "path": "apps/api/src/gridcrew_api/private_evidence.py",
+          "bytes": 3069,
+          "sha256": "1889613aea8400adbe1b3163e27f175f5af94613c6129b5aee4343fa58ce75f9"
+        },
+        {
+          "path": "apps/api/src/gridcrew_api/runtime.py",
+          "bytes": 26172,
+          "sha256": "162d14215fa356236f3dc332f6c0ce2f6a7d2a4a165ba51668b03dcd695b1614"
+        }
+      ]
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/dist/gridcrew_application-0.0.0-py3-none-any.whl",
+      "bytes": 187634,
+      "sha256": "fb20d50dbbabbbcb4d000db973e6ae55171493ebe8bd8c5b8300f8f48d19d57e",
+      "exact_modules": [
+        {
+          "path": "packages/py/application/src/gridcrew_application/artifacts.py",
+          "bytes": 41614,
+          "sha256": "7e0b9198a445f851a2f28c1eeec8a08f88d965809e352d9634aab994825612ea"
+        },
+        {
+          "path": "packages/py/application/src/gridcrew_application/policy.py",
+          "bytes": 17278,
+          "sha256": "6f60a47213e672b6872a0e35178fabe949f15b89ef1f54639e8278eeb43e478a"
+        },
+        {
+          "path": "packages/py/application/src/gridcrew_application/task_commands.py",
+          "bytes": 26570,
+          "sha256": "e18843a73fbd141b94bca777160babb0bf5c403eb128ed13145f3ce16d0615bc"
+        },
+        {
+          "path": "packages/py/application/src/gridcrew_application/task_publication_recovery.py",
+          "bytes": 460,
+          "sha256": "c66a95e6fed2fa102a89ea86a2c40f0033291e466b96aa5eec1adebf71ebcf6d"
+        }
+      ]
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/dist/gridcrew_contracts-0.0.0-py3-none-any.whl",
+      "bytes": 112468,
+      "sha256": "3d2f143b13538f8ac5cba6149e667943a0bb78d40080898bf824539a4b730038",
+      "exact_modules": [
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/execution.py",
+          "bytes": 11014,
+          "sha256": "faa53a1834b1f62c2044d8466cbac30dbfb18b98c09abf3039d8f2bf7c39b963"
+        },
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_compensation.py",
+          "bytes": 1431,
+          "sha256": "848e390c50948612fae0f9624496a00152e8b5cc8e3fef62beb2959058f7e609"
+        },
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_commands.py",
+          "bytes": 8512,
+          "sha256": "24e6b37038c906a03ba1e7c2cdfc0a69afab0979f41c1c536892a04b1da0962a"
+        },
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_publication_recovery.py",
+          "bytes": 2972,
+          "sha256": "b9b67c71c082228334b256aab0f19948abb611af2999e67bb43a7c370361d238"
+        }
+      ]
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/dist/gridcrew_dispatcher-0.0.0-py3-none-any.whl",
+      "bytes": 19921,
+      "sha256": "859fbb33d4e46d6bbb3a98cb898c494cf71590aa7a9ad947a25ef33bef70c905",
+      "exact_modules": [
+        {
+          "path": "workers/dispatcher/src/gridcrew_dispatcher/main.py",
+          "bytes": 29662,
+          "sha256": "3172eaa21eb29a6cf182f5ee7f2e51a5a359120d5e083f8ee3cad97b3385358e"
+        }
+      ]
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/dist/gridcrew_persistence-0.0.0-py3-none-any.whl",
+      "bytes": 417098,
+      "sha256": "714adf64eabc3995b74b473b2874affbb3f64e27bfa5e9b84d6070d6ff030f2b",
+      "exact_modules": [
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/agent_compensation_facts.py",
+          "bytes": 4919,
+          "sha256": "3a604c3216d9a13e177f56b99b4e962898f41d6a19460eeb01166829dfabe501"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_control_facts.py",
+          "bytes": 20095,
+          "sha256": "4da0e8a487b134b2ffe4cd841feea7dab6a210eb7ef7fdb390e87d704ff7701a"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_controls.py",
+          "bytes": 30346,
+          "sha256": "a284a7bcf25ba67c99a20463890974ebe5c1216700da4c418f9c47ca674f2e38"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_lifecycle.py",
+          "bytes": 23673,
+          "sha256": "6f025394ecb27b69f062dfb28b7d9213986f70cac3db0204b359184a3996ad98"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_lifecycle_payloads.py",
+          "bytes": 1660,
+          "sha256": "b21509a9217284163f8543ab84ff196fba06a4ac9bfb3d09a5a45d0ccca21443"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_publication_recovery.py",
+          "bytes": 35787,
+          "sha256": "58a73c6d91c5d6e47a798f0e21fdd69763c2ba67b484703a772a11e34921440d"
+        }
+      ]
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/dist/gridcrew_temporal_workflows-0.0.0-py3-none-any.whl",
+      "bytes": 57977,
+      "sha256": "8d9a4ca785b6e9e0a1b555115143f749802ad34f211b2dda15f468ac16299289",
+      "exact_modules": [
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task.py",
+          "bytes": 73669,
+          "sha256": "97d8c9465681c508ca55e22c909668bf6dd5ead4e54be790fba68b0d7ded9e2f"
+        },
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent.py",
+          "bytes": 18336,
+          "sha256": "f4e8024fea1656db983373088dbc7d90b10db43f1eda77b30555ece695d7d3c1"
+        }
+      ]
+    }
+  ],
+  "native_witnesses": [
+    {
+      "index": {
+        "path": ".tools/m3-publication-recovery-20261018/native-captures/0fb8f35737e042d28f7b79656f44a9bc.witness.json",
+        "bytes": 2322,
+        "sha256": "5864d31ccae45474d957673897dd845fb8bede3c6e53ce306d18db03945bfc95"
+      },
+      "capture_batch": "earlier_successful_development_probe",
+      "actual_identities_and_explicit_ports": {
+        "profile": "gridcrew.test.actual-publication-manual-recovery.v1",
+        "task_id": "0fb8f357-37e0-42d2-8f7b-79656f44a9bc",
+        "workflow_id": "actual-manual-publication-0fb8f35737e042d28f7b79656f44a9bc",
+        "run_id": "01a14ce9-d868-7b10-9a00-b4b78ee7fac5",
+        "original_effect": "recorded",
+        "recovery_command": {
+          "schema_version": 1,
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "task_id": "0fb8f357-37e0-42d2-8f7b-79656f44a9bc",
+          "command_id": "bb4e242d-f2d1-4c4b-85ec-d46a5094ddc3",
+          "command_type": "resume_compensation"
+        },
+        "actual_recovery_receipt": {
+          "command_id": "bb4e242d-f2d1-4c4b-85ec-d46a5094ddc3",
+          "phase": "completed",
+          "result_code": "publication_manually_handled",
+          "result_summary": {
+            "run_id": "01a14ce9-d868-7b10-9a00-b4b78ee7fac5",
+            "outcome": "manual_handled",
+            "resolution_operation_id": "300029b7-d993-5c4f-8a6f-1932cc957630",
+            "resolution_evidence_id": "1ba5f65a-e9e7-5db3-92fe-fa410f080a5f",
+            "resolution_checksum": "f14a830e10928dfad9d783ad71c1fe100d54ce61d338820527f489a3a3edf413",
+            "disposition": "retain_recorded_effect",
+            "external_effect_reversed": false,
+            "compensation_operation_id": "13d964d5-ba69-5674-b855-f8b6d5e8e3e8"
+          },
+          "approval_outcome": null,
+          "input_revision": null
+        },
+        "native_close": "CANCELED",
+        "histories": [
+          {
+            "path": ".tools/m3-publication-recovery-20261018/native-captures/0fb8f35737e042d28f7b79656f44a9bc.Task.history.json",
+            "bytes": 123336,
+            "sha256": "f59dc3a28175694ab19da8a0093570b6032e6fc0c9b0dede29b532ff33dbe6c1"
+          },
+          {
+            "path": ".tools/m3-publication-recovery-20261018/native-captures/0fb8f35737e042d28f7b79656f44a9bc.approval.history.json",
+            "bytes": 27808,
+            "sha256": "0bbf7ee0f9f3ea114db9d27629a4093ceb9b30c38b0f87a30bcb2de0b2de04c6"
+          }
+        ],
+        "strict_Replay": true,
+        "actual_History_recovery_receipt_adapter": true,
+        "HTTP_journal_phases": [
+          "preview",
+          "lookup",
+          "write"
+        ],
+        "external_publications_and_receipts": [
+          1,
+          1
+        ],
+        "ports": [
+          "SQL_IAM_identity_Blob",
+          "initial_model_qualification_funding",
+          "execution_projection_persistence"
+        ],
+        "no_claims": [
+          "external_effect_reversed",
+          "PostgreSQL_real_model_or_whole_S4_passed",
+          "default_publication_enabled"
+        ]
+      }
+    },
+    {
+      "index": {
+        "path": ".tools/m3-publication-recovery-20261018/native-captures/486a8dbd40ca467aa6550d4a0968585a.witness.json",
+        "bytes": 2318,
+        "sha256": "edcd9afac3a2bf960867a4e821612df3878e7be4e29da68a55204c5e51086dac"
+      },
+      "capture_batch": "earlier_successful_development_probe",
+      "actual_identities_and_explicit_ports": {
+        "profile": "gridcrew.test.actual-publication-manual-recovery.v1",
+        "task_id": "486a8dbd-40ca-467a-a655-0d4a0968585a",
+        "workflow_id": "actual-manual-publication-486a8dbd40ca467aa6550d4a0968585a",
+        "run_id": "01a14cea-0c6a-74e5-a43a-f37f4fa9751a",
+        "original_effect": "unknown",
+        "recovery_command": {
+          "schema_version": 1,
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "task_id": "486a8dbd-40ca-467a-a655-0d4a0968585a",
+          "command_id": "4fd4472a-cdc7-40a5-8530-0581e01e7b47",
+          "command_type": "resume_compensation"
+        },
+        "actual_recovery_receipt": {
+          "command_id": "4fd4472a-cdc7-40a5-8530-0581e01e7b47",
+          "phase": "completed",
+          "result_code": "publication_manually_handled",
+          "result_summary": {
+            "run_id": "01a14cea-0c6a-74e5-a43a-f37f4fa9751a",
+            "outcome": "manual_handled",
+            "resolution_operation_id": "6800749b-0269-5749-8687-6704eaf9ac01",
+            "resolution_evidence_id": "6b66f60e-e143-59fe-8234-bd78d621de4e",
+            "resolution_checksum": "3886c36062d8cd5e6f8daab417b163447ebf0f76d78928979a47b3f789b953bf",
+            "disposition": "accept_unknown_effect",
+            "external_effect_reversed": false,
+            "compensation_operation_id": "21d8d558-312c-5725-b784-1df00d85a3ff"
+          },
+          "approval_outcome": null,
+          "input_revision": null
+        },
+        "native_close": "FAILED",
+        "histories": [
+          {
+            "path": ".tools/m3-publication-recovery-20261018/native-captures/486a8dbd40ca467aa6550d4a0968585a.Task.history.json",
+            "bytes": 128528,
+            "sha256": "c590d019d5fc21dba3d59ffeaa5c16d0f24f8553e2c20cbc9bfbdeb8b9a41d1a"
+          },
+          {
+            "path": ".tools/m3-publication-recovery-20261018/native-captures/486a8dbd40ca467aa6550d4a0968585a.approval.history.json",
+            "bytes": 26319,
+            "sha256": "cfd3166d08e565f8ed202b7163c70d9ec7f3da5cd6cbeb7d0d91d638e32d97bc"
+          }
+        ],
+        "strict_Replay": true,
+        "actual_History_recovery_receipt_adapter": true,
+        "HTTP_journal_phases": [
+          "preview",
+          "lookup",
+          "write"
+        ],
+        "external_publications_and_receipts": [
+          1,
+          1
+        ],
+        "ports": [
+          "SQL_IAM_identity_Blob",
+          "initial_model_qualification_funding",
+          "execution_projection_persistence"
+        ],
+        "no_claims": [
+          "external_effect_reversed",
+          "PostgreSQL_real_model_or_whole_S4_passed",
+          "default_publication_enabled"
+        ]
+      }
+    },
+    {
+      "index": {
+        "path": ".tools/m3-publication-recovery-20261018/native-captures/7ae0a266421546b5b6a88e8ee32eebea.witness.json",
+        "bytes": 2322,
+        "sha256": "b63f428f0676d0c5dcb426b039e16ed8e9d12eac54a80baefdbf26cb4934915e"
+      },
+      "capture_batch": "final_candidate_native_group",
+      "actual_identities_and_explicit_ports": {
+        "profile": "gridcrew.test.actual-publication-manual-recovery.v1",
+        "task_id": "7ae0a266-4215-46b5-b6a8-8e8ee32eebea",
+        "workflow_id": "actual-manual-publication-7ae0a266421546b5b6a88e8ee32eebea",
+        "run_id": "01a14cf4-22f0-78f4-891c-a4cde1856974",
+        "original_effect": "recorded",
+        "recovery_command": {
+          "schema_version": 1,
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "task_id": "7ae0a266-4215-46b5-b6a8-8e8ee32eebea",
+          "command_id": "e7c86be6-c74c-471a-a5db-43532ee5bde5",
+          "command_type": "resume_compensation"
+        },
+        "actual_recovery_receipt": {
+          "command_id": "e7c86be6-c74c-471a-a5db-43532ee5bde5",
+          "phase": "completed",
+          "result_code": "publication_manually_handled",
+          "result_summary": {
+            "run_id": "01a14cf4-22f0-78f4-891c-a4cde1856974",
+            "outcome": "manual_handled",
+            "resolution_operation_id": "a32ea633-9f9c-5278-80e6-5a0b77b29361",
+            "resolution_evidence_id": "5f7d365a-2f60-59c7-9b5b-9447e6eab749",
+            "resolution_checksum": "0f4e53e2f4268e4180fb15a54d7fbbb6873c553c45050c0151955b56c79a5b0b",
+            "disposition": "retain_recorded_effect",
+            "external_effect_reversed": false,
+            "compensation_operation_id": "58948eed-6faf-5a17-84fd-a517eea9d473"
+          },
+          "approval_outcome": null,
+          "input_revision": null
+        },
+        "native_close": "CANCELED",
+        "histories": [
+          {
+            "path": ".tools/m3-publication-recovery-20261018/native-captures/7ae0a266421546b5b6a88e8ee32eebea.Task.history.json",
+            "bytes": 123336,
+            "sha256": "e6697b2d54ae289eb3a51cab7a3856fc5d0f05d26e3c7f51074ece059099dbec"
+          },
+          {
+            "path": ".tools/m3-publication-recovery-20261018/native-captures/7ae0a266421546b5b6a88e8ee32eebea.approval.history.json",
+            "bytes": 26319,
+            "sha256": "ec888f9f8db8a8f149a36530a04e21bcaeeb69753e00b332ff814a3bf553f791"
+          }
+        ],
+        "strict_Replay": true,
+        "actual_History_recovery_receipt_adapter": true,
+        "HTTP_journal_phases": [
+          "preview",
+          "lookup",
+          "write"
+        ],
+        "external_publications_and_receipts": [
+          1,
+          1
+        ],
+        "ports": [
+          "SQL_IAM_identity_Blob",
+          "initial_model_qualification_funding",
+          "execution_projection_persistence"
+        ],
+        "no_claims": [
+          "external_effect_reversed",
+          "PostgreSQL_real_model_or_whole_S4_passed",
+          "default_publication_enabled"
+        ]
+      }
+    },
+    {
+      "index": {
+        "path": ".tools/m3-publication-recovery-20261018/native-captures/8b162ac0b5b0418290aa384f6be866bf.witness.json",
+        "bytes": 2267,
+        "sha256": "5f2cf54b5618ff68de578470a08d1f7a573581a2f7e5c3b915539c08e986c831"
+      },
+      "capture_batch": "earlier_successful_development_probe",
+      "actual_identities_and_explicit_ports": {
+        "profile": "gridcrew.test.actual-publication-manual-recovery.v1",
+        "task_id": "8b162ac0-b5b0-4182-90aa-384f6be866bf",
+        "workflow_id": "actual-manual-publication-8b162ac0b5b0418290aa384f6be866bf",
+        "run_id": "01a14cd8-d55f-7480-abd5-2c04b4061b81",
+        "original_effect": "unknown",
+        "recovery_command": {
+          "schema_version": 1,
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "task_id": "8b162ac0-b5b0-4182-90aa-384f6be866bf",
+          "command_id": "e19da25f-1752-4843-a628-a0616e590ca8",
+          "command_type": "resume_compensation"
+        },
+        "actual_recovery_receipt": {
+          "command_id": "e19da25f-1752-4843-a628-a0616e590ca8",
+          "phase": "completed",
+          "result_code": "publication_manually_handled",
+          "result_summary": {
+            "run_id": "01a14cd8-d55f-7480-abd5-2c04b4061b81",
+            "outcome": "manual_handled",
+            "resolution_operation_id": "c6503748-58b2-539c-94be-35f881020484",
+            "resolution_evidence_id": "37daaa26-cac1-5f0d-89ea-17b6fc19060d",
+            "resolution_checksum": "e6893d908f084715310b778dbd59ce7829d76bb61ad4c0459ebedc6eb6a94052",
+            "disposition": "accept_unknown_effect",
+            "external_effect_reversed": false,
+            "compensation_operation_id": "286c329f-6d32-5e4a-bd8e-7a5d91e1f7ec"
+          },
+          "approval_outcome": null,
+          "input_revision": null
+        },
+        "native_close": "FAILED",
+        "histories": [
+          {
+            "path": ".tools/m3-publication-recovery-20261018/native-captures/8b162ac0b5b0418290aa384f6be866bf.Task.history.json",
+            "bytes": 128528,
+            "sha256": "d027b3d12e691a87abf15bc98b416306301eeab89458433bb0d284212ba4a5ba"
+          },
+          {
+            "path": ".tools/m3-publication-recovery-20261018/native-captures/8b162ac0b5b0418290aa384f6be866bf.approval.history.json",
+            "bytes": 26316,
+            "sha256": "7867333c04e3008e015172224ae179011bf9c6ef5ef320893c195fae4f99ac0b"
+          }
+        ],
+        "strict_Replay": true,
+        "HTTP_journal_phases": [
+          "preview",
+          "lookup",
+          "write"
+        ],
+        "external_publications_and_receipts": [
+          1,
+          1
+        ],
+        "ports": [
+          "SQL_IAM_identity_Blob",
+          "initial_model_qualification_funding",
+          "execution_projection_persistence"
+        ],
+        "no_claims": [
+          "external_effect_reversed",
+          "PostgreSQL_real_model_or_whole_S4_passed",
+          "default_publication_enabled"
+        ]
+      }
+    },
+    {
+      "index": {
+        "path": ".tools/m3-publication-recovery-20261018/native-captures/ac1c26bc12be48418810fbe14545f74d.witness.json",
+        "bytes": 2271,
+        "sha256": "1e48979f18b3733a52466fa3f2c9e283ef13f4fef3a05517ac3ee004cde6a203"
+      },
+      "capture_batch": "earlier_successful_development_probe",
+      "actual_identities_and_explicit_ports": {
+        "profile": "gridcrew.test.actual-publication-manual-recovery.v1",
+        "task_id": "ac1c26bc-12be-4841-8810-fbe14545f74d",
+        "workflow_id": "actual-manual-publication-ac1c26bc12be48418810fbe14545f74d",
+        "run_id": "01a14cd8-a520-760a-9223-7a5a4ef447fa",
+        "original_effect": "recorded",
+        "recovery_command": {
+          "schema_version": 1,
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "task_id": "ac1c26bc-12be-4841-8810-fbe14545f74d",
+          "command_id": "508d7fe8-43c5-4a80-81d1-297e3a14700c",
+          "command_type": "resume_compensation"
+        },
+        "actual_recovery_receipt": {
+          "command_id": "508d7fe8-43c5-4a80-81d1-297e3a14700c",
+          "phase": "completed",
+          "result_code": "publication_manually_handled",
+          "result_summary": {
+            "run_id": "01a14cd8-a520-760a-9223-7a5a4ef447fa",
+            "outcome": "manual_handled",
+            "resolution_operation_id": "9d647855-2509-52eb-8a29-10108bc11802",
+            "resolution_evidence_id": "5826d79f-85f2-5962-846d-6537f69c1beb",
+            "resolution_checksum": "a597c7497dcf3e0d375706a4ec6b469072387650485584bc8d9836d9546d7eab",
+            "disposition": "retain_recorded_effect",
+            "external_effect_reversed": false,
+            "compensation_operation_id": "267d22d9-26a0-532f-b125-a10b77411f76"
+          },
+          "approval_outcome": null,
+          "input_revision": null
+        },
+        "native_close": "CANCELED",
+        "histories": [
+          {
+            "path": ".tools/m3-publication-recovery-20261018/native-captures/ac1c26bc12be48418810fbe14545f74d.Task.history.json",
+            "bytes": 123336,
+            "sha256": "29682644bd3989f11aabeb6260be0bee72ab481a6063694d9904659ad37b0d30"
+          },
+          {
+            "path": ".tools/m3-publication-recovery-20261018/native-captures/ac1c26bc12be48418810fbe14545f74d.approval.history.json",
+            "bytes": 27808,
+            "sha256": "969bc7619ed11059cc3dcd35d45990c53bbba3e880d343de3b22448802d9a423"
+          }
+        ],
+        "strict_Replay": true,
+        "HTTP_journal_phases": [
+          "preview",
+          "lookup",
+          "write"
+        ],
+        "external_publications_and_receipts": [
+          1,
+          1
+        ],
+        "ports": [
+          "SQL_IAM_identity_Blob",
+          "initial_model_qualification_funding",
+          "execution_projection_persistence"
+        ],
+        "no_claims": [
+          "external_effect_reversed",
+          "PostgreSQL_real_model_or_whole_S4_passed",
+          "default_publication_enabled"
+        ]
+      }
+    },
+    {
+      "index": {
+        "path": ".tools/m3-publication-recovery-20261018/native-captures/d242de81102949e6ace1595362dab4eb.witness.json",
+        "bytes": 2318,
+        "sha256": "08fd6197b1fcb76f649623d88aa1603ff76fd16b1721ea81902325120b25582d"
+      },
+      "capture_batch": "final_candidate_native_group",
+      "actual_identities_and_explicit_ports": {
+        "profile": "gridcrew.test.actual-publication-manual-recovery.v1",
+        "task_id": "d242de81-1029-49e6-ace1-595362dab4eb",
+        "workflow_id": "actual-manual-publication-d242de81102949e6ace1595362dab4eb",
+        "run_id": "01a14cf4-57b9-79fa-8342-672d3b83e8f3",
+        "original_effect": "unknown",
+        "recovery_command": {
+          "schema_version": 1,
+          "tenant_id": "00000000-0000-0000-0000-000000000001",
+          "task_id": "d242de81-1029-49e6-ace1-595362dab4eb",
+          "command_id": "a9669d43-7016-4616-9ccf-59296d67dbb6",
+          "command_type": "resume_compensation"
+        },
+        "actual_recovery_receipt": {
+          "command_id": "a9669d43-7016-4616-9ccf-59296d67dbb6",
+          "phase": "completed",
+          "result_code": "publication_manually_handled",
+          "result_summary": {
+            "run_id": "01a14cf4-57b9-79fa-8342-672d3b83e8f3",
+            "outcome": "manual_handled",
+            "resolution_operation_id": "842725c7-ad7c-523f-89be-49d6506de833",
+            "resolution_evidence_id": "b895b8dc-09a8-5bdb-b699-640518354fd6",
+            "resolution_checksum": "a2c477516028e65cb284cb7469f654dc4bf7f992e1366f614353a29373682182",
+            "disposition": "accept_unknown_effect",
+            "external_effect_reversed": false,
+            "compensation_operation_id": "a0062ed1-3bae-5d85-aeee-cfabee79963c"
+          },
+          "approval_outcome": null,
+          "input_revision": null
+        },
+        "native_close": "FAILED",
+        "histories": [
+          {
+            "path": ".tools/m3-publication-recovery-20261018/native-captures/d242de81102949e6ace1595362dab4eb.Task.history.json",
+            "bytes": 128528,
+            "sha256": "eafb1872138a0967000827ca5f4f9fa471b40e48e652d514182d492225214936"
+          },
+          {
+            "path": ".tools/m3-publication-recovery-20261018/native-captures/d242de81102949e6ace1595362dab4eb.approval.history.json",
+            "bytes": 26319,
+            "sha256": "b3ff8f3e8310c8c65633d781417072e522a147edc62ebb6cbe03a4715c16e89f"
+          }
+        ],
+        "strict_Replay": true,
+        "actual_History_recovery_receipt_adapter": true,
+        "HTTP_journal_phases": [
+          "preview",
+          "lookup",
+          "write"
+        ],
+        "external_publications_and_receipts": [
+          1,
+          1
+        ],
+        "ports": [
+          "SQL_IAM_identity_Blob",
+          "initial_model_qualification_funding",
+          "execution_projection_persistence"
+        ],
+        "no_claims": [
+          "external_effect_reversed",
+          "PostgreSQL_real_model_or_whole_S4_passed",
+          "default_publication_enabled"
+        ]
+      }
+    }
+  ],
+  "validation": {
+    "software": {
+      "exit_code": 0,
+      "passed": 4291,
+      "deselected": 451,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 1002.34,
+      "new_net": 51,
+      "added_case_ids": [
+        "apps.api.tests.test_execution_inspector::test_query_pins_current_run_and_does_not_expose_issued_projection_sequence[manual_handled]",
+        "apps.api.tests.test_private_model_evidence::test_manual_evidence_creation_rejects_reserved_runtime_sources_before_storage[task_agent_compensation_v1]",
+        "apps.api.tests.test_private_model_evidence::test_manual_evidence_creation_rejects_reserved_runtime_sources_before_storage[task_publication_resolution_v1]",
+        "apps.api.tests.test_publication_recovery_routes::test_human_reads_current_frame_and_persists_explicit_disposition_without_applying_it",
+        "apps.api.tests.test_publication_recovery_routes::test_recovery_http_rejects_unprivileged_stale_or_client_asserted_resolution[endpoint]",
+        "apps.api.tests.test_publication_recovery_routes::test_recovery_http_rejects_unprivileged_stale_or_client_asserted_resolution[false_reversal]",
+        "apps.api.tests.test_publication_recovery_routes::test_recovery_http_rejects_unprivileged_stale_or_client_asserted_resolution[permission]",
+        "apps.api.tests.test_publication_recovery_routes::test_recovery_http_rejects_unprivileged_stale_or_client_asserted_resolution[stale_frame]",
+        "apps.api.tests.test_publication_recovery_routes::test_recovery_http_rejects_unprivileged_stale_or_client_asserted_resolution[unbounded_fields]",
+        "packages.py.contracts.tests.test_m3_publication_recovery_contracts::test_automatic_baseline_never_grants_manual_external_effect_governance",
+        "packages.py.contracts.tests.test_m3_publication_recovery_contracts::test_human_selection_cannot_claim_an_external_reversal_or_authorize_new_IO[no_effect]",
+        "packages.py.contracts.tests.test_m3_publication_recovery_contracts::test_human_selection_cannot_claim_an_external_reversal_or_authorize_new_IO[override_budget]",
+        "packages.py.contracts.tests.test_m3_publication_recovery_contracts::test_human_selection_cannot_claim_an_external_reversal_or_authorize_new_IO[retry_write]",
+        "packages.py.contracts.tests.test_m3_publication_recovery_contracts::test_human_selection_cannot_claim_an_external_reversal_or_authorize_new_IO[rolled_back]",
+        "packages.py.contracts.tests.test_m3_publication_recovery_contracts::test_legacy_fixed_recovery_and_cleanup_json_keep_original_shape",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[accepted_receipt]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[accepted_run]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[command_actor]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[command_payload]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[evidence]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[evidence_profile]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[evidence_scope]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[evidence_time]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[frame]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[human_approval]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[operation]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[permission]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[pointer]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[source_version]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_cleanup_requires_unchanged_accepted_disposition_and_current_human_authority[task_version]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_disposition_and_accepted_receipt_are_atomic_and_retry_is_idempotent[AuditEvent]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_disposition_and_accepted_receipt_are_atomic_and_retry_is_idempotent[Evidence]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_disposition_and_accepted_receipt_are_atomic_and_retry_is_idempotent[OutboxEvent]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_live_Update_rechecks_manual_governance_after_command_persistence[human]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_live_Update_rechecks_manual_governance_after_command_persistence[identity]",
+        "packages.py.persistence.tests.test_publication_resolution_safety::test_live_Update_rechecks_manual_governance_after_command_persistence[permission]",
+        "packages.py.persistence.tests.test_task_publication_recovery::test_human_cannot_substitute_known_and_unknown_external_outcomes[accept_unknown_effect]",
+        "packages.py.persistence.tests.test_task_publication_recovery::test_human_cannot_substitute_known_and_unknown_external_outcomes[retain_recorded_effect]",
+        "packages.py.persistence.tests.test_task_publication_recovery::test_late_original_receipt_invalidates_reviewed_unknown_disposition_without_new_HTTP[False]",
+        "packages.py.persistence.tests.test_task_publication_recovery::test_late_original_receipt_invalidates_reviewed_unknown_disposition_without_new_HTTP[True]",
+        "packages.py.persistence.tests.test_task_publication_recovery::test_manual_resolution_only_abandons_its_owned_local_delivery_and_retains_external_facts",
+        "packages.py.persistence.tests.test_task_publication_recovery::test_original_human_recovery_handles_retained_or_unknown_effect_without_new_HTTP[False]",
+        "packages.py.persistence.tests.test_task_publication_recovery::test_original_human_recovery_handles_retained_or_unknown_effect_without_new_HTTP[True]",
+        "tests.test_m3_task_agent_controls::test_compensation_failure_rolls_back_owned_disable_receipt_and_audit[Evidence]",
+        "tests.test_m3_task_agent_controls::test_original_recovery_can_read_protected_Agent_cleanup_after_native_Run_closes[cancelled-True]",
+        "tests.test_m3_task_agent_controls::test_original_recovery_can_read_protected_Agent_cleanup_after_native_Run_closes[failed-False]",
+        "workers.dispatcher.tests.test_publication_recovery_receipt::test_manual_recovery_receipt_repair_requires_completed_original_cleanup_History[missing_compensation]",
+        "workers.dispatcher.tests.test_publication_recovery_receipt::test_manual_recovery_receipt_repair_requires_completed_original_cleanup_History[valid]",
+        "workers.dispatcher.tests.test_publication_recovery_receipt::test_manual_recovery_receipt_repair_requires_completed_original_cleanup_History[wrong_activity]",
+        "workers.dispatcher.tests.test_publication_recovery_receipt::test_manual_recovery_receipt_repair_requires_completed_original_cleanup_History[wrong_mode]",
+        "workers.dispatcher.tests.test_publication_recovery_receipt::test_manual_recovery_receipt_repair_requires_completed_original_cleanup_History[wrong_task]"
+      ],
+      "removed_case_ids": [],
+      "previous_reference": {
+        "path": ".tools/m3-publication-results-20261018/software-final.xml",
+        "bytes": 1259984,
+        "sha256": "a9d85b4601fa55ff0c82d9e292cc5a04a582fb00b2ef72b12debd41d2a8012ad"
+      },
+      "normalization_only_existing_UUID_literals_in_exact_functions": [
+        "packages.py.contracts.tests.test_document_transport::test_transport_rejects_unbounded_unlinked_or_unversioned_metadata[",
+        "packages.py.contracts.tests.test_m3_document_connector::test_read_input_cannot_select_endpoint_or_bypass_bounds[",
+        "packages.py.contracts.tests.test_m3_knowledge::test_source_rejects_invalid_or_client_asserted_facts["
+      ],
+      "command": ".venv/bin/python -m pytest -q -m 'not integration and not e2e' --tb=short --junitxml=.tools/m3-publication-recovery-20261018/software-final.xml",
+      "owned_loopback_permission": true
+    },
+    "native_Temporal": {
+      "exit_code": 0,
+      "passed": 47,
+      "deselected": 9,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 225.67,
+      "selection": "eleven original Agent approval/handoff/escalation/replan/input/preview/write/result/recovery modules, integration",
+      "actual_original_Task_human_approval_child_and_recovery_Update": true,
+      "actual_History_recovery_receipt_adapter": true,
+      "actual_File_Skill_nested_Tool_M1_publication_and_manual_cleanup": true,
+      "strict_parent_child_Replay": true
+    },
+    "real_HTTP": {
+      "exit_code": 0,
+      "passed": 37,
+      "deselected": 0,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 23.42,
+      "selection": "five persistent document/protocol/preview/write/result HTTP modules"
+    },
+    "unique_native_HTTP_disjoint_from_software": 84,
+    "other_integration_e2e_not_run": 367,
+    "focused_software": {
+      "exit_code": 0,
+      "passed": 29,
+      "deselected": 0,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 205.44,
+      "included_in_full_software": true
+    },
+    "late_receipt_repeat": {
+      "exit_code": 0,
+      "passed": 2,
+      "deselected": 5,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 14.63,
+      "included_in_full_software": true
+    },
+    "native_repeat": {
+      "exit_code": 0,
+      "passed": 2,
+      "deselected": 0,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 26.75,
+      "same_cases_included_in_final_native_group": true,
+      "successful_saved_runs": 6,
+      "final_candidate_saved_runs": 2,
+      "earlier_development_probe_runs_retained": 4,
+      "histories_per_run": 2,
+      "later_four_runs_also_verify_actual_History_adapter": true
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "ruff_format": {
+      "exit_code": 0,
+      "files": 1203
+    },
+    "mypy": {
+      "exit_code": 0,
+      "source_files": 951
+    },
+    "TS_typecheck_and_lint": {
+      "exit_code": 0,
+      "offline": true
+    },
+    "offline_wheels": {
+      "exit_code": 0,
+      "packages": 6,
+      "exact_modules": 21
+    },
+    "freeze": {
+      "exit_code": 0,
+      "sources": 20
+    },
+    "lock": {
+      "exit_code": 0,
+      "packages": 110
+    },
+    "secret_scan": {
+      "exit_code": 0,
+      "source_files": 1592
+    },
+    "strict_baseline": {
+      "exit_code": 0,
+      "prototype_docx_archive": true
+    },
+    "generated_contracts": {
+      "exit_code": 0,
+      "additive_API_intentionally_regenerated": true,
+      "all_existing_routes_and_existing_schema_fields_unchanged": true,
+      "old_M2_payload_bytes_covered_by_contract_tests": true
+    }
+  },
+  "implemented_boundaries": [
+    "separate_human_task_resolve_publication_permission_not_automatically_granted",
+    "only_reviewed_recorded_or_unknown_effect_acceptance_never_claims_reversal",
+    "server_snapshot_current_command_original_Run_approval_preview_sends_responses_and_source_rechecked",
+    "late_original_response_preserved_and_stale_unknown_review_rejected_before_acceptance_or_cleanup",
+    "resolution_Evidence_operation_Audit_Outbox_and_accepted_receipt_atomic",
+    "ordered_Agent_cleanup_Evidence_atomic_and_original_recovery_can_read_after_native_failure_or_cancel",
+    "publication_failure_patch_enters_original_compensation_wait_and_preserves_original_failure",
+    "original_Update_History_repair_requires_actual_completed_cleanup_and_exact_mode_Task_activity",
+    "four_Tool_operations_no_additional_lookup_no_second_PUT_no_budget_reset"
+  ],
+  "first_failures_and_repairs": [
+    {
+      "log": {
+        "path": ".tools/m3-publication-recovery-20261018/compat-first.log",
+        "bytes": 113,
+        "sha256": "6ce58b4b669e537492cec1107241f164b9c94c6006cddf94d8eaef6648bf7134"
+      },
+      "cause_and_repair": "Nonexistent selected test path; zero cases, then corrected selection"
+    },
+    {
+      "log": {
+        "path": ".tools/m3-publication-recovery-20261018/compat-second.log",
+        "bytes": 3212,
+        "sha256": "e37e32a262e24915904e8712e5bce753232f98660e10b5c6105cae0275746871"
+      },
+      "cause_and_repair": "Explicit SQL adapter lacked Evidence lookup; adapter fixed"
+    },
+    {
+      "log": {
+        "path": ".tools/m3-publication-recovery-20261018/compat-third.log",
+        "bytes": 977,
+        "sha256": "2ccc04f54ef9c68820efc17e229e07e77c4aaaf5c5f9a226888d27b0d516bbe4"
+      },
+      "cause_and_repair": "Old assertion omitted the newly protected compensation Evidence; verify kind"
+    },
+    {
+      "log": {
+        "path": ".tools/m3-publication-recovery-20261018/recovery-first.log",
+        "bytes": 1327,
+        "sha256": "cd0e628e3d4f5ae965004aa994a9c74ab4ee499a1260b1322490d55c214dc14f"
+      },
+      "cause_and_repair": "IAM fixture context lacked actual current policy version reference"
+    },
+    {
+      "log": {
+        "path": ".tools/m3-publication-recovery-20261018/safety-first.log",
+        "bytes": 2489,
+        "sha256": "025859d74973392424afc95fa3252cbfc35bf189dcda3392d786783082f042c2"
+      },
+      "cause_and_repair": "Expected rejection set omitted actual InvalidMutation"
+    },
+    {
+      "log": {
+        "path": ".tools/m3-publication-recovery-20261018/api-first.log",
+        "bytes": 1760,
+        "sha256": "ce12a76cdedc6dde26ddc2554d47fdf0c9132c9f7ac9b339cc462298c369edf5"
+      },
+      "cause_and_repair": "Wrong AuthorizationSnapshot import; corrected test source"
+    },
+    {
+      "log": {
+        "path": ".tools/m3-publication-recovery-20261018/api-second.log",
+        "bytes": 2484,
+        "sha256": "85c91e88085c304cb5720d226c0936c8cd1e62ccd5b9a43be5b85223fd621ee4"
+      },
+      "cause_and_repair": "New GET missed no-store and fixture omitted correlation/trace; production header and fixture fixed"
+    },
+    {
+      "log": {
+        "path": ".tools/m3-publication-recovery-20261018/recovery-third.log",
+        "bytes": 2211,
+        "sha256": "879dfae61969289b262f3baa4249552f88a771be0bb2495362b8c1f30eb26f56"
+      },
+      "cause_and_repair": "Preview business checksum confused with full Evidence document checksum"
+    },
+    {
+      "log": {
+        "path": ".tools/m3-publication-recovery-20261018/safety-second.log",
+        "bytes": 27660,
+        "sha256": "ecd034f572b85183ea49bdba3aaef6326d28f8d3c9efa9074800813f508bb404"
+      },
+      "cause_and_repair": "Batch loaded the same preview checksum defect before correction; no guard relaxed"
+    },
+    {
+      "log": {
+        "path": ".tools/m3-publication-recovery-20261018/api-third.log",
+        "bytes": 2961,
+        "sha256": "8d90743a38314144d282c35d63c6180bc59ab06bcc19db492ba372ee9325bf58"
+      },
+      "cause_and_repair": "Batch loaded the same preview checksum defect before correction"
+    },
+    {
+      "log": {
+        "path": ".tools/m3-publication-recovery-20261018/late-receipt.log",
+        "bytes": 3173,
+        "sha256": "0d8521e66ce45af0d954f7186f68193d1a1b3a1c0edddfecdc050c27c83a5593"
+      },
+      "cause_and_repair": "Test selected the older fixture store with predecessor port; use actual full predecessor store"
+    },
+    {
+      "log": {
+        "path": ".tools/m3-publication-recovery-20261018/mypy-final.log",
+        "bytes": 466,
+        "sha256": "cadf12272afe018e398a6207b548f3ab5c91a2b766c38771c198aa5bb39ab3bc"
+      },
+      "cause_and_repair": "New test optional JSON indexing; replaced with typed document parsing"
+    }
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-publication-recovery-20261018/api-first.log",
+      "bytes": 1760,
+      "sha256": "ce12a76cdedc6dde26ddc2554d47fdf0c9132c9f7ac9b339cc462298c369edf5"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/api-lint.log",
+      "bytes": 7457,
+      "sha256": "166b7ebde4bd157a92c255d8ef77b55c922f4f3a0328ae35d11880a266cd3747"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/api-second.log",
+      "bytes": 2484,
+      "sha256": "85c91e88085c304cb5720d226c0936c8cd1e62ccd5b9a43be5b85223fd621ee4"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/api-third.log",
+      "bytes": 2961,
+      "sha256": "8d90743a38314144d282c35d63c6180bc59ab06bcc19db492ba372ee9325bf58"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/baseline-before-record.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/build-api.log",
+      "bytes": 118,
+      "sha256": "508e304f43105388316dd58ae1c086e6bc1de2935cd65e680c0e6ecf4e7644cf"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/build-application.log",
+      "bytes": 126,
+      "sha256": "2aaf997c687c28203bca75570362b406212db75e12c0e8adf89396b05d4cfbe8"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/build-contracts.log",
+      "bytes": 124,
+      "sha256": "b308ddf5b032a6a5f9947430ef4ee3c9df2a0d31691df2dce581fd257b53ceb9"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/build-dispatcher.log",
+      "bytes": 125,
+      "sha256": "548843f09f3ac28c19a281b93bfd6bcbb07d146ca2cb46dacc3dfd7378a6de49"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/build-persistence.log",
+      "bytes": 126,
+      "sha256": "828d73d196a023be9ad28203a6b12509ef291d88349218c1610618a78dacf50c"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/build-temporal-workflows.log",
+      "bytes": 133,
+      "sha256": "a23bf405870479dd21eeb0c47de20c4bb147b48f4ae6c909f4cc56c7c31a12d8"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/compat-first.log",
+      "bytes": 113,
+      "sha256": "6ce58b4b669e537492cec1107241f164b9c94c6006cddf94d8eaef6648bf7134"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/compat-fourth.log",
+      "bytes": 100,
+      "sha256": "d1a8242198b2cf2607b7b6fa768dafcf9e0894e829ee57413cbc644804368b7b"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/compat-second.log",
+      "bytes": 3212,
+      "sha256": "e37e32a262e24915904e8712e5bce753232f98660e10b5c6105cae0275746871"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/compat-third.log",
+      "bytes": 977,
+      "sha256": "2ccc04f54ef9c68820efc17e229e07e77c4aaaf5c5f9a226888d27b0d516bbe4"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/contracts-final.log",
+      "bytes": 506,
+      "sha256": "cfe1f4efc1c7d5146d7b3e593ff64a29566ef61137b23dba037cb73d2e051444"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/contracts-lint.log",
+      "bytes": 38,
+      "sha256": "aac3a0503d8b95052cc85fb9f1717dc82b74aa55853a5aa9749b41e30275d472"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/dispatcher-lint.log",
+      "bytes": 1331,
+      "sha256": "b0534e2e8367852b09841315f255ca73d0b8203303f2b5b18ef1980786f8e2c0"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/docs-format-final.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/docs-format-write-final.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/docs-format.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/docs-record-format.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/fixture-lint.log",
+      "bytes": 5550,
+      "sha256": "b18f99b2a100f5614411dfe00537208d4b10d133c75898abbe8db69c82a65f2e"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/focused-final.log",
+      "bytes": 751,
+      "sha256": "e49941412232e5738b2dada82317e6f9cadee83328ddd3f5d2624cdc88a6f2f8"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/format-final.log",
+      "bytes": 29,
+      "sha256": "60247946572623a9a37e7be4926573a2deac77c24249f984d98678fe7ec3d283"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/format-first.log",
+      "bytes": 47,
+      "sha256": "34295d36ea4918882dbf393644b5df476fe868626393ac5f97d412bf2674f650"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/format-fourth.log",
+      "bytes": 26,
+      "sha256": "e9c0b8040bb66f5792a0ea848b558e0d8e6758547a66e337430356a37af3fda8"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/freeze-final.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/http-final.log",
+      "bytes": 737,
+      "sha256": "f6a4d89bf534ee85669d9b9c838589a01b290e5240f06ad822f4122e8a27f33e"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/late-receipt-second.log",
+      "bytes": 759,
+      "sha256": "5ee149f534b4fc9ac27c0a7b73762b862209cc3c701f2b6f437a466f4016d66f"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/late-receipt.log",
+      "bytes": 3173,
+      "sha256": "0d8521e66ce45af0d954f7186f68193d1a1b3a1c0edddfecdc050c27c83a5593"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/lint-final.log",
+      "bytes": 274,
+      "sha256": "be734c70ee28736f4b41c3f76b7b2dca76eeb8aa42b865bf70fb2470eb4ac490"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/lock-final.log",
+      "bytes": 30,
+      "sha256": "5725dd31cbf72375c4fa20e0c7317c96b87de8dc169bd24fe7fa3b1521243a65"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/mypy-eighth.log",
+      "bytes": 45,
+      "sha256": "1f61e2a2e6e3e1dabf92b33a16a51a5f8d3b113d4f911a2186c0feb1ee75932f"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/mypy-fifth.log",
+      "bytes": 910,
+      "sha256": "81cc6483c8f675e98ca82c94cf54bd875c2e575385078b409d6f62b93d76ffee"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/mypy-final-second.log",
+      "bytes": 45,
+      "sha256": "1f61e2a2e6e3e1dabf92b33a16a51a5f8d3b113d4f911a2186c0feb1ee75932f"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/mypy-final-third.log",
+      "bytes": 45,
+      "sha256": "1f61e2a2e6e3e1dabf92b33a16a51a5f8d3b113d4f911a2186c0feb1ee75932f"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/mypy-final.log",
+      "bytes": 466,
+      "sha256": "cadf12272afe018e398a6207b548f3ab5c91a2b766c38771c198aa5bb39ab3bc"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/mypy-first.log",
+      "bytes": 207,
+      "sha256": "4addb8f1b336e85e847a26f37753ae5f46a81e4e9e69203e87914f33f7ad989e"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/mypy-fourth.log",
+      "bytes": 210,
+      "sha256": "655cec8ecbce73fc149ef2a49ab27c4ccc1837b418838dc0e35011dcd50a63ec"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/mypy-second.log",
+      "bytes": 299,
+      "sha256": "7eeeefe7b9ac65c9692fd7cf30fd17239665d6ab92af7a549ef9be1c823a2f67"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/mypy-seventh.log",
+      "bytes": 45,
+      "sha256": "578b5ab09d6e5cc1a246db3e59288554ff198e6b451ad88a06f2171c7dda337e"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/mypy-sixth.log",
+      "bytes": 435,
+      "sha256": "f4c603a22c92a40779863c72fe86fd4cd364524b4b743d355337b8d20b6c4a4a"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/mypy-third.log",
+      "bytes": 238,
+      "sha256": "d388872f3e2ff2f81a0e37fee66f816e9f9457b7377e759e0196ebd4e81f88f3"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/native-final.log",
+      "bytes": 764,
+      "sha256": "2c475bb9973916517f1219491d15228c42edc0437b3e9653be6968d7f4f4df22"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/native-first.log",
+      "bytes": 626,
+      "sha256": "42244571ccab2e7c90c49043935cf2fa1a5099f537986870f7b3ea1ce91910c7"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/native-lint-second.log",
+      "bytes": 1275,
+      "sha256": "db4132c9d9089ca654764b7bf792ffb20c58a097132f5742f9838e79f9d42588"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/native-lint.log",
+      "bytes": 15016,
+      "sha256": "da60b44b887cba7b394c716395f61dde7d84329746424ed8bcc743d4ef1c06d0"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/native-second.log",
+      "bytes": 739,
+      "sha256": "62523aa710de29f888cc282533915ba85d28fb22c31f4eaac3ea5b91f4614f36"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/openapi-generation.log",
+      "bytes": 45,
+      "sha256": "2d180ee3d74290e7ad9d5e4fc87ddcc2a41aad0d1fa8dd5c9891503dd96c6d39"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/recovery-debug.log",
+      "bytes": 1763,
+      "sha256": "21dcd20c39efbe898a8b4f99abb8a3e8fdbc790c50573a92dcb608bb6d6d5898"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/recovery-fifth.log",
+      "bytes": 627,
+      "sha256": "e449d34d11b33263835856235fd7110dc2fcd87e0ae0fa2dd00deb52da22cc43"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/recovery-first.log",
+      "bytes": 1327,
+      "sha256": "cd0e628e3d4f5ae965004aa994a9c74ab4ee499a1260b1322490d55c214dc14f"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/recovery-fourth.log",
+      "bytes": 626,
+      "sha256": "d6a8fdd33dbe374210aba9214fadc56e9a9c3a140e9ea93cfbcfa4f69a70e75b"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/recovery-lint-second.log",
+      "bytes": 6309,
+      "sha256": "7dd1408663667703a78b32e1763012bc7dd619f5fe3dbf74cbf85f4fe55a4869"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/recovery-lint-third.log",
+      "bytes": 7117,
+      "sha256": "2246911fbbd55b0779f430f601b7869c3e5c5de2bdf0f11027b1c55c99d11119"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/recovery-second.log",
+      "bytes": 626,
+      "sha256": "bc9ee748be3dc2355bef3c436a84bb60d05a4343a76c6c4cd81ed631ef06a0a4"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/recovery-third.log",
+      "bytes": 2211,
+      "sha256": "879dfae61969289b262f3baa4249552f88a771be0bb2495362b8c1f30eb26f56"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/repair-lint.log",
+      "bytes": 11162,
+      "sha256": "1388c9870b752a603831c9b8c76d6a8e73fa563234404703e57035e260da6f66"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/ruff-final.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/ruff-first.log",
+      "bytes": 75103,
+      "sha256": "9ccd9a339295031a1385c822c2879c347f484cfc75c27b6c48e6d268422f4440"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/ruff-fourth.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/ruff-second.log",
+      "bytes": 187,
+      "sha256": "efa31b08cab548a4b7625699451303bcb0148b40837e0ec6a9e8f64884b013e3"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/ruff-third.log",
+      "bytes": 727,
+      "sha256": "414013c86c46366088dfde215ecc3da3299d0a4345e1e5607bf42f1308ad255f"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/safety-first.log",
+      "bytes": 2489,
+      "sha256": "025859d74973392424afc95fa3252cbfc35bf189dcda3392d786783082f042c2"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/safety-lint.log",
+      "bytes": 6163,
+      "sha256": "f4ac3394ed0cd48cd45a75f18851b4aab4c98f12b5862fc956bbec1826bb72df"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/safety-second.log",
+      "bytes": 27660,
+      "sha256": "ecd034f572b85183ea49bdba3aaef6326d28f8d3c9efa9074800813f508bb404"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/secrets-before-record.log",
+      "bytes": 41,
+      "sha256": "c2be2ea3db39e71e9c516166489abb68595c347fa1390117acf1cd1dad55e4f2"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/secrets-final.log",
+      "bytes": 41,
+      "sha256": "c2be2ea3db39e71e9c516166489abb68595c347fa1390117acf1cd1dad55e4f2"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/software-final.log",
+      "bytes": 5491,
+      "sha256": "c155b18213f8904930e13f17ceea0bf3a514688fcbfcd66f6160c1068cc27ff8"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/source-final.log",
+      "bytes": 113,
+      "sha256": "31780497d167a265a813900d1509152bf3bed81009f7a14653c1bd7dce20c8e4"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/typecheck-final.log",
+      "bytes": 289,
+      "sha256": "ddc8803808b5e77f54328c4f51fdb2c65a81bc0370d908b48e7109e6f7d7769b"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/typescript-format.log",
+      "bytes": 45,
+      "sha256": "f408f592217038ec504b67155d6aed9e3bf96baa95ee210167c992290e4baf94"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/typescript-generation.log",
+      "bytes": 123,
+      "sha256": "a08fd4c91826a6d40a9552d19d440247b669ef9dcab274fdd15eeff4a029cc17"
+    }
+  ],
+  "junit": [
+    {
+      "path": ".tools/m3-publication-recovery-20261018/focused-final.xml",
+      "bytes": 6003,
+      "sha256": "7262dd9a6b477d0cf33f4493047997c61aa365ed13e76de597b65155b5efa5a6"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/http-final.xml",
+      "bytes": 6219,
+      "sha256": "09bff45404736da1996b4d74607ea3b12bc79c084215782e90eb996e438c62f4"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/late-receipt-second.xml",
+      "bytes": 652,
+      "sha256": "62a76123efdd5563a400dcac1c8936e09cd585a0d97c82e27292efe0756e549e"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/late-receipt.xml",
+      "bytes": 3413,
+      "sha256": "177bce650f5affee18fe7ad85bf91d0beafe837064de7cfdddd1b3d434abc01c"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/native-final.xml",
+      "bytes": 9121,
+      "sha256": "14ae84505beccaf9fddba888a5e95119ef8f1a0acff3aeeab195f631c5d73641"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/native-second.xml",
+      "bytes": 608,
+      "sha256": "325e4b1885ca9e8869ddb10f53687d9f0e1539d5390bd8d21b83c57eddb32214"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/safety-second.xml",
+      "bytes": 28860,
+      "sha256": "6b19fc499e19c2c9bc05a8875725a094ca82628b8436679f4099723b46ffe562"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/software-final.xml",
+      "bytes": 1269843,
+      "sha256": "af0b7347f78121c510637cfb3db0ede36440c3e0c432dcc017008f23ec623757"
+    }
+  ],
+  "verifier_sources": [
+    {
+      "path": ".tools/m3-publication-recovery-20261018/verify_sources.py",
+      "bytes": 5120,
+      "sha256": "ddbd1fecd78ddee9696c6b84c3df63c283e049767e921855cfe37b3890fddad1"
+    },
+    {
+      "path": ".tools/m3-publication-recovery-20261018/make_record.py",
+      "bytes": 12232,
+      "sha256": "be2d6fbdf692e995661b719fb3beb34dec22df9d4aba9fcd9c781375f5b390a1"
+    }
+  ],
+  "M2_baseline": {
+    "product": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+    "documentation_closure": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "tag": "refs/tags/codex/m2-s8-accepted-20261008",
+    "content_import": "e9304f5eda64a1480dfd97a53d8a6d392d6b84d0",
+    "handoff": "docs/baseline/M2_M3_BASELINE_HANDOFF.md",
+    "history_and_original_documents_preserved": true
+  },
+  "explicit_test_ports": [
+    "SQL_IAM_identity_Blob",
+    "initial_model_qualification_funding",
+    "execution_projection_persistence"
+  ],
+  "no_claims": [
+    "external_effect_reversed",
+    "PostgreSQL_or_database_integration_passed",
+    "real_model_or_whole_S4_passed",
+    "default_publication_enabled",
+    "three_evaluation_rounds_or_final_24_passed"
+  ],
+  "default_publication_tool_enabled": false,
+  "real_model_generations": 0,
+  "budget_CNY": {
+    "total": 500,
+    "daily": 100,
+    "round": 30,
+    "Task": 1
+  },
+  "paused": [
+    "Docker/PostgreSQL verification",
+    "frontend/preview backend"
+  ],
+  "S8_requires_separate_authorization": true,
+  "pushed": false,
+  "remaining": [
+    "complete_default_deployment_and_persistent_integration",
+    "real_main_fallback_budget_usage_billing_and_performance",
+    "real_Fixture_Dataset_Suite_and_three_rounds",
+    "release_gray_rollout_rollback_and_original_Task_Schedule_fixed_versions",
+    "full_R0_R8_Q_W_X_Replay_recovery_disaster_recovery",
+    "S7_all_24_preindependent_gates_then_separately_authorized_S8"
+  ]
+}

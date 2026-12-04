@@ -1,0 +1,273 @@
+{
+  "events": [
+    {
+      "eventId": "1",
+      "eventTime": "2026-10-21T09:42:09.047655Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_EXECUTION_STARTED",
+      "taskId": "1048628",
+      "workflowExecutionStartedEventAttributes": {
+        "workflowType": {
+          "name": "ScheduledEmployeeWorkflow"
+        },
+        "taskQueue": {
+          "name": "gridcrew.execution.workflow.v1",
+          "kind": "TASK_QUEUE_KIND_NORMAL"
+        },
+        "input": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "anNvbi9wbGFpbg=="
+              },
+              "data": "eyJzY2hlbWFfdmVyc2lvbiI6MiwidGVuYW50X2lkIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxIiwic2NoZWR1bGVfaWQiOiIzN2VhYjIzYS1kNzhkLTRkYjktODk4NS02OTg1ZmI5NTJkNzkiLCJyZXZpc2lvbiI6MX0="
+            }
+          ]
+        },
+        "workflowTaskTimeout": "10s",
+        "originalExecutionRunId": "01a15dd6-ed97-79fa-98a2-610e2bdfaf48",
+        "identity": "temporal-scheduler-default-gc-schedule-v1-00000000000000000000000000000001-37eab23ad78d4db989856985fb952d79",
+        "firstExecutionRunId": "01a15dd6-ed97-79fa-98a2-610e2bdfaf48",
+        "attempt": 1,
+        "firstWorkflowTaskBackoff": "0s",
+        "searchAttributes": {
+          "indexedFields": {
+            "TemporalScheduledStartTime": {
+              "metadata": {
+                "type": "RGF0ZXRpbWU=",
+                "encoding": "anNvbi9wbGFpbg=="
+              },
+              "data": "IjIwMjYtMTAtMjFUMDk6NDI6MDhaIg=="
+            },
+            "TemporalScheduledById": {
+              "metadata": {
+                "type": "S2V5d29yZA==",
+                "encoding": "anNvbi9wbGFpbg=="
+              },
+              "data": "ImdjLXNjaGVkdWxlLXYxLTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAxLTM3ZWFiMjNhZDc4ZDRkYjk4OTg1Njk4NWZiOTUyZDc5Ig=="
+            }
+          }
+        },
+        "workflowId": "gc-schedule-v1-00000000000000000000000000000001-37eab23ad78d4db989856985fb952d79-occurrence-2026-10-21T09:42:08Z",
+        "priority": {}
+      }
+    },
+    {
+      "eventId": "2",
+      "eventTime": "2026-10-21T09:42:09.047682Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED",
+      "taskId": "1048629",
+      "workflowTaskScheduledEventAttributes": {
+        "taskQueue": {
+          "name": "gridcrew.execution.workflow.v1",
+          "kind": "TASK_QUEUE_KIND_NORMAL"
+        },
+        "startToCloseTimeout": "10s",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "3",
+      "eventTime": "2026-10-21T09:42:09.387019Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
+      "taskId": "1048654",
+      "workflowTaskStartedEventAttributes": {
+        "scheduledEventId": "2",
+        "identity": "92229@joiefudeMac-mini.local",
+        "requestId": "da3ecedc-20f4-461b-bc52-84c6677a2a8a",
+        "historySizeBytes": "863",
+        "workerVersion": {
+          "buildId": "9aadd67d25b6fc8809db61f9618b0c7e"
+        }
+      }
+    },
+    {
+      "eventId": "4",
+      "eventTime": "2026-10-21T09:42:09.525770Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
+      "taskId": "1048658",
+      "workflowTaskCompletedEventAttributes": {
+        "scheduledEventId": "2",
+        "startedEventId": "3",
+        "identity": "92229@joiefudeMac-mini.local",
+        "workerVersion": {
+          "buildId": "9aadd67d25b6fc8809db61f9618b0c7e"
+        },
+        "sdkMetadata": {
+          "coreUsedFlags": [
+            1,
+            2,
+            3
+          ],
+          "sdkName": "temporal-python",
+          "sdkVersion": "1.30.0"
+        },
+        "meteringMetadata": {}
+      }
+    },
+    {
+      "eventId": "5",
+      "eventTime": "2026-10-21T09:42:09.525817Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_SCHEDULED",
+      "taskId": "1048659",
+      "activityTaskScheduledEventAttributes": {
+        "activityId": "start-formal-occurrence",
+        "activityType": {
+          "name": "gridcrew.execution.schedule.start_occurrence.v1"
+        },
+        "taskQueue": {
+          "name": "gridcrew.execution.control.v1",
+          "kind": "TASK_QUEUE_KIND_NORMAL"
+        },
+        "header": {},
+        "input": {
+          "payloads": [
+            {
+              "metadata": {
+                "encoding": "anNvbi9wbGFpbg=="
+              },
+              "data": "eyJzY2hlbWFfdmVyc2lvbiI6MiwidGVuYW50X2lkIjoiMDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAxIiwic2NoZWR1bGVfaWQiOiIzN2VhYjIzYS1kNzhkLTRkYjktODk4NS02OTg1ZmI5NTJkNzkiLCJyZXZpc2lvbiI6MSwid29ya2Zsb3dfaWQiOiJnYy1zY2hlZHVsZS12MS0wMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMS0zN2VhYjIzYWQ3OGQ0ZGI5ODk4NTY5ODVmYjk1MmQ3OS1vY2N1cnJlbmNlLTIwMjYtMTAtMjFUMDk6NDI6MDhaIiwicnVuX2lkIjoiMDFhMTVkZDYtZWQ5Ny03OWZhLTk4YTItNjEwZTJiZGZhZjQ4In0="
+            }
+          ]
+        },
+        "scheduleToCloseTimeout": "300s",
+        "scheduleToStartTimeout": "300s",
+        "startToCloseTimeout": "90s",
+        "heartbeatTimeout": "5s",
+        "workflowTaskCompletedEventId": "4",
+        "retryPolicy": {
+          "initialInterval": "1s",
+          "backoffCoefficient": 2.0,
+          "maximumInterval": "100s",
+          "maximumAttempts": 3
+        },
+        "priority": {}
+      }
+    },
+    {
+      "eventId": "6",
+      "eventTime": "2026-10-21T09:42:09.526897Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_STARTED",
+      "taskId": "1048666",
+      "activityTaskStartedEventAttributes": {
+        "scheduledEventId": "5",
+        "identity": "92229@joiefudeMac-mini.local",
+        "requestId": "09983bff-3f72-4fe2-8829-51268da04a0a",
+        "attempt": 1,
+        "workerVersion": {
+          "buildId": "9aadd67d25b6fc8809db61f9618b0c7e"
+        }
+      }
+    },
+    {
+      "eventId": "7",
+      "eventTime": "2026-10-21T09:42:09.624916Z",
+      "eventType": "EVENT_TYPE_ACTIVITY_TASK_FAILED",
+      "taskId": "1048667",
+      "activityTaskFailedEventAttributes": {
+        "failure": {
+          "message": "Schedule occurrence rejected by trusted facts",
+          "stackTrace": "  File \"/Users/joiefu/Project/GridCrew/.venv/lib/python3.13/site-packages/temporalio/worker/_activity.py\", line 359, in _handle_start_activity_task\n    result = await self._execute_activity(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        start, running_activity, task_token, data_converter\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n\n  File \"/Users/joiefu/Project/GridCrew/.venv/lib/python3.13/site-packages/temporalio/worker/_activity.py\", line 714, in _execute_activity\n    return await impl.execute_activity(input)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n  File \"/Users/joiefu/Project/GridCrew/.venv/lib/python3.13/site-packages/temporalio/worker/_activity.py\", line 909, in execute_activity\n    return await input.fn(*input.args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n  File \"/Users/joiefu/Project/GridCrew/workers/tool/src/gridcrew_worker_tool/schedule_activities.py\", line 238, in start_occurrence\n    raise ApplicationError(\n    ...<3 lines>...\n    ) from error\n",
+          "cause": {
+            "message": "Formal Schedule manual request was superseded by a stop",
+            "stackTrace": "  File \"/Users/joiefu/Project/GridCrew/workers/tool/src/gridcrew_worker_tool/schedule_activities.py\", line 101, in start_occurrence\n    created = await self._formal.start(\n              ^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n    )\n    ^\n\n  File \"/Users/joiefu/Project/GridCrew/packages/py/application/src/gridcrew_application/formal_schedule_occurrences.py\", line 145, in start\n    return await self.store.create(\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<9 lines>...\n    )\n    ^\n\n  File \"/Users/joiefu/Project/GridCrew/packages/py/persistence/src/gridcrew_persistence/formal_schedule_occurrences.py\", line 145, in create\n    task = await self.tasks.create(\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<9 lines>...\n    )\n    ^\n\n  File \"/Users/joiefu/Project/GridCrew/packages/py/persistence/src/gridcrew_persistence/formal_tasks.py\", line 444, in create\n    await require_occurrence_allowed(session, origin)\n\n  File \"/Users/joiefu/Project/GridCrew/packages/py/persistence/src/gridcrew_persistence/formal_schedule_stops.py\", line 153, in require_occurrence_allowed\n    raise InvalidMutation(\"Formal Schedule manual request was superseded by a stop\")\n",
+            "applicationFailureInfo": {
+              "type": "InvalidMutation"
+            }
+          },
+          "applicationFailureInfo": {
+            "type": "InvalidMutation",
+            "nonRetryable": true
+          }
+        },
+        "scheduledEventId": "5",
+        "startedEventId": "6",
+        "identity": "92229@joiefudeMac-mini.local",
+        "retryState": "RETRY_STATE_NON_RETRYABLE_FAILURE"
+      }
+    },
+    {
+      "eventId": "8",
+      "eventTime": "2026-10-21T09:42:09.624923Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_SCHEDULED",
+      "taskId": "1048668",
+      "workflowTaskScheduledEventAttributes": {
+        "taskQueue": {
+          "name": "92229@joiefudeMac-mini.local-60f00bad84c34e2aae33e00366a3861c",
+          "kind": "TASK_QUEUE_KIND_STICKY",
+          "normalName": "gridcrew.execution.workflow.v1"
+        },
+        "startToCloseTimeout": "10s",
+        "attempt": 1
+      }
+    },
+    {
+      "eventId": "9",
+      "eventTime": "2026-10-21T09:42:09.625691Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_STARTED",
+      "taskId": "1048672",
+      "workflowTaskStartedEventAttributes": {
+        "scheduledEventId": "8",
+        "identity": "92229@joiefudeMac-mini.local",
+        "requestId": "ffc0a982-5a49-43a9-b866-de92c6df0364",
+        "historySizeBytes": "4318",
+        "workerVersion": {
+          "buildId": "9aadd67d25b6fc8809db61f9618b0c7e"
+        }
+      }
+    },
+    {
+      "eventId": "10",
+      "eventTime": "2026-10-21T09:42:09.627140Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_TASK_COMPLETED",
+      "taskId": "1048676",
+      "workflowTaskCompletedEventAttributes": {
+        "scheduledEventId": "8",
+        "startedEventId": "9",
+        "identity": "92229@joiefudeMac-mini.local",
+        "workerVersion": {
+          "buildId": "9aadd67d25b6fc8809db61f9618b0c7e"
+        },
+        "sdkMetadata": {},
+        "meteringMetadata": {}
+      }
+    },
+    {
+      "eventId": "11",
+      "eventTime": "2026-10-21T09:42:09.627165Z",
+      "eventType": "EVENT_TYPE_WORKFLOW_EXECUTION_FAILED",
+      "taskId": "1048677",
+      "workflowExecutionFailedEventAttributes": {
+        "failure": {
+          "message": "Activity task failed",
+          "cause": {
+            "message": "Schedule occurrence rejected by trusted facts",
+            "stackTrace": "  File \"/Users/joiefu/Project/GridCrew/.venv/lib/python3.13/site-packages/temporalio/worker/_activity.py\", line 359, in _handle_start_activity_task\n    result = await self._execute_activity(\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        start, running_activity, task_token, data_converter\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n\n  File \"/Users/joiefu/Project/GridCrew/.venv/lib/python3.13/site-packages/temporalio/worker/_activity.py\", line 714, in _execute_activity\n    return await impl.execute_activity(input)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n  File \"/Users/joiefu/Project/GridCrew/.venv/lib/python3.13/site-packages/temporalio/worker/_activity.py\", line 909, in execute_activity\n    return await input.fn(*input.args)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n  File \"/Users/joiefu/Project/GridCrew/workers/tool/src/gridcrew_worker_tool/schedule_activities.py\", line 238, in start_occurrence\n    raise ApplicationError(\n    ...<3 lines>...\n    ) from error\n",
+            "cause": {
+              "message": "Formal Schedule manual request was superseded by a stop",
+              "stackTrace": "  File \"/Users/joiefu/Project/GridCrew/workers/tool/src/gridcrew_worker_tool/schedule_activities.py\", line 101, in start_occurrence\n    created = await self._formal.start(\n              ^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<3 lines>...\n    )\n    ^\n\n  File \"/Users/joiefu/Project/GridCrew/packages/py/application/src/gridcrew_application/formal_schedule_occurrences.py\", line 145, in start\n    return await self.store.create(\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<9 lines>...\n    )\n    ^\n\n  File \"/Users/joiefu/Project/GridCrew/packages/py/persistence/src/gridcrew_persistence/formal_schedule_occurrences.py\", line 145, in create\n    task = await self.tasks.create(\n           ^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<9 lines>...\n    )\n    ^\n\n  File \"/Users/joiefu/Project/GridCrew/packages/py/persistence/src/gridcrew_persistence/formal_tasks.py\", line 444, in create\n    await require_occurrence_allowed(session, origin)\n\n  File \"/Users/joiefu/Project/GridCrew/packages/py/persistence/src/gridcrew_persistence/formal_schedule_stops.py\", line 153, in require_occurrence_allowed\n    raise InvalidMutation(\"Formal Schedule manual request was superseded by a stop\")\n",
+              "applicationFailureInfo": {
+                "type": "InvalidMutation"
+              }
+            },
+            "applicationFailureInfo": {
+              "type": "InvalidMutation",
+              "nonRetryable": true
+            }
+          },
+          "activityFailureInfo": {
+            "scheduledEventId": "5",
+            "startedEventId": "6",
+            "identity": "92229@joiefudeMac-mini.local",
+            "activityType": {
+              "name": "gridcrew.execution.schedule.start_occurrence.v1"
+            },
+            "activityId": "start-formal-occurrence",
+            "retryState": "RETRY_STATE_NON_RETRYABLE_FAILURE"
+          }
+        },
+        "retryState": "RETRY_STATE_RETRY_POLICY_NOT_SET",
+        "workflowTaskCompletedEventId": "10"
+      }
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-24",
+  "baseline_commit": "70224942d93735aa7d27dcc0869adfb8b8b490b1",
+  "source_sha256": "bce8bce54f41928ce7b83cb0d1c341073974c0b6b858cc2361a778bfa4001aff",
+  "human_authorization": "同意按最小方案执行 M3 验收",
+  "scope": "Immutable source row-lock correction, actual runtime-role PostgreSQL regressions, original 0055 migration and real OIDC candidate assembly; not complete M3 acceptance.",
+  "production_changes": {
+    "mutable_parent_locks_only": true,
+    "immutable_version_and_evidence_update_grants_added": false,
+    "migration": "0055_m3_immutable_source_locks",
+    "migration_effect": "Remove immutable Evidence FOR SHARE only; preserve mutable Artifact locks and source time/status guards."
+  },
+  "database": {
+    "unique_passed": 161,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_resources_cleaned": true,
+    "original_resources_preserved": true,
+    "added_actual_gridcrew_role_tests": 4,
+    "earlier_failure_retained": {
+      "passed": 160,
+      "failed": 1,
+      "cause": "Immutable Evidence SQL trigger also requested an UPDATE-requiring row lock; corrected by 0055."
+    }
+  },
+  "original_migration": {
+    "status": "verified",
+    "source_sha256": "bce8bce54f41928ce7b83cb0d1c341073974c0b6b858cc2361a778bfa4001aff",
+    "started_at": "2026-10-24T15:19:16.601720+00:00",
+    "migration_attempted": true,
+    "model_requests": 0,
+    "provider_credentials_read": false,
+    "automatic_retry": false,
+    "schema_from": "0054_m3_test_cost_basis",
+    "schema_to": "0055_m3_immutable_source_locks",
+    "database_oid": 16388,
+    "business_tables_preserved": 137,
+    "old_funding_and_holds_preserved": true,
+    "immutable_permissions_unchanged": true,
+    "original_resources_preserved": true,
+    "migration_file_sha256": "68fe3490aa0e23e06d4a2bd28ea301cd6d5575c9ada1bd6d570bfa441e0a7391",
+    "finished_at": "2026-10-24T15:19:21.262274+00:00"
+  },
+  "current_candidate": {
+    "release_id": "1ffe7818-c87d-419b-9a44-834fb8557d2f",
+    "checksum": "dfdc791af6ac9df90ebbeeca5c33157a7e904e5833413a397b68866b1374bac3",
+    "evaluation_context_id": "d4ba3a79-fee3-4e5b-b32d-a78b15120c9f",
+    "evaluation_principal_id": "6d32d408-64e9-4284-86bc-33477907e732",
+    "evaluation_workspace_id": "ee653c59-0bff-40f9-9a6e-6fee67c7d4eb",
+    "evaluation_state": "not_started",
+    "publication_state": "not_published"
+  },
+  "real_oidc_api_assembly": true,
+  "assembly_model_requests": 0,
+  "original_failed_policy_version_rollback_confirmed": true,
+  "earlier_empty_environment_candidate_retained": true,
+  "checks": [
+    {
+      "label": "role-lock-final-mypy",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/role-lock-final-mypy/result.json",
+      "sha256": "6b31951674eb5d7a6a605fbcc1aa7bd5796b34eefeff8cbef3d7dfce6c75c375",
+      "stdout_sha256": "d83b2ec96f23aab035c75cc02096a1d0743772723d66b4589b8fd816597727a7"
+    },
+    {
+      "label": "role-lock-final-ruff",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/role-lock-final-ruff/result.json",
+      "sha256": "8baf521a42d60676107bd72a22326da30f08345391b10fa6a206ba62f7d7bcdb",
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "label": "role-lock-final-format",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/role-lock-final-format/result.json",
+      "sha256": "9a5df3745f5811c50221562fedc11a2b26df39ea0f7aae4128ef6611173617bd",
+      "stdout_sha256": "8d1d7aaf5e8e0252b90b37de3d74a2d34b2b84a601bf36e0c45d876d40f36094"
+    },
+    {
+      "label": "role-lock-final-baseline",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/role-lock-final-baseline/result.json",
+      "sha256": "73606c6a716c361ce78355be9d3e56e67dcdca26cb40ead32933c395ffedabb2",
+      "stdout_sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "label": "role-lock-final-freeze",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/role-lock-final-freeze/result.json",
+      "sha256": "3135e3ba6a8c0368119abd9302bc93bf1fa47f7f1b74b9121f95c6f99f57e4a8",
+      "stdout_sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "label": "role-lock-final-secrets",
+      "result_file": ".tools/m3-worker-runtime-verification-20261023/increment-checks/role-lock-final-secrets/result.json",
+      "sha256": "e33f828e12613a3c34584fefcf492d3881239e20a7ed5fb857d1db11e80ece75",
+      "stdout_sha256": "99cb92c6638e1658f0bc0f513bdea1be89cc4dde063712142268377802157d0e"
+    }
+  ],
+  "private_receipts": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/role-lock-retest/result.json",
+      "sha256": "f469cdd1da8d79fd3ae596eda56fa658c3a14bf4b48230f292bc201406432e26"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0055/result.json",
+      "sha256": "4c0af089c528513616af6ada436e234fe62ef8e7e2aa78aef84ed6ff03858671"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/data-scope-postfix-readback.json",
+      "sha256": "19475a7ccbf4795bcd3127ac2b4b2cbd37808517d7f5e26d6793efb45164be6e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-employee/summary.json",
+      "sha256": "54f67c191315bafcac8e3957813c355c815ab63ce94c3a982753e9b79528e4db"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-environment/summary.json",
+      "sha256": "9aa56ea32d3634436c492ded2338d113232fd83d481d2dd7bcca57fee4064f28"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/old-source-prestop-observation.json",
+      "sha256": "f9adb29dc8b6ad220d9f308757e772c3d9cd60633aae2f79f512cc44dc1771ed"
+    }
+  ],
+  "prior_two_model_calls_source_sha256": "aaac05b907f2e01cd65b0fca6b2be71527e1059cfa99d3fecba0ea6aad540b69",
+  "new_model_calls_in_this_increment": 0,
+  "funding_at_migration": {
+    "held_cny": "4",
+    "settled_cny": "0",
+    "original_limits_cny": [
+      "500",
+      "100",
+      "30",
+      "1"
+    ]
+  },
+  "remaining": [
+    "real runtime Task and complete three-round evaluation",
+    "real fallback fault switching",
+    "remaining positions and full 720 case-runs",
+    "browser/reliability/privacy/recovery/S7",
+    "S8 requires separate authorization"
+  ],
+  "m3_accepted": false
+}

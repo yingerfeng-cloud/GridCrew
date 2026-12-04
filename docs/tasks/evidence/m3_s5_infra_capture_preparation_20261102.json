@@ -1,0 +1,184 @@
+{
+  "status": "private_software_candidates_and_actual_readonly_sources_not_production_or_acceptance",
+  "recorded_at": "2026-11-02T04:12:46.583660+00:00",
+  "base_HEAD": "c687a7978d931940d58311089463d10171dfa1b0",
+  "source_sha256": "b6288a059a6fe7f60225b7dd3ec59029ff063a1bb49cd0125a289808fe0556f0",
+  "production_source_changed": false,
+  "database_head": "0094_m3_privacy_witness_suite",
+  "nine_IAM_scope": "purpose_explained_user_decision_pending_no_retry_or_POST",
+  "original_service_starts_or_stops": 0,
+  "new_Task_Run_Suite_or_budget_writes": 0,
+  "GridCrew_model_requests": 0,
+  "provider_credentials_read": false,
+  "software_reports": [
+    {
+      "kind": "capture_v2",
+      "tests": 22,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "report": ".tools/m3-infra-output-preflight-20261102/candidate-container-logs-v2-tests-1.xml",
+      "sha256": "bc234837e76c5c8caa2de7b30588700da2831674af1f2908435e60d20f0b0d11",
+      "scope": "software ports; not live M3 or privacy acceptance"
+    },
+    {
+      "kind": "capture_v3_capacity",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "report": ".tools/m3-infra-output-preflight-20261102/candidate-container-logs-v3-capacity-tests-1.xml",
+      "sha256": "cd13f2c41207d3fd315f46280a6ae96e18a5fc9ff77908b8ac489661ec2185d5",
+      "scope": "software ports; not live M3 or privacy acceptance"
+    },
+    {
+      "kind": "infra_verifier_v1",
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "report": ".tools/m3-infra-output-preflight-20261102/infra-stream-verifier-final.xml",
+      "sha256": "5becbcd636a9e4507de0a51c76ee7b4c74dd72ebb56befdcac5bd0a5816ace39",
+      "scope": "software ports; not live M3 or privacy acceptance"
+    },
+    {
+      "kind": "infra_verifier_v2_capacity",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "report": ".tools/m3-infra-output-preflight-20261102/infra-stream-verifier-capacity-1.xml",
+      "sha256": "a8d9b8cf5a399fcec00505def47eb84f09a58c51fd7154a7c7055b1ed7e249c2",
+      "scope": "software ports; not live M3 or privacy acceptance"
+    },
+    {
+      "kind": "collector_private_v1",
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "report": ".tools/m3-infra-output-preflight-20261102/collector_candidate/collector-stages-checks-1.xml",
+      "sha256": "56c306fcbb8c1b31e2c6935438945dd92c283a41d73cd588afcb39761cdf75bb",
+      "scope": "software ports; not live M3 or privacy acceptance"
+    },
+    {
+      "kind": "native_idle_guard",
+      "tests": 7,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "report": ".tools/m3-infra-output-preflight-20261102/native-idle-guard-tests-final-1.xml",
+      "sha256": "396550cef8b4f674bf1e934a2ac91e246b3bab2c5886e04d25edd44b17448017",
+      "scope": "software ports; not live M3 or privacy acceptance"
+    },
+    {
+      "kind": "schema_summary",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "report": ".tools/m3-infra-output-preflight-20261102/schema-summary-tests-final-1.xml",
+      "sha256": "9e5bc453d036eba9e5d0b5f2b980f12d3bde68fc4075522c3e0d7b9bc0241336",
+      "scope": "software ports; not live M3 or privacy acceptance"
+    }
+  ],
+  "reports_are_not_added_or_relabelled_full_regression": true,
+  "actual_readonly": {
+    "native_workflow_running": 0,
+    "native_schedules": 0,
+    "known_application_listeners": [],
+    "initial_SDK_factory_failure_preserved": true,
+    "three_other_foundation_snapshots_read": true,
+    "Temporal_first_complete_snapshot_bytes": 92890551,
+    "Temporal_v3_complete_snapshot_bytes": 92903659,
+    "Temporal_v3_verified_source_receipt": true,
+    "capacity_replacements_only": 4,
+    "capacity_bytes": 134217728
+  },
+  "public_source_diagnostic": {
+    "observed_message_kinds": 18,
+    "exact_public_literal_matches": 18,
+    "ERROR_count": 15515,
+    "context_cancelled_category": 14153,
+    "other_unresolved": 1362,
+    "last_hour_ERRORs": 0,
+    "last_24_hours_ERRORs": 1,
+    "readiness_or_privacy_claimed": false,
+    "private_error_stack_or_values_uploaded": false
+  },
+  "not_achieved": [
+    "actual four-container EOF and restoration component",
+    "same-Run native business-opening provenance",
+    "infrastructure log semantic verification",
+    "concrete same-Run restoration capability",
+    "production adoption",
+    "full720 evaluation and S5 acceptance",
+    "release browser and S6-S8"
+  ],
+  "references": [
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/candidate_container_logs_v2.py",
+      "sha256": "96631c270c03953bc89166231e80e4024a0f99ba8191af4ad76c318a1fae391d"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/candidate_container_logs_v3.py",
+      "sha256": "6f7f9ea57cb776575810ae1be94f4bc59560f9fe853b7ed3689a301848bed815"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/infra_stream_verifier_candidate.py",
+      "sha256": "8dd18a96583e64eff2fb1df6d8531c9739f417f4fc8f9993b4cfb09cee348a17"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/infra_stream_verifier_candidate_v2.py",
+      "sha256": "7a1e5f0211c3bd2929a50879fe21be5b7387175467b04de94dd9fd43447a95f0"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/collector_candidate/collector-stages-manifest-1.json",
+      "sha256": "fec8e58795120d9c69b08c345253395c95010ee94465f8995d3bc59f81803022"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation_runtime_probe.py",
+      "sha256": "1386632b8a984f5ff6f156ce3cbb6e67147d355bf6a51e3fc07f6b2e31827e16"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/foundation_runtime_probe_actual_preflight_2.py",
+      "sha256": "399c2279075560be3d9f49e926308ef5d1bb93dbb9c9e551b25b599fdf4621a0"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/snapshot_schema_probe.py",
+      "sha256": "36ca06cffe7e2f545a45a062d35eadcf092470c2b9d7238f81458c174a5936d4"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/snapshot_schema_probe_v3.py",
+      "sha256": "9dbf47441cb4f74fa4680721a731226aa2539ee64ecef5d4f01f89156dd0de78"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/native-idle-preflight-1/result.json",
+      "sha256": "271a04ac7bbbfa7d9b9b56e56de35367181921a557d8f5cb60f13457182dee90"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/native-idle-preflight-2/result.json",
+      "sha256": "8f03d7e76fca0879d11bf1459b6dd98e5209bc4bc076d1b230822e751093619a"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/native-snapshot-schema-1/result.json",
+      "sha256": "4b3f74b553556d59f3b7c6e4c9ab2f1e54ff3d9027676a794b865f95e6b447f4"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/temporal-snapshot-size-diagnostic-1/result.json",
+      "sha256": "971592de5f1323b36b90d63a6b79b95587fc6d8af2534a6cca8339b7a278581c"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/native-snapshot-schema-v3-1/result.json",
+      "sha256": "0deede32127387f0c32d12a4a57f4e9238717936e977438ca9ee4da110509b39"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/temporal-public-source-v1.31.2/manifest.json",
+      "sha256": "bf6333ccb5e1fcb21d9bb720d31fdd3e5248044fbea3e8f1d4bc83e13c54cbb4"
+    },
+    {
+      "path": ".tools/m3-infra-output-preflight-20261102/temporal-public-source-v1.31.2/diagnostic-1.json",
+      "sha256": "f20804524f7b99082877832c1b8a7ae7346bf5facfdb061707511b744b03b687"
+    }
+  ]
+}

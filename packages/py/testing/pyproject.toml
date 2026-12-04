@@ -1,0 +1,14 @@
+[project]
+name = "gridcrew-testing"
+version = "0.0.0"
+description = "Shared GridCrew test utilities"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "httpx>=0.28,<0.29",
+  "pytest>=8.4,<9",
+  "pytest-asyncio>=1.2,<2",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

@@ -1,0 +1,165 @@
+{
+  "profile": "gridcrew.m3.s5.host-composition-repair.v1",
+  "date": "2026-11-02",
+  "phase": "S5",
+  "goal_status": "active",
+  "status": "formal_repairs_and_selected_host_software_verified_not_actual_business_or_M3_acceptance",
+  "previous_commit": "b0a9bda",
+  "source_sha256": "fd996879908da4e703285296cba685ecabd5882df2e063ee79c9fc3c24b4091a",
+  "witness_verifier_checksum": "eac752ca06048a0ba1bebbb9b0ac500d561186b30e26625398178ceee6a20677",
+  "formal_files": [
+    {
+      "path": "scripts/m3_infrastructure_capture.py",
+      "sha256": "af49c26ad4527635c16d7d79df6c403012dea70466b2064a37c8a9045fac6c43",
+      "bytes": 35353
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/evaluation_privacy_sealing.py",
+      "sha256": "9b46d0f4353a29171305add0095a3f7cfd410d9eb105bc0fd904f71658f93264",
+      "bytes": 38831
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/privacy_infrastructure_logs.py",
+      "sha256": "3c2e327e59b1e8d51f0c9503927013b1adafe284ad18f193c0b3c9c6e191e925",
+      "bytes": 19656
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/privacy_temporal_sdk_logs.py",
+      "sha256": "c5d3816590ae1cfdd9dab21ac47734350c0644de70120acfa8246e6c9f4e96bd",
+      "bytes": 7610
+    },
+    {
+      "path": "tests/test_m3_initializer_capture.py",
+      "sha256": "e6be81843b01b150c1d5ae2a3b5adc68805188178fc2ac698937663bbe0183ec",
+      "bytes": 5118
+    },
+    {
+      "path": "tests/test_m3_privacy_sealing.py",
+      "sha256": "7f657c6898e48e5b0688d3b4dba3cdf2411a10ddb3a9d0cc0c4d74dbc655511d",
+      "bytes": 29812
+    },
+    {
+      "path": "tests/test_m3_infrastructure_log_semantics.py",
+      "sha256": "ed759874f9560dea36e8e864c9f432953f183b4e59e89ce68d78844f3f71cb19",
+      "bytes": 11686
+    },
+    {
+      "path": "tests/test_m3_temporal_sdk_logs.py",
+      "sha256": "ce35d1b3af914a6b1bc91e74cf6f7e77fcd7cecbf899313775c28c3757e71791",
+      "bytes": 7434
+    }
+  ],
+  "validation": {
+    "formal_related": {
+      "junit": {
+        "path": ".tools/m3-infrastructure-continuation-20261102/host-source-related-1.xml",
+        "sha256": "89cdfe17dba410b6ff1bbb96768f3d5ad7bfd350b267b23a48e44d4aff866669",
+        "bytes": 16518
+      },
+      "tests": 99,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "formal_static": {
+      "files": 8,
+      "strict_mypy": "passed",
+      "ruff": "passed",
+      "format": "passed",
+      "strict_tool_chunk": "bcd9d6",
+      "ruff_format_tool_chunk": "700ecc",
+      "source_resolved_through_local_MYPYPATH": true
+    },
+    "selected_host": {
+      "manifest": {
+        "path": ".tools/m3-owned-business-host-20261102/host-manifest-final.json",
+        "sha256": "6515e2280d773e4b144f9b8f11a83340ff0f71b3390d5c38a5ad42aeebbfd6eb",
+        "bytes": 2251
+      },
+      "tests": 14,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "native_foundation_flow": {
+      "manifest": {
+        "path": ".tools/m3-owned-business-host-20261102/foundation-manifest-final.json",
+        "sha256": "0f3bd5c4ad824a7af8f4c14954368a4b19809b330f0f3d4824cb97ffdcfa7cef",
+        "bytes": 3059
+      },
+      "tests": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "full_regression_rerun": false,
+    "actual_business_or_privacy_acceptance": false
+  },
+  "implemented": [
+    "serialize native readonly report mappings without changing report original bytes",
+    "native two-inspect initializer nonparticipant producer; never restarts initializers",
+    "exact public server CLI stop literal only on valid timestamped Temporal stderr; unknown SDK poll errors stay unavailable",
+    "new explicitly selected owned host uses existing owner, collector, native foundation, restoration cap and fresh M1 in order",
+    "no unconditional signal to already-waitpid children; settle exclusive parent waitpid on cancellation",
+    "native flow attaches four complete streams, freezes two config originals, preserves three initializer epochs and only restores confirmed owned stopped services"
+  ],
+  "private_sources": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/host.py",
+      "sha256": "8ece9f2d6b4da366f8ec56ec7649fc17a1217629bd6e7ca9ca3b86193b733275",
+      "bytes": 13243
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/foundation.py",
+      "sha256": "6203fecf14964e5f0307ad09c66820693072941375fd3db9fb52def5b751492f",
+      "bytes": 31106
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/tests/test_host.py",
+      "sha256": "50d7ad8623e118348fc93e89c87647ebf6b5ef26796f623d7d0d63cc012a1901",
+      "bytes": 11707
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/tests/test_foundation.py",
+      "sha256": "66ae489905a1c351ade5f2076188030086c9c5dbf04813b708494b615a0d65ab",
+      "bytes": 20643
+    },
+    {
+      "path": ".tools/m3-temporal-sdk-poll-20261102/manifest-1.json",
+      "sha256": "60adf47fc2b6f20207710ebb9d84b783d132ac0b4dd108b232ef9be223bf3c2c",
+      "bytes": 2142
+    }
+  ],
+  "actual_actions_this_repair": {
+    "Docker_inspect_or_lifecycle": 0,
+    "database": 0,
+    "GridCrew_model_requests": 0,
+    "new_Task_Run_Suite": 0,
+    "IAM_writes": 0,
+    "budget_writes": 0
+  },
+  "historical_actual_readonly_configuration": {
+    "evidence": "docs/tasks/evidence/m3_s5_native_configuration_and_semantics_20261102.json",
+    "source_sha256": "db35f0f9de49adb749cc48d5ed07a85ecfde339d7ff4b950ec56133a2781d259",
+    "new_source_not_retroactively_substituted": true
+  },
+  "preserved_failures": [
+    "formal initial format check and incomplete local MYPYPATH checks failed; corrected, final eight-file strict and Ruff pass",
+    "host-tests-1.xml four software fixture interface failures retained",
+    "foundation-tests-3.xml sixteen software fixture source-binding placement failures retained",
+    "six historical SDK poll errors remain unclassified; no arbitrary error whitelist added"
+  ],
+  "unchanged": [
+    "old failed Runs, rules and original logs",
+    "unknown reservations and original CNY 500/100/30/1 limits",
+    "completed nine read grants and zero-Task component recovery are not repeated",
+    "24 final criteria and separately authorized S8"
+  ],
+  "remaining": [
+    "exact current native port construction and new selected launch/candidate/Suite/Run source binding",
+    "remaining finite Temporal/Seaweed semantics",
+    "actual same-Run 180 business closure/native restore/archive and whole-case privacy witness",
+    "complete 720 case-run evaluation, version publication browser flow, S6-S8"
+  ],
+  "next": "freeze actual new-source Run and selected host/native references, then execute bounded original business evaluation without substituting old component evidence"
+}

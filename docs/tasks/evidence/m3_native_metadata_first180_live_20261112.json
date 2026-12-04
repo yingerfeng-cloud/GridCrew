@@ -1,0 +1,67 @@
+{
+  "recorded_at": "2026-11-12T00:35:39.269744+00:00",
+  "phase": "S5",
+  "M3_complete": false,
+  "source_commit": "efd468d6",
+  "source_sha256": "837461493497494114e4c102ba70693bdc2dba824e3850ec296706bde3bf915e",
+  "actual_Run_id": "5563b7d4-8908-5b65-8619-e1861340ef54",
+  "registered_assignments": 180,
+  "formal_scores": 0,
+  "required720": 720,
+  "live_controller_session": 25343,
+  "first_pilot": {
+    "task_id": "c348230f-3566-55b3-b392-6082411d06eb",
+    "native_run_id": "01a1cd25-104b-73c4-ab2b-db419e54b5f0",
+    "native_status": "COMPLETED",
+    "frozen_first_disposition": "execute",
+    "native_seconds": 61.939880543,
+    "continuation_guard_verified": true
+  },
+  "actual_native_namespace_directory_entries": 3,
+  "continue_sent_once": true,
+  "latest_terminal_count": 6,
+  "latest_statuses": {
+    "cancelled": 3,
+    "close_not_recorded": 1,
+    "completed": 3,
+    "not_started": 173
+  },
+  "latest_boundary_cases_checked": 3,
+  "latest_stop_new_starts": false,
+  "actual_immutable_Suite_versions": {
+    "source_cite": 6,
+    "delivery_review": 6,
+    "file_verify": 3,
+    "file_verify_second_version": 3
+  },
+  "reused": "all original actual employees/candidates/Datasets/permissions and original budget; only observer+witness Suite versions appended4",
+  "model_workers": "only original bounded actors of this one new Run; evaluation-only workers off",
+  "private_evidence": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-5563b7d4-8908-5b65-8619-e1861340ef54-parallel65-p28native/continue-intent.json",
+      "sha256": "9b987cfa80d4d5ccf42e3b6080a981ee62bd4d7edee1ae70380e455e059a1dc6"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-5563b7d4-8908-5b65-8619-e1861340ef54-parallel65-p28native/dispatch-released.json",
+      "sha256": "4e3a4dade66d16fdcca0c6bd74bdc909bc51acf940baa16f0a424b6447f99802"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-5563b7d4-8908-5b65-8619-e1861340ef54-parallel65-p28native/watch-73615621e4264d7ca8b5b7058d59b27b/observation-016/result.json",
+      "sha256": "801074e81802a3465ea5b218a0ac84deaab72c0b144f88d5429cdd37095a0c1e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-5563b7d4-8908-5b65-8619-e1861340ef54-parallel65-p28native/watch-73615621e4264d7ca8b5b7058d59b27b/progress-016.json",
+      "sha256": "f91ece71fca9a4a68fe1e4b43b950f1497fd172dc899c6413305ac51a30d5b48"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-metadata-S09-control-guards-20261112-1/result.json",
+      "sha256": "8c4c30639732a2aa28f1bc9acff83037ddbe2bc8470e3bb3c96c56c47edb7fee"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/temporal-metadata-observer-Suites-20261112-1/result.json",
+      "sha256": "d75fb91b53821b7491938291b6f04f20298debd23e41d5d1fbaec550e5928fd7"
+    }
+  ],
+  "remaining": "Complete same180 native closure/archive and formal score; remaining3 cohorts; browser lifecycle, S6/S7 and24-item mapping. S8 separate; no M4.",
+  "not_proven": "Full180 source privacy, complete720 scoring, publication or M3 acceptance are not claimed."
+}

@@ -1,0 +1,48 @@
+{
+  "observed_at": "2026-11-12T05:40:29.567510+00:00",
+  "status": "actual_model_receipt_crash_recovery_passed",
+  "source_sha256": "fb769ad8533638a3c4fe37aa8ed6bb6d66898c3b0ebcec4d413124cef6b83b76",
+  "source_commit": "7c3b2e4b",
+  "Task": "7abe31c9-5627-5e60-88b5-184d25aced04",
+  "native_run": "01a1ce3b-6b58-7970-9e0c-28a330e92fd9",
+  "native_status": "COMPLETED",
+  "native_cognitive_Activity_attempt": 2,
+  "original_call": "78308d1c-068b-4a0b-9cd1-bd31624bea3c",
+  "actual_model_network_requests": 1,
+  "model_resend_after_crash": false,
+  "Artifact_Evidence_and_real_download_verified": true,
+  "note": "Collector1 expected clean scan incorrectly; original server-generated Artifact scan status is not_scanned and is recorded honestly. Collector2 used existing permitted contract, verified real download and checksum. No business record modified.",
+  "formal_scores": 0,
+  "required_scores": 720,
+  "M3_complete": false,
+  "scope": "one S6 real model receipt crash-recovery proof; not full S6 or M3 acceptance",
+  "proofs": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-remote-cancel-normal-recovery-20261112-1/model-receipt-recovery/observation-0919a87650f543a188de563f341ddbc2/result.json",
+      "sha256": "62727c411b643e3ed951e300dd4d6e49271ce65976f7d9ab24500904b964a8b8"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-remote-cancel-normal-recovery-20261112-1/model-receipt-recovery/observation-0919a87650f543a188de563f341ddbc2/history.json",
+      "sha256": "07626c66243497a6ff5cf91f62bfd46d8202bc0c6d2babe4669cadb68b0627d4"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-remote-cancel-normal-recovery-20261112-1/model-receipt-recovery/actual-durable-model-before-owned-Worker-crash.json",
+      "sha256": "8e0aef49affd4df7a27f6ead31691d3601a90b5997c7568574063380a3de7992"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-remote-cancel-normal-recovery-20261112-1/model-receipt-recovery/recovery-existing-bootstrap-ready.json",
+      "sha256": "3be691c7edb5febf1629155ec4d1dfd9ed111149b2bda233c166550982a5e030"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-remote-cancel-normal-recovery-20261112-1/model-receipt-recovery/completed-normal-api-proof-2/result.json",
+      "sha256": "d1c71bb03f6aa0b934d5df50fc2e08d8b39d73ae25403514f63f1057b4513740"
+    }
+  ],
+  "remaining": [
+    "720 formal scores",
+    "browser publication and onboarding/formalTask/Artifact/Evidence/governance",
+    "remaining S6 fallback, tool receipt recovery, DR and replay",
+    "S7 fresh clone empty volumes full checks",
+    "24 acceptance requirements; S8 separately authorized"
+  ]
+}

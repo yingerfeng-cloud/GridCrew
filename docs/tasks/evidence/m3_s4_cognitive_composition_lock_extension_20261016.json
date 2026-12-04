@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "scope": "existing_agent_persistent_gateway_composition_edges_only",
+  "base_path": "docs/tasks/evidence/m3_s4_before_cognitive_composition_20261016.lock",
+  "base_bytes": 191698,
+  "base_sha256": "9e1ea71adc9c8819da2757a4fb2464ecd9c5d5387f69b6e367641274ae2a470b",
+  "implementation_path": "uv.lock",
+  "implementation_bytes": 192402,
+  "implementation_sha256": "42303127dc2ac64e75c929038e973e767f36060eca33d54afe6949e3ff6138b8"
+}

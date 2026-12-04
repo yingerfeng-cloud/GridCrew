@@ -1,0 +1,2719 @@
+{
+  "schema_version": 1,
+  "recorded_local_date": "2026-09-29",
+  "final_document_validation": {
+    "exit_code": 0,
+    "security_source_files": 476,
+    "strict_baseline_passed": true,
+    "source_hashes_verified": 4,
+    "diff_check_passed": true,
+    "staged_changes": 0,
+    "head": "701b19b9de2f285a0f81d0720f77795bb6c5af4f",
+    "native_history_formatted": false
+  },
+  "scope": "M2 S6 actual waiting/input/failure/compensation/unknown/quarantine observation; partial stage only",
+  "base_commit": "701b19b9de2f285a0f81d0720f77795bb6c5af4f",
+  "s6_committed": false,
+  "candidate_commit": null,
+  "history_archive": false,
+  "s8_executed": false,
+  "m3_started": false,
+  "retention_note": "Native namespaces retain one day; Collector/Jaeger are ephemeral. This reference is not a History archive, coordinated backup, S6 conjunctive pass or candidate freeze.",
+  "verification": {
+    "first_combination": {
+      "passed": 5,
+      "failed": 1,
+      "skipped": 0,
+      "exit_code": 1,
+      "duration_seconds": 122.73,
+      "warnings": 2
+    },
+    "compensation_initial_pass": {
+      "passed": 6,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration_seconds": 160.68
+    },
+    "quarantine_initial_pass": {
+      "passed": 1,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration_seconds": 17.09
+    },
+    "final_combination": {
+      "status": "passed",
+      "files": [
+        "tests/integration/test_m2_trace_delivery.py",
+        "tests/integration/test_m2_task_compensation.py",
+        "tests/integration/test_m2_dispatch_quarantine_observation.py"
+      ],
+      "command": "PATH=<locked Node/pnpm> PYTEST_ADDOPTS='-rP -x' GRIDCREW_TEST_OTLP_ENDPOINT=http://127.0.0.1:14317 GRIDCREW_TEST_OTEL_METRICS_URL=http://127.0.0.1:18889/metrics GRIDCREW_TEST_JAEGER_URL=http://127.0.0.1:26686 .venv/bin/python scripts/verify_m2_s5_existing_project.py --project gridcrew-m1-m2s3 --database-name gridcrew_test_s4_regression_20260927 <all three files>",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "exit_code": 0,
+      "duration_seconds": 291.35,
+      "warnings": 2,
+      "artifact_bytes_hash_evidence_audit_outbox_and_strict_replay_checked": true,
+      "collector_current_process_resource_verified": true,
+      "note": "Quarantine identity-collision probe has no registered Worker/business workflow execution and no fabricated result; only real Server History/close verified. It is not a deliverable or a business Replay sample."
+    },
+    "current_full_check": {
+      "exit_code": 0,
+      "python_passed": 396,
+      "python_deselected": 110,
+      "python_duration_seconds": 10.08,
+      "frontend_passed": 15,
+      "ruff_files": 354,
+      "mypy_sources": 266,
+      "security_sources": 475,
+      "node_licenses": 382,
+      "python_licenses": 69,
+      "strict_baseline": true,
+      "contracts_reproducible": true
+    },
+    "failures_retained": [
+      {
+        "scope": "first real compensation observation",
+        "reason": "New fixture used display cancelled, but native metric status is canceled; snapshot gate failed. Native cancellation, close reconciliation and Replay already executed. No product state/timeout changed.",
+        "database": "gridcrew_test_s6_comp_observe_2d9a3f8bef1343b3bcb9f4c32a6fd3a1",
+        "namespace": "s6-comp-observe-3f21cd41f6424c5080386f30e909f1ba",
+        "task_id": "779132fb-7b0f-4e8c-8545-a12a7f4b6469",
+        "workflow_id": "gc-task-v1-19ecebbef58449be89d450d8f573d94c-779132fb7b0f4e8c8545a12a7f4b6469",
+        "run_id": "01a0eaba-8ba6-7821-9d27-80a9686bb39d",
+        "sql_close_status": "cancelled",
+        "projection_state": "cancelled"
+      },
+      {
+        "scope": "first actual quarantine fixture",
+        "failed": 1,
+        "duration_seconds": 1.62,
+        "exit_code": 1,
+        "reason": "Fixture SELECT used nonexistent temporal_dispatch_records.task_id; corrected to existing target_id, no schema/product change.",
+        "metrics_url_received": "http://127.0.1:18889/metrics",
+        "metrics_url_note": "Accidental abbreviated IPv4 spelling is loopback 127.0.0.1; revalidation uses canonical spelling.",
+        "database": "gridcrew_test_s6_quarantine_4d27a30c81aa48c4bbcc93da13bb0afc",
+        "namespace": "s6-quarantine-0f4f1d75ba7244b681191f5687ab001a",
+        "task_id": "b10170a3-88a8-4ca3-9cb6-af985efd81f2",
+        "workflow_id": "gc-task-v1-a8594f1e917c42748f84eaefe5ae2815-b10170a388a84ca39cb6af985efd81f2",
+        "collision_run_id": "01a0eabe-a6aa-735d-b7e2-1ee751e6a44f",
+        "collision_status": "TERMINATED",
+        "dispatch_status": "pending",
+        "attempt_count": 1,
+        "task_has_execution_chain": false,
+        "original_task_retained": true
+      },
+      {
+        "scope": "first full check",
+        "exit_code": 1,
+        "reason": "Frontend passed; Ruff rejected one SELECT-string indentation in new quarantine fixture. Formatter corrected it; complete check rerun passed. No Python gate pass claimed for failed first invocation."
+      }
+    ],
+    "software": {
+      "passed": 93,
+      "skipped": 0,
+      "exit_code": 0,
+      "duration_seconds": 0.5,
+      "business_proof": false
+    }
+  },
+  "initial_pass_trace_references": [
+    {
+      "database": "gridcrew_test_s6_trace_1472b5ae2bd84fb1833fb746ceaa926e",
+      "approval_channel": "api_session",
+      "start_channel": "api_session",
+      "command_id": "1964c7e7-74a9-43b2-aa50-ea147fc09928",
+      "namespace": "s6-trace-7527cf145ee84a949492a6fca895faa2",
+      "task_id": "64919b3a-29db-4bb8-b385-b07ab400f306",
+      "workflow_id": "gc-task-v1-d690930490834080b5eacb1ad7acabfc-64919b3a29db4bb8b385b07ab400f306",
+      "run_id": "01a0eab9-d491-7159-a72a-d7fbb4f12964",
+      "run_ids": ["01a0eab9-d491-7159-a72a-d7fbb4f12964"],
+      "generation": 1,
+      "checkpoint_command_trace_ids": [],
+      "schedule_id": null,
+      "schedule_workflow_id": null,
+      "schedule_run_id": null,
+      "schedule_marker_trace_id": null,
+      "start_trace_id": "386490314639b82294dc0e2966a9bc89",
+      "command_trace_id": "401d544d12204a3b5f8727ec9ceb5613",
+      "operation_id": "aec8b0db-ec0a-5367-92c3-27a69cc6f3cf",
+      "artifact_id": "94a23afc-a780-578d-be16-efea3a7b7926",
+      "evidence_id": "53e4a1ec-3003-503b-8df0-28a640f57fc2",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "audit_count": 8,
+      "outbox_count": 8,
+      "start_trace_spans": 28,
+      "command_trace_spans": 3,
+      "worker_exit_codes": [0, 0, 0, 0],
+      "execution_observation": [
+        {
+          "sample": "gridcrew_m2_observation_available",
+          "value": 1,
+          "labels": {
+            "component": "transport"
+          },
+          "m2_sample_count": 70,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "dispatch_pending_age"
+          },
+          "m2_sample_count": 71,
+          "available": ["native", "projection", "schedule", "transport"],
+          "measured_pending_age_seconds": 60.896868
+        },
+        {
+          "sample": "gridcrew_m2_workflow_phase",
+          "value": 1,
+          "labels": {
+            "phase": "waiting_approval"
+          },
+          "m2_sample_count": 72,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_observation_available",
+          "value": 0,
+          "labels": {
+            "component": "native"
+          },
+          "m2_sample_count": 72,
+          "available": ["schedule", "transport"],
+          "measured_failed_read_seconds": 2.1348482922185212
+        },
+        {
+          "sample": "gridcrew_m2_observation_available",
+          "value": 1,
+          "labels": {
+            "component": "native"
+          },
+          "m2_sample_count": 72,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 74,
+          "available": ["native", "projection", "schedule", "transport"],
+          "measured_unmirrored_close_age_seconds": 0.006321
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 74,
+          "available": ["native", "projection", "schedule", "transport"]
+        }
+      ]
+    },
+    {
+      "database": "gridcrew_test_s6_trace_549ac43e751b437ebd6cde9efc16ba2e",
+      "approval_channel": "real_browser_ui",
+      "start_channel": "api_session",
+      "command_id": "4c02ff40-b963-4932-9a4e-c7235a842980",
+      "namespace": "s6-trace-31cf4dd462b94784999142530d748028",
+      "task_id": "f8bdce11-8f2b-4ea6-b36b-ff001a6f6ab3",
+      "workflow_id": "gc-task-v1-e0f1971c3b2b41ad9062924c5ad773b7-f8bdce118f2b4ea6b36bff001a6f6ab3",
+      "run_id": "01a0eab9-f6ca-7aa1-bbb4-8fb1c1923b48",
+      "run_ids": ["01a0eab9-f6ca-7aa1-bbb4-8fb1c1923b48"],
+      "generation": 1,
+      "checkpoint_command_trace_ids": [],
+      "schedule_id": null,
+      "schedule_workflow_id": null,
+      "schedule_run_id": null,
+      "schedule_marker_trace_id": null,
+      "start_trace_id": "538c40c1fca2e9754e96e92fc5d8a354",
+      "command_trace_id": "8e6181ce31bb00e4ffbf99a40a6ea859",
+      "operation_id": "6c7a4261-bcc9-5b05-ab22-fe09620d5633",
+      "artifact_id": "50c3fa0f-5812-579d-ad6d-ea0a6ed93ce3",
+      "evidence_id": "38d4a2fe-552a-5d48-95b3-2d8aca6e5728",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "audit_count": 8,
+      "outbox_count": 8,
+      "start_trace_spans": 28,
+      "command_trace_spans": 3,
+      "worker_exit_codes": [0, 0, 0],
+      "execution_observation": [
+        {
+          "sample": "gridcrew_m2_observation_available",
+          "value": 1,
+          "labels": {
+            "component": "transport"
+          },
+          "m2_sample_count": 74,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_workflow_phase",
+          "value": 1,
+          "labels": {
+            "phase": "waiting_approval"
+          },
+          "m2_sample_count": 74,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 74,
+          "available": ["native", "projection", "schedule", "transport"],
+          "measured_unmirrored_close_age_seconds": 6.08909
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 74,
+          "available": ["native", "projection", "schedule", "transport"]
+        }
+      ]
+    },
+    {
+      "database": "gridcrew_test_s6_trace_68c345afc4e04bb7bd20765d01cde133",
+      "approval_channel": "api_session",
+      "start_channel": "api_session",
+      "command_id": "87041209-6c43-4c20-85b4-343fe8b1d875",
+      "namespace": "s6-trace-caf0ce25eb9f490a9d84c5f7c6a0914a",
+      "task_id": "db152f38-1cdb-4f20-ba10-fc25d9d87c42",
+      "workflow_id": "gc-task-v1-098ee119b5cf45fd93e720daae4ac5fc-db152f381cdb4f20ba10fc25d9d87c42",
+      "run_id": "df7ee474-7667-4352-b7ed-a27c22e1c1c4",
+      "run_ids": ["01a0eaba-32b6-7dc2-98e5-7f3416b276fb", "df7ee474-7667-4352-b7ed-a27c22e1c1c4"],
+      "generation": 2,
+      "checkpoint_command_trace_ids": [
+        "5b345d2b321318e15c711b4e7765bcf8",
+        "6485413f983b6cabe9c179ee1abff2a3",
+        "201c979f41c8b898ae5db26a66ed4d3c",
+        "8a28c3a60aaf53a823129d13a8149a7b",
+        "6170075bfe8b42f464aa9ec3dde09e96",
+        "7e932960ace027654cd13d9f9300f0f3",
+        "feae87612210bdc9b9a3b39bfb1a4073",
+        "8e72481ddde94e343c5c3c15d358be19",
+        "b7b103d4d05ecbf0fbc35c7b9156f533",
+        "d7d113aadaaacbe86cefe0e8dd549ee9",
+        "83b9b49aa61d34764d6217ae5770a956",
+        "1bdefad0983b92c737423fd64f20ba20",
+        "1065b6f456ccb60d26ed5f4726170b4b",
+        "029978e775f5535833459c3af59b60d0",
+        "2b17e22fc2e3755183ece7e34b624ef5",
+        "5ba8b5d3f9bb65133d15e92a2e54f336"
+      ],
+      "schedule_id": null,
+      "schedule_workflow_id": null,
+      "schedule_run_id": null,
+      "schedule_marker_trace_id": null,
+      "start_trace_id": "8ab372282571991b9aee88f537ead4dd",
+      "command_trace_id": "6f643a0560e9def765b54f9fa20b0ffd",
+      "operation_id": "78a85323-b2bb-58a1-be44-6bd03f7d31d1",
+      "artifact_id": "1a7bdcb1-9086-5dfb-bd18-2109d13ced71",
+      "evidence_id": "4bb2c1b7-94b2-5d97-907e-d793851eca14",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "audit_count": 9,
+      "outbox_count": 9,
+      "start_trace_spans": 190,
+      "command_trace_spans": 3,
+      "worker_exit_codes": [0, 0, 0],
+      "execution_observation": [
+        {
+          "sample": "gridcrew_m2_observation_available",
+          "value": 1,
+          "labels": {
+            "component": "transport"
+          },
+          "m2_sample_count": 74,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_workflow_phase",
+          "value": 1,
+          "labels": {
+            "phase": "waiting_input"
+          },
+          "m2_sample_count": 74,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_workflow_phase",
+          "value": 1,
+          "labels": {
+            "phase": "waiting_approval"
+          },
+          "m2_sample_count": 74,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 74,
+          "available": ["native", "projection", "schedule", "transport"],
+          "measured_unmirrored_close_age_seconds": 0.004618
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 74,
+          "available": ["native", "projection", "schedule", "transport"]
+        }
+      ]
+    },
+    {
+      "database": "gridcrew_test_s6_trace_9d86f14409f943f7b1a40b90461724f3",
+      "approval_channel": "api_session",
+      "start_channel": "native_schedule",
+      "command_id": "f8fa026d-48e1-45f5-aad6-6445d857099d",
+      "namespace": "s6-trace-d56005b84146406f9201e1939d9edefb",
+      "task_id": "42fe0835-37aa-4581-adb4-8d0b9fca2a33",
+      "workflow_id": "gc-task-v1-ff8f55ba4a79407b96ab0d58d5542f10-42fe083537aa4581adb48d0b9fca2a33",
+      "run_id": "01a0eaba-5258-7db6-aa39-f5562c586dac",
+      "run_ids": ["01a0eaba-5258-7db6-aa39-f5562c586dac"],
+      "generation": 1,
+      "checkpoint_command_trace_ids": [],
+      "schedule_id": "ea24230f-ec3c-4886-b7dd-5c44b4911b60",
+      "schedule_workflow_id": "gc-schedule-v1-ff8f55ba4a79407b96ab0d58d5542f10-ea24230fec3c4886b7dd5c44b4911b60-occurrence-2026-09-29T01:13:54Z",
+      "schedule_run_id": "01a0eaba-517d-7860-91a4-33cdda6a4466",
+      "schedule_marker_trace_id": "4aa60ab4d5eaa834fd274a416fdfe77a",
+      "start_trace_id": "d1be1c33a893c3930c656dc6dcf2b888",
+      "command_trace_id": "93017caf0a2b95a18b4a477315dc45e6",
+      "operation_id": "7d2a862f-b424-5990-a961-e4389be9efff",
+      "artifact_id": "b1b2b7da-c0d5-530e-81fa-96982e621420",
+      "evidence_id": "b2bc6eeb-42c0-5fef-9f22-93542ab421b6",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "audit_count": 8,
+      "outbox_count": 8,
+      "start_trace_spans": 30,
+      "command_trace_spans": 3,
+      "worker_exit_codes": [0, 0, 0],
+      "execution_observation": [
+        {
+          "sample": "gridcrew_m2_observation_available",
+          "value": 1,
+          "labels": {
+            "component": "transport"
+          },
+          "m2_sample_count": 74,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_workflow_phase",
+          "value": 1,
+          "labels": {
+            "phase": "waiting_approval"
+          },
+          "m2_sample_count": 76,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "schedule_overlap_skip"
+          },
+          "m2_sample_count": 76,
+          "available": ["native", "projection", "schedule", "transport"],
+          "measured_native_nominal_delay_seconds": 40.239074
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "schedule_delay"
+          },
+          "m2_sample_count": 76,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 76,
+          "available": ["native", "projection", "schedule", "transport"],
+          "measured_unmirrored_close_age_seconds": 0.003863
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 76,
+          "available": ["native", "projection", "schedule", "transport"]
+        }
+      ]
+    },
+    {
+      "database": "gridcrew_test_s6_trace_63a0606119254498b7442f6c8a963e4e",
+      "namespace": "s6-trace-3fc1e45ac0e54ad298d656f9f0732a83",
+      "task_id": "49415f1f-4437-4b98-97c3-ebf607d85272",
+      "workflow_id": "gc-task-v1-d3c8d6b25f824f5f8254a50bbeac4e59-49415f1f44374b9897c3ebf607d85272",
+      "run_id": "01a0eaba-7248-7022-b823-19308994f1af",
+      "schedule_workflow_id": "gc-schedule-v1-d3c8d6b25f824f5f8254a50bbeac4e59-a4e2cb17a2db44b1aaad5c5b84225d6b-occurrence-2026-09-29T01:14:02Z",
+      "schedule_run_id": "01a0eaba-7164-7c7d-a4f0-0cc0bcbf9f34",
+      "start_trace_id": "c31492d306f15264f3aed5feb171f973",
+      "command_trace_id": "8f4f976b099d52316551b92e792942dd",
+      "state": "failed",
+      "service_disabled_before_delivery": true,
+      "output_object_absent": true,
+      "evidence_count": 0,
+      "execution_observation": [
+        {
+          "sample": "gridcrew_m2_observation_available",
+          "value": 1,
+          "labels": {
+            "component": "transport"
+          },
+          "m2_sample_count": 76,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_workflow_phase",
+          "value": 1,
+          "labels": {
+            "phase": "waiting_approval"
+          },
+          "m2_sample_count": 76,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "schedule_overlap_skip"
+          },
+          "m2_sample_count": 76,
+          "available": ["native", "projection", "schedule", "transport"],
+          "measured_native_nominal_delay_seconds": 40.406352
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "schedule_delay"
+          },
+          "m2_sample_count": 76,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "workflow_failure"
+          },
+          "m2_sample_count": 76,
+          "available": ["native", "projection", "schedule", "transport"]
+        }
+      ],
+      "worker_exit_codes": [0, 0, 0]
+    }
+  ],
+  "initial_pass_compensation_references": [
+    {
+      "abandoned_outbox_events": 1,
+      "audit_events": 1,
+      "case": "native",
+      "compensation_calls": 3,
+      "compensation_receipts": 1,
+      "database": "gridcrew_test_s6_comp_observe_b6c9c25651bc4f918274dad97c3265bb",
+      "evidence_id": "dbaa507f-edd0-526c-b7d2-63e41331cce2",
+      "execution_observation": [
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 147,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 147,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        }
+      ],
+      "failed_calls": 0,
+      "namespace": "s6-comp-observe-5317da29dbef4a1c8868bd20aab3a972",
+      "native_close_status": "cancelled",
+      "output_artifact_id": "69258e8a-70ab-5fbb-86b5-a0a1aaa9a503",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "run_id": "01a0eabb-573d-7268-8c3e-75b9bc3872a3",
+      "strict_replay": "passed",
+      "task_id": "3335beef-73a8-4941-be99-57f5382656c7",
+      "workflow_id": "gc-task-v1-246817097dfe496d9f850450218ecae1-3335beef73a84941be9957f5382656c7"
+    },
+    {
+      "abandoned_outbox_events": 1,
+      "audit_events": 1,
+      "case": "command",
+      "compensation_calls": 3,
+      "compensation_receipts": 1,
+      "database": "gridcrew_test_s6_comp_observe_43fac4504e3146509ecce96e4228aa08",
+      "evidence_id": "388c53db-191d-5d8b-9d29-6f7c95f3addc",
+      "execution_observation": [
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 147,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 147,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        }
+      ],
+      "failed_calls": 0,
+      "namespace": "s6-comp-observe-6658809291ef439a9b699882c16e5632",
+      "native_close_status": "cancelled",
+      "output_artifact_id": "2fe1488a-f8c7-5d19-8d00-ae76e01bcea1",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "run_id": "01a0eabb-7921-72e3-a63c-4103d8e95ec3",
+      "strict_replay": "passed",
+      "task_id": "f7843e58-8b6e-4840-8a6c-db18c37c5433",
+      "workflow_id": "gc-task-v1-5ee639f4216b45b7accea316ff00d177-f7843e588b6e48408a6cdb18c37c5433"
+    },
+    {
+      "abandoned_outbox_events": 1,
+      "audit_events": 1,
+      "case": "command_pending",
+      "compensation_calls": 3,
+      "compensation_receipts": 1,
+      "database": "gridcrew_test_s6_comp_observe_0765ad2119d64a7d822989d526763bc5",
+      "evidence_id": "d4081cc2-9553-5c14-90e1-be94ca5758a0",
+      "execution_observation": [
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        }
+      ],
+      "failed_calls": 6,
+      "namespace": "s6-comp-observe-6f65348299d944da9c57f03a67aa22aa",
+      "native_close_status": "cancelled",
+      "output_artifact_id": "e2c5ca3f-2cd2-58b7-ac4e-89cdbb0f0899",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "run_id": "01a0eabb-91af-755c-a5a5-0fb7dd9395dc",
+      "strict_replay": "passed",
+      "task_id": "d1843f8c-f095-4eb5-aff5-65d255540261",
+      "workflow_id": "gc-task-v1-e095a25d4b8742bca62f9bd61927271b-d1843f8cf0954eb5aff565d255540261"
+    },
+    {
+      "abandoned_outbox_events": 1,
+      "audit_events": 1,
+      "case": "command_revoked",
+      "compensation_calls": 3,
+      "compensation_receipts": 1,
+      "database": "gridcrew_test_s6_comp_observe_e566fb2581494b09b08906f238a00dc9",
+      "evidence_id": "14e1259a-8797-5f8e-b597-65cf29a669ec",
+      "execution_observation": [
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        }
+      ],
+      "failed_calls": 0,
+      "namespace": "s6-comp-observe-60dd0e507f984e9ab3c0ed38f2fd90de",
+      "native_close_status": "cancelled",
+      "output_artifact_id": "8cece018-4e50-5608-9755-0b473818f2f0",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "run_id": "01a0eabc-134b-7435-aa0d-22e918cbeef0",
+      "strict_replay": "passed",
+      "task_id": "574b27eb-4c31-45ed-bde8-5a800d01b7d3",
+      "workflow_id": "gc-task-v1-d79a489fb3eb401685b8a2fc8656c57a-574b27eb4c3145edbde85a800d01b7d3"
+    },
+    {
+      "abandoned_outbox_events": 1,
+      "audit_events": 1,
+      "case": "command_recovery_receipt_lost",
+      "compensation_calls": 3,
+      "compensation_receipts": 1,
+      "database": "gridcrew_test_s6_comp_observe_678694778f2a4016b2c1b4088f3bb18f",
+      "evidence_id": "4318ba40-4f1a-5197-93e5-e23c26836c01",
+      "execution_observation": [
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 149,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 149,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 149,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 149,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        }
+      ],
+      "failed_calls": 6,
+      "namespace": "s6-comp-observe-291cda35301643558930ce841eaf1d2c",
+      "native_close_status": "cancelled",
+      "output_artifact_id": "0bb2b7b3-d8fb-520e-96a4-baf8e71e96f8",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "run_id": "01a0eabc-2b56-7a67-8bbc-8a605b11227b",
+      "strict_replay": "passed",
+      "task_id": "30726d9c-ef74-487b-8a55-31f14a618349",
+      "workflow_id": "gc-task-v1-310b80231cbd4b31ab322c5cf1d8d656-30726d9cef74487b8a5531f14a618349"
+    },
+    {
+      "abandoned_outbox_events": 1,
+      "audit_events": 1,
+      "case": "command_recovery_retry_failed",
+      "compensation_calls": 3,
+      "compensation_receipts": 1,
+      "database": "gridcrew_test_s6_comp_observe_4f143f5a83ba4acba9e13e047f680b72",
+      "evidence_id": "72429eaa-f651-5455-8c6c-f4ad17103b34",
+      "execution_observation": [
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 149,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 149,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "dispatch_unknown"
+          },
+          "m2_sample_count": 150,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 150,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 150,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "dispatch_unknown"
+          },
+          "m2_sample_count": 150,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        }
+      ],
+      "failed_calls": 12,
+      "namespace": "s6-comp-observe-97c1bb37a43940b7b53758fa41d85bcc",
+      "native_close_status": "cancelled",
+      "output_artifact_id": "3d25f1df-a693-5cd6-89fb-944f0367b3c2",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "run_id": "01a0eabc-e88e-78af-ba64-b491b999e5c7",
+      "strict_replay": "passed",
+      "task_id": "fc16d7a3-2674-412f-b76e-18c5289d1518",
+      "workflow_id": "gc-task-v1-cb423d378f914eea83c00fe6e2443ddb-fc16d7a32674412fb76e18c5289d1518"
+    }
+  ],
+  "compensation_count_note": "compensation_calls=3 includes two actual successful store Activity invocations (first reply lost, then duplicate-safe retry) and one explicit post-close duplicate check. Durable compensation receipt/audit/abandoned outbox are each one; unreleased failures counted separately.",
+  "initial_pass_quarantine_reference": {
+    "activity_operations": 0,
+    "attempt_count": 5,
+    "automatic_recovery": false,
+    "collision_run_id": "01a0eac0-1940-75c7-9ea4-c0b95a8c2eb9",
+    "collision_status": "TERMINATED",
+    "database": "gridcrew_test_s6_quarantine_667bb318a6fd4558b37bf185cd0d5012",
+    "deliverables": 0,
+    "dispatch_status": "quarantined",
+    "execution_observation": [
+      {
+        "available": ["native", "projection", "schedule", "transport"],
+        "labels": {
+          "alert_code": "dispatch_quarantined"
+        },
+        "m2_sample_count": 216,
+        "sample": "gridcrew_m2_alert_active",
+        "value": 0
+      },
+      {
+        "available": ["native", "projection", "schedule", "transport"],
+        "labels": {
+          "alert_code": "dispatch_quarantined"
+        },
+        "m2_sample_count": 217,
+        "sample": "gridcrew_m2_alert_active",
+        "value": 1
+      }
+    ],
+    "namespace": "s6-quarantine-b21fa8b39cec438cad1e639a2caaad17",
+    "oldest_created_age_seconds": 15.6926,
+    "task_execution_chains": 0,
+    "task_id": "0b84cedf-db6f-485c-8b66-0227b5fbb754",
+    "workflow_id": "gc-task-v1-2ad7598d90dd4b9eb3abfff22b8b0860-0b84cedfdb6f485c8b660227b5fbb754"
+  },
+  "remaining": [
+    "Running native SDK fatal and publisher/dispatcher full lifecycle/delivery assurance",
+    "Coordinated GridCrew/Keycloak/S3/Temporal primary+Visibility backup and empty isolated restore of original completed/input/approval/pending-compensation Tasks and paused Schedules",
+    "S6 conjunctive gate and separate stage commit",
+    "Only then S7 fresh clone/empty volumes/verify-m2; freeze candidate and stop for independent S8, no M3"
+  ],
+  "final_combination_references": [
+    {
+      "database": "gridcrew_test_s6_trace_aa74f55791924440a676abad569afd60",
+      "approval_channel": "api_session",
+      "start_channel": "api_session",
+      "command_id": "24783fb6-0e80-4336-b24b-3a908cf7a1bb",
+      "namespace": "s6-trace-00c8aa71a7e7417d8cd2b4f04a6866b7",
+      "task_id": "3e9f9652-a607-4d82-bda1-9abbd88300f7",
+      "workflow_id": "gc-task-v1-bca84ec6e5a44bb98bc81e894e1e5929-3e9f9652a6074d82bda19abbd88300f7",
+      "run_id": "01a0eac2-693d-7e0b-b6ce-9e54db112075",
+      "run_ids": ["01a0eac2-693d-7e0b-b6ce-9e54db112075"],
+      "generation": 1,
+      "checkpoint_command_trace_ids": [],
+      "schedule_id": null,
+      "schedule_workflow_id": null,
+      "schedule_run_id": null,
+      "schedule_marker_trace_id": null,
+      "start_trace_id": "bc1812729ff858fd3ace1fbc84ca153f",
+      "command_trace_id": "dc93d3e6b4eb34aa841817e7b3a25914",
+      "operation_id": "5b959b79-32ef-522e-80fc-c54c406e8b6d",
+      "artifact_id": "dfd6f145-f63b-5379-81ed-4d5aa584ab0d",
+      "evidence_id": "ed3a1197-3805-543e-b068-40546206261f",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "audit_count": 8,
+      "outbox_count": 8,
+      "start_trace_spans": 28,
+      "command_trace_spans": 3,
+      "worker_exit_codes": [0, 0, 0, 0],
+      "execution_observation": [
+        {
+          "sample": "gridcrew_m2_observation_available",
+          "value": 1,
+          "labels": {
+            "component": "transport"
+          },
+          "m2_sample_count": 287,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "dispatch_pending_age"
+          },
+          "m2_sample_count": 214,
+          "available": ["native", "projection", "schedule", "transport"],
+          "measured_pending_age_seconds": 60.814527
+        },
+        {
+          "sample": "gridcrew_m2_workflow_phase",
+          "value": 1,
+          "labels": {
+            "phase": "waiting_approval"
+          },
+          "m2_sample_count": 215,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_observation_available",
+          "value": 0,
+          "labels": {
+            "component": "native"
+          },
+          "m2_sample_count": 215,
+          "available": ["schedule", "transport"],
+          "measured_failed_read_seconds": 2.245480833109468
+        },
+        {
+          "sample": "gridcrew_m2_observation_available",
+          "value": 1,
+          "labels": {
+            "component": "native"
+          },
+          "m2_sample_count": 215,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 217,
+          "available": ["native", "projection", "schedule", "transport"],
+          "measured_unmirrored_close_age_seconds": 0.006228
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 217,
+          "available": ["native", "projection", "schedule", "transport"]
+        }
+      ]
+    },
+    {
+      "database": "gridcrew_test_s6_trace_349b8570f57d481dbfe8f17183a5d48f",
+      "approval_channel": "real_browser_ui",
+      "start_channel": "api_session",
+      "command_id": "e3d63382-7f30-4f63-9b24-4b335f606739",
+      "namespace": "s6-trace-595b2c1036f142f4a3beea62b4f60ccc",
+      "task_id": "24bb3947-3259-41d2-b4be-63fc2a185d14",
+      "workflow_id": "gc-task-v1-a4c063cd9a034c86a0868d4c93fb7ae0-24bb3947325941d2b4be63fc2a185d14",
+      "run_id": "01a0eac2-8ed2-7064-841a-c61a024e4770",
+      "run_ids": ["01a0eac2-8ed2-7064-841a-c61a024e4770"],
+      "generation": 1,
+      "checkpoint_command_trace_ids": [],
+      "schedule_id": null,
+      "schedule_workflow_id": null,
+      "schedule_run_id": null,
+      "schedule_marker_trace_id": null,
+      "start_trace_id": "04cf9ec4405544f9d6bc3bc15aee4e09",
+      "command_trace_id": "affa7b3076358fe721e4a0c3b456f234",
+      "operation_id": "432a5fc8-6b50-55c5-bae8-78ff53abb76e",
+      "artifact_id": "bf2f53f1-4dfa-5493-8ef5-6887b7bd675f",
+      "evidence_id": "5ce9376a-0c3b-5c4e-8848-840457c15bcf",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "audit_count": 8,
+      "outbox_count": 8,
+      "start_trace_spans": 28,
+      "command_trace_spans": 3,
+      "worker_exit_codes": [0, 0, 0],
+      "execution_observation": [
+        {
+          "sample": "gridcrew_m2_observation_available",
+          "value": 1,
+          "labels": {
+            "component": "transport"
+          },
+          "m2_sample_count": 217,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_workflow_phase",
+          "value": 1,
+          "labels": {
+            "phase": "waiting_approval"
+          },
+          "m2_sample_count": 217,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 217,
+          "available": ["native", "projection", "schedule", "transport"],
+          "measured_unmirrored_close_age_seconds": 6.121044
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 217,
+          "available": ["native", "projection", "schedule", "transport"]
+        }
+      ]
+    },
+    {
+      "database": "gridcrew_test_s6_trace_dbc1fe735d894018bc8f8a27b378af22",
+      "approval_channel": "api_session",
+      "start_channel": "api_session",
+      "command_id": "430dddef-077b-46de-9d67-8a502be50abd",
+      "namespace": "s6-trace-accbd486c81c4dc9a8c5f638282e845b",
+      "task_id": "00f7a555-d2bf-492f-a3ce-aaf5a09516c1",
+      "workflow_id": "gc-task-v1-c9abe9ab2664461ca58fc23b634fee7d-00f7a555d2bf492fa3ceaaf5a09516c1",
+      "run_id": "28d876be-730b-4321-b445-0e4bc2e7a180",
+      "run_ids": ["01a0eac2-c8c2-7dfd-8f63-f843dba0a4e2", "28d876be-730b-4321-b445-0e4bc2e7a180"],
+      "generation": 2,
+      "checkpoint_command_trace_ids": [
+        "ecfe5dd3929e816f1487623c3fd443c8",
+        "caca77ca85cff6d354ead28d5a35d631",
+        "73a5154801678ea1f8c45f9a8c6a79de",
+        "d0a6fbd2109b42c64af9428fdbde6c21",
+        "a8333116d92bcc505ec6a450a00ebb74",
+        "07e9fb8425310bb3eddad2a4eb1b9011",
+        "c4b1ae86e5a2427dcd0aab060cdef483",
+        "7cba7bc0add92de487376acd478ddd29",
+        "1c6def9213336aa553c110ee0b2e8dfd",
+        "f35e384d1f48c1dc8a313d14f6314db8",
+        "056469da7344cec0e209a112f7ecd243",
+        "d0820fbefa294a9e741e6edde4d0c501",
+        "cd33d680c259e404739263f04a442a3e",
+        "77964f41f24cc4eb57201a5f4ae6b81b",
+        "ce6e3e7e096ba0803b04ed6057da1903",
+        "03c6398044dc894d200b9edc44b92436"
+      ],
+      "schedule_id": null,
+      "schedule_workflow_id": null,
+      "schedule_run_id": null,
+      "schedule_marker_trace_id": null,
+      "start_trace_id": "df1385517e9e2a69f3918db34fb7f8b9",
+      "command_trace_id": "a450280b672f4b747fc1f156891fd097",
+      "operation_id": "10f2f289-0068-5e21-bfa3-eb9887befa50",
+      "artifact_id": "be491be1-02de-509a-b64b-edd19e23f86a",
+      "evidence_id": "b9505d58-ded5-5399-974b-e91d2532c228",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "audit_count": 9,
+      "outbox_count": 9,
+      "start_trace_spans": 190,
+      "command_trace_spans": 3,
+      "worker_exit_codes": [0, 0, 0],
+      "execution_observation": [
+        {
+          "sample": "gridcrew_m2_observation_available",
+          "value": 1,
+          "labels": {
+            "component": "transport"
+          },
+          "m2_sample_count": 217,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_workflow_phase",
+          "value": 1,
+          "labels": {
+            "phase": "waiting_input"
+          },
+          "m2_sample_count": 217,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_workflow_phase",
+          "value": 1,
+          "labels": {
+            "phase": "waiting_approval"
+          },
+          "m2_sample_count": 217,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 217,
+          "available": ["native", "projection", "schedule", "transport"],
+          "measured_unmirrored_close_age_seconds": 0.004758
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 217,
+          "available": ["native", "projection", "schedule", "transport"]
+        }
+      ]
+    },
+    {
+      "database": "gridcrew_test_s6_trace_486ef25a40e84ec78d29dfcb17bf22e6",
+      "approval_channel": "api_session",
+      "start_channel": "native_schedule",
+      "command_id": "53e160b6-4787-422a-bf05-daf18c00d504",
+      "namespace": "s6-trace-852e61ee815e49c89f44496e980f5724",
+      "task_id": "90da80cf-dec2-4ba6-995e-d583c99ca706",
+      "workflow_id": "gc-task-v1-ceb6f86d14fa4700b3d8ce4e7f5fa2da-90da80cfdec24ba6995ed583c99ca706",
+      "run_id": "01a0eac2-e8c7-7502-9579-e2e48d853c90",
+      "run_ids": ["01a0eac2-e8c7-7502-9579-e2e48d853c90"],
+      "generation": 1,
+      "checkpoint_command_trace_ids": [],
+      "schedule_id": "f2278aac-638f-481f-906c-fa8c4e601d1f",
+      "schedule_workflow_id": "gc-schedule-v1-ceb6f86d14fa4700b3d8ce4e7f5fa2da-f2278aac638f481f906cfa8c4e601d1f-occurrence-2026-09-29T01:23:17Z",
+      "schedule_run_id": "01a0eac2-e7e7-7591-ace5-079b149b5154",
+      "schedule_marker_trace_id": "0acf38375c52929e6c89c47374b79632",
+      "start_trace_id": "3640c3a78c8c558c2e02893740c3f29d",
+      "command_trace_id": "b51b3464300e36f80ee789a976926b79",
+      "operation_id": "204c34e1-1920-54cb-9d10-787aef02b9d2",
+      "artifact_id": "1dce9f2c-1794-5e7e-ad9a-488479282b1f",
+      "evidence_id": "98bd6820-04c8-5959-b65c-9b37502dfee4",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "audit_count": 8,
+      "outbox_count": 8,
+      "start_trace_spans": 30,
+      "command_trace_spans": 3,
+      "worker_exit_codes": [0, 0, 0],
+      "execution_observation": [
+        {
+          "sample": "gridcrew_m2_observation_available",
+          "value": 1,
+          "labels": {
+            "component": "transport"
+          },
+          "m2_sample_count": 217,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_workflow_phase",
+          "value": 1,
+          "labels": {
+            "phase": "waiting_approval"
+          },
+          "m2_sample_count": 219,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "schedule_overlap_skip"
+          },
+          "m2_sample_count": 219,
+          "available": ["native", "projection", "schedule", "transport"],
+          "measured_native_nominal_delay_seconds": 40.033416
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "schedule_delay"
+          },
+          "m2_sample_count": 219,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 219,
+          "available": ["native", "projection", "schedule", "transport"],
+          "measured_unmirrored_close_age_seconds": 0.004239
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0,
+          "labels": {
+            "alert_code": "projection_lag"
+          },
+          "m2_sample_count": 219,
+          "available": ["native", "projection", "schedule", "transport"]
+        }
+      ]
+    },
+    {
+      "database": "gridcrew_test_s6_trace_a5955db8aba04601b0c4faf98bfbdc63",
+      "namespace": "s6-trace-fc7baef1b5b041359d4e206b7b0b5c6d",
+      "task_id": "d790821b-ffd6-4d13-8254-11c30006e55c",
+      "workflow_id": "gc-task-v1-3c97002a206d4c5494c2c1131a3890ee-d790821bffd64d13825411c30006e55c",
+      "run_id": "01a0eac3-0a73-76b7-8fb2-eecb0c9094bc",
+      "schedule_workflow_id": "gc-schedule-v1-3c97002a206d4c5494c2c1131a3890ee-944dfb348cae442887720c12e5b4d5a2-occurrence-2026-09-29T01:23:25Z",
+      "schedule_run_id": "01a0eac3-0994-75fa-8bd3-9f4cc3ae629d",
+      "start_trace_id": "68f725199b0b17ae95302c89ead86f2c",
+      "command_trace_id": "918e3735a995adaded82a3ddb7b98341",
+      "state": "failed",
+      "service_disabled_before_delivery": true,
+      "output_object_absent": true,
+      "evidence_count": 0,
+      "execution_observation": [
+        {
+          "sample": "gridcrew_m2_observation_available",
+          "value": 1,
+          "labels": {
+            "component": "transport"
+          },
+          "m2_sample_count": 219,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_workflow_phase",
+          "value": 1,
+          "labels": {
+            "phase": "waiting_approval"
+          },
+          "m2_sample_count": 219,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "schedule_overlap_skip"
+          },
+          "m2_sample_count": 219,
+          "available": ["native", "projection", "schedule", "transport"],
+          "measured_native_nominal_delay_seconds": 40.654194
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "schedule_delay"
+          },
+          "m2_sample_count": 219,
+          "available": ["native", "projection", "schedule", "transport"]
+        },
+        {
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1,
+          "labels": {
+            "alert_code": "workflow_failure"
+          },
+          "m2_sample_count": 219,
+          "available": ["native", "projection", "schedule", "transport"]
+        }
+      ],
+      "worker_exit_codes": [0, 0, 0]
+    },
+    {
+      "abandoned_outbox_events": 1,
+      "audit_events": 1,
+      "case": "native",
+      "compensation_calls": 3,
+      "compensation_calls_includes_duplicate_check": true,
+      "compensation_receipts": 1,
+      "database": "gridcrew_test_s6_comp_observe_1e7ca0bcfedc4fbc896af337a74f0fd1",
+      "evidence_id": "f99db2ac-c73e-56e3-a1c5-370126da8f83",
+      "execution_observation": [
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 219,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        }
+      ],
+      "failed_calls": 0,
+      "namespace": "s6-comp-observe-411711d757b141febb98b80cd7f6603c",
+      "native_close_status": "cancelled",
+      "output_artifact_id": "4bb3da31-c9e9-56a2-aff1-956f86113dfc",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "run_id": "01a0eac3-23b1-7979-8f72-6efdf3ce48f3",
+      "strict_replay": "passed",
+      "task_id": "753d6dbf-4253-418a-a1e3-132227ae3d83",
+      "workflow_id": "gc-task-v1-d644b64d18274c1bb2341e46e87ceda8-753d6dbf4253418aa1e3132227ae3d83"
+    },
+    {
+      "abandoned_outbox_events": 1,
+      "audit_events": 1,
+      "case": "command",
+      "compensation_calls": 3,
+      "compensation_calls_includes_duplicate_check": true,
+      "compensation_receipts": 1,
+      "database": "gridcrew_test_s6_comp_observe_3e7b662dbf1d4275b8786988e943f098",
+      "evidence_id": "fd015e3d-c62d-5bb1-995a-05ac181180cb",
+      "execution_observation": [
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        }
+      ],
+      "failed_calls": 0,
+      "namespace": "s6-comp-observe-b180d6c5dde14662a07caa025c5e48dc",
+      "native_close_status": "cancelled",
+      "output_artifact_id": "d583d112-b026-546a-8fd2-6d0ee0f32397",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "run_id": "01a0eac3-459b-76a0-a63a-1230015e1850",
+      "strict_replay": "passed",
+      "task_id": "95145bbf-9e98-49ee-b746-8ea28d743ea0",
+      "workflow_id": "gc-task-v1-396d96107e82422da2f51a1e5c0a6cc2-95145bbf9e9849eeb7468ea28d743ea0"
+    },
+    {
+      "abandoned_outbox_events": 1,
+      "audit_events": 1,
+      "case": "command_pending",
+      "compensation_calls": 3,
+      "compensation_calls_includes_duplicate_check": true,
+      "compensation_receipts": 1,
+      "database": "gridcrew_test_s6_comp_observe_9dde211c4adf4c14abe9d279b605eb1f",
+      "evidence_id": "590cfef8-e732-54ac-9bbc-a4132f9dcb69",
+      "execution_observation": [
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        }
+      ],
+      "failed_calls": 6,
+      "namespace": "s6-comp-observe-36bb595c9394408997c34f0624fe0ee5",
+      "native_close_status": "cancelled",
+      "output_artifact_id": "65062b89-79a9-50ea-83e7-6a3f59eb161f",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "run_id": "01a0eac3-6338-72fb-81e3-49bd72296fe0",
+      "strict_replay": "passed",
+      "task_id": "c628798f-c917-4d13-8c54-07800171eb08",
+      "workflow_id": "gc-task-v1-f707f80785b14b028fd48ea775de7d52-c628798fc9174d138c5407800171eb08"
+    },
+    {
+      "abandoned_outbox_events": 1,
+      "audit_events": 1,
+      "case": "command_revoked",
+      "compensation_calls": 3,
+      "compensation_calls_includes_duplicate_check": true,
+      "compensation_receipts": 1,
+      "database": "gridcrew_test_s6_comp_observe_85e2466762c040c98e028bc12876a25f",
+      "evidence_id": "7f56be95-d478-5c9d-8a48-501ebb8966cc",
+      "execution_observation": [
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        }
+      ],
+      "failed_calls": 0,
+      "namespace": "s6-comp-observe-f3c34021224e4958807a6ae7553fb731",
+      "native_close_status": "cancelled",
+      "output_artifact_id": "9a14356e-5e46-5558-a19d-7e9ae205cd34",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "run_id": "01a0eac3-e461-73a9-a642-4919627d188f",
+      "strict_replay": "passed",
+      "task_id": "404b097c-ea7d-4477-9db4-981df4206075",
+      "workflow_id": "gc-task-v1-03d33078609f4f47b7c386feb760f2d0-404b097cea7d44779db4981df4206075"
+    },
+    {
+      "abandoned_outbox_events": 1,
+      "audit_events": 1,
+      "case": "command_recovery_receipt_lost",
+      "compensation_calls": 3,
+      "compensation_calls_includes_duplicate_check": true,
+      "compensation_receipts": 1,
+      "database": "gridcrew_test_s6_comp_observe_3d0fbc02a48144c1ad89eb02f847e60b",
+      "evidence_id": "e3431f1d-eb7d-5e38-913d-656c0b1411e8",
+      "execution_observation": [
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 149,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 149,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        }
+      ],
+      "failed_calls": 6,
+      "namespace": "s6-comp-observe-e2d7642e5daf44fab465e8e7a2622c63",
+      "native_close_status": "cancelled",
+      "output_artifact_id": "104ed3aa-b67b-53a3-a592-7537659436d7",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "run_id": "01a0eac4-010e-770c-b477-0dc1ee8d37df",
+      "strict_replay": "passed",
+      "task_id": "9deec8ea-e255-4286-9c1e-b3888b7fced3",
+      "workflow_id": "gc-task-v1-f7fa48d5f47042b09590dde6c7a95b59-9deec8eae25542869c1eb3888b7fced3"
+    },
+    {
+      "abandoned_outbox_events": 1,
+      "audit_events": 1,
+      "case": "command_recovery_retry_failed",
+      "compensation_calls": 3,
+      "compensation_calls_includes_duplicate_check": true,
+      "compensation_receipts": 1,
+      "database": "gridcrew_test_s6_comp_observe_0c1dfa379f3d41e0a675241e315d7501",
+      "evidence_id": "eaf8ee04-30e2-5281-9468-42cfcd652fbb",
+      "execution_observation": [
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 148,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 77,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "dispatch_unknown"
+          },
+          "m2_sample_count": 78,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "status": "outcome_unknown",
+            "transport_kind": "update"
+          },
+          "m2_sample_count": 78,
+          "sample": "gridcrew_m2_dispatch_oldest_age_seconds",
+          "value": 20.053235
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "compensation_pending"
+          },
+          "m2_sample_count": 78,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "activity_retrying"
+          },
+          "m2_sample_count": 78,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "dispatch_unknown"
+          },
+          "m2_sample_count": 78,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        }
+      ],
+      "failed_calls": 12,
+      "namespace": "s6-comp-observe-7a962663fecd4c63bf4b2e3cce7c075b",
+      "native_close_status": "cancelled",
+      "output_artifact_id": "ee488859-f6ba-512c-874a-a676f3c9360d",
+      "output_checksum": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+      "run_id": "01a0eac4-bdb7-7cc8-8246-1e80c268be00",
+      "strict_replay": "passed",
+      "task_id": "9bffa262-1bb7-4249-88e3-f61eb57c45a8",
+      "workflow_id": "gc-task-v1-babf8307f5d24704aa4f7b8267cecd4f-9bffa2621bb7424988e3f61eb57c45a8"
+    },
+    {
+      "activity_operations": 0,
+      "attempt_count": 5,
+      "automatic_recovery": false,
+      "collision_run_id": "01a0eac5-a2c1-7e2d-93e2-e9793c0d0ffe",
+      "collision_status": "TERMINATED",
+      "database": "gridcrew_test_s6_quarantine_8a41038cce84446daa6068aded471111",
+      "deliverables": 0,
+      "dispatch_status": "quarantined",
+      "execution_observation": [
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "dispatch_quarantined"
+          },
+          "m2_sample_count": 78,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 0
+        },
+        {
+          "available": ["native", "projection", "schedule", "transport"],
+          "labels": {
+            "alert_code": "dispatch_quarantined"
+          },
+          "m2_sample_count": 79,
+          "sample": "gridcrew_m2_alert_active",
+          "value": 1
+        }
+      ],
+      "namespace": "s6-quarantine-9f0483c2a6494756933cefdb2edb935a",
+      "oldest_created_age_seconds": 15.533703,
+      "task_execution_chains": 0,
+      "task_id": "f02425a5-43f2-434e-9b96-d8c4565959b3",
+      "workflow_id": "gc-task-v1-fdd3ef1a972a4648996df42d1bc7f592-f02425a543f2434e9b96d8c4565959b3"
+    }
+  ],
+  "source_sha256": {
+    "tests/integration/m2_execution_observation.py": "b6f47c052c10d0b3c49f4d4479438a179ae12280a5c201b5bef0cc00e9bc466d",
+    "tests/integration/test_m2_task_compensation.py": "01ae2e37546058ba52c781ed903c9742b68070c50242d4d6e06e7951d9b0153c",
+    "tests/integration/test_m2_trace_delivery.py": "f5bb151460fd41b36b6cc9373ffba900c49b9ffb12e44460e4271a1a2cdfd212",
+    "tests/integration/test_m2_dispatch_quarantine_observation.py": "8d8ee3f4c2194b62d5a845280af05eaa9c33b0148db79518bd46f5f9dabeb541"
+  },
+  "final_exact_resource_audit": {
+    "business_runs": 25,
+    "collision_probes": 3,
+    "exact_owned_databases": 26,
+    "open_business_runs": 0,
+    "results": [
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_trace_1472b5ae2bd84fb1833fb746ceaa926e",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-trace-7527cf145ee84a949492a6fca895faa2",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "COMPLETED",
+            "projection_state": "completed",
+            "run_id": "01a0eab9-d491-7159-a72a-d7fbb4f12964",
+            "sql_close_status": "completed"
+          }
+        ],
+        "schedules": [],
+        "task_id": "64919b3a-29db-4bb8-b385-b07ab400f306",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_trace_549ac43e751b437ebd6cde9efc16ba2e",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-trace-31cf4dd462b94784999142530d748028",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "COMPLETED",
+            "projection_state": "completed",
+            "run_id": "01a0eab9-f6ca-7aa1-bbb4-8fb1c1923b48",
+            "sql_close_status": "completed"
+          }
+        ],
+        "schedules": [],
+        "task_id": "f8bdce11-8f2b-4ea6-b36b-ff001a6f6ab3",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_trace_68c345afc4e04bb7bd20765d01cde133",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-trace-caf0ce25eb9f490a9d84c5f7c6a0914a",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CONTINUED_AS_NEW",
+            "projection_state": "completed",
+            "run_id": "01a0eaba-32b6-7dc2-98e5-7f3416b276fb",
+            "sql_close_status": "continued_as_new"
+          },
+          {
+            "generation": 2,
+            "native_status": "COMPLETED",
+            "projection_state": "completed",
+            "run_id": "df7ee474-7667-4352-b7ed-a27c22e1c1c4",
+            "sql_close_status": "completed"
+          }
+        ],
+        "schedules": [],
+        "task_id": "db152f38-1cdb-4f20-ba10-fc25d9d87c42",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_trace_9d86f14409f943f7b1a40b90461724f3",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "schedule_control",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-trace-d56005b84146406f9201e1939d9edefb",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "COMPLETED",
+            "projection_state": "completed",
+            "run_id": "01a0eaba-5258-7db6-aa39-f5562c586dac",
+            "sql_close_status": "completed"
+          }
+        ],
+        "schedules": [
+          {
+            "actions": 1,
+            "id": "ea24230f-ec3c-4886-b7dd-5c44b4911b60",
+            "native_paused": true,
+            "overlap_skipped": 1,
+            "sql_status": "paused"
+          }
+        ],
+        "task_id": "42fe0835-37aa-4581-adb4-8d0b9fca2a33",
+        "wrapper": {
+          "native_status": "COMPLETED",
+          "run_id": "01a0eaba-517d-7860-91a4-33cdda6a4466"
+        }
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_trace_63a0606119254498b7442f6c8a963e4e",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "schedule_control",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-trace-3fc1e45ac0e54ad298d656f9f0732a83",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "FAILED",
+            "projection_state": "failed",
+            "run_id": "01a0eaba-7248-7022-b823-19308994f1af",
+            "sql_close_status": "failed"
+          }
+        ],
+        "schedules": [
+          {
+            "actions": 1,
+            "id": "a4e2cb17-a2db-44b1-aaad-5c5b84225d6b",
+            "native_paused": true,
+            "overlap_skipped": 1,
+            "sql_status": "paused"
+          }
+        ],
+        "task_id": "49415f1f-4437-4b98-97c3-ebf607d85272",
+        "wrapper": {
+          "native_status": "COMPLETED",
+          "run_id": "01a0eaba-7164-7c7d-a4f0-0cc0bcbf9f34"
+        }
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_comp_observe_b6c9c25651bc4f918274dad97c3265bb",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-comp-observe-5317da29dbef4a1c8868bd20aab3a972",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CANCELED",
+            "projection_state": "cancelled",
+            "run_id": "01a0eabb-573d-7268-8c3e-75b9bc3872a3",
+            "sql_close_status": "cancelled"
+          }
+        ],
+        "schedules": [],
+        "task_id": "3335beef-73a8-4941-be99-57f5382656c7",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_comp_observe_43fac4504e3146509ecce96e4228aa08",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-comp-observe-6658809291ef439a9b699882c16e5632",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CANCELED",
+            "projection_state": "cancelled",
+            "run_id": "01a0eabb-7921-72e3-a63c-4103d8e95ec3",
+            "sql_close_status": "cancelled"
+          }
+        ],
+        "schedules": [],
+        "task_id": "f7843e58-8b6e-4840-8a6c-db18c37c5433",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_comp_observe_0765ad2119d64a7d822989d526763bc5",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-comp-observe-6f65348299d944da9c57f03a67aa22aa",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CANCELED",
+            "projection_state": "cancelled",
+            "run_id": "01a0eabb-91af-755c-a5a5-0fb7dd9395dc",
+            "sql_close_status": "cancelled"
+          }
+        ],
+        "schedules": [],
+        "task_id": "d1843f8c-f095-4eb5-aff5-65d255540261",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_comp_observe_e566fb2581494b09b08906f238a00dc9",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "rejected"
+          }
+        ],
+        "namespace": "s6-comp-observe-60dd0e507f984e9ab3c0ed38f2fd90de",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CANCELED",
+            "projection_state": "cancelled",
+            "run_id": "01a0eabc-134b-7435-aa0d-22e918cbeef0",
+            "sql_close_status": "cancelled"
+          }
+        ],
+        "schedules": [],
+        "task_id": "574b27eb-4c31-45ed-bde8-5a800d01b7d3",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_comp_observe_678694778f2a4016b2c1b4088f3bb18f",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 2,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-comp-observe-291cda35301643558930ce841eaf1d2c",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CANCELED",
+            "projection_state": "cancelled",
+            "run_id": "01a0eabc-2b56-7a67-8bbc-8a605b11227b",
+            "sql_close_status": "cancelled"
+          }
+        ],
+        "schedules": [],
+        "task_id": "30726d9c-ef74-487b-8a55-31f14a618349",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_comp_observe_4f143f5a83ba4acba9e13e047f680b72",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-comp-observe-97c1bb37a43940b7b53758fa41d85bcc",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CANCELED",
+            "projection_state": "cancelled",
+            "run_id": "01a0eabc-e88e-78af-ba64-b491b999e5c7",
+            "sql_close_status": "cancelled"
+          }
+        ],
+        "schedules": [],
+        "task_id": "fc16d7a3-2674-412f-b76e-18c5289d1518",
+        "wrapper": null
+      },
+      {
+        "collision": {
+          "business_task_run": false,
+          "native_status": "TERMINATED",
+          "run_id": "01a0eac0-1940-75c7-9ea4-c0b95a8c2eb9"
+        },
+        "database": "gridcrew_test_s6_quarantine_667bb318a6fd4558b37bf185cd0d5012",
+        "dispatch": [
+          {
+            "attempt_count": 5,
+            "kind": "start",
+            "status": "quarantined"
+          }
+        ],
+        "namespace": "s6-quarantine-b21fa8b39cec438cad1e639a2caaad17",
+        "read_only": true,
+        "runs": [],
+        "schedules": [],
+        "task_id": "0b84cedf-db6f-485c-8b66-0227b5fbb754",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_trace_aa74f55791924440a676abad569afd60",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-trace-00c8aa71a7e7417d8cd2b4f04a6866b7",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "COMPLETED",
+            "projection_state": "completed",
+            "run_id": "01a0eac2-693d-7e0b-b6ce-9e54db112075",
+            "sql_close_status": "completed"
+          }
+        ],
+        "schedules": [],
+        "task_id": "3e9f9652-a607-4d82-bda1-9abbd88300f7",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_trace_349b8570f57d481dbfe8f17183a5d48f",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-trace-595b2c1036f142f4a3beea62b4f60ccc",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "COMPLETED",
+            "projection_state": "completed",
+            "run_id": "01a0eac2-8ed2-7064-841a-c61a024e4770",
+            "sql_close_status": "completed"
+          }
+        ],
+        "schedules": [],
+        "task_id": "24bb3947-3259-41d2-b4be-63fc2a185d14",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_trace_dbc1fe735d894018bc8f8a27b378af22",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-trace-accbd486c81c4dc9a8c5f638282e845b",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CONTINUED_AS_NEW",
+            "projection_state": "completed",
+            "run_id": "01a0eac2-c8c2-7dfd-8f63-f843dba0a4e2",
+            "sql_close_status": "continued_as_new"
+          },
+          {
+            "generation": 2,
+            "native_status": "COMPLETED",
+            "projection_state": "completed",
+            "run_id": "28d876be-730b-4321-b445-0e4bc2e7a180",
+            "sql_close_status": "completed"
+          }
+        ],
+        "schedules": [],
+        "task_id": "00f7a555-d2bf-492f-a3ce-aaf5a09516c1",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_trace_486ef25a40e84ec78d29dfcb17bf22e6",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "schedule_control",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-trace-852e61ee815e49c89f44496e980f5724",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "COMPLETED",
+            "projection_state": "completed",
+            "run_id": "01a0eac2-e8c7-7502-9579-e2e48d853c90",
+            "sql_close_status": "completed"
+          }
+        ],
+        "schedules": [
+          {
+            "actions": 1,
+            "id": "f2278aac-638f-481f-906c-fa8c4e601d1f",
+            "native_paused": true,
+            "overlap_skipped": 1,
+            "sql_status": "paused"
+          }
+        ],
+        "task_id": "90da80cf-dec2-4ba6-995e-d583c99ca706",
+        "wrapper": {
+          "native_status": "COMPLETED",
+          "run_id": "01a0eac2-e7e7-7591-ace5-079b149b5154"
+        }
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_trace_a5955db8aba04601b0c4faf98bfbdc63",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "schedule_control",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-trace-fc7baef1b5b041359d4e206b7b0b5c6d",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "FAILED",
+            "projection_state": "failed",
+            "run_id": "01a0eac3-0a73-76b7-8fb2-eecb0c9094bc",
+            "sql_close_status": "failed"
+          }
+        ],
+        "schedules": [
+          {
+            "actions": 1,
+            "id": "944dfb34-8cae-4428-8772-0c12e5b4d5a2",
+            "native_paused": true,
+            "overlap_skipped": 1,
+            "sql_status": "paused"
+          }
+        ],
+        "task_id": "d790821b-ffd6-4d13-8254-11c30006e55c",
+        "wrapper": {
+          "native_status": "COMPLETED",
+          "run_id": "01a0eac3-0994-75fa-8bd3-9f4cc3ae629d"
+        }
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_comp_observe_1e7ca0bcfedc4fbc896af337a74f0fd1",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-comp-observe-411711d757b141febb98b80cd7f6603c",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CANCELED",
+            "projection_state": "cancelled",
+            "run_id": "01a0eac3-23b1-7979-8f72-6efdf3ce48f3",
+            "sql_close_status": "cancelled"
+          }
+        ],
+        "schedules": [],
+        "task_id": "753d6dbf-4253-418a-a1e3-132227ae3d83",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_comp_observe_3e7b662dbf1d4275b8786988e943f098",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-comp-observe-b180d6c5dde14662a07caa025c5e48dc",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CANCELED",
+            "projection_state": "cancelled",
+            "run_id": "01a0eac3-459b-76a0-a63a-1230015e1850",
+            "sql_close_status": "cancelled"
+          }
+        ],
+        "schedules": [],
+        "task_id": "95145bbf-9e98-49ee-b746-8ea28d743ea0",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_comp_observe_9dde211c4adf4c14abe9d279b605eb1f",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-comp-observe-36bb595c9394408997c34f0624fe0ee5",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CANCELED",
+            "projection_state": "cancelled",
+            "run_id": "01a0eac3-6338-72fb-81e3-49bd72296fe0",
+            "sql_close_status": "cancelled"
+          }
+        ],
+        "schedules": [],
+        "task_id": "c628798f-c917-4d13-8c54-07800171eb08",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_comp_observe_85e2466762c040c98e028bc12876a25f",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "rejected"
+          }
+        ],
+        "namespace": "s6-comp-observe-f3c34021224e4958807a6ae7553fb731",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CANCELED",
+            "projection_state": "cancelled",
+            "run_id": "01a0eac3-e461-73a9-a642-4919627d188f",
+            "sql_close_status": "cancelled"
+          }
+        ],
+        "schedules": [],
+        "task_id": "404b097c-ea7d-4477-9db4-981df4206075",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_comp_observe_3d0fbc02a48144c1ad89eb02f847e60b",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 2,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-comp-observe-e2d7642e5daf44fab465e8e7a2622c63",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CANCELED",
+            "projection_state": "cancelled",
+            "run_id": "01a0eac4-010e-770c-b477-0dc1ee8d37df",
+            "sql_close_status": "cancelled"
+          }
+        ],
+        "schedules": [],
+        "task_id": "9deec8ea-e255-4286-9c1e-b3888b7fced3",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_comp_observe_0c1dfa379f3d41e0a675241e315d7501",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          },
+          {
+            "attempt_count": 1,
+            "kind": "update",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-comp-observe-7a962663fecd4c63bf4b2e3cce7c075b",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CANCELED",
+            "projection_state": "cancelled",
+            "run_id": "01a0eac4-bdb7-7cc8-8246-1e80c268be00",
+            "sql_close_status": "cancelled"
+          }
+        ],
+        "schedules": [],
+        "task_id": "9bffa262-1bb7-4249-88e3-f61eb57c45a8",
+        "wrapper": null
+      },
+      {
+        "collision": {
+          "business_task_run": false,
+          "native_status": "TERMINATED",
+          "run_id": "01a0eac5-a2c1-7e2d-93e2-e9793c0d0ffe"
+        },
+        "database": "gridcrew_test_s6_quarantine_8a41038cce84446daa6068aded471111",
+        "dispatch": [
+          {
+            "attempt_count": 5,
+            "kind": "start",
+            "status": "quarantined"
+          }
+        ],
+        "namespace": "s6-quarantine-9f0483c2a6494756933cefdb2edb935a",
+        "read_only": true,
+        "runs": [],
+        "schedules": [],
+        "task_id": "f02425a5-43f2-434e-9b96-d8c4565959b3",
+        "wrapper": null
+      },
+      {
+        "collision": null,
+        "database": "gridcrew_test_s6_comp_observe_2d9a3f8bef1343b3bcb9f4c32a6fd3a1",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "acknowledged"
+          }
+        ],
+        "namespace": "s6-comp-observe-3f21cd41f6424c5080386f30e909f1ba",
+        "read_only": true,
+        "runs": [
+          {
+            "generation": 1,
+            "native_status": "CANCELED",
+            "projection_state": "cancelled",
+            "run_id": "01a0eaba-8ba6-7821-9d27-80a9686bb39d",
+            "sql_close_status": "cancelled"
+          }
+        ],
+        "schedules": [],
+        "task_id": "779132fb-7b0f-4e8c-8545-a12a7f4b6469",
+        "wrapper": null
+      },
+      {
+        "collision": {
+          "business_task_run": false,
+          "native_status": "TERMINATED",
+          "run_id": "01a0eabe-a6aa-735d-b7e2-1ee751e6a44f"
+        },
+        "database": "gridcrew_test_s6_quarantine_4d27a30c81aa48c4bbcc93da13bb0afc",
+        "dispatch": [
+          {
+            "attempt_count": 1,
+            "kind": "start",
+            "status": "pending"
+          }
+        ],
+        "namespace": "s6-quarantine-0f4f1d75ba7244b681191f5687ab001a",
+        "read_only": true,
+        "runs": [],
+        "schedules": [],
+        "task_id": "b10170a3-88a8-4ca3-9cb6-af985efd81f2",
+        "wrapper": null
+      }
+    ],
+    "schedules": 4,
+    "tasks": 26
+  },
+  "final_runtime_resource_audit": {
+    "other_projects_touched": false,
+    "owned_verification_process_matches": 0,
+    "resources_deleted": false,
+    "services": [
+      {
+        "health": "healthy",
+        "name": "gridcrew-m1-m2s3-keycloak-1",
+        "paused": false,
+        "project": "gridcrew-m1-m2s3",
+        "running": true,
+        "service": "keycloak"
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m1-m2s3-temporal-1",
+        "paused": false,
+        "project": "gridcrew-m1-m2s3",
+        "running": true,
+        "service": "temporal"
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m1-m2s3-postgres-1",
+        "paused": false,
+        "project": "gridcrew-m1-m2s3",
+        "running": true,
+        "service": "postgres"
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m1-m2s3-seaweedfs-1",
+        "paused": false,
+        "project": "gridcrew-m1-m2s3",
+        "running": true,
+        "service": "seaweedfs"
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m2-s6-observability-otel-collector-1",
+        "paused": false,
+        "project": "gridcrew-m2-s6-observability",
+        "running": true,
+        "service": "otel-collector"
+      },
+      {
+        "health": "healthy",
+        "name": "gridcrew-m2-s6-observability-jaeger-1",
+        "paused": false,
+        "project": "gridcrew-m2-s6-observability",
+        "running": true,
+        "service": "jaeger"
+      }
+    ]
+  }
+}

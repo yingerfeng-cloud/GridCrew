@@ -1,0 +1,587 @@
+{
+  "schema_version": 1,
+  "milestone": "M3",
+  "phase": "S4 incremental original decision read composition",
+  "input_commit": "e26394da60cccda4d408006153fe3dc55e76a31d",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "recorded_at": "2026-10-21T17:04:45.857663+00:00",
+  "code": [
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/agent_decision_evidence.py",
+      "sha256": "060082d648bf0679f83220806e04743c26d85f5136ab0f48da96984dcc6df9fa"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/decision_reading.py",
+      "sha256": "1083278ff34e75f4bd6430a5dd23607e7c92c79d497e9897c36f93641bb992ff"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_input_evidence.py",
+      "sha256": "9a8be132606c5e4976a943fea95210909785f194800eaf1ccc6a5c9a545fb5d0"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_repairs.py",
+      "sha256": "e4582b331191f9b25e35b7ff2950940003fafc5f4f4e268cc77b49d7bc274354"
+    },
+    {
+      "path": "tests/fixtures/m3_cognitive_composition.py",
+      "sha256": "d56f5f1a9ba839563b33ba163d7e1b1c42ef57611e0cc723d685b5b765293c05"
+    },
+    {
+      "path": "tests/test_m3_capability_worker.py",
+      "sha256": "95ca3b1463adfd72b11a67f4a07e2d80f6b7dfed4864a7968345be0507af241c"
+    },
+    {
+      "path": "tests/test_m3_decision_read_assets.py",
+      "sha256": "643e69e7430f76acf56870fbac334558f3e577dae1fe504f1896b9bb75ccb141"
+    },
+    {
+      "path": "workers/agent/tests/test_task_agent_native.py",
+      "sha256": "287b1aee769357f00c2e4b2b5c7487cca11e94153ef50fa3eae8c86f8d5d5696"
+    },
+    {
+      "path": "workers/artifact/src/gridcrew_worker_artifact/delivery_factory.py",
+      "sha256": "aeb50e7a80d29c02891a76fb98c207d615509cb48eb5a95b653317bf58177ab0"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/capability_factory.py",
+      "sha256": "adf9699e8c4fe518a96b3d57cd0b27a36ec738ee5d7eed3403e8478ab2f294d4"
+    }
+  ],
+  "production_sources_unchanged_since_final_software_snapshot": true,
+  "software": {
+    "cases": 757,
+    "failed": 0,
+    "skipped": 0
+  },
+  "native": {
+    "cases": 4,
+    "failed": 0,
+    "skipped": 0,
+    "scenarios": [
+      "read_assets",
+      "success",
+      "plan_revoke",
+      "cancel_during_source"
+    ],
+    "strict_replay": true,
+    "replay_keeps_model_tool_and_evidence_counts": true
+  },
+  "scope": {
+    "current_iam_registry_and_persistence_algorithms": "actual code over explicit software data ports",
+    "chat_counter": "declared software complete-chat counter; not provider tokenizer assets",
+    "provider_responses": "explicit HTTP doubles",
+    "temporal": "actual cached SDK test server, original Task kernel, four histories replayed",
+    "real_model_generation_calls": 0,
+    "provider_billing_requests": 0,
+    "docker_started": false,
+    "frontend_or_preview_started": false,
+    "remote_ci_run": false,
+    "calibration_exception_approved": false,
+    "complete_m3_runtime_or_phase_accepted": false
+  },
+  "checks": [
+    {
+      "label": "first",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_decision_read_assets.py",
+        "--junitxml=.tools/m3-decision-read-assets-20261022/first.xml",
+        "-q"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T16:32:35.981765+00:00",
+      "duration_seconds": 2.871577374986373,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/first-status.json",
+          "sha256": "1d5a7a03fdddc284892b4186465a86f1d56e403f99f314c65f595567dc823a15"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/first.log",
+          "sha256": "84e86fc8a4c1479284ed24ca806fbb97ab8f11a58d0e3f7017a9567b59ed9d6c"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/first.xml",
+          "sha256": "53d24a3cf3379e9ebb76a8381e9659b44fa6c55b1ed2a4de26dcf0a2a32fa38d"
+        }
+      ]
+    },
+    {
+      "label": "mypy",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "mypy",
+        "."
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T16:33:30.367091+00:00",
+      "duration_seconds": 1.5373433330096304,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/mypy-status.json",
+          "sha256": "3ee913fe6c92b67eff5b27df0b884a77668e4a3fa35304959eeb50441089f32c"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/mypy.log",
+          "sha256": "4410f2b19540f02065de2b6641c5cfec461d8e9d1cf695da0cb28e50bd446b4a"
+        }
+      ]
+    },
+    {
+      "label": "ruff",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "packages/py/persistence/src/gridcrew_persistence/model_input_evidence.py",
+        "packages/py/persistence/src/gridcrew_persistence/agent_decision_evidence.py",
+        "packages/py/persistence/src/gridcrew_persistence/model_repairs.py",
+        "packages/py/persistence/src/gridcrew_persistence/decision_reading.py",
+        "workers/tool/src/gridcrew_worker_tool/capability_factory.py",
+        "workers/artifact/src/gridcrew_worker_artifact/delivery_factory.py",
+        "tests/test_m3_decision_read_assets.py",
+        "--output-format",
+        "concise"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T16:33:30.367073+00:00",
+      "duration_seconds": 0.08730670891236514,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/ruff-status.json",
+          "sha256": "93d526e32c9d4a094de3343e1f0dddc9c6599858ca0c454b048257b46672442b"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/ruff.log",
+          "sha256": "f21f6cd789f07b09e77aa5cd45335affdfd2903115ded732c895dc475bd9797e"
+        }
+      ]
+    },
+    {
+      "label": "read-assets",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_decision_read_assets.py",
+        "--junitxml=.tools/m3-decision-read-assets-20261022/read-assets.xml",
+        "-q"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T16:36:47.154327+00:00",
+      "duration_seconds": 2.938361792010255,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/read-assets-status.json",
+          "sha256": "0b653b187ed0c0c9d1a9bfd8bb86059ac134c67c9af83cdffdfd9d96be53f443"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/read-assets.log",
+          "sha256": "9eacd73153835d1625df047f3bf558538013d737e982898160e2c03628c43874"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/read-assets.xml",
+          "sha256": "308a8468e1a743956e8645676e8af23e69dabafdd37f28ca6959f3ca79658428"
+        }
+      ]
+    },
+    {
+      "label": "mypy-fixed",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "mypy",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T16:36:47.154760+00:00",
+      "duration_seconds": 0.8164644580101594,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/mypy-fixed-status.json",
+          "sha256": "735099e8aa3c6034cd8d1b14a0a2ecc8b466fc28e46a4efbfa7580411c80f1f7"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/mypy-fixed.log",
+          "sha256": "b69937bd9162a0003b02678fc5342645cd0b24621f81ce49057fdeca44052dde"
+        }
+      ]
+    },
+    {
+      "label": "ruff-fixed",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        ".",
+        "--output-format",
+        "concise"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T16:36:47.154377+00:00",
+      "duration_seconds": 0.04246808297466487,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/ruff-fixed-status.json",
+          "sha256": "8a9693ded2d716150004537a274c25b8a1e0e6dd609f81f6d3f6d96d049fed0f"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/ruff-fixed.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        }
+      ]
+    },
+    {
+      "label": "affected",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-m",
+        "not integration and not e2e",
+        "tests/test_m3_decision_read_assets.py",
+        "tests/test_m3_cognitive_factory.py",
+        "tests/test_m3_capability_worker.py",
+        "tests/test_m3_delivery_worker.py",
+        "tests/test_m3_connector_credentials.py",
+        "tests/test_m3_model_repairs.py",
+        "tests/test_m3_model_failover.py",
+        "tests/test_m3_model_authorizations.py",
+        "tests/test_m3_model_usage.py",
+        "tests/test_m3_model_charges.py",
+        "packages/py/persistence/tests/test_agent_decision_evidence.py",
+        "packages/py/persistence/tests/test_model_input_evidence.py",
+        "packages/py/persistence/tests/test_model_send_preparation.py",
+        "packages/py/persistence/tests/test_model_call_authority.py",
+        "packages/py/persistence/tests/test_model_call_fencing.py",
+        "packages/py/persistence/tests/test_task_agent_plans.py",
+        "packages/py/persistence/tests/test_task_agent_steps.py",
+        "packages/py/persistence/tests/test_task_agent_delivery.py",
+        "packages/py/persistence/tests/test_task_agent_delivery_publication.py",
+        "packages/py/persistence/tests/test_task_agent_approval_subject.py",
+        "packages/py/persistence/tests/test_task_agent_approval_rounds.py",
+        "packages/py/persistence/tests/test_task_agent_review.py",
+        "packages/py/persistence/tests/test_task_agent_resume.py",
+        "packages/py/persistence/tests/test_task_agent_continuation.py",
+        "apps/api/tests/test_m3_worker_readiness.py",
+        "tests/architecture",
+        "--junitxml=.tools/m3-decision-read-assets-20261022/affected.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T16:38:32.217612+00:00",
+      "duration_seconds": 98.82826399989426,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/affected-status.json",
+          "sha256": "0589acc066d42be88862939e4db4904ef322a597f8d7f571af77f3c4d052de40"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/affected.log",
+          "sha256": "96566af4298542bb05913cfa41171a44290e48ce1f4b6e946b0fc74e268c1f01"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/affected.xml",
+          "sha256": "b95cc7ae2cb3f18e220bc589bc18de5efcf36a94702fb127618ca8144fbba321"
+        }
+      ]
+    },
+    {
+      "label": "native",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "workers/agent/tests/test_task_agent_native.py::test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_refuses_dispatch[read_assets]",
+        "workers/agent/tests/test_task_agent_native.py::test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_refuses_dispatch[success]",
+        "workers/agent/tests/test_task_agent_native.py::test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_refuses_dispatch[plan_revoke]",
+        "workers/agent/tests/test_task_agent_native.py::test_actual_task_kernel_runs_cognition_then_governed_capabilities_or_refuses_dispatch[cancel_during_source]",
+        "--junitxml=.tools/m3-decision-read-assets-20261022/native.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T16:45:18.230890+00:00",
+      "duration_seconds": 5.3825292909750715,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/native-status.json",
+          "sha256": "e7d8382afc14919781be120ec39d6dd6ac4b190559f303c986a44dc3419ba1dd"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/native.log",
+          "sha256": "7f99425434314b80d46b27258de8cbafce57a116d23b5503db9b28427e9ff265"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/native.xml",
+          "sha256": "b3a1752fda94a3a0e32505d063ada1c75169f9624968405ba8cc69eee44fda54"
+        }
+      ]
+    },
+    {
+      "label": "final-focused",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_m3_decision_read_assets.py",
+        "tests/test_m3_cognitive_factory.py",
+        "--junitxml=.tools/m3-decision-read-assets-20261022/final-focused.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T16:45:19.407400+00:00",
+      "duration_seconds": 4.721853208029643,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/final-focused-status.json",
+          "sha256": "e4a7f05e7ce11c1c6d1043efa20c9c433f92133ac10aab9bc6a504d7416b9470"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/final-focused.log",
+          "sha256": "069aa23bf4b4d2cf52240dd3564ce0f69ba828cbdb7e2e25c9e62b34e346a041"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/final-focused.xml",
+          "sha256": "c73b0aebafa91c2b8e81e6f451633f46408d454443e2b13d310b398a201ab5b1"
+        }
+      ]
+    },
+    {
+      "label": "mypy-final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "mypy",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T16:45:19.406996+00:00",
+      "duration_seconds": 0.7534437909489498,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/mypy-final-status.json",
+          "sha256": "df9974466548043a4e6f8b4cdde71a4153e5e65c8b4c59f5963753668a6ae631"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/mypy-final.log",
+          "sha256": "b69937bd9162a0003b02678fc5342645cd0b24621f81ce49057fdeca44052dde"
+        }
+      ]
+    },
+    {
+      "label": "ruff-final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        ".",
+        "--output-format",
+        "concise"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T16:45:19.407098+00:00",
+      "duration_seconds": 0.07725608302280307,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/ruff-final-status.json",
+          "sha256": "881d563516b2c367a1c0cde280dd87e08265afeff3539f7bf3193c67d54a86f0"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/ruff-final.log",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+        }
+      ]
+    },
+    {
+      "label": "software-final",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-m",
+        "not integration and not e2e",
+        "tests/test_m3_decision_read_assets.py",
+        "tests/test_m3_cognitive_factory.py",
+        "tests/test_m3_capability_worker.py",
+        "tests/test_m3_delivery_worker.py",
+        "tests/test_m3_connector_credentials.py",
+        "tests/test_m3_model_repairs.py",
+        "tests/test_m3_model_failover.py",
+        "tests/test_m3_model_authorizations.py",
+        "tests/test_m3_model_usage.py",
+        "tests/test_m3_model_charges.py",
+        "packages/py/persistence/tests/test_agent_decision_evidence.py",
+        "packages/py/persistence/tests/test_model_input_evidence.py",
+        "packages/py/persistence/tests/test_model_send_preparation.py",
+        "packages/py/persistence/tests/test_model_call_authority.py",
+        "packages/py/persistence/tests/test_model_call_fencing.py",
+        "packages/py/persistence/tests/test_task_agent_plans.py",
+        "packages/py/persistence/tests/test_task_agent_steps.py",
+        "packages/py/persistence/tests/test_task_agent_delivery.py",
+        "packages/py/persistence/tests/test_task_agent_delivery_publication.py",
+        "packages/py/persistence/tests/test_task_agent_approval_subject.py",
+        "packages/py/persistence/tests/test_task_agent_approval_rounds.py",
+        "packages/py/persistence/tests/test_task_agent_review.py",
+        "packages/py/persistence/tests/test_task_agent_resume.py",
+        "packages/py/persistence/tests/test_task_agent_continuation.py",
+        "apps/api/tests/test_m3_worker_readiness.py",
+        "tests/architecture",
+        "--junitxml=.tools/m3-decision-read-assets-20261022/software-final.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T16:51:03.446310+00:00",
+      "duration_seconds": 97.98442000010982,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/software-final-status.json",
+          "sha256": "457763fd0d8fde9f8b70531465824bf316f88dba3ca88f6c7035b1b82ad5ad7c"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/software-final.log",
+          "sha256": "6c4185cc8c6fb63fcb729ec94245922958d87e0f7ea72546de6aa3fac0bb1f5f"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/software-final.xml",
+          "sha256": "72955267e650a5be86ea59dea6c532e1502ed4c36b09ae5d83d7bb0eda1eaf7a"
+        }
+      ]
+    },
+    {
+      "label": "format",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T16:51:04.600403+00:00",
+      "duration_seconds": 0.04038925003260374,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/format-status.json",
+          "sha256": "c0b311998ae672b80dacc3da862fb14919b4db1dab90767618dd8f03c3481d9c"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/format.log",
+          "sha256": "1b37dc5b08ffefd7c37be2853071ac36c63d989f6d18053603e77b148969ea74"
+        }
+      ]
+    },
+    {
+      "label": "s0",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T16:51:04.600433+00:00",
+      "duration_seconds": 2.8611827500863,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/s0-status.json",
+          "sha256": "de852280c01b09bad065a433ce9a38834d020614f4cba0d7c35f77de869e73fa"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/s0.log",
+          "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+        }
+      ]
+    },
+    {
+      "label": "security",
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:00:21.188443+00:00",
+      "duration_seconds": 1.4258453330257908,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/security-status.json",
+          "sha256": "0dca073c34872cef0a708f65b2b9cc7f243d5eaaf775f59ea69f2ef470d0bfe1"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/security.log",
+          "sha256": "ecc5312754f64e6f783998154e20e029f5cdf760a49d90ffbd9e9126c3fac24e"
+        }
+      ]
+    },
+    {
+      "label": "baseline",
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:00:21.188434+00:00",
+      "duration_seconds": 22.573947041062638,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/baseline-status.json",
+          "sha256": "c9722e2f498d052f3bcaf476672aa86d6be64daa2f3ab083449927f63289612e"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/baseline.log",
+          "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+        }
+      ]
+    },
+    {
+      "label": "diff",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:00:21.188527+00:00",
+      "duration_seconds": 0.024376666056923568,
+      "files": [
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/diff-status.json",
+          "sha256": "1a7e1ba77ea8ff58805bd2656be444116b6602428de844673218587e9397095c"
+        },
+        {
+          "path": ".tools/m3-decision-read-assets-20261022/diff.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  ],
+  "verification_index_complete": true,
+  "supporting_files": [
+    {
+      "path": ".tools/m3-decision-read-assets-20261022/run.py",
+      "sha256": "c2764141c93200b52cd477d4b139a2ea2929d8a32131971208fc5fcbb92c057e"
+    },
+    {
+      "path": ".tools/m3-decision-read-assets-20261022/production-sources.json",
+      "sha256": "c8acf2313dafc05b1832049af4795a056d0e8c477e2b226135f99524c55279d8"
+    },
+    {
+      "path": ".tools/m3-decision-read-assets-20261022/build_evidence.py",
+      "sha256": "823310b73038e1572b4ae0af2c9470f94443d3a3940c596364f6fff1d7c790d8"
+    }
+  ],
+  "remaining": [
+    "Full CLI controlled identities and asset loading",
+    "Exact real model chat counters, account and price sources, primary/fallback and billing",
+    "720 real case-runs, browser, recovery and complete S6-S7 gates",
+    "S8 separate user authorization"
+  ]
+}

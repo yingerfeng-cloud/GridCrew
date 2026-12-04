@@ -1,0 +1,127 @@
+{
+  "profile": "gridcrew.m3.runtime-policy-ui.software-evidence.v1",
+  "date": "2026-10-14",
+  "input_commit": "0bfeb96237e17055d4c58adc5e713b233152c03f",
+  "user_direction": "暂缓 Docker 复验，继续界面实现",
+  "files": [
+    {
+      "path": "apps/web/src/PlatformWorkspace.tsx",
+      "sha256": "1887ae1374886508e61194da96155b0a4bcf8748e3370b80d630ca0aa48d4609"
+    },
+    {
+      "path": "apps/web/src/RegistryAuthoring.tsx",
+      "sha256": "911529473494fbcb5b7eac45b01dbeb9527a957c5883289c4acf5e6e52173798"
+    },
+    {
+      "path": "apps/web/src/RuntimePolicyLibrary.tsx",
+      "sha256": "97e66d3051c08b2cd44d1bd57a492b83aee884108efef3eadbd6ae5144be1d34"
+    },
+    {
+      "path": "apps/web/src/RuntimePolicyEditor.tsx",
+      "sha256": "30681783a25df786f25888ee9be01afbbb46e921ee0517467bf4e53b23f9e0b4"
+    },
+    {
+      "path": "apps/web/src/runtimePolicyApi.ts",
+      "sha256": "4b5594c226ccd1f62ca57c2af2d4bf427099f811949b2a8262cce3bc60b98292"
+    },
+    {
+      "path": "apps/web/src/runtimePolicyForm.ts",
+      "sha256": "1c08ca405ccad7ef426081381cdfa1b4fd376b281de264eba86a7dc7fd86f05a"
+    },
+    {
+      "path": "apps/web/src/ScopedObjectForm.tsx",
+      "sha256": "8c96f690aae00d8ed9aa3e2fccb39f7938da0b572ebf0112f2a35ba3e55599db"
+    },
+    {
+      "path": "apps/web/src/authoringScopeApi.ts",
+      "sha256": "983f56ec8355e68a2e53f714126785a03c72d1161d09f449ddbd6a72890f26c6"
+    },
+    {
+      "path": "apps/web/tests/RegistryAuthoring.test.tsx",
+      "sha256": "c88867b02b2dae432976f399770ebcd82e3c2a161a916b3874508927d0c5381f"
+    },
+    {
+      "path": "apps/web/tests/RuntimePolicyUI.test.tsx",
+      "sha256": "2d8a47e72796372e393389508e799aa53f9ed5b183612b80277c82ffa93d214c"
+    },
+    {
+      "path": "apps/web/tests/runtimePolicyApi.test.ts",
+      "sha256": "c13cfc977213582fffd41e8196b19a804f90a2aca078119731df7e01dae50056"
+    },
+    {
+      "path": "apps/web/tests/runtimePolicyForm.test.ts",
+      "sha256": "f16401070c2deb5add199ff4f9392ca977b30d00af7cda85c3ebb8992c558d20"
+    },
+    {
+      "path": "apps/web/tests/authoringScopeApi.test.ts",
+      "sha256": "f6efd5890d120154d7d10d52de6b1ed8afc3030638f6377b1832b9c651073948"
+    },
+    {
+      "path": "apps/web/tests/fixtures/runtime-policies.ts",
+      "sha256": "1e13520ac30b616137bbadc7a7e00f0fb8e450215dbf6f475e914fb173f340dc"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_运行治理策略配置界面执行记录.md",
+      "sha256": "89610fdf4b15cc37111bf8b00ed37b51847c3347a7a0b35af7b8cf97e2ad1f75"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "84ac3b45160deec8312fed8e58714aa898d1496fd7fdb360612d6123d139c636"
+    }
+  ],
+  "checks": {
+    "frontend": {
+      "passed": 221,
+      "test_files": 23,
+      "new_tests": 52,
+      "seconds": 7.68
+    },
+    "frontend_typecheck": true,
+    "frontend_lint": true,
+    "frontend_production_build": true,
+    "contracts_reproducible": true,
+    "s0_freeze": {
+      "passed": true,
+      "unchanged_sources": 20
+    },
+    "strict_baseline": true,
+    "secret_scan": {
+      "passed": true,
+      "source_files": 952
+    },
+    "prettier": true,
+    "git_diff_check": true
+  },
+  "boundaries": {
+    "backend_code_changed": false,
+    "backend_tests_run": false,
+    "native_database_run": false,
+    "docker_run": false,
+    "alternative_database_run": false,
+    "real_browser_run": false,
+    "private_environment_read_or_changed": false,
+    "model_requests_sent": 0,
+    "model_cost_incurred_cny": "0",
+    "actual_policy_objects_created": false,
+    "actual_policy_versions_created": false,
+    "actual_budget_funding_created": false,
+    "evaluation_run_started": false,
+    "publication_started": false,
+    "new_dependencies": false,
+    "lock_changed": false,
+    "migration_added": false,
+    "remote_ci_run": false,
+    "m3_complete": false,
+    "s8_authorized": false
+  },
+  "failure_history": [
+    "Initial TypeScript check found an optional model budget initialization; handled with approved defaults.",
+    "Code review normalized tenant-only permission references to explicit null organization/workspace for exact receipt comparison.",
+    "Final formatting check found two test files; formatted and confirmed clean."
+  ],
+  "log_directory": ".tools/m3-policy-ui-20261014",
+  "pending": [
+    "Real PostgreSQL/OIDC/browser creation, versioning and assembly integration remain unverified.",
+    "Real Model Gateway account/price/receipt/budget settlement, Agent/Skill/Tool execution, three full evaluation rounds and publication/recovery gates remain incomplete."
+  ]
+}

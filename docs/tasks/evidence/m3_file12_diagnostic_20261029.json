@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "checkpoint": "2026-10-29_File12_safe_diagnostic_native_timeout",
+  "source_sha256": "eaa0e8a6b0ab58fc76390aede3f59a99a3e7eeaa5cc365bde01a2b4f3d6880fa",
+  "release_id": "45630874-5aa3-49b0-86c7-3604708f5030",
+  "candidate_iam_and_bindings_unchanged": true,
+  "runtime_roles": {
+    "tool": {
+      "pid": 5283,
+      "source_prefix": "eaa0e8a6"
+    },
+    "api": {
+      "pid": 2267,
+      "source_prefix": "a7baf4bf"
+    },
+    "agent": {
+      "pid": 2541,
+      "source_prefix": "a7baf4bf"
+    },
+    "artifact": {
+      "pid": 2460,
+      "source_prefix": "a7baf4bf"
+    }
+  },
+  "diagnostic_implementation": {
+    "only_trusted_module_function_line": true,
+    "cause_sites_max": 2,
+    "messages_args_locals_paths_not_added": true,
+    "existing_generic_failure_semantics_unchanged": true
+  },
+  "validation": {
+    "main_related_tests_passed": 50,
+    "mypy_ruff_format_files_passed": 2,
+    "SDK_roundtrip_passed": true,
+    "ten_bindings_and_schemas_unchanged": true
+  },
+  "task": {
+    "task_id": "5317a29a-7bff-5eb7-a01a-b4ceef97b79f",
+    "native_run_id": "01a1880d-046e-7750-8be2-e2484edc6bcb",
+    "native_status": "FAILED",
+    "event_count": 53,
+    "pending_activities": 0,
+    "usage": [
+      {
+        "call_id": "6a68276a-6c39-4606-8808-9714eee365b8",
+        "attempt": 1,
+        "provider_key": "openai_global_chat_v1",
+        "actual_model": "gpt-6.1-terra",
+        "usage": {
+          "input_tokens": 5265,
+          "output_tokens": 1123,
+          "cached_input_tokens": 0,
+          "reasoning_output_tokens": 39
+        },
+        "outcome": "failed",
+        "error": {
+          "category": "validation",
+          "reason_code": "model.semantic_validation_required"
+        }
+      }
+    ],
+    "skill_runs": 2,
+    "tool_calls": 2,
+    "deliverables": 0
+  },
+  "failure": {
+    "File_step_seconds": 42.501472,
+    "document_native_start_to_close_seconds": 60,
+    "document_schedule_to_close_seconds": 180,
+    "native_activity_attempts": 3,
+    "model_requests": 1,
+    "native_final_reason": "ScheduleToClose timeout after configured native retries",
+    "accepted_rejection_sources": [],
+    "late_worker_error_details_not_accepted_into_History": true,
+    "original_Task9_specific_guard_still_unknown": true,
+    "capture_overflow_not_established": true,
+    "reconciled": true
+  },
+  "acceptance": {
+    "phase": "S5",
+    "single_case_accepted": false,
+    "full720_passed": false,
+    "S7_passed": false,
+    "S8_passed": false,
+    "M3_accepted": false
+  },
+  "references": {
+    ".tools/m3-file12-diagnostic-20261029/live/task-5317a29a7bff5eb7a01ab4ceef97b79f/observation-1/summary.json": "406b4142a0fec553aae2d9ad63d671b5e02981aaa0784ed915b85837fb2688e0",
+    ".tools/m3-file12-diagnostic-20261029/live/task-5317a29a7bff5eb7a01ab4ceef97b79f/observation-1/database.json": "4a6f4bc2cabcbff063222fee1ae4d54fbe72568439471cdab148996a36e21da1",
+    ".tools/m3-file12-diagnostic-20261029/live/task-5317a29a7bff5eb7a01ab4ceef97b79f/observation-1/history.json": "75e95d6d623872d46745d6221c2a43dc904f52d05711d9245a6d485988c2d4f5",
+    ".tools/m3-file12-diagnostic-20261029/live/task-5317a29a7bff5eb7a01ab4ceef97b79f/observation-1/describe.json": "5466e7eeded3ddcbc168afc7651116f643ee857fde879817f7362c9347946a79",
+    ".tools/m3-file12-diagnostic-20261029/live/task-5317a29a7bff5eb7a01ab4ceef97b79f/observation-1/tool-safe-errors.json": "3fec8bb33b84ffafe11d34c108b00b3b77d4b42808307e1a1ebde7f59d859d1a",
+    ".tools/m3-file12-diagnostic-20261029/live/task-5317a29a7bff5eb7a01ab4ceef97b79f/reconciliation.json": "bc67e3912f38cb7030d121712e311af09caa970e6f86f8fa8f26489488726126",
+    ".tools/m3-capability-rejection-source-20261029/result.json": "9c12d91756aad5a1828abba9cbee5dd9444b815ff7a4f0b9c9baa732dc17e2e7",
+    ".tools/m3-capability-rejection-source-20261029/safety-review.json": "0ba42d488f6749ad2d8211cd1a08448174caf0be02b1248390bb5c85a9515565",
+    ".tools/m3-capability-rejection-source-20261029/bindings-unchanged.json": "6843f92ca82c0519ccb02c0f21390835885ab082c4a4aa7c469aa48d888cfac9",
+    ".tools/m3-doc-diagnostic-tool-runtime-20261029/tool-health.json": "0db41bfdd13795b363782c526f1a5fc01deae2280ff9b625f165e5928b720d05",
+    ".tools/m3-file12-diagnostic-20261029/browser/n04-real-result.png": "ef7f116c8010bd5d222f802cd12b5acf46fa7c7628c349d4252187ea5d1d584d"
+  }
+}

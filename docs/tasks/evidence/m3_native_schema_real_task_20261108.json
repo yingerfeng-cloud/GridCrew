@@ -1,0 +1,47 @@
+{
+  "status": "actual_N02_and_priority_N03_below_original_limit_full_Run_continues",
+  "source_commit": "f376d842",
+  "source_sha256": "e88ee96b89591f34ce5355b86332cc74b7e8a943c21bf6a976b9d119f1c2f05f",
+  "run_id": "c8193b63-9f8a-5df5-bc27-78e277cb67df",
+  "runtime": 164,
+  "samples": [
+    {
+      "task_id": "180b2f80-c7f7-5879-8729-82dcdcd6e812",
+      "case_id": "file_verify-N02",
+      "round": 1,
+      "automatic_ns": 50658744051,
+      "automatic_seconds": 50.658744051,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "5aa07716da786b0ed4ceacec3fc98cebdf59e68f5cec66307ba447026b3d9ea9"
+    },
+    {
+      "task_id": "5ebb9e29-3ac4-5bda-b9c6-1874dc73a608",
+      "case_id": "file_verify-N03",
+      "round": 3,
+      "automatic_ns": 80336893579,
+      "automatic_seconds": 80.336893579,
+      "native_status": "COMPLETED",
+      "human_waits_proven_absent": true,
+      "history_sha256": "bb0c3864b4c742496b6e276b6dbd1be0858e039da3d87c221bea0a81b1dc7799"
+    }
+  ],
+  "normal_limit_seconds": 90,
+  "full_round_P95_passed": false,
+  "formal_scores": 0,
+  "required_case_runs": 720,
+  "same_Run_continued_once": true,
+  "candidate_Goals_or_thresholds_changed": false,
+  "histories": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c8193b63-9f8a-5df5-bc27-78e277cb67df-schema43-1/watch-e736783cdb864524aef56804cfb74083/observation-004/normal-latency-audit/180b2f80-c7f7-5879-8729-82dcdcd6e812-history.json",
+      "sha256": "5aa07716da786b0ed4ceacec3fc98cebdf59e68f5cec66307ba447026b3d9ea9"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-c8193b63-9f8a-5df5-bc27-78e277cb67df-schema43-1/watch-e736783cdb864524aef56804cfb74083/observation-004/normal-latency-audit/5ebb9e29-3ac4-5bda-b9c6-1874dc73a608-history.json",
+      "sha256": "bb0c3864b4c742496b6e276b6dbd1be0858e039da3d87c221bea0a81b1dc7799"
+    }
+  ],
+  "controller_handle_for_revalidation": 20063,
+  "handle_record_is_not_live_proof": true
+}

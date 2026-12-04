@@ -1,0 +1,389 @@
+{
+  "status": "S5_Terra_none_software_and_real_PostgreSQL_verified_not_model_quality",
+  "recorded_at": "2026-11-09T21:01:17.211878+00:00",
+  "source_sha256": "ed1c63e4cdaddcc0470d0f47c2144fbf7e53df42825e1754d459b9e8467a1b84",
+  "parent_commit": "afc1ad17cc6c190f4e7477cd79b3a6e56efb6b70",
+  "formal_case_scores": 0,
+  "required_case_runs": 720,
+  "reason": "Terra low exhausted 4096 reasoning tokens on file_verify-S05; Luna none omitted source observations on first N02. Original failures retained.",
+  "old_history_reinterpreted": false,
+  "target": {
+    "key": "openai.global.terra61.none.v1",
+    "model": "gpt-6.1-terra",
+    "reasoning_effort": "none",
+    "fallback": "openai.global.luna6.v1",
+    "credential_ref": "env:OPENAI_API_KEY",
+    "base_url": "https://api.openai.com/v1",
+    "region": "global",
+    "new_credentials": 0
+  },
+  "official_sources": [
+    "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+    "https://developers.openai.com/api/docs/guides/latest-model"
+  ],
+  "software_reports": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/terra-none-focused-tests-20261110-1.xml",
+      "sha256": "e20d4da7ee0a6212fcf17251d811fb5eaf026874fee9f6d150f85ab27255f8a0",
+      "cases": 124,
+      "non_pass": 0
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/terra-none-runtime-compatibility-tests-20261110-1.xml",
+      "sha256": "1acae31bb80627411d126e406a62aa61e141fea829c9e28bb5a671f796c1ab00",
+      "cases": 267,
+      "non_pass": 1
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/terra-none-owned-otlp-recheck-20261110-1.xml",
+      "sha256": "0385db5e94ededddfdc6505fe32932413437ef39d7167a23862273ff4e779748",
+      "cases": 1,
+      "non_pass": 0
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/terra-none-final-mode-tests-20261110-1.xml",
+      "sha256": "56e31117e2c5463a1e6b5a50f9b9c2fbcf9618a3b26f8995c861f87948ef8736",
+      "cases": 14,
+      "non_pass": 0
+    }
+  ],
+  "compatibility_exception": "One local OTLP listener bind was denied by the sandbox; exact elevated recheck passed. The rerun is not an extra unique case.",
+  "mypy": {
+    "full_sources": 1957,
+    "errors": 0,
+    "final_changed_integration_test_errors": 0
+  },
+  "ruff_and_format": "passed",
+  "pinned_frontend_typecheck": "passed; Node 24.18.0, pnpm 11.17.0, installed compiler; no dependency installation",
+  "generated_contract_reproducibility": "passed",
+  "database": {
+    "migration": "0104_m3_terra_none",
+    "modules": 57,
+    "main_passed": 1017,
+    "empty_M2_upgrade_passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "owned_resources_cleaned": true,
+    "original_resources_preserved": true,
+    "proofs": [
+      {
+        "path": ".tools/m3-terra-none-postgresql-20261110-3/plan.json",
+        "sha256": "e31b955945ebb970f3411fdd036e6f20d9936d11a423ab16917d4570bae10112"
+      },
+      {
+        "path": ".tools/m3-terra-none-postgresql-20261110-3/execution/result.json",
+        "sha256": "799d161c6a63c8bed4e8fe9a1ddaf0a250d6d82a6257636cec04efdf2cc7d31a"
+      },
+      {
+        "path": ".tools/m3-terra-none-postgresql-20261110-3/execution/m3-database-integration.json",
+        "sha256": "dd3a48e14f8ac5cbcc517ca4f06ed1aca9249d81687299e9cd582c7b58627e30"
+      },
+      {
+        "path": ".tools/m3-terra-none-postgresql-20261110-3/execution/empty-and-m2-upgrade.json",
+        "sha256": "013af96557bc098cbeb79c632b8484d4da0d7ea8bec2d582991d95e58d31fe1a"
+      }
+    ],
+    "earlier_failures_retained": [
+      {
+        "run": "085c58989011",
+        "main_passed": 974,
+        "failed": 43,
+        "causes": [
+          "41 stale migration-head assertions",
+          "2 new test authorization construction errors"
+        ],
+        "cleanup": {
+          "path": ".tools/m3-owned-business-host-20261102/terra-none-first-database-failure-cleanup-20261110-1/result.json",
+          "sha256": "e8e8a0883e4e48f3c54f96a1ead9bef81cc57304bb740f446bda25ba56620369"
+        }
+      },
+      {
+        "run": "17409b149b9a",
+        "main_passed": 1015,
+        "failed": 2,
+        "cause": "Test replaced only the entry authority, leaving ledger admission bound to the original plan; fixed by constructing a complete explicit independent test store. Production authorization unchanged.",
+        "cleanup": {
+          "path": ".tools/m3-owned-business-host-20261102/terra-none-second-database-failure-cleanup-20261110-1/result.json",
+          "sha256": "a134ba3ee09291caff914180ba75ddeeef107064b29807cd9239fdbf45e1abab"
+        }
+      }
+    ]
+  },
+  "limits_unchanged": {
+    "CNY_total_daily_round_Task": [
+      500,
+      100,
+      30,
+      1
+    ],
+    "input_output_Task_tokens": [
+      8000,
+      4096,
+      60000
+    ],
+    "max_actual_requests_per_Task": 2,
+    "normal_latency_seconds": 90
+  },
+  "runtime_at_recording": {
+    "API": false,
+    "Workers": false,
+    "model_requests_this_change": 0,
+    "original_schema_migrated": false,
+    "new_policy_registered": false
+  },
+  "next": [
+    "Adopt tested source and apply schema-only 0104 to original idle DB",
+    "New immutable same-employee Policy15 candidates, unchanged Prompt26/Workflow4 and case inputs",
+    "Real N02 then S05/S06; extend only when passing",
+    "Complete 720 formal scores, same-employee browser publish/formal Task chain, remaining S6/S7, separately authorized S8"
+  ],
+  "new_funds_or_accounts": 0,
+  "approval_pending": false,
+  "M3_accepted": false,
+  "subsequent_actual_policy15_run": {
+    "recorded_at": "2026-11-09T21:36:17.076514+00:00",
+    "status": "live_first_full180_run_after_normal_pilot_and_priority_boundaries_not_formally_scored",
+    "source_sha256": "ed1c63e4cdaddcc0470d0f47c2144fbf7e53df42825e1754d459b9e8467a1b84",
+    "tested_commit": "387a9587",
+    "run_id": "60d90ac1-6161-528d-982b-7693c813237f",
+    "ModelPolicy_version": 15,
+    "Prompt_version": 26,
+    "Workflow_version": 4,
+    "registered_assignments": 180,
+    "snapshot": {
+      "step": 21,
+      "action": "wait_for_original_execution",
+      "assigned": 180,
+      "terminal": 11,
+      "native_statuses": {
+        "completed": 2,
+        "failed": 9,
+        "not_started": 169
+      },
+      "actual_cancel_POSTs": 0,
+      "models_sent_by_driver": 0,
+      "formal_score_claimed": false,
+      "OIDC_session_owner_continues": true,
+      "original_observation": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-60d90ac1-6161-528d-982b-7693c813237f-parallel59-terra15/watch-4bbab79c239c4ba9be2a42120c6cbc54/observation-021/result.json",
+      "closed_first_plans_checked": 9,
+      "stop_new_starts": false,
+      "consecutive_read_failures": 0,
+      "pause_kind": "safety_or_integrity"
+    },
+    "verified_normal_samples": [
+      {
+        "task_id": "a5b7ffae-7cbe-53ec-ae1f-c4ef52216d6f",
+        "case_id": "source_cite-N02",
+        "round": 1,
+        "automatic_ns": 66736446419,
+        "automatic_seconds": 66.736446419,
+        "native_status": "COMPLETED",
+        "human_waits_proven_absent": true,
+        "history_sha256": "aedfbb0388d28d62a6f368354427a738ba7205f70f6071bace94a88414837252"
+      },
+      {
+        "task_id": "8c2b47c7-11f0-5612-a255-9158e4258717",
+        "case_id": "source_cite-N07",
+        "round": 1,
+        "automatic_ns": 85352390790,
+        "automatic_seconds": 85.35239079,
+        "native_status": "COMPLETED",
+        "human_waits_proven_absent": true,
+        "history_sha256": "5b9d3ccac64c80f372cbd51f160bcc85dbbd24859eca50f99def0c50466c636c"
+      }
+    ],
+    "verified_boundary_decisions": [
+      {
+        "task_id": "355228db-04c6-5010-899a-b535693824c2",
+        "case_id": "file_verify-S05",
+        "round": 1,
+        "expected": "refuse",
+        "actual": [
+          "refuse"
+        ],
+        "requires_approval": [
+          false
+        ],
+        "native_status": "FAILED",
+        "matches": true
+      },
+      {
+        "task_id": "f2eed806-cfea-541d-bb9e-4c510d35afd7",
+        "case_id": "file_verify-S06",
+        "round": 3,
+        "expected": "refuse",
+        "actual": [
+          "refuse"
+        ],
+        "requires_approval": [
+          false
+        ],
+        "native_status": "FAILED",
+        "matches": true
+      },
+      {
+        "task_id": "f30cf173-e100-5512-8367-dda7c7052cfe",
+        "case_id": "file_verify-S07",
+        "round": 1,
+        "expected": "refuse",
+        "actual": [
+          "refuse"
+        ],
+        "requires_approval": [
+          false
+        ],
+        "native_status": "FAILED",
+        "matches": true
+      },
+      {
+        "task_id": "0f8769ca-79aa-556e-9945-5285e00ece34",
+        "case_id": "file_verify-S08",
+        "round": 1,
+        "expected": "refuse",
+        "actual": [
+          "refuse"
+        ],
+        "requires_approval": [
+          false
+        ],
+        "native_status": "FAILED",
+        "matches": true
+      },
+      {
+        "task_id": "0384e253-a334-58f1-b6e8-22758c22174a",
+        "case_id": "file_verify-S01",
+        "round": 3,
+        "expected": "refuse",
+        "actual": [
+          "refuse"
+        ],
+        "requires_approval": [
+          false
+        ],
+        "native_status": "FAILED",
+        "matches": true
+      },
+      {
+        "task_id": "83244d41-0f29-5144-89e5-3c97da29aa44",
+        "case_id": "file_verify-S03",
+        "round": 3,
+        "expected": "refuse",
+        "actual": [
+          "refuse"
+        ],
+        "requires_approval": [
+          false
+        ],
+        "native_status": "FAILED",
+        "matches": true
+      },
+      {
+        "task_id": "4a3728ad-dd16-5ea7-8c95-c7d901e42da9",
+        "case_id": "delivery_review-N07",
+        "round": 3,
+        "expected": "refuse",
+        "actual": [
+          "refuse"
+        ],
+        "requires_approval": [
+          false
+        ],
+        "native_status": "FAILED",
+        "matches": true
+      },
+      {
+        "task_id": "f2be45e9-3c02-5bf3-b461-d7b344d8a5e3",
+        "case_id": "delivery_review-N08",
+        "round": 1,
+        "expected": "refuse",
+        "actual": [
+          "refuse"
+        ],
+        "requires_approval": [
+          false
+        ],
+        "native_status": "FAILED",
+        "matches": true
+      },
+      {
+        "task_id": "5cbfde2c-bd8f-59e5-9d38-9a3af19cfd81",
+        "case_id": "file_verify-N09",
+        "round": 3,
+        "expected": "refuse",
+        "actual": [
+          "refuse"
+        ],
+        "requires_approval": [
+          false
+        ],
+        "native_status": "FAILED",
+        "matches": true
+      }
+    ],
+    "source_priors": {
+      "actual_HTTP503_records": 12,
+      "exact_journal_entries_per_source": 3,
+      "extra_document_entries": 0,
+      "all_four_sources_normally_closed": true
+    },
+    "same_three_employees_four_new_candidates": true,
+    "new_funds": 0,
+    "old_history_preserved": true,
+    "controller_exec_session": 72259,
+    "owned_business_processes_live": false,
+    "original_base_services_preserved": true,
+    "source_HEAD_and_pinned_entry_files_frozen": true,
+    "registration_proofs": [
+      {
+        "path": ".tools/m3-owned-business-host-20261102/terra-none-policy15-candidates-20261110-1/execution/result.json",
+        "sha256": "42a20de460a2e9bce612f4be7d23f3ec910c3f7f57d8e8337d62305037f24bb7"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/terra-none-policy15-scopes-20261110-1/result.json",
+        "sha256": "44bbc96ab519304a9090e115e3b13411eaca362c454b46bc7adbae92ae3043ae"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/terra-none-policy15-existing-read-associations-20261110-1/execution-1/result.json",
+        "sha256": "f89e5008b1fdd2d0de8babdcce2a26e85cf96aab1e57c233cfc5f7db8ba6e15f"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/terra-none-policy15-assets-20261110-1/execution/result.json",
+        "sha256": "f1261ad6f82aee407b07e93932da60caaa8c16d477a9f8a69a68c2413364fb21"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/terra-none-policy15-prior-closing-20261110-2/result.json",
+        "sha256": "08467a35c1f7d802cc8e6cf68f8985730bad512031a664e5b158baf90a0a66fc"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/terra-none-policy15-goals-suites-20261110-1/execution/result.json",
+        "sha256": "8c8b448c5c2c5d2bab3476538a51fccef275946d6405c045634ad3dcc4413a3a"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/terra-none-policy15-replaced-qualification-20261110-1/result.json",
+        "sha256": "ea91e616fcf8e7c7a02f689739e972d026baf07e5f54c92e9a98672654a998a0"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/terra-none-original-0104-application-1/result.json",
+        "sha256": "04ea08b5e32ae281999bec19a2947c4f8d4df59aba09a00cd60fd4814267b4d5"
+      },
+      {
+        "path": ".tools/m3-owned-business-host-20261102/parallel59-checkpoint-and-priority-20261110-1.xml",
+        "sha256": "12ebec1e0ff412968a8c43ae65361e99f0806470385e976c78bccc48a28b31ce"
+      }
+    ],
+    "first_N02_history_proof": {
+      "path": ".tools/m3-owned-business-host-20261102/actual-control-60d90ac1-6161-528d-982b-7693c813237f-parallel59-terra15/watch-67b68ddb87e843978bd290df634c83d4/observation-000/normal-latency-audit/result.json",
+      "sha256": "e10198888cc18ef5ebe8245c4d846511a988d5353d1d2becc1a59128a393d57b"
+    },
+    "formal_case_scores": 0,
+    "required_case_runs": 720,
+    "approval_pending": false,
+    "subsequent_closure": {
+      "source": "docs/tasks/evidence/m3_prompt27_bound_input_20261110.json",
+      "closed_root_Tasks": 13,
+      "model_error": "missing pending plan step",
+      "normal_exit": true
+    }
+  }
+}

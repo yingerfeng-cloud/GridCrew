@@ -1,0 +1,717 @@
+{
+  "schema_version": 1,
+  "kind": "independent_s8_semantic_review_and_actual_full_gate_binding",
+  "reviewer": "/root/m2_s8_independent_acceptance",
+  "candidate": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+  "tree": "ca7e88f66dc81c74fd0521627bf772bd594a3165",
+  "tag": "refs/tags/codex/m2-s8-candidate-20261008-r4",
+  "tag_object": "23cc463ce6a17647421a869a843d486830138d6b",
+  "verification_commit": "e1b4605f79bbc6d46e1ffbc04b74ed1dc557e6a0",
+  "source_files": 558,
+  "clones": [
+    {
+      "checkout": "/Users/joiefu/Project/GridCrew/.tools/m2-s8-closeout-20261008/independent/attempt-r4-1/candidate",
+      "head": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+      "tree": "ca7e88f66dc81c74fd0521627bf772bd594a3165",
+      "branch": "main",
+      "clean": true,
+      "source_files": 558
+    },
+    {
+      "checkout": "/private/tmp/gc-m2s8-media-2z_fwzq3/gridcrew-m2-fresh-7a2xs_g6/checkout",
+      "head": "e1b4605f79bbc6d46e1ffbc04b74ed1dc557e6a0",
+      "tree": "ca7e88f66dc81c74fd0521627bf772bd594a3165",
+      "branch": "main",
+      "clean": true,
+      "source_files": 558
+    }
+  ],
+  "locked_files": {
+    "pnpm-lock.yaml": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663",
+    "uv.lock": "f7540288cf2460b78d6a8291f7af149c6e4a661aa1e73df3aa08b990f49e3752"
+  },
+  "technical_acceptance_passed": true,
+  "all_20_formal_closeout_passed": false,
+  "remaining_condition": "M2-20: root docs/index/hash synchronization, docs-only closeout commit, accepted tag and clean M2 worktree independently rechecked",
+  "matrix": [
+    {
+      "id": "M2-01",
+      "decision": "passed",
+      "independent_reasoning": "D01 经批准的版本化最小适配关闭；三类正式 Workflow 与 Smoke 分离。Temporal 唯一执行权威；数据库投影/终态对账不决定下一执行步骤，无新平行引擎或 M3 业务越界。"
+    },
+    {
+      "id": "M2-02",
+      "decision": "passed",
+      "independent_reasoning": "真实 Employee/Release/Workflow/ArtifactVersion 可解析并锁定快照；错误、撤销、跨租户引用拒绝。空库、M1升级、隔离升降级、历史数据和复合范围约束均有实际门禁。"
+    },
+    {
+      "id": "M2-03",
+      "decision": "passed",
+      "independent_reasoning": "原子业务事实/Audit/Outbox 与命令键约束；提交前后、Temporal成功后丢回执、HTTP超时和补送竞态只产生一个逻辑执行；同键异参拒绝。"
+    },
+    {
+      "id": "M2-04",
+      "decision": "passed",
+      "independent_reasoning": "真实输入文件、确定性处理、输出字节/hash、ArtifactVersion/Evidence 与真实 Workflow 关闭事实相互绑定，不以文本或模拟完成替代交付。"
+    },
+    {
+      "id": "M2-05",
+      "decision": "passed",
+      "independent_reasoning": "Query 无变更，Signal 接收与处理区分，Update 拒绝/接受/完成可追溯。重复、并发、超时、旧/续 Run 命令不重复执行。"
+    },
+    {
+      "id": "M2-06",
+      "decision": "passed",
+      "independent_reasoning": "多轮输入版本追加且持久等待，旧轮次/撤权拒绝，输入/超时竞态及等待时 Worker 重启后继续由原 Workflow 处理。"
+    },
+    {
+      "id": "M2-07",
+      "decision": "passed",
+      "independent_reasoning": "批准/驳回/退回/条件批准/升级、自审批和越权拒绝、输入改变重审均实跑。执行前 Worker 根据可信现状再鉴权；父子流程取消竞态有实际覆盖。"
+    },
+    {
+      "id": "M2-08",
+      "decision": "passed",
+      "independent_reasoning": "真实 Temporal Schedule，Skip/BufferOne、时区/有效窗口、有限补跑、重复发生、启停/更新/触发竞态及服务身份撤销通过。恢复后原计划暂停且 action 数1，不以数据库记录冒充触发。"
+    },
+    {
+      "id": "M2-09",
+      "decision": "passed",
+      "independent_reasoning": "真 Worker 停启、DB/S3故障、Heartbeat、重试/超时/取消及晚到 attempt；落地后丢回执以副作用幂等记录消重，错误类别和上限有实际检查。"
+    },
+    {
+      "id": "M2-10",
+      "decision": "passed",
+      "independent_reasoning": "等待/执行/副作用后取消与真实补偿、补偿失败后受控恢复通过。取消请求与终态分开；不可逆路径关闭；普通 API 无 Terminate/Reset，原生 Terminate 不被宣称能执行补偿。"
+    },
+    {
+      "id": "M2-11",
+      "decision": "passed",
+      "independent_reasoning": "恢复/重新指派由允许的 Workflow 命令接收，具有权限、原因、幂等回执；任意改状态、绕审批、任意脚本执行拒绝。补偿恢复正例来自真实失败状态。"
+    },
+    {
+      "id": "M2-12",
+      "decision": "passed",
+      "independent_reasoning": "重复/乱序、相同状态多轮、旧Run/迟到Activity、publisher/DB中断及终态对账实跑；持久单调投影遵从原生关闭事实，不充当工作流执行器。"
+    },
+    {
+      "id": "M2-13",
+      "decision": "passed",
+      "independent_reasoning": "双租户、多主体、organization/workspace×空条件/tenant条件的8组真实矩阵，500请求/254拒绝；详情/list/timeline/execution/commands/input/cancel/recovery、审批、计划全部管理写、下载/Evidence覆盖。合法正例先成立，拒绝后业务完整快照不变。可信授权 reader、逐资源过滤、Worker再鉴权及管理面限制经反审。"
+    },
+    {
+      "id": "M2-14",
+      "decision": "passed",
+      "independent_reasoning": "字节/hash、来源/审批/回执关联和事实/Audit/Outbox原子一致。Evidence只追加，与Artifact分离；scope主体无范围Evidence写入拒绝，tenant正例合法，拒绝不追加业务事实；历史证据不可未经授权读/盖/删。"
+    },
+    {
+      "id": "M2-15",
+      "decision": "passed",
+      "independent_reasoning": "五组真实Trace联结、实际指标、日志脱敏、Worker健康/drain和积压/失败/投影落后可发现。system:diagnose为tenant能力，workspace主体403→仅授该tenant动作200真实指标→禁用该assignment后403。"
+    },
+    {
+      "id": "M2-16",
+      "decision": "passed",
+      "independent_reasoning": "原生真实History Replay、时间跳跃、Continue-As-New、跨Run去重、原等待任务跨Worker更新继续；兼容语料及真实历史均未绕过确定性校验。"
+    },
+    {
+      "id": "M2-17",
+      "decision": "passed",
+      "independent_reasoning": "三恢复在独立空目标完成；3份manifest的26个DB/S3/nativeHistory引用逐字节SHA闭合。原5Task/Workflow/Run标识和成果字节保留，等待输入/审批续跑、待补偿恢复、计划不双跑；0丢失/重复。"
+    },
+    {
+      "id": "M2-18",
+      "decision": "passed",
+      "independent_reasoning": "OpenAPI/TS契约无漂移。9份实际Playwright原JSON覆盖10个不同必需spec，真实OIDC多用户完成补参/审批/取消/计划管理、下载字节及刷新事实检查；恢复浏览器核对原任务，不冒称浏览器完成SDK恢复。"
+    },
+    {
+      "id": "M2-19",
+      "decision": "passed",
+      "independent_reasoning": "本轮新克隆/自有frozen环境/全新源空卷，M0/M1质量、安全/许可证/依赖边界、全部实时集成、浏览器和三恢复合取通过。原52容器/61卷/13网络及完整挂接语义不变，六个精确自有project最终资源0。"
+    },
+    {
+      "id": "M2-20",
+      "decision": "pending_docs_only_closeout",
+      "independent_reasoning": "候选、独立审查/复验、20项映射、零例外、媒体闭包、清理均已完成；尚待正式文档/索引/哈希、docs-only提交、M2工作树clean及 accepted 标签绑定的独立二次核验，不能预签。"
+    }
+  ],
+  "actual_full_run": {
+    "command": [
+      "/Users/joiefu/Project/GridCrew/.tools/m2-s8-closeout-20261008/independent/attempt-r4-1/candidate/.venv/bin/python",
+      "scripts/gridcrew.py",
+      "verify-m2"
+    ],
+    "candidate": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+    "started_at": "2026-10-08T06:11:13.757663+00:00",
+    "ended_at": "2026-10-08T06:44:03.491870+00:00",
+    "seconds": 1969.767,
+    "exit_code": 0,
+    "log": "full-verify-m2-attempt1.log",
+    "log_sha256": "8bd99c82edf068abfd770b345df0827f8d0aa0d0c23c3620f50ef6dd2e5c4e65",
+    "archived_files": 168,
+    "session_id": 3591,
+    "pid": 69625,
+    "no_resume_no_test_selection": true
+  },
+  "actual_counts": {
+    "software_python": 687,
+    "software_typescript": 19,
+    "platform": 26,
+    "execution": 78,
+    "execution_browser": 19,
+    "restoration": 3,
+    "integration_total": 126,
+    "unified_commands_zero": 44,
+    "fresh_commands_zero": 4,
+    "outer_preparation_commands_zero": 3,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "scope": {
+    "groups": 8,
+    "requests": 500,
+    "denials": 254,
+    "denials_business_facts_unchanged": true,
+    "reports": [
+      {
+        "path": "source/execution-13-m2-s8-access-scope-organization-empty.evidence-scope.json",
+        "sha256": "239bab0c9b96424fbbeb90144498c127b2508e9b19239dd0a267d94cb686c929",
+        "kind": "independent_real_evidence_creation_scope_checks",
+        "scope": "organization",
+        "conditions": {},
+        "requests": 6,
+        "denials": 3,
+        "database": "gridcrew_test_s8_scope_f67bf6605ed8415c8a117de4b29909aa",
+        "bucket": null,
+        "namespace": null,
+        "denials_no_business_changes": true
+      },
+      {
+        "path": "source/execution-13-m2-s8-access-scope-organization-empty.scope.json",
+        "sha256": "c3520e198f7092aec577d950880fa2b5cfcb4f1f929671d98ca347d47926e6d6",
+        "kind": "independent_real_scope_route_checks",
+        "scope": "organization",
+        "conditions": {},
+        "requests": 125,
+        "denials": 48,
+        "database": "gridcrew_test_s8_scope_a4b5ebd86fed4288b9c1a91d4eeab356",
+        "bucket": "gridcrew-m2-s8-scope-840853f48b274af28e55babb3fa7a068",
+        "namespace": "m2-s8-scope-e0b03bb83f4c484c8425ab77776e4a70",
+        "denials_no_business_changes": true
+      },
+      {
+        "path": "source/execution-13-m2-s8-access-scope-organization-tenant-actor.evidence-scope.json",
+        "sha256": "a78a3a4cd0b63dbc9706392ef06a71a0b16e71ac31aeb9f5e6adabf7ae7fc9a4",
+        "kind": "independent_real_evidence_creation_scope_checks",
+        "scope": "organization",
+        "conditions": {
+          "tenant": "actor"
+        },
+        "requests": 6,
+        "denials": 3,
+        "database": "gridcrew_test_s8_scope_71503df80c5045fc8bfd6b48882ede43",
+        "bucket": null,
+        "namespace": null,
+        "denials_no_business_changes": true
+      },
+      {
+        "path": "source/execution-13-m2-s8-access-scope-organization-tenant-actor.scope.json",
+        "sha256": "b92fba99eec60548dd5551714391a8b2f0f9d15a4ad5dd8391718cadb30a79f6",
+        "kind": "independent_real_scope_route_checks",
+        "scope": "organization",
+        "conditions": {
+          "tenant": "actor"
+        },
+        "requests": 125,
+        "denials": 48,
+        "database": "gridcrew_test_s8_scope_9c9a7f985fe7467290e34c6dd93a1b0f",
+        "bucket": "gridcrew-m2-s8-scope-4af28c55081245449dc698092f40f0af",
+        "namespace": "m2-s8-scope-65fe8e40562d436e8f1236b2b5d6b66f",
+        "denials_no_business_changes": true
+      },
+      {
+        "path": "source/execution-13-m2-s8-access-scope-workspace-empty.evidence-scope.json",
+        "sha256": "76f3732140a7679f867e785b903091675db5f4600f7aaa460224ec9ca00ed033",
+        "kind": "independent_real_evidence_creation_scope_checks",
+        "scope": "workspace",
+        "conditions": {},
+        "requests": 6,
+        "denials": 4,
+        "database": "gridcrew_test_s8_scope_7e9f24d7e181486f9d690afde4f213e2",
+        "bucket": null,
+        "namespace": null,
+        "denials_no_business_changes": true
+      },
+      {
+        "path": "source/execution-13-m2-s8-access-scope-workspace-empty.scope.json",
+        "sha256": "1140c2982fe0e81450bab7eb5ce1af38d04232bc9c6df901bc04ef03248e58e2",
+        "kind": "independent_real_scope_route_checks",
+        "scope": "workspace",
+        "conditions": {},
+        "requests": 113,
+        "denials": 72,
+        "database": "gridcrew_test_s8_scope_17ec1788deaa4cff84cd5eb572b10fa8",
+        "bucket": "gridcrew-m2-s8-scope-d99319d7c762425fb9af5c585f2fd3b8",
+        "namespace": "m2-s8-scope-e8bd50647a034a97b30899e78a92035a",
+        "denials_no_business_changes": true
+      },
+      {
+        "path": "source/execution-13-m2-s8-access-scope-workspace-tenant-actor.evidence-scope.json",
+        "sha256": "929606864390dd2a5d6a38c417de756724e7b822f30934e23991a3f3be833229",
+        "kind": "independent_real_evidence_creation_scope_checks",
+        "scope": "workspace",
+        "conditions": {
+          "tenant": "actor"
+        },
+        "requests": 6,
+        "denials": 4,
+        "database": "gridcrew_test_s8_scope_60643664d19342ca94bf0f7e2a8d0231",
+        "bucket": null,
+        "namespace": null,
+        "denials_no_business_changes": true
+      },
+      {
+        "path": "source/execution-13-m2-s8-access-scope-workspace-tenant-actor.scope.json",
+        "sha256": "25d709d3c9889860cabaa391b43ddf6da925b8b1f4a9e7ff7afba1a09bc16030",
+        "kind": "independent_real_scope_route_checks",
+        "scope": "workspace",
+        "conditions": {
+          "tenant": "actor"
+        },
+        "requests": 113,
+        "denials": 72,
+        "database": "gridcrew_test_s8_scope_4c696edbd70e4e2cb2aeaa2d8464169a",
+        "bucket": "gridcrew-m2-s8-scope-a17db644ea3e4daa81dcf7b6d2df3f21",
+        "namespace": "m2-s8-scope-ada3ef30860f4b91af2f1c7a1dbd5291",
+        "denials_no_business_changes": true
+      }
+    ]
+  },
+  "browser_distinct_specs": [
+    "health.spec.ts",
+    "m1-login.spec.ts",
+    "m1-platform.spec.ts",
+    "m1-restored-environment.spec.ts",
+    "m2-s3-approval.spec.ts",
+    "m2-s4-schedule.spec.ts",
+    "m2-s7-restored-task.spec.ts",
+    "m2-s7-task-cancel.spec.ts",
+    "m2-s7-task-create.spec.ts",
+    "m2-s7-task-result.spec.ts"
+  ],
+  "browser_reports": [
+    {
+      "path": "source/business-restore-browser.json",
+      "sha256": "520b30859da18477a667fb77dcd163c3bc0ab775e90f810ae290172407b38ce3",
+      "result": {
+        "passed": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "required_specs": [
+          "m2-s7-restored-task.spec.ts"
+        ],
+        "test_cases": [
+          {
+            "spec": "m2-s7-restored-task.spec.ts",
+            "title": "restored browser reads all original tasks, Runs, delivered bytes and retained Evidence",
+            "outcome": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "path": "source/platform-browser.json",
+      "sha256": "6994fc3f6495b0da9cb8ca54254f479300d4cb594f11106d2042093e5e94e2b7",
+      "result": {
+        "passed": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "required_specs": [
+          "health.spec.ts",
+          "m1-login.spec.ts",
+          "m1-platform.spec.ts"
+        ],
+        "test_cases": [
+          {
+            "spec": "health.spec.ts",
+            "title": "shows real platform health and completes the Temporal smoke path",
+            "outcome": "passed"
+          },
+          {
+            "spec": "m1-login.spec.ts",
+            "title": "completes real OIDC login, tenant context, and logout",
+            "outcome": "passed"
+          },
+          {
+            "spec": "m1-platform.spec.ts",
+            "title": "completes the real M1 browser artifact and authorization workflow",
+            "outcome": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "path": "source/platform-restore-browser.json",
+      "sha256": "3204312e74831b5dc5e555d9206da9930b52f0c44b9c84cb89c96c6297c2d623",
+      "result": {
+        "passed": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "required_specs": [
+          "m1-restored-environment.spec.ts"
+        ],
+        "test_cases": [
+          {
+            "spec": "m1-restored-environment.spec.ts",
+            "title": "uses restored identity, authorization, evidence, and artifact bytes",
+            "outcome": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "path": "owned-browser-gridcrew-m2-s3-playwright-egtrqtv2/report.json",
+      "sha256": "6477b8cf49b2eef759b6b078d47e98e6f8ed5f99b163762414480ca630eb40b8",
+      "result": {
+        "passed": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "required_specs": [
+          "m2-s3-approval.spec.ts"
+        ],
+        "test_cases": [
+          {
+            "spec": "m2-s3-approval.spec.ts",
+            "title": "real two-user input revision and re-approval survive refresh and re-login",
+            "outcome": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "path": "owned-browser-gridcrew-m2-s3-playwright-pw7cfa9h/report.json",
+      "sha256": "6fcd0951ad6d1537ffe258fd8071dc2805474b168bdfbff794069f46b880388e",
+      "result": {
+        "passed": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "required_specs": [
+          "m2-s7-task-cancel.spec.ts"
+        ],
+        "test_cases": [
+          {
+            "spec": "m2-s7-task-cancel.spec.ts",
+            "title": "real owner requests cancellation and re-login reads the original cancelled Run",
+            "outcome": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "path": "owned-browser-gridcrew-m2-s3-playwright-sjxtdfvp/report.json",
+      "sha256": "f21f31e41fb1a7c5078766cc899143567829e1221e4de241d9a9570b34b043b6",
+      "result": {
+        "passed": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "required_specs": [
+          "m2-s3-approval.spec.ts"
+        ],
+        "test_cases": [
+          {
+            "spec": "m2-s3-approval.spec.ts",
+            "title": "real two-user input revision and re-approval survive refresh and re-login",
+            "outcome": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "path": "owned-browser-gridcrew-m2-s4-playwright-nsif0gpq/report.json",
+      "sha256": "969f3d6baa98a6b52fe7a1464bd65844b0f9b12a526b03ecaf5def48f7ceb4f4",
+      "result": {
+        "passed": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "required_specs": [
+          "m2-s4-schedule.spec.ts"
+        ],
+        "test_cases": [
+          {
+            "spec": "m2-s4-schedule.spec.ts",
+            "title": "real Schedule control survives refresh and is hidden from a non-manager",
+            "outcome": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "path": "owned-browser-gridcrew-m2-s7-browser-j2h_yw9z/playwright.json",
+      "sha256": "5b11a0da17117aa06dbe0399269e751261a26ecced54f1ff8750edf795325b2f",
+      "result": {
+        "passed": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "required_specs": [
+          "m2-s7-task-create.spec.ts"
+        ],
+        "test_cases": [
+          {
+            "spec": "m2-s7-task-create.spec.ts",
+            "title": "real browser creates a fixed-release file task and reloads pending truth",
+            "outcome": "passed"
+          }
+        ]
+      }
+    },
+    {
+      "path": "owned-browser-gridcrew-m2-s7-browser-vg1d_yx0/playwright.json",
+      "sha256": "41d638d46dfc280baf924cd68ef7ea745320cb5b71f9fc2f21929005d4cb3758",
+      "result": {
+        "passed": 1,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0,
+        "required_specs": [
+          "m2-s7-task-result.spec.ts"
+        ],
+        "test_cases": [
+          {
+            "spec": "m2-s7-task-result.spec.ts",
+            "title": "real browser reads the closed Run, downloads bytes and matches Evidence",
+            "outcome": "passed"
+          }
+        ]
+      }
+    }
+  ],
+  "restore_manifests": [
+    {
+      "manifest": "source/gridcrew-m2-s6-dr-_va6kcap/backup/manifest.json",
+      "sha256": "ddcf57bd2284c58dc6260abc8cfa3799809cd33288d259d3d1b2749faca4e83b",
+      "databases": [
+        "gridcrew",
+        "keycloak",
+        "temporal",
+        "temporal_visibility"
+      ],
+      "s3_objects": 1,
+      "native_histories": 2,
+      "references": [
+        {
+          "file": "source/gridcrew-m2-s6-dr-_va6kcap/backup/gridcrew.dump",
+          "sha256": "78784d84a2534884cb296bb1a0b990387cc26cf87b69ed48a01e7b00d4e18101",
+          "bytes": 261553
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-_va6kcap/backup/keycloak.dump",
+          "sha256": "cedfc094f9e53fe5d5f7011053c836c0b3980fba99bfd5985908013763a8840a",
+          "bytes": 251606
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-_va6kcap/backup/temporal.dump",
+          "sha256": "ddef6909b7c5ab6a715d25276d715b4c1f825f25edb5cad8b1d05555b21e3950",
+          "bytes": 64319
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-_va6kcap/backup/temporal_visibility.dump",
+          "sha256": "e9b8526879ec87f1d41bfd0c4dd12a9a77c1bfb70e581b08fb845ea4ce3be90e",
+          "bytes": 46378
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-_va6kcap/backup/objects/fde20f1c99154304b301dead99d2b4acc88b84c9639bd8437c2a955f1a21afd6.bin",
+          "sha256": "fde20f1c99154304b301dead99d2b4acc88b84c9639bd8437c2a955f1a21afd6",
+          "bytes": 68
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-_va6kcap/backup/native-history/8217b5a4322c92fda0a9d8f371aed023012dd3ccdebe695e9d38d06a129a595e.json",
+          "sha256": "8217b5a4322c92fda0a9d8f371aed023012dd3ccdebe695e9d38d06a129a595e",
+          "bytes": 2716
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-_va6kcap/backup/native-history/1a591ccea7cb6afaf408648573d340a6eb92ef5c08b94688c18d533635fb761e.json",
+          "sha256": "1a591ccea7cb6afaf408648573d340a6eb92ef5c08b94688c18d533635fb761e",
+          "bytes": 3246
+        }
+      ]
+    },
+    {
+      "manifest": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/manifest.json",
+      "sha256": "d5572f1e56e4b766a094ec8fe6199b4d33badac7c2bea321ec2091521548032f",
+      "databases": [
+        "gridcrew",
+        "keycloak",
+        "temporal",
+        "temporal_visibility"
+      ],
+      "s3_objects": 4,
+      "native_histories": 8,
+      "references": [
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/gridcrew.dump",
+          "sha256": "85b8fa1dd97d2402c0701c15d3a9fa3f002f31377fe6dffb41645f5cb54b6833",
+          "bytes": 292165
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/keycloak.dump",
+          "sha256": "044a8e13ddedd3acc987193b077686a36658e2619bd9def58ebab37ae671c058",
+          "bytes": 252285
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/temporal.dump",
+          "sha256": "ef866f2b44a77267651a4710d0fa7eb06626ad695f3312ea2d7af095e83f998b",
+          "bytes": 93556
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/temporal_visibility.dump",
+          "sha256": "88e89e5ab11466882871f65e73f407b19b146cf6a65e0594eda5e59e70be6d73",
+          "bytes": 47891
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/objects/4c0e5e1d841d3b4e3f58fcd90d32c4cc7bf0df435dc0d4d5a492509fbcfeb4aa.bin",
+          "sha256": "4c0e5e1d841d3b4e3f58fcd90d32c4cc7bf0df435dc0d4d5a492509fbcfeb4aa",
+          "bytes": 21
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/objects/cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646.bin",
+          "sha256": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+          "bytes": 187
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/objects/cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646.bin",
+          "sha256": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+          "bytes": 187
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/objects/cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646.bin",
+          "sha256": "cef15ea9e29ab872002ba210766bd8c66615140ba9e5ea3b27a6f0c2b9465646",
+          "bytes": 187
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/native-history/97cad356365c0245642a8ffc72220db52445da8d230d81974eaa1432c8523ce5.json",
+          "sha256": "97cad356365c0245642a8ffc72220db52445da8d230d81974eaa1432c8523ce5",
+          "bytes": 24320
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/native-history/d00441014ddef11c1fd881110af3c335808fe336b213e913ebd207b0fd1b8c20.json",
+          "sha256": "d00441014ddef11c1fd881110af3c335808fe336b213e913ebd207b0fd1b8c20",
+          "bytes": 13673
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/native-history/c3a2366c90795a6fe3c609f7acded088929b606a57d36820d4579fc03a0dd35e.json",
+          "sha256": "c3a2366c90795a6fe3c609f7acded088929b606a57d36820d4579fc03a0dd35e",
+          "bytes": 19330
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/native-history/a19d5a30f44308fba88b705a473e1ef76ee3f628bd5e6d6b94ea7c0b41b694c9.json",
+          "sha256": "a19d5a30f44308fba88b705a473e1ef76ee3f628bd5e6d6b94ea7c0b41b694c9",
+          "bytes": 36173
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/native-history/7d8b4c94e81d952498be44e631b695cdc06dae55180fd582042ac9362d8024e4.json",
+          "sha256": "7d8b4c94e81d952498be44e631b695cdc06dae55180fd582042ac9362d8024e4",
+          "bytes": 30560
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/native-history/ec4c3129d01df8843b9132bb8b939ac94963e162e688acb663d15a81a12fb050.json",
+          "sha256": "ec4c3129d01df8843b9132bb8b939ac94963e162e688acb663d15a81a12fb050",
+          "bytes": 25161
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/native-history/194194e0140ee6e2b3e6c730d23afb5606b4ae4698f088d0c051dd8b9382a8c5.json",
+          "sha256": "194194e0140ee6e2b3e6c730d23afb5606b4ae4698f088d0c051dd8b9382a8c5",
+          "bytes": 28079
+        },
+        {
+          "file": "source/gridcrew-m2-s6-dr-business-qzu8mmsu/business-backup/native-history/811337591e7c1bbec53803dd69877aae56b717591f3b24d9e92337c65f78e5f3.json",
+          "sha256": "811337591e7c1bbec53803dd69877aae56b717591f3b24d9e92337c65f78e5f3",
+          "bytes": 49463
+        }
+      ]
+    },
+    {
+      "manifest": "source/platform-restore-pytest/test_coordinated_backup_restor0/m1-backup/manifest.json",
+      "sha256": "9f20591a8984a613e52f6fbc5e48fa11eb12b8d273c7bc7de2e13fd02ce76648",
+      "databases": [
+        "gridcrew",
+        "keycloak"
+      ],
+      "s3_objects": 1,
+      "native_histories": 0,
+      "references": [
+        {
+          "file": "source/platform-restore-pytest/test_coordinated_backup_restor0/m1-backup/gridcrew.dump",
+          "sha256": "8a58497b49872b74ec7f5ba4b54f2a7947ef69b64cb8d6f730b2f96db91cef2b",
+          "bytes": 256380
+        },
+        {
+          "file": "source/platform-restore-pytest/test_coordinated_backup_restor0/m1-backup/keycloak.dump",
+          "sha256": "64fc292c385bd8e1bce024467b2dfe79caf8f7060de97a11c8ba050289e8ceb4",
+          "bytes": 263394
+        },
+        {
+          "file": "source/platform-restore-pytest/test_coordinated_backup_restor0/m1-backup/objects/a80ac4b56afdd4c8d1be547848dbcf4ff4bf5fa359b22d87e9715ca855fa7591.bin",
+          "sha256": "a80ac4b56afdd4c8d1be547848dbcf4ff4bf5fa359b22d87e9715ca855fa7591",
+          "bytes": 40
+        }
+      ]
+    }
+  ],
+  "restore_reference_count": 26,
+  "original_five_tasks_and_runs_unchanged": true,
+  "resources": {
+    "containers": 52,
+    "volumes": 61,
+    "networks": 13,
+    "before_after_identical": true,
+    "sha256": "589cb9c970d6f50a98e043e4d0b9332d22ab086f06274a0074bbe8ccc85d2fe4",
+    "all_mount_fields_equal_ignoring_only_list_order": true,
+    "owned_projects": [
+      "gridcrew-m2-verify-cfe4f4da1d5a",
+      "gridcrew-m2-platform-restore-63c65008a816",
+      "gridcrew-m2-s6-dr-2746407f227c-source",
+      "gridcrew-m2-s6-dr-2746407f227c-restore",
+      "gridcrew-m2-s6-dr-2dfcdef56013-source",
+      "gridcrew-m2-s6-dr-2dfcdef56013-restore"
+    ],
+    "owned_project_resources_remaining": 0
+  },
+  "raw": {
+    "files": 168,
+    "current_full_gate_files": 160,
+    "pre_candidate_trace_supplement_files": 8,
+    "content_addressed_versions": 562,
+    "archive_manifest_sha256": "ac064c8a7e22dba0e9789f804246bd464546b1ee50d09e362799afa4b8a899ac"
+  },
+  "media_manifest": {
+    "path": "independent-media-manifest-r4.json",
+    "sha256": "9a05c2bc3ebd4a188a519962abd95eca487a08694017632dd1b8182c2b375d2a",
+    "file_count": 892
+  },
+  "independent_closure_check": {
+    "path": "independent-closure-check.json",
+    "sha256": "0cd60edc7402ebeb3ff902cc903118131ac79ccb69b9a457768092eac5a28728"
+  },
+  "report": {
+    "path": "independent-report-r4.md",
+    "sha256": "401f0b1d1cf0eb14d2d998315a4457c9314b4f4317c47ac6055635a42bacc7f9"
+  },
+  "implementation_receipt_is_not_independent_conclusion": true,
+  "remote_ci": "not_run_no_git_remote",
+  "limitations": [
+    "Historical safety-blocked online probes not retried or claimed completed; current eight real scope groups are separately authorized tests in final candidate",
+    "Old missing raw does not support final decision; current raw/media closure independently checked",
+    "Known future compose/M1 partial-backup/browser-timeout diagnostic retention limitations disclosed, not hit by this successful complete run",
+    "No claim that main checkout with preserved user M3 changes is clean; closing scope is M2 dedicated worktree",
+    "Historical failures and r4 preflight resource difference/parse mistakes retained; final r4 full started once"
+  ]
+}

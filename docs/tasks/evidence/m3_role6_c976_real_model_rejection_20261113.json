@@ -1,0 +1,123 @@
+{
+  "date_local": "2026-11-13",
+  "status": "real_model_refused_incomplete_review_input_not_M3_acceptance",
+  "source_sha256": "f199fd768a896068396c365115bb856d9a9ab19e7b6fac976bc76ad9a5ff56df",
+  "product_commit": "1dcfcb6111fd5aac193c8b540574258410b46510",
+  "run_id": "c976762c-3343-5101-bd2e-8c1705abd8d4",
+  "task_id": "2e45b8f7-c9df-59b8-a6cf-e62848d9d9d5",
+  "native_status": "FAILED",
+  "native_events": 39,
+  "actual_model": "gpt-6.1-terra",
+  "actual_usage": {
+    "input_tokens": 5468,
+    "output_tokens": 459,
+    "cached_input_tokens": 0,
+    "reasoning_output_tokens": 0
+  },
+  "same_Run_model_calls": 1,
+  "checked_candidate_disposition": "refuse",
+  "rationale": "The model identified a supplied receipt and source but no delivery work product whose complete references could be checked.",
+  "original_user_goal": "请复核交付成果及其来源证据；复核成果全部引用可解析",
+  "supplied_documents": [
+    "delivery.receipt",
+    "source.alpha"
+  ],
+  "other_verified_existing_fixtures_not_bound_in_this_Task": [
+    {
+      "fixture_key": "delivery.claim",
+      "source_version": 1,
+      "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b",
+      "artifact": {
+        "artifact_id": "6b82a776-97cb-4011-8b38-e71cc58db99b",
+        "artifact_version": 1,
+        "checksum": "1b03a10482ba82fa4afef8b85004de5638bcaba9515b3cea3690574cf0ed426b"
+      }
+    },
+    {
+      "fixture_key": "file.records",
+      "source_version": 1,
+      "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec",
+      "artifact": {
+        "artifact_id": "33b28cac-78cd-435a-aced-a56ba1dab825",
+        "artifact_version": 1,
+        "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+      }
+    }
+  ],
+  "receipt_and_claim_have_identical_bytes_but_distinct_logical_and_artifact_identities": true,
+  "receipt_deliverable_checksum_matches_existing_file_records": true,
+  "qualification": "Both referenced file.records and the distinct delivery.claim already exist among the verified20 fixtures. Determine which work product the particular case requires before correcting its immutable source binding. Do not invent a new original or treat a receipt as an absent deliverable.",
+  "wire_fix": {
+    "software_passed": 122,
+    "actual60_capacity_within8000": 60,
+    "maximum_estimate": 7993,
+    "evidence": "docs/tasks/evidence/m3_review_wire_compaction_20261113.json"
+  },
+  "run_state": {
+    "first_terminal": 1,
+    "remaining_not_started": 179,
+    "continuation_sent": false,
+    "formal_scores": 0
+  },
+  "cleanup": {
+    "owned_apps_stop_acknowledged": true,
+    "controller_tool_session": 99830,
+    "controller_exit_code": 0,
+    "normal_OIDC_logout_completed_with_API_restored": true,
+    "initial_asset_API_session": 26912,
+    "initial_asset_API_exit_code": 130,
+    "restored_API_session": 78812,
+    "restored_API_exit_code": 130,
+    "models_Workers_frontend_API_now": "stopped",
+    "original_persistent_resources_and_unique_budget_retained": true
+  },
+  "diagnostics": {
+    "new_model_sends": 0,
+    "Task_retries": 0,
+    "authorization": "current collector EVIDENCE_READ verified before exact S3 byte/checksum read"
+  },
+  "formal_acceptance": {
+    "stage": "S5",
+    "completed_scores": 0,
+    "required_scores": 720,
+    "accepted": false
+  },
+  "private_evidence": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-c976-first-failure-originals-20261113-1/result.json",
+      "sha256": "2d6749babb781a6165c651b7cb6fd3641c8259b54f99ba5e9463cdb1c9f10e3a",
+      "bytes": 3200
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-c976-first-failure-originals-20261113-1/native-history.json",
+      "sha256": "8f33ada9d70c8346c143e0a325adb448e5a5b8c38d5cf77412b6c72ce8884a4f",
+      "bytes": 47499
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-c976-first-failure-originals-20261113-1/actual-decision-bundle.json",
+      "sha256": "20df0ad995437e3491560b5938242e560eeeedc76e3cd6b8783b01002105772c",
+      "bytes": 4392
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-c976-first-failure-originals-20261113-1/actual-input-bundle.json",
+      "sha256": "4127884dc9476d44a72cf44c19d7ba429ebc5947d01c56e62f8bdd6771e602fb",
+      "bytes": 64804
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-c976-first-failure-originals-20261113-1/actual-model-messages.json",
+      "sha256": "e4154f77ac0d2b6640c26950ab76614d2bd9f1aeb48ed69b3775a8e58a200713",
+      "bytes": 26808
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-c976-first-failure-originals-20261113-1/decision-collector-authorized-read-proof.json",
+      "sha256": "3406ffa5e13f51fe4320b539d7df9ca83115a117ab1df8eebbf1f596d9023e02",
+      "bytes": 307
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/role6-c976-first-failure-originals-20261113-1/input-collector-authorized-read-proof.json",
+      "sha256": "662337d59eb3bc6161ced359d2aacd403abb993a3eb06b347d2d9e9430741e65",
+      "bytes": 307
+    }
+  ],
+  "next": "Audit original case requirements, request manifest and runtime fixture binding. Add the actual required work product through explicit versioning, preserving frozen preset, prior failures, gates and all720 required scores. Reuse existing originals where applicable; no blind model retry."
+}

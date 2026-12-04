@@ -1,0 +1,10 @@
+{
+  "error": "UpdateTaskQueue failed. Failed to start transaction. Error: context canceled",
+  "error-type": "serviceerror.Unavailable",
+  "level": "error",
+  "logging-call-at": "/home/runner/work/temporal/temporal/common/persistence/persistence_metric_clients.go:1461",
+  "msg": "Operation failed with internal error.",
+  "operation": "UpdateTaskQueue",
+  "stacktrace": "go.temporal.io/server/common/log.(*zapLogger).Error\n\t/home/runner/work/temporal/temporal/common/log/zap_logger.go:158\ngo.temporal.io/server/common/persistence.updateErrorMetric\n\t/home/runner/work/temporal/temporal/common/persistence/persistence_metric_clients.go:1461\ngo.temporal.io/server/common/persistence.(*metricEmitter).recordRequestMetrics\n\t/home/runner/work/temporal/temporal/common/persistence/persistence_metric_clients.go:1423\ngo.temporal.io/server/common/persistence.(*taskPersistenceClient).UpdateTaskQueue.func1\n\t/home/runner/work/temporal/temporal/common/persistence/persistence_metric_clients.go:661\ngo.temporal.io/server/common/persistence.(*taskPersistenceClient).UpdateTaskQueue\n\t/home/runner/work/temporal/temporal/common/persistence/persistence_metric_clients.go:664\ngo.temporal.io/server/common/persistence.(*taskRetryablePersistenceClient).UpdateTaskQueue.func1\n\t/home/runner/work/temporal/temporal/common/persistence/persistence_retryable_clients.go:675\ngo.temporal.io/server/common/backoff.ThrottleRetryContext\n\t/home/runner/work/temporal/temporal/common/backoff/retry.go:68\ngo.temporal.io/server/common/persistence.(*taskRetryablePersistenceClient).UpdateTaskQueue\n\t/home/runner/work/temporal/temporal/common/persistence/persistence_retryable_clients.go:679\ngo.temporal.io/server/service/matching.(*taskQueueDB).updateTaskQueueLocked\n\t/home/runner/work/temporal/temporal/service/matching/db.go:241\ngo.temporal.io/server/service/matching.(*taskQueueDB).SyncState\n\t/home/runner/work/temporal/temporal/service/matching/db.go:299\ngo.temporal.io/server/service/matching.(*priBacklogManagerImpl).periodicSync\n\t/home/runner/work/temporal/temporal/service/matching/pri_backlog_manager.go:231",
+  "ts": "2026-11-23T07:34:07.042Z"
+}

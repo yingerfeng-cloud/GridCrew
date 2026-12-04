@@ -1,0 +1,684 @@
+{
+  "schema_version": 1,
+  "milestone": "M3",
+  "phase": "S4 incremental Activity observation; complete gates pending",
+  "input_commit": "222f3a013770a767d71b25b5988d62e4f0cd77c5",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "recorded_at": "2026-10-21T18:05:49.175244+00:00",
+  "code": [
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/privacy.py",
+      "sha256": "afba7ae55b273ca469bb5a1afea31a1119396c708ca769b88289233449c4bfce",
+      "bytes": 20124
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/activity_observation.py",
+      "sha256": "a15761ced371ddf767e99a60ff3328ecff04ccd2db5b6b90166d208d05bc63b0",
+      "bytes": 6222
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/main.py",
+      "sha256": "e97c40717649595fb38da12f1fb881d20735e50077364cacc76d61e1da9c6f8b",
+      "bytes": 8237
+    },
+    {
+      "path": "tests/test_m3_activity_observation.py",
+      "sha256": "ce6fa2d7d584a028b2ada5a7f6654e8ba1631acda8306f7289741efd0c001ea3",
+      "bytes": 9675
+    },
+    {
+      "path": "tests/test_m2_worker_startup_cleanup.py",
+      "sha256": "9815d04211073551071136bd6bf4812bf55624b2b928be912653da45d3a20c5c",
+      "bytes": 8242
+    },
+    {
+      "path": "workers/agent/tests/test_task_agent_native.py",
+      "sha256": "4441d69a5538901ff8fc007b67f080eb14a56cab07129ec8757ce1833df6004f",
+      "bytes": 40399
+    }
+  ],
+  "checks": {
+    "baseline": {
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_project_baseline.py",
+        "--strict",
+        "--check-docx",
+        "--check-prototype",
+        "--check-archive"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T18:04:48.745430+00:00",
+      "duration_seconds": 22.572959250072017,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/baseline-status.json",
+        "sha256": "27e8c200eb073d543dda65ba7e57a56535bcd8a930fa7fa5f7a08548c3320045",
+        "bytes": 279
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/baseline.log",
+        "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+        "bytes": 145
+      }
+    },
+    "diff": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T18:04:48.745692+00:00",
+      "duration_seconds": 0.023324124980717897,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/diff-status.json",
+        "sha256": "d6fcbc82696d883089a2a4be778e26b5a5425a54ca4c2f7802519852790ed64d",
+        "bytes": 169
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/diff.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "first": {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "tests/test_m3_activity_observation.py",
+        "tests/test_m2_activity_observation.py",
+        "tests/test_m2_worker_startup_cleanup.py",
+        "-q",
+        "--junitxml=.tools/m3-activity-observation-20261022/first.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T17:58:11.719516+00:00",
+      "duration_seconds": 1.8881105000618845,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/first-status.json",
+        "sha256": "5f0f380926c37d7961bedfc5c1c862373ccb43abbf965a2e4664ebe53d3f4500",
+        "bytes": 392
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/first.log",
+        "sha256": "eeba70cb988e412391bbbc2037948de0fe10966d953c06b5ca36b82410dedbb8",
+        "bytes": 204
+      },
+      "junit": {
+        "path": ".tools/m3-activity-observation-20261022/first.xml",
+        "sha256": "04ff0edf94e202cc5c728fd2012ffc86adb91d052fb1ba33adb4e14c47d5304e",
+        "bytes": 12422,
+        "tests": 67,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "format": {
+      "command": [
+        ".venv/bin/ruff",
+        "format",
+        "--check",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T18:01:34.195108+00:00",
+      "duration_seconds": 0.025230959057807922,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/format-status.json",
+        "sha256": "2c6ede4275023d15894515799e5630a7aef5ac117cc00c477436563cd2c238c3",
+        "bytes": 191
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/format.log",
+        "sha256": "abde5ad51e6cfce57c4a4f0e1690e8ce0315dc91cfe8c3f15a71e772648038f8",
+        "bytes": 29
+      }
+    },
+    "lint-first": {
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/activity_observation.py",
+        "packages/py/observability/src/gridcrew_observability/privacy.py",
+        "workers/agent/src/gridcrew_worker_agent/main.py",
+        "tests/test_m3_activity_observation.py",
+        "workers/agent/tests/test_task_agent_native.py",
+        "tests/test_m2_worker_startup_cleanup.py"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T17:58:11.719516+00:00",
+      "duration_seconds": 0.024384832940995693,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/lint-first-status.json",
+        "sha256": "f21a387c2391b01e9e36b69ccd022220bd352c4815dda6f465d00f526d085f74",
+        "bytes": 531
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/lint-first.log",
+        "sha256": "a564433c5fc1857e6031dca46448573bc9e48965f26b88c79ebd52429520d262",
+        "bytes": 10862
+      }
+    },
+    "mypy-final": {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "mypy",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T18:00:07.225922+00:00",
+      "duration_seconds": 0.7938699590740725,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/mypy-final-status.json",
+        "sha256": "ed82d7fa5ac46cf5699af5ba14bdafc866ebe1db4dd694fe5b9c594ea6269af5",
+        "bytes": 184
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/mypy-final.log",
+        "sha256": "b211eb294ac1468df0efe4000719a19b510dfe630f43f7e108f6ce92effb7a59",
+        "bytes": 46
+      }
+    },
+    "mypy": {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "mypy",
+        "."
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T17:58:54.943774+00:00",
+      "duration_seconds": 1.0258897501043975,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/mypy-status.json",
+        "sha256": "2fb3d943e8bc446673c612159dbcdab41b7aa3de7282a3f55e1b4fca9ff51569",
+        "bytes": 184
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/mypy.log",
+        "sha256": "f5d95cdd84ca2050f4b6b933bf50a750e8b596b302b8ca318864bd09b2217315",
+        "bytes": 294
+      }
+    },
+    "native-final": {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "workers/agent/tests/test_task_agent_native.py",
+        "-k",
+        "telemetry",
+        "-q",
+        "--junitxml=.tools/m3-activity-observation-20261022/native-final.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T18:00:13.054139+00:00",
+      "duration_seconds": 5.799778541899286,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/native-final-status.json",
+        "sha256": "f65067c2f9506b7d4bacc6eb180700f781524b6da5aa5a6bf5a8b61718d4b6e5",
+        "bytes": 341
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/native-final.log",
+        "sha256": "00ee23cb6cbc2c7f9f9e0de57ec7d9d161f3309c2cad1c814f850436f36fe5c1",
+        "bytes": 225
+      },
+      "junit": {
+        "path": ".tools/m3-activity-observation-20261022/native-final.xml",
+        "sha256": "f9eaa621284c217cee0415d2218fd1f839d8bdab740a103e6e01ab5b88ac9dce",
+        "bytes": 1044,
+        "tests": 4,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "native": {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "workers/agent/tests/test_task_agent_native.py",
+        "-k",
+        "telemetry",
+        "-q",
+        "--junitxml=.tools/m3-activity-observation-20261022/native.xml"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T17:58:59.648106+00:00",
+      "duration_seconds": 5.466974208015017,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/native-status.json",
+        "sha256": "3b0070676ee7b12cde02c4077503ed445725700cb0d6251012729a9d878d30f7",
+        "bytes": 335
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/native.log",
+        "sha256": "97dcfc638c29252ca7de37f4d7b21204e0107b3c362f9db98974b6889a98848c",
+        "bytes": 26236
+      },
+      "junit": {
+        "path": ".tools/m3-activity-observation-20261022/native.xml",
+        "sha256": "dc24c88cd57c2f05849a58d6557f8dd71ab28429121040dfe96b71dafb11b2b7",
+        "bytes": 22385,
+        "tests": 3,
+        "errors": 0,
+        "failures": 1,
+        "skipped": 0
+      }
+    },
+    "replay": {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "workers/agent/tests/test_task_agent_legacy_replay.py",
+        "workers/agent/tests/test_task_agent_continuation_replay.py",
+        "-q",
+        "--junitxml=.tools/m3-activity-observation-20261022/replay.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T18:01:34.191159+00:00",
+      "duration_seconds": 4.393278250005096,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/replay-status.json",
+        "sha256": "3ce1e4bceee0fd5619f0066548d3d3bf4769e38c814d8447a4ab09ab10d1e97a",
+        "bytes": 381
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/replay.log",
+        "sha256": "a55dc0382886a7ded53801fcd713e815e759611934869cdcce5aa36dd0c45c01",
+        "bytes": 1428
+      },
+      "junit": {
+        "path": ".tools/m3-activity-observation-20261022/replay.xml",
+        "sha256": "4dcd89d1e0a59cafebdb2a728db276c7d3ac1255ca032f715530037b22e6d84a",
+        "bytes": 1179,
+        "tests": 5,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "ruff": {
+      "command": [
+        ".venv/bin/ruff",
+        "check",
+        "."
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T18:01:34.203196+00:00",
+      "duration_seconds": 0.04303950001485646,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/ruff-status.json",
+        "sha256": "e2a4c2fecb375c86c72988671164a924e7465ce66e0fe2f93f4c0c3224edfd88",
+        "bytes": 174
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/ruff.log",
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+        "bytes": 19
+      }
+    },
+    "s0": {
+      "command": [
+        ".venv/bin/python",
+        "scripts/verify_m3_s0_design_freeze.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T18:01:34.197045+00:00",
+      "duration_seconds": 2.841853625024669,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/s0-status.json",
+        "sha256": "56d6bb4a0e7106d8e1a253e4052250a0429999957fee38edb79d1d9db60d750d",
+        "bytes": 197
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/s0.log",
+        "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+        "bytes": 74
+      }
+    },
+    "security": {
+      "command": [
+        ".venv/bin/python",
+        "scripts/security_scan.py"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T18:04:48.745901+00:00",
+      "duration_seconds": 1.259728292003274,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/security-status.json",
+        "sha256": "e77fd72cf9adec799b272a52252c92a0fdd5d41387dfd21041dce9d384ed5f50",
+        "bytes": 184
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/security.log",
+        "sha256": "69e084c1534816617a1b51a58e728b06cf1d32ef96bac0fb5eae713985d62e3a",
+        "bytes": 41
+      }
+    },
+    "software-final": {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "packages/py/observability/tests",
+        "tests/test_m2_activity_observation.py",
+        "tests/test_m3_activity_observation.py",
+        "tests/test_m2_worker_startup_cleanup.py",
+        "tests/test_m3_worker_collector_startup.py",
+        "tests/architecture",
+        "workers/agent/tests/test_cognition_host.py",
+        "tests/test_m3_cognitive_factory.py",
+        "-q",
+        "--junitxml=.tools/m3-activity-observation-20261022/software-final.xml"
+      ],
+      "exit": 0,
+      "started_at": "2026-10-21T18:00:10.968477+00:00",
+      "duration_seconds": 5.528265791013837,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/software-final-status.json",
+        "sha256": "36e23e313d772c939356b04f87fb628c9f870fd81224294d4aa8650256a2e8dc",
+        "bytes": 606
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/software-final.log",
+        "sha256": "8ce8fbbd0daf7d63b9668bd8460c1c59dea1f9a0ec426656422eef1a03f42666",
+        "bytes": 374
+      },
+      "junit": {
+        "path": ".tools/m3-activity-observation-20261022/software-final.xml",
+        "sha256": "87beb27e5938da3018dae148e93d7119afc390c7e600d9eee07b20a352443ebc",
+        "bytes": 36322,
+        "tests": 213,
+        "errors": 0,
+        "failures": 0,
+        "skipped": 0
+      }
+    },
+    "software": {
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "packages/py/observability/tests",
+        "tests/test_m2_activity_observation.py",
+        "tests/test_m3_activity_observation.py",
+        "tests/test_m2_worker_startup_cleanup.py",
+        "tests/test_m3_worker_collector_startup.py",
+        "tests/architecture",
+        "workers/agent/tests/test_cognition_host.py",
+        "tests/test_m3_cognitive_factory.py",
+        "-q",
+        "--junitxml=.tools/m3-activity-observation-20261022/software.xml"
+      ],
+      "exit": 1,
+      "started_at": "2026-10-21T17:58:54.943774+00:00",
+      "duration_seconds": 10.503706917050295,
+      "status_file": {
+        "path": ".tools/m3-activity-observation-20261022/software-status.json",
+        "sha256": "31af9adab56b8869d20c17e6e55e3e0b3ab7e9f374fce5047e26b6ae9abb0d66",
+        "bytes": 601
+      },
+      "log_file": {
+        "path": ".tools/m3-activity-observation-20261022/software.log",
+        "sha256": "f9e2bd06a8f38d11e68eb961efdb4ca7980e792bdc9c8ebfea2253e15fe28127",
+        "bytes": 16284
+      },
+      "junit": {
+        "path": ".tools/m3-activity-observation-20261022/software.xml",
+        "sha256": "42517012db438497a6687ccbac9908a5a04b0906fbcb5c304087582c716088f9",
+        "bytes": 51807,
+        "tests": 213,
+        "errors": 0,
+        "failures": 4,
+        "skipped": 0
+      }
+    }
+  },
+  "verification_index_complete": true,
+  "supporting_files": [
+    {
+      "path": ".tools/m3-activity-observation-20261022/baseline-status.json",
+      "sha256": "27e8c200eb073d543dda65ba7e57a56535bcd8a930fa7fa5f7a08548c3320045",
+      "bytes": 279
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/baseline.log",
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a",
+      "bytes": 145
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/diff-status.json",
+      "sha256": "d6fcbc82696d883089a2a4be778e26b5a5425a54ca4c2f7802519852790ed64d",
+      "bytes": 169
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/diff.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/first-status.json",
+      "sha256": "5f0f380926c37d7961bedfc5c1c862373ccb43abbf965a2e4664ebe53d3f4500",
+      "bytes": 392
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/first.log",
+      "sha256": "eeba70cb988e412391bbbc2037948de0fe10966d953c06b5ca36b82410dedbb8",
+      "bytes": 204
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/first.xml",
+      "sha256": "04ff0edf94e202cc5c728fd2012ffc86adb91d052fb1ba33adb4e14c47d5304e",
+      "bytes": 12422
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/format-status.json",
+      "sha256": "2c6ede4275023d15894515799e5630a7aef5ac117cc00c477436563cd2c238c3",
+      "bytes": 191
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/format.log",
+      "sha256": "abde5ad51e6cfce57c4a4f0e1690e8ce0315dc91cfe8c3f15a71e772648038f8",
+      "bytes": 29
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/lint-first-status.json",
+      "sha256": "f21a387c2391b01e9e36b69ccd022220bd352c4815dda6f465d00f526d085f74",
+      "bytes": 531
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/lint-first.log",
+      "sha256": "a564433c5fc1857e6031dca46448573bc9e48965f26b88c79ebd52429520d262",
+      "bytes": 10862
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/mypy-final-status.json",
+      "sha256": "ed82d7fa5ac46cf5699af5ba14bdafc866ebe1db4dd694fe5b9c594ea6269af5",
+      "bytes": 184
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/mypy-final.log",
+      "sha256": "b211eb294ac1468df0efe4000719a19b510dfe630f43f7e108f6ce92effb7a59",
+      "bytes": 46
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/mypy-status.json",
+      "sha256": "2fb3d943e8bc446673c612159dbcdab41b7aa3de7282a3f55e1b4fca9ff51569",
+      "bytes": 184
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/mypy.log",
+      "sha256": "f5d95cdd84ca2050f4b6b933bf50a750e8b596b302b8ca318864bd09b2217315",
+      "bytes": 294
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/native-final-status.json",
+      "sha256": "f65067c2f9506b7d4bacc6eb180700f781524b6da5aa5a6bf5a8b61718d4b6e5",
+      "bytes": 341
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/native-final.log",
+      "sha256": "00ee23cb6cbc2c7f9f9e0de57ec7d9d161f3309c2cad1c814f850436f36fe5c1",
+      "bytes": 225
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/native-final.xml",
+      "sha256": "f9eaa621284c217cee0415d2218fd1f839d8bdab740a103e6e01ab5b88ac9dce",
+      "bytes": 1044
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/native-status.json",
+      "sha256": "3b0070676ee7b12cde02c4077503ed445725700cb0d6251012729a9d878d30f7",
+      "bytes": 335
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/native.log",
+      "sha256": "97dcfc638c29252ca7de37f4d7b21204e0107b3c362f9db98974b6889a98848c",
+      "bytes": 26236
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/native.xml",
+      "sha256": "dc24c88cd57c2f05849a58d6557f8dd71ab28429121040dfe96b71dafb11b2b7",
+      "bytes": 22385
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/replay-status.json",
+      "sha256": "3ce1e4bceee0fd5619f0066548d3d3bf4769e38c814d8447a4ab09ab10d1e97a",
+      "bytes": 381
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/replay.log",
+      "sha256": "a55dc0382886a7ded53801fcd713e815e759611934869cdcce5aa36dd0c45c01",
+      "bytes": 1428
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/replay.xml",
+      "sha256": "4dcd89d1e0a59cafebdb2a728db276c7d3ac1255ca032f715530037b22e6d84a",
+      "bytes": 1179
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/ruff-status.json",
+      "sha256": "e2a4c2fecb375c86c72988671164a924e7465ce66e0fe2f93f4c0c3224edfd88",
+      "bytes": 174
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "bytes": 19
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/run.py",
+      "sha256": "c2764141c93200b52cd477d4b139a2ea2929d8a32131971208fc5fcbb92c057e",
+      "bytes": 320
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/s0-status.json",
+      "sha256": "56d6bb4a0e7106d8e1a253e4052250a0429999957fee38edb79d1d9db60d750d",
+      "bytes": 197
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/s0.log",
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc",
+      "bytes": 74
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/security-status.json",
+      "sha256": "e77fd72cf9adec799b272a52252c92a0fdd5d41387dfd21041dce9d384ed5f50",
+      "bytes": 184
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/security.log",
+      "sha256": "69e084c1534816617a1b51a58e728b06cf1d32ef96bac0fb5eae713985d62e3a",
+      "bytes": 41
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/software-final-status.json",
+      "sha256": "36e23e313d772c939356b04f87fb628c9f870fd81224294d4aa8650256a2e8dc",
+      "bytes": 606
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/software-final.log",
+      "sha256": "8ce8fbbd0daf7d63b9668bd8460c1c59dea1f9a0ec426656422eef1a03f42666",
+      "bytes": 374
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/software-final.xml",
+      "sha256": "87beb27e5938da3018dae148e93d7119afc390c7e600d9eee07b20a352443ebc",
+      "bytes": 36322
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/software-status.json",
+      "sha256": "31af9adab56b8869d20c17e6e55e3e0b3ab7e9f374fce5047e26b6ae9abb0d66",
+      "bytes": 601
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/software.log",
+      "sha256": "f9e2bd06a8f38d11e68eb961efdb4ca7980e792bdc9c8ebfea2253e15fe28127",
+      "bytes": 16284
+    },
+    {
+      "path": ".tools/m3-activity-observation-20261022/software.xml",
+      "sha256": "42517012db438497a6687ccbac9908a5a04b0906fbcb5c304087582c716088f9",
+      "bytes": 51807
+    }
+  ],
+  "scope": {
+    "production_python_sources": 3,
+    "test_python_sources": 3,
+    "software_final_tests": 213,
+    "native_final_cases": 4,
+    "native_deselected_existing_cases": 23,
+    "native_final_cases_each_strict_replayed": true,
+    "archived_replay_cases": 5,
+    "archived_histories": 8,
+    "native_actual": [
+      "Temporal service and SDK",
+      "existing Task Workflow and Activity code",
+      "finite Activity spans and metrics",
+      "SDK RunActivity parent identity",
+      "strict Replay with unchanged call/evidence/event/span counts"
+    ],
+    "native_explicit_software_ports": [
+      "SQL",
+      "IAM",
+      "provider HTTP response",
+      "complete message token counter",
+      "tool and connector inputs",
+      "object storage"
+    ],
+    "metric_names": [
+      "gridcrew.activity.attempts",
+      "gridcrew.activity.retries",
+      "gridcrew.activity.duration"
+    ],
+    "metric_labels_only": [
+      "operation",
+      "outcome"
+    ],
+    "activity_completed_is_not_model_or_publication_success": true,
+    "actual_credential_or_environment_files_read_or_hashed": false,
+    "docker_started": false,
+    "frontend_or_business_preview_started": false,
+    "real_model_requests": 0,
+    "real_billing_requests": 0,
+    "remote_ci_executed": false,
+    "m3_21_or_complete_stage_passed": false
+  },
+  "remaining": [
+    "complete Worker CLI and runtime assets",
+    "full-chat token assets for exact fixed models",
+    "pending first calibration decision",
+    "actual primary/fallback and confirmed cost/budget evidence",
+    "dedicated model/token/cost/unknown/budget metrics",
+    "720 actual case-runs and comparison",
+    "full browser and S6-S7 gates",
+    "S8 separate authorization"
+  ]
+}

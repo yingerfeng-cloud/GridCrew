@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "input_commit": "cb500c5",
+  "scope": "authorized_read_only_task_model_call_ui",
+  "verification": {
+    "backend_software_passed": 1577,
+    "integration_e2e_deselected": 263,
+    "backend_new_cases": 44,
+    "backend_targeted_with_architecture_passed": 49,
+    "frontend_files": 29,
+    "frontend_passed": 281,
+    "frontend_new_cases": 15,
+    "mypy_files": 538,
+    "ruff_formatted_files": 540,
+    "offline_wheels": 4,
+    "wheel_modules_byte_verified": 6,
+    "existing_openapi_paths_and_schemas_unchanged": true,
+    "new_read_paths": 2,
+    "both_locks_unchanged": true
+  },
+  "not_run": [
+    "docker",
+    "native_postgresql",
+    "real_oidc",
+    "live_browser",
+    "model_http",
+    "evaluation",
+    "publication",
+    "remote_ci"
+  ],
+  "model_fees_cny": "0",
+  "failures_preserved": [
+    "runtime_test_doubles_missing_new_port_corrected",
+    "mypy_duplicate_test_module_renamed",
+    "test_types_and_untyped_dialect_constructor_corrected",
+    "optional_task_identity_and_label_typecheck_corrected",
+    "loading_accessible_button_name_test_corrected",
+    "typed_fetch_double_lint_corrected",
+    "unicode_git_path_inventory_switched_to_nul_separated_paths"
+  ],
+  "files": [
+    {
+      "path": "apps/api/src/gridcrew_api/app.py",
+      "sha256": "64abb14c4c3d9c2f81f85fc9890430ba61d1c6bb17f4340b2ece927c4c76740d",
+      "bytes": 134430
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/model_call_routes.py",
+      "sha256": "ba7d244d1cffc06d2ad7f99b055705e50522f0995d231db871df5f61e355a74c",
+      "bytes": 2101
+    },
+    {
+      "path": "apps/api/src/gridcrew_api/runtime.py",
+      "sha256": "60a8d7879f00c4fb859aa9392827676735c6a7c46e838bf15a5bb039a4b83eef",
+      "bytes": 22145
+    },
+    {
+      "path": "apps/api/tests/test_app.py",
+      "sha256": "9917716ed45ce95395c204ffa416f709aff124187efdfa7f9707ce040e9ee359",
+      "bytes": 45135
+    },
+    {
+      "path": "apps/api/tests/test_model_call_routes.py",
+      "sha256": "c121f612c8b41533f79f2e87cfa0574c2790a804a04181923f00dd085642d0a2",
+      "bytes": 3821
+    },
+    {
+      "path": "apps/api/tests/test_session_csrf.py",
+      "sha256": "3764742f1b5b4f250aa68afd16f0ac26464eced96284c84a699835dc1361ad5a",
+      "bytes": 16937
+    },
+    {
+      "path": "apps/web/src/TaskExecution.tsx",
+      "sha256": "f805e452db3f5a6477fbbd719fbffb1d85653b987d0ddbae932cf08bd881a82b",
+      "bytes": 22614
+    },
+    {
+      "path": "apps/web/src/TaskModelCalls.tsx",
+      "sha256": "ba72635b49d428df5d3fff73f499a38d2dde8bf13c540b41ec72e251d915b07c",
+      "bytes": 8527
+    },
+    {
+      "path": "apps/web/src/modelCallApi.ts",
+      "sha256": "78a2576bf21d37829ab6bf9833bbf51522f5f8cad296d94f46fedc23043b69ba",
+      "bytes": 1469
+    },
+    {
+      "path": "apps/web/tests/TaskModelCalls.test.tsx",
+      "sha256": "f76ab9c84ec92d123001fbdbfb6c12ed223be153c01c39c3031deefee594936d",
+      "bytes": 8280
+    },
+    {
+      "path": "apps/web/tests/modelCallApi.test.ts",
+      "sha256": "8e60019a14b34eb77243345e63537040cc9f41c56b0f91c47fca6e6ba7e4e8e8",
+      "bytes": 2706
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_任务模型调用记录界面执行记录.md",
+      "sha256": "d371ff1e6d3688fc9104a5c70a9598626d25f35723f944d0b2617a5d39406181",
+      "bytes": 5493
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "sha256": "e025a5191f58ce66d76832c0955f7f38821343a7338f6ba0826838f240dd7329",
+      "bytes": 18869
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_call_queries.py",
+      "sha256": "e774a1d602780bc72e4a85a14d4c459ae64737420c559f88110df43cae3df818",
+      "bytes": 3357
+    },
+    {
+      "path": "packages/py/application/tests/test_model_call_queries.py",
+      "sha256": "e49701880740fce5d17d3f58e6a0bf4f7d7e5adc7575634bf49bd45ab2360e9e",
+      "bytes": 6230
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/model_call_views.py",
+      "sha256": "b1796e654676d1c7f70193128f4d8be2f7974f1b88cb847468414733d0abbd06",
+      "bytes": 1560
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/model_call_queries.py",
+      "sha256": "2e7bfed0e898ab59c886492cf136bf2dba0d4c39077f62b059cbc4f09fc0a104",
+      "bytes": 6750
+    },
+    {
+      "path": "packages/py/persistence/tests/test_model_call_query_store.py",
+      "sha256": "455f78785cd18b01ba29987347d6627030b6eef06a2519a11a3c9f18892bd844",
+      "bytes": 6744
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "sha256": "63d47905a878122876db5ad36b34e1e53abc65e6bcf69f924ffd362eef41301c",
+      "bytes": 858953
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "sha256": "8ef1b63911a77654b363a892e99bf80e9f14dff624a2892a030ee5720f67b4e0",
+      "bytes": 558778
+    },
+    {
+      "path": "tests/architecture/test_import_boundaries.py",
+      "sha256": "572f6539ad6fe31439ec05b9da2479bb18a9d0c9c730c439ed70935b741fbc6d",
+      "bytes": 2492
+    },
+    {
+      "path": "tests/integration/test_m3_registry_api.py",
+      "sha256": "972af1dc6d1f5ddd9a5aadf8fa005a26ed513ef176ad38d372b01dd8484425ed",
+      "bytes": 35550
+    }
+  ],
+  "next": "governed_receipt_observation_producer_and_runtime_query_integration"
+}

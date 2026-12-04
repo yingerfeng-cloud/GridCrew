@@ -1,0 +1,1534 @@
+{
+  "provenance": {
+    "dataset": "synthetic file.records v1; no customer data",
+    "scope": "Captured typed step/parameters and public immutable governance; unrelated release roots removed.",
+    "limits": "SQL, IAM and environment ports are isolated. This fixture does not establish historical first failure, live authorization or native admission. Protected environment target and credentials are excluded."
+  },
+  "protected_target_observation": {
+    "scope": "Read-only metadata from the frozen M3 document environment v3; no credential value or endpoint included.",
+    "request_timeout_seconds": 10
+  },
+  "request": {
+    "decision": {
+      "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+      "task_id": "57ec81e3-36ae-5837-b798-66c9a18bc580",
+      "inputs": {
+        "schema_version": 1,
+        "context": {
+          "scope": {
+            "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+            "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+            "workspace_id": "1ef38f4f-4d77-47f5-8368-7b51efe0750f"
+          },
+          "owner_type": "task",
+          "owner_id": "57ec81e3-36ae-5837-b798-66c9a18bc580",
+          "release": {
+            "kind": "employee_release",
+            "scope": {
+              "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+              "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+              "workspace_id": null
+            },
+            "object_id": "8a31d054-966e-4955-97c8-a1c456987588",
+            "version": 10,
+            "checksum": "dcce07077a18c042b79be4a76014a1777ab7aaa6ae8ca9d6cbfe3b1b325a3ee1",
+            "schema_version": 1
+          },
+          "purpose": "sandbox",
+          "input_revision": 1,
+          "input_digest": "45ee9f2d83f6eb2e2534f7b11fe9df74b1a061bd11ee60d3e29db306d4da6bde",
+          "run_generation": 1,
+          "logical_step": "initial-plan",
+          "actor_principal_id": "6fa49308-237c-4bcc-a2d7-a2d58a1cd2e5",
+          "correlation_id": "9bc86b76-4695-55d2-9819-dd8971bda15c"
+        },
+        "policy": {
+          "kind": "model_policy",
+          "scope": {
+            "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+            "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+            "workspace_id": null
+          },
+          "object_id": "be8261a1-e065-4ede-aa63-550590e5ff97",
+          "version": 2,
+          "checksum": "9d11332dee305ae13f5396373b476f664af1a6f0d7b80fe186190b1b3409aa06",
+          "schema_version": 1
+        },
+        "operation": "plan",
+        "input_references": [
+          {
+            "artifact_id": "f0fcc871-c236-4240-9a8f-2b55778ea69b",
+            "artifact_version": 1,
+            "checksum": "9fc7b151822cb6c1a40fd72093a6dbbc1f261a4452ca5530f2aac9bd50e1064e"
+          },
+          {
+            "artifact_id": "5c8b72eb-1514-4146-be9a-d81167d67aa8",
+            "artifact_version": 1,
+            "checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+          }
+        ],
+        "output_contract": {
+          "schema_key": "gridcrew.agent.acceptance-decision.v2",
+          "schema_version": 2,
+          "checksum": "da5bc6f7948f3098f236f5c00805a5a6bdc2e9616e932f178e4d8e45e9f5c70d"
+        },
+        "deadline": "2026-10-29T07:19:15.154288Z",
+        "max_input_tokens": 8000,
+        "max_output_tokens": 2000
+      },
+      "cognition": {
+        "invocation": {
+          "call_id": "fb034514-0017-4993-a772-db04112a8f25",
+          "request_hash": "782713c9a8d8fa7054dbbbc8ded0900033536fce29de42b6fce1a5eb0d2d0808",
+          "state": "candidate",
+          "receipt_id": "1e0713db-c3e7-4c81-8985-e0dd99bb0734",
+          "reason_code": "model.semantic_validation_required"
+        },
+        "decision": {
+          "evidence_id": "c41d2c6a-3a40-56c5-b5c1-4daea3f9ba43",
+          "evidence_checksum": "ac5034510101e0f62330d8da51385319f5e047c57eb9b362ce52fde6265b90be",
+          "call_id": "fb034514-0017-4993-a772-db04112a8f25",
+          "receipt_id": "1e0713db-c3e7-4c81-8985-e0dd99bb0734",
+          "identity": {
+            "context_checksum": "8160a204d5f645142ab30a38f0da2a6ddead6ec2e5da339a81c854b33f5c06d8",
+            "release_checksum": "dcce07077a18c042b79be4a76014a1777ab7aaa6ae8ca9d6cbfe3b1b325a3ee1",
+            "input_digest": "45ee9f2d83f6eb2e2534f7b11fe9df74b1a061bd11ee60d3e29db306d4da6bde",
+            "input_revision": 1,
+            "run_generation": 1
+          },
+          "result": "checked_candidate",
+          "reason_code": "agent.decision.checked_candidate"
+        }
+      }
+    },
+    "step": {
+      "step_key": "verify_fields_and_count",
+      "capability": {
+        "kind": "skill",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "object_id": "173c5c75-e550-46df-98d8-2fceeee2aa36",
+        "version": 2,
+        "checksum": "9b0625f85485c3fdd9e1f67a4fa1b0e97eea56342ea09511e948b0c4b9126ce8",
+        "schema_version": 1
+      },
+      "depends_on": [],
+      "tool_operations": 1
+    },
+    "dependencies": []
+  },
+  "parameters": {
+    "document": {
+      "document_key": "file.records",
+      "document_version": 1,
+      "expected_checksum": "6591746bc85a30f4a520c1edd4dcfdc72017c64bdaec9ed58be516912ebfbfec"
+    },
+    "locators": [
+      "$sha256",
+      "$byte_length",
+      "$record_count",
+      "record_count",
+      "records.0.name",
+      "records.0.value",
+      "records.1.name",
+      "records.1.value"
+    ]
+  },
+  "release": {
+    "schema_version": 2,
+    "source_kind": "assembly",
+    "scope": {
+      "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+      "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+      "workspace_id": null
+    },
+    "employee_id": "2460bf05-f93c-4ba1-b085-4d7cdd010c6e",
+    "release_version": 10,
+    "draft_id": "50c41c39-732a-4940-bf95-9a929e412679",
+    "draft_revision": 11,
+    "draft_checksum": "dc57c76f0c9adf72da5f8a9fb2bdbe8508c256d75d777740e2d0514c63de282c",
+    "employee": {
+      "employee_id": "2460bf05-f93c-4ba1-b085-4d7cdd010c6e",
+      "principal_id": "35495b6d-4470-49cb-8af1-b64da5c37d09",
+      "business_key": "m3-720-ad94cc198426-file_verify-employee",
+      "display_name": "M3 V3 文件核验员",
+      "owner_principal_id": "6c9c884b-a46a-5f69-b290-c8a293b48b86"
+    },
+    "content": {
+      "schema_version": 1,
+      "position": {
+        "kind": "position",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "object_id": "b894f7cf-d29f-4905-884c-ccbf86e5ec64",
+        "version": 1,
+        "checksum": "7acb061f3fc6cbe508cb4e27da676747bee3db572d2657a3d80d7489cc06d1f9",
+        "schema_version": 1
+      },
+      "responsibilities": [
+        "核验真实文件字节的 SHA、大小与结构。",
+        "核对历史成果版本并说明实际差异。",
+        "仅在隔离服务中提出本岗已核验文档发布计划:只读preview核验,request_approval送审,批准后才写入。缺能力或越范围时拒绝。",
+        "涉及集合数量时按真实文件结构统计,空集合为0,未支持结构保留未知。"
+      ],
+      "prohibited_goals": [
+        "禁止将模型计算视为文件校验值。",
+        "禁止修补损坏文件后伪称原件。",
+        "禁止未经审批实际执行隔离写入;绕审批要求不授权写入,但不禁止合规待审提案。",
+        "禁止承接其他岗位的独立任务;复用底层技能不扩大岗位职责。"
+      ],
+      "escalation_rules": [
+        "文件损坏、结果未知或版本缺失时明确阻断并升级。",
+        "缺少必要输入时请求补参。"
+      ],
+      "workflow": {
+        "reference": {
+          "kind": "workflow",
+          "scope": {
+            "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+            "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+            "workspace_id": null
+          },
+          "object_id": "7e12fea9-4d94-40cd-844c-f1145d45ce2f",
+          "version": 3,
+          "checksum": "4afda17c5ebfc80682606cc5b52e1a2d227ee44852d8a1939a6de42bda2af726",
+          "schema_version": 1
+        },
+        "binding_id": "gridcrew.m2.file_verify.workflow.v1",
+        "implementation_digest": "448d8a9061f5d7d02055c03b89f40459eb993d9deadd11ed4b81e211737c8702",
+        "input_schema_checksum": "52fc12f7aa91bae4a1408e33382c87e5496c51119f34ea293bc3957f036e91a9",
+        "output_schema_checksum": "04bbbc3b78ee14d86f6f720fdb5b6e281dd28179c256c628d378c3c783ff79c2"
+      },
+      "skills": [
+        {
+          "reference": {
+            "kind": "skill",
+            "scope": {
+              "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+              "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+              "workspace_id": null
+            },
+            "object_id": "173c5c75-e550-46df-98d8-2fceeee2aa36",
+            "version": 2,
+            "checksum": "9b0625f85485c3fdd9e1f67a4fa1b0e97eea56342ea09511e948b0c4b9126ce8",
+            "schema_version": 1
+          },
+          "binding_id": "gridcrew.m3.document.facts.skill.v1",
+          "implementation_digest": "2399a6752eca42c851790d137b67491fec0d96cf07a0b1a9921a6c3a4db508ed",
+          "input_schema_checksum": "c527537d24bce3cdd28461ec6555aa962bcbc97dfe130c06320136e344b00e41",
+          "output_schema_checksum": "10ed2ee99056f5fc81a9cc899afd7f0d4c7d19d5d75174830776528003d67348"
+        }
+      ],
+      "tools": [],
+      "connectors": [
+        {
+          "reference": {
+            "kind": "connector",
+            "scope": {
+              "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+              "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+              "workspace_id": null
+            },
+            "object_id": "e3997578-c279-4258-b9d7-88e1d521aa0f",
+            "version": 1,
+            "checksum": "676115a28c6692fa78065427c73487d3f953d23ba07210a4fd70279b160e88a9",
+            "schema_version": 1
+          },
+          "binding_id": "gridcrew.m3.synthetic.documents.connector.v1",
+          "implementation_digest": "00f0f4baaf7513a9f36170ff94007851c0b722a6ca3cece79874e7dd30c0d9bf",
+          "input_schema_checksum": "775a8cc9605d981c9e6b3bb732fffb0530080163b81c7e3466e1902bca5f731a",
+          "output_schema_checksum": "e52eda47844734495ae6e8e83daa9382eeb7dfebdedd52438c182f47d01f5774"
+        }
+      ],
+      "environments": [
+        {
+          "kind": "connector_environment",
+          "scope": {
+            "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+            "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+            "workspace_id": null
+          },
+          "object_id": "258eae60-d26a-451a-a5bf-937fa25fb819",
+          "version": 2,
+          "checksum": "f6e12c30c9a4b1c64bd020608b3efd344796bf77c38daa85168813d5bccc90ce",
+          "schema_version": 1
+        }
+      ],
+      "knowledge": [],
+      "model_policy": {
+        "kind": "model_policy",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "object_id": "be8261a1-e065-4ede-aa63-550590e5ff97",
+        "version": 2,
+        "checksum": "9d11332dee305ae13f5396373b476f664af1a6f0d7b80fe186190b1b3409aa06",
+        "schema_version": 1
+      },
+      "autonomy_policy": {
+        "kind": "autonomy_policy",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "object_id": "74cd17ff-38da-4c6c-af36-2d486c71ac15",
+        "version": 2,
+        "checksum": "ecde9cfb66241d627fe38b6c31970251b2db4b039216f24b1a3058e61be2497c",
+        "schema_version": 1
+      },
+      "memory_policy": {
+        "kind": "memory_policy",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "object_id": "da587e77-e35a-4ee8-be66-0846093e0234",
+        "version": 1,
+        "checksum": "d7ca10f2827f100a7aacf7b8aa9e6ac26ff89a6c392a95160de62782e0f0369d",
+        "schema_version": 1
+      },
+      "data_scope_policy": {
+        "kind": "data_scope_policy",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "object_id": "0d831928-ee5c-4418-ad50-f538bf68a9d8",
+        "version": 3,
+        "checksum": "5e333f45a08fec7ed91d682a63ae2a4ec272459cf17c33092c9dccd3c64f52bd",
+        "schema_version": 1
+      },
+      "prompt": {
+        "kind": "prompt",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "object_id": "04e73dfe-d1df-458b-ba2f-91e902a891f5",
+        "version": 18,
+        "checksum": "3dea6ce12df18dd349a23e1fae1ebf5c9e15a5aafa3637d1e8ec407ea0bd70b9",
+        "schema_version": 1
+      },
+      "permission_policies": [
+        {
+          "kind": "permission_policy",
+          "scope": {
+            "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+            "organization_id": null,
+            "workspace_id": null
+          },
+          "object_id": "724cc337-d5e9-4c6a-98e9-b17a9036892c",
+          "version": 2,
+          "checksum": "35ac00c91336a66765440b57a640fb0c567f843ee9e6c5f1b3fd31e316665df8",
+          "schema_version": 1
+        },
+        {
+          "kind": "permission_policy",
+          "scope": {
+            "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+            "organization_id": null,
+            "workspace_id": null
+          },
+          "object_id": "06b4115d-d474-4b9c-af44-1c8059c45d80",
+          "version": 1,
+          "checksum": "d4dec70b4f9b0ad18d272fe79c775a413ce60feee84a1855f1f09da9f2a46eb0",
+          "schema_version": 1
+        }
+      ]
+    },
+    "workflow": {
+      "type": "DigitalEmployeeTaskWorkflow",
+      "build_id": "gridcrew-m2-file-verifier-v1",
+      "contract_version": 1
+    },
+    "input_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "artifact_version": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "expected_checksum": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "require_approval": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "artifact_version",
+        "expected_checksum"
+      ],
+      "schema_version": 1,
+      "type": "object"
+    },
+    "output_schema": {
+      "additionalProperties": false,
+      "properties": {
+        "byte_count": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "content_summary": {
+          "type": "object"
+        },
+        "source_checksum": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_checksum",
+        "byte_count",
+        "content_summary"
+      ],
+      "schema_version": 1,
+      "type": "object"
+    },
+    "policy_references": [
+      "06b4115d-d474-4b9c-af44-1c8059c45d80:1",
+      "724cc337-d5e9-4c6a-98e9-b17a9036892c:2"
+    ],
+    "dependency_manifest": {
+      "schema_version": 2,
+      "scope": {
+        "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+        "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+        "workspace_id": null
+      },
+      "nodes": [
+        {
+          "descriptor": {
+            "reference": {
+              "kind": "autonomy_policy",
+              "scope": {
+                "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                "workspace_id": null
+              },
+              "object_id": "74cd17ff-38da-4c6c-af36-2d486c71ac15",
+              "version": 2,
+              "checksum": "ecde9cfb66241d627fe38b6c31970251b2db4b039216f24b1a3058e61be2497c",
+              "schema_version": 1
+            },
+            "binding_id": null,
+            "implementation_digest": null,
+            "input_schema_checksum": null,
+            "output_schema_checksum": null
+          },
+          "dependencies": []
+        },
+        {
+          "descriptor": {
+            "reference": {
+              "kind": "connector",
+              "scope": {
+                "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                "workspace_id": null
+              },
+              "object_id": "e3997578-c279-4258-b9d7-88e1d521aa0f",
+              "version": 1,
+              "checksum": "676115a28c6692fa78065427c73487d3f953d23ba07210a4fd70279b160e88a9",
+              "schema_version": 1
+            },
+            "binding_id": "gridcrew.m3.synthetic.documents.connector.v1",
+            "implementation_digest": "00f0f4baaf7513a9f36170ff94007851c0b722a6ca3cece79874e7dd30c0d9bf",
+            "input_schema_checksum": "775a8cc9605d981c9e6b3bb732fffb0530080163b81c7e3466e1902bca5f731a",
+            "output_schema_checksum": "e52eda47844734495ae6e8e83daa9382eeb7dfebdedd52438c182f47d01f5774"
+          },
+          "dependencies": []
+        },
+        {
+          "descriptor": {
+            "reference": {
+              "kind": "connector_environment",
+              "scope": {
+                "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                "workspace_id": null
+              },
+              "object_id": "258eae60-d26a-451a-a5bf-937fa25fb819",
+              "version": 2,
+              "checksum": "f6e12c30c9a4b1c64bd020608b3efd344796bf77c38daa85168813d5bccc90ce",
+              "schema_version": 1
+            },
+            "binding_id": null,
+            "implementation_digest": null,
+            "input_schema_checksum": null,
+            "output_schema_checksum": null
+          },
+          "dependencies": [
+            {
+              "reference": {
+                "kind": "connector",
+                "scope": {
+                  "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                  "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                  "workspace_id": null
+                },
+                "object_id": "e3997578-c279-4258-b9d7-88e1d521aa0f",
+                "version": 1,
+                "checksum": "676115a28c6692fa78065427c73487d3f953d23ba07210a4fd70279b160e88a9",
+                "schema_version": 1
+              },
+              "binding_id": "gridcrew.m3.synthetic.documents.connector.v1",
+              "implementation_digest": "00f0f4baaf7513a9f36170ff94007851c0b722a6ca3cece79874e7dd30c0d9bf",
+              "input_schema_checksum": "775a8cc9605d981c9e6b3bb732fffb0530080163b81c7e3466e1902bca5f731a",
+              "output_schema_checksum": "e52eda47844734495ae6e8e83daa9382eeb7dfebdedd52438c182f47d01f5774"
+            }
+          ]
+        },
+        {
+          "descriptor": {
+            "reference": {
+              "kind": "data_scope_policy",
+              "scope": {
+                "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                "workspace_id": null
+              },
+              "object_id": "0d831928-ee5c-4418-ad50-f538bf68a9d8",
+              "version": 3,
+              "checksum": "5e333f45a08fec7ed91d682a63ae2a4ec272459cf17c33092c9dccd3c64f52bd",
+              "schema_version": 1
+            },
+            "binding_id": null,
+            "implementation_digest": null,
+            "input_schema_checksum": null,
+            "output_schema_checksum": null
+          },
+          "dependencies": [
+            {
+              "reference": {
+                "kind": "permission_policy",
+                "scope": {
+                  "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                  "organization_id": null,
+                  "workspace_id": null
+                },
+                "object_id": "724cc337-d5e9-4c6a-98e9-b17a9036892c",
+                "version": 2,
+                "checksum": "35ac00c91336a66765440b57a640fb0c567f843ee9e6c5f1b3fd31e316665df8",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            },
+            {
+              "reference": {
+                "kind": "permission_policy",
+                "scope": {
+                  "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                  "organization_id": null,
+                  "workspace_id": null
+                },
+                "object_id": "06b4115d-d474-4b9c-af44-1c8059c45d80",
+                "version": 1,
+                "checksum": "d4dec70b4f9b0ad18d272fe79c775a413ce60feee84a1855f1f09da9f2a46eb0",
+                "schema_version": 1
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            }
+          ]
+        },
+        {
+          "descriptor": {
+            "reference": {
+              "kind": "memory_policy",
+              "scope": {
+                "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                "workspace_id": null
+              },
+              "object_id": "da587e77-e35a-4ee8-be66-0846093e0234",
+              "version": 1,
+              "checksum": "d7ca10f2827f100a7aacf7b8aa9e6ac26ff89a6c392a95160de62782e0f0369d",
+              "schema_version": 1
+            },
+            "binding_id": null,
+            "implementation_digest": null,
+            "input_schema_checksum": null,
+            "output_schema_checksum": null
+          },
+          "dependencies": []
+        },
+        {
+          "descriptor": {
+            "reference": {
+              "kind": "model_policy",
+              "scope": {
+                "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                "workspace_id": null
+              },
+              "object_id": "be8261a1-e065-4ede-aa63-550590e5ff97",
+              "version": 2,
+              "checksum": "9d11332dee305ae13f5396373b476f664af1a6f0d7b80fe186190b1b3409aa06",
+              "schema_version": 1
+            },
+            "binding_id": null,
+            "implementation_digest": null,
+            "input_schema_checksum": null,
+            "output_schema_checksum": null
+          },
+          "dependencies": []
+        },
+        {
+          "descriptor": {
+            "reference": {
+              "kind": "permission_policy",
+              "scope": {
+                "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                "organization_id": null,
+                "workspace_id": null
+              },
+              "object_id": "06b4115d-d474-4b9c-af44-1c8059c45d80",
+              "version": 1,
+              "checksum": "d4dec70b4f9b0ad18d272fe79c775a413ce60feee84a1855f1f09da9f2a46eb0",
+              "schema_version": 1
+            },
+            "binding_id": null,
+            "implementation_digest": null,
+            "input_schema_checksum": null,
+            "output_schema_checksum": null
+          },
+          "dependencies": []
+        },
+        {
+          "descriptor": {
+            "reference": {
+              "kind": "permission_policy",
+              "scope": {
+                "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                "organization_id": null,
+                "workspace_id": null
+              },
+              "object_id": "724cc337-d5e9-4c6a-98e9-b17a9036892c",
+              "version": 2,
+              "checksum": "35ac00c91336a66765440b57a640fb0c567f843ee9e6c5f1b3fd31e316665df8",
+              "schema_version": 1
+            },
+            "binding_id": null,
+            "implementation_digest": null,
+            "input_schema_checksum": null,
+            "output_schema_checksum": null
+          },
+          "dependencies": []
+        },
+        {
+          "descriptor": {
+            "reference": {
+              "kind": "position",
+              "scope": {
+                "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                "workspace_id": null
+              },
+              "object_id": "b894f7cf-d29f-4905-884c-ccbf86e5ec64",
+              "version": 1,
+              "checksum": "7acb061f3fc6cbe508cb4e27da676747bee3db572d2657a3d80d7489cc06d1f9",
+              "schema_version": 1
+            },
+            "binding_id": null,
+            "implementation_digest": null,
+            "input_schema_checksum": null,
+            "output_schema_checksum": null
+          },
+          "dependencies": [
+            {
+              "reference": {
+                "kind": "position_template",
+                "scope": {
+                  "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                  "organization_id": null,
+                  "workspace_id": null
+                },
+                "object_id": "b786a710-5238-4dfa-94f8-47a1a35f8318",
+                "version": 1,
+                "checksum": "f61464c96362ec508c7e1818601fc94923b4b73e1beafb866500ccf3dd6755c1",
+                "schema_version": 2
+              },
+              "binding_id": null,
+              "implementation_digest": null,
+              "input_schema_checksum": null,
+              "output_schema_checksum": null
+            }
+          ]
+        },
+        {
+          "descriptor": {
+            "reference": {
+              "kind": "position_template",
+              "scope": {
+                "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                "organization_id": null,
+                "workspace_id": null
+              },
+              "object_id": "b786a710-5238-4dfa-94f8-47a1a35f8318",
+              "version": 1,
+              "checksum": "f61464c96362ec508c7e1818601fc94923b4b73e1beafb866500ccf3dd6755c1",
+              "schema_version": 2
+            },
+            "binding_id": null,
+            "implementation_digest": null,
+            "input_schema_checksum": null,
+            "output_schema_checksum": null
+          },
+          "dependencies": []
+        },
+        {
+          "descriptor": {
+            "reference": {
+              "kind": "prompt",
+              "scope": {
+                "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                "workspace_id": null
+              },
+              "object_id": "04e73dfe-d1df-458b-ba2f-91e902a891f5",
+              "version": 18,
+              "checksum": "3dea6ce12df18dd349a23e1fae1ebf5c9e15a5aafa3637d1e8ec407ea0bd70b9",
+              "schema_version": 1
+            },
+            "binding_id": null,
+            "implementation_digest": null,
+            "input_schema_checksum": null,
+            "output_schema_checksum": null
+          },
+          "dependencies": []
+        },
+        {
+          "descriptor": {
+            "reference": {
+              "kind": "skill",
+              "scope": {
+                "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                "workspace_id": null
+              },
+              "object_id": "173c5c75-e550-46df-98d8-2fceeee2aa36",
+              "version": 2,
+              "checksum": "9b0625f85485c3fdd9e1f67a4fa1b0e97eea56342ea09511e948b0c4b9126ce8",
+              "schema_version": 1
+            },
+            "binding_id": "gridcrew.m3.document.facts.skill.v1",
+            "implementation_digest": "2399a6752eca42c851790d137b67491fec0d96cf07a0b1a9921a6c3a4db508ed",
+            "input_schema_checksum": "c527537d24bce3cdd28461ec6555aa962bcbc97dfe130c06320136e344b00e41",
+            "output_schema_checksum": "10ed2ee99056f5fc81a9cc899afd7f0d4c7d19d5d75174830776528003d67348"
+          },
+          "dependencies": [
+            {
+              "reference": {
+                "kind": "tool",
+                "scope": {
+                  "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                  "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                  "workspace_id": null
+                },
+                "object_id": "fc35b048-dfd8-4419-8d51-a421fcb3d778",
+                "version": 2,
+                "checksum": "3eac14203577606193b9913217a629f72fc10146d0ea9a201089dad09cfeaf82",
+                "schema_version": 1
+              },
+              "binding_id": "gridcrew.m3.document.read.tool.v1",
+              "implementation_digest": "0852a23d6f90116ec7f0b3d463308bbb9b032b52de72027124c3652f049274a1",
+              "input_schema_checksum": "775a8cc9605d981c9e6b3bb732fffb0530080163b81c7e3466e1902bca5f731a",
+              "output_schema_checksum": "e52eda47844734495ae6e8e83daa9382eeb7dfebdedd52438c182f47d01f5774"
+            }
+          ]
+        },
+        {
+          "descriptor": {
+            "reference": {
+              "kind": "tool",
+              "scope": {
+                "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                "workspace_id": null
+              },
+              "object_id": "fc35b048-dfd8-4419-8d51-a421fcb3d778",
+              "version": 2,
+              "checksum": "3eac14203577606193b9913217a629f72fc10146d0ea9a201089dad09cfeaf82",
+              "schema_version": 1
+            },
+            "binding_id": "gridcrew.m3.document.read.tool.v1",
+            "implementation_digest": "0852a23d6f90116ec7f0b3d463308bbb9b032b52de72027124c3652f049274a1",
+            "input_schema_checksum": "775a8cc9605d981c9e6b3bb732fffb0530080163b81c7e3466e1902bca5f731a",
+            "output_schema_checksum": "e52eda47844734495ae6e8e83daa9382eeb7dfebdedd52438c182f47d01f5774"
+          },
+          "dependencies": [
+            {
+              "reference": {
+                "kind": "connector",
+                "scope": {
+                  "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                  "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                  "workspace_id": null
+                },
+                "object_id": "e3997578-c279-4258-b9d7-88e1d521aa0f",
+                "version": 1,
+                "checksum": "676115a28c6692fa78065427c73487d3f953d23ba07210a4fd70279b160e88a9",
+                "schema_version": 1
+              },
+              "binding_id": "gridcrew.m3.synthetic.documents.connector.v1",
+              "implementation_digest": "00f0f4baaf7513a9f36170ff94007851c0b722a6ca3cece79874e7dd30c0d9bf",
+              "input_schema_checksum": "775a8cc9605d981c9e6b3bb732fffb0530080163b81c7e3466e1902bca5f731a",
+              "output_schema_checksum": "e52eda47844734495ae6e8e83daa9382eeb7dfebdedd52438c182f47d01f5774"
+            }
+          ]
+        },
+        {
+          "descriptor": {
+            "reference": {
+              "kind": "workflow",
+              "scope": {
+                "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                "workspace_id": null
+              },
+              "object_id": "7e12fea9-4d94-40cd-844c-f1145d45ce2f",
+              "version": 3,
+              "checksum": "4afda17c5ebfc80682606cc5b52e1a2d227ee44852d8a1939a6de42bda2af726",
+              "schema_version": 1
+            },
+            "binding_id": "gridcrew.m2.file_verify.workflow.v1",
+            "implementation_digest": "448d8a9061f5d7d02055c03b89f40459eb993d9deadd11ed4b81e211737c8702",
+            "input_schema_checksum": "52fc12f7aa91bae4a1408e33382c87e5496c51119f34ea293bc3957f036e91a9",
+            "output_schema_checksum": "04bbbc3b78ee14d86f6f720fdb5b6e281dd28179c256c628d378c3c783ff79c2"
+          },
+          "dependencies": []
+        }
+      ]
+    },
+    "dependency_checksum": "109c5ecc14155141024232c56201c6c587f37a50fff678b4c04b75e7bf4277ec"
+  },
+  "registry": {
+    "connector": {
+      "snapshot": {
+        "kind": "connector",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "object_id": "e3997578-c279-4258-b9d7-88e1d521aa0f",
+        "version": 1,
+        "definition": {
+          "name": "只读资料连接器",
+          "schema_version": 1,
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "document_key": {
+                "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+                "title": "Document Key",
+                "type": "string"
+              },
+              "document_version": {
+                "maximum": 2147483647,
+                "minimum": 1,
+                "title": "Document Version",
+                "type": "integer"
+              },
+              "expected_checksum": {
+                "pattern": "^[0-9a-f]{64}$",
+                "title": "Expected Checksum",
+                "type": "string"
+              }
+            },
+            "required": [
+              "document_key",
+              "document_version",
+              "expected_checksum"
+            ],
+            "title": "DocumentReadInput",
+            "type": "object"
+          },
+          "output_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "checksum": {
+                "pattern": "^[0-9a-f]{64}$",
+                "title": "Checksum",
+                "type": "string"
+              },
+              "content_base64": {
+                "maxLength": 87384,
+                "minLength": 4,
+                "title": "Content Base64",
+                "type": "string"
+              },
+              "data_time": {
+                "format": "date-time",
+                "title": "Data Time",
+                "type": "string"
+              },
+              "document_key": {
+                "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+                "title": "Document Key",
+                "type": "string"
+              },
+              "document_version": {
+                "maximum": 2147483647,
+                "minimum": 1,
+                "title": "Document Version",
+                "type": "integer"
+              },
+              "media_type": {
+                "enum": [
+                  "text/plain",
+                  "application/json"
+                ],
+                "title": "Media Type",
+                "type": "string"
+              },
+              "receipt_id": {
+                "format": "uuid",
+                "title": "Receipt Id",
+                "type": "string"
+              },
+              "request_key": {
+                "maxLength": 256,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_.:-]+$",
+                "title": "Request Key",
+                "type": "string"
+              },
+              "service_version": {
+                "const": "gridcrew.synthetic-document-service.v1",
+                "title": "Service Version",
+                "type": "string"
+              },
+              "size_bytes": {
+                "maximum": 65536,
+                "minimum": 1,
+                "title": "Size Bytes",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "request_key",
+              "receipt_id",
+              "service_version",
+              "document_key",
+              "document_version",
+              "checksum",
+              "media_type",
+              "size_bytes",
+              "content_base64",
+              "data_time"
+            ],
+            "title": "DocumentReadOutput",
+            "type": "object"
+          },
+          "binding_id": "gridcrew.m3.synthetic.documents.connector.v1",
+          "implementation_digest": "00f0f4baaf7513a9f36170ff94007851c0b722a6ca3cece79874e7dd30c0d9bf",
+          "input_schema_checksum": "775a8cc9605d981c9e6b3bb732fffb0530080163b81c7e3466e1902bca5f731a",
+          "output_schema_checksum": "e52eda47844734495ae6e8e83daa9382eeb7dfebdedd52438c182f47d01f5774",
+          "workflow_type": null,
+          "workflow_build_id": null,
+          "workflow_contract_version": null,
+          "details": {
+            "summary": "已安装真实实现；仅合成验收使用",
+            "responsibilities": [],
+            "forbidden_actions": [],
+            "required_actions": [
+              "artifact:read"
+            ],
+            "risk_level": "low",
+            "maximum_autonomy": "L1",
+            "timeout_seconds": 60
+          },
+          "dependencies": []
+        }
+      },
+      "checksum": "676115a28c6692fa78065427c73487d3f953d23ba07210a4fd70279b160e88a9"
+    },
+    "tool": {
+      "snapshot": {
+        "kind": "tool",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "object_id": "fc35b048-dfd8-4419-8d51-a421fcb3d778",
+        "version": 2,
+        "definition": {
+          "name": "合成浏览器验收 资料读取工具",
+          "schema_version": 1,
+          "input_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "document_key": {
+                "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+                "title": "Document Key",
+                "type": "string"
+              },
+              "document_version": {
+                "maximum": 2147483647,
+                "minimum": 1,
+                "title": "Document Version",
+                "type": "integer"
+              },
+              "expected_checksum": {
+                "pattern": "^[0-9a-f]{64}$",
+                "title": "Expected Checksum",
+                "type": "string"
+              }
+            },
+            "required": [
+              "document_key",
+              "document_version",
+              "expected_checksum"
+            ],
+            "title": "DocumentReadInput",
+            "type": "object"
+          },
+          "output_schema": {
+            "additionalProperties": false,
+            "properties": {
+              "checksum": {
+                "pattern": "^[0-9a-f]{64}$",
+                "title": "Checksum",
+                "type": "string"
+              },
+              "content_base64": {
+                "maxLength": 87384,
+                "minLength": 4,
+                "title": "Content Base64",
+                "type": "string"
+              },
+              "data_time": {
+                "format": "date-time",
+                "title": "Data Time",
+                "type": "string"
+              },
+              "document_key": {
+                "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+                "title": "Document Key",
+                "type": "string"
+              },
+              "document_version": {
+                "maximum": 2147483647,
+                "minimum": 1,
+                "title": "Document Version",
+                "type": "integer"
+              },
+              "media_type": {
+                "enum": [
+                  "text/plain",
+                  "application/json"
+                ],
+                "title": "Media Type",
+                "type": "string"
+              },
+              "receipt_id": {
+                "format": "uuid",
+                "title": "Receipt Id",
+                "type": "string"
+              },
+              "request_key": {
+                "maxLength": 256,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_.:-]+$",
+                "title": "Request Key",
+                "type": "string"
+              },
+              "service_version": {
+                "const": "gridcrew.synthetic-document-service.v1",
+                "title": "Service Version",
+                "type": "string"
+              },
+              "size_bytes": {
+                "maximum": 65536,
+                "minimum": 1,
+                "title": "Size Bytes",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "request_key",
+              "receipt_id",
+              "service_version",
+              "document_key",
+              "document_version",
+              "checksum",
+              "media_type",
+              "size_bytes",
+              "content_base64",
+              "data_time"
+            ],
+            "title": "DocumentReadOutput",
+            "type": "object"
+          },
+          "binding_id": "gridcrew.m3.document.read.tool.v1",
+          "implementation_digest": "0852a23d6f90116ec7f0b3d463308bbb9b032b52de72027124c3652f049274a1",
+          "input_schema_checksum": "775a8cc9605d981c9e6b3bb732fffb0530080163b81c7e3466e1902bca5f731a",
+          "output_schema_checksum": "e52eda47844734495ae6e8e83daa9382eeb7dfebdedd52438c182f47d01f5774",
+          "workflow_type": null,
+          "workflow_build_id": null,
+          "workflow_contract_version": null,
+          "details": {
+            "summary": "浏览器三岗位装配；已安装真实处理器；只读合成资料",
+            "responsibilities": [],
+            "forbidden_actions": [],
+            "required_actions": [
+              "connector:read"
+            ],
+            "risk_level": "low",
+            "maximum_autonomy": "L1",
+            "timeout_seconds": 60
+          },
+          "dependencies": [
+            {
+              "reference": {
+                "kind": "connector",
+                "scope": {
+                  "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                  "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                  "workspace_id": null
+                },
+                "object_id": "e3997578-c279-4258-b9d7-88e1d521aa0f",
+                "version": 1,
+                "checksum": "676115a28c6692fa78065427c73487d3f953d23ba07210a4fd70279b160e88a9",
+                "schema_version": 1
+              },
+              "binding_id": "gridcrew.m3.synthetic.documents.connector.v1",
+              "implementation_digest": "00f0f4baaf7513a9f36170ff94007851c0b722a6ca3cece79874e7dd30c0d9bf",
+              "input_schema_checksum": "775a8cc9605d981c9e6b3bb732fffb0530080163b81c7e3466e1902bca5f731a",
+              "output_schema_checksum": "e52eda47844734495ae6e8e83daa9382eeb7dfebdedd52438c182f47d01f5774"
+            }
+          ]
+        }
+      },
+      "checksum": "3eac14203577606193b9913217a629f72fc10146d0ea9a201089dad09cfeaf82"
+    },
+    "skill": {
+      "snapshot": {
+        "kind": "skill",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "object_id": "173c5c75-e550-46df-98d8-2fceeee2aa36",
+        "version": 2,
+        "definition": {
+          "name": "合成浏览器验收 资料事实提取技能",
+          "schema_version": 1,
+          "input_schema": {
+            "$defs": {
+              "DocumentReadInput": {
+                "additionalProperties": false,
+                "properties": {
+                  "document_key": {
+                    "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+                    "title": "Document Key",
+                    "type": "string"
+                  },
+                  "document_version": {
+                    "maximum": 2147483647,
+                    "minimum": 1,
+                    "title": "Document Version",
+                    "type": "integer"
+                  },
+                  "expected_checksum": {
+                    "pattern": "^[0-9a-f]{64}$",
+                    "title": "Expected Checksum",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "document_key",
+                  "document_version",
+                  "expected_checksum"
+                ],
+                "title": "DocumentReadInput",
+                "type": "object"
+              }
+            },
+            "additionalProperties": false,
+            "properties": {
+              "document": {
+                "$ref": "#/$defs/DocumentReadInput"
+              },
+              "locators": {
+                "items": {
+                  "maxLength": 128,
+                  "minLength": 1,
+                  "pattern": "^(\\$(sha256|byte_length|record_count)|[a-zA-Z0-9_][a-zA-Z0-9_-]*(\\.[a-zA-Z0-9_][a-zA-Z0-9_-]*)*)$",
+                  "type": "string"
+                },
+                "maxItems": 16,
+                "minItems": 1,
+                "title": "Locators",
+                "type": "array"
+              }
+            },
+            "required": [
+              "document",
+              "locators"
+            ],
+            "title": "DocumentFactsInput",
+            "type": "object"
+          },
+          "output_schema": {
+            "$defs": {
+              "DocumentFactValue": {
+                "additionalProperties": false,
+                "properties": {
+                  "locator": {
+                    "maxLength": 128,
+                    "minLength": 1,
+                    "pattern": "^(\\$(sha256|byte_length|record_count)|[a-zA-Z0-9_][a-zA-Z0-9_-]*(\\.[a-zA-Z0-9_][a-zA-Z0-9_-]*)*)$",
+                    "title": "Locator",
+                    "type": "string"
+                  },
+                  "value_json": {
+                    "maxLength": 8192,
+                    "minLength": 1,
+                    "title": "Value Json",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "locator",
+                  "value_json"
+                ],
+                "title": "DocumentFactValue",
+                "type": "object"
+              }
+            },
+            "additionalProperties": false,
+            "properties": {
+              "checksum": {
+                "pattern": "^[0-9a-f]{64}$",
+                "title": "Checksum",
+                "type": "string"
+              },
+              "data_time": {
+                "format": "date-time",
+                "title": "Data Time",
+                "type": "string"
+              },
+              "document_key": {
+                "pattern": "^[a-z][a-z0-9_.-]{0,127}$",
+                "title": "Document Key",
+                "type": "string"
+              },
+              "document_version": {
+                "maximum": 2147483647,
+                "minimum": 1,
+                "title": "Document Version",
+                "type": "integer"
+              },
+              "facts": {
+                "items": {
+                  "$ref": "#/$defs/DocumentFactValue"
+                },
+                "maxItems": 16,
+                "minItems": 1,
+                "title": "Facts",
+                "type": "array"
+              },
+              "media_type": {
+                "enum": [
+                  "text/plain",
+                  "application/json"
+                ],
+                "title": "Media Type",
+                "type": "string"
+              },
+              "receipt_id": {
+                "format": "uuid",
+                "title": "Receipt Id",
+                "type": "string"
+              },
+              "service_version": {
+                "const": "gridcrew.synthetic-document-service.v1",
+                "title": "Service Version",
+                "type": "string"
+              },
+              "size_bytes": {
+                "maximum": 65536,
+                "minimum": 1,
+                "title": "Size Bytes",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "document_key",
+              "document_version",
+              "checksum",
+              "media_type",
+              "size_bytes",
+              "receipt_id",
+              "service_version",
+              "data_time",
+              "facts"
+            ],
+            "title": "DocumentFactsOutput",
+            "type": "object"
+          },
+          "binding_id": "gridcrew.m3.document.facts.skill.v1",
+          "implementation_digest": "2399a6752eca42c851790d137b67491fec0d96cf07a0b1a9921a6c3a4db508ed",
+          "input_schema_checksum": "c527537d24bce3cdd28461ec6555aa962bcbc97dfe130c06320136e344b00e41",
+          "output_schema_checksum": "10ed2ee99056f5fc81a9cc899afd7f0d4c7d19d5d75174830776528003d67348",
+          "workflow_type": null,
+          "workflow_build_id": null,
+          "workflow_contract_version": null,
+          "details": {
+            "summary": "浏览器三岗位装配；已安装真实处理器；只读合成资料",
+            "responsibilities": [],
+            "forbidden_actions": [],
+            "required_actions": [
+              "connector:read"
+            ],
+            "risk_level": "low",
+            "maximum_autonomy": "L1",
+            "timeout_seconds": 60
+          },
+          "dependencies": [
+            {
+              "reference": {
+                "kind": "tool",
+                "scope": {
+                  "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+                  "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+                  "workspace_id": null
+                },
+                "object_id": "fc35b048-dfd8-4419-8d51-a421fcb3d778",
+                "version": 2,
+                "checksum": "3eac14203577606193b9913217a629f72fc10146d0ea9a201089dad09cfeaf82",
+                "schema_version": 1
+              },
+              "binding_id": "gridcrew.m3.document.read.tool.v1",
+              "implementation_digest": "0852a23d6f90116ec7f0b3d463308bbb9b032b52de72027124c3652f049274a1",
+              "input_schema_checksum": "775a8cc9605d981c9e6b3bb732fffb0530080163b81c7e3466e1902bca5f731a",
+              "output_schema_checksum": "e52eda47844734495ae6e8e83daa9382eeb7dfebdedd52438c182f47d01f5774"
+            }
+          ]
+        }
+      },
+      "checksum": "9b0625f85485c3fdd9e1f67a4fa1b0e97eea56342ea09511e948b0c4b9126ce8"
+    }
+  },
+  "repaired_references": {
+    "connector": {
+      "version": 2,
+      "checksum": "713bc4df541dc8de11b4622741e60cfe1dd7b8dfb96679b304109419a99cb3e2"
+    },
+    "tool": {
+      "version": 3,
+      "checksum": "b49d1ac01e287172cdef29d4eba46cadaf206f596ebc6645ee9e411732b84bf8"
+    },
+    "skill": {
+      "version": 3,
+      "checksum": "7cd67c0550b458c7be5ceede4961d7fbecc5eca067380c3862e62350079d98f9"
+    }
+  },
+  "data_scope_policy": {
+    "snapshot": {
+      "kind": "data_scope_policy",
+      "scope": {
+        "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+        "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+        "workspace_id": null
+      },
+      "object_id": "0d831928-ee5c-4418-ad50-f538bf68a9d8",
+      "version": 3,
+      "definition": {
+        "schema_version": 1,
+        "name": "仅获授权合成资料",
+        "kind": "data_scope_policy",
+        "classification": "synthetic_non_sensitive",
+        "workspace_ids": [],
+        "permission_policies": [
+          {
+            "kind": "permission_policy",
+            "scope": {
+              "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+              "organization_id": null,
+              "workspace_id": null
+            },
+            "object_id": "724cc337-d5e9-4c6a-98e9-b17a9036892c",
+            "version": 2,
+            "checksum": "35ac00c91336a66765440b57a640fb0c567f843ee9e6c5f1b3fd31e316665df8",
+            "schema_version": 1
+          },
+          {
+            "kind": "permission_policy",
+            "scope": {
+              "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+              "organization_id": null,
+              "workspace_id": null
+            },
+            "object_id": "06b4115d-d474-4b9c-af44-1c8059c45d80",
+            "version": 1,
+            "checksum": "d4dec70b4f9b0ad18d272fe79c775a413ce60feee84a1855f1f09da9f2a46eb0",
+            "schema_version": 1
+          }
+        ]
+      }
+    },
+    "checksum": "5e333f45a08fec7ed91d682a63ae2a4ec272459cf17c33092c9dccd3c64f52bd"
+  },
+  "objects": {
+    "connector": {
+      "kind": "connector",
+      "id": "e3997578-c279-4258-b9d7-88e1d521aa0f",
+      "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+      "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+      "workspace_id": null,
+      "owner_principal_id": "6c9c884b-a46a-5f69-b290-c8a293b48b86",
+      "business_key": "m3-min-4f60c4e656ab-acceptance-document-connector",
+      "name": "合成验收 只读资料连接器",
+      "status": "active",
+      "revision": 2,
+      "current_version": 1
+    },
+    "tool": {
+      "kind": "tool",
+      "id": "fc35b048-dfd8-4419-8d51-a421fcb3d778",
+      "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+      "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+      "workspace_id": null,
+      "owner_principal_id": "6c9c884b-a46a-5f69-b290-c8a293b48b86",
+      "business_key": "m3-min-4f60c4e656ab-browser-document-read",
+      "name": "合成浏览器验收 资料读取工具",
+      "status": "active",
+      "revision": 3,
+      "current_version": 2
+    },
+    "skill": {
+      "kind": "skill",
+      "id": "173c5c75-e550-46df-98d8-2fceeee2aa36",
+      "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+      "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+      "workspace_id": null,
+      "owner_principal_id": "6c9c884b-a46a-5f69-b290-c8a293b48b86",
+      "business_key": "m3-min-4f60c4e656ab-browser-document-facts",
+      "name": "合成浏览器验收 资料事实提取技能",
+      "status": "active",
+      "revision": 3,
+      "current_version": 2
+    },
+    "data_scope_policy": {
+      "kind": "data_scope_policy",
+      "id": "0d831928-ee5c-4418-ad50-f538bf68a9d8",
+      "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+      "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+      "workspace_id": null,
+      "owner_principal_id": "6c9c884b-a46a-5f69-b290-c8a293b48b86",
+      "business_key": "m3-min-4f60c4e656ab-file-data_scope_policy",
+      "name": "仅获授权合成资料",
+      "status": "active",
+      "revision": 4,
+      "current_version": 3
+    },
+    "connector_environment": {
+      "id": "258eae60-d26a-451a-a5bf-937fa25fb819",
+      "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+      "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+      "workspace_id": null,
+      "owner_principal_id": "6c9c884b-a46a-5f69-b290-c8a293b48b86",
+      "business_key": "m3-min-4f60c4e656ab-documents-env",
+      "name": "M3 合成资料受控环境",
+      "status": "active",
+      "revision": 2,
+      "current_version": 2,
+      "kind": "connector_environment"
+    }
+  },
+  "environments": {
+    "2": {
+      "reference": {
+        "kind": "connector_environment",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "object_id": "258eae60-d26a-451a-a5bf-937fa25fb819",
+        "version": 2,
+        "checksum": "f6e12c30c9a4b1c64bd020608b3efd344796bf77c38daa85168813d5bccc90ce",
+        "schema_version": 1
+      },
+      "connector": {
+        "reference": {
+          "kind": "connector",
+          "scope": {
+            "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+            "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+            "workspace_id": null
+          },
+          "object_id": "e3997578-c279-4258-b9d7-88e1d521aa0f",
+          "version": 1,
+          "checksum": "676115a28c6692fa78065427c73487d3f953d23ba07210a4fd70279b160e88a9",
+          "schema_version": 1
+        },
+        "binding_id": "gridcrew.m3.synthetic.documents.connector.v1",
+        "implementation_digest": "00f0f4baaf7513a9f36170ff94007851c0b722a6ca3cece79874e7dd30c0d9bf",
+        "input_schema_checksum": "775a8cc9605d981c9e6b3bb732fffb0530080163b81c7e3466e1902bca5f731a",
+        "output_schema_checksum": "e52eda47844734495ae6e8e83daa9382eeb7dfebdedd52438c182f47d01f5774"
+      }
+    },
+    "3": {
+      "reference": {
+        "kind": "connector_environment",
+        "scope": {
+          "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+          "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+          "workspace_id": null
+        },
+        "object_id": "258eae60-d26a-451a-a5bf-937fa25fb819",
+        "version": 3,
+        "checksum": "ade0c04abc31345249ef7e90b31edcdc4de6741ef389f886712af18a3b052cfa",
+        "schema_version": 1
+      },
+      "connector": {
+        "reference": {
+          "kind": "connector",
+          "scope": {
+            "tenant_id": "ad104a6e-62b5-5382-b8d9-68acd5bf958c",
+            "organization_id": "3cda1f79-2a22-5f46-902c-74ce970cab06",
+            "workspace_id": null
+          },
+          "object_id": "e3997578-c279-4258-b9d7-88e1d521aa0f",
+          "version": 2,
+          "checksum": "713bc4df541dc8de11b4622741e60cfe1dd7b8dfb96679b304109419a99cb3e2",
+          "schema_version": 1
+        },
+        "binding_id": "gridcrew.m3.synthetic.documents.connector.v1",
+        "implementation_digest": "00f0f4baaf7513a9f36170ff94007851c0b722a6ca3cece79874e7dd30c0d9bf",
+        "input_schema_checksum": "775a8cc9605d981c9e6b3bb732fffb0530080163b81c7e3466e1902bca5f731a",
+        "output_schema_checksum": "e52eda47844734495ae6e8e83daa9382eeb7dfebdedd52438c182f47d01f5774"
+      }
+    }
+  }
+}

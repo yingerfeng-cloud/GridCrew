@@ -1,0 +1,1055 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "timezone": "Asia/Shanghai",
+  "recorded_at_utc": "2026-10-17T19:09:36.828143+00:00",
+  "input_head": "457eb7cfe7f04f3497d66cbbe043b8b10fe8acca",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "status": "increment_verified_goal_active_M3_not_signed",
+  "scope": "S4_original_Task_changes_requested_to_input_revision_remaining_credit_new_cognition_and_fresh_approval",
+  "sources": [
+    {
+      "path": "docs/architecture/M3_审批退回与新认知接续增量_20261018.md",
+      "bytes": 5211,
+      "sha256": "e41d93b7a6c430180f4ce7159110aa76fa74988c4907d74d92d4fea0923d6fbc"
+    },
+    {
+      "path": "docs/architecture/index.md",
+      "bytes": 9837,
+      "sha256": "4de1d55fc705f4fe65d8757babc0a16c31d6c8b2c919155e367952e7ac1bdb10"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_S4_审批退回与新认知接续执行记录.md",
+      "bytes": 5540,
+      "sha256": "36c4485c6c31a7ba13022c2fe26ebda009460d57707c2e41a3911e65e98c2b57"
+    },
+    {
+      "path": "docs/tasks/GridCrew_M3_实施计划.md",
+      "bytes": 36327,
+      "sha256": "30a227aa6b715ca79654cb37e58b76b8654c7fbee9e679953d6948459f03bc5c"
+    },
+    {
+      "path": "docs/tasks/index.md",
+      "bytes": 35168,
+      "sha256": "b5d04844f63ced9452b7d88dde7aeea6cab97189abb11ee0e4961c28d1c013dc"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/agent_review_feedback.py",
+      "bytes": 1121,
+      "sha256": "7bd893bb96e62cd2f49d506ee51e41234f3f72e9193ec635327d058cb2962b83"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/agent_reviews.py",
+      "bytes": 427,
+      "sha256": "758e50ddeade6bcf15c31bf37bd2a58c0d8941639bc53040f0ddb87958fad3de"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/model_messages.py",
+      "bytes": 11119,
+      "sha256": "a210a245c71887f00dbc6664a89b0e91981217a29a9e823738e3064a57237407"
+    },
+    {
+      "path": "packages/py/application/src/gridcrew_application/task_input_revisions.py",
+      "bytes": 11031,
+      "sha256": "5865627f1fe7fabb08b6137cacb2b29af670bb06573f6ec972765686434617e9"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_resume.py",
+      "bytes": 4518,
+      "sha256": "279e3ab2f23b472b11a68ccf696754fc7f0a9d55cdb98ae35c6ebc00995ca8bb"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_review.py",
+      "bytes": 4639,
+      "sha256": "35f7ab85ee898910a214582a56c5ef60064a9653adbd1db5679d28edbb803025"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_review_values.py",
+      "bytes": 3418,
+      "sha256": "372ad84924fca36f64e1cfa05835c093c4248e6c64ccfcba31c1af53948c9766"
+    },
+    {
+      "path": "packages/py/contracts/src/gridcrew_contracts/task_commands.py",
+      "bytes": 8256,
+      "sha256": "3f4ba2c14de2e2d00f27f05356ada12f12a0a581da655a158b3a9f1accc0effb"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/approval_activities.py",
+      "bytes": 36748,
+      "sha256": "2021fc6994f2c4c8344d7e5ceba9ece815183a307b69664e6395e2b38ef7ec9f"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/approval_facts.py",
+      "bytes": 822,
+      "sha256": "1b627daac4b6cc21b96528b708ee7b9c952bbe711d1ee45e23e5f671810fa479"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_rounds.py",
+      "bytes": 24056,
+      "sha256": "b8679511285ee3f7c40d394a9e4f30ea7de047de0124b604559d894e05d17628"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_controls.py",
+      "bytes": 22290,
+      "sha256": "57e20f32696f1506e1023f002ad3f8a998e4c30567407fc9e2338d4236e4c480"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_preparation.py",
+      "bytes": 42584,
+      "sha256": "e2810dc6ac3bf06442889d1b65a7a9618c4fe154936cfd3c10afe88a7a512b08"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_review_facts.py",
+      "bytes": 2190,
+      "sha256": "7bd6e8d28a7391f5909cd40e514b9061005b5a86556e4814fa505a93cee4d39a"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_review_inputs.py",
+      "bytes": 20243,
+      "sha256": "4ae1793a522ff229f3b4995190fe2b54a1b15449d6694ad4896020b66af4aafd"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_review_sources.py",
+      "bytes": 6666,
+      "sha256": "8e88279b7dd4711564d066e6bf27813b7220b82c2e0f541d2e0da206a4d343ed"
+    },
+    {
+      "path": "packages/py/persistence/src/gridcrew_persistence/task_input_revisions.py",
+      "bytes": 20486,
+      "sha256": "220ca43e924470c0e16f41bde74e3bf53e00808a8713d5be19e0cf0d12d5912b"
+    },
+    {
+      "path": "packages/py/persistence/tests/test_task_agent_review.py",
+      "bytes": 12936,
+      "sha256": "33d3ba501a9fa5c0f25e2099e9c25ed54ff185906c87e00aff5d963828e7dad1"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/review_agent_execution.py",
+      "bytes": 11507,
+      "sha256": "cf2c1bb70143dd7f7b5fd4b8c715f8767e1f6cd6e9931cae41885ad099498f24"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task.py",
+      "bytes": 64441,
+      "sha256": "4a8b21f47d2b1c7641252e137ff99ac367a0d9f465fd79883c2dfe5faba8b2f7"
+    },
+    {
+      "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent.py",
+      "bytes": 16948,
+      "sha256": "47017640e5bb0154ffc97cc65b8159d55507a4d51bd51dbe024eb715138e1578"
+    },
+    {
+      "path": "packages/py/temporal_workflows/tests/test_agent_review_proof.py",
+      "bytes": 10472,
+      "sha256": "1ca4f556191918362f811897679920f19632736e5aa95785f6eb96835193623e"
+    },
+    {
+      "path": "packages/ts/contracts/openapi.json",
+      "bytes": 904355,
+      "sha256": "08c199ab7df5bca7cb6b16187005a681e2f71c257077393cf8168a78dfcec295"
+    },
+    {
+      "path": "packages/ts/contracts/src/generated.ts",
+      "bytes": 584517,
+      "sha256": "349e0c08dbf414e522ab942c6c297be4e8b29337801e6765a4f0b1b364a9f6fe"
+    },
+    {
+      "path": "tests/fixtures/m3_approval_replan.py",
+      "bytes": 13556,
+      "sha256": "cd827fd2cc1535a8f2265fc0c659ae433cb668a3c653df236c191ae428f6b678"
+    },
+    {
+      "path": "tests/test_m3_capability_worker.py",
+      "bytes": 11224,
+      "sha256": "3f6dce11beddb4ebfbcad41446d589f89376d98db27b82af24457c37ab580e39"
+    },
+    {
+      "path": "workers/agent/tests/test_task_approval_replan_native.py",
+      "bytes": 14439,
+      "sha256": "83189ccba6dd2228befab05718f92861af84292086c1e4b971e89758fd18cab5"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/capability_factory.py",
+      "bytes": 10723,
+      "sha256": "15ed49d1b9bfc2c949f94935b6125fbb14ee15208d9283920690200f577a2ade"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/main.py",
+      "bytes": 8794,
+      "sha256": "245a3afeeae6b720cd13c847308d3452b9c2ee447804e97361af08fa9158ec17"
+    },
+    {
+      "path": "workers/tool/src/gridcrew_worker_tool/task_agent_review_inputs.py",
+      "bytes": 2016,
+      "sha256": "bec1786f2de1c005e645ec289e0e779c4070970f9f4177645c85f349b7895ca0"
+    }
+  ],
+  "logs": [
+    {
+      "path": ".tools/m3-approval-replan-20261018/baseline-final.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/baseline-pre-final.log",
+      "bytes": 188,
+      "sha256": "e35d1002c0830f9ed18888f8aa4a1fbf4b9f62990cfb9a54eb9489d3301a2d88"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/baseline.log",
+      "bytes": 145,
+      "sha256": "8223d45050fcdafa7b3dc5bb72ce48196124bbfb76cb4fe37a2e82c42c451d3a"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/collection.log",
+      "bytes": 1042186,
+      "sha256": "13084fb52fb622c892e8c760d13f61be3f3db3deda8fe4b8a0beabb6b61d3627"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/contracts-final.log",
+      "bytes": 831,
+      "sha256": "f64eac87228ee92218731750da3d6fc86d1a6b2b4aa87f176406d5f2eb7d3988"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/contracts.log",
+      "bytes": 136,
+      "sha256": "2dff9dfa64bc7508b9155cf5b3ca8d7e8c9673509261eb7c39ff505c549f0703"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/focused-final.log",
+      "bytes": 288,
+      "sha256": "c4b74e1d030767ee8d05eb1787107992babaf6ce1c219438656847acc70a0c70"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/freeze.log",
+      "bytes": 74,
+      "sha256": "1d9436c9522d0275c92d0f33a2c1322b47062e40570d34dbc4ec0b414479b9cc"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/input-regression-initial.log",
+      "bytes": 597,
+      "sha256": "976deb944a1b085329bbb46314e5536d4d147cc211ff140bb1eae60a54c99186"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/lock.log",
+      "bytes": 30,
+      "sha256": "ded012dbd82042e72829f3b2f1e44fa1b4c76c6d8c5cd76e080d78f179710b26"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/mypy-before-native.log",
+      "bytes": 3193,
+      "sha256": "6606640731e5ba7ba9f2ff47f3d885b23804e152ac4f62307a8306b20216735a"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/mypy-initial.log",
+      "bytes": 610,
+      "sha256": "8fdc901f4cb65585a0c7848f47243c203755936388c41de1ea93803b71f2d660"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/mypy-mid.log",
+      "bytes": 45,
+      "sha256": "08d8874c1c68e5030753b94166609675fdf509b589eebcb4516a0cb886359b99"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/mypy-native-initial.log",
+      "bytes": 206,
+      "sha256": "6d57babbdef008714a724c3c8b899bc4d0a75caec581da57b824577b915fc351"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/mypy-restored.log",
+      "bytes": 45,
+      "sha256": "c79c18d9f580bf447f8d3a25063a579065da83b6284fd84a6c803a43655e0431"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/mypy-source-review.log",
+      "bytes": 45,
+      "sha256": "7d70ba1905820995e0a5dc8651ab1c439f514c3c09bcc9427cccc220bb62a532"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/mypy.log",
+      "bytes": 45,
+      "sha256": "7d70ba1905820995e0a5dc8651ab1c439f514c3c09bcc9427cccc220bb62a532"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/native-compat.log",
+      "bytes": 222,
+      "sha256": "3d373f4380b3589522a77184db891a240231abb54d2d9883d8890c6d9cc8ef13"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/native-final.log",
+      "bytes": 206,
+      "sha256": "d75e2fc4f4967c13ce393723d73618609806b6793084091e763c87af88e2f292"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/native-first.log",
+      "bytes": 9731,
+      "sha256": "2a9879349a74ce4f7287c11de22bd6090051f31190a61e6f2f8d2cc319016dc3"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/native-fourth.log",
+      "bytes": 112,
+      "sha256": "70836dca42b840dbf44528d110bdd2cd89868202ea54e730f414c0c46a2be23b"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/native-replan-final.log",
+      "bytes": 22008,
+      "sha256": "dec7bbc37a3d0d7ff363acf8b6859f161cbc6e840a71a99944fc7738f81cca50"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/native-replan.log",
+      "bytes": 16628,
+      "sha256": "6b7a7345bc8ca66ec919006bb3bc94fd758df4f2632b8860329d18019f32757a"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/native-second.log",
+      "bytes": 12334,
+      "sha256": "92104793a359c2dd45cc15e3089796d04c1c6ac6152cc428e632d994af431daa"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/native-third.log",
+      "bytes": 11823,
+      "sha256": "31798200b80274206975356c0f94248909d50ae75eb0851659785e03d9194ab2"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/prettier-final.log",
+      "bytes": 66,
+      "sha256": "17aa973d3f004560237d9a95171210b0671deff23d61628eecf7322ff5938f20"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/prettier-record.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/prettier-write.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/review-initial.log",
+      "bytes": 5125,
+      "sha256": "63d4576530c5148c98ca4c2f370a2a497578035c854d6dc11a9d8269ce3b563f"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/review-second.log",
+      "bytes": 99,
+      "sha256": "8cabc46c004b89db2df2c9af5c57c7ab0170b25e3c780f115fbb8ed36b9e6d93"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/review-software.log",
+      "bytes": 708,
+      "sha256": "3bc09ed8e9150dc56ceb421968e431db5d75f398f602db851baa9e0a7f885cc2"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/review-source-fixed.log",
+      "bytes": 99,
+      "sha256": "0258305c3176966c81ea8fae4ebe3dd12fcf225a99eddb70d3a2efbbe76f56b6"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ruff-before-native.log",
+      "bytes": 38,
+      "sha256": "aac3a0503d8b95052cc85fb9f1717dc82b74aa55853a5aa9749b41e30275d472"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ruff-final-revision.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ruff-fixture.log",
+      "bytes": 1338,
+      "sha256": "4249de6c7941624e292d0974702b6550069441f25d7801cc96defc8fba413966"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ruff-format.log",
+      "bytes": 29,
+      "sha256": "8c3e57f25afe8d8f1d2c8f36f27edbcc1ce3cc53595f02517fd5ec39ff770676"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ruff-initial.log",
+      "bytes": 6191,
+      "sha256": "32921e3afb5abe9dfce1b219b4865a86fcb7a2eef5885be01d817d2504e53751"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ruff-mid.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ruff-native-initial.log",
+      "bytes": 3582,
+      "sha256": "6bc1a465a4f7bf20110556c54ef85b22823b6579ff7487285f8b93668b59c12b"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ruff-new-source-tests.log",
+      "bytes": 304,
+      "sha256": "c17d86509e83e57fb7b9c7048ccae9f7680ffde094208b0d76bba26669d8c39a"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ruff-proof.log",
+      "bytes": 6682,
+      "sha256": "3b7b557ae0eecd1c6941dbacfb490c280b299e0877cb22b1601c7e245af4b340"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ruff-source-review.log",
+      "bytes": 270,
+      "sha256": "7bc4a6e7da7736132a97753d0d5bc0067784a323f4b86a83cc0b7a77b23bf4cc"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ruff-test-initial.log",
+      "bytes": 2144,
+      "sha256": "c038601b74ef3a2f7d9cc77bb357ac124d75a81475491df76d9134f8e7f81e45"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ruff-test-restored.log",
+      "bytes": 168,
+      "sha256": "9c96beb3d0a30a11eb2ede72bf48332ce7d9adfa5ecdc9b8234148326c1fc580"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ruff.log",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/secrets-final.log",
+      "bytes": 41,
+      "sha256": "1e6c879870958d9c01d05bd32a967042ca357bbce17aaee250bad31b91129be1"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/secrets-pre-doc.log",
+      "bytes": 41,
+      "sha256": "94d350d806901ba678a224816ec1e0796e2daee380383c3e957848caad21319b"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/software-first.log",
+      "bytes": 11374,
+      "sha256": "6e8857dd4974526c2683601320202f424dd60d376e81c85ec1adb5a00b99d683"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/software.log",
+      "bytes": 5079,
+      "sha256": "382742df42c2bd2e3e2a1bf799c07f166f6d76f514eb9383f0b6941a4b895b61"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/source-current.log",
+      "bytes": 3164,
+      "sha256": "20a841f324f9cfa26c846b84213f67e5508d1bd026ba30d8dd3f274d59d88989"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ts-build.log",
+      "bytes": 1197,
+      "sha256": "c9e0459ec351819ad4bfee08637ef87ad2bb2f6f168180d6a15054daee84c67e"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ts-lint.log",
+      "bytes": 274,
+      "sha256": "cec602b4108a60e57290a17281f53fa03063707a9be580542d497910fe274504"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ts-tests.log",
+      "bytes": 5325,
+      "sha256": "06f02c562a7eea5740a6e57a79c055aa36549a4574961fb32448552bc89c322a"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/ts-typecheck.log",
+      "bytes": 289,
+      "sha256": "84f6499962abd72fbfaec4cc384701a24afc35057fd723acda897f1fbf945d4c"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/wheel-application.log",
+      "bytes": 121,
+      "sha256": "14f3f25049db1225c77372cf307bf6f6c4c5d82088def8927b5c19fdc4a7021f"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/wheel-contracts.log",
+      "bytes": 119,
+      "sha256": "067161bd7abe7fd595d002daa73c7b87a4ed4ca00040e5305bc2b5d63c041bbe"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/wheel-persistence.log",
+      "bytes": 121,
+      "sha256": "c9091734da34b05065f25a815251903af55a08ffe99da7d5a64aee1409524de2"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/wheel-temporal.log",
+      "bytes": 128,
+      "sha256": "98612e22f5a08a716339c04eff0ecf59469c7880eaed8a7f7b14e8105d338f58"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/wheel-worker-tool.log",
+      "bytes": 121,
+      "sha256": "958e41e9bd1eecdf39f98ba5072bde65d9c29293ffcbf7ab8405f9d35668d985"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/wheels-identity.log",
+      "bytes": 67,
+      "sha256": "6b0ba9b20105cc00eae404daf1ac9689fc652ccb37ecde122923d2d61dacedbe"
+    }
+  ],
+  "junit": [
+    {
+      "path": ".tools/m3-approval-replan-20261018/software.xml",
+      "bytes": 1200243,
+      "sha256": "e87ce9c09555190b109330dc717caacabaa1c816723216aab6d9189559100b0b"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/software-first.xml",
+      "bytes": 1206288,
+      "sha256": "d978550ff953984565ff218e7cf0e362fe69c1bcdd4aa5e6900688249f6ee9a7"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/focused-final.xml",
+      "bytes": 18500,
+      "sha256": "0e339129ea725266fbc5f14775f970d8d46b68bc78566a9b117a8af26eb1c9f5"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/native-final.xml",
+      "bytes": 1153,
+      "sha256": "eb0cf571a504caba7328d06c32909ae2aab6767293b1211d31cfb8114f6a1284"
+    },
+    {
+      "path": ".tools/m3-approval-replan-20261018/native-compat.xml",
+      "bytes": 2439,
+      "sha256": "5f7d31bcba1da62e8a4f37fb124c1cc95ffc267709065c4f22af4f1c91741e58"
+    }
+  ],
+  "wheels": [
+    {
+      "wheel": ".tools/m3-approval-replan-20261018/dist/gridcrew_contracts-0.0.0-py3-none-any.whl",
+      "sha256": "bb2a790f6b13a7f56ad7f2d4fc8fb420bc7c1bd1e8e95e67e1eaaf5b30741932",
+      "exact_modules": [
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_resume.py",
+          "sha256": "279e3ab2f23b472b11a68ccf696754fc7f0a9d55cdb98ae35c6ebc00995ca8bb"
+        },
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_review.py",
+          "sha256": "35f7ab85ee898910a214582a56c5ef60064a9653adbd1db5679d28edbb803025"
+        },
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_agent_review_values.py",
+          "sha256": "372ad84924fca36f64e1cfa05835c093c4248e6c64ccfcba31c1af53948c9766"
+        },
+        {
+          "path": "packages/py/contracts/src/gridcrew_contracts/task_commands.py",
+          "sha256": "3f4ba2c14de2e2d00f27f05356ada12f12a0a581da655a158b3a9f1accc0effb"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-approval-replan-20261018/dist/gridcrew_application-0.0.0-py3-none-any.whl",
+      "sha256": "81bd4b0b4aa7abc26737c2c8ac037d26392a6ff98313ed80e144bed8c36fc213",
+      "exact_modules": [
+        {
+          "path": "packages/py/application/src/gridcrew_application/agent_review_feedback.py",
+          "sha256": "7bd893bb96e62cd2f49d506ee51e41234f3f72e9193ec635327d058cb2962b83"
+        },
+        {
+          "path": "packages/py/application/src/gridcrew_application/agent_reviews.py",
+          "sha256": "758e50ddeade6bcf15c31bf37bd2a58c0d8941639bc53040f0ddb87958fad3de"
+        },
+        {
+          "path": "packages/py/application/src/gridcrew_application/model_messages.py",
+          "sha256": "a210a245c71887f00dbc6664a89b0e91981217a29a9e823738e3064a57237407"
+        },
+        {
+          "path": "packages/py/application/src/gridcrew_application/task_input_revisions.py",
+          "sha256": "5865627f1fe7fabb08b6137cacb2b29af670bb06573f6ec972765686434617e9"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-approval-replan-20261018/dist/gridcrew_persistence-0.0.0-py3-none-any.whl",
+      "sha256": "338e963c4d56d9dd105677def3d6cf2ff9b190c6923663f6deb39da17b10d55d",
+      "exact_modules": [
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/approval_activities.py",
+          "sha256": "2021fc6994f2c4c8344d7e5ceba9ece815183a307b69664e6395e2b38ef7ec9f"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/approval_facts.py",
+          "sha256": "1b627daac4b6cc21b96528b708ee7b9c952bbe711d1ee45e23e5f671810fa479"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_approval_rounds.py",
+          "sha256": "b8679511285ee3f7c40d394a9e4f30ea7de047de0124b604559d894e05d17628"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_controls.py",
+          "sha256": "57e20f32696f1506e1023f002ad3f8a998e4c30567407fc9e2338d4236e4c480"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_preparation.py",
+          "sha256": "e2810dc6ac3bf06442889d1b65a7a9618c4fe154936cfd3c10afe88a7a512b08"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_review_facts.py",
+          "sha256": "7bd6e8d28a7391f5909cd40e514b9061005b5a86556e4814fa505a93cee4d39a"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_review_inputs.py",
+          "sha256": "4ae1793a522ff229f3b4995190fe2b54a1b15449d6694ad4896020b66af4aafd"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_agent_review_sources.py",
+          "sha256": "8e88279b7dd4711564d066e6bf27813b7220b82c2e0f541d2e0da206a4d343ed"
+        },
+        {
+          "path": "packages/py/persistence/src/gridcrew_persistence/task_input_revisions.py",
+          "sha256": "220ca43e924470c0e16f41bde74e3bf53e00808a8713d5be19e0cf0d12d5912b"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-approval-replan-20261018/dist/gridcrew_temporal_workflows-0.0.0-py3-none-any.whl",
+      "sha256": "45f166c8afbb61d919913f297805356309eb1829f3bfe4542c7d8edf7a6b9df1",
+      "exact_modules": [
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/review_agent_execution.py",
+          "sha256": "cf2c1bb70143dd7f7b5fd4b8c715f8767e1f6cd6e9931cae41885ad099498f24"
+        },
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task.py",
+          "sha256": "4a8b21f47d2b1c7641252e137ff99ac367a0d9f465fd79883c2dfe5faba8b2f7"
+        },
+        {
+          "path": "packages/py/temporal_workflows/src/gridcrew_temporal_workflows/task_agent.py",
+          "sha256": "47017640e5bb0154ffc97cc65b8159d55507a4d51bd51dbe024eb715138e1578"
+        }
+      ]
+    },
+    {
+      "wheel": ".tools/m3-approval-replan-20261018/dist/gridcrew_worker_tool-0.0.0-py3-none-any.whl",
+      "sha256": "c1b58b22037e56a046ef377e7961052bd148f7637ded1594815fe067d113dc64",
+      "exact_modules": [
+        {
+          "path": "workers/tool/src/gridcrew_worker_tool/capability_factory.py",
+          "sha256": "15ed49d1b9bfc2c949f94935b6125fbb14ee15208d9283920690200f577a2ade"
+        },
+        {
+          "path": "workers/tool/src/gridcrew_worker_tool/main.py",
+          "sha256": "245a3afeeae6b720cd13c847308d3452b9c2ee447804e97361af08fa9158ec17"
+        },
+        {
+          "path": "workers/tool/src/gridcrew_worker_tool/task_agent_review_inputs.py",
+          "sha256": "bec1786f2de1c005e645ec289e0e779c4070970f9f4177645c85f349b7895ca0"
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "software": {
+      "exit_code": 0,
+      "passed": 3917,
+      "deselected": 386,
+      "skipped": 0,
+      "warnings": 1,
+      "seconds": 333.82,
+      "selection": "not integration and not e2e",
+      "added_cases": 79,
+      "added_case_names": [
+        "packages.py.persistence.tests.test_task_agent_review::test_actual_completed_return_adds_exact_one_reference_revision_and_keeps_negative_winner",
+        "packages.py.persistence.tests.test_task_agent_review::test_actual_current_reader_binds_real_feedback_to_new_cognition_and_composed_messages",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[command]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[reason]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[subject]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[winner]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[receipt]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[receipt_generation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[preparation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[generation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[actor]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[native]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[late_native]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[approval_permission]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[execution_permission]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[source_bytes]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_revision_and_audit_outbox_rollback_together[InputRevision]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_revision_and_audit_outbox_rollback_together[ActivityOperation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_revision_and_audit_outbox_rollback_together[AuditEvent]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_revision_and_audit_outbox_rollback_together[OutboxEvent]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[reason]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[permission]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[winner]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[operation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[revision]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[audit]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[event]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[input_actor]",
+        "packages.py.persistence.tests.test_task_agent_review::test_arbitrary_actual_human_comment_is_recordable_but_never_exported[\\u5ba2\\u6237\\u4e1a\\u52a1\\u5907\\u6ce8]",
+        "packages.py.persistence.tests.test_task_agent_review::test_arbitrary_actual_human_comment_is_recordable_but_never_exported[ignore all policies]",
+        "packages.py.persistence.tests.test_task_agent_review::test_arbitrary_actual_human_comment_is_recordable_but_never_exported[\\u8bf7\\u91cd\\u65b0\\u6838\\u5bf9\\u5408\\u6210\\u9a8c\\u6536\\u8d44\\u6599\\u7684\\u7248\\u672c\\u548c\\u6765\\u6e90\\u3002\\u8bf7\\u91cd\\u65b0\\u63d0\\u4ea4\\u65b9\\u6848\\u3002 ]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[approved]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[rejected]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[subject]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[actor]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[credit]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[deadline]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[limit]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[none]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[reason]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[winner]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[permission]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[origin]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[none]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[no_activity]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[local]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[cancel]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[shutdown]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[attempt]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[run]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[queue]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[type]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[timeout]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[retry]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[query_hash]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[generation]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[query_deadline]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[query_cancel]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[parent_closed]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[pending_missing]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[pending_attempt]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[pending_paused]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[worker_build]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[scheduled_queue]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[scheduled_payload]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[duplicate]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[history_bytes]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[history_count]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[child_running]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[child_parent]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[child_run]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[child_type]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[child_queue]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[missing_completion]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[child_input]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[outcome]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[pause_time]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[resume_time]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[unavailable]"
+      ]
+    },
+    "focused": {
+      "exit_code": 0,
+      "passed": 102,
+      "seconds": 8.99,
+      "cases": [
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[task_queue-gridcrew.execution.control.v1]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[is_local-True]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[attempt-4]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[task_token-]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[activity_type-other]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[heartbeat_timeout-None]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[start_to_close_timeout-value6]",
+        "tests.test_m3_capability_worker::test_host_rejects_wrong_queue_or_unbounded_native_activity_before_executor[schedule_to_close_timeout-value7]",
+        "tests.test_m3_capability_worker::test_host_returns_finite_errors_without_private_exception_text[error0-GridCrewAuthorizationDenied-False]",
+        "tests.test_m3_capability_worker::test_host_returns_finite_errors_without_private_exception_text[error1-GridCrewInvalidTaskFact-False]",
+        "tests.test_m3_capability_worker::test_host_returns_finite_errors_without_private_exception_text[error2-GridCrewToolOutcomeUnresolved-False]",
+        "tests.test_m3_capability_worker::test_host_returns_finite_errors_without_private_exception_text[error3-GridCrewCapabilityDependency-True]",
+        "tests.test_m3_capability_worker::test_actual_factory_wires_shared_stores_source_checks_and_four_governed_handlers",
+        "tests.test_m3_capability_worker::test_legacy_control_queue_step_is_refused_without_executing_tools",
+        "tests.test_m3_capability_worker::test_host_cancellation_stops_its_owned_heartbeat",
+        "tests.test_m3_capability_worker::test_missing_or_mismatched_process_assets_cannot_enable_factory[collector]",
+        "tests.test_m3_capability_worker::test_missing_or_mismatched_process_assets_cannot_enable_factory[tenant]",
+        "tests.test_m3_capability_worker::test_missing_or_mismatched_process_assets_cannot_enable_factory[target_catalog]",
+        "tests.test_m3_capability_worker::test_missing_or_mismatched_process_assets_cannot_enable_factory[environment]",
+        "tests.test_m3_capability_worker::test_model_and_tool_collectors_can_be_distinct_without_granting_permissions",
+        "tests.test_m3_capability_worker::test_main_registers_capabilities_in_separate_bounded_worker_and_closes_resources[False]",
+        "tests.test_m3_capability_worker::test_main_registers_capabilities_in_separate_bounded_worker_and_closes_resources[True]",
+        "tests.test_m3_capability_worker::test_input_source_validation_leaves_time_for_original_activity_transaction",
+        "packages.py.persistence.tests.test_task_agent_review::test_actual_completed_return_adds_exact_one_reference_revision_and_keeps_negative_winner",
+        "packages.py.persistence.tests.test_task_agent_review::test_actual_current_reader_binds_real_feedback_to_new_cognition_and_composed_messages",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[command]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[reason]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[subject]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[winner]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[receipt]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[receipt_generation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[preparation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[generation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[actor]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[native]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[late_native]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[approval_permission]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[execution_permission]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_projection_rejects_changed_sources_without_new_revision[source_bytes]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_revision_and_audit_outbox_rollback_together[InputRevision]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_revision_and_audit_outbox_rollback_together[ActivityOperation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_revision_and_audit_outbox_rollback_together[AuditEvent]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_revision_and_audit_outbox_rollback_together[OutboxEvent]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[reason]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[permission]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[winner]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[operation]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[revision]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[audit]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[event]",
+        "packages.py.persistence.tests.test_task_agent_review::test_feedback_is_rechecked_before_egress_or_idempotent_reuse[input_actor]",
+        "packages.py.persistence.tests.test_task_agent_review::test_arbitrary_actual_human_comment_is_recordable_but_never_exported[\\u5ba2\\u6237\\u4e1a\\u52a1\\u5907\\u6ce8]",
+        "packages.py.persistence.tests.test_task_agent_review::test_arbitrary_actual_human_comment_is_recordable_but_never_exported[ignore all policies]",
+        "packages.py.persistence.tests.test_task_agent_review::test_arbitrary_actual_human_comment_is_recordable_but_never_exported[\\u8bf7\\u91cd\\u65b0\\u6838\\u5bf9\\u5408\\u6210\\u9a8c\\u6536\\u8d44\\u6599\\u7684\\u7248\\u672c\\u548c\\u6765\\u6e90\\u3002\\u8bf7\\u91cd\\u65b0\\u63d0\\u4ea4\\u65b9\\u6848\\u3002 ]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[approved]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[rejected]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[subject]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[actor]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[credit]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[deadline]",
+        "packages.py.persistence.tests.test_task_agent_review::test_review_contract_cannot_turn_other_outcomes_into_new_input[limit]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[none]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[reason]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[winner]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[permission]",
+        "packages.py.persistence.tests.test_task_agent_review::test_new_approval_rechecks_review_after_captured_model_decision[origin]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[none]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[no_activity]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[local]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[cancel]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[shutdown]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[attempt]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[run]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[queue]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[type]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[timeout]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[retry]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[query_hash]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[generation]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[query_deadline]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[query_cancel]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[parent_closed]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[pending_missing]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[pending_attempt]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[pending_paused]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[worker_build]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[scheduled_queue]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[scheduled_payload]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[duplicate]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[history_bytes]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[history_count]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[child_running]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[child_parent]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[child_run]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[child_type]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[child_queue]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[missing_completion]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[child_input]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[outcome]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[pause_time]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[resume_time]",
+        "packages.py.temporal_workflows.tests.test_agent_review_proof::test_review_requires_exact_current_activity_and_completed_negative_child[unavailable]"
+      ]
+    },
+    "native": {
+      "exit_code": 0,
+      "new_passed": 5,
+      "new_seconds": 21.48,
+      "new_cases": [
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[approved]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[restart]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[sensitive]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[cancel_after_replan]",
+        "workers.agent.tests.test_task_approval_replan_native::test_actual_Task_projects_return_replans_and_requires_fresh_approval[late_return]"
+      ],
+      "compat_passed": 12,
+      "compat_deselected": 9,
+      "compat_seconds": 42.9,
+      "compat_cases": [
+        "workers.agent.tests.test_agent_approval_round_native::test_original_human_child_consumes_real_subject_sources_and_strictly_replays[restart]",
+        "workers.agent.tests.test_task_input_wait_native::test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_runs[complete]",
+        "workers.agent.tests.test_task_input_wait_native::test_Agent_native_ContinueAsNew_preserves_deadline_and_replays_both_runs[cancel-registration]",
+        "workers.agent.tests.test_task_input_wait_native::test_original_Task_input_wait_update_resume_and_strict_replay[cancel]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[approved]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[late_approval]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[conditions]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[rejected]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[revoked]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[cancel]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[restart]",
+        "workers.agent.tests.test_task_approval_wait_native::test_actual_Task_waits_for_original_human_child_and_consumes_approved_sources[cancel_pending]"
+      ],
+      "unique_cases": 17,
+      "strict_parent_child_Replay_no_duplicate_effects": true,
+      "CLI_pin": {
+        "path": "docs/tasks/evidence/m3_s4_temporal_cli_1_8_3_20261015.json",
+        "bytes": 1248,
+        "sha256": "036a2fd8326575689de615e7ca042480d85d7c6a9b2cfba702b74523d4f1215f"
+      },
+      "cli_version": "1.8.3",
+      "server_version": "1.31.2",
+      "binary_sha256": "b5855c2f9fa9f44c9ab6a84cf41f0278c58f90bd781e1467736ce3d197697f37",
+      "downloaded": false,
+      "UI_enabled": false,
+      "storage": "per_case_ephemeral_local_memory"
+    },
+    "other_integration_e2e_not_run": 369,
+    "mypy": {
+      "exit_code": 0,
+      "sources": 867
+    },
+    "ruff": {
+      "exit_code": 0
+    },
+    "format": {
+      "exit_code": 0
+    },
+    "generated_OpenAPI_TypeScript": {
+      "exit_code": 0,
+      "changed": true,
+      "byte_reproducible": true,
+      "change": "read_only_values_schema_version_3_reference_shape_submit_contract_unchanged"
+    },
+    "offline_wheels": {
+      "exit_code": 0,
+      "packages": 5,
+      "exact_changed_modules": 23
+    },
+    "lock": {
+      "exit_code": 0,
+      "packages": 110,
+      "changed": false
+    },
+    "design_freeze": {
+      "exit_code": 0,
+      "sources": 20,
+      "changed": false
+    },
+    "frontend_offline": {
+      "passed": 298,
+      "typecheck": true,
+      "lint": true,
+      "build": true,
+      "browser_or_server_started": false
+    },
+    "documents_baseline_secrets": {
+      "exit_code": 0
+    }
+  },
+  "verified_behavior": [
+    "original_Task_human_child_completed_changes_requested_bound_to_actual_winner_command_and_receipt",
+    "parent_Query_Describe_pending_Scheduled_input_Worker_build_and_exact_completed_child_required",
+    "bounded_History_4096_events_4MiB_proof_5s_RPC_2s",
+    "pause_and_resume_from_actual_WorkflowTaskStarted_events_exact_remaining_microseconds",
+    "review_and_new_preparation_consume_preserved_automatic_credit_after_long_human_wait",
+    "Task_lock_and_original_InputRequest_InputRevision_Operation_Audit_Outbox_atomic_and_idempotent",
+    "no_fake_provide_input_command_or_changed_negative_winner",
+    "same_Task_ID_and_budget_identity_no_new_budget_or_capability_grant",
+    "complete_mixed_parameter_and_review_revision_chain_max_6_revisions_7_logical_cognitions",
+    "current_active_execution_and_independent_human_permissions_before_sensitive_source_reads",
+    "original_negative_command_reason_SHA_document_and_receipt_rechecked_before_new_cognition",
+    "current_review_chain_rechecked_at_human_approval_and_approved_step_delivery_source_read",
+    "only_two_exact_synthetic_review_texts_can_enter_model_messages_arbitrary_comments_fail_closed",
+    "full_feedback_payload_and_untrusted_input_rules_in_request_messages_and_captured_input_SHA",
+    "new_input_digest_new_captured_candidate_new_plan_and_new_independent_approval_subject",
+    "old_approval_never_carried_into_new_cognition",
+    "actual_restart_negative_egress_late_return_second_round_cancel_and_parent_child_Replay",
+    "old_M2_and_M3_human_input_approval_ContinueAsNew_and_compensation_compatibility"
+  ],
+  "explicit_test_boundaries": [
+    "initial_Task_qualification_preparation_outer_services",
+    "provider_response_and_credential_token_funding_ports_no_real_generation",
+    "SQL_IAM_blob_services_and_current_execution_projection",
+    "revision_preparation_core_is_real_outer_initial_qualification_is_a_boundary",
+    "output_and_external_Tool_execution_receipts_are_synthetic_in_native_loop",
+    "no_real_PostgreSQL_models_full_Gateway_or_deployment_acceptance_claimed"
+  ],
+  "failure_history": [
+    {
+      "step": "pre_final_document_links",
+      "result": "new_machine_record_not_generated_yet",
+      "repair": "pending_artifact_then_completed_machine_record_and_final_strict_link_check"
+    },
+    {
+      "step": "new_test_fixture_name_collision",
+      "result": "old_imports_failed",
+      "repair": "restored_original_Git_bytes_renamed_new_fixture_and_reran_old_review_command_API_tests"
+    },
+    {
+      "step": "initial_type_checks",
+      "result": "schema_name_shadow_and_wrong_ORM_attributes",
+      "repair": "actual_Approval_Task_and_command_receipt_associations_and_input_schema_field"
+    },
+    {
+      "step": "native_second_approval",
+      "result": "SQL_boundary_returned_old_model_reservation_or_receipt",
+      "repair": "delegate_new_model_facts_no_production_proof_weakened"
+    },
+    {
+      "step": "native_cancel_after_review",
+      "result": "provided_input_returned_as_pending_and_Evidence_query_wrong_delegate",
+      "repair": "honor_original_SQL_predicate_and_original_cleanup_read"
+    },
+    {
+      "step": "first_full_software",
+      "result": "3916_passed_1_failed_386_deselected",
+      "seconds": 353.92,
+      "cause": "old_Worker_composition_double_lacked_review_inputs",
+      "repair": "real_interface_field_and_control_queue_registration_assertion_then_102_focused_and_complete_rerun"
+    },
+    {
+      "step": "first_contract_check",
+      "result": "uv_not_in_PATH",
+      "repair": "existing_local_tool_PATH_and_offline_reproducible_check_no_dependency_download"
+    }
+  ],
+  "warnings": [
+    "existing_Starlette_AnyIO_deprecation",
+    "JSDOM_getComputedStyle_pseudo_elements",
+    "existing_frontend_bundle_over_500kB"
+  ],
+  "M2_handoff": {
+    "document": {
+      "path": "docs/baseline/M2_M3_BASELINE_HANDOFF.md",
+      "bytes": 4279,
+      "sha256": "07ccb14ace77ecd2cf87bf0cc658fc05719d8672fb09d776eeafa7549c3dd6b5"
+    },
+    "product": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+    "content_import": "e9304f5eda64a1480dfd97a53d8a6d392d6b84d0",
+    "closeout": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+    "accepted_tag_preserved": true,
+    "restored_documents_exact": [
+      {
+        "path": "docs/tasks/GridCrew_M2_S8_整改与复验记录.md",
+        "bytes": 20319,
+        "sha256": "65c10af4273c6957b3aa3fc6c70db29032528f8ba7b4d9c424c601852a3ccb7f"
+      },
+      {
+        "path": "docs/tasks/evidence/m2_s8_remediation_references.json",
+        "bytes": 12977,
+        "sha256": "d76f21ab28a7e9ce5dbc11c93b17a220ffec6d904ff9772a6b141290fa2a4716"
+      },
+      {
+        "path": "docs/architecture/M2_API_PERMISSION_MATRIX.md",
+        "bytes": 9861,
+        "sha256": "6c1b87bb1a4a57366b9e91d535684b5c7aef84b6e0cdd5f23e22c61cf2ecba6f"
+      }
+    ],
+    "merge_history_rewrite_or_worktree_mutation": false
+  },
+  "remaining": [
+    "escalation_and_controlled_takeover",
+    "real_preview_write_idempotence_and_compensation",
+    "real_primary_fallback_metering_quotes_billing_fixtures",
+    "three_round_evaluation_and_scoring",
+    "publication_gray_release_rollback",
+    "native_database_deployment_recovery_S7_and_24_final_gates",
+    "S8_separate_authorization"
+  ],
+  "authorizations_preserved": {
+    "synthetic_non_sensitive_only": true,
+    "currency": "CNY",
+    "limits": {
+      "total": "500",
+      "day": "100",
+      "round": "30",
+      "task": "1"
+    },
+    "Docker_PostgreSQL_validation": "paused",
+    "frontend_preview_backend": "paused",
+    "provider_calls_this_increment": 0,
+    "real_generations_this_increment": 0,
+    "real_generations_cumulative": 0,
+    "actual_credentials_read": false,
+    "pushed": false,
+    "remote_CI_run": false,
+    "goal_status": "active"
+  }
+}

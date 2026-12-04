@@ -1,0 +1,15 @@
+[project]
+name = "gridcrew-observability"
+version = "0.0.0"
+description = "GridCrew logs, traces, metrics, and context propagation"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "opentelemetry-api>=1.37,<2",
+  "opentelemetry-exporter-otlp-proto-grpc>=1.37,<2",
+  "opentelemetry-sdk>=1.37,<2",
+  "structlog>=25.4,<26",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

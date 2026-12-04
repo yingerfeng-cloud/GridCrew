@@ -1,0 +1,91 @@
+{
+  "profile": "gridcrew.m3.single-statement-authorization.v1",
+  "date": "2026-11-10",
+  "source_sha256": "add349118e29b8d157c30364d28c05febb0fa309de777166713a48ce933ff6ea",
+  "stage": "S5_not_accepted",
+  "formal_scores": 0,
+  "required_case_runs": 720,
+  "latest_real_run": {
+    "run_id": "3db6c69a-f9fe-5ec0-82b6-ba270defaab8",
+    "closed_tasks": 5,
+    "unstarted_tasks": 175,
+    "N02_seconds": 72.30206563,
+    "N07_seconds": 91.750956404,
+    "normal_limit_seconds": 90,
+    "result": "round1_failed_latency",
+    "five_terminal_histories_preserved": true,
+    "namespace_idle": true,
+    "all_ten_owned_apps_closed": true,
+    "normal_controller_exit": 0,
+    "model_off_API_52519_exit": 130,
+    "model_off_API_53656_exit": 130
+  },
+  "implementation": {
+    "changed": "Read active membership, exact grants and organization/workspace facts in one fresh SQL statement. Bind actual tenant and principal on every call. Cache only the parameterized SQL expression, not data or authority. Preserve complete sorted PolicyGrant and ActorContext values.",
+    "unchanged": [
+      "Tenant/principal/member status, actor-type and service/employee identity filters",
+      "Role/policy joins and exact policy versions, conditions and automatic baselines",
+      "Organization descendants, workspace unions and tenant boundaries",
+      "Current IAM reloads, independent pre-send native checks, Model/Tool Gateways and Temporal authority",
+      "Original four candidates/three employees, source bytes, models, scoring,720 cases and approved caps"
+    ],
+    "migration": "none; original and test head remain0106"
+  },
+  "verification": {
+    "SQLite_and_composition_tests": {
+      "passed": 99,
+      "failed": 0,
+      "skipped": 0,
+      "includes": "Actual SQL old/new equality, four actor types, identity/membership/tenant deactivation, role/binding revocation during policy I/O, nested organization scopes, multiple roles and fresh subject binds."
+    },
+    "mypy_sources": 4,
+    "Ruff": "passed",
+    "S0_freeze_sources_passed": 20,
+    "PostgreSQL": {
+      "run": "79eaa50ad01e",
+      "modules": 58,
+      "empty_and_M2_upgrade_passed": 1,
+      "main_passed": 1034,
+      "failed": 0,
+      "skipped": 0,
+      "unexpected": 0,
+      "resources_cleaned": true,
+      "original_resources_preserved": true,
+      "models": 0,
+      "result_sha256": "11b1b395b0dd067a0beda2c9fc5e10339571645a85fc495fe81e75bb0d621975"
+    },
+    "original_M3_readonly_equivalence": {
+      "actors": 141,
+      "including_unknown_actor": 142,
+      "all_snapshot_values_equal": true,
+      "original_median_seconds": 0.0022452077828347683,
+      "new_median_seconds": 0.0015550623647868633,
+      "median_reduction_fraction": 0.30738599043004244,
+      "faster_actor_samples": 136,
+      "active_snapshot_query_count_before": 3,
+      "query_count_after": 1,
+      "SQL_writes": 0,
+      "models": 0,
+      "result_sha256": "210bdec77e46127c5f1540b3699cf7e8cff7393b54613edd609d080a8ef5ead7"
+    },
+    "limit": "These checks do not establish whole-Task P95 or complete M3 acceptance."
+  },
+  "full_software_previous_source": {
+    "source_commit": "57225ad4",
+    "source_sha256": "c6671ba1f0a3d4526b4f4d38841be3652156b7d15dcb79b99b9ecfb4e8d6d894",
+    "selected": 15627,
+    "passed": 15605,
+    "failed": 22,
+    "skipped": 0,
+    "status": "failed_original_report_preserved_not_S7_pass",
+    "failure_analysis": "15 outdated migration-head assertions and 4 explicitly synthetic stack-source locations were corrected in679d8284/f135e798;3 worker-factory fixtures missed task_agent_reads.py. Current patch copies that actual dependency and verifies its own pin mutation.",
+    "temporary_pause_and_resume": "Both performed exactly once; process completed, no suspended test remains."
+  },
+  "remaining": [
+    "Actual normal-case P95 and full four180-case evaluations with formal scores",
+    "Same browser employee publish/onboard/formalTask/artifact/evidence/version governance",
+    "Real same-Call failover and approved isolated write",
+    "Remaining S6 and complete fresh-clone/empty-volume M0-M3 S7/24-item mapping; S8 remains separate"
+  ],
+  "pending_user_approval": null
+}

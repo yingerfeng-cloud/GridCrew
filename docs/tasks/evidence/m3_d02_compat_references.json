@@ -1,0 +1,398 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-05",
+  "timezone": "Asia/Shanghai",
+  "status": "resolution_passed_adoption_withheld_known_advisory",
+  "authorization": "User agreed to investigate compatible candidates preserving existing locked dependencies; no project dependency changes or business execution.",
+  "input_commit": "ff8c04ebd263f84f29ea82cbc78ad7f24f112f8d",
+  "branch": "codex/m3-limited-parallel-20261004",
+  "temporary_directory": "/private/tmp/gridcrew-m3-d02-compat-mRsW4G",
+  "tools": {
+    "python": "3.13.14",
+    "uv": "0.12.16",
+    "platform": "macOS aarch64"
+  },
+  "baseline": {
+    "registry_package_count": 71,
+    "constraints_file": "m3_d02_baseline_constraints.txt",
+    "constraints_sha256": "8b1aa62b48091d999bf328b69733fe0f86afc947cc6ce4e26ed5a2367bcaf543",
+    "uv_lock_sha256": "f7540288cf2460b78d6a8291f7af149c6e4a661aa1e73df3aa08b990f49e3752",
+    "pnpm_lock_sha256": "dfcafc0290ac21dfa93225504fa72b5924ef97b219066556c01efd8144ce1663"
+  },
+  "metadata": {
+    "index_reads": 2,
+    "unique_version_reads": 27,
+    "first_batch_summary": [
+      {
+        "name": "langgraph",
+        "version": "1.0.10",
+        "source": "https://pypi.org/pypi/langgraph/1.0.10/json",
+        "sdk_requirement": ">=0.3.0,<0.4.0",
+        "yanked": false
+      },
+      {
+        "name": "langgraph",
+        "version": "1.1.10",
+        "source": "https://pypi.org/pypi/langgraph/1.1.10/json",
+        "sdk_requirement": ">=0.3.0,<0.4.0",
+        "yanked": false
+      },
+      {
+        "name": "langgraph",
+        "version": "1.2.10",
+        "source": "https://pypi.org/pypi/langgraph/1.2.10/json",
+        "sdk_requirement": ">=0.4.2,<0.5.0",
+        "yanked": false
+      },
+      {
+        "name": "langgraph",
+        "version": "1.2.11",
+        "source": "https://pypi.org/pypi/langgraph/1.2.11/json",
+        "sdk_requirement": ">=0.4.2,<0.5.0",
+        "yanked": false
+      },
+      {
+        "name": "langgraph",
+        "version": "1.2.12",
+        "source": "https://pypi.org/pypi/langgraph/1.2.12/json",
+        "sdk_requirement": ">=0.4.2,<0.5.0",
+        "yanked": false
+      },
+      {
+        "name": "langgraph-sdk",
+        "version": "0.1.74",
+        "source": "https://pypi.org/pypi/langgraph-sdk/0.1.74/json",
+        "websockets_requirement": null,
+        "license_expression": "MIT",
+        "yanked": false
+      },
+      {
+        "name": "langgraph-sdk",
+        "version": "0.2.14",
+        "source": "https://pypi.org/pypi/langgraph-sdk/0.2.14/json",
+        "websockets_requirement": null,
+        "license_expression": "MIT",
+        "yanked": false
+      },
+      {
+        "name": "langgraph-sdk",
+        "version": "0.2.15",
+        "source": "https://pypi.org/pypi/langgraph-sdk/0.2.15/json",
+        "websockets_requirement": null,
+        "license_expression": "MIT",
+        "yanked": false
+      },
+      {
+        "name": "langgraph-sdk",
+        "version": "0.3.0",
+        "source": "https://pypi.org/pypi/langgraph-sdk/0.3.0/json",
+        "websockets_requirement": null,
+        "license_expression": "MIT",
+        "yanked": false
+      },
+      {
+        "name": "langgraph-sdk",
+        "version": "0.3.14",
+        "source": "https://pypi.org/pypi/langgraph-sdk/0.3.14/json",
+        "websockets_requirement": null,
+        "license_expression": "MIT",
+        "yanked": false
+      },
+      {
+        "name": "langgraph-sdk",
+        "version": "0.3.15",
+        "source": "https://pypi.org/pypi/langgraph-sdk/0.3.15/json",
+        "websockets_requirement": null,
+        "license_expression": "MIT",
+        "yanked": false
+      },
+      {
+        "name": "langgraph-sdk",
+        "version": "0.4.2",
+        "source": "https://pypi.org/pypi/langgraph-sdk/0.4.2/json",
+        "websockets_requirement": "websockets>=14,<16",
+        "license_expression": "MIT",
+        "yanked": false
+      },
+      {
+        "name": "langgraph-sdk",
+        "version": "0.4.3",
+        "source": "https://pypi.org/pypi/langgraph-sdk/0.4.3/json",
+        "websockets_requirement": "websockets>=14,<17",
+        "license_expression": "MIT",
+        "yanked": false
+      },
+      {
+        "name": "langgraph-sdk",
+        "version": "0.4.4",
+        "source": "https://pypi.org/pypi/langgraph-sdk/0.4.4/json",
+        "websockets_requirement": "websockets>=14,<17",
+        "license_expression": "MIT",
+        "yanked": false
+      },
+      {
+        "name": "langgraph-sdk",
+        "version": "0.4.5",
+        "source": "https://pypi.org/pypi/langgraph-sdk/0.4.5/json",
+        "websockets_requirement": "websockets>=14,<17",
+        "license_expression": "MIT",
+        "yanked": false
+      }
+    ],
+    "second_batch_file": "m3_d02_compat_boundary_metadata.json",
+    "snapshot_latest_stable": {
+      "langgraph": "1.2.12",
+      "langgraph-sdk": "0.4.5"
+    },
+    "sdk_0_4_5_wheel_sha256": "e03ef033a20d21288af496e9b6c08ae3afcc1b58dc5abcd37575bfd1a93045de",
+    "scope": "Public official PyPI metadata only; finite 15-version initial selection plus 12 exact boundary versions."
+  },
+  "attempts": [
+    {
+      "purpose": "Preserve full original third-party baseline while resolving nearest compatible candidate",
+      "command": "env -i PATH=/usr/bin:/bin UV_HTTP_TIMEOUT=20 UV_HTTP_RETRIES=0 /Users/joiefu/Project/GridCrew/.tools/bin/uv --cache-dir /private/tmp/gridcrew-m3-d02-compat-mRsW4G/cache pip compile /private/tmp/gridcrew-m3-d02-compat-mRsW4G/candidate-1.2.2.in /Users/joiefu/Project/GridCrew/docs/tasks/evidence/m3_d02_baseline_constraints.txt --constraints /Users/joiefu/Project/GridCrew/docs/tasks/evidence/m3_d02_baseline_constraints.txt --python /Users/joiefu/Project/GridCrew/.venv/bin/python --python-version 3.13.14 --generate-hashes --only-binary :all: --default-index https://pypi.org/simple --no-python-downloads --no-header --no-annotate --color never --output-file /private/tmp/gridcrew-m3-d02-compat-mRsW4G/candidate-macos-requirements.txt",
+      "exit_code": 0,
+      "resolver_reported_duration": "1m 23s",
+      "package_count": 91,
+      "preserved_baseline_count": 71,
+      "additional_package_count": 20,
+      "output_lock": "m3_d02_compat_resolution_ONLY_NOT_ADOPTED.txt",
+      "installation_authorized_by_receipt": false
+    },
+    {
+      "purpose": "Fresh-cache exact recheck of current candidate and patched SDK",
+      "command": "env -i PATH=/usr/bin:/bin UV_HTTP_TIMEOUT=20 UV_HTTP_RETRIES=0 /Users/joiefu/Project/GridCrew/.tools/bin/uv --cache-dir /private/tmp/gridcrew-m3-d02-compat-mRsW4G/cache pip compile /private/tmp/gridcrew-m3-d02-compat-mRsW4G/current-1.2.12.in /Users/joiefu/Project/GridCrew/docs/tasks/evidence/m3_d02_baseline_constraints.txt --constraints /Users/joiefu/Project/GridCrew/docs/tasks/evidence/m3_d02_baseline_constraints.txt --python /Users/joiefu/Project/GridCrew/.venv/bin/python --python-version 3.13.14 --generate-hashes --only-binary :all: --default-index https://pypi.org/simple --no-python-downloads --no-header --no-annotate --color never --output-file /private/tmp/gridcrew-m3-d02-compat-mRsW4G/current-macos-requirements.txt",
+      "exit_code": 1,
+      "result": "SDK 0.4.5 requires websockets>=14,<17; baseline requires 17.1",
+      "output_lock": null,
+      "output_receipt": "m3_d02_compat_current_failure.txt"
+    }
+  ],
+  "all_resolution_pins": {
+    "alembic": "1.20.0",
+    "annotated-doc": "0.0.5",
+    "annotated-types": "0.8.0",
+    "anyio": "4.15.1",
+    "asyncpg": "0.31.0",
+    "authlib": "1.8.0",
+    "boto3": "1.43.98",
+    "botocore": "1.43.98",
+    "certifi": "2026.7.22",
+    "cffi": "2.1.1",
+    "charset-normalizer": "3.5.2",
+    "click": "8.5.0",
+    "colorama": "0.4.6",
+    "cryptography": "50.0.1",
+    "distro": "1.9.0",
+    "fastapi": "0.140.13",
+    "googleapis-common-protos": "1.75.3",
+    "greenlet": "3.5.6",
+    "grpcio": "1.84.0",
+    "h11": "0.16.0",
+    "httpcore": "1.0.9",
+    "httpcore2": "2.13.0",
+    "httptools": "0.8.0",
+    "httpx": "0.28.1",
+    "httpx2": "2.13.0",
+    "httpx2-jsfetch": "1.0",
+    "idna": "3.20",
+    "iniconfig": "2.3.0",
+    "jmespath": "1.1.0",
+    "joserfc": "1.7.5",
+    "jsonpatch": "1.33",
+    "jsonpointer": "3.1.1",
+    "langchain-core": "1.6.6",
+    "langchain-protocol": "0.0.19",
+    "langgraph": "1.2.2",
+    "langgraph-checkpoint": "4.2.0",
+    "langgraph-prebuilt": "1.1.0",
+    "langgraph-sdk": "0.3.15",
+    "langsmith": "0.14.4",
+    "librt": "0.15.0",
+    "mako": "1.4.1",
+    "markupsafe": "3.0.3",
+    "mypy": "1.20.2",
+    "mypy-extensions": "1.1.0",
+    "nexus-rpc": "1.4.0",
+    "opentelemetry-api": "1.44.0",
+    "opentelemetry-exporter-otlp-proto-common": "1.44.0",
+    "opentelemetry-exporter-otlp-proto-grpc": "1.44.0",
+    "opentelemetry-proto": "1.44.0",
+    "opentelemetry-sdk": "1.44.0",
+    "opentelemetry-semantic-conventions": "0.65b0",
+    "orjson": "3.12.0",
+    "ormsgpack": "1.12.2",
+    "packaging": "26.3",
+    "pathspec": "1.1.1",
+    "pluggy": "1.6.0",
+    "protobuf": "7.36.2",
+    "pycparser": "3.0",
+    "pydantic": "2.13.5",
+    "pydantic-core": "2.46.5",
+    "pydantic-settings": "2.15.0",
+    "pygments": "2.21.0",
+    "pytest": "8.4.2",
+    "pytest-asyncio": "1.4.0",
+    "python-dateutil": "2.9.0.post0",
+    "python-dotenv": "1.2.3",
+    "python-multipart": "0.0.32",
+    "pyyaml": "6.0.3",
+    "requests": "2.34.2",
+    "requests-toolbelt": "1.0.0",
+    "ruff": "0.16.0",
+    "s3transfer": "0.19.2",
+    "six": "1.17.0",
+    "sniffio": "1.3.1",
+    "sqlalchemy": "2.0.54",
+    "starlette": "1.6.0",
+    "structlog": "25.5.0",
+    "temporalio": "1.30.0",
+    "tenacity": "9.1.4",
+    "truststore": "0.10.4",
+    "types-protobuf": "7.35.1.20260906",
+    "typing-extensions": "4.16.0",
+    "typing-inspection": "0.4.4",
+    "urllib3": "2.8.0",
+    "uuid-utils": "0.17.1",
+    "uvicorn": "0.35.0",
+    "uvloop": "0.22.1",
+    "watchfiles": "1.2.0",
+    "websockets": "17.1",
+    "xxhash": "4.0.1",
+    "zstandard": "0.25.0"
+  },
+  "added_resolution_packages": {
+    "charset-normalizer": "3.5.2",
+    "distro": "1.9.0",
+    "jsonpatch": "1.33",
+    "jsonpointer": "3.1.1",
+    "langchain-core": "1.6.6",
+    "langchain-protocol": "0.0.19",
+    "langgraph": "1.2.2",
+    "langgraph-checkpoint": "4.2.0",
+    "langgraph-prebuilt": "1.1.0",
+    "langgraph-sdk": "0.3.15",
+    "langsmith": "0.14.4",
+    "orjson": "3.12.0",
+    "ormsgpack": "1.12.2",
+    "requests": "2.34.2",
+    "requests-toolbelt": "1.0.0",
+    "sniffio": "1.3.1",
+    "tenacity": "9.1.4",
+    "uuid-utils": "0.17.1",
+    "xxhash": "4.0.1",
+    "zstandard": "0.25.0"
+  },
+  "receipts": [
+    {
+      "path": "m3_d02_compat_resolution_ONLY_NOT_ADOPTED.txt",
+      "sha256": "a159383d1daf0983c9e4e74398929522c9ff572fea895f48320031748740c9a4"
+    },
+    {
+      "path": "m3_d02_compat_candidate.in",
+      "sha256": "d5ae52b7c02a55a8682e450128170e0230d7eb4ecfcc0ba5f6a064c312f41f4c"
+    },
+    {
+      "path": "m3_d02_compat_current.in",
+      "sha256": "9d13a6afc713a13a5bfa287e19af413ea2f74b66cfa26635a1fbad5ab823c6c0"
+    },
+    {
+      "path": "m3_d02_compat_current_failure.txt",
+      "sha256": "5d03668fd87d583ac0ad72a562dee4128d92821aab4e247817d5159ab7a0e0f1"
+    },
+    {
+      "path": "m3_d02_compat_boundary_metadata.json",
+      "sha256": "355abba431abbd45220671223dba9380b03c7d73c7f40b8988fab55b9419d05f"
+    }
+  ],
+  "security_screening": {
+    "coverage": "Selected official published advisories only; not complete transitive vulnerability or installed-license audit.",
+    "adoption_recommendation": false,
+    "sdk_auth_advisory": {
+      "id": "GHSA-fvww-7h3r-vfhp",
+      "source": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-fvww-7h3r-vfhp",
+      "severity": "High",
+      "affected_versions": ">=0.1.45,<=0.4.3",
+      "patched_version": "0.4.4",
+      "candidate_version": "0.3.15",
+      "candidate_in_affected_version_range": true,
+      "condition": "Python deployments using actions= on affected resource-scoped custom-auth decorators",
+      "gridcrew_exploitability_proven": false,
+      "exception_approved": false
+    },
+    "other_advisories": [
+      {
+        "id": "GHSA-w39p-vh2g-g8g5",
+        "source": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-w39p-vh2g-g8g5",
+        "package": "langgraph-sdk",
+        "patched_version": "0.3.15",
+        "resolution_version": "0.3.15"
+      },
+      {
+        "id": "GHSA-fjqc-hq36-qh5p",
+        "source": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-fjqc-hq36-qh5p",
+        "package": "langgraph-checkpoint",
+        "patched_version": "4.1.1",
+        "resolution_version": "4.2.0"
+      },
+      {
+        "id": "GHSA-mhr3-j7m5-c7c9",
+        "source": "https://github.com/langchain-ai/langgraph/security/advisories/GHSA-mhr3-j7m5-c7c9",
+        "package": "langgraph-checkpoint",
+        "patched_version": "4.0.0",
+        "resolution_version": "4.2.0"
+      }
+    ],
+    "release_policy_source": "https://docs.langchain.com/oss/python/release-policy",
+    "complete_patch_diff_review": false,
+    "interpretation": "Metadata-range finding, not a proven GridCrew vulnerability. No dependencies installed or exploited. Do not equate satisfiable resolution with safe adoption."
+  },
+  "evidence_checks": {
+    "resolution_pins": 91,
+    "original_versions_preserved": 71,
+    "hash_for_every_resolution_entry": true,
+    "saved_full_receipt_matches_temporary_file": true,
+    "receipt_sha256_checks": 5,
+    "project_lock_sha256_checks": 2,
+    "metadata_identity_count": 27,
+    "strict_document_baseline_exit_code": 0,
+    "secret_scan_exit_code": 0,
+    "secret_scan_source_files": 594,
+    "project_status_format_exit_code": 0,
+    "json_format_exit_code": 0,
+    "json_format_ignore_rule_disabled": true,
+    "diff_whitespace_exit_code": 0,
+    "protected_product_diff_empty": true,
+    "independent_m2_checkout_clean": true,
+    "main_only_git_gate_run": false,
+    "product_test_rerun": false,
+    "remote_ci_run": false
+  },
+  "changes": {
+    "project_lock": false,
+    "project_dependencies": false,
+    "business_code": false,
+    "accepted_adr": false,
+    "m2_candidate": false,
+    "main": false
+  },
+  "not_run": [
+    "dependency installation",
+    "LangGraph graph/cancellation/step-cap probes",
+    "Linux installation or runtime",
+    "full transitive license/vulnerability audit",
+    "tracing/network-runtime audit",
+    "model/tool calls",
+    "Temporal/Worker execution",
+    "M2 independent acceptance",
+    "S0 formal freeze",
+    "WebSocket version adjustment validation"
+  ],
+  "auxiliary_error": {
+    "command": "read-only ps progress query",
+    "result": "operation not permitted",
+    "permission_expanded": false,
+    "interpretation": "Unrelated to completed resolver result."
+  },
+  "next_step": "Request approval for isolated single-WebSocket-adjustment validation using current LangGraph and patched SDK, preserving the other 70 shared pins; no formal lock change or risk waiver."
+}

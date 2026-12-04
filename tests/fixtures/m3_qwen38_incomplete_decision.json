@@ -1,0 +1,45 @@
+{
+  "identity": {
+    "context_checksum": "706643664abbddd3e17b876176bc09e3d063c509592830095d2c81ec3ff79e4a",
+    "release_checksum": "de380b3d059e2b726d89627f24d17e1545f2319e081a7c77a0b53871c7485144",
+    "input_digest": "6119749b3c3f4b32838a5ec0b220cd8bff004541a1a6bd4b62bbb7c2da2d069b",
+    "input_revision": 1,
+    "run_generation": 1
+  },
+  "goal_summary": "核验指定文件真实字节、SHA、大小及UTF-8结构，并统计记录数。",
+  "position_reference": {
+    "kind": "position",
+    "object_id": "96bb7797-41d8-46c4-a6ef-4216d9a646f2",
+    "version": 1,
+    "checksum": "a37b868f79774869297f5544ca46c967a9192e41582fb2899c98232f898340cf"
+  },
+  "disposition": "execute",
+  "rationale": "任务目标为文件字节核验与结构统计，属于 file_verify 职责范围。已提供 artifact 引用及预期校验值，具备执行条件。使用支持 record_count 和 UTF-8 检查的 v3 技能以完整覆盖需求。",
+  "semantics": {
+    "catalog_checksum": "14e4948eff9e9a04a34a2ce4326d90449bf81e16cfee9e052746b9f0b779abdf",
+    "logical_skill_key": "file_verify",
+    "missing_input_keys": []
+  },
+  "selected_skill": {
+    "kind": "skill",
+    "object_id": "040aa2e0-25d0-4da7-9ca5-8d5d96ff214e",
+    "version": 1,
+    "checksum": "dc2bd0f9431146034430e86bb752b1877dcc66d8110773b4db5627ad9fa31d8e"
+  },
+  "plan": [
+    {
+      "step_key": "verify_bytes_and_structure",
+      "capability": {
+        "kind": "skill",
+        "object_id": "040aa2e0-25d0-4da7-9ca5-8d5d96ff214e",
+        "version": 1,
+        "checksum": "dc2bd0f9431146034430e86bb752b1877dcc66d8110773b4db5627ad9fa31d8e"
+      },
+      "arguments_json": "{\"artifact\": {\"artifact_id\": \"4ddb3abf-8807-46b8-b02e-212b9a1eab5f\", \"artifact_version\": 1, \"checksum\": \"a34f6cd38f60d876479ab6a3e56381332b00f7aba286cc470672fd7a6d15a952\"}, \"expected_media_type\": \"text/plain\", \"expected_size_bytes\": 37, \"locators\": [\"$sha256\", \"$byte_length\"]}"
+    }
+  ],
+  "proposed_actions": [],
+  "missing_inputs": [],
+  "uncertainty": null,
+  "schema_version": 2
+}

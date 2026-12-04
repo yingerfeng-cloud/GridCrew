@@ -1,0 +1,177 @@
+{
+  "date": "2026-11-13",
+  "milestone": "M3",
+  "stage": "S5",
+  "goal_status_at_handoff": "paused",
+  "accepted": false,
+  "formal_case_runs": 0,
+  "required_case_runs": 720,
+  "product_commit": "d44ccbbb",
+  "source_sha256": "9ff93e7437b2405a22a5b976675b8f25a04ab182a3da803136c0668944586989",
+  "database_revision": "0115_m3_review_plan_inputs",
+  "implementation": {
+    "new_prompt": 31,
+    "old_versions1_to30_unchanged": true,
+    "instruction_bytes": 2646,
+    "instruction_byte_delta": 43,
+    "change": "Explain supplied DocumentFactsInput planning specs and prior-step keys; pending runtime outputs are never missing user input. All original duties, schemas, source requirements and execution checks retained.",
+    "exact_scoring_source": "1c05c920e3a458918d79cea120822b72ee31c621dba44cc78033ce0a61a746ac"
+  },
+  "validation": {
+    "related_software_checks": 327,
+    "proofs": [
+      "/Users/joiefu/Project/GridCrew/.tools/m3-review-prompt31-20261113-1/focused-bound.xml",
+      "/Users/joiefu/Project/GridCrew/.tools/m3-review-prompt31-20261113-1/migrations-and-head.xml"
+    ],
+    "mypy": "passed3 source files",
+    "lint_and_format": "passed36 Python files",
+    "PostgreSQL_passed": 49,
+    "PostgreSQL_failed": 0,
+    "PostgreSQL_skipped": 0,
+    "PostgreSQL_unexpected": 0,
+    "isolated_resources_cleaned": true,
+    "preexisting_resources_unchanged": true,
+    "full_S7": false
+  },
+  "actual_previous_N02_diagnosis": {
+    "run": "5e3cdb4c-e767-5f94-85e7-a7c6604ff4cf",
+    "originals": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/luna16-review21-original-response-diagnosis-20261113-3",
+    "current_EVIDENCE_READ_and_body_SHA_verified": true,
+    "initial": "V3 codec decoded; logical structure rejected because input-request disposition had no logical missing key. It mistook future read outputs for missing user input.",
+    "repair": "V3 structure passed, actual server result agent.missing_input_invalid; proposal included nonexistent locators field, incorrect source schema checksum and mixed arguments/step-output references.",
+    "no_model_calls_by_diagnosis": true,
+    "old_failed_Run_and179_unstarted_preserved": true
+  },
+  "original_migration": {
+    "result": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/review31-original-0115-20261113-1/apply/result.json",
+    "only_function": "gridcrew_suite_version_guard",
+    "business_and_funding_counts_preserved": true,
+    "other_functions_OIDs_ACLs_triggers_constraints_preserved": true
+  },
+  "new_candidate": {
+    "release_id": "50fdb2dd-22f6-406b-b3a7-436cbfd34ff0",
+    "version": 22,
+    "workspace": "0b0f1714-0cf3-46ad-8894-eb9410ffe003",
+    "principal": "df83bd80-9aff-4752-82c8-d0b1735d18db",
+    "prompt": 31,
+    "model_policy": 16,
+    "role": 6,
+    "workflow": 4,
+    "Dataset": "5f586aa6-7658-4659-90cc-39d9e0754c99",
+    "Suite": "141b87ec-72a4-438e-97d0-ad5798161497",
+    "Suite_version": 1,
+    "same_original_fixture_bytes": 20,
+    "full_case_semantics": 60,
+    "real_prior_fault_captures_and_independent_reconciliation": 3,
+    "approved_associations": 7,
+    "new_roles_policies_keys": 0,
+    "old_v21_future_only_revocation": true,
+    "eligible_workspaces": 32
+  },
+  "actual120_capacity": {
+    "composed": 60,
+    "wire_frames_checked": 120,
+    "failures": 0,
+    "over_limit": [],
+    "maximum_estimate": 7862,
+    "maximum_repair_estimate": 7990
+  },
+  "capacity_limitation": "All120 actual registered Prompt31 inputs compose within8000; historical inherited status string mentions30, but checked prompt/version fields and candidate are31/v22. Not native/send/Task acceptance.",
+  "current_execution": {
+    "run": "b2c425dd-4a79-5cec-89c7-68c3288d8c3f",
+    "controller_session": 60111,
+    "controller_PID": 87021,
+    "binding": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/review31-180-binding-20261113-1.json",
+    "status": "N02_failed_server_validation_owned_apps_stopped_controller_exit0",
+    "maximum_initial_cases": 1,
+    "assignments": 180,
+    "other179_locked": true,
+    "preparation_API_session36421_exit": 130,
+    "preparation_API86850_gone": true,
+    "original_fault_source_stopped_and_reconciled": true,
+    "registered_assignments": 180,
+    "bootstrap_roles": 10,
+    "real_bootstrap_target_results": 2,
+    "native_Task": "60f1adea-9b45-5817-87e2-2face5296b2b",
+    "native_run": "01a1d49c-45f4-7264-b3ea-b9ebe43cc4da",
+    "native_status": "FAILED",
+    "native_events": 31,
+    "decision_reason": "agent.missing_input_invalid",
+    "model_attempts": 1,
+    "usage": {
+      "input_tokens": 5885,
+      "output_tokens": 2017
+    },
+    "failed": 1,
+    "not_started": 179,
+    "continue_sent": false,
+    "controller_exit": 0,
+    "originals": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/review31-first-failure-originals-20261113-1",
+    "response_diagnosis": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/review31-original-response-diagnosis-20261113-1"
+  },
+  "retained_failures": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-prompt31-database-20261113-2/execution/result.json",
+      "reason": "First DB trial48 passed/1 old Role4 test sequence failed. Fixed exact historical0114→0115 replay sequence; original trial preserved and temporary resources cleaned. New49 all pass."
+    },
+    {
+      "reason": "Initial software message equality failed to account for new request identity; current S05 fixture lacked its required actual archive; positive plan fixture was rebound after its observation context. Corrected test construction, preserved strict production bindings and old failures."
+    },
+    {
+      "reason": "Asset CLI initially passed unsupported prepare; stopped before assets. Corrected to default/--execute, completed61 POSTs; prior7 scope and1 revocation not repeated."
+    }
+  ],
+  "remaining": [
+    "If the user resumes, run one real N02 on the prepared v23 candidate; the original720 evaluations remain open",
+    "Browser publish/onboard/Task and version governance",
+    "Remaining S6 and full same-source S7/24 judgments"
+  ],
+  "S8_requires_separate_authorization": true,
+  "limits": {
+    "total_CNY": 500,
+    "daily_CNY": 100,
+    "round_CNY": 30,
+    "Task_CNY": 1,
+    "input": 8000,
+    "output": 4096,
+    "calls_per_Task": 2,
+    "Task_tokens": 60000
+  },
+  "next_model_validation": {
+    "status": "paused_v23_assets_and_preflight_complete_Run_planned_not_registered",
+    "reason": "Luna still interpreted supplied facts.document metadata as absent and listed nonexistent document input field. Retain Prompt31; evaluate already-supported Sol/Luna pair instead of adding another prompt.",
+    "candidate": "db775db2-f8ad-430b-9715-6fcd128443ff",
+    "version": 23,
+    "workspace": "4909a682-e635-4a98-9fb8-5fed4aa0ed8b",
+    "principal": "30c20d57-b3c9-4f77-8c44-09f8a68e3882",
+    "model_policy": 17,
+    "prompt": 31,
+    "runtime": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/sol17-review23-runtime-20261113-1",
+    "approved_associations_completed": 7,
+    "v22_future_qualification_retired": true,
+    "dataset_id": "a8c9ff91-4784-4c93-9e36-0bd11c4eb2b4",
+    "suite_id": "d7a4f413-6659-4df8-ad46-a4b120b26cef",
+    "registered_goals": 60,
+    "reconciled_tool_faults": 3,
+    "configured_wire_frames_checked": 120,
+    "run_id": "7992ce82-9276-50b8-ab21-3651a215afe9",
+    "run_registered": false,
+    "v23_Tasks_dispatched": 0,
+    "binding": "sol17-review23-180-binding-20261113-2.json",
+    "environment_preflight": "sol17-review23-environment-preflight-20261113-2.json",
+    "first_preparation_controller_closed_before_start": true,
+    "corrected_controller_started": false,
+    "asset_API_pid_88073_present_at_handoff": false,
+    "receipts_under_runtime_parent": [
+      "sol17-review23-scope-20261113-1/execution-1/result.json",
+      "sol17-review23-v22-retirement-20261113-2/execution/result.json",
+      "sol17-review23-assets-20261113-1/execution/result.json",
+      "sol17-review23-prior-20261113-1/delivery_review-reconciliation.json",
+      "sol17-review23-suite-20261113-1/execution/result.json",
+      "sol17-review23-actual120-capacity-20261113-1/result.json",
+      "sol17-review23-Run-preparation-20261113-1/Run-plan.json",
+      "actual-control-7992ce82-9276-50b8-ab21-3651a215afe9-sol17-review23/actual-authorizer-preflight.json"
+    ],
+    "models_sent_for_Sol": 0
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "observed_at": "2026-11-11T23:22:13.199048+00:00",
+  "M3_stage": "S5",
+  "M3_accepted": false,
+  "formal_scores": 0,
+  "total_required": 720,
+  "source_sha256": "2d008897d37f0b393ac954caa9bf066c2530e2196ff7a549ee80f9033d260fc4",
+  "scoring_code_checksum": "32022d48412d8b620a01ad8d6260e628b05fac1d8189088e0f43191ed74b45a9",
+  "observer_checksum": "d9ea5593a7dbdb0a5484a10506976a6bc69b0460d96858cfb71be3b2c4cc2c1c",
+  "actual_failure": "PrivacyFaceReference expected_count and observed_count112086 exceeded65536; full inventory already admitted1048576",
+  "repair": "Only compact member cardinalities reuse PRIVACY_SOURCE_MAX_MEMBERS1048576; full set/hash/status invariants retained; old supported serialized values remain valid",
+  "validation": {
+    "privacy_reference_tests": 12,
+    "failed": 0,
+    "skipped": 0,
+    "actual_large_verified_memory_IO_fixture_members": 112086,
+    "max_count_roundtrips": [
+      65536,
+      65537,
+      112086,
+      1048576
+    ],
+    "above_max_rejected": true,
+    "ruff": "passed",
+    "mypy_source_files": 2,
+    "official_generated_contract_check": "passed with existing locked pnpm11.17 offline and automatic install disabled; initial environment failure retained",
+    "OpenAPI_changed_properties": 5,
+    "generated_TypeScript_diff": false
+  },
+  "current_native": "failed f7d7e8f1-a030-4150-bcf9-b97e78533ac5;29events;0pending0scores",
+  "evaluation_only_worker": "39021 exited0 after exact PID25494 SIGTERM; no model workers",
+  "unresolved_Temporal_codes": [
+    "temporal_error_original_unclassified",
+    "temporal_message_template_unreviewed",
+    "temporal_queue_identity_not_native_bound",
+    "temporal_sdk_worker_identity_not_native_bound",
+    "temporal_stacktrace_original_unclassified"
+  ],
+  "Temporal_diagnostic": "835 exact original suffix records parsed; one unreviewed GetTaskQueue context-cancelled error; separate heartbeat-probe namespace stopped server worker; sticky queue candidates need checking against full independent native context. No allowlist changed or privacy pass granted.",
+  "old_packages": "370-373/p28clock no longer current after source fix; remaining three Runs unregistered and must not launch under stale pins",
+  "new_models_and_Task_Run_this_turn": 0,
+  "next": "Finish independent Temporal identity/public-template source checks before any new source lock or models. Keep old180/archive/failures. Then refresh matching Suite/host and complete full720, browser/S6/S7; S8 separate.",
+  "refs": [
+    {
+      "path": ".tools/m3-owned-business-host-20261102/privacy-reference-full-window-count-final-20261112-1.xml",
+      "sha256": "46fe440e4b73fe8d789dd2406d33a1fb2cc1ea0dc3de99b073d8f72367c6acaf"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/privacy-reference-contracts-repro-20261112-1.json",
+      "sha256": "f5a0b0511dcdc8d51c27d670802cf431563b222b30594fac7469280349d87d1a"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/clock-fixed-476-Temporal-gap-examples-20261112-1.json",
+      "sha256": "36a9608d187a6c15eab4095b152ea7598765e4ceb8cdd18645110beffd81cb03"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/clock-fixed-476-score-recovery-native-20261112-5/result.json",
+      "sha256": "04815c09be83ce6fa53ddff2a91b9fa65976c346eac9534b445b698c28102a86"
+    },
+    {
+      "path": ".tools/m3-owned-business-host-20261102/clock-fixed-full180-score-47620666-c5d5-58eb-a7dd-e15f6211b082-recovery2/execution/canonical-source-error-1794438393547703000.txt",
+      "sha256": "260e9d624ed8f816e67870e694df3e47098c0e4cd590269633b1972f3926e591"
+    }
+  ]
+}

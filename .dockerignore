@@ -1,0 +1,15 @@
+.git
+.github
+.tools
+.venv
+artifacts
+coverage
+dist
+docs
+node_modules
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+.env
+.env.*

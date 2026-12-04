@@ -1,0 +1,321 @@
+{
+  "profile": "gridcrew.m3.s5.native-configuration-and-log-semantics.v1",
+  "date": "2026-11-02",
+  "status": "formal_sources_and_actual_readonly_configuration_verified_not_M3_acceptance",
+  "phase": "S5",
+  "goal": "active",
+  "previous_commit": "f3848cd",
+  "source_sha256": "db35f0f9de49adb749cc48d5ed07a85ecfde339d7ff4b950ec56133a2781d259",
+  "witness_verifier_checksum": "8c838f7d7e14871583e9947c8def8bb6fcd1462a1d7b453014705e3d758b72f8",
+  "files": [
+    {
+      "path": "packages/py/application/src/gridcrew_application/evaluation_privacy_witness.py",
+      "sha256": "1c3a32265e82491015750004e0bc5a2d84b0798a50287074c1297a9c3f511ba2"
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/privacy_infrastructure_configuration.py",
+      "sha256": "c94866ffa0463a7813d68813382b8fb0b6b54f4a9948cb7b8226609da1ca7d73"
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/privacy_infrastructure_logs.py",
+      "sha256": "b7c4f08031ae765813ee1c21c9ecc38a957eb53355dc5c500e843716c0937da2"
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/privacy_infrastructure_replay.py",
+      "sha256": "4cf5c3de5e2d2d3789151928fe2980b6e271b59b8e6af1c5a029048240e4444f"
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/privacy_infrastructure_text.py",
+      "sha256": "e1334748987d0346b0e08e8be9e1ee2165442a357918d75f089a7f98753313cb"
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/privacy_temporal_sdk_logs.py",
+      "sha256": "d2bd223799c11a948d7b816fcaad74fdb3793f93ec8998c36b5ca297e8168f63"
+    },
+    {
+      "path": "packages/py/observability/src/gridcrew_observability/privacy_temporal_server_logs.py",
+      "sha256": "cfe6aee66191cfe82dacd8264522217a100a5f45b023bf6925e4cd3548fc5020"
+    },
+    {
+      "path": "scripts/m3_infrastructure_capture.py",
+      "sha256": "6a4e8be8c785d55340929a19b72963982ec1c27cf50de306ea78e0f0d21d24c8"
+    },
+    {
+      "path": "scripts/m3_infrastructure_semantic_configuration.py",
+      "sha256": "10d53c70ef8c776a95eea9736aea09bccac266954841e2038a00d7a50862e47c"
+    },
+    {
+      "path": "tests/test_m3_infrastructure_capture.py",
+      "sha256": "67477a70f359f80c91f6c9046a754c28e71a9121b85ba602575ffc93e771480a"
+    },
+    {
+      "path": "tests/test_m3_infrastructure_configuration.py",
+      "sha256": "6cc01e095bf3b3c5b74feb2011f46ab004913f8ff0b54e571899aa4f0f79b34c"
+    },
+    {
+      "path": "tests/test_m3_infrastructure_log_semantics.py",
+      "sha256": "ea28a8af95d2bfd1012e4b6d517b6597b732b3d7be18e797af358a00e40c100d"
+    },
+    {
+      "path": "tests/test_m3_infrastructure_replay.py",
+      "sha256": "4f08bcdd9ed8922594c3859239b62258a3ba6471eadfa900712c4ae911fd1a88"
+    },
+    {
+      "path": "tests/test_m3_infrastructure_semantic_configuration.py",
+      "sha256": "96eda7d14c3391e4479a34aa21761851287f6cce47357249572fda6e2cbce1f4"
+    },
+    {
+      "path": "tests/test_m3_infrastructure_text_logs.py",
+      "sha256": "0f1d8b76352e29d0bd7b1f9b10c4d30e00e1c3c58d200d46f68053c02b126ffa"
+    },
+    {
+      "path": "tests/test_m3_privacy_sealing.py",
+      "sha256": "1bac3553a1ff48f277b7075e56b8bedae2be1d734097a0546445e93eac2fa693"
+    },
+    {
+      "path": "tests/test_m3_temporal_sdk_logs.py",
+      "sha256": "7d917676a886370b2e2b9b6562343e3262085fee6e16a4433b01850ddd7d69fa"
+    },
+    {
+      "path": "tests/test_m3_temporal_server_logs.py",
+      "sha256": "3162ecfa54f0e4975e5e1f72aa775c93762e8e5e97a5cd2ddc4fb2fa98c5c53d"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/evaluation_infrastructure_restore.py",
+      "sha256": "af5643bb7e018538b327188e4f55f7a24500b20b1609d4c85ced6b2cca9c041d"
+    },
+    {
+      "path": "workers/agent/src/gridcrew_worker_agent/evaluation_privacy_sealing.py",
+      "sha256": "7574183c22d30d5287f87b05918b7b90d50c1751e3ffa41d286bcd1c9a57f65f"
+    }
+  ],
+  "references": [
+    {
+      "path": ".tools/m3-infrastructure-continuation-20261102/related-final-2.xml",
+      "sha256": "78ebbe61fbf7fbd2ee3e80c7e8984a8b0efb7592e71119c98275bf554040e48f"
+    },
+    {
+      "path": ".tools/m3-infrastructure-continuation-20261102/architecture-final-1.xml",
+      "sha256": "8ba062123edf4d82f0dc27834e960c3f82bccfba7cbf0d9d67bb9ca6f923d36c"
+    },
+    {
+      "path": ".tools/m3-infrastructure-continuation-20261102/strict-final-2.txt",
+      "sha256": "2d6b2fd3da664bcd3c10a511fd2cb9bf5f7517722cb0753d911d03540bfa3cbf"
+    },
+    {
+      "path": ".tools/m3-infrastructure-continuation-20261102/ruff-final-2.txt",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "path": ".tools/m3-infrastructure-continuation-20261102/format-final-2.txt",
+      "sha256": "793e2905062e677bc49a961cd9fd445b511f01c6196d6dfc46ac854a2639a903"
+    },
+    {
+      "path": ".tools/m3-infrastructure-continuation-20261102/readonly-configuration-plan-1.json",
+      "sha256": "e43c9448acc0349e6117a560266e3f27cf61b06abfe82dbfc1b5bbd9c8870c60"
+    },
+    {
+      "path": ".tools/m3-infrastructure-continuation-20261102/read_semantic_configuration.py",
+      "sha256": "c7e7d150ca840ec4e73f306cf21f3b318b58d0bdbad33a8bab34fd823a531e55"
+    },
+    {
+      "path": ".tools/m3-infrastructure-continuation-20261102/content-diagnostic-final-1.json",
+      "sha256": "5d0a75872000a7d1911b528a19a7b43a85560075bb033ad6c8875204ab23851e"
+    },
+    {
+      "path": ".tools/m3-infrastructure-continuation-20261102/native-configuration-execution-1/result.json",
+      "sha256": "9a48dad9a9d9c9d3bf38dc25fdb9396ba9a9e9593cc6699a0f7dc8e35e5d2102"
+    },
+    {
+      "path": ".tools/m3-infrastructure-continuation-20261102/native-configuration-execution-1/configuration-temporal.json",
+      "sha256": "4358bcc9ddc8b3c674a2a90e588c6d010078c4eb35e244fbb90e64c0d80d042a"
+    },
+    {
+      "path": ".tools/m3-infrastructure-continuation-20261102/native-configuration-execution-1/configuration-seaweedfs.json",
+      "sha256": "701b4d6d5f9f1519d8b911cfb48a7869010fde58f535d0a3f3762bdf6f03cfb5"
+    }
+  ],
+  "software": {
+    "related": {
+      "tests": 364,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "architecture": {
+      "tests": 29,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "strict_files": 20,
+    "strict": true,
+    "ruff": true,
+    "format": true,
+    "native_IO_ports": "memory fixtures except owned temporary process capture tests"
+  },
+  "actual_readonly_probe": {
+    "status": "actual_current_owned_configuration_readonly_verified_not_business_privacy",
+    "roles": [
+      "temporal",
+      "seaweedfs"
+    ],
+    "inspect_calls": 6,
+    "raw_bodies_exported_to_chat_or_git": false,
+    "old_epoch_or_business_privacy_claim": false
+  },
+  "runtime_actions": {
+    "GridCrew_model_requests": 0,
+    "service_start_stop": 0,
+    "API_starts": 0,
+    "ordinary_Worker_starts": 0,
+    "frontend_starts": 0,
+    "IAM_creates": 0,
+    "budget_writes": 0,
+    "new_Task_Run_Suite": 0
+  },
+  "implemented": [
+    "formal lossless 128MiB native producer with exact original report handoff",
+    "finite PostgreSQL Keycloak SeaweedFS and Temporal server/SDK typed templates",
+    "public build-root and exact frame/callsite checks without arbitrary prefix stripping",
+    "same-source native endpoint/hostname/configuration derivation, not log-value learning",
+    "nonsecret fixed configuration producer and independent original-byte codec",
+    "configuration file selection frozen in live-parent restoration opening and manifest",
+    "new source producers and verifiers included in whole-case witness pin"
+  ],
+  "old_component_diagnostic": [
+    {
+      "service": "postgres",
+      "stream": "stdout",
+      "bytes": 0,
+      "source_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "members": 0,
+      "members_by_status": {},
+      "unavailable_codes": [
+        "empty_stream_requires_independent_source_inventory"
+      ],
+      "violation_codes": []
+    },
+    {
+      "service": "postgres",
+      "stream": "stderr",
+      "bytes": 990,
+      "source_checksum": "b51bd18532fc9306441e4746b4becf4d7ae84d7ee9f72ac80fbac1d4aab7aa0c",
+      "members": 7,
+      "members_by_status": {
+        "verified": 7
+      },
+      "unavailable_codes": [],
+      "violation_codes": []
+    },
+    {
+      "service": "keycloak",
+      "stream": "stdout",
+      "bytes": 548,
+      "source_checksum": "92c2d5b1d450f0bedc3aaf71e64739f01dde92729e9043de30a591476dc3035c",
+      "members": 3,
+      "members_by_status": {
+        "verified": 3
+      },
+      "unavailable_codes": [],
+      "violation_codes": []
+    },
+    {
+      "service": "keycloak",
+      "stream": "stderr",
+      "bytes": 0,
+      "source_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "members": 0,
+      "members_by_status": {},
+      "unavailable_codes": [
+        "empty_stream_requires_independent_source_inventory"
+      ],
+      "violation_codes": []
+    },
+    {
+      "service": "seaweedfs",
+      "stream": "stdout",
+      "bytes": 0,
+      "source_checksum": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "members": 0,
+      "members_by_status": {},
+      "unavailable_codes": [
+        "empty_stream_requires_independent_source_inventory"
+      ],
+      "violation_codes": []
+    },
+    {
+      "service": "seaweedfs",
+      "stream": "stderr",
+      "bytes": 17113,
+      "source_checksum": "1f1db8c11193b2de4999c96f70ea799b16afa1a65c789e0bbc91fab0fdf39b13",
+      "members": 101,
+      "members_by_status": {
+        "verified": 56,
+        "unavailable": 45
+      },
+      "unavailable_codes": [
+        "seaweed_client_identity_not_native_bound",
+        "seaweed_collection_not_native_bound",
+        "seaweed_filer_address_not_native_bound",
+        "seaweed_listener_identity_not_native_bound",
+        "seaweed_master_address_not_native_bound",
+        "seaweed_retry_name_and_error_template_unreviewed",
+        "seaweed_rpc_error_template_unreviewed",
+        "seaweed_subscription_prefix_not_native_bound",
+        "seaweed_volume_address_not_native_bound"
+      ],
+      "violation_codes": []
+    },
+    {
+      "service": "temporal",
+      "stream": "stdout",
+      "bytes": 101595,
+      "source_checksum": "b1d16aa06ad5a3713728a93354871e8291bdf1d468e6ddc2b53da47575091606",
+      "members": 263,
+      "members_by_status": {
+        "verified": 183,
+        "unavailable": 80
+      },
+      "unavailable_codes": [
+        "temporal_member_endpoints_or_labels_not_native_bound",
+        "temporal_queue_identity_not_native_bound",
+        "temporal_sdk_error_original_unclassified",
+        "temporal_sdk_worker_identity_not_native_bound"
+      ],
+      "violation_codes": []
+    },
+    {
+      "service": "temporal",
+      "stream": "stderr",
+      "bytes": 57,
+      "source_checksum": "53971d8aa1a98f79f64cb968121bf7a8b8a9ad9c9e7a144f0b5742dc04ddbff6",
+      "members": 1,
+      "members_by_status": {
+        "unavailable": 1
+      },
+      "unavailable_codes": [
+        "temporal_original_not_strict_JSON"
+      ],
+      "violation_codes": []
+    }
+  ],
+  "preserved_failures": [
+    "native temporary process tests initially denied ps by sandbox; scoped test execution later passed",
+    "configuration plan preparation initially referenced logical restored filenames; stopped before Docker; corrected to actual inspect-023/019 originals",
+    "format check required one formatting fix; original failure retained, final related suite and checks passed"
+  ],
+  "remaining": [
+    "actual same-Run 180 native business closure with fresh configuration and restored M1 archive",
+    "remaining finite Seaweed retry/error/prefix and SDK poll-error semantics; original sample lacks actual Run namespace/queue binding",
+    "full720 and release browser",
+    "S6/S7 and separately authorized S8"
+  ],
+  "budget_CNY_limits": [
+    500,
+    100,
+    30,
+    1
+  ],
+  "old_failures_and_unknown_reservations": "unchanged"
+}

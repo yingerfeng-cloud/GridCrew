@@ -1,0 +1,86 @@
+{
+  "observed_at": "2026-11-12T04:54:40.531235+00:00",
+  "status": "Worker adapter verified; real normal Task recovery retest pending",
+  "M3_complete": false,
+  "formal_scores": 0,
+  "required720": 720,
+  "source_sha256": "494336a04fada68402e668a532ce0b26c5400f60735dba3da5ad49272062b0d9",
+  "prior_placement_commit": "38d1dea6 preserved",
+  "placement_correction": "Native read recovery now lives only in Agent Worker. Base Workflow package bytes restored exactly; same original fixed-run/native permission/deadline/cancellation/send-window proofs execute unchanged via superclass. Per-coroutine observation flag only allows known transient RPC/timeout retries, max3 within8seconds.",
+  "workflow_model_execution_matches_original_bytes": true,
+  "all4_original_candidates_deployed_descriptors_match": true,
+  "new_candidates_new_workspaces_new_IAM": 0,
+  "both_counted_and_usage_based_Worker_paths": true,
+  "normal_sandbox_creation_failure": {
+    "Task": "62429651-453c-580c-a109-3eccfd79e474",
+    "original_POST_status": 500,
+    "SQL_exists": false,
+    "API_GET": 404,
+    "cause": "Workflow binding gridcrew.m2.file_verify.workflow.v1 implementation digest changed by first patch location; DependencyResolutionError",
+    "Task_or_model_execution": 0,
+    "original_response_and_sources_preserved": true,
+    "next": "Retry exact same normal request/Idempotency-Key only after corrected runtime is ready; original failure remains."
+  },
+  "validation": {
+    "verifier_recovery_host_evidence": {
+      "passed": 161,
+      "failures": 0,
+      "skips": 0
+    },
+    "factory_return_journal": {
+      "passed": 71,
+      "failures": 0,
+      "skips": 0
+    },
+    "actual_SDK": {
+      "passed": 1,
+      "seconds": 23.09,
+      "model_calls": 0,
+      "scope": "actual native counted/v2 windows, Activity retry, cancellation and Replay components; not real business recovery"
+    },
+    "static": "Ruff/format and mypy2sources passed"
+  },
+  "remaining": "Real normal Task crash recovery, usable real fallback/approved-write recovery, complete720 scores, full browser product loop, DR, unifiedS7 and24-item mapping; S8 separate.",
+  "proofs": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-native-read-relocation-original-candidates-offline-20261112-1.json",
+      "sha256": "8c5d2594db59905459ea92d6ef5448aa822aaba2c5dd4b62a73c6ac92eee34a0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-native-read-recovery-regressions-20261112-1/result.json",
+      "sha256": "86246d46999c4854b5c6cc66adc479f275ec1245fdd6d67c7bd0c38d3beab9b0"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-native-read-recovery-regressions-20261112-1/output.log",
+      "sha256": "966bbd6d9a6b8e3cfe6080415f1a29172b9805ab9159cbe3936163d2c5f648fd"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-native-read-factory-regressions-20261112-1/result.json",
+      "sha256": "81f8f26710457fa805a65b1abbc55551c9dc3b743786944e362da51ac224878a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-native-read-factory-regressions-20261112-1/output.log",
+      "sha256": "56269c3762dfac99d6f583b7872a7ee35ee5a5bcb578b63d0eb13af0291ba908"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-native-read-actual-SDK-regression-20261112-1/result.json",
+      "sha256": "ec63c746136ae4673fbe02a7740a64e923a8a78acb1fcbaff451910138cd9521"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-native-read-actual-SDK-regression-20261112-1/output.log",
+      "sha256": "744514157abce0752ef3c07739fa5a97af9555a994e688d15a3870b68e6ad1e3"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-read-fixed-normal-recovery-20261112-1/model-receipt-recovery/creation/POST.json",
+      "sha256": "174c6181bede0941bb61144afeeabb50b1eb3145920221965380b4dcc78333e6"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-read-fixed-normal-recovery-20261112-1/model-receipt-recovery/creation-readback-1/result.json",
+      "sha256": "b7b93878fa014ac35e227c240c5b2d8e74c006f91f20cddd71340ab150e61b83"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/native-read-fixed-normal-recovery-20261112-1/normal-sandbox-qualification-readonly.json",
+      "sha256": "68de4780ddc991617f7a9f92c2ed238b2525323cc8da7807be09095f52b5e1c8"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "status": "software_PG_original_migration_and_four_candidates_verified_not_real_case_pass",
+  "source_sha256": "fd24a9370aad31117bc7cedf0959324a70b89671133247c31a0c5861f1536e27",
+  "migration_head": "0075_m3_file_v2_result_graph",
+  "software_unique_passed": 1282,
+  "postgresql_unique_passed": 569,
+  "failed_skipped_unexpected": 0,
+  "old_business_tables_preserved": 137,
+  "old_Runs_preserved": 23,
+  "old_pending_preserved": 178,
+  "old_held_cny_preserved": "62.5576",
+  "old_model_operations_preserved": 22,
+  "candidate_registration": {
+    "prerequisite_writes": 5,
+    "initial_cohort_writes": 2,
+    "recovery_new_writes": 19,
+    "recovery_confirmed_previous_writes": 2,
+    "no_repeated_POST_for_previous_two": true,
+    "all_OIDC_sessions_revoked": true,
+    "candidates": {
+      "source_cite": {
+        "release_id": "381ac181-3190-4758-b8c9-ef1ccb0f12c6",
+        "employee_id": "94485cb5-21a5-4597-aab5-4e110193c249",
+        "release_version": 1,
+        "checksum": "7854583cea685a5001d01362439d5f320ae4c77095de16b0018be194f7f4dca7"
+      },
+      "delivery_review": {
+        "release_id": "271a4624-3829-4309-b30c-e6bcf0b63dd4",
+        "employee_id": "e0a2c9cb-044e-451c-b0e4-3f1c40a3203d",
+        "release_version": 1,
+        "checksum": "f932aa4c32b1a39235bf036d3b7e2ec68ae727bf3ce01c27d939da5e14a18739"
+      },
+      "file_verify": {
+        "release_id": "c5d8a95f-a9a7-476c-a11d-2c05ed353238",
+        "employee_id": "2460bf05-f93c-4ba1-b085-4d7cdd010c6e",
+        "release_version": 1,
+        "checksum": "068b736e8867c6844ad1e3c055413d442e5d6d416590b46bc1494ffca5669dc0"
+      },
+      "file_verify_second_version": {
+        "release_id": "3c0ad700-3582-406a-8886-4dc9d1e6aa6d",
+        "employee_id": "2460bf05-f93c-4ba1-b085-4d7cdd010c6e",
+        "release_version": 2,
+        "checksum": "bd7b6cc48df1d26906365014858631ab3a15597e87b0d27d943228f0dbb72f85"
+      }
+    },
+    "comparison": "same_content_real_Release_repeatability",
+    "functional_improvement_benefit_claimed": false
+  },
+  "new_FileV2_model_requests": 0,
+  "qualified_case_runs": 0,
+  "required_case_runs": 720,
+  "M3_accepted": false,
+  "S8_separately_authorized": false,
+  "references": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-v2-final3-runtime-checks-v2.json",
+      "bytes": 10432,
+      "sha256": "7dce5dec8a9f826ec24467c17f8584e1aa10ac534211d1113b77a52d3bc53767"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-v2-database-validation-2-20261026/plan.json",
+      "bytes": 2806,
+      "sha256": "e42f7910c3bff0c771889f1bed662505dd4cbe3aa685d8749daf62f8ff6df79e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-v2-database-validation-2-20261026/execution/result.json",
+      "bytes": 122739,
+      "sha256": "2d94a7f9ab4f7057be1784a251481bb11cc52ccc0c8dff1857225e4bb869e197"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/original-migration-0075/result.json",
+      "bytes": 3733,
+      "sha256": "304330763f1e3b78c741050c29f13997d85ce0c5e178aaeb2d821c16851521dd"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/file-v2-runtime-20261026/runtime-binding.json",
+      "bytes": 5341,
+      "sha256": "cf6c77ec71e52ec6139db4127d7e58bdd9650b03c8815e17cc3b4aa6caf0b97a"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-assets-preparation-20261026/prerequisites-execution-1/summary.json",
+      "bytes": 4659,
+      "sha256": "acdc470188b046ef092a2fa8e3102a34b8b4b494644cf50dcb1d4d56640a6538"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-assets-preparation-20261026/execution-1/summary.json",
+      "bytes": 1178,
+      "sha256": "3aaae04393c76502108945694dd580a1b6b6de79ad55d3d214bf47f66cc1b463"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-minimum-acceptance-20261024/full720-cohort4-assets-preparation-20261026/recovery-execution-1/summary.json",
+      "bytes": 213978,
+      "sha256": "a3f12d0764c3b90f0bad14f62491bde4da5cf6404e90e44089254bd61406a766"
+    }
+  ]
+}

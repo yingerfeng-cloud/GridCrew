@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-08",
+  "status": "independent_full_runtime_gate_passed_final_review_and_closeout_pending",
+  "candidate_commit": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+  "candidate_tree": "ca7e88f66dc81c74fd0521627bf772bd594a3165",
+  "candidate_tag": "refs/tags/codex/m2-s8-candidate-20261008-r4",
+  "tag_object": "23cc463ce6a17647421a869a843d486830138d6b",
+  "candidate_checkout": "/Users/joiefu/.codex/worktrees/m2-s8-closeout/GridCrew",
+  "candidate_branch": "codex/m2-s8-remediation-20261007",
+  "candidate_files": 558,
+  "candidate_checkout_clean_at_freeze": true,
+  "previous_candidate_reference": "m2_s8_candidate_20261008_r3.json",
+  "previous_r3_full_gate": "not_run_preflight_media_retention_gap",
+  "previous_r3_docker_source_created": false,
+  "old_tags_unchanged": true,
+  "changed_files_since_r3": [
+    "tests/integration/test_m2_schedule_create.py",
+    "tests/test_m2_schedule_browser_media.py",
+    "docs/tasks/GridCrew_M2_S8_整改与复验记录.md"
+  ],
+  "revision_scope": "Retain the original S4 browser report/artifacts and stdout/stderr on success or failure; three synthetic retention contracts. Original real browser, assertions, 180 second limit and zero retries unchanged. No product, lock, deployment or architecture change.",
+  "preparation": {
+    "scope": "software_not_final_independent_acceptance",
+    "private_snapshot_commit": "89e29237aa3f330b23bf06eaae628afb86893922",
+    "all_558_files_equal_passed_snapshot": true,
+    "fresh_clone_and_locked_installs_passed": true,
+    "software_quality_exit_code": 0,
+    "software_quality_seconds": 55.509,
+    "python_passed": 687,
+    "typescript_passed": 19,
+    "software_stage_integration_e2e_deselected": 127,
+    "quality_log_sha256": "333fbcbf66774e884f8a5dc08dd680c7a415cee919de57238172680ca64bc7d3",
+    "private_archive": ".tools/m2-s8-closeout-20261008/revision-4-preparation",
+    "private_archive_files": 23,
+    "private_archive_manifest_sha256": "eb96c20fc2c2c6cf004f9981591e406e560b84e8af80deb24009235bc4bfe1c4",
+    "first_software_failure": "one_mypy_error_in_new_test_explicit_module_export_reference",
+    "first_failure_log_sha256": "d068e9c65f1996bfdac8aa9923a858b65c8c449ef2e4137f08d8a59b31b84a44",
+    "failure_preserved": true
+  },
+  "independent_reviewer": "/root/m2_s8_independent_acceptance",
+  "independent_full_gate": "passed",
+  "independent_ended_at": "2026-10-08T06:44:03.491870+00:00",
+  "independent_seconds": 1969.767,
+  "independent_exit_code": 0,
+  "independent_full_log_sha256": "8bd99c82edf068abfd770b345df0827f8d0aa0d0c23c3620f50ef6dd2e5c4e65",
+  "independent_inner_commit": "e1b4605f79bbc6d46e1ffbc04b74ed1dc557e6a0",
+  "independent_implementation_result_sha256": "53541b0bff16ee2a3d2312571286dc1e692764d891fcca0421bc56fc8be09d29",
+  "independent_raw_archive_files": 168,
+  "independent_raw_archive_manifest_sha256": "ac064c8a7e22dba0e9789f804246bd464546b1ee50d09e362799afa4b8a899ac",
+  "root_rechecked_all_168_raw_file_hashes": true,
+  "actual_full_gate_counts": {
+    "python_software": 687,
+    "typescript": 19,
+    "platform_integration": 26,
+    "execution_integration": 78,
+    "browser_host_integration": 19,
+    "restore_integration": 3,
+    "platform_source_browser": 3,
+    "all_44_inner_commands_exit_zero": true,
+    "final_resources_equal_this_run_before": true,
+    "outer_candidate_clean_and_source_files_unchanged": true,
+    "outer_all_mount_properties_equal_before": true
+  },
+  "progress_commit_before_interruption": "not_executed_approval_review_quota_exhausted_not_safety_rejection",
+  "independent_started_at": "2026-10-08T06:11:13.757663+00:00",
+  "independent_session_at_start": 3591,
+  "independent_pid_at_start": 69625,
+  "independent_private_media": ".tools/m2-s8-closeout-20261008/independent/attempt-r4-1",
+  "independent_owned_tmpdir": "/private/tmp/gc-m2s8-media-2z_fwzq3",
+  "independent_inner_gate": "/private/tmp/gc-m2s8-media-2z_fwzq3/gridcrew-m2-acceptance-3nmjv603",
+  "independent_resume_or_selection": false,
+  "independent_candidate_clone_frozen_install_passed": true,
+  "resource_baseline": {
+    "current_before_counts": [
+      52,
+      61,
+      13
+    ],
+    "current_before_sha256": "589cb9c970d6f50a98e043e4d0b9332d22ab086f06274a0074bbe8ccc85d2fe4",
+    "old_before_sha256": "a427deeb65496876a6613b8ac21a5c9014b0099b667928751add016189559397",
+    "difference": "One external stopped optiforge-backend-1 container identity and image differ between saved snapshots; 51 other containers, all volumes and networks unchanged.",
+    "difference_receipt_sha256": "7fefc2ef3db7c939ec189c033832538f2b53e2cf24c299149cf4f97b3590a0c8",
+    "external_container_operated_by_this_task": false,
+    "replacement_time_and_operator": "not_established",
+    "first_preparation_failed_before_clone_or_docker_creation": true,
+    "original_failure_and_baselines_preserved": true,
+    "current_baseline_confirmed_before_and_after_clone_install": true
+  },
+  "independent_twenty_item_verdict": "not_issued",
+  "private_media_plan": "dedicated 0700 TMPDIR; retain all S3/S4/S7 browser media, all restore references, license report, original outer metadata and raw logs",
+  "known_failure_diagnostic_limits": [
+    "compose_capture_output_is_not_fully_persisted_on_timeout",
+    "M1_failed_backup_incomplete_directory_is_removed",
+    "browser_timeout_can_precede_pipe_log_save"
+  ],
+  "limits_do_not_replace_success_evidence_or_authorize_retries": true,
+  "remote_ci": "not_run_no_remote",
+  "main_m3_uncommitted_changes": "preserved_not_part_of_candidate",
+  "m3": "not_started_by_this_task",
+  "final_independent_closeout": {
+    "review_date": "2026-10-09",
+    "all_20_passed": true,
+    "candidate": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+    "closeout": {
+      "commit": "15c3df75a4223525bc4a0dacff168b0fbc0ffa86",
+      "tree": "9adfd77bb8054ada85051daf185b5f620dea63a7",
+      "parent": "fd7bd4e8bc42fb8b2f63b99bdbd3c43a10cf49c2",
+      "accepted_tag": "refs/tags/codex/m2-s8-accepted-20261008",
+      "accepted_tag_object": "fd325f025db950d0a24dc1adaad7c009d74057df",
+      "tag_is_annotated": true,
+      "tag_peels_to_closeout": true,
+      "branch": "codex/m2-s8-remediation-20261007",
+      "worktree_clean": true,
+      "files": 561,
+      "docs_only_changed_files": [
+        {
+          "path": "PROJECT_STATUS.md",
+          "bytes": 33117,
+          "sha256": "430d9f2e2a06dfe611e5e09288a4fec83957d59f75e5a9cc350d30b3e66fc1b8"
+        },
+        {
+          "path": "README.md",
+          "bytes": 4167,
+          "sha256": "b25727e5f0133ee03570e4dea86753b629849778aec0c1c8ae8ff751935eb72f"
+        },
+        {
+          "path": "docs/architecture/index.md",
+          "bytes": 1580,
+          "sha256": "a2709f494f0292189e573a55c9db6f3714c5961e200bbd37122fb22ae9264e0b"
+        },
+        {
+          "path": "docs/baseline/SOURCE_MANIFEST.md",
+          "bytes": 6728,
+          "sha256": "de28f3013e5f35d629307979cd93458feedb77aefd99ce6637513da60783ce94"
+        },
+        {
+          "path": "docs/index.md",
+          "bytes": 1902,
+          "sha256": "2ccb501fc821e285669186d86fd0dc1d3352e99f708278f534953cb904f1ded3"
+        },
+        {
+          "path": "docs/tasks/GridCrew_M2_Temporal可靠执行内核正式任务书.md",
+          "bytes": 43738,
+          "sha256": "7d4b253ce48453f0508bc4e8d1ab0432236a332e06ea74d5855aab77f2041859"
+        },
+        {
+          "path": "docs/tasks/GridCrew_M2_实施计划.md",
+          "bytes": 251868,
+          "sha256": "f24bf6726f0303a21d1a1f23852ebc1d72d6e204e74ef2828d17907148146175"
+        },
+        {
+          "path": "docs/tasks/GridCrew_M2_独立验收报告.md",
+          "bytes": 11531,
+          "sha256": "a8ac1c4921a19a6c44f65e136c0b64838d4fc3c8b8b26846f6eca6a08b223c1a"
+        },
+        {
+          "path": "docs/tasks/GridCrew_M2_阶段拆分与验收标准.md",
+          "bytes": 11929,
+          "sha256": "f9a518d6f030abca1bc5b7fe947995f51ad8d244d76dd62ba412e887abcd01c3"
+        },
+        {
+          "path": "docs/tasks/GridCrew_R1开发任务总纲.md",
+          "bytes": 9344,
+          "sha256": "a35e1aabe3489d320e0ea1787176399199b5584b4bd82c427835f61c6329fd25"
+        },
+        {
+          "path": "docs/tasks/evidence/index.md",
+          "bytes": 5070,
+          "sha256": "c82e353663152f400e41b20e39b2b1aaf4b0d73c5cd734b84b5316f184c67747"
+        },
+        {
+          "path": "docs/tasks/evidence/m2_s8_independent_review_r4.json",
+          "bytes": 30177,
+          "sha256": "761e5ed6a2436794c5070b469346d7efcdccf6174aa4f88e3311a26e394497e1"
+        },
+        {
+          "path": "docs/tasks/evidence/m2_s8_independent_review_r4.md",
+          "bytes": 11871,
+          "sha256": "401f0b1d1cf0eb14d2d998315a4457c9314b4f4317c47ac6055635a42bacc7f9"
+        },
+        {
+          "path": "docs/tasks/index.md",
+          "bytes": 4195,
+          "sha256": "0c5193ae0463ec0ad74d97525e0516f4abfd38a42f1c371afa80932716d38825"
+        }
+      ]
+    },
+    "attestation_path": "m2_s8_final_attestation_20261008.json",
+    "attestation_sha256": "a37e9175210cfb208a9b9e153913e04f1562221856e8addeb5ca8964853ace57",
+    "prior_fields_are_historical": true,
+    "no_m3_implementation_or_merge": true
+  }
+}

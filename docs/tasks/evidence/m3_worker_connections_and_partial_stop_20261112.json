@@ -1,0 +1,100 @@
+{
+  "observed_at": "2026-11-12T06:42:55.565026+00:00",
+  "status": "partial_Run_stopped_connection_pool_software_verified_real_pool_qualification_pending",
+  "source_sha256": "44c0760d1c9889ef2ac34ab7ede7b7a3ee4d07164ccee5ef1408b49dd1e3e337",
+  "formal_scores": 0,
+  "required720": 720,
+  "M3_complete": false,
+  "original_Run": {
+    "id": "5c6425bc-e123-5fd2-82b7-2ebc67932d9f",
+    "source_sha256": "fb769ad8533638a3c4fe37aa8ed6bb6d66898c3b0ebcec4d413124cef6b83b76",
+    "terminal": 12,
+    "completed": 4,
+    "failed": 5,
+    "cancelled": 3,
+    "not_started": 168,
+    "received_model_calls": 11,
+    "unknown_model_calls": 1,
+    "stop_reason": "model.connection_lost",
+    "unknown_Call": "94575bb0-a3f6-4adc-9ca1-0305e24cc655",
+    "unknown_Task": "c459f4d7-7133-57cb-bc5c-819b38a65ef1",
+    "unknown_case": "delivery_review-N08 round1",
+    "unknown_not_resent_or_reclassified": true,
+    "unknown_hold_retained": true,
+    "controller27459": "normal_exit0_after_abort_and_API_restored_for_OIDC_logout",
+    "all_owned_apps_stopped": true,
+    "complete_business_archive_or_score": false
+  },
+  "network_diagnostic": {
+    "authorization_or_model_calls": 0,
+    "direct": "ConnectTimeout",
+    "original_proxy_unauthenticated_HEAD_requests": 5,
+    "proxy_TLS_ConnectError_before_metadata_HTTP": 1,
+    "proxy_successful_401_responses": 4,
+    "does_not_prove_original_unknown_was_unsent": true
+  },
+  "repair": {
+    "placement": "Worker-owned real HTTP connection pool; canonical Gateway exchange unchanged",
+    "OpenAI_only": true,
+    "TLS_verify": true,
+    "HTTP_retries": 0,
+    "max_connections_per_origin": 2,
+    "keepalive_seconds": 120,
+    "client_credentials_and_cookies_not_shared": true,
+    "native_windows_limits_and_unknown_rules_unchanged": true,
+    "pool_closed_after_Worker_drains_activities": true,
+    "finite_exception_type_only_diagnostics": true,
+    "actual_provider_pool_reuse": "not_yet_verified"
+  },
+  "validation": {
+    "adapter_and_Worker_selection": {
+      "passed": 214,
+      "failed": 0
+    },
+    "additional_lifecycle_selection": {
+      "passed_first_run": 303,
+      "initial_failed": 1,
+      "failure": "old M2 cognition fixture lacked new aclose method",
+      "corrected_file_retest_passed": 11,
+      "unique_current_passing_cases": 304
+    },
+    "unique_total_current_passing_cases": 518,
+    "real_local_TLS": "two Client scopes, one accepted TLS connection, two POSTs, orderly close",
+    "ruff": "passed",
+    "mypy": "7 changed files passed",
+    "new_privacy_witness_verifier_checksum": "9da2ff3abf4566d689b88dfb4bf28a22be0240f457382300a922e2f7f2a9797d",
+    "Suite_versions_require_new_immutable_code_pin_before_next_full_Run": true
+  },
+  "proofs": [
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/actual-control-5c6425bc-e123-5fd2-82b7-2ebc67932d9f-parallel65-p28recover/failed-aborted.json",
+      "sha256": "e2123b2c06c1fd32698d46a63b55b6e54e3172e7ddecf2a32a89b9a8c2eaff07"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-recovery-first-unknown-originals-20261112-1.json",
+      "sha256": "3c31017c52b58afec30a91fd6249af5d6720dda1468b54b520bd22410600ab77"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/openai-metadata-connectivity-diagnostic-20261112-1.json",
+      "sha256": "5d056267196ed5085d5e5a0937e79446eb7025aa1cd9126adf65c277fe8e4c4e"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-model-pool-regressions-20261112-2.xml",
+      "sha256": "13adfb889939d48faed4d38e3a3c2e93e24861c0ccefb762e59cdfca703652ec"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-model-pool-lifecycle-regressions-20261112-1.xml",
+      "sha256": "639017dd54b23cdcf4451ee2da48aa7c67e72a7177ad67bc527aea3e589b02cc"
+    },
+    {
+      "path": "/Users/joiefu/Project/GridCrew/.tools/m3-owned-business-host-20261102/worker-model-pool-M2-lifecycle-regressions-20261112-2.xml",
+      "sha256": "ce7418c5fb17bb860772f8c2d5990f6501730734a13648badb1584d9a6139954"
+    }
+  ],
+  "next": [
+    "fresh clone and empty-volume M0-M3 engineering checks, no models",
+    "current-source API/normal OIDC immutable Suite witness-code updates with original cases and thresholds",
+    "actual pool qualification before another complete batch",
+    "complete720, browser publication/governance, remaining S6, unifiedS7 and24mapping; S8 separate"
+  ]
+}
